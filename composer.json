@@ -40,7 +40,7 @@
     "handle": "fields-library",
     "name": "Fields Library",
     "developer": "celo4ever",
-    "documentationUrl": "https://github.com/celo4ever/fields-library#readme",
+    "documentationUrl": "https://github.com/celo4ever/craft-fields-library#readme",
     "class": "celo4ever\\fieldslibrary\\BaseFields"
   },
   "scripts": {

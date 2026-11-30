@@ -61,7 +61,7 @@ Fields Library 1.0 is in English. The messages Craft translates (the `fields-lib
 Fields Library isn't in the Plugin Store yet, so you add its GitHub repository to your project and require it from there. Require the [Vite plugin for Craft](https://plugins.craftcms.com/vite) with it, because it loads your site's build into its pages:
 
 ```bash
-composer config repositories.fields-library vcs https://github.com/celo4ever/fields-library
+composer config repositories.fields-library vcs https://github.com/celo4ever/craft-fields-library
 composer require celo4ever/craft-fields-library:dev-main nystudio107/craft-vite
 ```
 
