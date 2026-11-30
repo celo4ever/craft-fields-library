@@ -10,7 +10,7 @@ require_once __DIR__ . '/support.php';
 
 // The automatic problems of an import (docs/figma/ASSEMBLY-LINE.md §2): the warnings and errors of the plan's three
 // documents and the verify report's node boxes and range problems, each with its source, default target, place and
-// stable key, over the real plan of the installed ilumnia-services import.
+// stable key, over the real plan of the installed home-entries import.
 
 // Pre:  $drafts are Ingest::problems()
 // Post: returns the drafts keyed by '<code> <node or figma layer> <breakpoint>'
@@ -39,7 +39,7 @@ describe('a problem\'s vocabulary', function () {
 
 describe('the plan\'s issues', function () {
     it('takes a real plan\'s warnings and errors and none of its infos, and nothing from a missing verify report', function () {
-        foreach (glob(fl_fg_fixture('ilumnia-*'), GLOB_ONLYDIR) ?: [] as $dir) {
+        foreach (glob(fl_fg_fixture('home-*'), GLOB_ONLYDIR) ?: [] as $dir) {
             $read = static fn (string $name): array => json_decode((string) file_get_contents("{$dir}/expected/{$name}.json"), true);
             $issues = array_merge(...array_map(static fn (string $name): array => $read($name)['issues'] ?? [], ['structure', 'styles', 'content']));
             $listed = array_values(array_filter($issues, static fn (array $issue): bool => $issue['severity'] !== 'info'));
@@ -70,26 +70,26 @@ describe('the plan\'s issues', function () {
         $default = StableUid::forComponentPreset(FL_LN_HANDLE, 'default');
         $place = static fn (array $d): array => [$d['cmsNode'], $d['breakpoint'], $d['figmaNodeId'], $d['presetUid']];
 
-        expect($place($by['contract.tree I2087:4354;2087:4307 -']))->toBe([null, null, 'I2087:4354;2087:4307', null])
-            ->and($place($by['interpret.layer.unsupported I220:4229;220:4999 -']))->toBe([null, null, 'I220:4229;220:4999', null])
-            ->and($place($by['contract.layout cards -']))->toBe(['cards', null, '2041:4088', $default])
+        expect($place($by['contract.tree I93:29;93:7 -']))->toBe([null, null, 'I93:29;93:7', null])
+            ->and($place($by['interpret.layer.unsupported I93:29;93:999 -']))->toBe([null, null, 'I93:29;93:999', null])
+            ->and($place($by['contract.layout articles -']))->toBe(['articles', null, '93:28', $default])
             // A breakpoint picks the node's layer of that version; none, its widest version's.
-            ->and($place($by['translate.grid.align cardService md']))->toBe(['cardService', 'md', '2129:8080', $default])
-            ->and($place($by['contract.token title -']))->toBe(['title', null, '79:9108', $default])
+            ->and($place($by['translate.grid.align article base']))->toBe(['article', 'base', '143:140', $default])
+            ->and($place($by['contract.token title -']))->toBe(['title', null, 'I93:29;93:3', $default])
             // A style variant's issue is seen in that variant's preset.
-            ->and($place($by['translate.text.fills title2 lg']))->toBe(['title2', 'lg', 'I220:4229;220:4174', StableUid::forComponentPreset(FL_LN_HANDLE, 'dark')])
-            ->and($place($by['translate.preset.extra 220:9999 -']))->toBe([null, null, '220:9999', StableUid::forComponentPreset(FL_LN_HANDLE, 'dark')])
-            ->and($place($by['model.list.empty cardService -']))->toBe(['cardService', null, '220:4229', $default]);
+            ->and($place($by['translate.text.fills heading lg']))->toBe(['heading', 'lg', '93:25', StableUid::forComponentPreset(FL_LN_HANDLE, 'dark')])
+            ->and($place($by['translate.preset.extra 93:9999 -']))->toBe([null, null, '93:9999', StableUid::forComponentPreset(FL_LN_HANDLE, 'dark')])
+            ->and($place($by['model.list.empty article -']))->toBe(['article', null, '93:29', $default]);
     });
 
     it('keeps the importer\'s text: the message, and a contract issue\'s fix', function () {
         [$structure, $styles, $content] = fl_ln_plan();
         $by = fl_ig_by(Ingest::problems(FL_LN_HANDLE, $structure, $styles, $content, null));
 
-        expect($by['contract.layout cards -']['message'])->toBe('C8 · S3: “Cards” has a maximum width.')
-            ->and($by['contract.layout cards -']['fix'])->toBe('Let “Cards” fill instead of capping it.')
-            ->and($by['contract.layout cards -']['severity'])->toBe('warning')
-            ->and($by['translate.grid.align cardService md']['fix'])->toBeNull();
+        expect($by['contract.layout articles -']['message'])->toBe('C8 · S3: “Articles” has a maximum width.')
+            ->and($by['contract.layout articles -']['fix'])->toBe('Let “Articles” fill instead of capping it.')
+            ->and($by['contract.layout articles -']['severity'])->toBe('warning')
+            ->and($by['translate.grid.align article base']['fix'])->toBeNull();
     });
 
     it('makes the findings of one key one problem: the first one\'s place, the most severe, both messages and fixes', function () {
@@ -111,8 +111,8 @@ describe('the plan\'s issues', function () {
 
         expect($keys)->toBe(array_column($again, 'key'))
             ->and(array_unique($keys))->toBe($keys)
-            ->and($drafts[0]['key'])->toBe(sha1("contract\0contract.tree\0I2087:4354;2087:4307\0"))
-            ->and(fl_ig_by($drafts)['translate.grid.align cardService md']['key'])->toBe(sha1("translate\0translate.grid.align\0cardService\0md"))
+            ->and($drafts[0]['key'])->toBe(sha1("contract\0contract.tree\0I93:29;93:7\0"))
+            ->and(fl_ig_by($drafts)['translate.grid.align article base']['key'])->toBe(sha1("translate\0translate.grid.align\0article\0base"))
             ->and(Problem::key('fidelity', 'fidelity.box.off', 'title', 'lg'))->not->toBe(Problem::key('fidelity', 'fidelity.box.off', 'title', 'md'));
     });
 });
@@ -140,12 +140,12 @@ describe('the verify report', function () {
         expect(array_map(static fn (array $d): string => "{$d['source']} {$d['code']} {$d['cmsNode']} {$d['breakpoint']} → {$d['target']}", $looks))->toBe([
             'fidelity fidelity.color.off title lg → importer',
             'fidelity fidelity.type.off title lg → importer',
-            'fidelity fidelity.visibility.off cardService lg → importer',
+            'fidelity fidelity.visibility.off article lg → importer',
         ])
             ->and($looks[0]['message'])->toEndWith(' at lg (1440 px) draws its colour #20211f where Figma has #3154e9.')
             ->and($looks[1]['message'])->toEndWith(' at lg (1440 px) draws its font size 18 where Figma has 16; weight 400 where Figma has 500.')
-            ->and($looks[2]['key'])->toBe(Problem::key('fidelity', 'fidelity.visibility.off', 'cardService#2', 'lg'))
-            ->and($looks[2]['figmaNodeId'])->toBe('220:4240')
+            ->and($looks[2]['key'])->toBe(Problem::key('fidelity', 'fidelity.visibility.off', 'article#2', 'lg'))
+            ->and($looks[2]['figmaNodeId'])->toBe('93:32')
             ->and(array_unique(array_column($looks, 'severity')))->toBe(['warning']);
     });
 
@@ -154,12 +154,12 @@ describe('the verify report', function () {
         $drafts = Ingest::problems(FL_LN_HANDLE, $structure, $styles, $content, fl_ln_fidelity());
 
         expect(array_column($drafts, 'message'))->toBe([
-            '“Overlay” renders at base (390 px), where Figma has no layer.',
+            '“Product demo” renders at base (390 px), where Figma has no layer.',
             '“Title” is 12 px off its Figma box at lg (1440 px) (tolerance 4 px): x 0, y +12, w -3, h 0.',
-            '“Card Service” is 6 px off its Figma box at lg (1440 px) (tolerance 4 px): x +6, y 0, w 0, h 0.',
-            '“Description” does not render at lg (1440 px), where Figma has it.',
+            '“Article” is 6 px off its Figma box at lg (1440 px) (tolerance 4 px): x +6, y 0, w 0, h 0.',
+            '“Paragraph” does not render at lg (1440 px), where Figma has it.',
             "At 360 px (base) the page scrolls sideways by 12.5 px.\nAt 767 px (base) the page scrolls sideways by 3 px.",
-            'At 1024 px (lg) “Cards” leaves “Ilumnia · Services” by 344 px.',
+            'At 1024 px (lg) “Articles” leaves “Home · Entries” by 344 px.',
         ])
             ->and(array_unique(array_column($drafts, 'fix')))->toBe([null]);
     });
@@ -168,13 +168,13 @@ describe('the verify report', function () {
         [$structure, $styles, $content] = fl_ln_fixture();
         $fidelity = fl_ln_fidelity();
         $fidelity['breakpoints'] = ['base' => ['width' => 390, 'nodes' => [
-            'cards' => ['figma' => ['x' => 0, 'y' => 200, 'w' => 390, 'h' => 900], 'render' => ['x' => 0, 'y' => 199.8, 'w' => 390, 'h' => 908.39], 'delta' => ['x' => 0, 'y' => -0.2, 'w' => 0, 'h' => 8.39], 'moved' => ['x' => 0, 'y' => -0.2], 'off' => 8.39, 'ok' => false],
+            'articles' => ['figma' => ['x' => 0, 'y' => 200, 'w' => 390, 'h' => 900], 'render' => ['x' => 0, 'y' => 199.8, 'w' => 390, 'h' => 908.39], 'delta' => ['x' => 0, 'y' => -0.2, 'w' => 0, 'h' => 8.39], 'moved' => ['x' => 0, 'y' => -0.2], 'off' => 8.39, 'ok' => false],
         ]]];
         $fidelity['range'] = [];
         $drafts = Ingest::problems(FL_LN_HANDLE, $structure, $styles, $content, $fidelity);
 
         expect(array_column($drafts, 'message'))->toBe([
-            '“Cards” is 8.39 px off its Figma box at base (390 px) (tolerance 4 px), not counting the x 0, y -0.2 it moves with its container or the element before it: x 0, y 0, w 0, h +8.39.',
+            '“Articles” is 8.39 px off its Figma box at base (390 px) (tolerance 4 px), not counting the x 0, y -0.2 it moves with its container or the element before it: x 0, y 0, w 0, h +8.39.',
         ]);
     });
 
@@ -182,12 +182,12 @@ describe('the verify report', function () {
         [$structure, $styles, $content] = fl_ln_fixture();
         $fidelity = fl_ln_fidelity();
         $fidelity['breakpoints'] = [];
-        $fidelity['range'] = [['breakpoint' => 'lg', 'width' => 1920, 'problems' => [['kind' => 'detach', 'node' => 'cards', 'parent' => 'section', 'by' => 400]]]];
+        $fidelity['range'] = [['breakpoint' => 'lg', 'width' => 1920, 'problems' => [['kind' => 'detach', 'node' => 'articles', 'parent' => 'section', 'by' => 400]]]];
         $drafts = Ingest::problems(FL_LN_HANDLE, $structure, $styles, $content, $fidelity);
         $range = array_values(array_filter($drafts, static fn (array $d): bool => $d['source'] === 'range'));
 
         expect(array_map(static fn (array $d): array => [$d['code'], $d['cmsNode'], $d['breakpoint'], $d['figmaNodeId'], $d['target'], $d['message']], $range))->toBe([
-            ['range.detach', 'cards', 'lg', '2041:4088', 'importer', 'At 1920 px (lg) “Cards” no longer fills the width of “Ilumnia · Services”, as Figma declares: its sides are 400 px off.'],
+            ['range.detach', 'articles', 'lg', '93:28', 'importer', 'At 1920 px (lg) “Articles” no longer fills the width of “Home · Entries”, as Figma declares: its sides are 400 px off.'],
         ]);
     });
 
@@ -197,13 +197,13 @@ describe('the verify report', function () {
         $default = StableUid::forComponentPreset(FL_LN_HANDLE, 'default');
         $place = static fn (array $d): array => [$d['cmsNode'], $d['breakpoint'], $d['figmaNodeId'], $d['presetUid']];
 
-        expect($place($drafts[0]))->toBe(['overlay', 'base', 'I220:4229;220:4172', $default])
-            ->and($place($drafts[1]))->toBe(['title', 'lg', '79:9108', $default])
-            ->and($place($drafts[2]))->toBe(['cardService', 'lg', '220:4240', $default])
-            ->and($place($drafts[3]))->toBe(['description', 'lg', '220:4251', $default])
+        expect($place($drafts[0]))->toBe(['productDemo', 'base', '143:138', $default])
+            ->and($place($drafts[1]))->toBe(['title', 'lg', 'I93:29;93:3', $default])
+            ->and($place($drafts[2]))->toBe(['article', 'lg', '93:32', $default])
+            ->and($place($drafts[3]))->toBe(['paragraph', 'lg', '93:35', $default])
             ->and($place($drafts[4]))->toBe([null, 'base', null, null])
-            ->and($place($drafts[5]))->toBe(['cards', 'lg', '2041:4088', $default])
-            ->and($drafts[2]['key'])->toBe(Problem::key('fidelity', 'fidelity.box.off', 'cardService#2', 'lg'))
+            ->and($place($drafts[5]))->toBe(['articles', 'lg', '93:28', $default])
+            ->and($drafts[2]['key'])->toBe(Problem::key('fidelity', 'fidelity.box.off', 'article#2', 'lg'))
             ->and($drafts[1]['key'])->not->toBe($drafts[2]['key']);
     });
 });
@@ -215,12 +215,12 @@ describe('the places', function () {
 
         expect($places->figmaId('ghost', 'md'))->toBe('9:3')
             ->and($places->figmaId('ghost', 'base'))->toBe('9:1')
-            ->and($places->figmaId('background', 'base'))->toBe('I220:4229;220:4171')
+            ->and($places->figmaId('demoPanel', 'md'))->toBe('179:328')
             ->and($places->figmaId('nobody', 'lg'))->toBeNull()
             ->and($places->figmaId(null, 'lg'))->toBeNull()
             ->and($places->has('ghost'))->toBeTrue()
             ->and($places->has('nobody'))->toBeFalse()
-            ->and($places->label('title2'))->toBe('Title')
+            ->and($places->label('heading'))->toBe('Heading')
             ->and($places->label('ghost'))->toBe('ghost')
             ->and(Places::pick(['md' => '1:2', 'xl' => '1:5', 'lg' => '1:4'], null))->toBe('1:5')
             ->and(Places::pick('1:9', 'lg'))->toBe('1:9')

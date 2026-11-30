@@ -21,9 +21,9 @@ require_once __DIR__ . '/support.php';
 
 // The CP's API on the import line (docs/figma/ASSEMBLY-LINE.md §7, line\LineApi): the board of the Figma files, an
 // item's view, a person's verdicts, problems and deliveries, and a sync over a fake Figma; each answer as the API
-// controller sends it (ApiEnvelope::fromOutcome()), over the Ilumnia imports and the line's tables in memory.
+// controller sends it (ApiEnvelope::fromOutcome()), over the Home imports and the line's tables in memory.
 
-// Pre:  $line holds the item of ilumnia-services
+// Pre:  $line holds the item of home-entries
 // Post: returns the id of its first open problem whose code is $code
 function fl_la_problem(Line $line, string $code): int
 {
@@ -38,7 +38,7 @@ function fl_la_problem(Line $line, string $code): int
 }
 
 // Pre:  none
-// Post: returns the reference of the ilumnia-services import
+// Post: returns the reference of the home-entries import
 function fl_la_ref(): ItemRef
 {
     return ItemRef::ofImport(FL_LN_HANDLE, (array) fl_ln_catalog()->sourceOf(FL_LN_HANDLE));
@@ -77,23 +77,23 @@ describe('the board', function () {
         fl_ln_checked($line);
         $files = $api->files();
         $file = $files[0];
-        $services = array_column($file['items'], null, 'handle')[FL_LN_HANDLE];
+        $entries = array_column($file['items'], null, 'handle')[FL_LN_HANDLE];
 
         expect($files)->toHaveCount(1)
-            ->and(array_slice($file, 0, 3))->toBe(['fileKey' => FL_LN_FILE, 'name' => 'Ilumnia Duplicate claude code', 'imported' => true])
-            ->and($file['counts'])->toBe(['design' => 0, 'ready' => 0, 'check' => 8, 'review' => 0, 'ok' => 0])
-            ->and(array_column($file['items'], 'handle'))->toBe(['ilumnia-about', 'ilumnia-footer', 'ilumnia-hero', 'ilumnia-intro', 'ilumnia-nav', 'ilumnia-pricing', 'ilumnia-services', 'ilumnia-steps'])
-            ->and($services)->toBe([
+            ->and(array_slice($file, 0, 3))->toBe(['fileKey' => FL_LN_FILE, 'name' => 'Fields Library — Editor style guide', 'imported' => true])
+            ->and($file['counts'])->toBe(['design' => 0, 'ready' => 0, 'check' => 6, 'review' => 0, 'ok' => 0])
+            ->and(array_column($file['items'], 'handle'))->toBe(['home-closing-cta', 'home-entries', 'home-footer', 'home-hero', 'home-nav', 'home-teaser'])
+            ->and($entries)->toBe([
                 'fileKey' => FL_LN_FILE,
                 'nodeId' => FL_LN_NODE,
-                'name' => '03 / Services',
+                'name' => 'Entries showcase',
                 'handle' => FL_LN_HANDLE,
                 'imported' => true,
                 'station' => 'check',
                 'openProblems' => 14,
                 'figmaStatus' => null,
                 'figmaSyncedAt' => null,
-                'review' => '/admin/fields-library/imports/' . FL_LN_FILE . '/ilumnia-services/review',
+                'review' => '/admin/fields-library/imports/' . FL_LN_FILE . '/home-entries/review',
                 'commands' => [],
             ]);
     });
@@ -104,7 +104,7 @@ describe('the board', function () {
         [$missingStatus, $missing] = fl_la_sent($api->file('NoSuchFile0'));
 
         expect($status)->toBe(200)
-            ->and($body['data']['items'])->toHaveCount(8)
+            ->and($body['data']['items'])->toHaveCount(6)
             ->and($missingStatus)->toBe(404)
             ->and($missing['errors'][0])->toMatchArray(['path' => 'fileKey', 'code' => 'not_found']);
     });
@@ -139,25 +139,25 @@ describe('an item', function () {
         $title = array_values(array_filter($view['problems'], static fn (array $p): bool => $p['code'] === 'fidelity.box.off' && $p['cmsNode'] === 'title'))[0];
 
         expect($status)->toBe(200)
-            ->and($view['ref'])->toBe(['fileKey' => FL_LN_FILE, 'nodeId' => FL_LN_NODE, 'name' => '03 / Services', 'handle' => FL_LN_HANDLE, 'imported' => true, 'importHash' => fl_ln_catalog()->sourceOf(FL_LN_HANDLE)['fingerprint'], 'buildHash' => fl_ln_build_hash()])
+            ->and($view['ref'])->toBe(['fileKey' => FL_LN_FILE, 'nodeId' => FL_LN_NODE, 'name' => 'Entries showcase', 'handle' => FL_LN_HANDLE, 'imported' => true, 'importHash' => fl_ln_catalog()->sourceOf(FL_LN_HANDLE)['fingerprint'], 'buildHash' => fl_ln_build_hash()])
             ->and($view['station'])->toBe('check')
             ->and($view['counts'])->toBe(['open' => 14, 'sent' => 0, 'resolved' => 0, 'dismissed' => 0])
             ->and($view['problems'])->toHaveCount(14)
             ->and($title['nodeLabel'])->toBe('Title')
-            ->and($title['figmaUrl'])->toBe('https://www.figma.com/design/' . FL_LN_FILE . '?node-id=' . str_replace(':', '-', $title['figmaNodeId']))
-            ->and($title['editorUrl'])->toBe('/admin/fields-library/imports/' . FL_LN_FILE . '/ilumnia-services/' . Places::defaultPresetUid(FL_LN_HANDLE) . '?node=title&breakpoint=' . $title['breakpoint'])
+            ->and($title['figmaUrl'])->toBe('https://www.figma.com/design/' . FL_LN_FILE . '?node-id=' . rawurlencode(str_replace(':', '-', $title['figmaNodeId'])))
+            ->and($title['editorUrl'])->toBe('/admin/fields-library/imports/' . FL_LN_FILE . '/home-entries/' . Places::defaultPresetUid(FL_LN_HANDLE) . '?node=title&breakpoint=' . $title['breakpoint'])
             ->and($title['breakpoint'])->toBe('lg')
             ->and(array_column($view['history'], 'type'))->toBe(['checked'])
             ->and($view['channels'])->toBe([['key' => 'report', 'takes' => 14, 'resends' => null]])
             ->and($view['links'])->toBe([
-                'figma' => 'https://www.figma.com/design/' . FL_LN_FILE . '?node-id=2087-4348',
+                'figma' => 'https://www.figma.com/design/' . FL_LN_FILE . '?node-id=93-38',
                 'file' => '/admin/fields-library/imports/' . FL_LN_FILE,
-                'grid' => '/admin/fields-library/imports/' . FL_LN_FILE . '/ilumnia-services',
-                'editor' => '/admin/fields-library/imports/' . FL_LN_FILE . '/ilumnia-services/' . Places::defaultPresetUid(FL_LN_HANDLE),
-                'review' => '/admin/fields-library/imports/' . FL_LN_FILE . '/ilumnia-services/review',
+                'grid' => '/admin/fields-library/imports/' . FL_LN_FILE . '/home-entries',
+                'editor' => '/admin/fields-library/imports/' . FL_LN_FILE . '/home-entries/' . Places::defaultPresetUid(FL_LN_HANDLE),
+                'review' => '/admin/fields-library/imports/' . FL_LN_FILE . '/home-entries/review',
             ])
-            ->and(array_column($view['nodes'], 'id'))->toBe(['section', 'sectionHeading', 'headingContainer', 'title', 'cards', 'cardService', 'background', 'overlay', 'serviceHeading', 'title2', 'subtitle', 'serviceDetails', 'textContent', 'description', 'serviceButton'])
-            ->and($view['nodes'][3])->toBe(['id' => 'title', 'label' => 'Title'])
+            ->and(array_column($view['nodes'], 'id'))->toBe(['section', 'container', 'headingRow', 'heading', 'subtitle', 'demoPanel', 'productDemo', 'articles', 'article', 'title', 'paragraph'])
+            ->and($view['nodes'][9])->toBe(['id' => 'title', 'label' => 'Title'])
             ->and($view['breakpoints'])->toBe(['base', 'sm', 'md', 'lg', 'xl'])
             ->and($view['commands'])->toBe([]);
     });
@@ -174,9 +174,9 @@ describe('an item', function () {
 
     it('shows an import nobody touched yet, with no item row and nothing to fix', function () {
         [$api] = fl_ln_api();
-        $view = $api->item(FL_LN_FILE, '251:917')->data;
+        $view = $api->item(FL_LN_FILE, '92:30')->data;
 
-        expect($view['ref']['handle'])->toBe('ilumnia-hero')
+        expect($view['ref']['handle'])->toBe('home-hero')
             ->and($view['item'])->toBeNull()
             ->and($view['station'])->toBe('check')
             ->and($view['problems'])->toBe([])
@@ -204,7 +204,7 @@ describe('an item', function () {
 
         expect(fl_la_sent($api->item(FL_LN_FILE, '9:9'))[0])->toBe(404)
             ->and(fl_la_sent($api->item(FL_LN_FILE, '9:9'))[1]['errors'][0]['path'])->toBe('node')
-            ->and(fl_la_sent($api->item(FL_LN_FILE, FL_LN_NODE, 'ilumnia-hero'))[0])->toBe(404)
+            ->and(fl_la_sent($api->item(FL_LN_FILE, FL_LN_NODE, 'home-hero'))[0])->toBe(404)
             ->and(fl_la_sent($api->item(FL_LN_FILE, FL_LN_NODE, FL_LN_HANDLE))[0])->toBe(200)
             ->and(fl_la_sent($api->item('OtherFile9', FL_LN_NODE))[0])->toBe(404);
     });
@@ -217,7 +217,7 @@ describe('a letter-case variant of a file key (SECURITY-REVIEW-2026-11.md F19)',
         fl_ln_checked($line);
         $rows = [count($tables->of(LineStore::ITEMS)), count($tables->of(LineStore::PROBLEMS)), count($tables->of(LineStore::EVENTS))];
         $variant = strtolower(FL_LN_FILE);
-        $flipped = (ctype_upper(FL_LN_FILE[0]) ? strtolower(FL_LN_FILE[0]) : strtoupper(FL_LN_FILE[0])) . substr(FL_LN_FILE, 1);
+        $flipped = (string) preg_replace_callback('/[A-Za-z]/', static fn (array $m): string => ctype_upper($m[0]) ? strtolower($m[0]) : strtoupper($m[0]), FL_LN_FILE, 1);
         $called = false;
 
         expect(fl_la_sent($api->forget($variant, true))[0])->toBe(404)
@@ -383,7 +383,7 @@ describe('a person\'s problems', function () {
         $range = fl_la_problem($line, 'range.overflow');
         $resolved = $api->closeProblem(FL_LN_FILE, FL_LN_NODE, null, $off, ['status' => 'resolved'], 7);
         $dismissed = $api->closeProblem(FL_LN_FILE, FL_LN_NODE, null, $range, ['status' => 'dismissed'], 7);
-        $hero = $api->addProblem(FL_LN_FILE, '251:917', null, ['message' => 'Hero', 'target' => 'figma'], 7)->data['result']['id'];
+        $hero = $api->addProblem(FL_LN_FILE, '92:30', null, ['message' => 'Hero', 'target' => 'figma'], 7)->data['result']['id'];
 
         expect($resolved->data['result'])->toMatchArray(['status' => 'resolved', 'resolvedBy' => 7])
             ->and($dismissed->data['result']['status'])->toBe('dismissed')
@@ -403,7 +403,7 @@ describe('a delivery', function () {
         expect($status)->toBe(200)
             ->and($result['channel'])->toBe('report')
             ->and($result['posted'])->toBe([])
-            ->and($result['output'])->toStartWith("# Import review: “03 / Services” (ilumnia-services)\n")
+            ->and($result['output'])->toStartWith("# Import review: “Entries showcase” (home-entries)\n")
             ->and($result['output'])->toContain('- Problems to fix: 14 (14 open, 0 sent)')
             ->and($body['data']['view']['counts']['sent'])->toBe(0);
     });
@@ -439,9 +439,9 @@ describe('a sync', function () {
         expect($status)->toBe(200)
             ->and(array_column($source->calls, 0))->toBe(['file', 'nodes', 'nodes'])
             ->and(max(array_map('count', array_column(array_slice($source->calls, 1), 2))))->toBeLessThanOrEqual(FigmaSync::CHUNK)
-            ->and($sync)->toMatchArray(['fileKey' => FL_LN_FILE, 'fileName' => 'Ilumnia Duplicate claude code', 'version' => '2413', 'lastModified' => '2026-10-23T09:00:00Z', 'sets' => 11, 'calls' => 3])
-            ->and($sync['warnings'])->toBe([['nodeId' => '251:917', 'name' => '01', 'code' => 'sync.set.missing', 'message' => 'The file has no node 251:917: it was deleted, or moved to another file.']])
-            ->and($file['counts'])->toBe(['design' => 7, 'ready' => 1, 'check' => 1, 'review' => 0, 'ok' => 0])
+            ->and($sync)->toMatchArray(['fileKey' => FL_LN_FILE, 'fileName' => 'Fields Library — Editor style guide', 'version' => '2413', 'lastModified' => '2026-10-23T09:00:00Z', 'sets' => 11, 'calls' => 3])
+            ->and($sync['warnings'])->toBe([['nodeId' => '92:30', 'name' => 'Hero', 'code' => 'sync.set.missing', 'message' => 'The file has no node 92:30: it was deleted, or moved to another file.']])
+            ->and($file['counts'])->toBe(['design' => 5, 'ready' => 3, 'check' => 1, 'review' => 0, 'ok' => 0])
             ->and(array_keys($rows))->not->toContain('3000:2', '3000:3')
             ->and($rows['3000:1'])->toMatchArray(['name' => 'Testimonials', 'imported' => false, 'station' => 'ready', 'figmaStatus' => 'ready'])
             ->and($rows[FL_LN_NODE])->toMatchArray(['station' => 'design', 'figmaStatus' => 'none'])
@@ -508,7 +508,7 @@ describe('without the line\'s tables', function () {
         expect(array_map(static fn ($o): int => fl_la_sent($o)[0], $answers))->toBe([503, 503, 503, 503, 503, 503])
             ->and(array_unique(array_map(static fn ($o): string => $o->errors[0]['code'], $answers)))->toBe([LineApi::E_UNAVAILABLE])
             ->and($tables->of(LineStore::ITEMS))->toBe([])
-            ->and($api->files()[0]['counts']['check'])->toBe(8);
+            ->and($api->files()[0]['counts']['check'])->toBe(6);
     });
 });
 

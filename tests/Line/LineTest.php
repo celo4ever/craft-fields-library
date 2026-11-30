@@ -18,16 +18,16 @@ require_once __DIR__ . '/support.php';
 // adds the automatic problems; a person's verdicts and problems; the history; the board; a channel's delivery.
 
 // Pre:  $over replaces the reference's fields
-// Post: returns the reference of the ilumnia-services import (imported, import fingerprint FL_FP_1)
+// Post: returns the reference of the home-entries import (imported, import fingerprint FL_FP_1)
 function fl_li_ref(array $over = []): ItemRef
 {
-    $in = $over + ['fileKey' => FL_LN_FILE, 'nodeId' => FL_LN_NODE, 'name' => '03 / Services', 'handle' => FL_LN_HANDLE, 'imported' => true, 'importHash' => FL_FP_1];
+    $in = $over + ['fileKey' => FL_LN_FILE, 'nodeId' => FL_LN_NODE, 'name' => 'Entries showcase', 'handle' => FL_LN_HANDLE, 'imported' => true, 'importHash' => FL_FP_1];
 
     return new ItemRef($in['fileKey'], $in['nodeId'], $in['name'], $in['handle'], $in['imported'], $in['importHash']);
 }
 
 // Pre:  none
-// Post: returns the drafts of the ilumnia-services plan with its added issues and, when $fidelity, the verify report
+// Post: returns the drafts of the home-entries plan with its added issues and, when $fidelity, the verify report
 function fl_li_drafts(bool $fidelity = true): array
 {
     [$structure, $styles, $content] = fl_ln_plan();
@@ -66,7 +66,7 @@ describe('a check', function () use ($all) {
 
         expect([$result['added'], $result['kept'], $result['reopened'], $result['resolved']])->toBe([14, 0, 0, 0])
             ->and($result['station'])->toBe('check')
-            ->and($result['item']['name'])->toBe('03 / Services')
+            ->and($result['item']['name'])->toBe('Entries showcase')
             ->and([$item['fileKey'], $item['nodeId'], $item['figmaStatus'], $item['verdict'] ?? null])->toBe([FL_LN_FILE, FL_LN_NODE, 'unknown', null])
             ->and(array_unique(array_column($result['problems'], 'status')))->toBe(['open'])
             ->and(array_count_values(array_column($result['problems'], 'target')))->toBe(['figma' => 4, 'importer' => 10])
@@ -86,7 +86,7 @@ describe('a check', function () use ($all) {
         $line->closeProblem($ref, $ids['translate.grid.align'], 'dismissed', 3);
         $line->moveProblem($ref, $ids['model.list.empty'], 'preset', 3);
         $line->closeProblem($ref, $ids['contract.layout'], 'resolved', 3);
-        $manual = $line->addProblem($ref, 'The hover is too slow.', 'importer', 'cardService', null, null, null, 3)->data;
+        $manual = $line->addProblem($ref, 'The hover is too slow.', 'importer', 'article', null, null, null, 3)->data;
 
         // The second plan: the contract tree fixed in Figma, a new warning, the verify report still read.
         [$structure, $styles, $content] = fl_ln_plan();
@@ -147,12 +147,12 @@ describe('a check', function () use ($all) {
         $drafts = fl_li_drafts();
         foreach ($drafts as $i => $draft) {
             if ($draft['code'] === 'contract.layout') {
-                $drafts[$i]['message'] = 'C8 · S3: “Cards” still has a maximum width.';
+                $drafts[$i]['message'] = 'C8 · S3: “Articles” still has a maximum width.';
             }
         }
         $after = array_column($line->check($ref, $drafts, $all, null)['problems'], null, 'code');
 
-        expect($after['contract.layout']['message'])->toBe('C8 · S3: “Cards” still has a maximum width.')
+        expect($after['contract.layout']['message'])->toBe('C8 · S3: “Articles” still has a maximum width.')
             ->and($after['contract.layout']['target'])->toBe('importer')
             ->and($after['contract.layout']['id'])->toBe($ids['contract.layout']);
     });
@@ -304,7 +304,7 @@ describe('a verdict', function () use ($all) {
         $long = $line->verdict(fl_li_ref(), 'review', str_repeat('x', 5001), null);
 
         expect([$notImported->errors[0]['path'], $notImported->errors[0]['code']])->toBe(['verdict', 'not_imported'])
-            ->and($notImported->errors[0]['message'])->toBe('Figma node 2087:4348 of file aBO6tKTGKPyZFnKAWRG9Vn has no package to judge: build it first.')
+            ->and($notImported->errors[0]['message'])->toBe('Figma node 93:38 of file 8VW2gunA28l3ZGMtMl1Y9X has no package to judge: build it first.')
             ->and([$unknown->errors[0]['path'], $unknown->errors[0]['code']])->toBe(['verdict', 'invalid_value'])
             ->and([$long->errors[0]['path'], $long->errors[0]['code']])->toBe(['note', 'invalid_value'])
             ->and($tables->rows)->toBe([LineStore::ITEMS => [], LineStore::PROBLEMS => [], LineStore::EVENTS => []]);
@@ -315,13 +315,13 @@ describe('a person\'s problems', function () use ($all) {
     it('adds a manual problem at the target chosen, placed as given, and records it', function () {
         $tables = new MemoryTables();
         $line = new Line($tables->store());
-        $added = $line->addProblem(fl_li_ref(), '  The button is the wrong blue.  ', 'figma', 'serviceButton', 'I220:4229;2021:4274;303:218', 'p-uid', 'lg', 4);
+        $added = $line->addProblem(fl_li_ref(), '  The button is the wrong blue.  ', 'figma', 'productDemo', 'I220:4229;2021:4274;303:218', 'p-uid', 'lg', 4);
         $event = $tables->of(LineStore::EVENTS)[0];
 
         expect($added->ok)->toBeTrue()
             ->and(array_intersect_key($added->data, array_flip(['source', 'code', 'severity', 'message', 'target', 'cmsNode', 'figmaNodeId', 'presetUid', 'breakpoint', 'key', 'status', 'createdBy'])))->toBe([
                 'source' => 'manual', 'code' => null, 'severity' => null, 'message' => 'The button is the wrong blue.', 'target' => 'figma',
-                'figmaNodeId' => 'I220:4229;2021:4274;303:218', 'cmsNode' => 'serviceButton', 'presetUid' => 'p-uid', 'breakpoint' => 'lg', 'key' => null, 'status' => 'open', 'createdBy' => 4,
+                'figmaNodeId' => 'I220:4229;2021:4274;303:218', 'cmsNode' => 'productDemo', 'presetUid' => 'p-uid', 'breakpoint' => 'lg', 'key' => null, 'status' => 'open', 'createdBy' => 4,
             ])
             ->and($added->data['dateCreated'])->toBe('2026-10-23T10:00:00+00:00')
             ->and([$event['type'], json_decode($event['data'], true), $event['userId']])->toBe(['problem', ['action' => 'added', 'problem' => $added->data['id'], 'target' => 'figma'], 4]);
@@ -403,7 +403,7 @@ describe('a person\'s problems', function () use ($all) {
         $line->addProblem($other, 'Elsewhere.', 'figma', null, null, null, null, null);
 
         expect($line->closeProblem($other, $id, 'resolved', null)->errors[0]['code'])->toBe('not_found')
-            ->and($line->closeProblem($ref, 999, 'dismissed', null)->errors[0])->toBe(['path' => 'problem', 'code' => 'not_found', 'message' => 'Figma node 2087:4348 of file aBO6tKTGKPyZFnKAWRG9Vn has no problem #999.'])
+            ->and($line->closeProblem($ref, 999, 'dismissed', null)->errors[0])->toBe(['path' => 'problem', 'code' => 'not_found', 'message' => 'Figma node 93:38 of file 8VW2gunA28l3ZGMtMl1Y9X has no problem #999.'])
             ->and($line->closeProblem($ref, $id, 'open', null)->errors[0]['path'])->toBe('status')
             ->and($line->closeProblem($ref, $id, 'sent', null)->errors[0]['path'])->toBe('status')
             ->and($line->moveProblem($ref, $id, 'somewhere', null)->errors[0]['path'])->toBe('target')
@@ -432,22 +432,22 @@ describe('the board', function () use ($all) {
     it('gives every import its station and unresolved count, then the stored items no package names', function () use ($all) {
         $tables = new MemoryTables();
         $line = new Line($tables->store());
-        $services = fl_li_ref();
-        $hero = fl_li_ref(['nodeId' => '251:917', 'name' => '01', 'handle' => 'ilumnia-hero']);
+        $entries = fl_li_ref();
+        $hero = fl_li_ref(['nodeId' => '92:30', 'name' => 'Hero', 'handle' => 'home-hero']);
         $other = fl_li_ref(['fileKey' => 'K2', 'nodeId' => '9:9', 'name' => 'Card', 'handle' => 'kit-card']);
-        $line->check($services, fl_li_drafts(false), Line::PLAN_SOURCES, null);
+        $line->check($entries, fl_li_drafts(false), Line::PLAN_SOURCES, null);
         $line->verdict($hero, 'ok', null, null);
         $line->addProblem(fl_li_ref(['nodeId' => '77:1', 'name' => 'Next', 'imported' => false, 'handle' => null, 'importHash' => null]), 'Ready soon.', 'figma', null, null, null, null, null);
-        $board = $line->board([$hero, $services, $other]);
+        $board = $line->board([$hero, $entries, $other]);
         $row = static fn (array $r): string => ($r['ref']->handle ?? $r['ref']->nodeId) . " {$r['station']} {$r['unresolved']}";
 
-        expect(array_map($row, $board))->toBe(['ilumnia-hero ok 0', 'ilumnia-services check 8', 'kit-card check 0', '77:1 design 1'])
+        expect(array_map($row, $board))->toBe(['home-hero ok 0', 'home-entries check 8', 'kit-card check 0', '77:1 design 1'])
             ->and($board[3]['ref']->imported)->toBeFalse()
             ->and($board[3]['ref']->name)->toBe('Next')
-            ->and(array_map($row, $line->board([$hero, $services, $other], 'K2')))->toBe(['kit-card check 0'])
-            ->and($line->stations([$hero, $services, $other]))->toBe([
-                'ilumnia-hero' => ['station' => 'ok', 'openProblems' => 0],
-                'ilumnia-services' => ['station' => 'check', 'openProblems' => 8],
+            ->and(array_map($row, $line->board([$hero, $entries, $other], 'K2')))->toBe(['kit-card check 0'])
+            ->and($line->stations([$hero, $entries, $other]))->toBe([
+                'home-hero' => ['station' => 'ok', 'openProblems' => 0],
+                'home-entries' => ['station' => 'check', 'openProblems' => 8],
                 'kit-card' => ['station' => 'check', 'openProblems' => 0],
             ]);
     });
@@ -515,7 +515,7 @@ describe('a channel\'s delivery', function () use ($all) {
 
         expect($tables->rows)->toBe($before)
             ->and($delivery->refs)->toBe([])
-            ->and($delivery->output)->toStartWith('# Import review: “03 / Services” (ilumnia-services)');
+            ->and($delivery->output)->toStartWith('# Import review: “Entries showcase” (home-entries)');
     });
 
     it('reports an item the line has no row of yet, with no problem', function () {
@@ -533,7 +533,7 @@ describe('recordSync', function () {
         $line = new Line($tables->store());
         $part = ['nodeId' => '9:1', 'name' => 'Card / Step', 'figmaStatus' => 'none', 'figmaHash' => FL_FP_1];
         $marked = ['nodeId' => '9:2', 'name' => 'Testimonials', 'figmaStatus' => 'ready', 'figmaHash' => FL_FP_2];
-        $imported = ['nodeId' => FL_LN_NODE, 'name' => '03 / Services', 'figmaStatus' => 'none', 'figmaHash' => FL_FP_1];
+        $imported = ['nodeId' => FL_LN_NODE, 'name' => 'Entries showcase', 'figmaStatus' => 'none', 'figmaHash' => FL_FP_1];
 
         expect($line->recordSync(FL_LN_FILE, $part, false))->toBeNull()
             ->and($line->recordSync(FL_LN_FILE, $marked, false)['figmaStatus'])->toBe('ready')
@@ -562,7 +562,7 @@ describe('recordSync', function () {
     it('keeps the fingerprint of a set whose answer was not read, so a too large answer hides no design change (SECURITY-REVIEW-2026-11.md F20)', function () {
         $tables = new MemoryTables();
         $line = new Line($tables->store());
-        $set = ['nodeId' => FL_LN_NODE, 'name' => '03 / Services', 'figmaStatus' => 'ready', 'figmaHash' => FL_FP_1, 'read' => true];
+        $set = ['nodeId' => FL_LN_NODE, 'name' => 'Entries showcase', 'figmaStatus' => 'ready', 'figmaHash' => FL_FP_1, 'read' => true];
         $line->recordSync(FL_LN_FILE, $set, true);
         $line->recordSync(FL_LN_FILE, ['figmaHash' => null, 'read' => false] + $set, true);
         $line->recordSync(FL_LN_FILE, ['figmaStatus' => 'none', 'figmaHash' => null, 'read' => false] + $set, true);
@@ -579,10 +579,10 @@ describe('recordPull', function () {
     it('takes the fingerprint a pull read, so a sync older than the pull does not send its fresh import back to Ready to import', function () {
         $tables = new MemoryTables();
         $line = new Line($tables->store());
-        $line->recordSync(FL_LN_FILE, ['nodeId' => FL_LN_NODE, 'name' => '03 / Services', 'figmaStatus' => 'ready', 'figmaHash' => FL_FP_1], true);
+        $line->recordSync(FL_LN_FILE, ['nodeId' => FL_LN_NODE, 'name' => 'Entries showcase', 'figmaStatus' => 'ready', 'figmaHash' => FL_FP_1], true);
         $fresh = fl_li_ref(['importHash' => FL_FP_2]);
         $stale = Line::station($fresh, $line->item($fresh), []);
-        $row = $line->recordPull(FL_LN_FILE, FL_LN_NODE, '03 / Services', FL_FP_2);
+        $row = $line->recordPull(FL_LN_FILE, FL_LN_NODE, 'Entries showcase', FL_FP_2);
 
         expect($stale)->toBe('ready')
             ->and($row['figmaHash'])->toBe(FL_FP_2)
@@ -592,7 +592,7 @@ describe('recordPull', function () {
                 ['figmaStatus' => 'ready', 'figmaHash' => FL_FP_1],
                 ['figmaStatus' => 'ready', 'figmaHash' => FL_FP_2],
             ])
-            ->and($line->recordPull(FL_LN_FILE, FL_LN_NODE, '03 / Services', FL_FP_2))->toMatchArray(['figmaHash' => FL_FP_2])
+            ->and($line->recordPull(FL_LN_FILE, FL_LN_NODE, 'Entries showcase', FL_FP_2))->toMatchArray(['figmaHash' => FL_FP_2])
             ->and($tables->of(LineStore::EVENTS))->toHaveCount(2);
     });
 
@@ -644,7 +644,7 @@ describe('the build a verdict is given on (launch decision 14)', function () {
     it('records the reference\'s build hash, and an import carries its fingerprint and its build', function () {
         $tables = new MemoryTables();
         $line = new Line($tables->store());
-        $ref = new ItemRef(FL_LN_FILE, FL_LN_NODE, '03 / Services', FL_LN_HANDLE, true, FL_FP_1, 'build-1');
+        $ref = new ItemRef(FL_LN_FILE, FL_LN_NODE, 'Entries showcase', FL_LN_HANDLE, true, FL_FP_1, 'build-1');
         $line->check($ref, fl_li_without(fl_li_drafts(false), ...array_column(fl_li_drafts(false), 'code')), [], null);
         $line->verdict($ref, 'review', null, 5);
 

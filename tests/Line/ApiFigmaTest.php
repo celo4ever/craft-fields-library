@@ -27,9 +27,9 @@ describe('Send to Figma from the CP', function () {
             ->and($figma->posts)->toHaveCount(1)
             ->and($figma->posts[0][0])->toBe(FL_LN_FILE)
             ->and($figma->posts[0][1])->toBe(FL_LN_NODE)
-            ->and($figma->posts[0][2])->toStartWith('CMS review of “03 / Services” (ilumnia-services): 4 problems to fix in Figma')
+            ->and($figma->posts[0][2])->toStartWith('CMS review of “Entries showcase” (home-entries): 4 problems to fix in Figma')
             ->and($figma->posts[0][2])->toContain('   Layer “')
-            ->and($figma->posts[0][2])->toEndWith('Review in the CMS: /admin/fields-library/imports/' . FL_LN_FILE . '/ilumnia-services/review')
+            ->and($figma->posts[0][2])->toEndWith('Review in the CMS: /admin/fields-library/imports/' . FL_LN_FILE . '/home-entries/review')
             ->and($body['data']['result']['output'])->toBe($figma->posts[0][2])
             ->and(array_unique(array_column($sent, 'channelRef')))->toBe(['c1'])
             ->and($view['channels'][1])->toBe(['key' => 'figma', 'takes' => 0, 'resends' => 4])
@@ -82,7 +82,7 @@ describe('Check Figma reading the comments back', function () {
             ->and($comments['error'])->toBeNull()
             ->and($comments['gone'])->toBe([])
             ->and($comments['resolved'])->toHaveCount(1)
-            ->and($comments['resolved'][0])->toMatchArray(['name' => '03 / Services', 'nodeId' => FL_LN_NODE, 'commentId' => 'c1', 'resolvedAt' => '2026-10-23T09:12:44Z'])
+            ->and($comments['resolved'][0])->toMatchArray(['name' => 'Entries showcase', 'nodeId' => FL_LN_NODE, 'commentId' => 'c1', 'resolvedAt' => '2026-10-23T09:12:44Z'])
             ->and($comments['resolved'][0]['problems'])->toHaveCount(4)
             ->and($view['counts'])->toBe(['open' => 10, 'sent' => 0, 'resolved' => 4, 'dismissed' => 0])
             ->and(array_column($tables->of(LineStore::EVENTS), 'type'))->toContain('comment_resolved');
@@ -116,7 +116,7 @@ describe('Check Figma reading the comments back', function () {
 });
 
 describe('an Ok links the set to its review page in Figma (§10.10)', function () {
-    $review = '/admin/fields-library/imports/' . FL_LN_FILE . '/ilumnia-services/review';
+    $review = '/admin/fields-library/imports/' . FL_LN_FILE . '/home-entries/review';
 
     it('posts the review page as the set\'s Dev resource once the Ok is saved', function () use ($review) {
         $figma = new FlLfDevResources();

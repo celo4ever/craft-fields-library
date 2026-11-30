@@ -48,21 +48,21 @@ function fl_cs_listed(array $comments): Response
 }
 
 // Pre:  none
-// Post: returns a root comment $id pinned on the ilumnia-services set, resolved at $resolvedAt (null: open)
+// Post: returns a root comment $id pinned on the home-entries set, resolved at $resolvedAt (null: open)
 function fl_cs_comment(string $id, ?string $resolvedAt, string $parent = ''): array
 {
     return ['id' => $id, 'file_key' => FL_LN_FILE, 'parent_id' => $parent, 'user' => ['handle' => 'Anna'], 'created_at' => '2026-10-23T08:30:00Z', 'resolved_at' => $resolvedAt, 'message' => 'CMS review…', 'client_meta' => ['node_id' => FL_LN_NODE, 'node_offset' => ['x' => 0, 'y' => 0]]];
 }
 
 // Pre:  $fileKey is a Figma file key
-// Post: returns the links of the ilumnia-services item of that file
+// Post: returns the links of the home-entries item of that file
 function fl_cs_links(string $fileKey = FL_LN_FILE): Links
 {
     return new Links($fileKey, FL_LN_HANDLE, static fn (string $path, array $query): string => "https://site.test/admin/{$path}");
 }
 
 // Pre:  $fileKeys are Figma files; $comments maps each to the comment id its Figma problems are sent in
-// Post: returns [the line over $tables, the references by file] after, in each file, a check of the ilumnia-services
+// Post: returns [the line over $tables, the references by file] after, in each file, a check of the home-entries
 //       plan (four problems to fix in Figma, #1 #2 #3 #5 in the first file) and their delivery to Figma
 function fl_cs_sent(MemoryTables $tables, array $comments): array
 {
@@ -70,7 +70,7 @@ function fl_cs_sent(MemoryTables $tables, array $comments): array
     $line = new Line($tables->store());
     $refs = [];
     foreach ($comments as $fileKey => $id) {
-        $refs[$fileKey] = new ItemRef($fileKey, FL_LN_NODE, '03 / Services', FL_LN_HANDLE, true, FL_FP_1);
+        $refs[$fileKey] = new ItemRef($fileKey, FL_LN_NODE, 'Entries showcase', FL_LN_HANDLE, true, FL_FP_1);
         $line->check($refs[$fileKey], Ingest::problems(FL_LN_HANDLE, $structure, $styles, $content, null), Line::PLAN_SOURCES, null);
         [$figma] = fl_cs_rest([new Response(200, [], json_encode(['id' => $id], JSON_THROW_ON_ERROR))]);
         $line->deliver(new FigmaCommentChannel($figma), $refs[$fileKey], fl_cs_links($fileKey), null);
@@ -94,7 +94,7 @@ function fl_cs_statuses(Line $line, ItemRef $ref): array
 }
 
 // Pre:  none
-// Post: returns a Figma source answering every file with one page holding the ilumnia-services set (no variant), so a
+// Post: returns a Figma source answering every file with one page holding the home-entries set (no variant), so a
 //       sync of several files reads each
 function fl_cs_source(): FigmaSource
 {
@@ -102,7 +102,7 @@ function fl_cs_source(): FigmaSource
         public function nodes(string $fileKey, array $ids): array
         {
             return ['name' => "File {$fileKey}", 'version' => '1', 'lastModified' => '2026-10-23T08:00:00Z', 'nodes' => array_combine($ids, array_map(static fn (string $id): array => [
-                'document' => ['id' => $id, 'name' => '03 / Services', 'type' => 'COMPONENT_SET', 'children' => [['id' => "{$id}0", 'name' => 'Breakpoint=Mobile', 'type' => 'COMPONENT', 'children' => []]]],
+                'document' => ['id' => $id, 'name' => 'Entries showcase', 'type' => 'COMPONENT_SET', 'children' => [['id' => "{$id}0", 'name' => 'Breakpoint=Mobile', 'type' => 'COMPONENT', 'children' => []]]],
                 'components' => [], 'componentSets' => [], 'styles' => [],
             ], $ids))];
         }
@@ -125,7 +125,7 @@ function fl_cs_source(): FigmaSource
         public function file(string $fileKey, int $depth): array
         {
             return ['name' => "File {$fileKey}", 'version' => '1', 'lastModified' => '2026-10-23T08:00:00Z', 'document' => ['id' => '0:0', 'type' => 'DOCUMENT', 'children' => [
-                ['id' => '0:1', 'name' => 'Library', 'type' => 'CANVAS', 'children' => [['id' => FL_LN_NODE, 'name' => '03 / Services', 'type' => 'COMPONENT_SET', 'children' => []]]],
+                ['id' => '0:1', 'name' => 'Library', 'type' => 'CANVAS', 'children' => [['id' => FL_LN_NODE, 'name' => 'Entries showcase', 'type' => 'COMPONENT_SET', 'children' => []]]],
             ]]];
         }
     };
@@ -200,7 +200,7 @@ describe('a comment resolved in Figma', function () {
         $tables->rows[LineStore::ITEMS][1] = ['figmaStatus' => 'ready', 'figmaHash' => FL_FP_2] + $tables->rows[LineStore::ITEMS][1];
         $ready = $station($ref);
         // Rebuilt from it, the import is checked again (rule 4).
-        $rebuilt = $station(new ItemRef(FL_LN_FILE, FL_LN_NODE, '03 / Services', FL_LN_HANDLE, true, FL_FP_2));
+        $rebuilt = $station(new ItemRef(FL_LN_FILE, FL_LN_NODE, 'Entries showcase', FL_LN_HANDLE, true, FL_FP_2));
 
         expect([$before, $after, $ready, $rebuilt])->toBe(['review', 'review', 'ready', 'check']);
     });
@@ -222,10 +222,10 @@ describe('figma/sync reading the comments back', function () {
         $catalog = ImportCatalog::build([]);
         $report = FigmaController::syncReport(new FigmaSync(fl_cs_source()), $catalog, [FL_LN_FILE], new LineSyncRecorder($line, $catalog), $figma, fl_cs_t());
 
-        expect(end($report['lines']))->toBe('  comment 100 resolved in Figma (2026-10-23T09:12:44Z): 4 problem(s) of “03 / Services”, node 2087:4348, resolved; pull and build it again to check the fixes.')
+        expect(end($report['lines']))->toBe('  comment 100 resolved in Figma (2026-10-23T09:12:44Z): 4 problem(s) of “Entries showcase”, node 93:38, resolved; pull and build it again to check the fixes.')
             ->and([$report['errors'], $report['warnings']])->toBe([[], []])
             ->and(count($history))->toBe(1)
-            ->and([$history[0]['request']->getMethod(), (string) $history[0]['request']->getUri()])->toBe(['GET', 'https://api.figma.com/v1/files/aBO6tKTGKPyZFnKAWRG9Vn/comments'])
+            ->and([$history[0]['request']->getMethod(), (string) $history[0]['request']->getUri()])->toBe(['GET', 'https://api.figma.com/v1/files/8VW2gunA28l3ZGMtMl1Y9X/comments'])
             ->and($line->pendingComments(FL_LN_FILE))->toBe([])
             ->and(implode("\n", $report['lines']))->not->toContain(FL_CS_TOKEN);
     });
@@ -249,7 +249,7 @@ describe('figma/sync reading the comments back', function () {
         $catalog = ImportCatalog::build([]);
         $report = FigmaController::syncReport(new FigmaSync(fl_cs_source()), $catalog, [FL_LN_FILE, 'Other1'], new LineSyncRecorder($line, $catalog), $figma, fl_cs_t());
 
-        expect($report['warnings'])->toBe(["The Figma comments are not read back, so a comment resolved in Figma resolves none of its problems: Figma refused the file aBO6tKTGKPyZFnKAWRG9Vn (403: Invalid scope): FIGMA_TOKEN needs the scope file_comments:read and an account that can open the file. A personal access token's scopes are set when it is created, and it lasts 90 days at most: create a new one with the scope if it lacks it or expired."])
+        expect($report['warnings'])->toBe(["The Figma comments are not read back, so a comment resolved in Figma resolves none of its problems: Figma refused the file 8VW2gunA28l3ZGMtMl1Y9X (403: Invalid scope): FIGMA_TOKEN needs the scope file_comments:read and an account that can open the file. A personal access token's scopes are set when it is created, and it lasts 90 days at most: create a new one with the scope if it lacks it or expired."])
             ->and($report['errors'])->toBe([])
             ->and(count($history))->toBe(1)
             // Both files' sets are synced all the same.
@@ -265,7 +265,7 @@ describe('figma/sync reading the comments back', function () {
         $report = FigmaController::syncReport(new FigmaSync(fl_cs_source()), $catalog, [FL_LN_FILE, 'Other1'], new LineSyncRecorder($line, $catalog), $figma, fl_cs_t());
 
         expect($report['warnings'])->toBe([
-            "The Figma comments of the file aBO6tKTGKPyZFnKAWRG9Vn were not read: Figma's rate limit stopped the request on the file aBO6tKTGKPyZFnKAWRG9Vn (429): wait 20 seconds (Retry-After) and run it again.",
+            "The Figma comments of the file 8VW2gunA28l3ZGMtMl1Y9X were not read: Figma's rate limit stopped the request on the file 8VW2gunA28l3ZGMtMl1Y9X (429): wait 20 seconds (Retry-After) and run it again.",
             'The Figma comment 200 of the file Other1, where problems were sent, is no longer in Figma (its author deleted it): send them again with php craft fields-library/figma/review <handle> --send=figma --resend.',
         ])
             ->and(count($history))->toBe(2)

@@ -9,17 +9,17 @@ use celo4ever\fieldslibrary\tests\Presets\Support\Harness;
 require_once dirname(__DIR__) . '/Line/support.php';
 
 // Helpers of the CMS connector's tests (docs/figma/ASSEMBLY-LINE.md §12): the tools over the line's fixture import,
-// ilumnia-services, with its golden package and default preset stored in a presets harness under the Ilumnia
-// registry.
+// home-entries, with its golden package and default preset stored in a presets harness under the registry
+// of its design system, the Fields Library file's.
 
 
 // Pre:  none
-// Post: returns a presets harness over the ilumnia-services package and the Ilumnia registry, its default preset
+// Post: returns a presets harness over the home-entries package and its design system's registry, its default preset
 //       stored as the package ships it
 function fl_mcp_harness(): Harness
 {
     $packages = fl_fg_fixture(FL_LN_HANDLE . '/expected/package');
-    $harness = Harness::of(new ComponentLibrary(fl_fg_system('ilumnia')['registry'], ComponentLibrary::discover($packages)));
+    $harness = Harness::of(new ComponentLibrary(fl_fg_system('editor-style-guide')['registry'], ComponentLibrary::discover($packages)));
     $file = json_decode((string) file_get_contents("{$packages}/" . FL_LN_HANDLE . '/presets/default.json'), true, 512, JSON_THROW_ON_ERROR);
     $saved = $harness->manager()->save(Preset::fromConfig($file['component'], $file['uid'], $file + ['source' => Preset::SOURCE_DEFAULT]));
     expect($saved->ok)->toBeTrue(json_encode($saved->errors));

@@ -1,2 +1,2 @@
 502
-{"ok":false,"errors":[{"path":"fileKey","code":"figma_refused","message":"Figma has no file aBO6tKTGKPyZFnKAWRG9Vn (404)."}]}
+{"ok":false,"errors":[{"path":"fileKey","code":"figma_refused","message":"Figma has no file 8VW2gunA28l3ZGMtMl1Y9X (404)."}]}

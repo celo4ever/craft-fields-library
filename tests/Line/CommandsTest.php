@@ -43,29 +43,29 @@ function fl_cm_rest(array $responses): array
 }
 
 // Pre:  none
-// Post: returns the links of the ilumnia-services import, its CP URLs under https://site.test/admin/
+// Post: returns the links of the home-entries import, its CP URLs under https://site.test/admin/
 function fl_cm_links(): Links
 {
     return new Links(FL_LN_FILE, FL_LN_HANDLE, static fn (string $path, array $query): string => "https://site.test/admin/{$path}");
 }
 
 // Pre:  none
-// Post: returns the reference of the ilumnia-services import after a check of its plan on $line, which adds four
+// Post: returns the reference of the home-entries import after a check of its plan on $line, which adds four
 //       problems to fix in Figma and four for the importer
 function fl_cm_checked(Line $line): ItemRef
 {
-    $ref = new ItemRef(FL_LN_FILE, FL_LN_NODE, '03 / Services', FL_LN_HANDLE, true, 'f1');
+    $ref = new ItemRef(FL_LN_FILE, FL_LN_NODE, 'Entries showcase', FL_LN_HANDLE, true, 'f1');
     $line->check($ref, \celo4ever\fieldslibrary\line\Ingest::problems(FL_LN_HANDLE, ...fl_ln_plan(), fidelity: null), Line::PLAN_SOURCES, null);
 
     return $ref;
 }
 
 // Pre:  none
-// Post: returns the ImportCatalog source of the ilumnia-services package (the lock's), with the import fingerprint
+// Post: returns the ImportCatalog source of the home-entries package (the lock's), with the import fingerprint
 //       $fingerprint
 function fl_cm_source(?string $fingerprint = 'f1'): array
 {
-    return ['fileKey' => FL_LN_FILE, 'fileName' => 'Ilumnia Duplicate claude code', 'nodeId' => FL_LN_NODE, 'rootName' => '03 / Services', 'lastModified' => '2026-10-22T14:16:43Z', 'fingerprint' => $fingerprint];
+    return ['fileKey' => FL_LN_FILE, 'fileName' => 'Fields Library — Editor style guide', 'nodeId' => FL_LN_NODE, 'rootName' => 'Entries showcase', 'lastModified' => '2026-10-22T14:16:43Z', 'fingerprint' => $fingerprint];
 }
 
 describe('the item a handle names', function () {
@@ -75,11 +75,11 @@ describe('the item a handle names', function () {
         [$moved, $movedPlaces] = Subject::forCheck(FL_LN_HANDLE, $structure, ['nodeId' => '1:1'] + fl_cm_source(), ['ghost' => ['lg' => '9:9']]);
         [$fresh] = Subject::forCheck(FL_LN_HANDLE, $structure, null, []);
 
-        expect([$ref->fileKey, $ref->nodeId, $ref->name, $ref->handle, $ref->imported, $ref->importHash])->toBe([FL_LN_FILE, FL_LN_NODE, '03 / Services', FL_LN_HANDLE, true, 'f1'])
+        expect([$ref->fileKey, $ref->nodeId, $ref->name, $ref->handle, $ref->imported, $ref->importHash])->toBe([FL_LN_FILE, FL_LN_NODE, 'Entries showcase', FL_LN_HANDLE, true, 'f1'])
             ->and($places->has('ghost'))->toBeTrue()
             ->and([$moved->nodeId, $moved->imported, $moved->importHash])->toBe([FL_LN_NODE, false, null])
             ->and($movedPlaces->has('ghost'))->toBeFalse()
-            ->and([$fresh->nodeId, $fresh->name, $fresh->handle, $fresh->imported])->toBe([FL_LN_NODE, '03 / Services', FL_LN_HANDLE, false]);
+            ->and([$fresh->nodeId, $fresh->name, $fresh->handle, $fresh->imported])->toBe([FL_LN_NODE, 'Entries showcase', FL_LN_HANDLE, false]);
     });
 
     it('is for a review the package\'s node when there is one, else the plan\'s, else none', function () {
@@ -90,7 +90,7 @@ describe('the item a handle names', function () {
         expect([$package->nodeId, $package->imported, $package->importHash])->toBe(['1:1', true, null])
             // The plan is of another node, so only the lock places the package's nodes.
             ->and($places->figmaId('title', 'lg'))->toBe('9:9')
-            ->and($places->has('cards'))->toBeFalse()
+            ->and($places->has('articles'))->toBeFalse()
             ->and([$plan->nodeId, $plan->imported])->toBe([FL_LN_NODE, false])
             ->and(Subject::forReview(FL_LN_HANDLE, null, null, []))->toBeNull()
             ->and(Subject::forReview(FL_LN_HANDLE, null, ['source' => []], []))->toBeNull();
@@ -100,21 +100,21 @@ describe('the item a handle names', function () {
 describe('figma/check', function () {
     it('prints the counts, the station, the verify report\'s state and each problem to fix', function () {
         $line = new Line((new MemoryTables())->store());
-        $ref = new ItemRef(FL_LN_FILE, FL_LN_NODE, '03 / Services', FL_LN_HANDLE, true, 'f1');
+        $ref = new ItemRef(FL_LN_FILE, FL_LN_NODE, 'Entries showcase', FL_LN_HANDLE, true, 'f1');
         [$structure, $styles, $content] = fl_ln_plan();
         $result = $line->check($ref, \celo4ever\fieldslibrary\line\Ingest::problems(FL_LN_HANDLE, $structure, $styles, $content, null), Line::PLAN_SOURCES, null);
         $lines = FigmaController::checkReport(FL_LN_HANDLE, $result, ['fidelity' => false, 'stale' => false], fl_cm_t());
 
         expect(array_slice($lines, 0, 5))->toBe([
-            'ilumnia-services: 8 problem(s) to fix; this check added 8, found 0 again, reopened 0 and resolved 0.',
+            'home-entries: 8 problem(s) to fix; this check added 8, found 0 again, reopened 0 and resolved 0.',
             '  station: To check',
-            '  verify report: none, so the render was not checked: run vendor/bin/figma-verify ilumnia-services, then check again.',
-            '    #1 open → figma  contract.tree: C2 · S9: “Background” is in Desktop but not in Mobile.',
+            '  verify report: none, so the render was not checked: run vendor/bin/figma-verify home-entries, then check again.',
+            '    #1 open → figma  contract.tree: C2 · S9: “Thumbnail” is in Desktop but not in Mobile.',
             '    #2 open → figma  interpret.layer.unsupported: Vector “Icon” is left out: the CMS draws no vector.',
         ])
-            ->and($lines[6])->toBe('    #4 open → importer  translate.grid.align [cardService] md: “Card Service” sits at the end of its grid cell in Figma.')
+            ->and($lines[6])->toBe('    #4 open → importer  translate.grid.align [article] base: “Article” sits at the end of its grid cell in Figma.')
             ->and($lines[7])->toBe('    #5 open → figma  contract.token [title]: C4 · S2: the padding of 13 px is bound to no spacing variable.')
-            ->and(end($lines))->toBe('  next: php craft fields-library/figma/review ilumnia-services --report, the problems for Claude Code; a person then gives the verdict (--ok, --changes).')
+            ->and(end($lines))->toBe('  next: php craft fields-library/figma/review home-entries --report, the problems for Claude Code; a person then gives the verdict (--ok, --changes).')
             ->and(count($lines))->toBe(12)
             ->and(FigmaController::checkReport('x', ['problems' => [], 'station' => 'design', 'added' => 0, 'kept' => 0, 'reopened' => 0, 'resolved' => 2], ['fidelity' => true, 'stale' => true], fl_cm_t()))->toBe([
                 'x: 0 problem(s) to fix; this check added 0, found 0 again, reopened 0 and resolved 2.',
@@ -146,34 +146,34 @@ describe('figma/check', function () {
 describe('figma/status', function () {
     it('prints each file\'s station counts, then its items by station, the ones not imported with their pull command', function () {
         $line = new Line((new MemoryTables())->store());
-        $services = new ItemRef(FL_LN_FILE, FL_LN_NODE, '03 / Services', FL_LN_HANDLE, true, 'f1');
-        $hero = new ItemRef(FL_LN_FILE, '251:917', '01', 'ilumnia-hero', true, null);
+        $entries = new ItemRef(FL_LN_FILE, FL_LN_NODE, 'Entries showcase', FL_LN_HANDLE, true, 'f1');
+        $hero = new ItemRef(FL_LN_FILE, '92:30', 'Hero', 'home-hero', true, null);
         $kit = new ItemRef('Kit1', '9:1', 'Kit / Tags', 'kit-tags', true, null);
-        $line->check($services, \celo4ever\fieldslibrary\line\Ingest::problems(FL_LN_HANDLE, ...fl_ln_plan(), fidelity: null), Line::PLAN_SOURCES, null);
+        $line->check($entries, \celo4ever\fieldslibrary\line\Ingest::problems(FL_LN_HANDLE, ...fl_ln_plan(), fidelity: null), Line::PLAN_SOURCES, null);
         $line->verdict($hero, 'ok', null, null);
         $line->addProblem(new ItemRef(FL_LN_FILE, '77:1', 'Next'), 'Ready soon.', 'figma', null, null, null, null, null);
         $line->addProblem(new ItemRef('Loose', '5:5', 'Elsewhere'), 'A thought.', 'figma', null, null, null, null, null);
-        $names = [FL_LN_FILE => 'Ilumnia Duplicate claude code', 'Kit1' => 'agency kit'];
+        $names = [FL_LN_FILE => 'Fields Library — Editor style guide', 'Kit1' => 'agency kit'];
 
-        expect(FigmaController::statusReport($line->board([$hero, $services, $kit]), $names, null, fl_cm_t()))->toBe([
+        expect(FigmaController::statusReport($line->board([$hero, $entries, $kit]), $names, null, fl_cm_t()))->toBe([
             'agency kit (Kit1)',
             '  In design 0 · Ready to import 0 · To check 1 · Review 0 · Ok 0',
             '  To check:',
             '    kit-tags  “Kit / Tags”, node 9:1, 0 problem(s) to fix',
-            'Ilumnia Duplicate claude code (aBO6tKTGKPyZFnKAWRG9Vn)',
+            'Fields Library — Editor style guide (8VW2gunA28l3ZGMtMl1Y9X)',
             '  In design 1 · Ready to import 0 · To check 1 · Review 0 · Ok 1',
             '  In design:',
-            '    “Next”, node 77:1, not imported, 1 problem(s) to fix: php craft fields-library/figma/pull aBO6tKTGKPyZFnKAWRG9Vn/77:1 --handle=<handle>',
+            '    “Next”, node 77:1, not imported, 1 problem(s) to fix: php craft fields-library/figma/pull 8VW2gunA28l3ZGMtMl1Y9X/77:1 --handle=<handle>',
             '  To check:',
-            '    ilumnia-services  “03 / Services”, node 2087:4348, 8 problem(s) to fix',
+            '    home-entries  “Entries showcase”, node 93:38, 8 problem(s) to fix',
             '  Ok:',
-            '    ilumnia-hero  “01”, node 251:917, 0 problem(s) to fix',
+            '    home-hero  “Hero”, node 92:30, 0 problem(s) to fix',
             'Figma file (Loose)',
             '  In design 1 · Ready to import 0 · To check 0 · Review 0 · Ok 0',
             '  In design:',
             '    “Elsewhere”, node 5:5, not imported, 1 problem(s) to fix: php craft fields-library/figma/pull Loose/5:5 --handle=<handle>',
         ])
-            ->and(FigmaController::statusReport($line->board([$hero, $services, $kit], 'Kit1'), $names, 'Kit1', fl_cm_t()))->toHaveCount(4)
+            ->and(FigmaController::statusReport($line->board([$hero, $entries, $kit], 'Kit1'), $names, 'Kit1', fl_cm_t()))->toHaveCount(4)
             ->and(FigmaController::statusReport([], [], null, fl_cm_t()))->toBe(['The line is empty: no component is imported from Figma, and no item was checked or reviewed.'])
             ->and(FigmaController::statusReport([], [], 'K9', fl_cm_t()))->toBe(['The line has nothing of the Figma file K9.']);
     });
@@ -182,31 +182,31 @@ describe('figma/status', function () {
 describe('figma/review', function () {
     it('reads a verdict as current only on the build it was given on, its fingerprint alone not enough (launch decision 14)', function () {
         $line = new Line((new MemoryTables())->store([3 => 'Alex']));
-        $given = new ItemRef(FL_LN_FILE, FL_LN_NODE, '03 / Services', FL_LN_HANDLE, true, 'f1', 'b1');
+        $given = new ItemRef(FL_LN_FILE, FL_LN_NODE, 'Entries showcase', FL_LN_HANDLE, true, 'f1', 'b1');
         $line->verdict($given, 'review', null, 3);
         $verdictOf = static fn (ItemRef $ref): string => FigmaController::reviewReport($ref, $line->item($ref), [], [], fl_cm_t())[2];
 
         expect($verdictOf($given))->toBe('  verdict: Needs changes on the import b1 (2026-10-23T10:00:00+00:00)')
-            ->and($verdictOf(new ItemRef(FL_LN_FILE, FL_LN_NODE, '03 / Services', FL_LN_HANDLE, true, 'f1', 'b2')))->toBe('  verdict: Needs changes on the import b1 (2026-10-23T10:00:00+00:00), an earlier import');
+            ->and($verdictOf(new ItemRef(FL_LN_FILE, FL_LN_NODE, 'Entries showcase', FL_LN_HANDLE, true, 'f1', 'b2')))->toBe('  verdict: Needs changes on the import b1 (2026-10-23T10:00:00+00:00), an earlier import');
     });
 
     it('prints the item: its station, verdict, problems to fix, history and actions', function () {
         $tables = new MemoryTables();
         $line = new Line($tables->store([3 => 'Alex']));
-        $ref = new ItemRef(FL_LN_FILE, FL_LN_NODE, '03 / Services', FL_LN_HANDLE, true, 'f2');
-        $first = $line->addProblem($ref, "The hover is too slow.\nAnd too dark.", 'preset', 'cardService', null, null, 'lg', 3)->data;
+        $ref = new ItemRef(FL_LN_FILE, FL_LN_NODE, 'Entries showcase', FL_LN_HANDLE, true, 'f2');
+        $first = $line->addProblem($ref, "The hover is too slow.\nAnd too dark.", 'preset', 'article', null, null, 'lg', 3)->data;
         $line->addProblem($ref, 'Fine after all.', 'figma', null, null, null, null, null);
         $line->closeProblem($ref, $first['id'] + 1, 'dismissed', null);
-        $line->verdict(new ItemRef(FL_LN_FILE, FL_LN_NODE, '03 / Services', FL_LN_HANDLE, true, 'f1'), 'review', 'Cards too tight.', 3);
+        $line->verdict(new ItemRef(FL_LN_FILE, FL_LN_NODE, 'Entries showcase', FL_LN_HANDLE, true, 'f1'), 'review', 'Cards too tight.', 3);
         $item = $line->item($ref);
         $lines = FigmaController::reviewReport($ref, $item, $line->problems($item['id']), $line->history($item['id']), fl_cm_t());
 
         expect($lines)->toBe([
-            'ilumnia-services (“03 / Services”): Figma aBO6tKTGKPyZFnKAWRG9Vn/2087:4348, imported',
+            'home-entries (“Entries showcase”): Figma 8VW2gunA28l3ZGMtMl1Y9X/93:38, imported',
             '  station: To check',
             '  verdict: Needs changes on the import f1 (2026-10-23T10:00:00+00:00), an earlier import: Cards too tight.',
             '  problems: 1 open, 0 sent, 0 resolved, 1 dismissed',
-            '    #1 open → preset  manual [cardService] lg: The hover is too slow.',
+            '    #1 open → preset  manual [article] lg: The hover is too slow.',
             '  history:',
             '    2026-10-23T10:00:00+00:00 problem {"action":"added","problem":1,"target":"preset"} (Alex)',
             '    2026-10-23T10:00:00+00:00 problem {"action":"added","problem":2,"target":"figma"}',
@@ -225,8 +225,8 @@ describe('figma/review', function () {
 
     it('prints what an action did and the station, or each refusal with the problems still to fix', function () {
         $line = new Line((new MemoryTables())->store());
-        $ref = new ItemRef(FL_LN_FILE, FL_LN_NODE, '03 / Services', FL_LN_HANDLE, true, 'f1');
-        $added = $line->addProblem($ref, 'The hover is too slow.', 'preset', 'cardService', null, null, null, null);
+        $ref = new ItemRef(FL_LN_FILE, FL_LN_NODE, 'Entries showcase', FL_LN_HANDLE, true, 'f1');
+        $added = $line->addProblem($ref, 'The hover is too slow.', 'preset', 'article', null, null, null, null);
         $refused = $line->verdict($ref, 'ok', null, null);
         $changes = $line->verdict($ref, 'review', null, null);
         $unknown = $line->verdict(new ItemRef(FL_LN_FILE, FL_LN_NODE, null, FL_LN_HANDLE, true, null), 'review', null, null);
@@ -235,19 +235,19 @@ describe('figma/review', function () {
         $t = fl_cm_t();
 
         expect(FigmaController::outcomeReport(FL_LN_HANDLE, 'problem', $added, 'check', $t))->toBe([
-            ['ilumnia-services: problem #1 added, target preset.', false],
+            ['home-entries: problem #1 added, target preset.', false],
             ['  station: To check', false],
         ])
             ->and(FigmaController::outcomeReport(FL_LN_HANDLE, 'ok', $refused, 'check', $t))->toBe([
                 ['verdict: 1 problem(s) of this import are open or sent: resolve or dismiss them before Ok.', true],
-                ['    #1 open → preset  manual [cardService]: The hover is too slow.', true],
+                ['    #1 open → preset  manual [article]: The hover is too slow.', true],
             ])
-            ->and(FigmaController::outcomeReport(FL_LN_HANDLE, 'changes', $changes, 'review', $t)[0])->toBe(['ilumnia-services: Needs changes on the import f1.', false])
-            ->and(FigmaController::outcomeReport(FL_LN_HANDLE, 'changes', $unknown, 'review', $t)[0])->toBe(['ilumnia-services: Needs changes on the import of unknown fingerprint.', false])
-            ->and(FigmaController::outcomeReport(FL_LN_HANDLE, 'resolve', $resolved, 'review', $t)[0])->toBe(['ilumnia-services: problem #1 is resolved.', false])
-            ->and(FigmaController::outcomeReport(FL_LN_HANDLE, 'move', $moved, 'review', $t)[0])->toBe(['ilumnia-services: problem #1 moved to target importer.', false])
+            ->and(FigmaController::outcomeReport(FL_LN_HANDLE, 'changes', $changes, 'review', $t)[0])->toBe(['home-entries: Needs changes on the import f1.', false])
+            ->and(FigmaController::outcomeReport(FL_LN_HANDLE, 'changes', $unknown, 'review', $t)[0])->toBe(['home-entries: Needs changes on the import of unknown fingerprint.', false])
+            ->and(FigmaController::outcomeReport(FL_LN_HANDLE, 'resolve', $resolved, 'review', $t)[0])->toBe(['home-entries: problem #1 is resolved.', false])
+            ->and(FigmaController::outcomeReport(FL_LN_HANDLE, 'move', $moved, 'review', $t)[0])->toBe(['home-entries: problem #1 moved to target importer.', false])
             ->and(FigmaController::outcomeReport(FL_LN_HANDLE, 'ok', Outcome::success($changes->data + ['verdict' => 'ok']), 'ok', $t))->toBe([
-                ['ilumnia-services: Ok on the import f1.', false],
+                ['home-entries: Ok on the import f1.', false],
                 ['  station: Ok', false],
             ])
             ->and(FigmaController::outcomeReport(FL_LN_HANDLE, 'move', Outcome::failure([ValidationOutcome::error('target', 'invalid_value', 'The target must be one of: figma, preset, importer.')]), 'check', $t))->toBe([
@@ -329,13 +329,13 @@ describe('figma/review --send', function () {
         $again = FigmaController::sendFigma($line, $channel, $ref, fl_cm_links(), FL_LN_HANDLE, fl_cm_t());
 
         expect($sent)->toBe(['lines' => [
-            ['ilumnia-services: Figma comment 1446201437 posted on “03 / Services” with 4 problem(s), now sent.', false],
-            ['  in Figma: https://www.figma.com/design/aBO6tKTGKPyZFnKAWRG9Vn?node-id=2087-4348', false],
-            ['  review: https://site.test/admin/fields-library/imports/aBO6tKTGKPyZFnKAWRG9Vn/ilumnia-services/review', false],
+            ['home-entries: Figma comment 1446201437 posted on “Entries showcase” with 4 problem(s), now sent.', false],
+            ['  in Figma: https://www.figma.com/design/8VW2gunA28l3ZGMtMl1Y9X?node-id=93-38', false],
+            ['  review: https://site.test/admin/fields-library/imports/8VW2gunA28l3ZGMtMl1Y9X/home-entries/review', false],
             ['  station: To check', false],
         ], 'exit' => 0])
             ->and($again)->toBe(['lines' => [
-                ['ilumnia-services: nothing to send to Figma: no open problem\'s target is Figma.', false],
+                ['home-entries: nothing to send to Figma: no open problem\'s target is Figma.', false],
                 ['  4 problem(s) were sent already: --resend posts them again in a new comment.', false],
                 ['  station: To check', false],
             ], 'exit' => 0])
@@ -348,7 +348,7 @@ describe('figma/review --send', function () {
         [$figma] = fl_cm_rest([new Response(200, [], '{"id":"77"}')]);
         $sent = FigmaController::sendFigma($line, new FigmaCommentChannel($figma, false, null, 833), $ref, fl_cm_links(), FL_LN_HANDLE, fl_cm_t());
 
-        expect($sent['lines'][0])->toBe(['ilumnia-services: Figma comment 77 posted on “03 / Services” with 2 problem(s), now sent.', false])
+        expect($sent['lines'][0])->toBe(['home-entries: Figma comment 77 posted on “Entries showcase” with 2 problem(s), now sent.', false])
             ->and($sent['lines'][3])->toBe(['  2 problem(s) did not fit in the comment and stay open: send again to post them.', false])
             ->and($sent['exit'])->toBe(0);
     });
@@ -362,8 +362,8 @@ describe('figma/review --send', function () {
         $forbidden = FigmaController::sendFigma($line, new FigmaCommentChannel($figma), $ref, fl_cm_links(), FL_LN_HANDLE, fl_cm_t());
         $limited = FigmaController::sendFigma($line, new FigmaCommentChannel($figma), $ref, fl_cm_links(), FL_LN_HANDLE, fl_cm_t());
 
-        expect($forbidden)->toBe(['lines' => [["Figma refused the file aBO6tKTGKPyZFnKAWRG9Vn (403: Invalid scope): FIGMA_TOKEN needs the scope file_comments:write and an account that can open the file. A personal access token's scopes are set when it is created, and it lasts 90 days at most: create a new one with the scope if it lacks it or expired.", true]], 'exit' => 69])
-            ->and($limited)->toBe(['lines' => [["Figma's rate limit stopped the request on the file aBO6tKTGKPyZFnKAWRG9Vn (429): wait 41 seconds (Retry-After) and run it again.", true]], 'exit' => 69])
+        expect($forbidden)->toBe(['lines' => [["Figma refused the file 8VW2gunA28l3ZGMtMl1Y9X (403: Invalid scope): FIGMA_TOKEN needs the scope file_comments:write and an account that can open the file. A personal access token's scopes are set when it is created, and it lasts 90 days at most: create a new one with the scope if it lacks it or expired.", true]], 'exit' => 69])
+            ->and($limited)->toBe(['lines' => [["Figma's rate limit stopped the request on the file 8VW2gunA28l3ZGMtMl1Y9X (429): wait 41 seconds (Retry-After) and run it again.", true]], 'exit' => 69])
             ->and($tables->rows)->toBe($before)
             ->and(json_encode([$forbidden, $limited]))->not->toContain(FL_CM_TOKEN);
     });

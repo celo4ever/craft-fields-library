@@ -34,7 +34,7 @@ describe('the measurement of an import', function () {
 
         expect($status)->toBe(409)
             ->and($body['errors'][0]['code'])->toBe(LineApi::E_NO_PLAN)
-            ->and($body['errors'][0]['message'])->toContain('run php craft fields-library/figma/plan ilumnia-services')
+            ->and($body['errors'][0]['message'])->toContain('run php craft fields-library/figma/plan home-entries')
             ->and($unknown)->toBe(404);
     });
 

@@ -6,11 +6,11 @@ use celo4ever\fieldslibrary\presets\PresetVersion;
 
 require_once __DIR__ . '/support.php';
 
-// The CMS connector's tools (docs/figma/ASSEMBLY-LINE.md §12) over the ilumnia-services import, its 14 problems checked
+// The CMS connector's tools (docs/figma/ASSEMBLY-LINE.md §12) over the home-entries import, its 14 problems checked
 // (fl_ln_checked()) and its default preset stored: what Claude reads, the preset change it makes through the editor's
 // write, the problem it resolves with a note and the check it asks for. None gives the verdict.
 
-const FL_MCP_PRESET = 'da92d1a4-f1c1-43f2-858d-c08f56d542ac';
+const FL_MCP_PRESET = 'fbb055a9-1957-4ef2-b7df-7f740d9b11a3';
 
 it('offers six tools, reading or writing as each says, and none that gives a verdict, dismisses, adds or moves a problem', function () {
     $tools = Tools::definitions();
@@ -30,8 +30,8 @@ describe('the reviews', function () {
         $services = array_values(array_filter($files[0]['items'], static fn (array $item): bool => $item['handle'] === FL_LN_HANDLE))[0];
 
         expect(array_column($files, 'fileKey'))->toBe([FL_LN_FILE])
-            ->and(count($files[0]['items']))->toBe(8)
-            ->and($services)->toBe(['handle' => FL_LN_HANDLE, 'name' => '03 / Services', 'nodeId' => FL_LN_NODE, 'station' => 'check', 'openProblems' => 14, 'review' => '/admin/fields-library/imports/' . FL_LN_FILE . '/ilumnia-services/review'])
+            ->and(count($files[0]['items']))->toBe(6)
+            ->and($services)->toBe(['handle' => FL_LN_HANDLE, 'name' => 'Entries showcase', 'nodeId' => FL_LN_NODE, 'station' => 'check', 'openProblems' => 14, 'review' => '/admin/fields-library/imports/' . FL_LN_FILE . '/home-entries/review'])
             ->and(fl_mcp_call($tools, 'list_reviews', ['fileKey' => 'KrkP1G5sLn8BNfmwEgMTyo'])['data'][0]['items'])->toBe([]);
     });
 
@@ -43,7 +43,7 @@ describe('the reviews', function () {
         $unknown = fl_mcp_call($tools, 'get_review', ['component' => 'nope']);
 
         expect($review['error'])->toBeFalse()
-            ->and($review['text'])->toStartWith('# Import review: “03 / Services” (ilumnia-services)')
+            ->and($review['text'])->toStartWith('# Import review: “Entries showcase” (home-entries)')
             ->and($review['text'])->toContain('### #1 · contract.tree · error · open')
             ->and(count($tables->of(LineStore::EVENTS)))->toBe($events)
             ->and($unknown)->toMatchArray(['error' => true, 'text' => "invalid_value: No import 'nope' on this site: list_reviews names them."])
@@ -59,17 +59,17 @@ describe('the presets the review names (SECURITY-REVIEW-2026-11.md F21)', functi
         expect($harness->manager()->save(\celo4ever\fieldslibrary\presets\Preset::fromConfig($file['component'], $other, ['handle' => 'compact', 'name' => 'Compact', 'isDefault' => false, 'source' => 'default'] + $file))->ok)->toBeTrue();
         [$tools, $line] = fl_mcp_tools($harness);
         $version = PresetVersion::of($harness->manager()->byUid($other));
-        $change = static fn (array $over): array => fl_mcp_call($tools, 'update_preset', $over + ['component' => FL_LN_HANDLE, 'preset' => $other, 'version' => $version, 'element' => 'cards', 'style' => ['gap' => '6']]);
+        $change = static fn (array $over): array => fl_mcp_call($tools, 'update_preset', $over + ['component' => FL_LN_HANDLE, 'preset' => $other, 'version' => $version, 'element' => 'articles', 'style' => ['gap' => '6']]);
         $outside = 'not_found: No preset ' . $other . " in the review of '" . FL_LN_HANDLE . "': get_review links its presets.";
 
         expect(fl_mcp_call($tools, 'get_preset', ['component' => FL_LN_HANDLE, 'preset' => $other])['text'])->toBe($outside)
             ->and(fl_mcp_call($tools, 'get_preset', ['preset' => $other])['text'])->toBe('invalid_value: component is required: a non-empty string.')
             ->and($change([])['text'])->toBe($outside)
-            ->and(fl_mcp_call($tools, 'update_preset', ['preset' => $other, 'version' => $version, 'element' => 'cards', 'style' => ['gap' => '6']])['text'])->toBe('invalid_value: component is required: a non-empty string.')
+            ->and(fl_mcp_call($tools, 'update_preset', ['preset' => $other, 'version' => $version, 'element' => 'articles', 'style' => ['gap' => '6']])['text'])->toBe('invalid_value: component is required: a non-empty string.')
             ->and(PresetVersion::of($harness->manager()->byUid($other)))->toBe($version);
 
         $ref = \celo4ever\fieldslibrary\line\ItemRef::ofImport(FL_LN_HANDLE, (array) fl_ln_catalog()->sourceOf(FL_LN_HANDLE));
-        $problem = $line->addProblem($ref, 'The compact cards are too tight.', 'preset', 'cards', null, $other, 'lg', 7)->data;
+        $problem = $line->addProblem($ref, 'The compact cards are too tight.', 'preset', 'articles', null, $other, 'lg', 7)->data;
 
         expect(fl_mcp_call($tools, 'get_preset', ['component' => FL_LN_HANDLE, 'preset' => $other])['error'])->toBeFalse()
             ->and($change([])['error'])->toBeFalse();
@@ -85,17 +85,17 @@ describe('the presets', function () {
         $harness = fl_mcp_harness();
         [$tools] = fl_mcp_tools($harness);
         $preset = fl_mcp_call($tools, 'get_preset', ['component' => FL_LN_HANDLE])['data'];
-        $cards = fl_mcp_call($tools, 'get_preset', ['component' => FL_LN_HANDLE, 'element' => 'cards', 'group' => 'gap'])['data']['element'];
+        $articles = fl_mcp_call($tools, 'get_preset', ['component' => FL_LN_HANDLE, 'element' => 'articles', 'group' => 'gap'])['data']['element'];
 
         expect($preset['preset'])->toBe(['uid' => FL_MCP_PRESET, 'name' => 'Default', 'component' => FL_LN_HANDLE, 'variant' => 'default', 'version' => PresetVersion::of($harness->manager()->byUid(FL_MCP_PRESET))])
-            ->and(array_slice($preset['elements'], 0, 3))->toBe([['id' => 'section', 'label' => 'Ilumnia · Services', 'parent' => null], ['id' => 'sectionHeading', 'label' => 'Section heading', 'parent' => 'section'], ['id' => 'headingContainer', 'label' => 'Heading container', 'parent' => 'sectionHeading']])
+            ->and(array_slice($preset['elements'], 0, 3))->toBe([['id' => 'section', 'label' => 'Home · Entries', 'parent' => null], ['id' => 'container', 'label' => 'Container', 'parent' => 'section'], ['id' => 'headingRow', 'label' => 'Heading row', 'parent' => 'container']])
             ->and($preset)->not->toHaveKey('element')
-            ->and($cards['style'])->toBe(['containerDisplay' => 'flex', 'flexDirection' => 'column'])
-            ->and($cards['breakpoints'])->toBe(['base', 'sm', 'md', 'lg', 'xl'])
-            ->and($cards['groups']['centerX'])->toBe(['label' => 'Center horizontally', 'breakpoints' => ['base']])
-            ->and($cards['groups']['gap'])->toMatchArray(['label' => 'Gap', 'exact' => 'length'])
-            ->and($cards['groups']['gap']['values'])->toMatchArray(['0' => '0px', '6' => '24px', 'px' => '1px'])
-            ->and($cards['groups']['maxWidth'])->not->toHaveKey('values');
+            ->and($articles['style'])->toBe(['imageWidth' => 'full', 'containerDisplay' => 'flex', 'flexDirection' => ['base' => 'column', 'lg' => 'row'], 'alignItems' => ['lg' => 'left'], 'gapX' => ['lg' => 'space-35'], 'gapY' => ['base' => 'lg', 'lg' => '0']])
+            ->and($articles['breakpoints'])->toBe(['base', 'sm', 'md', 'lg', 'xl'])
+            ->and($articles['groups']['centerX'])->toBe(['label' => 'Center horizontally', 'breakpoints' => ['base']])
+            ->and($articles['groups']['gap'])->toMatchArray(['label' => 'Gap', 'exact' => 'length'])
+            ->and($articles['groups']['gap']['values'])->toMatchArray(['0' => '0px', '6' => '24px', 'px' => '1px'])
+            ->and($articles['groups']['maxWidth'])->not->toHaveKey('values');
     });
 
     it('refuses an unknown preset, element or group, and a call that names no preset', function () {
@@ -104,20 +104,20 @@ describe('the presets', function () {
         expect(fl_mcp_call($tools, 'get_preset')['text'])->toBe('invalid_value: component is required: a non-empty string.')
             ->and(fl_mcp_call($tools, 'get_preset', ['component' => FL_LN_HANDLE, 'preset' => '00000000-0000-4000-8000-000000000000'])['text'])->toBe('not_found: No preset 00000000-0000-4000-8000-000000000000 in the review of \'' . FL_LN_HANDLE . '\': get_review links its presets.')
             ->and(fl_mcp_call($tools, 'get_preset', ['component' => FL_LN_HANDLE, 'element' => 'content'])['text'])->toBe("not_found: Preset " . FL_MCP_PRESET . " has no element 'content': its elements are listed without one.")
-            ->and(fl_mcp_call($tools, 'get_preset', ['component' => FL_LN_HANDLE, 'element' => 'cards', 'group' => 'fontSize'])['text'])->toBe("not_found: Element 'cards' takes no group 'fontSize': its groups are listed without one.");
+            ->and(fl_mcp_call($tools, 'get_preset', ['component' => FL_LN_HANDLE, 'element' => 'articles', 'group' => 'fontSize'])['text'])->toBe("not_found: Element 'articles' takes no group 'fontSize': its groups are listed without one.");
     });
 
     it('changes an element\'s style through the editor\'s write: groups replaced or removed, the others kept, a new version', function () {
         $harness = fl_mcp_harness();
         [$tools] = fl_mcp_tools($harness);
         $version = fl_mcp_call($tools, 'get_preset', ['component' => FL_LN_HANDLE, 'preset' => FL_MCP_PRESET])['data']['preset']['version'];
-        $changed = fl_mcp_call($tools, 'update_preset', ['component' => FL_LN_HANDLE, 'preset' => FL_MCP_PRESET, 'version' => $version, 'element' => 'cards', 'style' => ['gap' => ['base' => '6', 'md' => '8'], 'flexDirection' => null]]);
+        $changed = fl_mcp_call($tools, 'update_preset', ['component' => FL_LN_HANDLE, 'preset' => FL_MCP_PRESET, 'version' => $version, 'element' => 'articles', 'style' => ['gap' => ['base' => '6', 'md' => '8'], 'flexDirection' => null]]);
         $stored = $harness->manager()->byUid(FL_MCP_PRESET);
 
         expect($changed['error'])->toBeFalse()
-            ->and($changed['data'])->toBe(['preset' => FL_MCP_PRESET, 'version' => PresetVersion::of($stored), 'element' => ['id' => 'cards', 'style' => ['containerDisplay' => 'flex', 'gap' => ['base' => '6', 'md' => '8']]]])
+            ->and($changed['data'])->toBe(['preset' => FL_MCP_PRESET, 'version' => PresetVersion::of($stored), 'element' => ['id' => 'articles', 'style' => ['imageWidth' => 'full', 'containerDisplay' => 'flex', 'alignItems' => ['lg' => 'left'], 'gap' => ['base' => '6', 'md' => '8'], 'gapX' => ['lg' => 'space-35'], 'gapY' => ['base' => 'lg', 'lg' => '0']]]])
             ->and($changed['data']['version'])->not->toBe($version)
-            ->and($stored->settings['nodes']['cards']['style'])->toBe(['containerDisplay' => 'flex', 'gap' => ['base' => '6', 'md' => '8']])
+            ->and($stored->settings['nodes']['articles']['style'])->toBe(['imageWidth' => 'full', 'containerDisplay' => 'flex', 'alignItems' => ['lg' => 'left'], 'gap' => ['base' => '6', 'md' => '8'], 'gapX' => ['lg' => 'space-35'], 'gapY' => ['base' => 'lg', 'lg' => '0']])
             ->and($stored->settings['nodes']['title'])->toBe($harness->manager()->byUid(FL_MCP_PRESET)->settings['nodes']['title']);
     });
 
@@ -125,7 +125,7 @@ describe('the presets', function () {
         $harness = fl_mcp_harness();
         [$tools] = fl_mcp_tools($harness);
         $version = PresetVersion::of($harness->manager()->byUid(FL_MCP_PRESET));
-        $change = static fn (array $over): array => fl_mcp_call($tools, 'update_preset', $over + ['component' => FL_LN_HANDLE, 'preset' => FL_MCP_PRESET, 'version' => $version, 'element' => 'cards', 'style' => ['gap' => '6']]);
+        $change = static fn (array $over): array => fl_mcp_call($tools, 'update_preset', $over + ['component' => FL_LN_HANDLE, 'preset' => FL_MCP_PRESET, 'version' => $version, 'element' => 'articles', 'style' => ['gap' => '6']]);
         $stale = $change(['version' => str_repeat('0', 40)]);
         $invalid = $change(['style' => ['gap' => 'huge']]);
         $list = $change(['style' => ['6']]);
@@ -156,7 +156,7 @@ describe('resolving and asking for a check', function () {
             ->and(end($events)['userId'])->toBe(7)
             ->and(fl_mcp_call($tools, 'resolve_problem', ['component' => FL_LN_HANDLE, 'problem' => 2])['text'])->toBe('invalid_value: note is required: a non-empty string.')
             ->and(fl_mcp_call($tools, 'resolve_problem', ['component' => FL_LN_HANDLE, 'problem' => '2', 'note' => 'x'])['text'])->toBe("invalid_value: problem must be a problem's id, an integer.")
-            ->and(fl_mcp_call($tools, 'resolve_problem', ['component' => FL_LN_HANDLE, 'problem' => 99, 'note' => 'x'])['text'])->toBe('not_found: Figma node 2087:4348 of file aBO6tKTGKPyZFnKAWRG9Vn has no problem #99.');
+            ->and(fl_mcp_call($tools, 'resolve_problem', ['component' => FL_LN_HANDLE, 'problem' => 99, 'note' => 'x'])['text'])->toBe('not_found: Figma node 93:38 of file 8VW2gunA28l3ZGMtMl1Y9X has no problem #99.');
     });
 
     it('answers a call that fails unexpectedly with the tool\'s error, and the next call as usual', function () {
@@ -175,11 +175,11 @@ describe('resolving and asking for a check', function () {
         [$online] = fl_mcp_tools(fl_mcp_harness(), null, static fn () => fl_ln_sync_source());
         $synced = fl_mcp_call($online, 'request_check', ['component' => FL_LN_HANDLE, 'note' => 'Bound the gap in Figma.']);
 
-        expect($request['data'])->toBe(['station' => 'check', 'synced' => false, 'syncError' => 'Figma cannot be read from this site: set FIGMA_TOKEN in .env.', 'syncWarnings' => [], 'review' => '/admin/fields-library/imports/' . FL_LN_FILE . '/ilumnia-services/review'])
+        expect($request['data'])->toBe(['station' => 'check', 'synced' => false, 'syncError' => 'Figma cannot be read from this site: set FIGMA_TOKEN in .env.', 'syncWarnings' => [], 'review' => '/admin/fields-library/imports/' . FL_LN_FILE . '/home-entries/review'])
             ->and([end($events)['type'], json_decode(end($events)['data'], true), end($events)['userId']])->toBe(['check_requested', ['note' => 'Fixed the cards’ gap in the preset.'], 7])
             ->and($synced['data']['synced'])->toBeTrue()
             ->and($synced['data']['syncError'])->toBeNull()
-            ->and($synced['data']['syncWarnings'])->toBe(['01 (251:917): sync.set.missing: The file has no node 251:917: it was deleted, or moved to another file.'])
+            ->and($synced['data']['syncWarnings'])->toBe(['Hero (92:30): sync.set.missing: The file has no node 92:30: it was deleted, or moved to another file.'])
             ->and(fl_mcp_call($offline, 'request_check', ['component' => FL_LN_HANDLE])['text'])->toBe('invalid_value: note is required: a non-empty string.');
     });
 });

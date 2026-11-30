@@ -16,24 +16,24 @@ require_once dirname(__DIR__, 2) . '/Figma/support.php';
 require_once dirname(__DIR__, 2) . '/Line/support.php';
 
 // The CP's two sections (P4-CONTRACTS §7.1): the library's presets and the components imported from Figma.
-// Over the plugin's components and the installed Ilumnia imports (their golden packages, the site's byte for
+// Over the plugin's components and the installed Home imports (their golden packages, the site's byte for
 // byte), as the CP discovers them: the subnav, the boot payload of each listing page, the canonical URLs of
 // an imported component's grid, editor and create form, their crumbs, the editor page's section context,
 // the picker's edit link and the 404s; and the import line's pages: the review routes, and the boot of the Imports
 // section's pages with the line's files and of a review page.
 
-const FL_IP_KEY = 'aBO6tKTGKPyZFnKAWRG9Vn';
+const FL_IP_KEY = '8VW2gunA28l3ZGMtMl1Y9X';
 
 // Pre:  none
-// Post: returns [the component views of the plugin's library and the eight Ilumnia packages, in discovery
+// Post: returns [the component views of the plugin's library and the six Home packages, in discovery
 //       order; their import catalogue; the library directory; the packages it was built from], built once
 function fl_ip_stack(): array
 {
     static $stack = null;
     if ($stack === null) {
         $root = dirname(__DIR__, 3);
-        $dirs = [...ComponentLibrary::discover("{$root}/src/components"), ...glob(fl_fg_fixture('ilumnia-*/expected/package/*'), GLOB_ONLYDIR) ?: []];
-        $library = new ComponentLibrary(fl_fg_ilumnia()['registry'], $dirs);
+        $dirs = [...ComponentLibrary::discover("{$root}/src/components"), ...glob(fl_fg_fixture('home-*/expected/package/*'), GLOB_ONLYDIR) ?: []];
+        $library = new ComponentLibrary(fl_fg_system('editor-style-guide')['registry'], $dirs);
         $catalog = new ManifestCatalog(static fn () => $library);
         $views = array_map(static fn (string $handle) => $catalog->component($handle), $catalog->handles());
         $packages = ImportCatalog::sitePackages($library->dirs(), "{$root}/src/components", static fn (string $handle): ?string => $catalog->component($handle)?->category);
@@ -107,7 +107,7 @@ describe('the sidebar', function () {
                 $component('hero', 'Hero', 'modules', 'library'),
                 $component('button-style', 'Button style', 'styles', 'library'),
                 $component('key-figures', 'Key figures', 'modules', 'custom'),
-                $component('ilumnia-hero', 'Hero', 'modules', 'imported', FL_IP_KEY, ['fileKey' => FL_IP_KEY, 'fileName' => 'Ilumnia', 'detached' => false]),
+                $component('home-hero', 'Hero', 'modules', 'imported', FL_IP_KEY, ['fileKey' => FL_IP_KEY, 'fileName' => 'Ilumnia', 'detached' => false]),
                 $component('home-teaser', 'Home · Teaser', 'modules', 'imported', '8VW2gunA28l3ZGMtMl1Y9X', $guide),
                 $component('home-pricing', 'Home · Pricing', 'modules', 'imported', null, ['detached' => true] + $guide),
             ],
@@ -118,14 +118,14 @@ describe('the sidebar', function () {
         preg_match_all('/<a href="([^"]+)"[^>]*data-fl-component="([^"]+)"/', $html, $links, PREG_SET_ORDER);
 
         expect($headings[1])->toBe(['Modules', 'Styles', 'Custom', 'Imported'])
-            ->and(array_column($links, 2))->toBe(['hero', 'button-style', 'key-figures', 'home-pricing', 'home-teaser', 'ilumnia-hero'])
+            ->and(array_column($links, 2))->toBe(['hero', 'button-style', 'key-figures', 'home-pricing', 'home-teaser', 'home-hero'])
             ->and(array_column($links, 1, 2))->toBe([
                 'hero' => '/admin/fields-library/presets/hero',
                 'button-style' => '/admin/fields-library/presets/button-style',
                 'key-figures' => '/admin/fields-library/presets/key-figures',
                 'home-pricing' => '/admin/fields-library/presets/home-pricing',
                 'home-teaser' => '/admin/fields-library/imports/8VW2gunA28l3ZGMtMl1Y9X/home-teaser',
-                'ilumnia-hero' => '/admin/fields-library/imports/' . FL_IP_KEY . '/ilumnia-hero',
+                'home-hero' => '/admin/fields-library/imports/' . FL_IP_KEY . '/home-hero',
             ])
             ->and(substr_count($html, '<span class="fl-nav-note">Detached</span>'))->toBe(1)
             ->and($html)->toMatch('/class="sel" aria-current="page" data-source-item data-fl-component="home-pricing"/')
@@ -171,9 +171,9 @@ describe('the sidebar', function () {
 describe('the boot payload of the two sections', function () {
     it('marks every imported component with its Figma file and lists the imports with their open reviews', function () {
         $boot = fl_ip_boot('index', reviews: [
-            ['presetUid' => 'a', 'status' => 'open', 'component' => 'ilumnia-hero'],
-            ['presetUid' => 'b', 'status' => 'open', 'component' => 'ilumnia-nav'],
-            ['presetUid' => 'c', 'status' => 'resolved', 'component' => 'ilumnia-nav'],
+            ['presetUid' => 'a', 'status' => 'open', 'component' => 'home-hero'],
+            ['presetUid' => 'b', 'status' => 'open', 'component' => 'home-nav'],
+            ['presetUid' => 'c', 'status' => 'resolved', 'component' => 'home-nav'],
             ['presetUid' => 'd', 'status' => 'open', 'component' => 'hero'],
         ]);
         $imported = array_values(array_filter($boot['components'], static fn (array $c): bool => $c['import'] !== null));
@@ -183,18 +183,18 @@ describe('the boot payload of the two sections', function () {
             ->and($boot['section'])->toBe('presets')
             ->and($boot['import'])->toBeNull()
             ->and($boot['urls']['imports'])->toBe('/admin/fields-library/imports')
-            ->and(count($boot['components']))->toBe(32)
-            ->and(array_column($imported, 'handle'))->toBe(['ilumnia-about', 'ilumnia-footer', 'ilumnia-hero', 'ilumnia-intro', 'ilumnia-nav', 'ilumnia-pricing', 'ilumnia-services', 'ilumnia-steps'])
+            ->and(count($boot['components']))->toBe(30)
+            ->and(array_column($imported, 'handle'))->toBe(['home-closing-cta', 'home-entries', 'home-footer', 'home-hero', 'home-nav', 'home-teaser'])
             ->and(array_unique(array_column($imported, 'import')))->toBe([FL_IP_KEY])
             ->and(count($library))->toBe(24)
-            ->and(array_filter(array_column($library, 'handle'), static fn (string $h): bool => str_starts_with($h, 'ilumnia-')))->toBe([])
+            ->and(array_filter(array_column($library, 'handle'), static fn (string $h): bool => str_starts_with($h, 'home-')))->toBe([])
             ->and(array_column($boot['categories'], 'key'))->toBe(['modules', 'sections', 'globals', 'styles'])
             ->and($boot['imports'])->toHaveCount(1)
             ->and($boot['imports'][0]['fileKey'])->toBe(FL_IP_KEY)
-            ->and($boot['imports'][0]['name'])->toBe('Ilumnia Duplicate claude code')
-            ->and($boot['imports'][0]['lastModified'])->toBe('2026-10-24T10:42:45Z')
+            ->and($boot['imports'][0]['name'])->toBe('Fields Library — Editor style guide')
+            ->and($boot['imports'][0]['lastModified'])->toBe('2026-11-15T14:08:37Z')
             ->and($boot['imports'][0]['openReviews'])->toBe(2)
-            ->and(array_count_values(array_column($boot['imports'][0]['components'], 'category')))->toBe(['modules' => 6, 'globals' => 2])
+            ->and(array_count_values(array_column($boot['imports'][0]['components'], 'category')))->toBe(['modules' => 4, 'globals' => 2])
             ->and(array_column($boot['reviews'], 'presetUid'))->toBe(['a', 'b', 'd']);
     });
 
@@ -208,8 +208,8 @@ describe('the boot payload of the two sections', function () {
         $boot = PresetsCpController::boot('index', null, $views, [], [], true, PresetsCpController::CATEGORIES, [], [], $catalog, customisations: ['cta' => $own, 'hero' => $fork]);
         $by = array_column($boot['components'], null, 'handle');
 
-        expect($by['ilumnia-hero']['group'])->toBe('imported')
-            ->and($by['ilumnia-hero']['origin'])->toBe(['fileKey' => FL_IP_KEY, 'fileName' => 'Ilumnia Duplicate claude code', 'detached' => false])
+        expect($by['home-hero']['group'])->toBe('imported')
+            ->and($by['home-hero']['origin'])->toBe(['fileKey' => FL_IP_KEY, 'fileName' => 'Fields Library — Editor style guide', 'detached' => false])
             ->and($by['content']['group'])->toBe('imported')
             ->and($by['content']['import'])->toBeNull()
             ->and($by['content']['origin'])->toBe(['fileKey' => '8VW2gunA28l3ZGMtMl1Y9X', 'fileName' => 'Editor style guide', 'detached' => true])
@@ -230,7 +230,7 @@ describe('the boot payload of the two sections', function () {
         ];
         // map.json may also point a Figma variant at a preset the site already had (the library's primary here): that
         // one came from no Figma file, so only the presets an import made count.
-        $ilumnia = ['fileKey' => FL_IP_KEY, 'fileName' => 'Ilumnia Duplicate claude code'];
+        $ilumnia = ['fileKey' => FL_IP_KEY, 'fileName' => 'Fields Library — Editor style guide'];
         $area = ['fileKey' => 'KrkP1G5sLn8BNfmwEgMTyo', 'fileName' => 'KrkP1G5sLn8BNfmwEgMTyo'];
         $files = ['11111111-1111-4111-8111-111111111111' => $ilumnia, '22222222-2222-4222-8222-222222222222' => $ilumnia, '33333333-3333-4333-8333-333333333333' => $ilumnia, '44444444-4444-4444-8444-444444444444' => $area];
         $boot = static fn (string $page, ?string $component, ?string $fileKey): array => PresetsCpController::boot($page, $component, $views, $presets, [], true, PresetsCpController::CATEGORIES, [], [], $imports, $fileKey, styleFiles: $files);
@@ -239,7 +239,7 @@ describe('the boot payload of the two sections', function () {
         $index = $boot('index', null, null);
 
         expect($grid['styleOrigins'])->toBe([
-            '22222222-2222-4222-8222-222222222222' => ['fileKey' => FL_IP_KEY, 'fileName' => 'Ilumnia Duplicate claude code'],
+            '22222222-2222-4222-8222-222222222222' => ['fileKey' => FL_IP_KEY, 'fileName' => 'Fields Library — Editor style guide'],
             '44444444-4444-4444-8444-444444444444' => ['fileKey' => 'KrkP1G5sLn8BNfmwEgMTyo', 'fileName' => 'KrkP1G5sLn8BNfmwEgMTyo'],
         ])
             ->and(array_column($file['styles'], 'handle'))->toBe(['ilumnia-solid', 'ilumnia-arrow'])
@@ -265,23 +265,23 @@ describe('the boot payload of the two sections', function () {
 
     it('gives a file\'s page the presets of the components imported from it, and only those', function () {
         $presets = [
-            new \celo4ever\fieldslibrary\presets\Preset('11111111-1111-4111-8111-111111111111', 'ilumnia-hero', 'default', 'default', 'Default', 1, []),
+            new \celo4ever\fieldslibrary\presets\Preset('11111111-1111-4111-8111-111111111111', 'home-hero', 'default', 'default', 'Default', 1, []),
             new \celo4ever\fieldslibrary\presets\Preset('22222222-2222-4222-8222-222222222222', 'hero', 'default', 'split', 'Split', 1, []),
-            new \celo4ever\fieldslibrary\presets\Preset('33333333-3333-4333-8333-333333333333', 'ilumnia-nav', 'default', 'default', 'Default', 1, []),
+            new \celo4ever\fieldslibrary\presets\Preset('33333333-3333-4333-8333-333333333333', 'home-nav', 'default', 'default', 'Default', 1, []),
         ];
         $file = fl_ip_boot('import', fileKey: FL_IP_KEY, presets: $presets);
         $index = fl_ip_boot('imports', presets: $presets);
 
-        expect(array_column($file['presets'], 'component'))->toBe(['ilumnia-hero', 'ilumnia-nav'])
+        expect(array_column($file['presets'], 'component'))->toBe(['home-hero', 'home-nav'])
             ->and($file['presets'][0])->toHaveKeys(['uid', 'handle', 'name', 'variant', 'isDefault', 'version'])
             ->and($index['presets'])->toBe([]);
     });
 
     it('keeps an imported component\'s grid in the Imports section, and a library component\'s in Presets', function () {
-        $imported = fl_ip_boot('component', 'ilumnia-hero');
+        $imported = fl_ip_boot('component', 'home-hero');
         $library = fl_ip_boot('component', 'hero');
 
-        expect([$imported['page'], $imported['component'], $imported['section'], $imported['import']])->toBe(['component', 'ilumnia-hero', 'imports', FL_IP_KEY])
+        expect([$imported['page'], $imported['component'], $imported['section'], $imported['import']])->toBe(['component', 'home-hero', 'imports', FL_IP_KEY])
             ->and($imported['manifest']['category'])->toBe('modules')
             ->and([$library['page'], $library['section'], $library['import']])->toBe(['component', 'presets', null]);
     });
@@ -291,8 +291,8 @@ describe('the boot payload of the two sections', function () {
         $tables = new \celo4ever\fieldslibrary\tests\Line\Support\MemoryTables();
         $line = new \celo4ever\fieldslibrary\line\Line($tables->store());
         $refs = \celo4ever\fieldslibrary\line\ItemRef::allOf($imports);
-        $hero = array_values(array_filter($refs, static fn ($r): bool => $r->handle === 'ilumnia-hero'))[0];
-        $nav = array_values(array_filter($refs, static fn ($r): bool => $r->handle === 'ilumnia-nav'))[0];
+        $hero = array_values(array_filter($refs, static fn ($r): bool => $r->handle === 'home-hero'))[0];
+        $nav = array_values(array_filter($refs, static fn ($r): bool => $r->handle === 'home-nav'))[0];
         $line->verdict($hero, 'ok', null, null);
         $line->addProblem($nav, 'The burger is too small.', 'preset', null, null, null, null, null);
         $line->verdict($nav, 'review', null, null);
@@ -300,12 +300,12 @@ describe('the boot payload of the two sections', function () {
         $components = array_column($boot['imports'][0]['components'], null, 'handle');
         $bare = fl_ip_boot('imports');
 
-        expect(array_keys($components['ilumnia-hero']))->toBe(['handle', 'nodeId', 'category', 'station', 'openProblems'])
+        expect(array_keys($components['home-hero']))->toBe(['handle', 'nodeId', 'category', 'station', 'openProblems'])
             ->and(array_map(static fn (array $c): string => "{$c['station']} {$c['openProblems']}", $components))->toBe([
-                'ilumnia-about' => 'check 0', 'ilumnia-footer' => 'check 0', 'ilumnia-hero' => 'ok 0', 'ilumnia-intro' => 'check 0',
-                'ilumnia-nav' => 'review 1', 'ilumnia-pricing' => 'check 0', 'ilumnia-services' => 'check 0', 'ilumnia-steps' => 'check 0',
+                'home-closing-cta' => 'check 0', 'home-entries' => 'check 0', 'home-footer' => 'check 0', 'home-hero' => 'ok 0',
+                'home-nav' => 'review 1', 'home-teaser' => 'check 0',
             ])
-            ->and(array_diff_key($components['ilumnia-hero'], ['station' => 1, 'openProblems' => 1]))->toBe(['handle' => 'ilumnia-hero', 'nodeId' => '251:917', 'category' => 'modules'])
+            ->and(array_diff_key($components['home-hero'], ['station' => 1, 'openProblems' => 1]))->toBe(['handle' => 'home-hero', 'nodeId' => '92:30', 'category' => 'modules'])
             ->and(array_unique(array_column($bare['imports'][0]['components'], 'station')))->toBe([null])
             ->and(array_unique(array_column($bare['imports'][0]['components'], 'openProblems')))->toBe([0])
             ->and(array_keys($bare['imports'][0]))->toBe(['fileKey', 'name', 'lastModified', 'components', 'openReviews']);
@@ -331,28 +331,28 @@ describe('the imports pages\' URLs', function () {
     it('looks only at the site\'s packages, a library component never being an import', function () {
         $packages = fl_ip_stack()[3];
 
-        expect(array_column($packages, 'handle'))->toBe(['ilumnia-about', 'ilumnia-footer', 'ilumnia-hero', 'ilumnia-intro', 'ilumnia-nav', 'ilumnia-pricing', 'ilumnia-services', 'ilumnia-steps'])
+        expect(array_column($packages, 'handle'))->toBe(['home-closing-cta', 'home-entries', 'home-footer', 'home-hero', 'home-nav', 'home-teaser'])
             ->and($packages[0]['category'])->toBe('modules')
-            ->and($packages[0]['dir'])->toEndWith('/expected/package/ilumnia-about');
+            ->and($packages[0]['dir'])->toEndWith('/expected/package/home-closing-cta');
     });
 
     it('serves an imported component\'s pages under its file, where Craft selects the Imports subnav item', function () {
         $subnav = BaseFields::subnav();
         $uid = 'de2cb205-d3a0-4dca-8ebd-d0872887cdf7';
-        $grid = 'fields-library/imports/' . FL_IP_KEY . '/ilumnia-hero';
+        $grid = 'fields-library/imports/' . FL_IP_KEY . '/home-hero';
 
-        expect(PresetsCpController::componentPath('ilumnia-hero', FL_IP_KEY))->toBe($grid)
+        expect(PresetsCpController::componentPath('home-hero', FL_IP_KEY))->toBe($grid)
             ->and(PresetsCpController::componentPath('hero', null))->toBe('fields-library/presets/hero')
-            ->and(PresetsCpController::sectionRedirect('ilumnia-hero', FL_IP_KEY, null))->toBe($grid)
-            ->and(PresetsCpController::sectionRedirect('ilumnia-hero', FL_IP_KEY, null, '/new'))->toBe("{$grid}/new")
-            ->and(PresetsCpController::sectionRedirect('ilumnia-hero', FL_IP_KEY, null, "/{$uid}"))->toBe("{$grid}/{$uid}")
+            ->and(PresetsCpController::sectionRedirect('home-hero', FL_IP_KEY, null))->toBe($grid)
+            ->and(PresetsCpController::sectionRedirect('home-hero', FL_IP_KEY, null, '/new'))->toBe("{$grid}/new")
+            ->and(PresetsCpController::sectionRedirect('home-hero', FL_IP_KEY, null, "/{$uid}"))->toBe("{$grid}/{$uid}")
             ->and(str_starts_with($grid, $subnav['imports']['url'] . '/'))->toBeTrue()
-            ->and(PresetsCpController::sectionRedirect('ilumnia-hero', FL_IP_KEY, FL_IP_KEY))->toBeNull()
-            ->and(PresetsCpController::sectionRedirect('ilumnia-hero', FL_IP_KEY, FL_IP_KEY, "/{$uid}"))->toBeNull()
+            ->and(PresetsCpController::sectionRedirect('home-hero', FL_IP_KEY, FL_IP_KEY))->toBeNull()
+            ->and(PresetsCpController::sectionRedirect('home-hero', FL_IP_KEY, FL_IP_KEY, "/{$uid}"))->toBeNull()
             ->and(PresetsCpController::sectionRedirect('hero', null, null))->toBeNull()
             ->and(PresetsCpController::sectionRedirect('hero', null, null, '/new'))->toBeNull()
             ->and(PresetsCpController::sectionRedirect('hero', null, null, "/{$uid}"))->toBeNull()
-            ->and(fn () => PresetsCpController::sectionRedirect('ilumnia-hero', FL_IP_KEY, 'Other', "/{$uid}"))->toThrow(NotFoundHttpException::class, "Component 'ilumnia-hero' was not imported from Figma file 'Other'.")
+            ->and(fn () => PresetsCpController::sectionRedirect('home-hero', FL_IP_KEY, 'Other', "/{$uid}"))->toThrow(NotFoundHttpException::class, "Component 'home-hero' was not imported from Figma file 'Other'.")
             ->and(fn () => PresetsCpController::sectionRedirect('hero', null, FL_IP_KEY, '/new'))->toThrow(NotFoundHttpException::class);
     });
 
@@ -373,15 +373,15 @@ describe('the imports pages\' URLs', function () {
     it('404s a Figma file no component comes from', function () {
         [, $imports] = fl_ip_stack();
 
-        expect(PresetsCpController::requireImport($imports, FL_IP_KEY)['name'])->toBe('Ilumnia Duplicate claude code')
+        expect(PresetsCpController::requireImport($imports, FL_IP_KEY)['name'])->toBe('Fields Library — Editor style guide')
             ->and(fn () => PresetsCpController::requireImport($imports, 'unknownKey'))->toThrow(NotFoundHttpException::class, "No component was imported from Figma file 'unknownKey'.");
     });
 });
 
 describe('the Imports section\'s crumbs', function () {
     $labels = ['plugin' => 'Fields Library', 'imports' => 'Imports'];
-    $file = ['fileKey' => FL_IP_KEY, 'name' => 'Ilumnia Duplicate claude code'];
-    $hero = ['handle' => 'ilumnia-hero', 'name' => 'Ilumnia · Hero'];
+    $file = ['fileKey' => FL_IP_KEY, 'name' => 'Fields Library — Editor style guide'];
+    $hero = ['handle' => 'home-hero', 'name' => 'Home · Hero'];
 
     it('lists each page\'s ancestors: Fields Library › Imports › <file> › <component>', function () use ($labels, $file, $hero) {
         $paths = static fn (array $crumbs): array => array_map(static fn (array $c): string => "{$c['label']} <{$c['path']}>", $crumbs);
@@ -391,13 +391,13 @@ describe('the Imports section\'s crumbs', function () {
             ->and($paths(PresetsCpController::importCrumbs('component', $labels, $file)))->toBe([
                 'Fields Library <fields-library>',
                 'Imports <fields-library/imports>',
-                'Ilumnia Duplicate claude code <fields-library/imports/' . FL_IP_KEY . '>',
+                'Fields Library — Editor style guide <fields-library/imports/' . FL_IP_KEY . '>',
             ])
             ->and($paths(PresetsCpController::importCrumbs('preset', $labels, $file, $hero)))->toBe([
                 'Fields Library <fields-library>',
                 'Imports <fields-library/imports>',
-                'Ilumnia Duplicate claude code <fields-library/imports/' . FL_IP_KEY . '>',
-                'Ilumnia · Hero <fields-library/imports/' . FL_IP_KEY . '/ilumnia-hero>',
+                'Fields Library — Editor style guide <fields-library/imports/' . FL_IP_KEY . '>',
+                'Home · Hero <fields-library/imports/' . FL_IP_KEY . '/home-hero>',
             ]);
     });
 
@@ -416,9 +416,9 @@ describe('an import\'s Brand', function () {
     it('is not active when the Brand was loaded from another Figma file, or from none; a library component is never inactive', function () {
         [, $imports] = fl_ip_stack();
 
-        expect($imports->brandInactive('ilumnia-hero', FL_IP_KEY))->toBeNull()
-            ->and($imports->brandInactive('ilumnia-hero', 'AREA0000'))->toBe('ilumnia-hero is imported from “' . $imports->import(FL_IP_KEY)['name'] . '” (' . FL_IP_KEY . '), not from the file the Brand was loaded from (AREA0000).')
-            ->and($imports->brandInactive('ilumnia-hero', null))->toBe('ilumnia-hero is imported from “' . $imports->import(FL_IP_KEY)['name'] . '” (' . FL_IP_KEY . '), and the Brand was loaded from no Figma file.')
+        expect($imports->brandInactive('home-hero', FL_IP_KEY))->toBeNull()
+            ->and($imports->brandInactive('home-hero', 'AREA0000'))->toBe('home-hero is imported from “' . $imports->import(FL_IP_KEY)['name'] . '” (' . FL_IP_KEY . '), not from the file the Brand was loaded from (AREA0000).')
+            ->and($imports->brandInactive('home-hero', null))->toBe('home-hero is imported from “' . $imports->import(FL_IP_KEY)['name'] . '” (' . FL_IP_KEY . '), and the Brand was loaded from no Figma file.')
             ->and($imports->brandInactive('hero', 'AREA0000'))->toBeNull();
     });
 });
@@ -431,7 +431,7 @@ describe('the editor page of an imported preset', function () {
         $json = json_decode(json_encode($page), true);
 
         expect($page['urls'])->toBe(['api' => '/a', 'preview' => '/p', 'cp' => '/admin/fields-library', 'assetsModal' => '/m', 'imports' => '/admin/fields-library/imports'])
-            ->and(array_keys($json['importedFrom']))->toBe(['ilumnia-about', 'ilumnia-footer', 'ilumnia-hero', 'ilumnia-intro', 'ilumnia-nav', 'ilumnia-pricing', 'ilumnia-services', 'ilumnia-steps'])
+            ->and(array_keys($json['importedFrom']))->toBe(['home-closing-cta', 'home-entries', 'home-footer', 'home-hero', 'home-nav', 'home-teaser'])
             ->and(array_unique(array_values($json['importedFrom'])))->toBe([FL_IP_KEY])
             ->and(json_encode(EditorController::pageBoot($boot, '/i', [])['importedFrom']))->toBe('{}')
             ->and(array_diff_key($page, $boot))->toBe(['importedFrom' => $page['importedFrom'], 'line' => null, 'brandNotice' => null, 'formPlacement' => null, 'customNotice' => null, 'structure' => null, 'styleOrigins' => $page['styleOrigins'], 'context' => null, 'contextNotice' => null])
@@ -447,12 +447,12 @@ describe('the editor page of an imported preset', function () {
         [, $imports] = fl_ip_stack();
         $cpUrl = static fn (string $path): string => "/admin/{$path}";
         $boot = ['manifest' => (object) ['name' => 'Services'], 'urls' => ['cp' => '/admin/fields-library'], 'version' => 1];
-        $line = EditorController::lineOf($imports, 'ilumnia-services', FL_IP_KEY, true, $cpUrl);
+        $line = EditorController::lineOf($imports, 'home-entries', FL_IP_KEY, true, $cpUrl);
 
-        expect($line)->toBe(['fileKey' => FL_IP_KEY, 'nodeId' => '2087:4348', 'handle' => 'ilumnia-services', 'review' => '/admin/fields-library/imports/' . FL_IP_KEY . '/ilumnia-services/review'])
+        expect($line)->toBe(['fileKey' => FL_IP_KEY, 'nodeId' => '93:38', 'handle' => 'home-entries', 'review' => '/admin/fields-library/imports/' . FL_IP_KEY . '/home-entries/review'])
             ->and(EditorController::pageBoot($boot, '/i', $imports->fileKeys(), $line)['line'])->toBe($line)
             ->and(EditorController::lineOf($imports, 'hero', null, true, $cpUrl))->toBeNull()
-            ->and(EditorController::lineOf($imports, 'ilumnia-services', FL_IP_KEY, false, $cpUrl))->toBeNull();
+            ->and(EditorController::lineOf($imports, 'home-entries', FL_IP_KEY, false, $cpUrl))->toBeNull();
     });
 
     it('routes the editor under both prefixes, the imported one with its file', function () {
@@ -480,18 +480,18 @@ describe('the import line\'s pages (ASSEMBLY-LINE §7)', function () {
             'GET fields-library/imports/<fileKey:[A-Za-z0-9]+>/<component:[a-z][a-z0-9]*(?:-[a-z0-9]+)*>/review' => 'fields-library/presets-cp/review',
             'GET fields-library/imports/<fileKey:[A-Za-z0-9]+>/<node:\d+-\d+>/review' => 'fields-library/presets-cp/review-node',
         ])
-            ->and(fl_rt_match_cp($rules, 'fields-library/imports/' . FL_IP_KEY . '/ilumnia-services/review'))->toBe(['fields-library/presets-cp/review', ['fileKey' => FL_IP_KEY, 'component' => 'ilumnia-services']])
+            ->and(fl_rt_match_cp($rules, 'fields-library/imports/' . FL_IP_KEY . '/home-entries/review'))->toBe(['fields-library/presets-cp/review', ['fileKey' => FL_IP_KEY, 'component' => 'home-entries']])
             ->and(fl_rt_match_cp($rules, 'fields-library/imports/' . FL_IP_KEY . '/3000-1/review'))->toBe(['fields-library/presets-cp/review-node', ['fileKey' => FL_IP_KEY, 'node' => '3000-1']])
             ->and(fl_rt_match_cp($rules, 'fields-library/imports/' . FL_IP_KEY . '/3000:1/review'))->toBeNull()
-            ->and(fl_rt_match_cp($rules, 'fields-library/imports/' . FL_IP_KEY . '/ilumnia-services/new'))->toBe(['fields-library/presets-cp/new', ['fileKey' => FL_IP_KEY, 'component' => 'ilumnia-services']]);
+            ->and(fl_rt_match_cp($rules, 'fields-library/imports/' . FL_IP_KEY . '/home-entries/new'))->toBe(['fields-library/presets-cp/new', ['fileKey' => FL_IP_KEY, 'component' => 'home-entries']]);
     });
 
     it('writes a review page\'s path and a node in Figma\'s URL form, and read it back', function () {
-        expect(PresetsCpController::reviewPath(FL_IP_KEY, 'ilumnia-services', '2087:4348'))->toBe('fields-library/imports/' . FL_IP_KEY . '/ilumnia-services/review')
+        expect(PresetsCpController::reviewPath(FL_IP_KEY, 'home-entries', '93:38'))->toBe('fields-library/imports/' . FL_IP_KEY . '/home-entries/review')
             ->and(PresetsCpController::reviewPath(FL_IP_KEY, null, '3000:1'))->toBe('fields-library/imports/' . FL_IP_KEY . '/3000-1/review')
-            ->and(PresetsCpController::nodeSegment('2087:4348'))->toBe('2087-4348')
-            ->and(PresetsCpController::nodeOfSegment('2087-4348'))->toBe('2087:4348')
-            ->and(preg_match('/^' . PresetsCpController::NODE_PATTERN . '$/', PresetsCpController::nodeSegment('2087:4348')))->toBe(1);
+            ->and(PresetsCpController::nodeSegment('93:38'))->toBe('93-38')
+            ->and(PresetsCpController::nodeOfSegment('93-38'))->toBe('93:38')
+            ->and(preg_match('/^' . PresetsCpController::NODE_PATTERN . '$/', PresetsCpController::nodeSegment('93:38')))->toBe(1);
     });
 
     it('boots the Imports section\'s pages with the line\'s files, and the presets pages without', function () {
@@ -501,8 +501,8 @@ describe('the import line\'s pages (ASSEMBLY-LINE §7)', function () {
         $boot = static fn (string $page, ?string $component = null, ?string $fileKey = null): array => PresetsCpController::boot($page, $component, fl_ip_stack()[0], [], [], true, PresetsCpController::CATEGORIES, [], [], fl_ip_stack()[1], $fileKey, [], $files);
 
         expect($boot('imports')['line'])->toBe(['files' => $files])
-            ->and($boot('import', null, FL_IP_KEY)['line']['files'][0]['counts']['check'])->toBe(8)
-            ->and($boot('component', 'ilumnia-services')['line'])->toBe(['files' => $files])
+            ->and($boot('import', null, FL_IP_KEY)['line']['files'][0]['counts']['check'])->toBe(6)
+            ->and($boot('component', 'home-entries')['line'])->toBe(['files' => $files])
             ->and($boot('component', 'hero')['line'])->toBeNull()
             ->and($boot('index')['line'])->toBeNull()
             ->and($boot('imports')['review'])->toBeNull();
@@ -516,7 +516,7 @@ describe('the import line\'s pages (ASSEMBLY-LINE §7)', function () {
 
         expect([$boot('OtherFile9')['page'], $boot('OtherFile9')['import'], $boot('OtherFile9')['section']])->toBe(['import', 'OtherFile9', 'imports'])
             ->and([$boot('NoSuchFile0')['page'], $boot('NoSuchFile0')['import']])->toBe(['imports', null])
-            ->and(PresetsCpController::requireFile(fl_ip_stack()[1], $files, FL_IP_KEY))->toBe(['fileKey' => FL_IP_KEY, 'name' => 'Ilumnia Duplicate claude code'])
+            ->and(PresetsCpController::requireFile(fl_ip_stack()[1], $files, FL_IP_KEY))->toBe(['fileKey' => FL_IP_KEY, 'name' => 'Fields Library — Editor style guide'])
             ->and(fn () => PresetsCpController::requireFile(fl_ip_stack()[1], $files, 'NoSuchFile0'))->toThrow(NotFoundHttpException::class);
     });
 
@@ -526,25 +526,25 @@ describe('the import line\'s pages (ASSEMBLY-LINE §7)', function () {
         $line->recordSync(FL_IP_KEY, ['nodeId' => '3000:1', 'name' => 'Testimonials', 'figmaStatus' => 'ready', 'figmaHash' => FL_FP_1], false);
         $files = $api->files();
         $boot = static fn (array $review): array => PresetsCpController::boot('review', $review['ref']['handle'], fl_ip_stack()[0], [], [], true, PresetsCpController::CATEGORIES, [], [], fl_ip_stack()[1], $review['ref']['fileKey'], [], $files, $review);
-        $services = $api->item(FL_IP_KEY, '2087:4348')->data;
+        $services = $api->item(FL_IP_KEY, '93:38')->data;
         $set = $api->item(FL_IP_KEY, '3000:1')->data;
         $views = array_column(array_map(static fn ($v): array => ['handle' => $v->handle, 'view' => $v], fl_ip_stack()[0]), 'view', 'handle');
 
-        expect(array_intersect_key($boot($services), array_flip(['page', 'component', 'section', 'import', 'manifest'])))->toBe(['page' => 'review', 'component' => 'ilumnia-services', 'manifest' => null, 'section' => 'imports', 'import' => FL_IP_KEY])
+        expect(array_intersect_key($boot($services), array_flip(['page', 'component', 'section', 'import', 'manifest'])))->toBe(['page' => 'review', 'component' => 'home-entries', 'manifest' => null, 'section' => 'imports', 'import' => FL_IP_KEY])
             ->and($boot($services)['review'])->toBe($services)
             ->and($boot($services)['line']['files'])->toBe($files)
             ->and(array_intersect_key($boot($set), array_flip(['page', 'component', 'import'])))->toBe(['page' => 'review', 'component' => null, 'import' => FL_IP_KEY])
             ->and(PresetsCpController::boot('review', null, fl_ip_stack()[0], [], [], true, PresetsCpController::CATEGORIES, [], [], fl_ip_stack()[1], FL_IP_KEY)['page'])->toBe('imports')
-            ->and(PresetsCpController::reviewedName($services, $views['ilumnia-services']))->toBe($views['ilumnia-services']->name)
+            ->and(PresetsCpController::reviewedName($services, $views['home-entries']))->toBe($views['home-entries']->name)
             ->and(PresetsCpController::reviewedName($set, null))->toBe('Testimonials');
     });
 
     it('keeps the reviewed item\'s view on a site whose presets have reviews', function () {
         [$api, $line] = fl_ln_api();
         fl_ln_checked($line);
-        $services = $api->item(FL_IP_KEY, '2087:4348')->data;
-        $reviews = [['presetUid' => 'a', 'component' => 'ilumnia-services', 'status' => 'open'], ['presetUid' => 'b', 'component' => 'hero', 'status' => 'resolved']];
-        $boot = PresetsCpController::boot('review', 'ilumnia-services', fl_ip_stack()[0], [], $reviews, true, PresetsCpController::CATEGORIES, [], [], fl_ip_stack()[1], FL_IP_KEY, [], $api->files(), $services);
+        $services = $api->item(FL_IP_KEY, '93:38')->data;
+        $reviews = [['presetUid' => 'a', 'component' => 'home-entries', 'status' => 'open'], ['presetUid' => 'b', 'component' => 'hero', 'status' => 'resolved']];
+        $boot = PresetsCpController::boot('review', 'home-entries', fl_ip_stack()[0], [], $reviews, true, PresetsCpController::CATEGORIES, [], [], fl_ip_stack()[1], FL_IP_KEY, [], $api->files(), $services);
 
         expect($boot['page'])->toBe('review')
             ->and($boot['review'])->toBe($services)

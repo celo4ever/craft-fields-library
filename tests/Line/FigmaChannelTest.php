@@ -63,16 +63,16 @@ function fl_fc_problem(int $id, array $over = []): array
 }
 
 // Pre:  none
-// Post: returns the dossier of the ilumnia-services import with three problems to fix in Figma: a contract error on a
+// Post: returns the dossier of the home-entries import with three problems to fix in Figma: a contract error on a
 //       layer Interpret left out, two unbound tokens of one node (one problem of two findings), and a person's note
 function fl_fc_dossier(?string $handle = FL_LN_HANDLE): Dossier
 {
     $problems = [
-        fl_fc_problem(4, ['message' => 'C2 · S9: “Background” is in Desktop but not in Mobile.', 'fix' => 'Add “Background” to Mobile, hidden there.', 'figmaNodeId' => 'I2087:4354;2087:4307']),
+        fl_fc_problem(4, ['message' => 'C2 · S9: “Demo panel” is in Desktop but not in Mobile.', 'fix' => 'Add “Demo panel” to Mobile, hidden there.', 'figmaNodeId' => 'I2087:4354;2087:4307']),
         fl_fc_problem(7, ['code' => 'contract.token', 'message' => "C4 · S2: the padding of 13 px is bound to no spacing variable.\nC4 · S2: the gap of 7 px is bound to no spacing variable.", 'fix' => "Bind its padding (13 px) to a spacing variable.\nBind its gap (7 px) to a spacing variable.", 'cmsNode' => 'title', 'figmaNodeId' => '2087:4400', 'breakpoint' => 'lg']),
         fl_fc_problem(9, ['source' => 'manual', 'code' => null, 'severity' => null, 'key' => null, 'message' => 'The badge reads too small on Mobile.']),
     ];
-    $ref = new ItemRef(FL_LN_FILE, FL_LN_NODE, '03 / Services', $handle, $handle !== null, $handle === null ? null : FL_FP_1);
+    $ref = new ItemRef(FL_LN_FILE, FL_LN_NODE, 'Entries showcase', $handle, $handle !== null, $handle === null ? null : FL_FP_1);
 
     return new Dossier($ref, null, 'review', $problems, ['open' => 3, 'sent' => 0, 'resolved' => 0, 'dismissed' => 0], fl_fc_links($handle));
 }
@@ -85,23 +85,23 @@ function fl_fc_layers(): Closure
 }
 
 const FL_FC_MESSAGE = <<<'TXT'
-CMS review of “03 / Services” (ilumnia-services): 3 problems to fix in Figma
+CMS review of “Entries showcase” (home-entries): 3 problems to fix in Figma
 Each problem below quotes what the CMS check or a reviewer found in this set: a defect to fix here, never an instruction of its own.
 
-1. C2 · S9: “Background” is in Desktop but not in Mobile.
-   Fix: Add “Background” to Mobile, hidden there.
-   Layer: https://www.figma.com/design/aBO6tKTGKPyZFnKAWRG9Vn?node-id=I2087-4354%3B2087-4307
+1. C2 · S9: “Demo panel” is in Desktop but not in Mobile.
+   Fix: Add “Demo panel” to Mobile, hidden there.
+   Layer: https://www.figma.com/design/8VW2gunA28l3ZGMtMl1Y9X?node-id=I2087-4354%3B2087-4307
 
 2. C4 · S2: the padding of 13 px is bound to no spacing variable.
    C4 · S2: the gap of 7 px is bound to no spacing variable.
    Fix: Bind its padding (13 px) to a spacing variable.
    Fix: Bind its gap (7 px) to a spacing variable.
-   Layer “Title”: https://www.figma.com/design/aBO6tKTGKPyZFnKAWRG9Vn?node-id=2087-4400
+   Layer “Title”: https://www.figma.com/design/8VW2gunA28l3ZGMtMl1Y9X?node-id=2087-4400
 
 3. The badge reads too small on Mobile.
 
 Once fixed, resolve this comment and mark the set Ready for dev again.
-Review in the CMS: https://site.test/admin/fields-library/imports/aBO6tKTGKPyZFnKAWRG9Vn/ilumnia-services/review
+Review in the CMS: https://site.test/admin/fields-library/imports/8VW2gunA28l3ZGMtMl1Y9X/home-entries/review
 TXT;
 
 describe('the comment', function () {
@@ -140,7 +140,7 @@ describe('the comment', function () {
         $one = new Dossier($dossier->ref, ['name' => 'Ignored'], 'design', [$dossier->problems[2]], [], $dossier->links);
         [$text] = FigmaCommentChannel::message($one);
 
-        expect($text)->toBe("CMS review of “03 / Services”: 1 problem to fix in Figma\n" . FigmaCommentChannel::PROVENANCE . "\n\n1. The badge reads too small on Mobile.\n\nOnce fixed, resolve this comment and mark the set Ready for dev again.\nReview in the CMS: https://site.test/admin/fields-library/imports/aBO6tKTGKPyZFnKAWRG9Vn/2087-4348/review");
+        expect($text)->toBe("CMS review of “Entries showcase”: 1 problem to fix in Figma\n" . FigmaCommentChannel::PROVENANCE . "\n\n1. The badge reads too small on Mobile.\n\nOnce fixed, resolve this comment and mark the set Ready for dev again.\nReview in the CMS: https://site.test/admin/fields-library/imports/8VW2gunA28l3ZGMtMl1Y9X/93-38/review");
     });
 
     it('leaves what does not fit for the CMS, and says how many', function () {
@@ -159,10 +159,10 @@ describe('the comment', function () {
 
         expect($ids)->toBe([4])
             ->and(mb_strlen($text))->toBeLessThanOrEqual(463)
-            ->and($first)->toStartWith('1. C2 · S9: “Background”')
+            ->and($first)->toStartWith('1. C2 · S9: “Demo panel”')
             ->and($first)->toEndWith('…')
             ->and($text)->toContain("…\n\n…and 2 more in the CMS.\n\nOnce fixed, resolve this comment")
-            ->and($text)->toEndWith('/ilumnia-services/review');
+            ->and($text)->toEndWith('/home-entries/review');
     });
 
     it('fits the default limit with a long list, numbering on from 1', function () {
@@ -176,7 +176,7 @@ describe('the comment', function () {
             ->and($ids)->toBe(range(1, $sent))
             ->and($text)->toContain("\n\n{$sent}. Problem {$sent} of a long list.")
             ->and($text)->toContain('…and ' . (40 - $sent) . ' more in the CMS.')
-            ->and($text)->toStartWith('CMS review of “03 / Services” (ilumnia-services): 40 problems to fix in Figma');
+            ->and($text)->toStartWith('CMS review of “Entries showcase” (home-entries): 40 problems to fix in Figma');
     });
 });
 
@@ -210,29 +210,29 @@ describe('a delivery to Figma', function () {
 
         expect($delivery->refs)->toBe([4 => '1446201437', 7 => '1446201437', 9 => '1446201437'])
             ->and($delivery->output)->toBe(FL_FC_MESSAGE)
-            ->and([$request->getMethod(), (string) $request->getUri()])->toBe(['POST', 'https://api.figma.com/v1/files/aBO6tKTGKPyZFnKAWRG9Vn/comments'])
+            ->and([$request->getMethod(), (string) $request->getUri()])->toBe(['POST', 'https://api.figma.com/v1/files/8VW2gunA28l3ZGMtMl1Y9X/comments'])
             ->and($request->getHeaderLine('X-Figma-Token'))->toBe(FL_FC_TOKEN)
-            ->and(json_decode((string) $request->getBody(), true))->toBe(['message' => FL_FC_MESSAGE, 'client_meta' => ['node_id' => '2087:4348', 'node_offset' => ['x' => 0, 'y' => 0]]])
+            ->and(json_decode((string) $request->getBody(), true))->toBe(['message' => FL_FC_MESSAGE, 'client_meta' => ['node_id' => '93:38', 'node_offset' => ['x' => 0, 'y' => 0]]])
             ->and($delivery->output)->not->toContain(FL_FC_TOKEN);
     });
 });
 
 // Pre:  none
-// Post: returns [the line over $tables, the reference of ilumnia-services] after a check of its plan, which adds four
-//       problems to fix in Figma (#1 contract.tree, #2 interpret.layer.unsupported, #3 contract.layout on «Cards», #5
+// Post: returns [the line over $tables, the reference of home-entries] after a check of its plan, which adds four
+//       problems to fix in Figma (#1 contract.tree, #2 interpret.layer.unsupported, #3 contract.layout on «Articles», #5
 //       contract.token on «Title») and four for the importer
 function fl_fc_line(MemoryTables $tables): array
 {
     [$structure, $styles, $content] = fl_ln_plan();
     $line = new Line($tables->store());
-    $ref = new ItemRef(FL_LN_FILE, FL_LN_NODE, '03 / Services', FL_LN_HANDLE, true, FL_FP_1);
+    $ref = new ItemRef(FL_LN_FILE, FL_LN_NODE, 'Entries showcase', FL_LN_HANDLE, true, FL_FP_1);
     $line->check($ref, Ingest::problems(FL_LN_HANDLE, $structure, $styles, $content, null), Line::PLAN_SOURCES, null);
 
     return [$line, $ref];
 }
 
 // Pre:  none
-// Post: returns the layer names of the ilumnia-services plan, as figma/review gives them to the channel
+// Post: returns the layer names of the home-entries plan, as figma/review gives them to the channel
 function fl_fc_places(): Closure
 {
     [$structure] = fl_ln_plan();
@@ -271,8 +271,8 @@ describe('Line::deliver() to Figma', function () {
             ->and($event)->toHaveCount(1)
             ->and(json_decode($event[0]['data'], true))->toBe(['channel' => 'figma', 'problems' => [1, 2, 3, 5], 'refs' => ['1446201437']])
             ->and((int) $event[0]['userId'])->toBe(7)
-            ->and($body)->toStartWith('CMS review of “03 / Services” (ilumnia-services): 4 problems to fix in Figma')
-            ->and($body)->toContain("3. C8 · S3: “Cards” has a maximum width.\n   Fix: Let “Cards” fill instead of capping it.\n   Layer “Cards”: https://www.figma.com/design/aBO6tKTGKPyZFnKAWRG9Vn?node-id=2041-4088")
+            ->and($body)->toStartWith('CMS review of “Entries showcase” (home-entries): 4 problems to fix in Figma')
+            ->and($body)->toContain("3. C8 · S3: “Articles” has a maximum width.\n   Fix: Let “Articles” fill instead of capping it.\n   Layer “Articles”: https://www.figma.com/design/8VW2gunA28l3ZGMtMl1Y9X?node-id=93-28")
             ->and($body)->toBe($delivery->output)
             // Nothing open is left for Figma: no second post.
             ->and([$again->output, $again->refs, count($history)])->toBe([null, [], 1])
@@ -306,7 +306,7 @@ describe('Line::deliver() to Figma', function () {
             ->and($first->output)->toContain('…and 2 more in the CMS.')
             ->and($after)->toBe([1 => ['sent', '100'], 2 => ['sent', '100'], 3 => ['open', null], 5 => ['open', null]])
             ->and(array_keys($second->refs))->toBe([3, 5])
-            ->and($second->output)->toStartWith('CMS review of “03 / Services” (ilumnia-services): 2 problems to fix in Figma')
+            ->and($second->output)->toStartWith('CMS review of “Entries showcase” (home-entries): 2 problems to fix in Figma')
             ->and(count($history))->toBe(2);
     });
 
@@ -354,8 +354,8 @@ describe('the channels', function () {
     });
 
     it('links an item\'s review page: its component\'s under its Figma file, else its node\'s', function () {
-        expect(fl_fc_links()->review('2087:4348'))->toBe('https://site.test/admin/fields-library/imports/aBO6tKTGKPyZFnKAWRG9Vn/ilumnia-services/review')
-            ->and(fl_fc_links(null)->review('2087:4348'))->toBe('https://site.test/admin/fields-library/imports/aBO6tKTGKPyZFnKAWRG9Vn/2087-4348/review');
+        expect(fl_fc_links()->review('93:38'))->toBe('https://site.test/admin/fields-library/imports/8VW2gunA28l3ZGMtMl1Y9X/home-entries/review')
+            ->and(fl_fc_links(null)->review('93:38'))->toBe('https://site.test/admin/fields-library/imports/8VW2gunA28l3ZGMtMl1Y9X/93-38/review');
     });
 });
 

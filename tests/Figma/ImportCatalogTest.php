@@ -114,23 +114,23 @@ describe('the import catalogue', function () {
             ->and($warnings[8])->toEndWith('its source has no Figma file key.');
     });
 
-    it('reads the installed Ilumnia imports as one file of six modules and two globals', function () {
+    it('reads the installed Home imports as one file of four modules and two globals', function () {
         $packages = [];
-        foreach (glob(fl_fg_fixture('ilumnia-*/expected/package/*'), GLOB_ONLYDIR) ?: [] as $dir) {
+        foreach (glob(fl_fg_fixture('home-*/expected/package/*'), GLOB_ONLYDIR) ?: [] as $dir) {
             $manifest = require "{$dir}/component.php";
             $packages[] = ['handle' => basename($dir), 'category' => $manifest['category'], 'dir' => $dir];
         }
         $catalog = ImportCatalog::build($packages);
-        $import = $catalog->import('aBO6tKTGKPyZFnKAWRG9Vn');
+        $import = $catalog->import('8VW2gunA28l3ZGMtMl1Y9X');
         $categories = array_count_values(array_column($import['components'], 'category'));
 
         expect($catalog->imports())->toHaveCount(1)
             ->and($catalog->warnings())->toBe([])
-            ->and($import['name'])->toBe('Ilumnia Duplicate claude code')
-            ->and($import['lastModified'])->toBe('2026-10-24T10:42:45Z')
-            ->and(array_column($import['components'], 'handle'))->toBe(['ilumnia-about', 'ilumnia-footer', 'ilumnia-hero', 'ilumnia-intro', 'ilumnia-nav', 'ilumnia-pricing', 'ilumnia-services', 'ilumnia-steps'])
-            ->and($categories)->toBe(['modules' => 6, 'globals' => 2])
-            ->and(array_column($import['components'], 'nodeId', 'handle')['ilumnia-hero'])->toBe('251:917');
+            ->and($import['name'])->toBe('Fields Library — Editor style guide')
+            ->and($import['lastModified'])->toBe('2026-11-15T14:08:37Z')
+            ->and(array_column($import['components'], 'handle'))->toBe(['home-closing-cta', 'home-entries', 'home-footer', 'home-hero', 'home-nav', 'home-teaser'])
+            ->and($categories)->toBe(['modules' => 4, 'globals' => 2])
+            ->and(array_column($import['components'], 'nodeId', 'handle')['home-hero'])->toBe('92:30');
     });
 });
 

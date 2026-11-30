@@ -19,18 +19,18 @@ use celo4ever\fieldslibrary\tests\Line\Support\MemoryTables;
 require_once dirname(__DIR__) . '/Figma/support.php';
 
 // Helpers of the import line's tests (docs/figma/ASSEMBLY-LINE.md). The plan is a real one, the installed
-// ilumnia-services import's (tests/fixtures/figma/ilumnia-services/expected/), whose documents hold info issues only:
+// home-entries import's (tests/fixtures/figma/home-entries/expected/), whose documents hold info issues only:
 // the warnings and errors a check reads are added to it in the shapes the modules write them (CONTRACTS §1, §9, §11),
 // and the verify report is synthetic in the shape of CONTRACTS §8, since no fixture holds one.
 
-const FL_LN_HANDLE = 'ilumnia-services';
+const FL_LN_HANDLE = 'home-entries';
 
-const FL_LN_FILE = 'aBO6tKTGKPyZFnKAWRG9Vn';
+const FL_LN_FILE = '8VW2gunA28l3ZGMtMl1Y9X';
 
-const FL_LN_NODE = '2087:4348';
+const FL_LN_NODE = '93:38';
 
 // Pre:  none
-// Post: returns the plan of ilumnia-services [structure, styles, content], read from its fixture, its issues the infos
+// Post: returns the plan of home-entries [structure, styles, content], read from its fixture, its issues the infos
 //       only: the line's tests read the warnings and errors they add themselves, whatever the importer finds in the
 //       real design as it grows
 function fl_ln_fixture(): array
@@ -47,7 +47,7 @@ function fl_ln_fixture(): array
 }
 
 // Pre:  none
-// Post: returns the package lock of ilumnia-services, read from its fixture
+// Post: returns the package lock of home-entries, read from its fixture
 function fl_ln_lock(): array
 {
     return json_decode((string) file_get_contents(fl_fg_fixture(FL_LN_HANDLE . '/expected/package/' . FL_LN_HANDLE . '/figma.lock.json')), true);
@@ -65,28 +65,28 @@ function fl_ln_plan(): array
     $cite = static fn (string $rule, string $step, string $fix): array => ['rule' => $rule, 'step' => $step, 'fix' => $fix];
     array_push(
         $structure['issues'],
-        ['code' => 'contract.tree', 'severity' => 'error', 'node' => null, 'message' => 'C2 · S9: “Background” is in Desktop but not in Mobile.', 'data' => $cite('C2', 'S9', 'Add “Background” to Mobile, hidden there.') + ['figmaId' => 'I2087:4354;2087:4307', 'versions' => ['Mobile', 'Desktop']]],
-        ['code' => 'interpret.layer.unsupported', 'severity' => 'warning', 'node' => null, 'message' => 'Vector “Icon” is left out: the CMS draws no vector.', 'data' => ['figmaId' => 'I220:4229;220:4999']],
-        ['code' => 'contract.layout', 'severity' => 'warning', 'node' => 'cards', 'message' => 'C8 · S3: “Cards” has a maximum width.', 'data' => $cite('C8', 'S3', 'Let “Cards” fill instead of capping it.') + ['figmaId' => '2041:4088']],
+        ['code' => 'contract.tree', 'severity' => 'error', 'node' => null, 'message' => 'C2 · S9: “Thumbnail” is in Desktop but not in Mobile.', 'data' => $cite('C2', 'S9', 'Add “Thumbnail” to Mobile, hidden there.') + ['figmaId' => 'I93:29;93:7', 'versions' => ['Mobile', 'Desktop']]],
+        ['code' => 'interpret.layer.unsupported', 'severity' => 'warning', 'node' => null, 'message' => 'Vector “Icon” is left out: the CMS draws no vector.', 'data' => ['figmaId' => 'I93:29;93:999']],
+        ['code' => 'contract.layout', 'severity' => 'warning', 'node' => 'articles', 'message' => 'C8 · S3: “Articles” has a maximum width.', 'data' => $cite('C8', 'S3', 'Let “Articles” fill instead of capping it.') + ['figmaId' => '93:28']],
     );
     array_push(
         $styles['issues'],
-        ['code' => 'translate.grid.align', 'severity' => 'warning', 'node' => 'cardService', 'message' => '“Card Service” sits at the end of its grid cell in Figma.', 'data' => ['property' => 'gridChildHorizontalAlign', 'value' => 'MAX', 'breakpoint' => 'md']],
+        ['code' => 'translate.grid.align', 'severity' => 'warning', 'node' => 'article', 'message' => '“Article” sits at the end of its grid cell in Figma.', 'data' => ['property' => 'gridChildHorizontalAlign', 'value' => 'MAX', 'breakpoint' => 'base']],
         ['code' => 'contract.token', 'severity' => 'error', 'node' => 'title', 'message' => 'C4 · S2: the padding of 13 px is bound to no spacing variable.', 'data' => ['group' => 'padding', 'figma' => 13] + $cite('C4', 'S2', 'Bind its padding (13 px) to a spacing variable.')],
         ['code' => 'contract.token', 'severity' => 'error', 'node' => 'title', 'message' => 'C4 · S2: the gap of 7 px is bound to no spacing variable.', 'data' => ['group' => 'gap', 'figma' => 7] + $cite('C4', 'S2', 'Bind its gap (7 px) to a spacing variable.')],
-        ['code' => 'translate.text.fills', 'severity' => 'warning', 'node' => 'title2', 'message' => 'Dark: “Title” has 2 visible fills.', 'data' => ['fills' => 2, 'breakpoint' => 'lg', 'preset' => 'dark']],
-        ['code' => 'translate.preset.extra', 'severity' => 'warning', 'node' => null, 'message' => '“Badge” is only in Dark: it is left out.', 'data' => ['preset' => 'dark', 'figmaId' => ['base' => '2087:9998', 'lg' => '220:9999']]],
+        ['code' => 'translate.text.fills', 'severity' => 'warning', 'node' => 'heading', 'message' => 'Dark: “Heading” has 2 visible fills.', 'data' => ['fills' => 2, 'breakpoint' => 'lg', 'preset' => 'dark']],
+        ['code' => 'translate.preset.extra', 'severity' => 'warning', 'node' => null, 'message' => '“Badge” is only in Dark: it is left out.', 'data' => ['preset' => 'dark', 'figmaId' => ['base' => '143:9998', 'lg' => '93:9999']]],
     );
-    $content['issues'][] = ['code' => 'model.list.empty', 'severity' => 'warning', 'node' => 'cardService', 'message' => 'The list “Cards” holds no text, button or image.', 'data' => []];
+    $content['issues'][] = ['code' => 'model.list.empty', 'severity' => 'warning', 'node' => 'article', 'message' => 'The list “Articles” holds no text, button or image.', 'data' => []];
 
     return [$structure, $styles, $content];
 }
 
 // Pre:  none
-// Post: returns a figma-fidelity@1 verify report of ilumnia-services: at lg the title 12 px off, the second card 6 px
-//       off and the third card's description missing, the section ok; at base the overlay shown where Figma has no
-//       layer; the range with the cards leaving the section at 1024 px and the page scrolling sideways at 360 and
-//       767 px
+// Post: returns a figma-fidelity@1 verify report of home-entries: at lg the title 12 px off, the second article 6 px
+//       off and the third article's paragraph missing, the section ok; at base the product demo shown where Figma has
+//       no layer; the range with the articles leaving the section at 1024 px and the page scrolling sideways at 360
+//       and 767 px
 function fl_ln_fidelity(): array
 {
     $box = static fn (float $x, float $y, float $w, float $h): array => ['x' => $x, 'y' => $y, 'w' => $w, 'h' => $h];
@@ -102,17 +102,17 @@ function fl_ln_fidelity(): array
             'lg' => ['width' => 1440, 'score' => ['nodes' => 4, 'withinTolerance' => 1, 'ratio' => 0.25], 'pixels' => ['differing' => 2.2], 'nodes' => [
                 'section' => $ok($box(0, 0, 1440, 900)),
                 'title' => ['figma' => $box(80, 80, 600, 64), 'render' => $box(80, 92, 597, 64), 'delta' => ['x' => 0, 'y' => 12, 'w' => -3, 'h' => 0], 'off' => 12, 'ok' => false],
-                'cardService#2' => ['figma' => $box(500, 300, 400, 400), 'render' => $box(506, 300, 400, 400), 'delta' => ['x' => 6, 'y' => 0, 'w' => 0, 'h' => 0], 'off' => 6, 'ok' => false],
-                'description#3' => ['figma' => $box(900, 500, 300, 40), 'render' => null, 'delta' => null, 'off' => null, 'ok' => false],
+                'article#2' => ['figma' => $box(500, 300, 400, 400), 'render' => $box(506, 300, 400, 400), 'delta' => ['x' => 6, 'y' => 0, 'w' => 0, 'h' => 0], 'off' => 6, 'ok' => false],
+                'paragraph#3' => ['figma' => $box(900, 500, 300, 40), 'render' => null, 'delta' => null, 'off' => null, 'ok' => false],
             ]],
             'base' => ['width' => 390, 'score' => ['nodes' => 1, 'withinTolerance' => 0, 'ratio' => 0], 'pixels' => ['differing' => 4], 'nodes' => [
-                'overlay' => ['figma' => null, 'render' => $box(0, 0, 390, 400), 'delta' => null, 'off' => null, 'ok' => false],
+                'productDemo' => ['figma' => null, 'render' => $box(0, 0, 390, 400), 'delta' => null, 'off' => null, 'ok' => false],
             ]],
         ],
         'range' => [
             ['breakpoint' => 'base', 'width' => 360, 'problems' => [['kind' => 'overflow', 'by' => 12.5]]],
             ['breakpoint' => 'base', 'width' => 767, 'problems' => [['kind' => 'overflow', 'by' => 3]]],
-            ['breakpoint' => 'lg', 'width' => 1024, 'problems' => [['kind' => 'escape', 'node' => 'cards', 'parent' => 'section', 'by' => 344]]],
+            ['breakpoint' => 'lg', 'width' => 1024, 'problems' => [['kind' => 'escape', 'node' => 'articles', 'parent' => 'section', 'by' => 344]]],
             ['breakpoint' => 'lg', 'width' => 1920, 'problems' => []],
         ],
         'presets' => [],
@@ -135,7 +135,7 @@ function fl_ln_fidelity_looks(): array
             ['prop' => 'weight', 'figma' => 500, 'render' => 400, 'ok' => false],
             ['prop' => 'lineHeight', 'skipped' => 'auto'],
         ], 'ok' => false],
-        'cardService#2' => ['checks' => [['prop' => 'visibility', 'figma' => 'visible', 'render' => 'hidden', 'ok' => false]], 'ok' => false],
+        'article#2' => ['checks' => [['prop' => 'visibility', 'figma' => 'visible', 'render' => 'hidden', 'ok' => false]], 'ok' => false],
     ]];
 
     return $fidelity;
@@ -163,7 +163,7 @@ const FL_FP_2 = 'abcd1234:2222222222222222222222222222222222222222';
 const FL_FP_9 = 'abcd1234:9999999999999999999999999999999999999999';
 
 // Pre:  none
-// Post: returns the build hash of the ilumnia-services fixture's package (its lock's fingerprint and its built files):
+// Post: returns the build hash of the home-entries fixture's package (its lock's fingerprint and its built files):
 //       what its review page sends with a verdict
 function fl_ln_build_hash(): ?string
 {
@@ -171,22 +171,22 @@ function fl_ln_build_hash(): ?string
 }
 
 // Pre:  none
-// Post: returns the import fingerprint of the ilumnia-services fixture's lock
+// Post: returns the import fingerprint of the home-entries fixture's lock
 function fl_ln_import_hash(): ?string
 {
     return \celo4ever\fieldslibrary\line\ItemRef::ofImport(FL_LN_HANDLE, (array) fl_ln_catalog()->sourceOf(FL_LN_HANDLE))->importHash;
 }
 
 // Pre:  none
-// Post: returns the import catalogue of the eight installed Ilumnia imports, built from their golden packages (the
+// Post: returns the import catalogue of the six installed Home imports, built from their golden packages (the
 //       site's byte for byte), the header and the footer globals, the others modules
 function fl_ln_catalog(): ImportCatalog
 {
     static $catalog = null;
     if ($catalog === null) {
-        $dirs = glob(fl_fg_fixture('ilumnia-*/expected/package/*'), GLOB_ONLYDIR) ?: [];
+        $dirs = glob(fl_fg_fixture('home-*/expected/package/*'), GLOB_ONLYDIR) ?: [];
         sort($dirs, SORT_STRING);
-        $catalog = ImportCatalog::build(array_map(static fn (string $dir): array => ['handle' => basename($dir), 'category' => in_array(basename($dir), ['ilumnia-nav', 'ilumnia-footer'], true) ? 'globals' : 'modules', 'dir' => $dir], $dirs));
+        $catalog = ImportCatalog::build(array_map(static fn (string $dir): array => ['handle' => basename($dir), 'category' => in_array(basename($dir), ['home-nav', 'home-footer'], true) ? 'globals' : 'modules', 'dir' => $dir], $dirs));
     }
 
     return $catalog;
@@ -201,10 +201,10 @@ function fl_ln_cp_url(): Closure
 
 // Pre:  $tables, when given, hold the line's rows; $channels, when given, the site's channels (the report alone by
 //       default); $available says whether the line's tables exist; $devResources, when given, links a set on Ok;
-//       $plans, when given, reads an import's plan (ilumnia-services' fl_ln_plan() by default); $brandEdits, when given,
+//       $plans, when given, reads an import's plan (home-entries' fl_ln_plan() by default); $brandEdits, when given,
 //       gives the Brand's edits of a Figma file, null for a file the Brand was not loaded from (none by default)
-// Post: returns [LineApi, Line, MemoryTables] over the Ilumnia imports (fl_ln_catalog()): ilumnia-services' workspace
-//       holds its plan (the fixture's structure), every package its lock, and ilumnia-services' manifest names its
+// Post: returns [LineApi, Line, MemoryTables] over the Home imports (fl_ln_catalog()): home-entries' workspace
+//       holds its plan (the fixture's structure), every package its lock, and home-entries' manifest names its
 //       nodes by the plan's labels; user 7 is Ada Lovelace
 function fl_ln_api(?MemoryTables $tables = null, ?Channels $channels = null, bool $available = true, ?DevResourceLink $devResources = null, ?Closure $plans = null, ?Closure $onDisk = null, ?Closure $brandEdits = null, bool $importerQa = true): array
 {
@@ -233,7 +233,7 @@ function fl_ln_api(?MemoryTables $tables = null, ?Channels $channels = null, boo
 }
 
 // Pre:  $line is fl_ln_api()'s
-// Post: the line holds the check of the ilumnia-services import over fl_ln_plan() and fl_ln_fidelity(): 14 problems,
+// Post: the line holds the check of the home-entries import over fl_ln_plan() and fl_ln_fidelity(): 14 problems,
 //       open, 4 for Figma and 10 for the importer; returns the import's reference
 function fl_ln_checked(Line $line): ItemRef
 {
@@ -245,10 +245,12 @@ function fl_ln_checked(Line $line): ItemRef
 }
 
 // Pre:  none
-// Post: returns a FigmaSource over a small version of the Ilumnia file: the page «Components / Ilumnia» holds every
-//       Ilumnia import but the hero (not marked, each subtree changed since its import), the section «Library / New»
-//       with «Testimonials» (3000:1, Ready for dev) and «Draft» (3000:2, not marked), and the frame «Board» with
-//       «Nested» (3000:3, not marked); the hero import (251:917) is not in the file any more
+// Post: returns a FigmaSource over a small version of the Home's file: the page «Components / Home» holds every
+//       Home import but the hero (not marked, each subtree changed since its import), the section «Library / New»
+//       with «Testimonials» (3000:1, Ready for dev), «Draft» (3000:2, not marked), «Pricing» (3000:4) and «Logos»
+//       (3000:5, both Ready for dev), and the frame «Board» with «Nested» (3000:3, not marked); the hero import (92:30)
+//       is not in the file any more. The sets the line reads are more than FigmaSync::CHUNK, so it reads them in two
+//       calls
 function fl_ln_sync_source(): FlFgSource
 {
     $set = static fn (string $id, string $name, array $extra = []): array => ['id' => $id, 'name' => $name, 'type' => 'COMPONENT_SET', 'children' => []] + $extra;
@@ -258,24 +260,26 @@ function fl_ln_sync_source(): FlFgSource
     $page = [];
     $entries = [];
     foreach (fl_ln_catalog()->import(FL_LN_FILE)['components'] as $component) {
-        if ($component['handle'] !== 'ilumnia-hero') {
+        if ($component['handle'] !== 'home-hero') {
             $name = (string) fl_ln_catalog()->sourceOf($component['handle'])['rootName'];
             $page[] = $set($component['nodeId'], $name);
             $entries[$component['nodeId']] = $entry($component['nodeId'], $name, 24);
         }
     }
-    $file = ['name' => 'Ilumnia Duplicate claude code', 'version' => '2413', 'lastModified' => '2026-10-23T09:00:00Z', 'document' => ['id' => '0:0', 'type' => 'DOCUMENT', 'children' => [
-        ['id' => '0:1', 'name' => 'Components / Ilumnia', 'type' => 'CANVAS', 'children' => [
+    $file = ['name' => 'Fields Library — Editor style guide', 'version' => '2413', 'lastModified' => '2026-10-23T09:00:00Z', 'document' => ['id' => '0:0', 'type' => 'DOCUMENT', 'children' => [
+        ['id' => '0:1', 'name' => 'Components / Home', 'type' => 'CANVAS', 'children' => [
             ...$page,
             ['id' => '9:1', 'name' => 'Library / New', 'type' => 'SECTION', 'children' => [
                 $set('3000:1', 'Testimonials', ['devStatus' => ['type' => 'READY_FOR_DEV']]),
                 $set('3000:2', 'Draft'),
+                $set('3000:4', 'Pricing', ['devStatus' => ['type' => 'READY_FOR_DEV']]),
+                $set('3000:5', 'Logos', ['devStatus' => ['type' => 'READY_FOR_DEV']]),
             ]],
             ['id' => '9:2', 'name' => 'Board', 'type' => 'FRAME', 'children' => [$set('3000:3', 'Nested')]],
         ]],
     ]]];
 
-    return new FlFgSource($entries + ['3000:1' => $entry('3000:1', 'Testimonials', 16), '3000:2' => $entry('3000:2', 'Draft', 8), '3000:3' => $entry('3000:3', 'Nested', 8)], $file, FL_LN_FILE);
+    return new FlFgSource($entries + ['3000:1' => $entry('3000:1', 'Testimonials', 16), '3000:2' => $entry('3000:2', 'Draft', 8), '3000:3' => $entry('3000:3', 'Nested', 8), '3000:4' => $entry('3000:4', 'Pricing', 16), '3000:5' => $entry('3000:5', 'Logos', 16)], $file, FL_LN_FILE);
 }
 
 // Pre:  $outcome is a LineApi answer
@@ -441,7 +445,7 @@ final class FlLfCommentingSource implements FigmaSource, FigmaComments
 
 // Pre:  $figma is the Figma the site's channel posts to
 // Post: returns fl_ln_api() over the site's registry with FIGMA_TOKEN set and $figma as its client, after a check of
-//       ilumnia-services (four problems to fix in Figma)
+//       home-entries (four problems to fix in Figma)
 function fl_lf_api(FlLfComments $figma): array
 {
     $channels = Channels::craft(static fn (string $name): ?string => $name === 'FIGMA_TOKEN' ? 'figd_test' : null, static fn (): FigmaComments => $figma);
