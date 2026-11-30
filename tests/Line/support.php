@@ -247,7 +247,7 @@ function fl_ln_checked(Line $line): ItemRef
 // Pre:  none
 // Post: returns a FigmaSource over a small version of the Home's file: the page «Components / Home» holds every
 //       Home import but the hero (not marked, each subtree changed since its import), the section «Library / New»
-//       with «Testimonials» (3000:1, Ready for dev), «Draft» (3000:2, not marked), «Pricing» (3000:4) and «Logos»
+//       with «Testimonials» (3000:1, Ready for dev), «Draft» (3000:2, not marked), «Tiles» (3000:4) and «Timeline»
 //       (3000:5, both Ready for dev), and the frame «Board» with «Nested» (3000:3, not marked); the hero import (92:30)
 //       is not in the file any more. The sets the line reads are more than FigmaSync::CHUNK, so it reads them in two
 //       calls
@@ -272,14 +272,14 @@ function fl_ln_sync_source(): FlFgSource
             ['id' => '9:1', 'name' => 'Library / New', 'type' => 'SECTION', 'children' => [
                 $set('3000:1', 'Testimonials', ['devStatus' => ['type' => 'READY_FOR_DEV']]),
                 $set('3000:2', 'Draft'),
-                $set('3000:4', 'Pricing', ['devStatus' => ['type' => 'READY_FOR_DEV']]),
-                $set('3000:5', 'Logos', ['devStatus' => ['type' => 'READY_FOR_DEV']]),
+                $set('3000:4', 'Tiles', ['devStatus' => ['type' => 'READY_FOR_DEV']]),
+                $set('3000:5', 'Timeline', ['devStatus' => ['type' => 'READY_FOR_DEV']]),
             ]],
             ['id' => '9:2', 'name' => 'Board', 'type' => 'FRAME', 'children' => [$set('3000:3', 'Nested')]],
         ]],
     ]]];
 
-    return new FlFgSource($entries + ['3000:1' => $entry('3000:1', 'Testimonials', 16), '3000:2' => $entry('3000:2', 'Draft', 8), '3000:3' => $entry('3000:3', 'Nested', 8), '3000:4' => $entry('3000:4', 'Pricing', 16), '3000:5' => $entry('3000:5', 'Logos', 16)], $file, FL_LN_FILE);
+    return new FlFgSource($entries + ['3000:1' => $entry('3000:1', 'Testimonials', 16), '3000:2' => $entry('3000:2', 'Draft', 8), '3000:3' => $entry('3000:3', 'Nested', 8), '3000:4' => $entry('3000:4', 'Tiles', 16), '3000:5' => $entry('3000:5', 'Timeline', 16)], $file, FL_LN_FILE);
 }
 
 // Pre:  $outcome is a LineApi answer

@@ -70,11 +70,11 @@ describe('the counts', () => {
     const counts = SYNC.file.counts;
     expect(totalOf(counts)).toBe(9);
     expect(heldStations(counts)).toEqual([
-      { key: 'design', label: 'In design', count: 7 },
-      { key: 'ready', label: 'Ready to import', count: 1 },
+      { key: 'design', label: 'In design', count: 5 },
+      { key: 'ready', label: 'Ready to import', count: 3 },
       { key: 'check', label: 'To check', count: 1 },
     ]);
-    expect(countsText(counts)).toBe('7 in design · 1 ready to import · 1 to check');
+    expect(countsText(counts)).toBe('5 in design · 3 ready to import · 1 to check');
     expect(countsText({ ...ZERO, ok: 2 })).toBe('2 Ok');
     expect(countsText(ZERO)).toBe('');
   });
@@ -84,11 +84,11 @@ describe('the files', () => {
   it('name a file by its import, else by its key; find one and its rows; replace one', () => {
     const file = FILES[0]!;
     const other: LineFile = { fileKey: 'Other9', name: null, imported: false, counts: { ...ZERO, ready: 1 }, items: [] };
-    expect(fileLabel(file)).toBe('Ilumnia Duplicate claude code');
+    expect(fileLabel(file)).toBe('Fields Library — Editor style guide');
     expect(fileLabel(other)).toBe('Figma file Other9');
     expect(findLineFile({ files: FILES }, file.fileKey)).toBe(file);
     expect(findLineFile(null, file.fileKey)).toBeNull();
-    expect(rowOf(file, 'ilumnia-services')?.openProblems).toBe(14);
+    expect(rowOf(file, 'home-entries')?.openProblems).toBe(14);
     expect(rowOf(file, 'nope')).toBeNull();
     expect(withFile({ files: FILES }, SYNC.file).files).toEqual([SYNC.file]);
     expect(withFile({ files: FILES }, other).files.map((f) => f.fileKey)).toEqual([file.fileKey, 'Other9']);
@@ -97,25 +97,25 @@ describe('the files', () => {
   it('sort a file\'s rows: the imports by handle, then the sets not imported by name', () => {
     const rows = SYNC.file.items;
     expect(sortRows([...rows].reverse()).map((row) => row.handle ?? row.name)).toEqual(rows.map((row) => row.handle ?? row.name));
-    expect(sortRows(rows).at(-1)?.name).toBe('Testimonials');
+    expect(sortRows(rows).at(-1)?.name).toBe('Timeline');
   });
 });
 
 describe('the sync notice', () => {
   it('says what was read and the stations now, with the warning of each set on the line', () => {
     expect(syncNotice(SYNC)).toEqual({
-      text: 'Checked “Ilumnia Duplicate claude code” in Figma: 11 component sets read; on the line, 7 in design · 1 ready to import · 1 to check.',
-      messages: [{ path: '251:917', code: 'sync.set.missing', message: '01: The file has no node 251:917: it was deleted, or moved to another file.' }],
+      text: 'Checked “Fields Library — Editor style guide” in Figma: 11 component sets read; on the line, 5 in design · 3 ready to import · 1 to check.',
+      messages: [{ path: '92:30', code: 'sync.set.missing', message: 'Hero: The file has no node 92:30: it was deleted, or moved to another file.' }],
     });
     expect(syncNotice({ ...SYNC, sync: { ...SYNC.sync, sets: 1, warnings: [] }, file: { ...SYNC.file, counts: ZERO } }).text).toBe(
-      'Checked “Ilumnia Duplicate claude code” in Figma: 1 component set read; none is on the line.',
+      'Checked “Fields Library — Editor style guide” in Figma: 1 component set read; none is on the line.',
     );
   });
 
   it('says how many comments the designer resolved, and which sent ones are gone or could not be read', () => {
     expect(SYNC_COMMENTS.sync.comments.resolved).toHaveLength(1);
     expect(syncNotice(SYNC_COMMENTS).text).toBe(
-      'Checked “Ilumnia Duplicate claude code” in Figma: 11 component sets read; on the line, 7 in design · 1 ready to import · 1 to check. 1 Figma comment was resolved by the designer: 4 problems resolved; import it again to check the fixes.',
+      'Checked “Fields Library — Editor style guide” in Figma: 11 component sets read; on the line, 5 in design · 3 ready to import · 1 to check. 1 Figma comment was resolved by the designer: 4 problems resolved; import it again to check the fixes.',
     );
     const gone = { ...SYNC_COMMENTS, sync: { ...SYNC_COMMENTS.sync, warnings: [], comments: { read: true, resolved: [], gone: ['c1'], error: null } } };
     expect(syncNotice(gone).messages).toEqual([

@@ -10,7 +10,7 @@ import { measureImport } from '../../src/line/measure';
 import type { ListingBoot } from '../../src/presets/types';
 import type { LineFile, LineView } from '../../src/line/types';
 import { type FakeServer, fakeServer } from '../store/helpers';
-import { ILUMNIA, ILUMNIA_IMPORT, URLS, listingBoot, presetsOf, withImports } from '../presets/support';
+import { HOME, HOME_IMPORT, URLS, listingBoot, presetsOf, withImports } from '../presets/support';
 import { ADDED, ADD_REFUSED, CHECKED, DISMISSED, FIGMA_REFUSED, FIGMA_SENT, FILES, ITEM, NOT_IMPORTED, NO_PLAN, OK_REFUSED, OK_UNLINKED, REPORT, SYNC, VERDICT, pinned } from './support';
 import { chooseIn, rowsIn, triggerIn } from '../helpers/selectMenu';
 
@@ -26,8 +26,8 @@ let app: App | null = null;
 let host: HTMLElement;
 let server: FakeServer;
 
-const FILE_URL = 'https://cp.test/admin/fields-library/imports/' + ILUMNIA;
-const ITEM_API = `${URLS.api}/line/items/${ILUMNIA}/2087-4348`;
+const FILE_URL = 'https://cp.test/admin/fields-library/imports/' + HOME;
+const ITEM_API = `${URLS.api}/line/items/${HOME}/93-38`;
 
 /**
  * @pre none.
@@ -45,10 +45,10 @@ async function mountPage(boot: ListingBoot, search = ''): Promise<HTMLElement> {
 
 /**
  * @pre none.
- * @post Returns the boot of an Imports page over the Ilumnia import, the line holding files.
+ * @post Returns the boot of an Imports page over the Home import, the line holding files.
  */
 function lineBoot(page: ListingBoot['page'], files: ReadonlyArray<LineFile>, overrides: Partial<ListingBoot> = {}): ListingBoot {
-  return withImports(listingBoot(null, { page, section: 'imports', import: page === 'imports' ? null : ILUMNIA, line: { files }, ...overrides }), [ILUMNIA_IMPORT]);
+  return withImports(listingBoot(null, { page, section: 'imports', import: page === 'imports' ? null : HOME, line: { files }, ...overrides }), [HOME_IMPORT]);
 }
 
 /**
@@ -116,7 +116,7 @@ describe('the boot', () => {
   it('reads the review page, and gives a boot without the line no board and no item', () => {
     const el = document.createElement('div');
     el.setAttribute('data-boot', JSON.stringify(reviewBoot(ITEM)));
-    expect(readListingBoot(el)).toMatchObject({ page: 'review', component: 'ilumnia-services', import: ILUMNIA, review: ITEM, line: { files: FILES } });
+    expect(readListingBoot(el)).toMatchObject({ page: 'review', component: 'home-entries', import: HOME, review: ITEM, line: { files: FILES } });
 
     const { line: _line, review: _review, ...older } = lineBoot('imports', FILES);
     el.setAttribute('data-boot', JSON.stringify(older));
@@ -128,25 +128,25 @@ describe('the imports table', () => {
   it('shows each file\'s items by station as chips with their counts and labels, then the files only the line holds', async () => {
     const root = await mountPage(lineBoot('imports', [FILES[0]!, OTHER]));
     const rows = [...root.querySelectorAll<HTMLElement>('tbody tr')];
-    const [ilumnia, other] = rows as [HTMLElement, HTMLElement];
+    const [home, other] = rows as [HTMLElement, HTMLElement];
 
     expect([...root.querySelectorAll('thead th')].map((th) => text(th))).toEqual(['File', 'Components', 'Stations', 'Changed in Figma', 'Figma']);
-    expect(rows.map((row) => row.dataset.import)).toEqual([ILUMNIA, 'Other9']);
-    expect($(ilumnia, '[data-fl-station-counts]').getAttribute('aria-label')).toBe('Stations');
-    expect([...ilumnia.querySelectorAll('[data-fl-station-counts] [data-station]')].map((chip) => [chip.getAttribute('data-station'), text(chip)])).toEqual([['check', '8 To check']]);
+    expect(rows.map((row) => row.dataset.import)).toEqual([HOME, 'Other9']);
+    expect($(home, '[data-fl-station-counts]').getAttribute('aria-label')).toBe('Stations');
+    expect([...home.querySelectorAll('[data-fl-station-counts] [data-station]')].map((chip) => [chip.getAttribute('data-station'), text(chip)])).toEqual([['check', '6 To check']]);
     expect($(other, 'th a').textContent).toBe('Figma file Other9');
     expect($(other, 'th a').getAttribute('href')).toBe(`${URLS.imports}/Other9`);
     expect(text($(other, '[data-fl-counts]'))).toBe('1 component set on the line');
     expect([...other.querySelectorAll('[data-station]')].map((chip) => text(chip))).toEqual(['1 Ready to import']);
-    expect(visibleText($(ilumnia, '[data-action="sync"]'))).toBe('Check Figma');
-    expect($(ilumnia, '[data-action="sync"]').getAttribute('aria-label')).toBe('Check Figma: Ilumnia Duplicate claude code');
+    expect(visibleText($(home, '[data-action="sync"]'))).toBe('Check Figma');
+    expect($(home, '[data-action="sync"]').getAttribute('aria-label')).toBe('Check Figma: Fields Library — Editor style guide');
   });
 
   it('checks a file in Figma: busy while it runs, keeping the focus, then the chips follow and the notice says what was read', async () => {
     const root = await mountPage(lineBoot('imports', FILES));
     const gate = server.hold();
     server.queue([200, { ok: true, data: SYNC }]);
-    const button = $(root, `tbody tr[data-import="${ILUMNIA}"] [data-action="sync"]`);
+    const button = $(root, `tbody tr[data-import="${HOME}"] [data-action="sync"]`);
     button.focus();
     button.click();
     await flushPromises();
@@ -158,15 +158,15 @@ describe('the imports table', () => {
     gate.release();
     await flushPromises();
 
-    expect(server.requests.filter((req) => req.method === 'POST').map((req) => req.url)).toEqual([`${URLS.api}/line/files/${ILUMNIA}/sync`]);
+    expect(server.requests.filter((req) => req.method === 'POST').map((req) => req.url)).toEqual([`${URLS.api}/line/files/${HOME}/sync`]);
     expect(visibleText(button)).toBe('Check Figma');
     expect(button.hasAttribute('aria-disabled')).toBe(false);
     expect(document.activeElement).toBe(button);
-    expect([...root.querySelectorAll(`tbody tr[data-import="${ILUMNIA}"] [data-station]`)].map((chip) => text(chip))).toEqual(['7 In design', '1 Ready to import', '1 To check']);
+    expect([...root.querySelectorAll(`tbody tr[data-import="${HOME}"] [data-station]`)].map((chip) => text(chip))).toEqual(['5 In design', '3 Ready to import', '1 To check']);
     const notice = $(root, '[data-fl-notice]');
     expect(notice.closest('[aria-live="polite"]')).not.toBeNull();
-    expect(text($(notice, '.fl-pl__notice-text'))).toBe('Checked “Ilumnia Duplicate claude code” in Figma: 11 component sets read; on the line, 7 in design · 1 ready to import · 1 to check.');
-    expect(text($(notice, 'li'))).toBe('01: The file has no node 251:917: it was deleted, or moved to another file.');
+    expect(text($(notice, '.fl-pl__notice-text'))).toBe('Checked “Fields Library — Editor style guide” in Figma: 11 component sets read; on the line, 5 in design · 3 ready to import · 1 to check.');
+    expect(text($(notice, 'li'))).toBe('Hero: The file has no node 92:30: it was deleted, or moved to another file.');
   });
 
   it('says why Figma could not be checked', async () => {
@@ -177,7 +177,7 @@ describe('the imports table', () => {
 
     expect(text($(root, '[data-fl-notice] .fl-pl__notice-text'))).toBe('Figma could not be checked.');
     expect(text($(root, '[data-fl-notice] li'))).toContain('FIGMA_TOKEN is not set');
-    expect(text($(root, 'tbody [data-station]'))).toBe('8 To check');
+    expect(text($(root, 'tbody [data-station]'))).toBe('6 To check');
   });
 
   it('keeps the table it had when the page has no line', async () => {
@@ -200,72 +200,72 @@ describe('a Figma file\'s page', () => {
     const sets = (): string[] => [...root.querySelectorAll<HTMLElement>('[data-fl-unimported]')].map((el) => el.dataset.node ?? '');
 
     expect(text($(filter, 'legend'))).toBe('Station');
-    expect([...filter.querySelectorAll('label')].map((label) => text(label))).toEqual(['All 9', 'In design 7', 'Ready to import 1', 'To check 1', 'Review 0', 'Ok 0']);
+    expect([...filter.querySelectorAll('label')].map((label) => text(label))).toEqual(['All 9', 'In design 5', 'Ready to import 3', 'To check 1', 'Review 0', 'Ok 0']);
     expect([...filter.querySelectorAll<HTMLInputElement>('input[type="radio"]')].every((input) => input.name === filter.querySelector('input')!.name)).toBe(true);
     expect($(filter, 'input[data-station="all"]').matches(':checked')).toBe(true);
-    expect(cards()).toHaveLength(8);
-    expect(sets()).toEqual(['3000:1']);
+    expect(cards()).toHaveLength(6);
+    expect(sets()).toEqual(['3000:1', '3000:4', '3000:5']);
 
     await pick('check');
-    expect(cards()).toEqual(['ilumnia-hero']);
+    expect(cards()).toEqual(['home-hero']);
     expect(sets()).toEqual([]);
-    expect(navigation.replace).toHaveBeenLastCalledWith('/admin/fields-library/imports/' + ILUMNIA + '?station=check');
+    expect(navigation.replace).toHaveBeenLastCalledWith('/admin/fields-library/imports/' + HOME + '?station=check');
 
     await pick('ready');
     expect(cards()).toEqual([]);
-    expect(sets()).toEqual(['3000:1']);
+    expect(sets()).toEqual(['3000:1', '3000:4', '3000:5']);
 
     await pick('review');
     expect(text($(root, '[data-fl-empty]'))).toBe('No item of this file is at “Review”.');
 
     await pick('all');
-    expect(navigation.replace).toHaveBeenLastCalledWith('/admin/fields-library/imports/' + ILUMNIA);
-    expect(cards()).toHaveLength(8);
+    expect(navigation.replace).toHaveBeenLastCalledWith('/admin/fields-library/imports/' + HOME);
+    expect(cards()).toHaveLength(6);
   });
 
   it('starts on the station of the page\'s query', async () => {
     const root = await mountPage(lineBoot('import', [SYNC.file]), '?station=design');
 
     expect($(root, 'input[data-station="design"]').matches(':checked')).toBe(true);
-    expect(root.querySelectorAll('[data-component]')).toHaveLength(7);
+    expect(root.querySelectorAll('[data-component]')).toHaveLength(5);
     expect(navigation.replace).not.toHaveBeenCalled();
   });
 
   it('gives each import\'s row its station, its problems to fix and its review page', async () => {
     const root = await mountPage(lineBoot('import', FILES));
-    const services = $(root, '[data-component="ilumnia-services"]');
-    const hero = $(root, '[data-component="ilumnia-hero"]');
-    const review = $(services, '[data-link="review"]');
+    const entries = $(root, '[data-component="home-entries"]');
+    const hero = $(root, '[data-component="home-hero"]');
+    const review = $(entries, '[data-link="review"]');
 
-    expect(visibleText($(services, '[data-station]'))).toBe('To check');
-    expect(text($(services, '[data-station]'))).toBe('Station: To check.');
-    expect(visibleText($(services, '[data-fl-open-problems]'))).toBe('14 to fix');
-    expect(text($(services, '[data-fl-open-problems]'))).toBe('14 problems to fix');
-    expect(review.getAttribute('href')).toBe(`/admin/fields-library/imports/${ILUMNIA}/ilumnia-services/review`);
+    expect(visibleText($(entries, '[data-station]'))).toBe('To check');
+    expect(text($(entries, '[data-station]'))).toBe('Station: To check.');
+    expect(visibleText($(entries, '[data-fl-open-problems]'))).toBe('14 to fix');
+    expect(text($(entries, '[data-fl-open-problems]'))).toBe('14 problems to fix');
+    expect(review.getAttribute('href')).toBe(`/admin/fields-library/imports/${HOME}/home-entries/review`);
     expect(visibleText(review)).toBe('Review');
-    expect(text($(review, '.fl-pl-visually-hidden'))).toBe('Services');
+    expect(text($(review, '.fl-pl-visually-hidden'))).toBe('Entries showcase');
     expect(hero.querySelector('[data-fl-open-problems]')).toBeNull();
     expect($(root, '[data-fl-import-page] [data-action="sync"]')).toBeTruthy();
   });
 
   it('shows each import as one row: its default preset\'s thumbnail and name open its editor, its preset count its grid, its Review the editor on the Review tab', async () => {
-    const presets = presetsOf('hero').map((preset) => ({ ...preset, component: 'ilumnia-services' }));
+    const presets = presetsOf('hero').map((preset) => ({ ...preset, component: 'home-entries' }));
     const fallback = presets.find((preset) => preset.isDefault) ?? presets[0]!;
-    const editor = `${URLS.imports}/${ILUMNIA}/ilumnia-services/${fallback.uid}`;
+    const editor = `${URLS.imports}/${HOME}/home-entries/${fallback.uid}`;
     const root = await mountPage(lineBoot('import', FILES, { presets }));
-    const services = $(root, '[data-component="ilumnia-services"]');
-    const hero = $(root, '[data-component="ilumnia-hero"]');
+    const entries = $(root, '[data-component="home-entries"]');
+    const hero = $(root, '[data-component="home-hero"]');
 
-    expect(services.tagName).toBe('LI');
-    expect(services.querySelectorAll('iframe, [data-fl-thumb]').length).toBeLessThanOrEqual(1);
-    expect($(services, '[data-link="thumbnail"]').getAttribute('href')).toBe(editor);
-    expect($(services, 'h4 a').getAttribute('href')).toBe(editor);
-    expect($(services, '[data-link="presets"]').getAttribute('href')).toBe(`${URLS.imports}/${ILUMNIA}/ilumnia-services`);
-    expect($(services, '[data-link="review"]').getAttribute('href')).toBe(`${editor}?panel=review`);
-    expect(services.querySelector('[data-preset]')).toBeNull();
+    expect(entries.tagName).toBe('LI');
+    expect(entries.querySelectorAll('iframe, [data-fl-thumb]').length).toBeLessThanOrEqual(1);
+    expect($(entries, '[data-link="thumbnail"]').getAttribute('href')).toBe(editor);
+    expect($(entries, 'h4 a').getAttribute('href')).toBe(editor);
+    expect($(entries, '[data-link="presets"]').getAttribute('href')).toBe(`${URLS.imports}/${HOME}/home-entries`);
+    expect($(entries, '[data-link="review"]').getAttribute('href')).toBe(`${editor}?panel=review`);
+    expect(entries.querySelector('[data-preset]')).toBeNull();
     expect(hero.querySelector('[data-link="thumbnail"]')).toBeNull();
-    expect($(hero, 'h4 a').getAttribute('href')).toBe(`${URLS.imports}/${ILUMNIA}/ilumnia-hero`);
-    expect($(hero, '[data-link="review"]').getAttribute('href')).toBe(`/admin/fields-library/imports/${ILUMNIA}/ilumnia-hero/review`);
+    expect($(hero, 'h4 a').getAttribute('href')).toBe(`${URLS.imports}/${HOME}/home-hero`);
+    expect($(hero, '[data-link="review"]').getAttribute('href')).toBe(`/admin/fields-library/imports/${HOME}/home-hero/review`);
   });
 
   it('shows a set not imported yet as a card with its review page, its Figma node and the commands that import it', async () => {
@@ -274,15 +274,15 @@ describe('a Figma file\'s page', () => {
     const commands = SYNC.file.items.find((row) => !row.imported)!.commands;
 
     expect(text($(root, '[data-fl-unimported-list] h3'))).toBe('Not imported yet');
-    expect($(card, 'h4 a').getAttribute('href')).toBe(`/admin/fields-library/imports/${ILUMNIA}/3000-1/review`);
+    expect($(card, 'h4 a').getAttribute('href')).toBe(`/admin/fields-library/imports/${HOME}/3000-1/review`);
     expect(text($(card, 'h4'))).toBe('Testimonials');
     expect(visibleText($(card, '[data-station]'))).toBe('Ready to import');
     expect(text($(card, '.fl-ln-set__meta'))).toBe('Not imported yet · Figma: ready for dev');
-    expect($(card, '[data-link="figma-node"]').getAttribute('href')).toBe(`https://www.figma.com/design/${ILUMNIA}?node-id=3000-1`);
+    expect($(card, '[data-link="figma-node"]').getAttribute('href')).toBe(`https://www.figma.com/design/${HOME}?node-id=3000-1`);
     expect($(card, 'pre code').textContent).toBe(commands.join('\n'));
     expect(commands).toEqual([
-      `php craft fields-library/figma/doctor ${ILUMNIA}/3000:1`,
-      `php craft fields-library/figma/import ${ILUMNIA}/3000:1 --handle=testimonials`,
+      `php craft fields-library/figma/doctor ${HOME}/3000:1`,
+      `php craft fields-library/figma/import ${HOME}/3000:1 --handle=testimonials`,
       'php craft db/backup',
       'php craft up',
       'php craft project-config/diff',
@@ -377,11 +377,11 @@ describe('removing a Figma file from Imports', () => {
 
 describe('an imported component\'s grid', () => {
   it('says its station on the line, its problems to fix and opens its default preset\'s editor on the Review tab', async () => {
-    const row = { ...FILES[0]!.items.find((item) => item.handle === 'ilumnia-services')!, handle: 'hero', station: 'review' as const, openProblems: 2, review: `/admin/fields-library/imports/${ILUMNIA}/hero/review` };
+    const row = { ...FILES[0]!.items.find((item) => item.handle === 'home-entries')!, handle: 'hero', station: 'review' as const, openProblems: 2, review: `/admin/fields-library/imports/${HOME}/hero/review` };
     const boot = listingBoot('hero', {
       section: 'imports',
-      import: ILUMNIA,
-      imports: [{ fileKey: ILUMNIA, name: 'Ilumnia Duplicate claude code', lastModified: null, openReviews: 0, components: [{ handle: 'hero', nodeId: '251:917', category: 'modules' }] }],
+      import: HOME,
+      imports: [{ fileKey: HOME, name: 'Fields Library — Editor style guide', lastModified: null, openReviews: 0, components: [{ handle: 'hero', nodeId: '251:917', category: 'modules' }] }],
       line: { files: [{ ...FILES[0]!, items: [row] }] },
     });
     const root = await mountPage(boot);
@@ -390,7 +390,7 @@ describe('an imported component\'s grid', () => {
     expect(visibleText($(line, '[data-station]'))).toBe('Review');
     expect(text(line)).toContain('2 problems to fix');
     const fallback = presetsOf('hero').find((preset) => preset.isDefault) ?? presetsOf('hero')[0]!;
-    expect($(line, '[data-link="review"]').getAttribute('href')).toBe(`${URLS.imports}/${ILUMNIA}/hero/${fallback.uid}?panel=review`);
+    expect($(line, '[data-link="review"]').getAttribute('href')).toBe(`${URLS.imports}/${HOME}/hero/${fallback.uid}?panel=review`);
     expect(text($(line, '[data-link="review"]'))).toBe('Review this import');
   });
 });
@@ -402,7 +402,7 @@ describe('an item\'s review page', () => {
     const groups = [...page.querySelectorAll<HTMLElement>('[data-fl-problems] [data-target]')];
     const title = $(page, '[data-problem="10"]');
 
-    expect(text($(page, 'h2'))).toBe('Services');
+    expect(text($(page, 'h2'))).toBe('Entries showcase');
     expect(visibleText($(page, 'header [data-station]'))).toBe('To check');
     expect($(page, 'header [data-link="figma-node"]').getAttribute('href')).toBe(ITEM.links.figma);
     expect($(page, 'header [data-link="figma-node"]').getAttribute('target')).toBe('_blank');
@@ -420,7 +420,7 @@ describe('an item\'s review page', () => {
     expect($(title, '[data-link="editor"]').getAttribute('href')).toBe(ITEM.problems[9]!.editorUrl);
     expect(ITEM.problems[9]!.editorUrl).toContain('?node=title');
     expect($(title, '[data-link="figma-layer"]').getAttribute('href')).toBe(ITEM.problems[9]!.figmaUrl);
-    expect(text($(page, '[data-problem="1"] .fl-ln-problem__fix'))).toBe('Fix: Add “Background” to Mobile, hidden there.');
+    expect(text($(page, '[data-problem="1"] .fl-ln-problem__fix'))).toBe('Fix: Add “Thumbnail” to Mobile, hidden there.');
     expect(text($(page, '[data-fl-history] li'))).toContain('Checked: 14 added, 0 found again, 0 reopened, 0 resolved.');
     expect(text($(page, '[data-fl-history] li'))).toContain('the console');
   });
@@ -456,7 +456,7 @@ describe('an item\'s review page', () => {
     changes.click();
     await flushPromises();
 
-    expect(server.requests.at(-1)).toMatchObject({ method: 'POST', url: `${ITEM_API}/verdict?component=ilumnia-services`, body: { verdict: 'review', buildHash: ITEM.ref.buildHash, note: 'The cards overlap at lg.' } });
+    expect(server.requests.at(-1)).toMatchObject({ method: 'POST', url: `${ITEM_API}/verdict?component=home-entries`, body: { verdict: 'review', buildHash: ITEM.ref.buildHash, note: 'The cards overlap at lg.' } });
     expect(visibleText($(root, 'header [data-station]'))).toBe('Review');
     expect(text($(root, '[data-fl-notice] .fl-pl__notice-text'))).toBe('Needs changes: this import is at Review.');
     expect(document.activeElement).toBe(changes);
@@ -473,7 +473,7 @@ describe('an item\'s review page', () => {
     ok.click();
     await flushPromises();
 
-    expect(server.requests.map((req) => `${req.method} ${req.url}`)).toEqual([`POST ${ITEM_API}/verdict?component=ilumnia-services`, `GET ${ITEM_API}?component=ilumnia-services`]);
+    expect(server.requests.map((req) => `${req.method} ${req.url}`)).toEqual([`POST ${ITEM_API}/verdict?component=home-entries`, `GET ${ITEM_API}?component=home-entries`]);
     expect(server.requests[0]!.body).toEqual({ verdict: 'ok', buildHash: closed.ref.buildHash });
     expect(text($(root, '[data-fl-notice] .fl-pl__notice-text'))).toBe('Ok was refused.');
     expect(text($(root, '[data-fl-notice] li'))).toContain('problem(s) of this import are open or sent');
@@ -508,7 +508,7 @@ describe('an item\'s review page', () => {
     ($(root, '[data-action="check"]') as HTMLButtonElement).click();
     await flushPromises();
 
-    expect(server.requests.map((req) => `${req.method} ${req.url}`)).toEqual([`GET ${ITEM_API}/measure?component=ilumnia-services`, `POST ${ITEM_API}/check?component=ilumnia-services`]);
+    expect(server.requests.map((req) => `${req.method} ${req.url}`)).toEqual([`GET ${ITEM_API}/measure?component=home-entries`, `POST ${ITEM_API}/check?component=home-entries`]);
     expect(server.requests[1]!.body).toEqual({ fidelity: report });
     expect(widths).toEqual([800]);
     expect(text($(root, '[data-fl-notice] .fl-pl__notice-text'))).toMatch(/^Checked against Figma: \d+ new problems?, \d+ problems? resolved, \d+ problems? still found\.$/);
@@ -524,7 +524,7 @@ describe('an item\'s review page', () => {
 
     expect(measureImport).not.toHaveBeenCalled();
     expect(text($(root, '[data-fl-notice] .fl-pl__notice-text'))).toBe('The import could not be checked.');
-    expect(text($(root, '[data-fl-notice] li'))).toContain('figma/plan ilumnia-services');
+    expect(text($(root, '[data-fl-notice] li'))).toContain('figma/plan home-entries');
   });
 
   it('dismisses a problem, the focus moving to the next control as the problem leaves the list', async () => {
@@ -537,7 +537,7 @@ describe('an item\'s review page', () => {
     dismiss.click();
     await flushPromises();
 
-    expect(server.requests.at(-1)).toMatchObject({ method: 'POST', url: `${ITEM_API}/problems/13/close?component=ilumnia-services`, body: { status: 'dismissed' } });
+    expect(server.requests.at(-1)).toMatchObject({ method: 'POST', url: `${ITEM_API}/problems/13/close?component=home-entries`, body: { status: 'dismissed' } });
     expect(root.querySelector('[data-target="importer"] > ol > [data-problem="13"]')).toBeNull();
     expect($(root, '[data-target="importer"] [data-fl-closed] [data-problem="13"]').dataset.status).toBe('dismissed');
     expect(text($(root, '[data-target="importer"] h4'))).toBe('In the importer (9)');
@@ -559,7 +559,7 @@ describe('an item\'s review page', () => {
     move.click();
     await flushPromises();
 
-    expect(server.requests.at(-1)).toMatchObject({ url: `${ITEM_API}/problems/10/move?component=ilumnia-services`, body: { target: 'preset' } });
+    expect(server.requests.at(-1)).toMatchObject({ url: `${ITEM_API}/problems/10/move?component=home-entries`, body: { target: 'preset' } });
     expect([...root.querySelectorAll<HTMLElement>('[data-fl-problems] [data-target]')].map((group) => group.dataset.target)).toEqual(['figma', 'preset', 'importer']);
     expect(root.querySelector('[data-target="preset"] [data-problem="10"]')).not.toBeNull();
     expect((document.activeElement as HTMLElement | null)?.dataset.focus).toBe('problem-10-resolve');
@@ -579,10 +579,10 @@ describe('an item\'s review page', () => {
     };
     expect((await rowsIn($(form, '[data-field="node"]'))).slice(0, 5).map((o) => [o.value, o.text])).toEqual([
       [null, 'The whole component'],
-      ['section', 'Ilumnia · Services · section'],
-      ['sectionHeading', 'Section heading · sectionHeading'],
-      ['headingContainer', 'Heading container · headingContainer'],
-      ['title', 'Title · title'],
+      ['section', 'Home · Entries · section'],
+      ['container', 'Container · container'],
+      ['headingRow', 'Heading row · headingRow'],
+      ['heading', 'Heading · heading'],
     ]);
     await set('message', ' The title wraps too early. ');
     await set('target', 'preset');
@@ -592,7 +592,7 @@ describe('an item\'s review page', () => {
     $(form, '[data-action="add-problem"]').click();
     await flushPromises();
 
-    expect(server.requests.at(-1)).toMatchObject({ method: 'POST', url: `${ITEM_API}/problems?component=ilumnia-services`, body: { message: 'The title wraps too early.', target: 'preset', node: 'title', breakpoint: 'lg' } });
+    expect(server.requests.at(-1)).toMatchObject({ method: 'POST', url: `${ITEM_API}/problems?component=home-entries`, body: { message: 'The title wraps too early.', target: 'preset', node: 'title', breakpoint: 'lg' } });
     expect(text($(root, '[data-fl-notice] .fl-pl__notice-text'))).toBe('Problem #1 added, to fix in the preset editor.');
     expect(($(form, '[data-field="message"]') as HTMLTextAreaElement).value).toBe('');
     expect(root.querySelector('[data-target="preset"] [data-problem="1"]')).not.toBeNull();
@@ -615,9 +615,9 @@ describe('an item\'s review page', () => {
     $(root, '[data-action="copy-report"]').click();
     await flushPromises();
 
-    expect(server.requests.at(-1)).toMatchObject({ method: 'POST', url: `${ITEM_API}/deliver?component=ilumnia-services`, body: { channel: 'report' } });
+    expect(server.requests.at(-1)).toMatchObject({ method: 'POST', url: `${ITEM_API}/deliver?component=home-entries`, body: { channel: 'report' } });
     expect(writeText).toHaveBeenCalledWith(output);
-    expect(output).toContain('# Import review: “03 / Services” (ilumnia-services)');
+    expect(output).toContain('# Import review: “Entries showcase” (home-entries)');
     expect(text($(root, '[data-fl-notice] .fl-pl__notice-text'))).toBe('Copied the report: paste it to Claude Code.');
 
     writeText.mockRejectedValueOnce(new Error('NotAllowedError'));
@@ -645,7 +645,7 @@ describe('an item\'s review page', () => {
     send.click();
     await flushPromises();
 
-    expect(server.requests.at(-1)).toMatchObject({ url: `${ITEM_API}/deliver?component=ilumnia-services`, body: { channel: 'figma' } });
+    expect(server.requests.at(-1)).toMatchObject({ url: `${ITEM_API}/deliver?component=home-entries`, body: { channel: 'figma' } });
     expect(server.requests.at(-1)?.body).not.toHaveProperty('resend');
     expect(text($(root, '[data-fl-notice] .fl-pl__notice-text'))).toBe('Sent 4 problems to Figma as a comment on the component set.');
     expect(send.disabled).toBe(true);
@@ -658,7 +658,7 @@ describe('an item\'s review page', () => {
     again.click();
     await flushPromises();
 
-    expect(server.requests.at(-1)).toMatchObject({ url: `${ITEM_API}/deliver?component=ilumnia-services`, body: { channel: 'figma', resend: true } });
+    expect(server.requests.at(-1)).toMatchObject({ url: `${ITEM_API}/deliver?component=home-entries`, body: { channel: 'figma', resend: true } });
     expect(text($(root, '[data-fl-notice] .fl-pl__notice-text'))).toBe('Sent again 4 problems to Figma as a comment on the component set.');
   });
 
@@ -699,7 +699,7 @@ describe('an import whose Brand is not active (docs/specs/P4-BRAND.md §9)', () 
   it('is marked on the imports table and on its file\'s page, with the way back; nothing when the Brand is its file\'s', async () => {
     const other = { fileKey: 'AreaFile0000000000000', fileName: 'Area' };
     let root = await mountPage(lineBoot('imports', FILES, { brandFigma: other }));
-    const badge = $(root, `table[data-fl-imports-table] tbody tr[data-import="${ILUMNIA}"] [data-fl-brand-inactive]`);
+    const badge = $(root, `table[data-fl-imports-table] tbody tr[data-import="${HOME}"] [data-fl-brand-inactive]`);
     expect(text(badge)).toBe('Brand not active');
     expect(badge.getAttribute('title')).toContain('“Area”');
     app?.unmount();
@@ -712,7 +712,7 @@ describe('an import whose Brand is not active (docs/specs/P4-BRAND.md §9)', () 
     app?.unmount();
     host.remove();
 
-    root = await mountPage(lineBoot('imports', FILES, { brandFigma: { fileKey: ILUMNIA, fileName: 'Ilumnia' } }));
+    root = await mountPage(lineBoot('imports', FILES, { brandFigma: { fileKey: HOME, fileName: 'Ilumnia' } }));
     expect(root.querySelector('[data-fl-brand-inactive]')).toBeNull();
     app?.unmount();
     host.remove();

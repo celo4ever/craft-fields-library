@@ -136,6 +136,24 @@ export const ILUMNIA_IMPORT: ImportFixture = {
   ],
 };
 
+/** The installed Home imports' Figma file, the plugin's own, whose imports the import line's pins hold. */
+export const HOME = '8VW2gunA28l3ZGMtMl1Y9X';
+
+/** The site's Home import: four modules and two globals of one file, as the pins name them. */
+export const HOME_IMPORT: ImportFixture = {
+  fileKey: HOME,
+  name: 'Fields Library — Editor style guide',
+  lastModified: '2026-11-15T14:08:37Z',
+  components: [
+    { handle: 'home-closing-cta', name: 'Closing CTA', category: 'modules', nodeId: '99:111' },
+    { handle: 'home-entries', name: 'Entries showcase', category: 'modules', nodeId: '93:38' },
+    { handle: 'home-footer', name: 'Footer #footer', category: 'globals', nodeId: '90:21' },
+    { handle: 'home-hero', name: 'Hero', category: 'modules', nodeId: '92:30', presetCount: 3, openReviews: 1 },
+    { handle: 'home-nav', name: 'Navigation / Header #nav', category: 'globals', nodeId: '90:13' },
+    { handle: 'home-teaser', name: 'Dark teaser', category: 'modules', nodeId: '96:40' },
+  ],
+};
+
 /**
  * @pre boot is a listingBoot(); files declare imports whose handles are not library components.
  * @post Returns boot with each file's components added as imported components (one variant, their preset

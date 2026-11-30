@@ -16,13 +16,13 @@ import { menuValue, pickMenu } from '../helpers/selectMenu';
 
 // The Review tab of an imported preset's panel (docs/figma/ASSEMBLY-LINE.md §9.27): the import's problems on the
 // line beside its design, read when the editor mounts and written through the review page's own state. The item is
-// the pinned ilumnia-services view (tests/golden/api/line.item.txt), its elements renamed to the hero preset's this
+// the pinned home-entries view (tests/golden/api/line.item.txt), its elements renamed to the hero preset's this
 // editor loads, so the tab, the tree and the selection meet on the same ids.
 
-const LINE: EditorLine = { fileKey: ITEM.ref.fileKey, nodeId: ITEM.ref.nodeId, handle: 'ilumnia-services', review: '/admin/fields-library/imports/aBO6tKTGKPyZFnKAWRG9Vn/ilumnia-services/review' };
+const LINE: EditorLine = { fileKey: ITEM.ref.fileKey, nodeId: ITEM.ref.nodeId, handle: 'home-entries', review: '/admin/fields-library/imports/8VW2gunA28l3ZGMtMl1Y9X/home-entries/review' };
 
-/** The services elements the pinned problems name, as the hero's. */
-const ON_HERO: Readonly<Record<string, string>> = { title: 'heading.title', title2: 'heading.subtitle', description: 'heading.description', cards: 'content', cardService: 'buttonsRow', overlay: 'image' };
+/** The Entries elements the pinned problems name, as the hero's. */
+const ON_HERO: Readonly<Record<string, string>> = { title: 'heading.title', heading: 'heading.subtitle', paragraph: 'heading.description', articles: 'content', article: 'buttonsRow', productDemo: 'image' };
 
 /**
  * @pre view is a pinned item view.
@@ -97,7 +97,7 @@ describe('the line review store', () => {
 
     expect(server.requests[0]).toMatchObject({ method: 'GET' });
     expect(server.requests[0]!.url).toContain(`/line/items/${LINE.fileKey}/${LINE.nodeId.replace(':', '-')}`);
-    expect(server.requests[0]!.url).toContain('component=ilumnia-services');
+    expect(server.requests[0]!.url).toContain('component=home-entries');
     expect(review.status).toBe('ready');
     expect(review.toFix).toHaveLength(toFix(VIEW.problems).length);
     expect(review.toFixByElement.get('heading.title')).toBe(toFix(VIEW.problems).filter((p) => p.cmsNode === 'heading.title').length);

@@ -1,6 +1,6 @@
 /**
  * The import line's payloads for the CP pages' tests, read from the API's wire-format pins
- * (tests/golden/api/line.*.txt, pinned by tests/Api/ResponsePinsTest.php over the Ilumnia imports), so the pages
+ * (tests/golden/api/line.*.txt, pinned by tests/Api/ResponsePinsTest.php over the Home imports), so the pages
  * are tested against the payloads the server sends.
  */
 import { readFileSync } from 'node:fs';
@@ -26,16 +26,16 @@ export function pinned<T>(name: string): Pinned<T> {
   return { status: Number(status), body: JSON.parse(body) as Pinned<T>['body'] };
 }
 
-/** The ilumnia-services import after a check: 14 open problems, 4 for Figma, 10 for the importer. */
+/** The home-entries import after a check: 14 open problems, 4 for Figma, 10 for the importer. */
 export const ITEM = pinned<LineView>('line.item').body.data!;
 
 /** A set marked Ready for dev that no package imports. */
 export const NOT_IMPORTED = pinned<LineView>('line.item.not-imported').body.data!;
 
-/** The Ilumnia file's board after the check: eight imports at «To check». */
+/** The Home file's board after the check: six imports at «To check». */
 export const FILES = pinned<LineFile[]>('line.files').body.data!;
 
-/** A sync of the Ilumnia file: seven imports changed and not marked, one gone, a new set Ready for dev. */
+/** A sync of the Home file: five imports changed and not marked, one gone, three new sets Ready for dev. */
 export const SYNC = pinned<LineSync>('line.sync.ok').body.data!;
 
 /** Needs changes given on the services import. */
