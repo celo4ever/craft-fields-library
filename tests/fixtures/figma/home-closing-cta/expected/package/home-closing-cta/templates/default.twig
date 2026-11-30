@@ -1,0 +1,19 @@
+{#-
+  home-closing-cta · default. Imported from Figma (file 8VW2gunA28l3ZGMtMl1Y9X node 99:111) by the Fields Library
+  importer; `php craft fields-library/figma/build home-closing-cta` rewrites it.
+
+  Context: c (node classes), p (props), t, o, r, s, fl, meta. The root renders as a div: the section
+  engine wraps every module in its own section.
+-#}
+<div {{ fl.attrs(c, 'section') }}>
+	{% if c.visible('container') %}
+		<div {{ fl.attrs(c, 'container') }}>
+			{% if c.visible('heading') and p.heading is not empty %}<{{ c.tag('heading') }} {{ fl.attrs(c, 'heading') }}>{{ fl.inline(p.heading) }}</{{ c.tag('heading') }}>{% endif %}
+			{% if c.visible('iconButton') %}
+				<div {{ fl.attrs(c, 'iconButton') }}>
+					{% if c.visible('icon') %}<span {{ fl.attrs(c, 'icon') }} aria-hidden="true"><svg {{ fl.attrs(c, 'icon.drawing', {'aria-hidden': 'true'}) }} viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.75 14.25L14.25 3.75M14.25 14.25V3.75H3.75" stroke-width="1.2" stroke="currentColor"/></svg></span>{% endif %}
+				</div>
+			{% endif %}
+		</div>
+	{% endif %}
+</div>

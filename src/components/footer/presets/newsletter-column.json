@@ -1,0 +1,310 @@
+{
+    "component": "footer",
+    "handle": "newsletter-column",
+    "name": "Newsletter column",
+    "variant": "form",
+    "uid": "5b374501-5932-45f4-b865-cac4bf9b79f7",
+    "sortOrder": 5,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "footer": {
+                "style": {
+                    "ground": "page",
+                    "bgColor": "white"
+                }
+            },
+            "container": {
+                "style": {
+                    "paddingY": "xl",
+                    "paddingX": "section",
+                    "maxWidth": "section",
+                    "centerX": "auto"
+                }
+            },
+            "grid": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "flexDirection": {
+                        "base": "column",
+                        "lg": "row"
+                    },
+                    "justifyContent": "between",
+                    "gap": "xl"
+                }
+            },
+            "logoCol": {
+                "style": {
+                    "imageWidth": {
+                        "lg": "1/4"
+                    }
+                }
+            },
+            "logo": {
+                "style": {
+                    "marginBottom": "md",
+                    "imageWidth": "auto",
+                    "imageHeight": "10",
+                    "containerDisplay": "block"
+                }
+            },
+            "description": {
+                "style": {
+                    "textStyle": "body-md",
+                    "textSize": "text-sm",
+                    "lineHeight": "1.7143",
+                    "textColor": "ink-muted",
+                    "maxWidth": "384px"
+                }
+            },
+            "socialRow": {
+                "style": {
+                    "marginTop": "lg",
+                    "containerDisplay": "flex",
+                    "alignItems": "center",
+                    "gap": "md"
+                }
+            },
+            "socialIcon": {
+                "style": {
+                    "textColor": {
+                        "base": "ink-soft",
+                        "hover": "ink-accent"
+                    },
+                    "imageWidth": "6",
+                    "imageHeight": "6",
+                    "overflow": "hidden",
+                    "containerDisplay": "inline",
+                    "transition": "colors"
+                }
+            },
+            "socialLabel": {
+                "style": {
+                    "textStyle": "body-md",
+                    "cssVisibility": "screen-reader"
+                }
+            },
+            "socialImage": {
+                "style": {
+                    "size": "full",
+                    "containerDisplay": "block"
+                }
+            },
+            "columnsCol": {
+                "style": {
+                    "containerDisplay": "grid",
+                    "gap": "lg",
+                    "gridCols": {
+                        "base": "2",
+                        "sm": "3"
+                    },
+                    "flexGrow": "fill"
+                }
+            },
+            "columnHeader": {
+                "style": {
+                    "textStyle": "body-md",
+                    "fontWeight": "semibold",
+                    "textColor": "ink-strong",
+                    "marginBottom": "md",
+                    "containerDisplay": "block"
+                }
+            },
+            "columnList": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "spaceY": "2"
+                }
+            },
+            "columnList.link": {
+                "style": {
+                    "textColor": {
+                        "base": "ink-muted",
+                        "hover": "ink-strong"
+                    },
+                    "transition": "colors"
+                }
+            },
+            "formBox": {
+                "style": {
+                    "ground": "page",
+                    "bgColor": "white",
+                    "paddingAll": "lg",
+                    "imageWidth": {
+                        "lg": "1/3"
+                    },
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "md",
+                    "borderRadius": "lg",
+                    "borderWidth": "thin",
+                    "borderColor": "neutral-200"
+                }
+            },
+            "formIntro": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "xs"
+                }
+            },
+            "formTitle": {
+                "style": {
+                    "textStyle": "body-lg",
+                    "fontWeight": "semibold",
+                    "textColor": "ink-strong"
+                }
+            },
+            "formText": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "textColor": "ink-muted"
+                }
+            },
+            "form": {
+                "style": {
+                    "imageWidth": "full"
+                }
+            },
+            "form.sample": {
+                "style": {
+                    "imageWidth": "full",
+                    "imageHeight": "auto",
+                    "containerDisplay": "block"
+                }
+            },
+            "form.rows": {
+                "style": {
+                    "gapY": "md"
+                }
+            },
+            "form.row": {
+                "style": {
+                    "gap": "md"
+                }
+            },
+            "form.field": {
+                "style": {
+                    "gap": "sm"
+                }
+            },
+            "form.label": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "fontWeight": "medium"
+                }
+            },
+            "form.instructions": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "textColor": "ink-soft"
+                }
+            },
+            "form.input": {
+                "style": {
+                    "textStyle": "body-md",
+                    "textColor": "neutral-800",
+                    "placeholderColor": "neutral-500",
+                    "bgColor": "white",
+                    "paddingY": "sm",
+                    "paddingX": "3",
+                    "borderRadius": "md"
+                }
+            },
+            "form.textarea": {
+                "style": {
+                    "textStyle": "body-md",
+                    "textColor": "neutral-800",
+                    "placeholderColor": "neutral-500",
+                    "bgColor": "white",
+                    "paddingY": "sm",
+                    "paddingX": "3",
+                    "borderRadius": "md"
+                }
+            },
+            "form.select": {
+                "style": {
+                    "textStyle": "body-md",
+                    "textColor": "neutral-800",
+                    "bgColor": "white",
+                    "paddingY": "sm",
+                    "paddingX": "3",
+                    "borderRadius": "md"
+                }
+            },
+            "form.options": {
+                "style": {
+                    "gapX": "md",
+                    "gapY": "sm"
+                }
+            },
+            "form.option": {
+                "style": {
+                    "textStyle": "body-sm"
+                }
+            },
+            "form.submit": {
+                "ref": "427378fc-e682-4fdc-9d80-7f551f488c8e"
+            },
+            "footerBottom": {
+                "style": {
+                    "paddingTop": "lg",
+                    "marginTop": "xl",
+                    "containerDisplay": "flex",
+                    "flexDirection": {
+                        "base": "column",
+                        "sm": "row"
+                    },
+                    "justifyContent": "between",
+                    "alignItems": {
+                        "base": "left",
+                        "sm": "center"
+                    },
+                    "gap": "sm",
+                    "borderWidthTop": "thin",
+                    "borderColor": "neutral-200"
+                }
+            },
+            "copyright": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "textColor": "ink-muted"
+                }
+            },
+            "privacyNav": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "alignItems": "center",
+                    "gap": "md",
+                    "flexWrap": "wrap"
+                }
+            },
+            "privacyNav.link": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "textColor": {
+                        "base": "ink-muted",
+                        "hover": "ink-strong"
+                    },
+                    "transition": "colors"
+                }
+            },
+            "socialRowBottom": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "alignItems": "center",
+                    "gap": "md"
+                }
+            }
+        },
+        "toggles": {
+            "social": true,
+            "socialBottom": false
+        },
+        "options": {},
+        "refs": {},
+        "samples": {
+            "form": "newsletter"
+        }
+    }
+}

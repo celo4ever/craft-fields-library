@@ -1,0 +1,11 @@
+{#-
+  two-titles · default. Generated from structure.json by Structure mode (docs/specs/STRUCTURE-MODE.md): change it in
+  the preset editor's Structure mode, never by hand.
+
+  Context: c (node classes), p (props), t, o, r, s, fl, meta. Every element renders through fl.attrs(c, '<id>'),
+  a text writes its tag with c.tag('<id>'), and each part renders only when it is visible and has content.
+-#}
+<div {{ fl.attrs(c, 'root') }}>
+	{% if c.visible('headline') and p.headline is not empty %}<{{ c.tag('headline') }} {{ fl.attrs(c, 'headline') }}>{{ fl.inline(p.headline) }}</{{ c.tag('headline') }}>{% endif %}
+	{% if c.visible('subhead') and p.subhead is not empty %}<{{ c.tag('subhead') }} {{ fl.attrs(c, 'subhead') }}>{{ fl.inline(p.subhead) }}</{{ c.tag('subhead') }}>{% endif %}
+</div>

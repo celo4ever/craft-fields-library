@@ -1,0 +1,140 @@
+{
+    "handle": "default",
+    "name": "Default",
+    "variant": "default",
+    "sortOrder": 1,
+    "isDefault": true,
+    "settings": {
+        "nodes": {
+            "root": {
+                "style": {
+                    "paddingX": "section",
+                    "maxWidth": "section",
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "lg"
+                }
+            },
+            "headline": {
+                "style": {
+                    "textStyle": "h2",
+                    "textColor": "ink"
+                }
+            },
+            "visual": {
+                "style": {
+                    "imageWidth": "full",
+                    "position": "relative"
+                }
+            },
+            "visual.video": {
+                "style": {
+                    "size": "full",
+                    "containerDisplay": "block",
+                    "borderRadius": "inherit"
+                }
+            },
+            "visual.video.pause": {
+                "style": {
+                    "textColor": "white",
+                    "bgColor": "black",
+                    "imageWidth": "10",
+                    "imageHeight": "10",
+                    "position": "absolute",
+                    "right": "3",
+                    "bottom": "3",
+                    "zIndex": "10",
+                    "containerDisplay": "inline",
+                    "justifyContent": "center",
+                    "alignItems": "center",
+                    "borderRadius": "full"
+                }
+            },
+            "visual.video.pauseIcon": {
+                "style": {
+                    "size": "4",
+                    "containerDisplay": {
+                        "inPaused": "none"
+                    },
+                    "svgFill": "current"
+                }
+            },
+            "visual.video.resumeIcon": {
+                "style": {
+                    "size": "4",
+                    "containerDisplay": {
+                        "base": "none",
+                        "inPaused": "block"
+                    },
+                    "svgFill": "current"
+                }
+            },
+            "visual.animation": {
+                "style": {
+                    "size": "full",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "justifyContent": "center",
+                    "borderRadius": "inherit"
+                }
+            },
+            "visual.animation.pause": {
+                "style": {
+                    "textColor": "ink-strong",
+                    "bgColor": {
+                        "base": "ink-surface",
+                        "hover": "ink-surface-accent"
+                    },
+                    "imageWidth": "32px",
+                    "imageHeight": "32px",
+                    "position": "absolute",
+                    "right": "3",
+                    "bottom": "3",
+                    "zIndex": "10",
+                    "borderRadius": "full",
+                    "borderWidth": "thin",
+                    "borderColor": "ink-muted",
+                    "boxShadow": {
+                        "focus": "0px_0px_0px_3px_#1199ff"
+                    },
+                    "outlineStyle": {
+                        "focus": "none"
+                    },
+                    "transition": "colors",
+                    "transitionDuration": "200",
+                    "cursor": "pointer"
+                }
+            },
+            "visual.animation.pauseIcon": {
+                "style": {
+                    "size": "1/2",
+                    "position": "absolute",
+                    "top": "1/4",
+                    "left": "1/4",
+                    "containerDisplay": {
+                        "inPaused": "none"
+                    },
+                    "svgFill": "current"
+                }
+            },
+            "visual.animation.playIcon": {
+                "style": {
+                    "size": "1/2",
+                    "position": "absolute",
+                    "top": "1/4",
+                    "left": "1/4",
+                    "containerDisplay": {
+                        "base": "none",
+                        "inPaused": "block"
+                    },
+                    "svgFill": "current"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

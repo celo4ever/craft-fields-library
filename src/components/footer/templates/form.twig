@@ -1,0 +1,65 @@
+{#-
+  footer · form («With form»).
+
+  A container: a grid of the logo column (logo, description, social icons), the link columns and the form box (its
+  title and text, then a form of the site's forms plugin), then the divider and the bottom bar (_bottom.twig). The
+  preset places the form box: a column beside the links, or a band across the top. The <footer> spans the screen and
+  paints its background; the container holds the content at the Brand's gutter and content width (docs/specs/LAYOUT.md,
+  the inner rule).
+
+  Context: c (node classes), p (props: logo, description, social, columns, privacyLinks, copyright, form, formTitle,
+  formText), t (social, socialBottom), o, r, s, fl, meta. The form fragment renders nothing without a form; the form
+  box renders only with its texts or a form.
+
+  Every text renders only with content (N25), never a stand-in. Links keep their URL suffix and editor-set attributes
+  (N5). The social icons are _social.twig's.
+-#}
+<footer {{ fl.attrs(c, 'footer') }}>
+	<div {{ fl.attrs(c, 'container') }}>
+		{% block before %}{% endblock %}
+		<div {{ fl.attrs(c, 'grid') }}>
+			<div {{ fl.attrs(c, 'logoCol') }}>
+				{% include '_fl/_fragments/image.twig' with {c: c, fl: fl, meta: meta, id: 'logo', asset: p.logo} only %}
+				{% if c.visible('description') and p.description is not null %}
+					<{{ c.tag('description') }} {{ fl.attrs(c, 'description') }}>{{ p.description }}</{{ c.tag('description') }}>
+				{% endif %}
+				{% if t.social and c.visible('socialRow') %}
+					<div {{ fl.attrs(c, 'socialRow') }}>{% include '_fl/footer/templates/_social.twig' with {c: c, p: p, fl: fl, meta: meta} only %}</div>
+				{% endif %}
+			</div>
+			{% if c.visible('columnsCol') %}
+			<div {{ fl.attrs(c, 'columnsCol') }}>
+				{% for column in p.columns %}
+					<div {{ fl.attrs(c, 'columnItem') }}>
+						{% block item %}
+						{% if column.headerHasLink %}
+							{% include '_fl/_fragments/link.twig' with {c: c, fl: fl, meta: meta, id: 'columnHeader', link: column.headerLink} only %}
+						{% elseif column.header is not null %}
+							<{{ c.tag('columnHeader') }} {{ fl.attrs(c, 'columnHeader') }}>{{ column.header }}</{{ c.tag('columnHeader') }}>
+						{% endif %}
+						{% include '_fl/_fragments/links.twig' with {c: c, fl: fl, meta: meta, id: 'columnList', links: column.links} only %}
+						{% endblock %}
+					</div>
+				{% endfor %}
+			</div>
+			{% endif %}
+			{% if c.visible('formBox') and (p.formTitle is not null or p.formText is not null or p.form) %}
+				<div {{ fl.attrs(c, 'formBox') }}>
+					{% if c.visible('formIntro') and (p.formTitle is not null or p.formText is not null) %}
+						<div {{ fl.attrs(c, 'formIntro') }}>
+							{% if c.visible('formTitle') and p.formTitle is not null %}
+								<{{ c.tag('formTitle') }} {{ fl.attrs(c, 'formTitle') }}>{{ p.formTitle }}</{{ c.tag('formTitle') }}>
+							{% endif %}
+							{% if c.visible('formText') and p.formText is not null %}
+								<{{ c.tag('formText') }} {{ fl.attrs(c, 'formText') }}>{{ p.formText }}</{{ c.tag('formText') }}>
+							{% endif %}
+						</div>
+					{% endif %}
+					{% include '_fl/_fragments/form.twig' with {c: c, fl: fl, meta: meta, s: s, id: 'form', form: p.form} only %}
+				</div>
+			{% endif %}
+		</div>
+		{% include '_fl/footer/templates/_bottom.twig' with {c: c, p: p, t: t, fl: fl, meta: meta} only %}
+		{% block after %}{% endblock %}
+	</div>
+</footer>

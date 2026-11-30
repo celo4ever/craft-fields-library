@@ -1,0 +1,23 @@
+{#-
+  The Brand v2 page (docs/specs/P4-BRAND.md §7), rendered by BrandController::actionIndex().
+
+  A CP page whose content area is the Brand app's mount point. data-boot holds the boot data (Brand::data()
+  plus urls, the CSRF token, the Google families and the presets for the live component preview), so the Vue
+  app (resources/editor/src/pages/brand) paints without a request; the controller registers the editor
+  build's 'brand' entry. The app has its own Save button (Cmd/Ctrl+S too), so this is not a full-page form.
+
+  Inputs: title, bootJson (the boot data JSON text), buildMissing (true when the build has no 'brand' entry).
+-#}
+{% extends '_layouts/cp' %}
+{% set fullPageForm = false %}
+{% set selectedSubnavItem = 'brand' %}
+{% set crumbs = [
+	{label: 'Fields Library'|t('fields-library'), url: cpUrl('fields-library')},
+] %}
+
+{% block content %}
+	{%- if buildMissing %}
+		<p class="warning">{{ 'The editor build is missing: run npm run build:editor in the plugin.'|t('fields-library') }}</p>
+	{%- endif %}
+	<div id="fl-brand" class="fl-brand-host" data-boot="{{ bootJson|e('html_attr') }}"></div>
+{% endblock %}

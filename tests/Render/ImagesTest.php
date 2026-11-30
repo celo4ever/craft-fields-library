@@ -1,0 +1,299 @@
+<?php
+
+use celo4ever\fieldslibrary\render\CraftCollaborators;
+use celo4ever\fieldslibrary\render\PartialRenderer;
+use celo4ever\fieldslibrary\render\views\AssetView;
+use celo4ever\fieldslibrary\render\views\BackgroundView;
+use celo4ever\fieldslibrary\tests\Render\Support\ArrayAssetSource;
+use celo4ever\fieldslibrary\tests\Render\Support\FakeAsset;
+use celo4ever\fieldslibrary\tests\Render\Support\FakeElement;
+use celo4ever\fieldslibrary\tests\Render\Support\FakeQuery;
+use celo4ever\fieldslibrary\tests\Render\Support\RenderHarness;
+
+require_once __DIR__ . '/support.php';
+
+// Image delivery (docs/specs/PERFORMANCE.md, Images): an image Craft transforms takes a srcset of the width ladder, a
+// 1024 px src and one URL as a CSS background; every <img> loads by where it sits in the page.
+
+// Pre:  $calls, when given, collects every [asset URL, width] asked
+// Post: returns transforms like CraftCollaborators::imageTransforms(), a WebP URL per width: '<url>@<width>.webp'
+function fl_im_transforms(?array &$calls = null): Closure
+{
+    return static function (object $asset, int $width) use (&$calls): string {
+        $calls[] = [$asset->getUrl(), $width];
+
+        return $asset->getUrl() . "@{$width}.webp";
+    };
+}
+
+// Pre:  none
+// Post: returns a Craft-like asset of $url, $width × $height, of $mime (kind 'image' unless $kind says)
+function fl_im_asset(string $url, ?int $width = 3000, ?int $height = 2000, string $mime = 'image/jpeg', string $kind = 'image'): FakeAsset
+{
+    return new FakeAsset($url, 'Alt', null, $width, $height, $kind, $mime);
+}
+
+// Pre:  none
+// Post: returns a hero block of the split preset (its visual shown) whose visual is $image
+function fl_im_hero(FakeAsset $image): FakeElement
+{
+    return fl_rd_hero_block(background: ['fl_image_video' => new FakeQuery([])], fields: ['fl_hero_dropdown' => 'de2cb205-d3a0-4dca-8ebd-d0872887cdf7', 'fl_image_video' => new FakeQuery([$image])]);
+}
+
+// Pre:  $modules are module blocks
+// Post: returns a Section block (vertical-none, no background) holding $modules
+function fl_im_section(array $modules): FakeElement
+{
+    return new FakeElement(7000, 'fl_section_module', [
+        'fl_section_dropdown' => 'd7051dff-9322-42c1-bd3e-67191b4c36d1',
+        'fl_modules_engine' => new FakeQuery($modules),
+        'fl_assets_content' => fl_rd_block(['fl_background_content' => fl_rd_block(['fl_image_video' => new FakeQuery([])])]),
+    ]);
+}
+
+// Pre:  $html is rendered markup
+// Post: returns asset URL => the loading attributes of its <img> (srcset, sizes, loading, fetchpriority,
+//       decoding; a missing one null), keyed by the asset URL its src starts with
+function fl_im_imgs(string $html): array
+{
+    $out = [];
+    foreach (fl_rd_dom($html)->query('//img') as $img) {
+        $attrs = [];
+        foreach (['src', 'srcset', 'sizes', 'loading', 'fetchpriority', 'decoding'] as $name) {
+            $attrs[$name] = $img->hasAttribute($name) ? $img->getAttribute($name) : null;
+        }
+        $out[(string) strtok($attrs['src'], '@')] = $attrs;
+    }
+
+    return $out;
+}
+
+describe('the width ladder', function () {
+    it('steps up to the image\'s own width, capped at the widest step', function (int $width, array $widths) {
+        expect(AssetView::widths($width))->toBe($widths);
+    })->with([
+        'narrower than every step' => [300, [300]],
+        'the first step' => [480, [480]],
+        'between steps' => [900, [480, 768, 900]],
+        'on the src step' => [1024, [480, 768, 1024]],
+        'past the src step' => [1300, [480, 768, 1024, 1300]],
+        'the widest step' => [2560, [480, 768, 1024, 1440, 1920, 2560]],
+        'wider than every step' => [4000, [480, 768, 1024, 1440, 1920, 2560]],
+    ]);
+
+    it('asks Craft for the width alone, as WebP when the image driver writes it and in the image\'s format when not', function () {
+        expect(CraftCollaborators::imageTransform(768, true))->toBe(['width' => 768, 'format' => 'webp'])
+            ->and(CraftCollaborators::imageTransform(768, false))->toBe(['width' => 768]);
+    });
+});
+
+describe('an image asset', function () {
+    it('takes a srcset of its ladder, the 1024 step as src and its widest step as a background', function () {
+        $view = AssetView::fromElement(fl_im_asset('/uploads/hero.png', mime: 'image/png'), null, fl_im_transforms());
+
+        expect($view->srcset())->toBe('/uploads/hero.png@480.webp 480w, /uploads/hero.png@768.webp 768w, /uploads/hero.png@1024.webp 1024w, /uploads/hero.png@1440.webp 1440w, /uploads/hero.png@1920.webp 1920w, /uploads/hero.png@2560.webp 2560w')
+            ->and($view->src())->toBe('/uploads/hero.png@1024.webp')
+            ->and($view->backgroundUrl())->toBe('/uploads/hero.png@2560.webp')
+            ->and($view->url)->toBe('/uploads/hero.png');
+    });
+
+    it('keeps its own width as its widest entry when narrower than the src step', function () {
+        $mid = AssetView::fromElement(fl_im_asset('/uploads/mid.jpg', 900, 600), null, fl_im_transforms());
+        $small = AssetView::fromElement(fl_im_asset('/uploads/small.jpg', 300, 200), null, fl_im_transforms());
+
+        expect([$mid->srcset(), $mid->src(), $mid->backgroundUrl()])->toBe(['/uploads/mid.jpg@480.webp 480w, /uploads/mid.jpg@768.webp 768w, /uploads/mid.jpg@900.webp 900w', '/uploads/mid.jpg@900.webp', '/uploads/mid.jpg@900.webp'])
+            ->and([$small->srcset(), $small->src(), $small->backgroundUrl()])->toBe(['/uploads/small.jpg@300.webp 300w', '/uploads/small.jpg@300.webp', '/uploads/small.jpg@300.webp']);
+    });
+
+    it('asks each width once, and a background only its widest', function () {
+        $calls = [];
+        $view = AssetView::fromElement(fl_im_asset('/uploads/a.jpg'), null, fl_im_transforms($calls));
+        $view->backgroundUrl();
+        $afterBackground = $calls;
+        $view->srcset();
+        $view->src();
+        $view->srcset();
+
+        expect($afterBackground)->toBe([['/uploads/a.jpg', 2560]])
+            ->and(array_column($calls, 1))->toBe([2560, 480, 768, 1024, 1440, 1920]);
+    });
+
+    it('leaves an SVG, a GIF, a video and an image without a width as they are, never asking for a transform', function (FakeAsset $asset) {
+        $calls = [];
+        $view = AssetView::fromElement($asset, null, fl_im_transforms($calls));
+
+        expect([$view->srcset(), $view->src(), $view->backgroundUrl()])->toBe([null, $asset->getUrl(), $asset->getUrl()])
+            ->and($calls)->toBe([]);
+    })->with([
+        'SVG' => [fl_im_asset('/uploads/logo.svg', 240, 80, 'image/svg+xml')],
+        'GIF' => [fl_im_asset('/uploads/loop.gif', 800, 600, 'image/gif')],
+        'video' => [fl_im_asset('/uploads/loop.mp4', 1920, 1080, 'video/mp4', 'video')],
+        'no width' => [fl_im_asset('/uploads/a.jpg', null, null)],
+    ]);
+
+    it('is delivered as it is when Craft gives no transform URL, asking once', function () {
+        $calls = 0;
+        $view = AssetView::fromElement(fl_im_asset('/uploads/a.heic', mime: 'image/heic'), null, static function () use (&$calls): ?string {
+            $calls++;
+
+            return null;
+        });
+
+        expect([$view->srcset(), $view->src()])->toBe([null, '/uploads/a.heic'])
+            ->and($calls)->toBe(1)
+            ->and($view->backgroundUrl())->toBe('/uploads/a.heic');
+    });
+
+    it('has no transform as a placeholder, the neutral stand-in or a view without an element', function () {
+        foreach ([AssetView::fromPlaceholder(['url' => '/p.jpg', 'width' => 2000, 'height' => 1000]), AssetView::neutral(), new AssetView('/samples/a.png', null, 2000, 1000)] as $view) {
+            expect([$view->srcset(), $view->src(), $view->backgroundUrl()])->toBe([null, $view->url, $view->url]);
+        }
+    });
+});
+
+describe('an entry or preset background image', function () {
+    it('is one URL, its ladder\'s widest entry, through --fl-bg and its binding', function () {
+        $bg = new BackgroundView(AssetView::fromElement(fl_im_asset('/uploads/bg.jpg', 1600, 900), null, fl_im_transforms()), 'bg-[image:var(--fl-bg)]');
+
+        expect($bg->cssVars())->toBe("--fl-bg:url('/uploads/bg.jpg@1600.webp')")
+            ->and($bg->binding())->toBe('bg-[image:var(--fl-bg)]');
+    });
+
+    it('reaches the site through the block background, read with the reader\'s transforms', function () {
+        $block = fl_rd_hero_block(background: ['fl_image_video' => new FakeQuery([fl_im_asset('/uploads/bg.jpg', 1600, 900)])], fields: ['fl_hero_dropdown' => '88dd1d99-290b-4047-9a83-bd755bce7b5e']);
+        $root = fl_rd_dom((string) RenderHarness::make(['imageTransforms' => fl_im_transforms()])->engine->renderBlock($block))->query('/html/body/div[@id="r"]/div')->item(0);
+
+        expect($root->getAttribute('style'))->toBe("--fl-bg:url('/uploads/bg.jpg@1600.webp')")
+            ->and(explode(' ', $root->getAttribute('class')))->toContain('bg-[image:var(--fl-bg)]', 'bg-cover');
+    });
+
+    it('sets a node\'s bg.image to its asset\'s widest entry', function () {
+        $assets = new ArrayAssetSource(['bg-uid' => AssetView::fromElement(fl_im_asset('/uploads/node.jpg'), null, fl_im_transforms())]);
+        $html = (string) RenderHarness::make(['assets' => $assets])->engine->renderPreset('section', null, ['mode' => 'site', 'settings' => ['nodes' => ['content' => ['bg' => ['image' => 'bg-uid']]]]]);
+        $content = fl_rd_dom($html)->query('//section/div[@style]')->item(0);
+
+        expect($content->getAttribute('style'))->toBe("--fl-bg:url('/uploads/node.jpg@2560.webp')");
+    });
+});
+
+describe('the image fragment', function () {
+    it('renders a transformed image with its srcset, its src and async decoding, its own size kept', function () {
+        $h = RenderHarness::make();
+        $vars = $h->engine->context('hero', $h->presets->byHandle('hero', 'split'), ['mode' => 'site'])['vars'];
+        $img = fl_rd_dom($h->templates->render('_fl/_fragments/image.twig', ['c' => $vars['c'], 'fl' => $vars['fl'], 'id' => 'image', 'asset' => AssetView::fromElement(fl_im_asset('/uploads/a.jpg', 1300, 800), null, fl_im_transforms())]))->query('//img')->item(0);
+
+        expect($img->getAttribute('src'))->toBe('/uploads/a.jpg@1024.webp')
+            ->and($img->getAttribute('srcset'))->toBe('/uploads/a.jpg@480.webp 480w, /uploads/a.jpg@768.webp 768w, /uploads/a.jpg@1024.webp 1024w, /uploads/a.jpg@1300.webp 1300w')
+            ->and([$img->getAttribute('width'), $img->getAttribute('height')])->toBe(['1300', '800'])
+            ->and($img->getAttribute('decoding'))->toBe('async');
+    });
+
+    it('loads by where the image sits: the first block eager, its first image first; globals eager; later blocks lazy', function () {
+        $globals = [
+            'fl_company' => new FakeElement(1, null, ['name' => 'Estudio Vela', 'fl_logo' => new FakeQuery([fl_im_asset('/uploads/logo.png', 400, 100, 'image/png')])]),
+            'fl_global_nav' => new FakeElement(865, null, []),
+            'fl_footer' => new FakeElement(866, null, []),
+        ];
+        $engine = RenderHarness::make(['globals' => $globals, 'imageTransforms' => fl_im_transforms()])->engine;
+        $nav = fl_im_imgs((string) $engine->renderGlobal('nav'));
+        $page = fl_im_imgs((string) $engine->renderBlocks(new FakeQuery([
+            fl_im_section([fl_im_hero(fl_im_asset('/uploads/first.jpg')), fl_im_hero(fl_im_asset('/uploads/second.jpg'))]),
+            fl_im_hero(fl_im_asset('/uploads/third.jpg')),
+            fl_im_section([fl_im_hero(fl_im_asset('/uploads/fourth.jpg'))]),
+        ])));
+        $footer = fl_im_imgs((string) $engine->renderGlobal('footer'));
+        $loading = static fn (array $img): array => [$img['loading'], $img['fetchpriority'], $img['sizes'], $img['decoding']];
+
+        expect(array_keys($page))->toBe(['/uploads/first.jpg', '/uploads/second.jpg', '/uploads/third.jpg', '/uploads/fourth.jpg'])
+            ->and($loading($nav['/uploads/logo.png']))->toBe([null, null, '100vw', 'async'])
+            ->and($loading($page['/uploads/first.jpg']))->toBe([null, 'high', '100vw', 'async'])
+            ->and($loading($page['/uploads/second.jpg']))->toBe([null, null, '100vw', 'async'])
+            ->and($loading($page['/uploads/third.jpg']))->toBe(['lazy', null, '100vw', 'async'])
+            ->and($loading($page['/uploads/fourth.jpg']))->toBe(['lazy', null, '100vw', 'async'])
+            ->and($loading($footer['/uploads/logo.png']))->toBe([null, null, '100vw', 'async'])
+            ->and($page['/uploads/first.jpg']['srcset'])->toStartWith('/uploads/first.jpg@480.webp 480w,')
+            ->and($nav['/uploads/logo.png']['srcset'])->toBe('/uploads/logo.png@400.webp 400w');
+    });
+
+    it('leaves a popup out of the page\'s image order: its images lazy, the first block\'s priority to the next one (docs/specs/POPUPS.md)', function () {
+        $engine = RenderHarness::make(['imageTransforms' => fl_im_transforms()])->engine;
+        $popup = new FakeElement(7001, 'fl_section_module', [
+            'fl_section_dropdown' => '4faed18a-ec2f-4ed1-b75a-da592f1859cf',
+            'fl_modules_engine' => new FakeQuery([fl_im_hero(fl_im_asset('/uploads/popup.jpg'))]),
+            'fl_assets_content' => fl_rd_block(['fl_background_content' => fl_rd_block(['fl_image_video' => new FakeQuery([])])]),
+        ]);
+        $page = fl_im_imgs((string) $engine->renderBlocks(new FakeQuery([$popup, fl_im_section([fl_im_hero(fl_im_asset('/uploads/first.jpg'))]), fl_im_hero(fl_im_asset('/uploads/second.jpg'))])));
+        $loading = static fn (array $img): array => [$img['loading'], $img['fetchpriority']];
+
+        expect($loading($page['/uploads/popup.jpg']))->toBe(['lazy', null])
+            ->and($loading($page['/uploads/first.jpg']))->toBe([null, 'high'])
+            ->and($loading($page['/uploads/second.jpg']))->toBe(['lazy', null]);
+    });
+
+    it('loads an image its design hides on some breakpoint lazily, and gives the priority to the next one', function () {
+        $h = RenderHarness::make(['imageTransforms' => fl_im_transforms()]);
+        $split = $h->presets->byUid('de2cb205-d3a0-4dca-8ebd-d0872887cdf7');
+        $render = static fn (FakeElement $block, array $visibility, string $node): array => fl_im_imgs((string) $h->engine->renderPreset('hero', $split, ['mode' => 'site', 'source' => $block, 'settings' => array_replace_recursive($split->settings, ['nodes' => [$node => ['style' => ['visibility' => $visibility]]]])]));
+        $phones = $render(fl_im_hero(fl_im_asset('/uploads/desktop.jpg')), ['base' => 'hidden', 'md' => 'visible'], 'image');
+        $column = $render(fl_im_hero(fl_im_asset('/uploads/column.jpg')), ['lg' => 'hidden'], 'imageCol');
+        $shown = $render(fl_im_hero(fl_im_asset('/uploads/shown.jpg')), ['base' => 'visible'], 'image');
+
+        // A browser downloads an eager image even where it is display:none; a lazy one only where it shows.
+        expect([$phones['/uploads/desktop.jpg']['loading'], $phones['/uploads/desktop.jpg']['fetchpriority'], $phones['/uploads/desktop.jpg']['sizes']])->toBe(['lazy', null, '100vw'])
+            ->and([$column['/uploads/column.jpg']['loading'], $column['/uploads/column.jpg']['fetchpriority']])->toBe(['lazy', null])
+            ->and([$shown['/uploads/shown.jpg']['loading'], $shown['/uploads/shown.jpg']['fetchpriority']])->toBe([null, 'high']);
+    });
+
+    it('counts a block that renders through its partial as a page block: the hero after it loads its image lazily', function () {
+        $partials = new class () implements PartialRenderer {
+            public function render(object $element): ?string
+            {
+                return '<aside>A note</aside>';
+            }
+        };
+        $engine = RenderHarness::make(['imageTransforms' => fl_im_transforms(), 'partials' => $partials])->engine;
+        $page = fl_im_imgs((string) $engine->renderBlocks([new FakeElement(1, 'custom_note'), fl_im_hero(fl_im_asset('/uploads/after.jpg'))]));
+
+        expect([$page['/uploads/after.jpg']['loading'], $page['/uploads/after.jpg']['fetchpriority']])->toBe(['lazy', null]);
+    });
+
+    it('gives one priority per request: a later block of another call and a single render after the page take none', function () {
+        $engine = RenderHarness::make(['imageTransforms' => fl_im_transforms()])->engine;
+        $first = fl_im_imgs((string) $engine->renderBlocks([fl_im_hero(fl_im_asset('/uploads/first.jpg'))]));
+        $again = fl_im_imgs((string) $engine->renderBlocks([fl_im_hero(fl_im_asset('/uploads/again.jpg'))]));
+        $single = fl_im_imgs((string) $engine->renderBlock(fl_im_hero(fl_im_asset('/uploads/single.jpg'))));
+
+        expect([$first['/uploads/first.jpg']['loading'], $first['/uploads/first.jpg']['fetchpriority']])->toBe([null, 'high'])
+            ->and([$again['/uploads/again.jpg']['loading'], $again['/uploads/again.jpg']['fetchpriority']])->toBe(['lazy', null])
+            ->and([$single['/uploads/single.jpg']['loading'], $single['/uploads/single.jpg']['fetchpriority']])->toBe([null, null]);
+    });
+
+    it('renders a single component as a first block, every image eager, its first fetched first', function () {
+        $h = RenderHarness::make();
+        $html = (string) $h->engine->renderPreset('carousel', $h->presets->byHandle('carousel', 'hero-slide'), ['mode' => 'preview']);
+        $imgs = iterator_to_array(fl_rd_dom($html)->query('//img'));
+
+        expect(count($imgs))->toBeGreaterThan(1)
+            ->and(array_map(static fn (DOMElement $img): ?string => $img->hasAttribute('loading') ? $img->getAttribute('loading') : null, $imgs))->toBe(array_fill(0, count($imgs), null))
+            ->and(array_map(static fn (DOMElement $img): string => $img->getAttribute('fetchpriority'), $imgs))->toBe(['high', ...array_fill(0, count($imgs) - 1, '')])
+            ->and(array_filter(array_map(static fn (DOMElement $img): bool => $img->hasAttribute('srcset'), $imgs)))->toBe([]);
+    });
+
+    it('keeps an SVG inline and a video a <video>, with no loading attributes, wherever they sit', function () {
+        $svg = new FakeAsset('/uploads/x.svg', 'X', null, 24, 24, 'image', 'image/svg+xml');
+        $h = RenderHarness::make(['imageTransforms' => fl_im_transforms(), 'svg' => static fn (object $asset): string => '<svg viewBox="0 0 24 24"></svg>']);
+        $html = (string) $h->engine->renderBlocks([
+            fl_im_hero(fl_im_asset('/uploads/first.jpg')),
+            fl_im_hero(fl_im_asset('/uploads/loop.mp4', 1920, 1080, 'video/mp4', 'video')),
+            fl_im_hero($svg),
+        ]);
+        $x = fl_rd_dom($html);
+        $video = $x->query('//video')->item(0);
+
+        expect($x->query('//img')->length)->toBe(1)
+            ->and($video?->getAttribute('src'))->toBe('/uploads/loop.mp4')
+            ->and(array_map(static fn (string $name): bool => $video->hasAttribute($name), ['srcset', 'loading', 'decoding', 'fetchpriority']))->toBe([false, false, false, false])
+            ->and($x->query('//svg')->length)->toBeGreaterThan(0)
+            ->and($x->query('//svg[@loading or @decoding or @srcset]')->length)->toBe(0);
+    });
+});

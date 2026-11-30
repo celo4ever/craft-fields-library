@@ -1,0 +1,58 @@
+{#-
+  entries · cards.
+
+  An optional section heading above a grid of entry cards (image, date, h3 title, excerpt and a
+  translatable "Read more" link to the entry), with an optional section link below.
+
+  Context: c (node classes), p (props: heading.*, items with item.title|url|date|image|description,
+  sectionCta), t, o, r, s, fl, meta.
+  Nodes: section > heading (chip, title, subtitle, description), grid > item > image, meta, title,
+  description, button; loadMoreRow > loadMore. The card body <div class="flex-1"> and the <time> have no
+  node: they are template literals. The root renders as a div: the Section block wraps every module in its
+  <section>.
+
+  The button's place in its card's column is its own alignment (alignSelf: stretch beside a full width, else start). The
+  link row ('loadMoreRow') holds the 'loadMore' button linking to the
+  block's own link (sectionCta, its label the link's), and renders only with that link; its margin and
+  alignment are the preset's.
+
+  The item title and excerpt render only when they have text (N25). The heading description renders in
+  a div, never inside a p (N3). An SVG image renders inline with the image node classes (K5).
+-#}
+<div {{ fl.attrs(c, 'section') }}>
+	{% block before %}{% endblock %}
+	{% include '_fl/_fragments/heading.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'heading'} only %}
+	<div {{ fl.attrs(c, 'grid') }}>
+		{% for item in p.items %}
+			<article {{ fl.attrs(c, 'item') }}>
+				{% block item %}
+				{% if c.visible('image') %}
+					{% include '_fl/_fragments/image.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'image', asset: item.image, alt: item.image.ownAlt ?? '', dims: false} only %}
+				{% endif %}
+				<div {{ fl.attrs(c, 'body') }}>
+					{% if c.visible('meta') %}
+						<div {{ fl.attrs(c, 'meta') }}>
+							<time {{ fl.attrs(c, 'date', {datetime: item.date|date('Y-m-d')}) }}>{{ item.date|date('M j, Y') }}</time>
+						</div>
+					{% endif %}
+					{% if item.title is not null %}
+						<{{ c.tag('title') }} {{ fl.attrs(c, 'title') }}>{{ item.title }}</{{ c.tag('title') }}>
+					{% endif %}
+					{% if c.visible('description') and item.description is not null %}
+						<{{ c.tag('description') }} {{ fl.attrs(c, 'description') }}>{{ item.description }}</{{ c.tag('description') }}>
+					{% endif %}
+				</div>
+				{% if c.visible('button') %}
+					{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'button', link: item.url, label: 'Read more'|t('fields-library')} only %}
+				{% endif %}
+				{% endblock %}
+			</article>
+		{% endfor %}
+	</div>
+	{% if c.visible('loadMoreRow') and p.sectionCta %}
+		<div {{ fl.attrs(c, 'loadMoreRow') }}>
+			{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'loadMore', link: p.sectionCta} only %}
+		</div>
+	{% endif %}
+	{% block after %}{% endblock %}
+</div>

@@ -1,0 +1,10 @@
+{#-
+  nav · the icons the nav templates share, as macros, so a caller prints exactly the markup.
+
+  chevron(c, id): the chevron of a dropdown toggle (HOOKS.md §1.2, §1.4), the node id ('dropdownChevron' or
+  'mobileDropdownChevron'), drawn in currentColor so it takes its toggle's text colour; its size and its turn while
+  its toggle is open are the node's (Open: inside its toggle).
+-#}
+{% macro chevron(c, id) -%}
+<svg {{ fl.attrs(c, id, {'data-fl-chevron': true, 'aria-hidden': 'true', viewBox: '0 0 10 6', fill: 'none', xmlns: 'http://www.w3.org/2000/svg'}) }}><path d="m1 1 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+{%- endmacro %}

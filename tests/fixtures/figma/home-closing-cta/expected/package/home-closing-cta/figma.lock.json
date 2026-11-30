@@ -1,0 +1,42 @@
+{
+    "handle": "home-closing-cta",
+    "nodes": {
+        "container": {
+            "base": "251:5",
+            "lg": "251:3"
+        },
+        "heading": {
+            "base": "148:180",
+            "lg": "99:107"
+        },
+        "icon": {
+            "base": "148:182",
+            "lg": "124:107"
+        },
+        "iconButton": {
+            "base": "148:181",
+            "lg": "99:108"
+        },
+        "section": {
+            "base": "148:179",
+            "lg": "99:106"
+        }
+    },
+    "schema": "figma-lock@1",
+    "snapshot": "8294fcb10e2749c65a2e46458f89fac479274ec5",
+    "source": {
+        "fileKey": "8VW2gunA28l3ZGMtMl1Y9X",
+        "fileName": "Fields Library — Editor style guide",
+        "fingerprint": "192bb33d:6465d1ce27efb91217c6d94165259f648f457a79",
+        "image": "images/99-106.png",
+        "images": {
+            "base": "images/148-179.png",
+            "lg": "images/99-106.png"
+        },
+        "lastModified": "2026-11-11T20:42:10Z",
+        "nodeId": "99:111",
+        "rootName": "Closing CTA",
+        "variant": "Breakpoint=Desktop",
+        "version": "2420701942028280016"
+    }
+}

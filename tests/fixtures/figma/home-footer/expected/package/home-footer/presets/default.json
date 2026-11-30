@@ -1,0 +1,90 @@
+{
+    "component": "home-footer",
+    "handle": "default",
+    "name": "Default",
+    "variant": "default",
+    "uid": "fa549b5b-1a42-42b8-877b-53ae9615441d",
+    "sortOrder": 1,
+    "isDefault": true,
+    "settings": {
+        "nodes": {
+            "backToTop": {
+                "style": {
+                    "flexShrink": {
+                        "lg": "shrink-0"
+                    }
+                },
+                "ref": "048904d9-5bda-4ecc-9631-cd48f4c6582e"
+            },
+            "container": {
+                "style": {
+                    "alignItems": {
+                        "base": "left",
+                        "lg": "center"
+                    },
+                    "containerDisplay": "flex",
+                    "flexDirection": {
+                        "base": "column",
+                        "lg": "row"
+                    },
+                    "flexGrow": {
+                        "lg": "fill"
+                    },
+                    "gapY": {
+                        "base": "md",
+                        "lg": "0"
+                    },
+                    "imageWidth": "full",
+                    "justifyContent": {
+                        "lg": "between"
+                    },
+                    "maxWidth": "section",
+                    "paddingX": {
+                        "base": "space-24",
+                        "lg": "space-53"
+                    }
+                }
+            },
+            "logo": {
+                "style": {
+                    "flexShrink": {
+                        "lg": "shrink-0"
+                    },
+                    "textColor": "neutral-900",
+                    "textStyle": "logo",
+                    "textWrap": "nowrap"
+                }
+            },
+            "section": {
+                "style": {
+                    "alignItems": "center",
+                    "bgColor": "neutral-50",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "minHeight": {
+                        "lg": "121px"
+                    },
+                    "overflowY": "clip",
+                    "paddingY": {
+                        "base": "space-24",
+                        "lg": "space-40"
+                    }
+                }
+            },
+            "tagline": {
+                "style": {
+                    "flexShrink": {
+                        "lg": "shrink-0"
+                    },
+                    "textColor": "neutral-500",
+                    "textStyle": "caption",
+                    "textWrap": "nowrap"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

@@ -1,0 +1,337 @@
+<?php
+
+use celo4ever\fieldslibrary\controllers\EditorController;
+use celo4ever\fieldslibrary\figma\FormPlacementApi;
+use celo4ever\fieldslibrary\figma\ImportSteps;
+use celo4ever\fieldslibrary\figma\Pipeline;
+use celo4ever\fieldslibrary\figma\Rebuild;
+
+require_once __DIR__ . '/support.php';
+
+// Rebuild (src/figma/Rebuild.php): an import's plan and build, and a form's place marked on it, as figma/plan,
+// figma/build and figma/form run them and the preset editor's «Form» section asks for (FormPlacementApi), over the
+// area-footer fixture copied into a temporary site.
+
+// Pre:  $conflicts are the site's own objects the content model would collide with
+// Post: returns [the rebuild over a temporary site whose workspace holds the area-footer fixture, built once without a
+//       form, its root]
+function fl_rb_site(array $conflicts = []): array
+{
+    $root = fl_fg_temp();
+    $workspace = "{$root}/workspaces/area-footer";
+    mkdir($workspace, 0775, true);
+    mkdir("{$root}/migrations", 0775, true);
+    foreach (['snapshot.json', 'images', 'fills'] as $entry) {
+        $from = fl_fg_fixture('area-footer') . "/{$entry}";
+        is_dir($from) ? fl_rb_copy($from, "{$workspace}/{$entry}") : copy($from, "{$workspace}/{$entry}");
+    }
+    $context = fl_fg_system(fl_fg_fixture_case('area-footer')[2]);
+    $rebuild = new Rebuild(
+        new Pipeline($context['vocabulary'], $context['mapping'], $context['figma']),
+        "{$root}/packages",
+        "{$root}/migrations",
+        "{$root}/workspaces",
+        static fn (array $model): array => $conflicts,
+        static fn (string $handle): bool => false,
+    );
+    expect($rebuild->plan('area-footer', null, 'Area · Footer')['failed'])->toBeFalse()
+        ->and($rebuild->build('area-footer')['refused'])->toBeNull();
+
+    return [$rebuild, $root];
+}
+
+// Pre:  $from is a directory
+// Post: $to holds a copy of it
+function fl_rb_copy(string $from, string $to): void
+{
+    mkdir($to, 0775, true);
+    foreach (scandir($from) ?: [] as $item) {
+        if ($item !== '.' && $item !== '..') {
+            is_dir("{$from}/{$item}") ? fl_rb_copy("{$from}/{$item}", "{$to}/{$item}") : copy("{$from}/{$item}", "{$to}/{$item}");
+        }
+    }
+}
+
+// Pre:  none
+// Post: returns every file under $dir, relative path => contents
+function fl_rb_files(string $dir): array
+{
+    $files = [];
+    foreach (Rebuild::filesIn($dir) as $path) {
+        $files[$path] = (string) file_get_contents("{$dir}/{$path}");
+    }
+
+    return $files;
+}
+
+describe('placeForm', function () {
+    it('marks the form\'s place, rebuilds the package with its node and field, and writes a migration in place of the import\'s', function () {
+        [$rebuild, $root] = fl_rb_site();
+        $before = fl_rb_files("{$root}/migrations");
+        $report = $rebuild->placeForm('area-footer', 'content', 'start');
+        $migrations = Rebuild::filesIn("{$root}/migrations");
+
+        expect($report['refused'])->toBeNull()
+            ->and($report['form'])->toBe(['node' => 'content', 'place' => 'start'])
+            ->and($rebuild->formOf('area-footer'))->toBe(['node' => 'content', 'place' => 'start'])
+            ->and(json_decode((string) file_get_contents("{$root}/packages/area-footer/overrides.json"), true)['model']['form'])->toBe(['node' => 'content', 'place' => 'start'])
+            ->and((string) file_get_contents("{$root}/packages/area-footer/component.php"))->toContain("'use' => 'form'")
+            ->and($report['build']['written'])->toBeTrue()
+            ->and($migrations)->toHaveCount(1)
+            // A migration of the new identity (named for the second it is written in).
+            ->and(fl_rb_files("{$root}/migrations"))->not->toBe($before)
+            ->and((string) file_get_contents("{$root}/migrations/{$migrations[0]}"))->toContain("PackageInstaller::install('area-footer'");
+    });
+
+    it('moves the form to another place with one migration, and takes it out back to the import\'s package', function () {
+        [$rebuild, $root] = fl_rb_site();
+        $import = fl_rb_files("{$root}/packages/area-footer");
+        $rebuild->placeForm('area-footer', 'content', 'start');
+        $moved = $rebuild->placeForm('area-footer', 'links', 'end');
+        $removed = $rebuild->placeForm('area-footer', null);
+        $package = fl_rb_files("{$root}/packages/area-footer");
+
+        expect($moved['refused'])->toBeNull()
+            ->and($moved['form'])->toBe(['node' => 'links', 'place' => 'end'])
+            ->and($removed['refused'])->toBeNull()
+            ->and($removed['form'])->toBeNull()
+            ->and($rebuild->formOf('area-footer'))->toBeNull()
+            ->and(Rebuild::filesIn("{$root}/migrations"))->toHaveCount(1)
+            // Taking the form out leaves an overrides.json with nothing in it, and the package as the import built it.
+            ->and(json_decode($package['overrides.json'], true))->toBe(['schema' => 'figma-overrides@1'])
+            ->and(array_diff_key($package, ['overrides.json' => true]))->toBe($import);
+    });
+
+    it('refuses a node that is no container outside the lists, or a place that is neither start nor end, and writes nothing', function () {
+        [$rebuild, $root] = fl_rb_site();
+        $site = [fl_rb_files("{$root}/packages"), fl_rb_files("{$root}/migrations")];
+        $node = $rebuild->placeForm('area-footer', 'logo', 'start');
+        $place = $rebuild->placeForm('area-footer', 'content', 'middle');
+
+        expect($node['refused'])->toBe(['reason' => 'node', 'messages' => ['Name a container of area-footer for the form: section, content, links, credits, text'], 'places' => ['section', 'content', 'links', 'credits', 'text']])
+            ->and($place['refused']['reason'])->toBe('place')
+            ->and([fl_rb_files("{$root}/packages"), fl_rb_files("{$root}/migrations")])->toBe($site)
+            ->and($rebuild->formPlaces('area-footer'))->toBe(['section', 'content', 'links', 'credits', 'text']);
+    });
+
+    it('refuses while the workspace holds a pull the package was not built from, which it would build unreviewed', function () {
+        [$rebuild, $root] = fl_rb_site();
+        $site = [fl_rb_files("{$root}/packages"), fl_rb_files("{$root}/migrations")];
+        $file = "{$root}/workspaces/area-footer/snapshot.json";
+        $snapshot = json_decode((string) file_get_contents($file), true);
+        $snapshot['source']['version'] = 'newer';
+        file_put_contents($file, json_encode($snapshot));
+        $structure = (string) file_get_contents("{$root}/workspaces/area-footer/structure.json");
+        $report = $rebuild->placeForm('area-footer', 'content', 'start');
+
+        expect($report['refused']['reason'])->toBe('snapshot')
+            ->and($report['refused']['messages'][0])->toBe("The workspace of area-footer holds a pull its package was not built from, so placing the form would build that pull unreviewed: plan and build it first (php craft fields-library/figma/plan area-footer, then php craft fields-library/figma/build area-footer), then place the form.")
+            ->and([fl_rb_files("{$root}/packages"), fl_rb_files("{$root}/migrations")])->toBe($site)
+            ->and((string) file_get_contents("{$root}/workspaces/area-footer/structure.json"))->toBe($structure)
+            ->and(FormPlacementApi::respond($rebuild, 'area-footer', ['node' => 'content'], true, true)['status'])->toBe(409);
+    });
+
+    it('puts overrides.json and the plan back when the import cannot be built, and builds nothing', function () {
+        [, $root] = fl_rb_site();
+        $context = fl_fg_system(fl_fg_fixture_case('area-footer')[2]);
+        $rebuild = new Rebuild(new Pipeline($context['vocabulary'], $context['mapping'], $context['figma']), "{$root}/packages", "{$root}/migrations", "{$root}/workspaces", static fn (array $model): array => ['field form: the site has its own'], static fn (string $handle): bool => false);
+        $site = [fl_rb_files("{$root}/packages"), fl_rb_files("{$root}/migrations")];
+        $structure = (string) file_get_contents("{$root}/workspaces/area-footer/structure.json");
+        $report = $rebuild->placeForm('area-footer', 'content', 'start');
+
+        expect($report['refused'])->toBe(['reason' => 'plan', 'messages' => ['field form: the site has its own']])
+            ->and([fl_rb_files("{$root}/packages"), fl_rb_files("{$root}/migrations")])->toBe($site)
+            ->and((string) file_get_contents("{$root}/workspaces/area-footer/structure.json"))->toBe($structure);
+    });
+});
+
+describe('FormPlacementApi', function () {
+    it('answers the form\'s place, the new migration and the files written, and whether a migration waits', function () {
+        [$rebuild, $root] = fl_rb_site();
+        $result = FormPlacementApi::respond($rebuild, 'area-footer', ['node' => 'content', 'place' => 'start'], true, true);
+        $data = $result['body']['data'];
+
+        expect($result['status'])->toBe(200)
+            ->and($data['form'])->toBe(['node' => 'content', 'place' => 'start'])
+            ->and($data['migration'])->toBe(Rebuild::filesIn("{$root}/migrations")[0])
+            ->and($data['files'])->toContain('component.php', 'content-model.json')
+            ->and($data['apply'])->toBeTrue()
+            ->and(FormPlacementApi::respond($rebuild, 'area-footer', ['node' => 'content', 'place' => 'start'], true, true)['body']['data'])->toMatchArray(['migration' => null, 'files' => [], 'apply' => false]);
+    });
+
+    it('refuses a user who is not an admin, a component that is no import, and a bad node with the places it may take', function () {
+        [$rebuild] = fl_rb_site();
+        $bad = FormPlacementApi::respond($rebuild, 'area-footer', ['node' => 'logo'], true, true);
+
+        expect(FormPlacementApi::respond($rebuild, 'area-footer', ['node' => 'content'], false, true)['status'])->toBe(403)
+            ->and(FormPlacementApi::respond($rebuild, 'hero', ['node' => 'content'], true, false)['status'])->toBe(404)
+            ->and($bad['status'])->toBe(400)
+            ->and($bad['body']['errors'][0]['code'])->toBe('form_node')
+            ->and($bad['body']['data']['places'])->toBe(['section', 'content', 'links', 'credits', 'text'])
+            ->and(FormPlacementApi::respond($rebuild, 'area-footer', 'not an object', true, true)['body']['errors'][0]['code'])->toBe('form_node');
+    });
+});
+
+describe('the editor\'s form placement', function () {
+    it('gives the «Form» section the form\'s place, the containers that may hold it and the Migrations utility, and nothing without a plan', function () {
+        [$rebuild] = fl_rb_site();
+        $rebuild->placeForm('area-footer', 'content', 'start');
+
+        expect(EditorController::formPlacement($rebuild, 'area-footer', '/admin/utilities/migrations'))->toBe([
+            'form' => ['node' => 'content', 'place' => 'start'],
+            'places' => ['section', 'content', 'links', 'credits', 'text'],
+            'migrationsUrl' => '/admin/utilities/migrations',
+        ])
+            ->and(EditorController::formPlacement($rebuild, 'area-hero', '/admin/utilities/migrations'))->toBeNull();
+    });
+});
+
+it('leaves a package with no lock alone: a component of the site\'s own, made by hand or detached', function () {
+    [$rebuild, $root] = fl_rb_site();
+    $before = fl_rb_files("{$root}/packages/area-footer");
+    unlink("{$root}/packages/area-footer/figma.lock.json");
+    $build = $rebuild->build('area-footer');
+    $form = $rebuild->placeForm('area-footer', 'content');
+
+    expect($build['refused']['reason'])->toBe('own')
+        ->and($build['refused']['messages'][0])->toContain("'area-footer' is a component of the site's own")
+        ->and($form['refused']['reason'])->toBe('own')
+        ->and(fl_rb_files("{$root}/packages/area-footer"))->toBe(array_diff_key($before, ['figma.lock.json' => true]));
+});
+
+it('counts a new preset file as a preset to install, as it counts a changed one, and an unchanged rebuild as none', function () {
+    $root = fl_fg_temp();
+    mkdir("{$root}/workspaces/area-footer", 0775, true);
+    mkdir("{$root}/migrations", 0775, true);
+    foreach (['snapshot.json', 'images', 'fills'] as $entry) {
+        $from = fl_fg_fixture('area-footer') . "/{$entry}";
+        is_dir($from) ? fl_rb_copy($from, "{$root}/workspaces/area-footer/{$entry}") : copy($from, "{$root}/workspaces/area-footer/{$entry}");
+    }
+    $context = fl_fg_system(fl_fg_fixture_case('area-footer')[2]);
+    $rebuild = new Rebuild(new Pipeline($context['vocabulary'], $context['mapping'], $context['figma']), "{$root}/packages", "{$root}/migrations", "{$root}/workspaces", static fn (array $model): array => [], static fn (string $handle): bool => false);
+    $rebuild->plan('area-footer', null, 'Area · Footer');
+    $first = $rebuild->build('area-footer');
+    $again = $rebuild->build('area-footer');
+
+    expect($first['files']['presets/default.json'])->toBe('new')
+        ->and($first['presetsChanged'])->toBeTrue()
+        ->and($again['presetsChanged'])->toBeFalse()
+        ->and(ImportSteps::installable(true))->toBe(['php craft db/backup', 'php craft up', 'php craft fields-library/presets/install', 'php craft project-config/diff', 'php craft fields-library/css/export'])
+        ->and(ImportSteps::installable())->not->toContain('php craft fields-library/presets/install')
+        ->and([...ImportSteps::installable(), ...ImportSteps::frontEnd()])->toBe(ImportSteps::install());
+});
+
+describe('a handle another Figma set was imported under', function () {
+    it('refuses to build another set under it, so the import it names stays as it is', function () {
+        [$rebuild, $root] = fl_rb_site();
+        $before = [fl_rb_files("{$root}/packages"), fl_rb_files("{$root}/migrations")];
+        $file = "{$root}/workspaces/area-footer/snapshot.json";
+        $snapshot = json_decode((string) file_get_contents($file), true);
+        $snapshot['source']['nodeId'] = '999:1';
+        file_put_contents($file, json_encode($snapshot));
+        $rebuild->plan('area-footer');
+        $build = $rebuild->build('area-footer');
+
+        expect($build['refused'])->toBe(['reason' => 'handle', 'messages' => ["'area-footer' is the import of another Figma set, “Footer #footer” (KrkP1G5sLn8BNfmwEgMTyo/64:1064): importing KrkP1G5sLn8BNfmwEgMTyo/999:1 under it would replace that import. Choose another --handle."]])
+            ->and([fl_rb_files("{$root}/packages"), fl_rb_files("{$root}/migrations")])->toBe($before);
+    });
+
+    it('lets a pull take it for the same set, refuses another set or file, and names the other handles a set is imported under', function () {
+        [$rebuild, $root] = fl_rb_site();
+        fl_rb_copy("{$root}/packages/area-footer", "{$root}/packages/area-bottom");
+        $lock = json_decode((string) file_get_contents("{$root}/packages/area-bottom/figma.lock.json"), true);
+        file_put_contents("{$root}/packages/area-bottom/figma.lock.json", json_encode(['handle' => 'area-bottom'] + $lock));
+
+        expect($rebuild->setProblem('area-footer', 'KrkP1G5sLn8BNfmwEgMTyo', '64:1064'))->toBeNull()
+            ->and($rebuild->setProblem('new-footer', 'KrkP1G5sLn8BNfmwEgMTyo', '999:1'))->toBeNull()
+            ->and($rebuild->setProblem('area-footer', 'KrkP1G5sLn8BNfmwEgMTyo', '999:1'))->toContain("importing KrkP1G5sLn8BNfmwEgMTyo/999:1 under it would replace that import")
+            ->and($rebuild->setProblem('area-footer', 'OtherFile0000000000000000', '64:1064'))->toContain('Choose another --handle.')
+            ->and($rebuild->importedAs('KrkP1G5sLn8BNfmwEgMTyo', '64:1064', 'new-footer'))->toBe(['area-bottom', 'area-footer'])
+            ->and($rebuild->importedAs('KrkP1G5sLn8BNfmwEgMTyo', '64:1064', 'area-footer'))->toBe(['area-bottom'])
+            ->and($rebuild->importedAs('KrkP1G5sLn8BNfmwEgMTyo', '999:1', 'new-footer'))->toBe([]);
+    });
+});
+
+it('refuses a component handle whose PresetField would be longer than the 64 characters a Craft handle takes', function () {
+    $longest = str_repeat('a', 52);
+    $longer = str_repeat('a', 53);
+
+    expect(Rebuild::handleProblem($longest, false))->toBeNull()
+        ->and(Rebuild::handleProblem($longer, false))->toBe("'{$longer}' is 53 characters: its PresetField, fl_{$longer}_dropdown, would be longer than the 64 characters a Craft handle takes. Pass a shorter --handle.")
+        ->and(Rebuild::handleProblem('Not-kebab', false))->toContain('is not a component handle');
+});
+
+describe('the import\'s name', function () {
+    // Pre:  none
+    // Post: returns [a rebuild over a temporary site whose workspace holds the area-footer fixture, planned never and
+    //       built never, the workspace's path]
+    $site = static function (): array {
+        $root = fl_fg_temp();
+        $workspace = "{$root}/workspaces/area-footer";
+        mkdir($workspace, 0775, true);
+        mkdir("{$root}/migrations", 0775, true);
+        foreach (['snapshot.json', 'images', 'fills'] as $entry) {
+            $from = fl_fg_fixture('area-footer') . "/{$entry}";
+            is_dir($from) ? fl_rb_copy($from, "{$workspace}/{$entry}") : copy($from, "{$workspace}/{$entry}");
+        }
+        $context = fl_fg_system(fl_fg_fixture_case('area-footer')[2]);
+
+        return [new Rebuild(
+            new Pipeline($context['vocabulary'], $context['mapping'], $context['figma']),
+            "{$root}/packages",
+            "{$root}/migrations",
+            "{$root}/workspaces",
+            static fn (array $model): array => [],
+            static fn (string $handle): bool => false,
+        ), $workspace];
+    };
+    $planned = static fn (string $workspace): string => json_decode((string) file_get_contents("{$workspace}/structure.json"), true)['name'];
+
+    it('keeps the name a plan was given through the plans after it, as figma/prepare runs one, until the build', function () use ($site, $planned) {
+        [$rebuild, $workspace] = $site();
+        $rebuild->plan('area-footer', null, 'Area · Footer');
+        $rebuild->plan('area-footer');
+
+        expect($planned($workspace))->toBe('Area · Footer')
+            ->and($rebuild->build('area-footer')['refused'])->toBeNull()
+            ->and(json_decode((string) file_get_contents(dirname($workspace, 2) . '/packages/area-footer/content-model.json'), true)['globalSet']['name'])->toBe('Area · Footer');
+    });
+
+    it('lets a re-run of the last plan (figma/prepare) keep a new name over the installed one, and a plain plan take the installed one', function () use ($site, $planned) {
+        [$rebuild, $workspace] = $site();
+        $rebuild->plan('area-footer', null, 'Area · Footer');
+        $rebuild->build('area-footer');
+        $rebuild->plan('area-footer', null, 'Area · Bottom');
+        $rebuild->plan('area-footer', null, null, true);
+        $replanned = $planned($workspace);
+        $rebuild->plan('area-footer');
+
+        expect($replanned)->toBe('Area · Bottom')
+            ->and($planned($workspace))->toBe('Area · Footer');
+    });
+
+    it('never keeps a name nobody gave: a set renamed in Figma takes its new name', function () use ($site, $planned) {
+        [$rebuild, $workspace] = $site();
+        $rebuild->plan('area-footer');
+        $snapshot = json_decode((string) file_get_contents("{$workspace}/snapshot.json"), true);
+        $snapshot['root']['name'] = 'Footer / Bottom bar';
+        file_put_contents("{$workspace}/snapshot.json", json_encode($snapshot));
+        $rebuild->plan('area-footer');
+
+        expect($planned($workspace))->toBe(Rebuild::defaultName($snapshot));
+    });
+
+    it('takes the set\'s own name when the workspace now holds another set, and a new name when one is given', function () use ($site, $planned) {
+        [$rebuild, $workspace] = $site();
+        $rebuild->plan('area-footer', null, 'Area · Footer');
+        $snapshot = json_decode((string) file_get_contents("{$workspace}/snapshot.json"), true);
+        $snapshot['source']['nodeId'] = '999:1';
+        file_put_contents("{$workspace}/snapshot.json", json_encode($snapshot));
+        $rebuild->plan('area-footer');
+        $other = $planned($workspace);
+        $rebuild->plan('area-footer', null, 'Area · Bottom');
+
+        expect($other)->toBe(Rebuild::defaultName($snapshot))
+            ->and($planned($workspace))->toBe('Area · Bottom');
+    });
+});

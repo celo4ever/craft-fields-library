@@ -1,0 +1,125 @@
+{
+  "sections": [
+    {
+      "id": "getting-started",
+      "title": "Getting started",
+      "pages": [
+        { "slug": "introduction", "title": "Introduction" },
+        { "slug": "installation", "title": "Installation" },
+        { "slug": "concepts", "title": "Concepts" },
+        { "slug": "deploying", "title": "Deploying" }
+      ]
+    },
+    {
+      "id": "presets",
+      "title": "Presets",
+      "pages": [
+        { "slug": "grid", "title": "The presets grid" },
+        { "slug": "editor", "title": "The editor" },
+        { "slug": "hover", "title": "Hover" },
+        { "slug": "motion", "title": "Motion" },
+        { "slug": "style-presets", "title": "Style presets" },
+        { "slug": "templates", "title": "Page templates" },
+        { "slug": "linked-pages", "title": "Linked pages" },
+        { "slug": "content-editors", "title": "For content editors" }
+      ]
+    },
+    {
+      "id": "components",
+      "title": "Components",
+      "pages": [
+        { "slug": "overview", "title": "All components" },
+        { "slug": "brands", "title": "Brands", "group": "Modules" },
+        { "slug": "carousel", "title": "Carousel", "group": "Modules" },
+        { "slug": "columns", "title": "Columns", "group": "Modules" },
+        { "slug": "content", "title": "Content", "group": "Modules" },
+        { "slug": "countdown", "title": "Countdown", "group": "Modules" },
+        { "slug": "cta", "title": "CTA", "group": "Modules" },
+        { "slug": "entries", "title": "Entries", "group": "Modules" },
+        { "slug": "faqs", "title": "FAQs", "group": "Modules" },
+        { "slug": "feature", "title": "Features", "group": "Modules" },
+        { "slug": "form", "title": "Form", "group": "Modules" },
+        { "slug": "hero", "title": "Hero", "group": "Modules" },
+        { "slug": "hero-carousel", "title": "Hero carousel", "group": "Modules" },
+        { "slug": "pricing", "title": "Pricing", "group": "Modules" },
+        { "slug": "toc", "title": "Table of contents", "group": "Modules" },
+        { "slug": "tabs", "title": "Tabs", "group": "Modules" },
+        { "slug": "testimonials", "title": "Testimonials", "group": "Modules" },
+        { "slug": "timeline", "title": "Timeline", "group": "Modules" },
+        { "slug": "section", "title": "Section", "group": "Sections" },
+        { "slug": "footer", "title": "Footer", "group": "Globals" },
+        { "slug": "nav", "title": "Nav", "group": "Globals" },
+        { "slug": "button-style", "title": "Button style", "group": "Styles" },
+        { "slug": "link-style", "title": "Link style", "group": "Styles" },
+        { "slug": "rich-text-style", "title": "Rich text", "group": "Styles" },
+        { "slug": "testimonials-card", "title": "Testimonials card", "group": "Styles" }
+      ]
+    },
+    {
+      "id": "brand",
+      "title": "Brand",
+      "pages": [
+        { "slug": "colours", "title": "Colours" },
+        { "slug": "typography", "title": "Typography and fonts" },
+        { "slug": "spacing", "title": "Spacing and radius" },
+        { "slug": "motion", "title": "Motion" },
+        { "slug": "contrast", "title": "Contrast check" },
+        { "slug": "files", "title": "Brand files" }
+      ]
+    },
+    {
+      "id": "figma",
+      "title": "Import from Figma",
+      "pages": [
+        { "slug": "overview", "title": "How importing works", "group": "With Claude Code" },
+        { "slug": "setup", "title": "Set up once", "group": "With Claude Code" },
+        { "slug": "importing", "title": "Import a component", "group": "With Claude Code" },
+        { "slug": "reviewing", "title": "Review an import", "group": "With Claude Code" },
+        { "slug": "claude-code", "title": "What Claude Code can and can't do", "group": "With Claude Code" },
+        { "slug": "preparing", "title": "Preparing a Figma file", "group": "The design" },
+        { "slug": "translation", "title": "What a design becomes", "group": "The design" },
+        { "slug": "by-hand", "title": "Importing by hand", "group": "By hand" },
+        { "slug": "updating", "title": "Changing an import later", "group": "By hand" },
+        { "slug": "messages", "title": "When an import stops", "group": "By hand" }
+      ]
+    },
+    {
+      "id": "extending",
+      "title": "Extending",
+      "pages": [
+        { "slug": "structure-mode", "title": "Build a component in the editor" },
+        { "slug": "own-component", "title": "A component of your own" },
+        { "slug": "customising", "title": "Customising a component in code" },
+        { "slug": "craft-block", "title": "A plain Craft block" }
+      ]
+    },
+    {
+      "id": "integrations",
+      "title": "Integrations",
+      "pages": [
+        { "slug": "seomatic", "title": "SEOmatic" },
+        { "slug": "formie", "title": "Formie" }
+      ]
+    },
+    {
+      "id": "tutorials",
+      "title": "Tutorials",
+      "pages": [
+        { "slug": "home-page", "title": "Build a home page" },
+        { "slug": "figma-import", "title": "Import a component from Figma" }
+      ]
+    },
+    {
+      "id": "reference",
+      "title": "Reference",
+      "pages": [
+        { "slug": "commands", "title": "Console commands" },
+        { "slug": "twig", "title": "Twig functions" },
+        { "slug": "configuration", "title": "Configuration settings" },
+        { "slug": "compatibility", "title": "Backward compatibility" },
+        { "slug": "runtime", "title": "Front-end runtime hooks" },
+        { "slug": "changelog", "title": "Changelog" }
+      ]
+    }
+  ]
+}

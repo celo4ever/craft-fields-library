@@ -1,0 +1,104 @@
+{#-
+  pricing · table.
+
+  An optional heading above a comparison table: a column per plan, headed by its badge and name, its price and
+  button in the row under the headers, and a row per feature the plans name, grouped by the features' groups
+  (fl.pricingTable(), docs/specs/PRICING.md).
+
+  Context: c (node classes), p (props: heading.*, plans with item.name|badge|featured|price|period|button and
+  item.features with feature.label|value|excluded|group), t, o, r, s, fl, meta.
+  Nodes: section > heading, scroller > table > planRow > corner, planHead (planBadge, planName) and the featured
+  plan's featuredPlanHead (its parts after 'featured'), priceRow > planCell (planPrice, planPeriod, planButton) and
+  featuredPlanCell, groupRow > groupLabel, row > rowLabel, cell (cellValue, cellCheck, cellDash) and the featured
+  plan's featuredCell. The root renders as a div: the Section block wraps every module in its <section>.
+
+  A real table, so a screen reader reads each cell with its plan and its feature: a plan's header cell holds only its
+  badge and name, the plans' price and button follow in a row of their own, each group is a row group headed by its
+  label, and each feature's label heads its row. A cell is the plan's value, a check, or a dash, the check and the
+  dash named for a screen reader. The table is named by a caption a screen reader reads, the block's title (else
+  «Plan comparison»), which also names the scroll area, so two tables on a page differ. The caption is the title's
+  HTML as the heading prints it (fl.inline()) without its tags, so its entities print as they are.
+
+  The scroll area scrolls sideways where the table is wider than the screen, and takes the focus so a keyboard can
+  scroll it. Its size containment keeps the table's width from widening the block, and so the page, when the block's
+  width follows its content, so the block's root needs a width of its own (Comparison's is the full width); and it is
+  positioned, so the screen-reader texts (absolute) scroll and clip with the table instead of widening the page. A
+  header cell aligns its content to its top, as the cards do. The table shows the monthly prices; the switch is the
+  cards variant's.
+-#}
+{%- import '_fl/pricing/templates/_icons.twig' as icons -%}
+{%- set table = fl.pricingTable(p.plans) -%}
+{%- set caption = fl.inline(p.heading.title ?? null)|replace({'<br>': ' '})|striptags|trim -%}
+{%- set captionId = 'fl-pricing-' ~ meta.blockId ~ '-caption' -%}
+<div {{ fl.attrs(c, 'section') }}>
+	{% block before %}{% endblock %}
+	{% include '_fl/_fragments/heading.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'heading'} only %}
+	{% if table.plans|length > 0 %}
+		<div {{ fl.attrs(c, 'scroller', {role: 'region', 'aria-labelledby': captionId, tabindex: '0'}) }}>
+			<table {{ fl.attrs(c, 'table') }}>
+				<caption {{ fl.attrs(c, 'caption', {id: captionId}) }}>{{ caption != '' ? caption|raw : 'Plan comparison'|t('fields-library') }}</caption>
+				<thead {{ fl.attrs(c, 'tableHead') }}>
+					<tr {{ fl.attrs(c, 'planRow') }}>
+						<td {{ fl.attrs(c, 'corner', {rowspan: 2}) }}></td>
+						{% for plan in table.plans %}
+							{%- set n = plan.featured ? 'featuredPlan' : 'plan' -%}
+							<th {{ fl.attrs(c, n ~ 'Head', {scope: 'col'}) }}>
+								{% if plan.badge is not null %}
+									<span {{ fl.attrs(c, n ~ 'Badge') }}>{{ plan.badge }}</span>
+								{% endif %}
+								{% if plan.name is not null %}
+									<span {{ fl.attrs(c, n ~ 'Name') }}>{{ plan.name }}</span>
+								{% endif %}
+							</th>
+						{% endfor %}
+					</tr>
+					<tr {{ fl.attrs(c, 'priceRow') }}>
+						{% for plan in table.plans %}
+							{%- set n = plan.featured ? 'featuredPlan' : 'plan' -%}
+							<td {{ fl.attrs(c, n ~ 'Cell') }}>
+								{% if plan.price is not null %}
+									<span {{ fl.attrs(c, n ~ 'Price') }}>{{ plan.price }}</span>
+								{% endif %}
+								{% if plan.period is not null %}
+									<span {{ fl.attrs(c, n ~ 'Period') }}>{{ plan.period }}</span>
+								{% endif %}
+								{% if c.visible(n ~ 'Button') %}
+									{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: n ~ 'Button', link: plan.button} only %}
+								{% endif %}
+							</td>
+						{% endfor %}
+					</tr>
+				</thead>
+				{% for group in table.groups %}
+					<tbody {{ fl.attrs(c, 'rowGroup') }}>
+						{% if group.label is not null %}
+							<tr {{ fl.attrs(c, 'groupRow') }}>
+								<th {{ fl.attrs(c, 'groupLabel', {scope: 'rowgroup', colspan: table.plans|length + 1}) }}>{{ group.label }}</th>
+							</tr>
+						{% endif %}
+						{% for row in group.rows %}
+							<tr {{ fl.attrs(c, 'row') }}>
+								<th {{ fl.attrs(c, 'rowLabel', {scope: 'row'}) }}>{{ row.label }}</th>
+								{% for cell in row.cells %}
+									{%- set n = table.plans[loop.index0].featured ? 'featuredCell' : 'cell' -%}
+									<td {{ fl.attrs(c, n) }}>
+										{% if not cell.included %}
+											{{ icons.dash(c, fl, n ~ 'Dash') }}
+											<span {{ fl.attrs(c, 'cellNote') }}>{{ 'Not included'|t('fields-library') }}</span>
+										{% elseif cell.value is not null %}
+											<span {{ fl.attrs(c, n ~ 'Value') }}>{{ cell.value }}</span>
+										{% else %}
+											{{ icons.check(c, fl, n ~ 'Check') }}
+											<span {{ fl.attrs(c, 'cellNote') }}>{{ 'Included'|t('fields-library') }}</span>
+										{% endif %}
+									</td>
+								{% endfor %}
+							</tr>
+						{% endfor %}
+					</tbody>
+				{% endfor %}
+			</table>
+		</div>
+	{% endif %}
+	{% block after %}{% endblock %}
+</div>

@@ -1,0 +1,26 @@
+{#-
+  testimonials-card · dark.
+
+  One card per item of p.items: the single testimonial the testimonials component passes through the
+  renderer's 'item' option, or the placeholder testimonials in the card's own preview. The dark card
+  shows the role, the text and the name after a literal em dash; it has no avatar.
+
+  Context: c (node classes), p (props: items[text, name, role, stars, avatar, company]), t, o, r, s, fl,
+  meta.
+  Nodes: card > role, text, name.
+
+  The text and the name render only when they have text (N25).
+-#}
+{% for item in p.items %}
+	<div {{ fl.attrs(c, 'card') }}>
+		{% if item.role is not null %}
+			<{{ c.tag('role') }} {{ fl.attrs(c, 'role') }}>{{ item.role }}</{{ c.tag('role') }}>
+		{% endif %}
+		{% if item.text is not null %}
+			<div {{ fl.attrs(c, 'text') }}>{{ item.text }}</div>
+		{% endif %}
+		{% if item.name is not null %}
+			<{{ c.tag('name') }} {{ fl.attrs(c, 'name') }}>— {{ item.name }}</{{ c.tag('name') }}>
+		{% endif %}
+	</div>
+{% endfor %}

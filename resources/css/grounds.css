@@ -1,0 +1,72 @@
+/* Text colours that follow the background they sit on. A preset's text, border or hover surface on the page uses an
+   ink token (textColor ink, ink-soft, ink-accent…; bgColor ink-surface…). A Background tone (ground, fl-ground-<tone>)
+   sets every ink token for all the element holds, and a band's tone the colour its texts without one inherit: a
+   Section's band, or a card that paints its own light background inside one (page). The colour each ink takes on each
+   tone is the Brand's (Colours › Background tones, brand\BrandGrounds), which writes it as --fl-ground-<tone>-<ink>;
+   this file only says which of those variables each token reads. */
+:root {
+  --fl-ink-strong: var(--fl-ground-page-ink-strong);
+  --fl-ink: var(--fl-ground-page-ink);
+  --fl-ink-body: var(--fl-ground-page-ink-body);
+  --fl-ink-soft: var(--fl-ground-page-ink-soft);
+  --fl-ink-muted: var(--fl-ground-page-ink-muted);
+  --fl-ink-accent: var(--fl-ground-page-ink-accent);
+  --fl-ink-accent-strong: var(--fl-ground-page-ink-accent-strong);
+  --fl-ink-surface: var(--fl-ground-page-ink-surface);
+  --fl-ink-surface-accent: var(--fl-ground-page-ink-surface-accent);
+}
+
+/* A card that paints its own light background brings the ink tokens back to the page's; the colour its texts inherit
+   stays its parent's, as on the page, so a text inside it sets its own. */
+@utility fl-ground-page {
+  --fl-ink-strong: var(--fl-ground-page-ink-strong);
+  --fl-ink: var(--fl-ground-page-ink);
+  --fl-ink-body: var(--fl-ground-page-ink-body);
+  --fl-ink-soft: var(--fl-ground-page-ink-soft);
+  --fl-ink-muted: var(--fl-ground-page-ink-muted);
+  --fl-ink-accent: var(--fl-ground-page-ink-accent);
+  --fl-ink-accent-strong: var(--fl-ground-page-ink-accent-strong);
+  --fl-ink-surface: var(--fl-ground-page-ink-surface);
+  --fl-ink-surface-accent: var(--fl-ground-page-ink-surface-accent);
+}
+
+@utility fl-ground-tinted {
+  --fl-ink-strong: var(--fl-ground-tinted-ink-strong);
+  --fl-ink: var(--fl-ground-tinted-ink);
+  --fl-ink-body: var(--fl-ground-tinted-ink-body);
+  --fl-ink-soft: var(--fl-ground-tinted-ink-soft);
+  --fl-ink-muted: var(--fl-ground-tinted-ink-muted);
+  --fl-ink-accent: var(--fl-ground-tinted-ink-accent);
+  --fl-ink-accent-strong: var(--fl-ground-tinted-ink-accent-strong);
+  --fl-ink-surface: var(--fl-ground-tinted-ink-surface);
+  --fl-ink-surface-accent: var(--fl-ground-tinted-ink-surface-accent);
+  color: var(--fl-ink);
+}
+
+@utility fl-ground-dark {
+  --fl-ink-strong: var(--fl-ground-dark-ink-strong);
+  --fl-ink: var(--fl-ground-dark-ink);
+  --fl-ink-body: var(--fl-ground-dark-ink-body);
+  --fl-ink-soft: var(--fl-ground-dark-ink-soft);
+  --fl-ink-muted: var(--fl-ground-dark-ink-muted);
+  --fl-ink-accent: var(--fl-ground-dark-ink-accent);
+  --fl-ink-accent-strong: var(--fl-ground-dark-ink-accent-strong);
+  --fl-ink-surface: var(--fl-ground-dark-ink-surface);
+  --fl-ink-surface-accent: var(--fl-ground-dark-ink-surface-accent);
+  color: var(--fl-ink);
+}
+
+@utility fl-ground-brand {
+  --fl-ink-strong: var(--fl-ground-brand-ink-strong);
+  --fl-ink: var(--fl-ground-brand-ink);
+  --fl-ink-body: var(--fl-ground-brand-ink-body);
+  --fl-ink-soft: var(--fl-ground-brand-ink-soft);
+  --fl-ink-muted: var(--fl-ground-brand-ink-muted);
+  --fl-ink-accent: var(--fl-ground-brand-ink-accent);
+  --fl-ink-accent-strong: var(--fl-ground-brand-ink-accent-strong);
+  --fl-ink-surface: var(--fl-ground-brand-ink-surface);
+  --fl-ink-surface-accent: var(--fl-ground-brand-ink-surface-accent);
+  color: var(--fl-ink);
+}
+
+@source inline("fl-ground-{page,tinted,dark,brand}");

@@ -1,0 +1,91 @@
+<nav class="text-[var(--fl-neutral-800)] fl-ground-page bg-white w-full relative z-20 transition-all" data-fl-nav data-fl-nav-scrolled-after="20" data-fl-nav-hide-after="80">
+<div class="px-[var(--fl-section-px)] md:px-[var(--fl-spacing-xl)] lg:px-[var(--fl-spacing-xl)] xl:px-[var(--fl-spacing-2xl)] h-[125px] flex justify-between items-center">
+<a href="/">
+<img class="w-auto h-12" src="/uploads/golden/nav-logo.jpg" alt="" width="1200" height="800" decoding="async">
+</a>
+<div class="flex items-center gap-[var(--fl-spacing-lg)]">
+<ul class="hidden md:flex items-center gap-10">
+<li >
+<a href="#" class="fl-text-body-md text-sm font-medium text-[var(--fl-neutral-800)] hover:text-[var(--fl-primary-500)] transition">
+Home
+</a>
+</li>
+<li >
+<a href="#" class="fl-text-body-md text-sm font-medium text-[var(--fl-neutral-800)] hover:text-[var(--fl-primary-500)] transition">
+About
+</a>
+</li>
+<li class="relative" data-fl-dropdown="hover">
+<button class="fl-text-body-md text-[var(--fl-neutral-600)] hover:text-[var(--fl-primary-500)] py-2 inline-flex items-center gap-1 transition-all cursor-pointer" type="button" data-fl-dropdown-toggle aria-haspopup="true" aria-expanded="false">
+Services
+<svg class="w-[10px] h-[6px] transition-transform in-aria-expanded:rotate-180" data-fl-chevron aria-hidden="true" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="m1 1 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</button>
+<div class="fl-ground-page bg-white py-[var(--fl-spacing-xs)] w-48 absolute top-full left-0 z-50 rounded-[var(--fl-radius-lg)] border border-[var(--fl-neutral-200)] shadow-lg transition-all duration-200 not-data-fl-open:invisible not-data-fl-open:opacity-0" data-fl-dropdown-panel>
+<a href="#" class="text-[var(--fl-neutral-600)] hover:text-[var(--fl-primary-500)] hover:bg-[var(--fl-neutral-50)] py-[var(--fl-spacing-sm)] px-[var(--fl-spacing-md)] block transition-all">
+Web Design
+</a>
+<a href="#" class="text-[var(--fl-neutral-600)] hover:text-[var(--fl-primary-500)] hover:bg-[var(--fl-neutral-50)] py-[var(--fl-spacing-sm)] px-[var(--fl-spacing-md)] block transition-all">
+Development
+</a>
+<a href="#" class="text-[var(--fl-neutral-600)] hover:text-[var(--fl-primary-500)] hover:bg-[var(--fl-neutral-50)] py-[var(--fl-spacing-sm)] px-[var(--fl-spacing-md)] block transition-all">
+Branding
+</a>
+</div>
+</li>
+<li >
+<a href="#" class="fl-text-body-md text-sm font-medium text-[var(--fl-neutral-800)] hover:text-[var(--fl-primary-500)] transition">
+Contact
+</a>
+</li>
+</ul>
+<div class="hidden md:flex">
+<a href="#" class="fl-text-body-md text-sm font-bold text-[var(--fl-neutral-50)] bg-[var(--fl-primary-500)] hover:bg-[var(--fl-primary-600)] py-4 px-10 rounded-full border-0 transition-all duration-200 cursor-pointer w-fit justify-start">
+Get started
+</a>
+</div>
+</div>
+<div class="flex md:contents items-center gap-3">
+<button class="size-10 inline-flex md:hidden flex-col justify-center items-center gap-1.5 shrink-0 cursor-pointer" type="button" data-fl-toggle="fl-nav-100-menu" aria-controls="fl-nav-100-menu" aria-expanded="false" aria-label="Menu">
+<span class="bg-[var(--fl-neutral-800)] w-6 h-0.5 block transition-transform in-aria-expanded:rotate-45 in-aria-expanded:translate-y-2" data-fl-bar="1">
+</span>
+<span class="bg-[var(--fl-neutral-800)] w-6 h-0.5 block transition-opacity in-aria-expanded:opacity-0" data-fl-bar="2">
+</span>
+<span class="bg-[var(--fl-neutral-800)] w-6 h-0.5 block transition-transform in-aria-expanded:-rotate-45 in-aria-expanded:-translate-y-2" data-fl-bar="3">
+</span>
+</button>
+</div>
+</div>
+<div class="fl-ground-page bg-white py-[var(--fl-spacing-lg)] px-[var(--fl-section-px)] w-full absolute top-full left-0 z-50 flex md:hidden not-data-fl-open:hidden flex-col gap-[var(--fl-spacing-xs)] border-t border-[var(--fl-neutral-200)]" id="fl-nav-100-menu">
+<a href="#" class="fl-text-body-md py-[var(--fl-spacing-sm)] rounded-[var(--fl-radius-md)]">
+Home
+</a>
+<a href="#" class="fl-text-body-md py-[var(--fl-spacing-sm)] rounded-[var(--fl-radius-md)]">
+About
+</a>
+<button class="fl-text-body-md bg-transparent py-[var(--fl-spacing-sm)] w-full flex justify-between items-center rounded-[var(--fl-radius-md)] border-0 cursor-pointer" type="button" data-fl-toggle="fl-nav-100-sub-3" aria-controls="fl-nav-100-sub-3" aria-expanded="false">
+Services
+<svg class="w-[10px] h-[6px] transition-transform in-aria-expanded:rotate-180" data-fl-chevron aria-hidden="true" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="m1 1 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</button>
+<div class="pl-4 flex not-data-fl-open:hidden flex-col" id="fl-nav-100-sub-3">
+<a href="#" class="fl-text-body-md py-[var(--fl-spacing-sm)] rounded-[var(--fl-radius-md)]">
+Web Design
+</a>
+<a href="#" class="fl-text-body-md py-[var(--fl-spacing-sm)] rounded-[var(--fl-radius-md)]">
+Development
+</a>
+<a href="#" class="fl-text-body-md py-[var(--fl-spacing-sm)] rounded-[var(--fl-radius-md)]">
+Branding
+</a>
+</div>
+<a href="#" class="fl-text-body-md py-[var(--fl-spacing-sm)] rounded-[var(--fl-radius-md)]">
+Contact
+</a>
+<a href="#" class="fl-text-body-md text-sm font-semibold text-white bg-[var(--fl-primary-500)] hover:bg-[var(--fl-primary-600)] py-2.5 px-5 rounded-full border-0 transition-all duration-200 cursor-pointer inline-flex w-fit justify-start">
+Get started
+</a>
+</div>
+</nav>

@@ -1,0 +1,46 @@
+{
+    "schema": "fields-library-structure@1",
+    "handle": "pricing-cards",
+    "name": "Pricing cards",
+    "engine": "modules",
+    "root": {
+        "id": "root",
+        "kind": "box",
+        "tag": "div",
+        "label": "Section",
+        "children": [
+            {
+                "id": "headline",
+                "kind": "title",
+                "tag": "h2",
+                "label": "Title"
+            },
+            {
+                "id": "plans",
+                "kind": "list",
+                "label": "Plans",
+                "preview": 3,
+                "item": {
+                    "id": "plan",
+                    "kind": "box",
+                    "tag": "article",
+                    "label": "Plan",
+                    "children": [
+                        {
+                            "id": "planName",
+                            "kind": "text",
+                            "tag": "p",
+                            "label": "Plan name"
+                        },
+                        {
+                            "id": "planButton",
+                            "kind": "button",
+                            "label": "Button"
+                        }
+                    ]
+                }
+            }
+        ]
+    },
+    "retired": []
+}

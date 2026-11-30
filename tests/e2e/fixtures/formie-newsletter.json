@@ -1,0 +1,111 @@
+{
+    "handle": "newsletter",
+    "settings": "{\"displayFormTitle\":false,\"displayCurrentPageTitle\":false,\"displayPageTabs\":false,\"displayPageProgress\":false,\"scrollToTop\":true,\"progressCalculation\":\"completion\",\"progressPosition\":\"end\",\"progressValuePosition\":\"inside-center\",\"defaultLabelPosition\":\"verbb\\\\formie\\\\positions\\\\AboveInput\",\"defaultInstructionsPosition\":\"verbb\\\\formie\\\\positions\\\\AboveInput\",\"defaultErrorMessagePosition\":\"verbb\\\\formie\\\\positions\\\\BelowInput\",\"requiredIndicator\":\"asterisk\",\"submitMethod\":\"ajax\",\"completionBehavior\":\"message\",\"completionRedirectSource\":\"url\",\"redirectTarget\":\"same-tab\",\"redirectUrl\":null,\"enableRedirectRules\":false,\"redirectRules\":[],\"hideFormAfterSubmit\":false,\"automaticSubmissionState\":true,\"successMessage\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Submission saved.\"}]}],\"successMessageTimeout\":null,\"successMessagePosition\":\"top-form\",\"loadingIndicator\":null,\"loadingIndicatorText\":null,\"validationOnSubmit\":true,\"validationOnFocus\":false,\"disableSubmitButtonUntilValid\":false,\"errorMessage\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Couldn\u2019t save submission due to errors.\"}]}],\"errorMessagePosition\":\"top-form\",\"requireUser\":false,\"requireUserMessage\":[],\"scheduleForm\":false,\"scheduleFormStart\":null,\"scheduleFormEnd\":null,\"scheduleFormPendingMessage\":[],\"scheduleFormExpiredMessage\":[],\"limitSubmissions\":null,\"limitSubmissionsScope\":\"form\",\"limitSubmissionsNumber\":null,\"limitSubmissionsType\":\"total\",\"limitSubmissionsMessage\":[],\"limitSubmissionsIpAddressNumber\":null,\"limitSubmissionsIpAddressType\":null,\"limitSubmissionsIpAddressMessage\":[],\"integrations\":[],\"integrationDispatch\":[],\"submissionTitleFormat\":\"{timestamp}\",\"collectIp\":false,\"collectUser\":false,\"cpSubmissionFieldConditions\":null,\"enableStatusRules\":false,\"statusRules\":[],\"enableDefaultClientEvents\":false,\"defaultClientEvents\":[],\"allowedStatusIds\":null,\"dataRetention\":null,\"dataRetentionValue\":null,\"fileUploadsAction\":null,\"usePerFormPermissions\":false,\"scoringEnabled\":false,\"quizPassPercentage\":70,\"quizAllowRetakes\":true,\"quizShowScoreAfterSubmit\":true,\"pageRedirectUrl\":null,\"defaultEmailTemplateId\":null,\"disableCaptchas\":false}",
+    "redirectEntryId": null,
+    "redirectEntrySiteId": null,
+    "dataRetention": "forever",
+    "dataRetentionValue": null,
+    "userDeletedAction": "retain",
+    "fileUploadsAction": "retain",
+    "createdById": 1,
+    "updatedById": 1,
+    "title": "Newsletter",
+    "notifications": [],
+    "pages": [
+        {
+            "uid": "e568e64a-1d00-4b84-88f5-bb785af57584",
+            "label": "Page 1",
+            "settings": {
+                "submitButtonLabel": "Subscribe",
+                "backButtonLabel": "Back",
+                "showBackButton": false,
+                "saveButtonLabel": "Save",
+                "showSaveButton": false,
+                "saveButtonStyle": "link",
+                "buttonsPosition": "left",
+                "submitButtonPlacement": "end-of-last-row",
+                "cssClasses": null,
+                "containerAttributes": null,
+                "inputAttributes": null,
+                "enableNextButtonConditions": false,
+                "nextButtonConditions": [],
+                "enablePageConditions": false,
+                "pageConditions": [],
+                "enableClientEvents": false,
+                "clientEventFields": [],
+                "clientEvents": []
+            },
+            "rows": [
+                {
+                    "fields": [
+                        {
+                            "type": "verbb\\formie\\fields\\Email",
+                            "uid": "0c9cdba8-0e45-4226-a2dd-4cb93d09afa9",
+                            "reference": "9db14696-9a2b-411e-a23d-fbacfb09de16",
+                            "definitionUid": "e4b6e589-bd07-4752-8e9c-44e1810076d2",
+                            "syncedDefinitionUid": null,
+                            "settings": {
+                                "validateDomain": false,
+                                "blockedDomains": [],
+                                "blockFreeDomains": false,
+                                "uniqueUserEmail": false,
+                                "uniqueValue": false,
+                                "instructions": [],
+                                "enabled": true,
+                                "matchField": null,
+                                "placeholder": "Your email",
+                                "defaultValue": null,
+                                "prefillQueryParam": null,
+                                "errorMessage": null,
+                                "validationMessages": [],
+                                "labelPosition": null,
+                                "instructionsPosition": null,
+                                "errorMessagePosition": null,
+                                "cssClasses": null,
+                                "containerAttributes": [],
+                                "inputAttributes": [],
+                                "includeInEmailFieldSummaries": true,
+                                "emailFieldSummaryValue": null,
+                                "enableConditions": false,
+                                "conditions": null,
+                                "enableContentEncryption": false,
+                                "visibility": null,
+                                "builderNote": [],
+                                "builderLocked": false,
+                                "label": "Email",
+                                "handle": "email"
+                            },
+                            "instanceSettings": {
+                                "required": true
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "schemaVersion": 1,
+    "formieVersion": "4.0.5",
+    "dependencies": [
+        {
+            "kind": "submissionStatus",
+            "config": {
+                "name": "New",
+                "handle": "new",
+                "description": null,
+                "color": "turquoise",
+                "uid": "904cb3bc-04cd-42d5-8246-e9ca952bab1f"
+            }
+        },
+        {
+            "kind": "formStatus",
+            "config": {
+                "name": "Active",
+                "handle": "active",
+                "description": null,
+                "color": "turquoise",
+                "uid": "2da58dc6-bbc3-403b-bdcc-d6687b660715"
+            }
+        }
+    ]
+}

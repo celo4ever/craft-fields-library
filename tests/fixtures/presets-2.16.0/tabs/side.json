@@ -1,0 +1,207 @@
+{
+ "variant": "default",
+ "settings": {
+  "nodes": {
+   "section": {
+    "style": {
+     "imageWidth": {
+      "lg": "full"
+     },
+     "containerDisplay": "flex",
+     "flexDirection": "column",
+     "gap": {
+      "base": "lg",
+      "lg": "xl"
+     },
+     "maxWidth": "section",
+     "centerX": "auto",
+     "paddingX": "section"
+    }
+   },
+   "heading": {
+    "style": {
+     "textAlign": "center",
+     "centerX": "auto",
+     "containerDisplay": "flex",
+     "flexDirection": "column",
+     "alignItems": "center",
+     "gap": "xs"
+    }
+   },
+   "heading.chip": {
+    "style": {
+     "textStyle": "caption",
+     "fontWeight": "semibold",
+     "textTransform": "uppercase",
+     "letterSpacing": "widest",
+     "textColor": "ink-accent",
+     "containerDisplay": "inline",
+     "alignItems": "center"
+    }
+   },
+   "heading.title": {
+    "style": {
+     "textStyle": {
+      "base": "h2",
+      "lg": "h2"
+     },
+     "textColor": "ink-accent"
+    }
+   },
+   "heading.subtitle": {
+    "style": {
+     "textStyle": "body-lg",
+     "fontWeight": "medium",
+     "textColor": "ink-soft"
+    }
+   },
+   "heading.description": {
+    "style": {
+     "textStyle": "body-md",
+     "lineHeight": "relaxed",
+     "textColor": "ink-muted"
+    }
+   },
+   "tabs": {
+    "style": {
+     "containerDisplay": "flex",
+     "flexDirection": {
+      "base": "column",
+      "md": "row"
+     },
+     "gap": {
+      "base": "lg",
+      "md": "xl"
+     },
+     "imageWidth": "full",
+     "maxWidth": "6xl",
+     "centerX": "auto",
+     "alignItems": "stretch"
+    }
+   },
+   "tabList": {
+    "style": {
+     "containerDisplay": "flex",
+     "flexWrap": "nowrap",
+     "overflowX": {
+      "base": "auto",
+      "md": "visible"
+     },
+     "borderWidthBottom": {
+      "base": "thin",
+      "md": "none"
+     },
+     "borderColor": "neutral-200",
+     "flexDirection": {
+      "base": "row",
+      "md": "column"
+     },
+     "borderWidthLeft": {
+      "md": "thin"
+     },
+     "imageWidth": {
+      "md": "1/4"
+     },
+     "flexShrink": "shrink-0"
+    }
+   },
+   "tab": {
+    "style": {
+     "flexShrink": "shrink-0",
+     "paddingX": "md",
+     "paddingY": "sm",
+     "textStyle": "body-md",
+     "fontWeight": "medium",
+     "textColor": {
+      "base": "ink-soft",
+      "hover": "ink-accent-strong",
+      "active": "ink-accent-strong"
+     },
+     "borderWidthBottom": {
+      "base": "medium",
+      "md": "none"
+     },
+     "borderColor": {
+      "base": "transparent",
+      "active": "ink-accent"
+     },
+     "transition": "colors",
+     "transitionDuration": "200",
+     "transitionEase": "out",
+     "textAlign": "left",
+     "borderWidthLeft": {
+      "md": "medium"
+     }
+    }
+   },
+   "header": {
+    "style": {
+     "visibility": "hidden"
+    }
+   },
+   "headerIcon": {
+    "style": {
+     "imageWidth": "4",
+     "imageHeight": "4"
+    }
+   },
+   "panel": {
+    "style": {
+     "containerDisplay": "flex",
+     "flexDirection": "column",
+     "alignItems": "left",
+     "gap": "lg",
+     "transition": "opacity",
+     "transitionDuration": "300",
+     "transitionEase": "out"
+    }
+   },
+   "media": {
+    "style": {
+     "imageWidth": "full",
+     "aspectRatio": "video",
+     "objectFit": "cover",
+     "borderRadius": "lg"
+    }
+   },
+   "body": {
+    "style": {
+     "containerDisplay": "flex",
+     "flexDirection": "column",
+     "alignItems": "left",
+     "gap": "sm",
+     "imageWidth": "full"
+    }
+   },
+   "title": {
+    "style": {
+     "textStyle": "h3",
+     "textColor": "ink-strong"
+    }
+   },
+   "text": {
+    "style": {
+     "textStyle": "body-md",
+     "lineHeight": "relaxed",
+     "textColor": "ink-soft"
+    }
+   },
+   "button": {
+    "style": {
+     "marginTop": "sm",
+     "buttonWidth": "auto",
+     "contentAlign": "start"
+    }
+   },
+   "panels": {
+    "style": {
+     "flexGrow": "grow"
+    }
+   }
+  },
+  "toggles": {},
+  "options": {},
+  "refs": {},
+  "samples": {}
+ }
+}

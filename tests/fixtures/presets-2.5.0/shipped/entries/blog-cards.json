@@ -1,0 +1,144 @@
+{
+    "component": "entries",
+    "handle": "blog-cards",
+    "name": "Blog Cards",
+    "variant": "cards",
+    "uid": "7ec4413b-22ca-43f1-a951-565ceb3993dd",
+    "sortOrder": 0,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "section": {
+                "style": {
+                    "paddingX": {
+                        "base": "md",
+                        "md": "lg"
+                    },
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "xl"
+                }
+            },
+            "heading": {
+                "style": {
+                    "textAlign": "center",
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "alignItems": "center",
+                    "gap": "xs"
+                }
+            },
+            "heading.chip": {
+                "style": {
+                    "textSize": "caption",
+                    "fontWeight": "semibold",
+                    "textTransform": "uppercase",
+                    "letterSpacing": "widest",
+                    "textColor": "primary-500",
+                    "containerDisplay": "inline",
+                    "alignItems": "center"
+                }
+            },
+            "heading.title": {
+                "style": {
+                    "textSize": "h2",
+                    "fontWeight": "bold",
+                    "lineHeight": "tight",
+                    "textColor": "neutral-800"
+                }
+            },
+            "heading.subtitle": {
+                "style": {
+                    "textSize": "body-lg",
+                    "fontWeight": "medium",
+                    "textColor": "neutral-600"
+                }
+            },
+            "heading.description": {
+                "style": {
+                    "textSize": "body-md",
+                    "lineHeight": "relaxed",
+                    "textColor": "neutral-500"
+                }
+            },
+            "grid": {
+                "style": {
+                    "containerDisplay": "grid",
+                    "gap": "lg",
+                    "gridCols": {
+                        "base": "1",
+                        "md": "2",
+                        "lg": "3"
+                    }
+                }
+            },
+            "item": {
+                "style": {
+                    "bgColor": "white",
+                    "borderWidth": "thin",
+                    "borderColor": "neutral-100"
+                }
+            },
+            "image": {
+                "style": {
+                    "imageWidth": "full",
+                    "aspectRatio": "video",
+                    "objectFit": "cover",
+                    "objectPosition": "center"
+                }
+            },
+            "meta": {
+                "style": {
+                    "textSize": "caption",
+                    "textColor": "neutral-400",
+                    "paddingX": "section",
+                    "paddingTop": "md",
+                    "paddingBottom": "sm",
+                    "containerDisplay": "flex",
+                    "alignItems": "center",
+                    "gap": "sm"
+                }
+            },
+            "title": {
+                "style": {
+                    "textSize": "body-lg",
+                    "fontWeight": "semibold",
+                    "textColor": "neutral-800",
+                    "paddingX": "section",
+                    "marginTop": "md"
+                }
+            },
+            "description": {
+                "style": {
+                    "textSize": "body-sm",
+                    "textColor": "neutral-500",
+                    "paddingX": "section",
+                    "marginTop": "sm"
+                }
+            },
+            "button": {
+                "style": {
+                    "marginTop": "sm",
+                    "marginRight": "section",
+                    "marginBottom": "lg",
+                    "marginLeft": "section",
+                    "buttonWidth": "auto",
+                    "contentAlign": "start"
+                }
+            },
+            "loadMore": {
+                "style": {
+                    "marginTop": "12",
+                    "buttonWidth": "auto",
+                    "contentAlign": "start"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

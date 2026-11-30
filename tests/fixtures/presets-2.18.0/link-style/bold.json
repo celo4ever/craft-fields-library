@@ -1,0 +1,38 @@
+{
+    "component": "link-style",
+    "handle": "bold",
+    "name": "Bold",
+    "variant": "default",
+    "uid": "26dfea0b-d164-4081-9b55-eac8e5db3b36",
+    "sortOrder": 2,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "link": {
+                "style": {
+                    "textSize": "text-base",
+                    "fontWeight": "bold",
+                    "textColor": {
+                        "base": "ink",
+                        "hover": "ink-accent"
+                    },
+                    "textDecoration": "always",
+                    "textDecorationThickness": "medium",
+                    "textDecorationColor": "ink",
+                    "transition": "all",
+                    "transitionDuration": "200"
+                },
+                "extra": "underline-offset-4"
+            },
+            "icon": {
+                "style": {
+                    "visibility": "hidden"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

@@ -1,0 +1,74 @@
+{
+    "contentModel": {
+        "engine": "globals",
+        "fields": [
+            {
+                "field": "fl_inline_text",
+                "handle": "logo",
+                "kit": "inlineText",
+                "label": "Logo"
+            },
+            {
+                "field": "fl_simpleLabel",
+                "handle": "tagline",
+                "kit": "text",
+                "label": "Tagline"
+            },
+            {
+                "field": "fl_link",
+                "handle": "backToTop",
+                "kit": "link",
+                "label": "Back to top"
+            }
+        ],
+        "globalSet": {
+            "handle": "fl_home_footer",
+            "name": "Home · Footer"
+        },
+        "lists": [],
+        "presetField": {
+            "handle": "fl_home_footer_dropdown",
+            "name": "Home · Footer Style"
+        }
+    },
+    "handle": "home-footer",
+    "issues": [],
+    "name": "Home · Footer",
+    "props": {
+        "backToTop": {
+            "handle": "backToTop",
+            "kind": "link",
+            "label": "Back to top",
+            "node": "backToTop",
+            "placeholder": {
+                "label": "Back to top",
+                "url": "#"
+            }
+        },
+        "logo": {
+            "handle": "logo",
+            "kind": "inlineText",
+            "label": "Logo",
+            "node": "logo",
+            "nodes": [
+                "logo"
+            ],
+            "placeholder": {
+                "html": "Fields <span class=\"fl-mark-logo-light\">Library</span><span class=\"fl-mark-accent\">.</span>"
+            },
+            "property": "Logo#186:5"
+        },
+        "tagline": {
+            "handle": "tagline",
+            "kind": "text",
+            "label": "Tagline",
+            "node": "tagline",
+            "nodes": [
+                "tagline"
+            ],
+            "placeholder": "A thoughtful plugin for Craft CMS.",
+            "property": "Tagline#189:0"
+        }
+    },
+    "schema": "figma-content@1"
+}

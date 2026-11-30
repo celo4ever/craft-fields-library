@@ -1,0 +1,833 @@
+{
+    "handle": "home-closing-cta",
+    "issues": [],
+    "name": "Home · Closing CTA",
+    "nodes": [
+        {
+            "children": [
+                "container"
+            ],
+            "figmaId": {
+                "base": "148:179",
+                "lg": "99:106"
+            },
+            "id": "section",
+            "label": "Home · Closing CTA",
+            "layout": {
+                "base": {
+                    "align": "center",
+                    "clips": false,
+                    "crossGap": null,
+                    "direction": "column",
+                    "gap": 0.0,
+                    "justify": "start",
+                    "mode": "flex",
+                    "padding": [
+                        56.0,
+                        0.0,
+                        56.0,
+                        0.0
+                    ],
+                    "variables": {
+                        "crossGap": null,
+                        "gap": null,
+                        "padding": [
+                            "VariableID:38:43",
+                            null,
+                            "VariableID:38:43",
+                            null
+                        ]
+                    },
+                    "wrap": false
+                },
+                "lg": {
+                    "align": "center",
+                    "clips": false,
+                    "crossGap": null,
+                    "direction": "column",
+                    "gap": 0.0,
+                    "justify": "start",
+                    "mode": "flex",
+                    "padding": [
+                        110.0,
+                        0.0,
+                        110.0,
+                        0.0
+                    ],
+                    "variables": {
+                        "crossGap": null,
+                        "gap": null,
+                        "padding": [
+                            "VariableID:38:47",
+                            null,
+                            "VariableID:38:47",
+                            null
+                        ]
+                    },
+                    "wrap": false
+                }
+            },
+            "modes": {
+                "base": {
+                    "VariableCollectionId:38:59": "38:4"
+                }
+            },
+            "paint": {
+                "base": {
+                    "effects": [],
+                    "fills": [
+                        {
+                            "hex": "#fafaf8",
+                            "opacity": 1.0,
+                            "type": "solid",
+                            "variable": "VariableID:38:13"
+                        }
+                    ],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": true
+                },
+                "lg": {
+                    "effects": [],
+                    "fills": [
+                        {
+                            "hex": "#fafaf8",
+                            "opacity": 1.0,
+                            "type": "solid",
+                            "variable": "VariableID:38:13"
+                        }
+                    ],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": true
+                }
+            },
+            "parent": null,
+            "role": "container",
+            "size": {
+                "base": {
+                    "absolute": false,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 340.0,
+                        "w": 390.0,
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 390.0,
+                        "sizing": "fixed"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 340.0,
+                        "sizing": "hug"
+                    }
+                },
+                "lg": {
+                    "absolute": false,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 326.0,
+                        "w": 1068.0,
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 1068.0,
+                        "sizing": "fixed"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 326.0,
+                        "sizing": "hug"
+                    }
+                }
+            },
+            "tag": "div"
+        },
+        {
+            "children": [
+                "heading",
+                "iconButton"
+            ],
+            "figmaId": {
+                "base": "251:5",
+                "lg": "251:3"
+            },
+            "id": "container",
+            "label": "Container",
+            "layout": {
+                "base": {
+                    "align": "start",
+                    "clips": false,
+                    "crossGap": null,
+                    "direction": "column",
+                    "gap": 32.0,
+                    "justify": "start",
+                    "mode": "flex",
+                    "padding": [
+                        0.0,
+                        24.0,
+                        0.0,
+                        24.0
+                    ],
+                    "variables": {
+                        "crossGap": null,
+                        "gap": "VariableID:38:32",
+                        "padding": [
+                            null,
+                            "VariableID:38:40",
+                            null,
+                            "VariableID:38:40"
+                        ]
+                    },
+                    "wrap": false
+                },
+                "lg": {
+                    "align": "center",
+                    "clips": false,
+                    "crossGap": null,
+                    "direction": "row",
+                    "gap": 0.0,
+                    "justify": "between",
+                    "mode": "flex",
+                    "padding": [
+                        0.0,
+                        53.0,
+                        0.0,
+                        53.0
+                    ],
+                    "variables": {
+                        "crossGap": null,
+                        "gap": null,
+                        "padding": [
+                            null,
+                            "VariableID:157:367",
+                            null,
+                            "VariableID:157:367"
+                        ]
+                    },
+                    "wrap": false
+                }
+            },
+            "paint": {
+                "base": {
+                    "effects": [],
+                    "fills": [],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": true
+                },
+                "lg": {
+                    "effects": [],
+                    "fills": [],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": true
+                }
+            },
+            "parent": "section",
+            "role": "container",
+            "size": {
+                "base": {
+                    "absolute": false,
+                    "alignSelf": "stretch",
+                    "box": {
+                        "h": 228.0,
+                        "w": 390.0,
+                        "x": 0.0,
+                        "y": 56.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 390.0,
+                        "sizing": "fill"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": 1280.0,
+                    "maxWidthVariable": "VariableID:246:2",
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 228.0,
+                        "sizing": "hug"
+                    }
+                },
+                "lg": {
+                    "absolute": false,
+                    "alignSelf": "stretch",
+                    "box": {
+                        "h": 106.0,
+                        "w": 1068.0,
+                        "x": 0.0,
+                        "y": 110.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 1068.0,
+                        "sizing": "fill"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": 1280.0,
+                    "maxWidthVariable": "VariableID:246:2",
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 106.0,
+                        "sizing": "hug"
+                    }
+                }
+            },
+            "tag": "div"
+        },
+        {
+            "children": [],
+            "content": "Less friction between\nwhat you imagine and what you build.",
+            "figmaId": {
+                "base": "148:180",
+                "lg": "99:107"
+            },
+            "id": "heading",
+            "label": "Heading",
+            "paint": {
+                "base": {
+                    "effects": [],
+                    "fills": [
+                        {
+                            "hex": "#20211f",
+                            "opacity": 1.0,
+                            "type": "solid",
+                            "variable": "VariableID:38:22"
+                        }
+                    ],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "outside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": false
+                },
+                "lg": {
+                    "effects": [],
+                    "fills": [
+                        {
+                            "hex": "#20211f",
+                            "opacity": 1.0,
+                            "type": "solid",
+                            "variable": "VariableID:38:22"
+                        }
+                    ],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "outside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": false
+                }
+            },
+            "parent": "container",
+            "references": {
+                "characters": "Heading#196:0"
+            },
+            "rich": true,
+            "role": "text",
+            "size": {
+                "base": {
+                    "absolute": false,
+                    "alignSelf": "stretch",
+                    "box": {
+                        "h": 102.0,
+                        "w": 342.0,
+                        "x": 24.0,
+                        "y": 56.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 342.0,
+                        "sizing": "fill"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 102.0,
+                        "sizing": "hug"
+                    }
+                },
+                "lg": {
+                    "absolute": false,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 106.0,
+                        "w": 676.0,
+                        "x": 53.0,
+                        "y": 110.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 676.0,
+                        "sizing": "fixed"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 106.0,
+                        "sizing": "hug"
+                    }
+                }
+            },
+            "tag": "h2",
+            "text": {
+                "base": {
+                    "align": "left",
+                    "alignV": "top",
+                    "autoResize": "height",
+                    "case": "none",
+                    "color": {
+                        "hex": "#20211f",
+                        "opacity": 1.0,
+                        "type": "solid",
+                        "variable": "VariableID:38:22"
+                    },
+                    "decoration": "none",
+                    "family": "DM Sans",
+                    "letterSpacingPx": -1.92,
+                    "lineHeight": {
+                        "unit": "percent",
+                        "value": 107.0
+                    },
+                    "mixed": true,
+                    "runs": [
+                        {
+                            "bold": false,
+                            "italic": false,
+                            "link": null,
+                            "mark": null,
+                            "other": [],
+                            "text": "Less friction between\nwhat you imagine "
+                        },
+                        {
+                            "bold": false,
+                            "italic": false,
+                            "link": null,
+                            "mark": "Muted",
+                            "other": [],
+                            "text": "and what you build."
+                        }
+                    ],
+                    "sizePx": 32.0,
+                    "style": "h1",
+                    "weight": 400
+                },
+                "lg": {
+                    "align": "left",
+                    "alignV": "top",
+                    "autoResize": "height",
+                    "case": "none",
+                    "color": {
+                        "hex": "#20211f",
+                        "opacity": 1.0,
+                        "type": "solid",
+                        "variable": "VariableID:38:22"
+                    },
+                    "decoration": "none",
+                    "family": "DM Sans",
+                    "letterSpacingPx": -2.95,
+                    "lineHeight": {
+                        "unit": "percent",
+                        "value": 107.0
+                    },
+                    "mixed": true,
+                    "runs": [
+                        {
+                            "bold": false,
+                            "italic": false,
+                            "link": null,
+                            "mark": null,
+                            "other": [],
+                            "text": "Less friction between\nwhat you imagine "
+                        },
+                        {
+                            "bold": false,
+                            "italic": false,
+                            "link": null,
+                            "mark": "Muted",
+                            "other": [],
+                            "text": "and what you build."
+                        }
+                    ],
+                    "sizePx": 49.13,
+                    "style": "h1",
+                    "weight": 400
+                }
+            }
+        },
+        {
+            "children": [
+                "icon"
+            ],
+            "figmaId": {
+                "base": "148:181",
+                "lg": "99:108"
+            },
+            "id": "iconButton",
+            "label": "Icon button",
+            "layout": {
+                "base": {
+                    "align": "center",
+                    "clips": true,
+                    "crossGap": null,
+                    "direction": "row",
+                    "gap": 0.0,
+                    "justify": "center",
+                    "mode": "flex",
+                    "padding": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "wrap": false
+                },
+                "lg": {
+                    "align": "center",
+                    "clips": true,
+                    "crossGap": null,
+                    "direction": "row",
+                    "gap": 0.0,
+                    "justify": "center",
+                    "mode": "flex",
+                    "padding": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "wrap": false
+                }
+            },
+            "paint": {
+                "base": {
+                    "effects": [],
+                    "fills": [],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": true
+                },
+                "lg": {
+                    "effects": [],
+                    "fills": [],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": true
+                }
+            },
+            "parent": "container",
+            "role": "container",
+            "size": {
+                "base": {
+                    "absolute": false,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 94.0,
+                        "w": 94.0,
+                        "x": 24.0,
+                        "y": 190.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 94.0,
+                        "sizing": "fixed"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 94.0,
+                        "sizing": "fixed"
+                    }
+                },
+                "lg": {
+                    "absolute": false,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 94.0,
+                        "w": 94.0,
+                        "x": 921.0,
+                        "y": 116.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 94.0,
+                        "sizing": "fixed"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 94.0,
+                        "sizing": "fixed"
+                    }
+                }
+            },
+            "tag": "div"
+        },
+        {
+            "children": [],
+            "figmaId": {
+                "base": "148:182",
+                "lg": "124:107"
+            },
+            "icon": "85:4",
+            "id": "icon",
+            "label": "Icon",
+            "paint": {
+                "base": {
+                    "effects": [],
+                    "fills": [],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "center",
+                    "strokeWidths": [
+                        4.27,
+                        4.27,
+                        4.27,
+                        4.27
+                    ],
+                    "strokes": [
+                        {
+                            "hex": "#3154e9",
+                            "opacity": 1.0,
+                            "type": "solid",
+                            "variable": "VariableID:38:8"
+                        }
+                    ],
+                    "strokesInLayout": false
+                },
+                "lg": {
+                    "effects": [],
+                    "fills": [],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "center",
+                    "strokeWidths": [
+                        4.27,
+                        4.27,
+                        4.27,
+                        4.27
+                    ],
+                    "strokes": [
+                        {
+                            "hex": "#3154e9",
+                            "opacity": 1.0,
+                            "type": "solid",
+                            "variable": "VariableID:38:8"
+                        }
+                    ],
+                    "strokesInLayout": false
+                }
+            },
+            "parent": "iconButton",
+            "role": "icon",
+            "size": {
+                "base": {
+                    "absolute": false,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 64.0,
+                        "w": 64.0,
+                        "x": 39.0,
+                        "y": 205.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 64.0,
+                        "sizing": "fixed"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 64.0,
+                        "sizing": "fixed"
+                    }
+                },
+                "lg": {
+                    "absolute": false,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 64.0,
+                        "w": 64.0,
+                        "x": 936.0,
+                        "y": 131.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 64.0,
+                        "sizing": "fixed"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 64.0,
+                        "sizing": "fixed"
+                    }
+                }
+            },
+            "tag": "span"
+        }
+    ],
+    "properties": {
+        "Heading#196:0": {
+            "default": "Less friction between\nwhat you imagine and what you build.",
+            "label": "Heading",
+            "type": "TEXT"
+        }
+    },
+    "root": "section",
+    "schema": "figma-structure@1",
+    "source": {
+        "fileKey": "8VW2gunA28l3ZGMtMl1Y9X",
+        "fileName": "Fields Library — Editor style guide",
+        "fingerprint": "192bb33d:6465d1ce27efb91217c6d94165259f648f457a79",
+        "image": "images/99-106.png",
+        "images": {
+            "base": "images/148-179.png",
+            "lg": "images/99-106.png"
+        },
+        "lastModified": "2026-11-11T20:42:10Z",
+        "nodeId": "99:111",
+        "rootName": "Closing CTA",
+        "variant": "Breakpoint=Desktop",
+        "version": "2420701942028280016"
+    },
+    "versions": {
+        "base": "148:179",
+        "lg": "99:106"
+    }
+}

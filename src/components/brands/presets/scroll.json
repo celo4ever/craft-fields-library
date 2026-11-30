@@ -1,0 +1,190 @@
+{
+    "component": "brands",
+    "handle": "scroll",
+    "name": "Scroll",
+    "variant": "scroll",
+    "uid": "87caa693-4df4-4adb-a03d-5c5036a42234",
+    "sortOrder": 0,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "section": {
+                "style": {
+                    "minWidth": "0",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "xl"
+                }
+            },
+            "heading": {
+                "style": {
+                    "textAlign": "center",
+                    "paddingX": "section",
+                    "maxWidth": "section",
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "alignItems": "center",
+                    "gap": "xs"
+                }
+            },
+            "heading.chip": {
+                "style": {
+                    "textStyle": "caption",
+                    "fontWeight": "semibold",
+                    "textTransform": "uppercase",
+                    "letterSpacing": "widest",
+                    "textColor": "ink-accent",
+                    "containerDisplay": "inline",
+                    "alignItems": "center",
+                    "gap": "1.5"
+                }
+            },
+            "heading.chipIcon": {
+                "style": {
+                    "imageWidth": "3.5",
+                    "imageHeight": "3.5"
+                }
+            },
+            "heading.title": {
+                "style": {
+                    "textStyle": "h2",
+                    "textColor": "ink"
+                }
+            },
+            "heading.subtitle": {
+                "style": {
+                    "textStyle": "body-lg",
+                    "fontWeight": "medium",
+                    "textColor": "ink-soft"
+                }
+            },
+            "heading.description": {
+                "style": {
+                    "textStyle": "body-md",
+                    "lineHeight": "relaxed",
+                    "textColor": "ink-muted"
+                }
+            },
+            "strip": {
+                "style": {
+                    "imageWidth": "full",
+                    "minWidth": "0",
+                    "position": "relative"
+                }
+            },
+            "marquee.pause": {
+                "style": {
+                    "textColor": "ink-strong",
+                    "bgColor": {
+                        "base": "ink-surface",
+                        "hover": "ink-surface-accent"
+                    },
+                    "marginY": "auto",
+                    "imageWidth": "32px",
+                    "imageHeight": "32px",
+                    "position": "absolute",
+                    "insetY": "0",
+                    "right": "2",
+                    "zIndex": "10",
+                    "borderRadius": "full",
+                    "borderWidth": "thin",
+                    "borderColor": "ink-muted",
+                    "boxShadow": {
+                        "focus": "0px_0px_0px_3px_#1199ff"
+                    },
+                    "outlineStyle": {
+                        "focus": "none"
+                    },
+                    "transition": "colors",
+                    "transitionDuration": "200",
+                    "cursor": "pointer"
+                }
+            },
+            "marquee.pauseIcon": {
+                "style": {
+                    "size": "1/2",
+                    "position": "absolute",
+                    "top": "1/4",
+                    "left": "1/4",
+                    "containerDisplay": {
+                        "inPaused": "none"
+                    },
+                    "svgFill": "current"
+                }
+            },
+            "marquee.playIcon": {
+                "style": {
+                    "size": "1/2",
+                    "position": "absolute",
+                    "top": "1/4",
+                    "left": "1/4",
+                    "containerDisplay": {
+                        "base": "none",
+                        "inPaused": "block"
+                    },
+                    "svgFill": "current"
+                }
+            },
+            "wrapper": {
+                "style": {
+                    "imageWidth": "full",
+                    "minWidth": "0",
+                    "overflow": "hidden",
+                    "fadeLeft": {
+                        "base": "16",
+                        "md": "32"
+                    },
+                    "fadeRight": {
+                        "base": "16",
+                        "md": "32"
+                    },
+                    "userSelect": "none"
+                }
+            },
+            "track": {
+                "style": {
+                    "imageWidth": "max",
+                    "containerDisplay": "flex",
+                    "willChange": "transform",
+                    "animation": "marquee-x",
+                    "animationDuration": "25s"
+                }
+            },
+            "item": {
+                "style": {
+                    "bgColor": {
+                        "hover": "ink-surface"
+                    },
+                    "paddingX": "md",
+                    "imageWidth": {
+                        "base": "40",
+                        "md": "48"
+                    },
+                    "imageHeight": {
+                        "base": "16",
+                        "md": "20"
+                    },
+                    "containerDisplay": "flex",
+                    "justifyContent": "center",
+                    "alignItems": "center",
+                    "flexShrink": "shrink-0"
+                }
+            },
+            "image": {
+                "style": {
+                    "imageWidth": "full",
+                    "imageHeight": {
+                        "base": "8",
+                        "md": "10"
+                    },
+                    "objectFit": "contain"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

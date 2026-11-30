@@ -1,0 +1,72 @@
+/*
+ * The import line's shared marks (docs/figma/ASSEMBLY-LINE.md §7): a station as a badge or a count chip, in the
+ * diagram's colours (the --fl-ed-station-* tokens), always with its label, so colour is never the only cue.
+ * Prefixed .fl-ln-, under .fl-ed.
+ */
+.fl-ed .fl-ln-station {
+  --fl-ln-c: var(--fl-ed-station-design);
+  --fl-ln-bg: var(--fl-ed-station-design-bg);
+  --fl-ln-fg: var(--fl-ed-station-design-fg);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  padding: 0.0625rem 0.5rem;
+  border: 1px solid var(--fl-ln-c);
+  border-radius: 999px;
+  background: var(--fl-ln-bg);
+  color: var(--fl-ln-fg);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.fl-ed .fl-ln-station__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--fl-ln-c);
+}
+
+.fl-ed .fl-ln-station--ready {
+  --fl-ln-c: var(--fl-ed-station-ready);
+  --fl-ln-bg: var(--fl-ed-station-ready-bg);
+  --fl-ln-fg: var(--fl-ed-station-ready-fg);
+}
+
+.fl-ed .fl-ln-station--check {
+  --fl-ln-c: var(--fl-ed-station-check);
+  --fl-ln-bg: var(--fl-ed-station-check-bg);
+  --fl-ln-fg: var(--fl-ed-station-check-fg);
+}
+
+.fl-ed .fl-ln-station--review {
+  --fl-ln-c: var(--fl-ed-station-review);
+  --fl-ln-bg: var(--fl-ed-station-review-bg);
+  --fl-ln-fg: var(--fl-ed-station-review-fg);
+}
+
+.fl-ed .fl-ln-station--ok {
+  --fl-ln-c: var(--fl-ed-station-ok);
+  --fl-ln-bg: var(--fl-ed-station-ok-bg);
+  --fl-ln-fg: var(--fl-ed-station-ok-fg);
+}
+
+.fl-ed .fl-ln-code {
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  overflow-x: auto;
+  border-radius: var(--fl-ed-radius);
+  background: var(--fl-ed-bg-subtle);
+  font-family: var(--fl-ed-font-mono);
+  font-size: 0.75rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.fl-ed .fl-ln-muted {
+  color: var(--fl-ed-fg-muted);
+}

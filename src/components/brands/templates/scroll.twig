@@ -1,0 +1,35 @@
+{#-
+  brands · scroll.
+
+  An optional heading over a marquee of the entry's logos. The track holds the list twice, so its preset's sideways
+  marquee (Effects › Animation, with its Loop duration and Direction) can loop at -50%. The wrapper's preset fades the
+  logos out toward its edges (fadeLeft, fadeRight: a mask, so the fade shows over any background). Its pause control
+  (marquee.pause) stops the strip (resources/runtime/HOOKS.md §14, WCAG 2.2.2); it sits at the strip's right end, in
+  a box around the wrapper, since the wrapper's mask would fade it.
+
+  Context: c (node classes), p (props: heading.*, logos), t, o, r, s, fl, meta.
+  Nodes: section > heading (chip, title, subtitle, description), marquee.pause and wrapper > track > item > image.
+  The root renders as a div.
+
+  Heading parts render only when they have text (N25), and the description in a div (N3); an SVG logo
+  renders inline with the image node classes (K5).
+-#}
+<div {{ fl.attrs(c, 'section', {data: {'fl-marquee': ''}}) }}>
+	{% block before %}{% endblock %}
+	{% include '_fl/_fragments/heading.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'heading'} only %}
+	<div {{ fl.attrs(c, 'strip') }}>
+		{% include '_fl/_fragments/marquee-control.twig' with {c: c, fl: fl, id: 'marquee'} only %}
+		<div {{ fl.attrs(c, 'wrapper') }}>
+			<div {{ fl.attrs(c, 'track', {data: {'fl-marquee-track': true}}) }}>
+				{% for logo in p.logos|merge(p.logos) %}
+					<div {{ fl.attrs(c, 'item') }}>
+						{% block item %}
+						{% include '_fl/_fragments/image.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'image', asset: logo} only %}
+						{% endblock %}
+					</div>
+				{% endfor %}
+			</div>
+		</div>
+	</div>
+	{% block after %}{% endblock %}
+</div>

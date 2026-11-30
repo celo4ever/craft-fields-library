@@ -1,0 +1,31 @@
+{#-
+  The page templates' CP pages (docs/specs/PAGE-TEMPLATES.md §4.3), rendered by TemplatesController::page(): the list, and
+  a template's page, where a person composes it beside its whole page previewed.
+
+  A CP page whose content area is the 'templates' app's mount point. data-boot holds the boot data (the page, canEdit,
+  the URLs, the CSRF token, the templates or the template, and the components a template composes from), so the Vue app
+  (resources/editor/src/pages/templates) paints without a request. The app has its own Save button (Cmd/Ctrl+S too), so
+  this is not a full-page form.
+
+  Inputs: title, list (true on the list page), bootJson (the boot data JSON text), buildMissing (true when the build has
+  no 'templates' entry), readOnlyNotice (Craft's read-only notice while templates are read-only, else null).
+-#}
+{% extends '_layouts/cp' %}
+{% set fullPageForm = false %}
+{% set selectedSubnavItem = 'templates' %}
+{% set crumbs = list ? [
+	{label: 'Fields Library'|t('fields-library'), url: cpUrl('fields-library')},
+] : [
+	{label: 'Fields Library'|t('fields-library'), url: cpUrl('fields-library')},
+	{label: 'Templates'|t('fields-library'), url: cpUrl('fields-library/templates')},
+] %}
+{% if readOnlyNotice %}
+	{% set contentNotice = readOnlyNotice %}
+{% endif %}
+
+{% block content %}
+	{%- if buildMissing %}
+		<p class="warning">{{ 'The editor build is missing: run npm run build:editor in the plugin.'|t('fields-library') }}</p>
+	{%- endif %}
+	<div id="fl-templates" class="fl-templates-host" data-boot="{{ bootJson|e('html_attr') }}"></div>
+{% endblock %}

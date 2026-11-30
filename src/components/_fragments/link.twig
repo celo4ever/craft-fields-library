@@ -1,0 +1,24 @@
+{#-
+  Link fragment (P3-CONTRACTS §4): one <a>, for a text, icon or logo link.
+
+  Inputs: c, fl, meta, id (the link's node id, or null for a template-only link), link (?LinkView), and optionally:
+    inner (Markup replacing the label, e.g. the label followed by an icon),
+    label (text replacing the link's own label; with it, as with the link's label, the icon of the node's
+      style is drawn, _label.twig),
+    asset + imageId + alt (an image instead of the label: a logo link).
+  Nothing renders without a link URL.
+
+  href is the full URL with its suffix, and the editor-set title, id, rel, aria-label and download
+  attributes are kept, 'noopener noreferrer' added for _blank (N5); never a class, since the link's look is its
+  node's (P15). The image of a logo link takes only its own classes, never the link's (N18).
+-#}
+{%- set link = link ?? null -%}
+{%- if link and link.url -%}
+<a {{ fl.attrs(c ?? null, id ?? null, link.attrs()) }}>
+{%- if asset ?? null -%}
+{% include '_fl/_fragments/image.twig' with {c: c ?? null, fl: fl, meta: meta ?? {}, id: imageId ?? null, asset: asset, alt: alt ?? null} only %}
+{%- else -%}
+{%- if (inner ?? null) is not null -%}{{ inner }}{%- else -%}{% include '_fl/_fragments/_label.twig' with {label: label ?? link.label, icon: fl.styleIcon(c ?? null, id ?? null)} only %}{%- endif -%}
+{%- endif -%}
+</a>
+{%- endif -%}

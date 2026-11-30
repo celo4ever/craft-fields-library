@@ -1,0 +1,40 @@
+{#-
+  home-entries · default. Imported from Figma (file 8VW2gunA28l3ZGMtMl1Y9X node 93:38) by the Fields Library
+  importer; `php craft fields-library/figma/build home-entries` rewrites it.
+
+  Context: c (node classes), p (props), t, o, r, s, fl, meta. The root renders as a div: the section
+  engine wraps every module in its own section.
+-#}
+<div {{ fl.attrs(c, 'section') }}>
+	{% if c.visible('container') %}
+		<div {{ fl.attrs(c, 'container') }}>
+			{% if c.visible('headingRow') %}
+				<div {{ fl.attrs(c, 'headingRow') }}>
+					{% if c.visible('heading') and p.heading is not empty %}<{{ c.tag('heading') }} {{ fl.attrs(c, 'heading') }}>{{ p.heading|nl2br }}</{{ c.tag('heading') }}>{% endif %}
+					{% if c.visible('subtitle') and p.subtitle is not empty %}<{{ c.tag('subtitle') }} {{ fl.attrs(c, 'subtitle') }}>{{ p.subtitle|nl2br }}</{{ c.tag('subtitle') }}>{% endif %}
+				</div>
+			{% endif %}
+			{% if c.visible('demoPanel') %}
+				<div {{ fl.attrs(c, 'demoPanel') }}>
+					{% if c.visible('productDemo') %}
+						<div {{ fl.attrs(c, 'productDemo') }}>
+							{% include '_fl/_fragments/image.twig' with {c: c, fl: fl, meta: meta, id: 'productDemo.background', asset: p.productDemo, alt: '', dims: false} only %}
+						</div>
+					{% endif %}
+				</div>
+			{% endif %}
+			{% if c.visible('articles') %}
+				<div {{ fl.attrs(c, 'articles') }}>
+					{% if c.visible('article') %}
+						{% for item in p.articles2 %}
+							<div {{ fl.attrs(c, 'article') }}>
+								{% if c.visible('title') and item.title is not empty %}<{{ c.tag('title') }} {{ fl.attrs(c, 'title') }}>{{ item.title|nl2br }}</{{ c.tag('title') }}>{% endif %}
+								{% if c.visible('paragraph') and item.paragraph is not empty %}<{{ c.tag('paragraph') }} {{ fl.attrs(c, 'paragraph') }}>{{ item.paragraph|nl2br }}</{{ c.tag('paragraph') }}>{% endif %}
+							</div>
+						{% endfor %}
+					{% endif %}
+				</div>
+			{% endif %}
+		</div>
+	{% endif %}
+</div>

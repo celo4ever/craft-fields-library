@@ -1,0 +1,986 @@
+{
+    "schema": "fields-library-brand@1",
+    "savedAt": "2026-11-12T12:13:18Z",
+    "site": "base-project",
+    "brand": {
+        "colors": {
+            "neutral": {
+                "hex": "#64748b"
+            },
+            "primary": {
+                "hex": "#5558e6",
+                "role": "Primary action"
+            },
+            "secondary": {
+                "enabled": false,
+                "hex": "#10b981",
+                "role": "Secondary action"
+            }
+        },
+        "figma": {
+            "colors": {
+                "accent-slate": {
+                    "hex": "#424b66",
+                    "id": "VariableID:131:3",
+                    "name": "accent/slate",
+                    "sortOrder": 26
+                },
+                "black": {
+                    "hex": "#000000",
+                    "id": "VariableID:38:24",
+                    "name": "black",
+                    "sortOrder": 21
+                },
+                "navy-bg": {
+                    "hex": "#10162b",
+                    "id": "VariableID:38:25",
+                    "name": "navy/bg",
+                    "sortOrder": 22
+                },
+                "navy-fg": {
+                    "hex": "#f5f7ff",
+                    "id": "VariableID:38:26",
+                    "name": "navy/fg",
+                    "sortOrder": 23
+                },
+                "navy-fg-muted": {
+                    "hex": "#afb9d1",
+                    "id": "VariableID:38:27",
+                    "name": "navy/fg-muted",
+                    "sortOrder": 24
+                },
+                "navy-fg-subtle": {
+                    "hex": "#a8b6d9",
+                    "id": "VariableID:159:182",
+                    "name": "navy/fg-subtle",
+                    "sortOrder": 29
+                },
+                "navy-link": {
+                    "hex": "#e0e6ff",
+                    "id": "VariableID:131:2",
+                    "name": "navy/link",
+                    "sortOrder": 25
+                },
+                "navy-panel-end": {
+                    "hex": "#101a35",
+                    "id": "VariableID:159:181",
+                    "name": "navy/panel-end",
+                    "sortOrder": 28
+                },
+                "navy-panel-start": {
+                    "hex": "#1d2b52",
+                    "id": "VariableID:159:180",
+                    "name": "navy/panel-start",
+                    "sortOrder": 27
+                },
+                "neutral-50": {
+                    "hex": "#fafaf8",
+                    "id": "VariableID:38:13",
+                    "name": "neutral/50",
+                    "sortOrder": 10
+                },
+                "neutral-100": {
+                    "hex": "#f0f1ec",
+                    "id": "VariableID:38:14",
+                    "name": "neutral/100",
+                    "sortOrder": 11
+                },
+                "neutral-200": {
+                    "hex": "#e0e4da",
+                    "id": "VariableID:38:15",
+                    "name": "neutral/200",
+                    "sortOrder": 12
+                },
+                "neutral-300": {
+                    "hex": "#c9cdc4",
+                    "id": "VariableID:38:16",
+                    "name": "neutral/300",
+                    "sortOrder": 13
+                },
+                "neutral-400": {
+                    "hex": "#9a9e96",
+                    "id": "VariableID:38:17",
+                    "name": "neutral/400",
+                    "sortOrder": 14
+                },
+                "neutral-500": {
+                    "hex": "#6d706b",
+                    "id": "VariableID:38:18",
+                    "name": "neutral/500",
+                    "sortOrder": 15
+                },
+                "neutral-600": {
+                    "hex": "#575d50",
+                    "id": "VariableID:38:19",
+                    "name": "neutral/600",
+                    "sortOrder": 16
+                },
+                "neutral-700": {
+                    "hex": "#4a4e44",
+                    "id": "VariableID:38:20",
+                    "name": "neutral/700",
+                    "sortOrder": 17
+                },
+                "neutral-800": {
+                    "hex": "#30332e",
+                    "id": "VariableID:38:21",
+                    "name": "neutral/800",
+                    "sortOrder": 18
+                },
+                "neutral-900": {
+                    "hex": "#20211f",
+                    "id": "VariableID:38:22",
+                    "name": "neutral/900",
+                    "sortOrder": 19
+                },
+                "neutral-card-end": {
+                    "hex": "#e1e6f3",
+                    "id": "VariableID:182:182",
+                    "name": "neutral/card-end",
+                    "sortOrder": 32
+                },
+                "neutral-card-entries-end": {
+                    "hex": "#e9ece5",
+                    "id": "VariableID:182:184",
+                    "name": "neutral/card-entries-end",
+                    "sortOrder": 34
+                },
+                "neutral-card-entries-start": {
+                    "hex": "#f3f4ef",
+                    "id": "VariableID:182:183",
+                    "name": "neutral/card-entries-start",
+                    "sortOrder": 33
+                },
+                "neutral-card-mid": {
+                    "hex": "#edf0f8",
+                    "id": "VariableID:182:181",
+                    "name": "neutral/card-mid",
+                    "sortOrder": 31
+                },
+                "neutral-card-start": {
+                    "hex": "#e6ebfb",
+                    "id": "VariableID:182:180",
+                    "name": "neutral/card-start",
+                    "sortOrder": 30
+                },
+                "primary-50": {
+                    "hex": "#eef1fe",
+                    "id": "VariableID:38:3",
+                    "name": "primary/50",
+                    "sortOrder": 0
+                },
+                "primary-100": {
+                    "hex": "#dce3fd",
+                    "id": "VariableID:38:4",
+                    "name": "primary/100",
+                    "sortOrder": 1
+                },
+                "primary-200": {
+                    "hex": "#b9c7fb",
+                    "id": "VariableID:38:5",
+                    "name": "primary/200",
+                    "sortOrder": 2
+                },
+                "primary-300": {
+                    "hex": "#91a4f7",
+                    "id": "VariableID:38:6",
+                    "name": "primary/300",
+                    "sortOrder": 3
+                },
+                "primary-400": {
+                    "hex": "#6a85f4",
+                    "id": "VariableID:38:7",
+                    "name": "primary/400",
+                    "sortOrder": 4
+                },
+                "primary-500": {
+                    "hex": "#3154e9",
+                    "id": "VariableID:38:8",
+                    "name": "primary/500",
+                    "sortOrder": 5
+                },
+                "primary-600": {
+                    "hex": "#2847d1",
+                    "id": "VariableID:38:9",
+                    "name": "primary/600",
+                    "sortOrder": 6
+                },
+                "primary-700": {
+                    "hex": "#2039ab",
+                    "id": "VariableID:38:10",
+                    "name": "primary/700",
+                    "sortOrder": 7
+                },
+                "primary-800": {
+                    "hex": "#1a2f87",
+                    "id": "VariableID:38:11",
+                    "name": "primary/800",
+                    "sortOrder": 8
+                },
+                "primary-900": {
+                    "hex": "#16266b",
+                    "id": "VariableID:38:12",
+                    "name": "primary/900",
+                    "sortOrder": 9
+                },
+                "white": {
+                    "hex": "#ffffff",
+                    "id": "VariableID:38:23",
+                    "name": "white",
+                    "sortOrder": 20
+                }
+            },
+            "contentWidth": {
+                "id": "VariableID:246:2",
+                "name": "content-width",
+                "px": 1280
+            },
+            "defaultMode": "38:3",
+            "marks": {
+                "accent": {
+                    "fill": {
+                        "color": "primary-500"
+                    },
+                    "name": "Accent",
+                    "sortOrder": 2
+                },
+                "accent-gradient": {
+                    "fill": {
+                        "gradient": {
+                            "angle": 115,
+                            "stops": [
+                                {
+                                    "color": "primary-500",
+                                    "opacity": 1,
+                                    "position": 15.13
+                                },
+                                {
+                                    "color": "primary-500",
+                                    "opacity": 1,
+                                    "position": 43.36
+                                },
+                                {
+                                    "color": "primary-400",
+                                    "opacity": 1,
+                                    "position": 59.96
+                                },
+                                {
+                                    "color": "primary-500",
+                                    "opacity": 1,
+                                    "position": 79.06
+                                }
+                            ]
+                        }
+                    },
+                    "name": "Accent gradient",
+                    "sortOrder": 0
+                },
+                "accent-gradient-on-dark": {
+                    "fill": {
+                        "gradient": {
+                            "angle": 110,
+                            "stops": [
+                                {
+                                    "color": "primary-100",
+                                    "opacity": 1,
+                                    "position": 8.49
+                                },
+                                {
+                                    "color": "primary-200",
+                                    "opacity": 1,
+                                    "position": 54.15
+                                },
+                                {
+                                    "color": "primary-300",
+                                    "opacity": 1,
+                                    "position": 91.51
+                                }
+                            ]
+                        }
+                    },
+                    "name": "Accent gradient on dark",
+                    "sortOrder": 3
+                },
+                "logo-light": {
+                    "name": "Logo light",
+                    "sortOrder": 4,
+                    "text": {
+                        "family": "DM Sans",
+                        "italic": false,
+                        "letterSpacing": -0.055,
+                        "size": "font-size-logo",
+                        "weight": 400
+                    }
+                },
+                "muted": {
+                    "fill": {
+                        "color": "neutral-500"
+                    },
+                    "name": "Muted",
+                    "sortOrder": 1
+                }
+            },
+            "modes": {
+                "38:3": {
+                    "breakpoint": "lg",
+                    "name": "Desktop"
+                },
+                "38:4": {
+                    "breakpoint": "base",
+                    "name": "Mobile"
+                }
+            },
+            "radii": {
+                "full": {
+                    "id": "VariableID:38:58",
+                    "name": "full",
+                    "px": 9999,
+                    "sortOrder": 5
+                },
+                "lg": {
+                    "id": "VariableID:38:56",
+                    "name": "lg",
+                    "px": 12,
+                    "sortOrder": 3
+                },
+                "md": {
+                    "id": "VariableID:38:55",
+                    "name": "md",
+                    "px": 8,
+                    "sortOrder": 2
+                },
+                "none": {
+                    "id": "VariableID:38:53",
+                    "name": "none",
+                    "px": 0,
+                    "sortOrder": 0
+                },
+                "radius-5": {
+                    "id": "VariableID:185:6",
+                    "name": "radius/5",
+                    "px": 5,
+                    "sortOrder": 6
+                },
+                "radius-10": {
+                    "id": "VariableID:185:749",
+                    "name": "radius/10",
+                    "px": 10,
+                    "sortOrder": 7
+                },
+                "sm": {
+                    "id": "VariableID:38:54",
+                    "name": "sm",
+                    "px": 4,
+                    "sortOrder": 1
+                },
+                "xl": {
+                    "id": "VariableID:38:57",
+                    "name": "xl",
+                    "px": 16,
+                    "sortOrder": 4
+                }
+            },
+            "sizes": {
+                "font-size-body-lg": {
+                    "id": "VariableID:38:64",
+                    "name": "Font Size/body-lg",
+                    "sortOrder": 4,
+                    "values": {
+                        "base": 16,
+                        "lg": 16
+                    }
+                },
+                "font-size-body-md": {
+                    "id": "VariableID:38:65",
+                    "name": "Font Size/body-md",
+                    "sortOrder": 5,
+                    "values": {
+                        "base": 13,
+                        "lg": 13
+                    }
+                },
+                "font-size-body-sm": {
+                    "id": "VariableID:38:66",
+                    "name": "Font Size/body-sm",
+                    "sortOrder": 6,
+                    "values": {
+                        "base": 12,
+                        "lg": 12
+                    }
+                },
+                "font-size-caption": {
+                    "id": "VariableID:38:67",
+                    "name": "Font Size/caption",
+                    "sortOrder": 7,
+                    "values": {
+                        "base": 10,
+                        "lg": 10
+                    }
+                },
+                "font-size-display": {
+                    "id": "VariableID:38:60",
+                    "name": "Font Size/display",
+                    "sortOrder": 0,
+                    "values": {
+                        "base": 40,
+                        "lg": 90
+                    }
+                },
+                "font-size-h1": {
+                    "id": "VariableID:38:61",
+                    "name": "Font Size/h1",
+                    "sortOrder": 1,
+                    "values": {
+                        "base": 32,
+                        "lg": 49.128
+                    }
+                },
+                "font-size-h2": {
+                    "id": "VariableID:38:62",
+                    "name": "Font Size/h2",
+                    "sortOrder": 2,
+                    "values": {
+                        "base": 30,
+                        "lg": 44.856
+                    }
+                },
+                "font-size-h3": {
+                    "id": "VariableID:38:63",
+                    "name": "Font Size/h3",
+                    "sortOrder": 3,
+                    "values": {
+                        "base": 28,
+                        "lg": 39.516
+                    }
+                },
+                "font-size-h4": {
+                    "id": "VariableID:134:2",
+                    "name": "Font Size/h4",
+                    "sortOrder": 8,
+                    "values": {
+                        "base": 22,
+                        "lg": 25
+                    }
+                },
+                "font-size-logo": {
+                    "id": "VariableID:134:3",
+                    "name": "Font Size/logo",
+                    "sortOrder": 9,
+                    "values": {
+                        "base": 24,
+                        "lg": 27
+                    }
+                }
+            },
+            "source": {
+                "exportedAt": "2026-11-12T12:01:11.262Z",
+                "fileKey": "8VW2gunA28l3ZGMtMl1Y9X",
+                "fileName": "Fields Library — Editor style guide"
+            },
+            "spacing": {
+                "2xl": {
+                    "id": "VariableID:38:34",
+                    "name": "2xl",
+                    "px": 128,
+                    "sortOrder": 5
+                },
+                "lg": {
+                    "id": "VariableID:38:32",
+                    "name": "lg",
+                    "px": 32,
+                    "sortOrder": 3
+                },
+                "md": {
+                    "id": "VariableID:38:31",
+                    "name": "md",
+                    "px": 16,
+                    "sortOrder": 2
+                },
+                "sm": {
+                    "id": "VariableID:38:30",
+                    "name": "sm",
+                    "px": 8,
+                    "sortOrder": 1
+                },
+                "space-2": {
+                    "id": "VariableID:38:35",
+                    "name": "space/2",
+                    "px": 2,
+                    "sortOrder": 6
+                },
+                "space-6": {
+                    "id": "VariableID:38:36",
+                    "name": "space/6",
+                    "px": 6,
+                    "sortOrder": 7
+                },
+                "space-7": {
+                    "id": "VariableID:130:2",
+                    "name": "space/7",
+                    "px": 7,
+                    "sortOrder": 23
+                },
+                "space-10": {
+                    "id": "VariableID:38:37",
+                    "name": "space/10",
+                    "px": 10,
+                    "sortOrder": 8
+                },
+                "space-12": {
+                    "id": "VariableID:38:38",
+                    "name": "space/12",
+                    "px": 12,
+                    "sortOrder": 9
+                },
+                "space-15": {
+                    "id": "VariableID:130:3",
+                    "name": "space/15",
+                    "px": 15,
+                    "sortOrder": 24
+                },
+                "space-17": {
+                    "id": "VariableID:157:366",
+                    "name": "space/17",
+                    "px": 17,
+                    "sortOrder": 33
+                },
+                "space-20": {
+                    "id": "VariableID:38:39",
+                    "name": "space/20",
+                    "px": 20,
+                    "sortOrder": 10
+                },
+                "space-24": {
+                    "id": "VariableID:38:40",
+                    "name": "space/24",
+                    "px": 24,
+                    "sortOrder": 11
+                },
+                "space-25": {
+                    "id": "VariableID:130:4",
+                    "name": "space/25",
+                    "px": 25,
+                    "sortOrder": 25
+                },
+                "space-26": {
+                    "id": "VariableID:130:5",
+                    "name": "space/26",
+                    "px": 26,
+                    "sortOrder": 26
+                },
+                "space-28": {
+                    "id": "VariableID:130:6",
+                    "name": "space/28",
+                    "px": 28,
+                    "sortOrder": 27
+                },
+                "space-30": {
+                    "id": "VariableID:130:7",
+                    "name": "space/30",
+                    "px": 30,
+                    "sortOrder": 28
+                },
+                "space-35": {
+                    "id": "VariableID:130:8",
+                    "name": "space/35",
+                    "px": 35,
+                    "sortOrder": 29
+                },
+                "space-40": {
+                    "id": "VariableID:38:41",
+                    "name": "space/40",
+                    "px": 40,
+                    "sortOrder": 12
+                },
+                "space-45": {
+                    "id": "VariableID:182:457",
+                    "name": "space/45",
+                    "px": 45,
+                    "sortOrder": 36
+                },
+                "space-48": {
+                    "id": "VariableID:38:42",
+                    "name": "space/48",
+                    "px": 48,
+                    "sortOrder": 13
+                },
+                "space-52": {
+                    "id": "VariableID:130:9",
+                    "name": "space/52",
+                    "px": 52,
+                    "sortOrder": 30
+                },
+                "space-53": {
+                    "id": "VariableID:157:367",
+                    "name": "space/53",
+                    "px": 53,
+                    "sortOrder": 34
+                },
+                "space-55": {
+                    "id": "VariableID:130:10",
+                    "name": "space/55",
+                    "px": 55,
+                    "sortOrder": 31
+                },
+                "space-56": {
+                    "id": "VariableID:38:43",
+                    "name": "space/56",
+                    "px": 56,
+                    "sortOrder": 14
+                },
+                "space-60": {
+                    "id": "VariableID:157:381",
+                    "name": "space/60",
+                    "px": 60,
+                    "sortOrder": 35
+                },
+                "space-72": {
+                    "id": "VariableID:38:44",
+                    "name": "space/72",
+                    "px": 72,
+                    "sortOrder": 15
+                },
+                "space-77": {
+                    "id": "VariableID:182:458",
+                    "name": "space/77",
+                    "px": 77,
+                    "sortOrder": 37
+                },
+                "space-80": {
+                    "id": "VariableID:38:45",
+                    "name": "space/80",
+                    "px": 80,
+                    "sortOrder": 16
+                },
+                "space-96": {
+                    "id": "VariableID:38:46",
+                    "name": "space/96",
+                    "px": 96,
+                    "sortOrder": 17
+                },
+                "space-110": {
+                    "id": "VariableID:38:47",
+                    "name": "space/110",
+                    "px": 110,
+                    "sortOrder": 18
+                },
+                "space-120": {
+                    "id": "VariableID:38:48",
+                    "name": "space/120",
+                    "px": 120,
+                    "sortOrder": 19
+                },
+                "space-130": {
+                    "id": "VariableID:130:11",
+                    "name": "space/130",
+                    "px": 130,
+                    "sortOrder": 32
+                },
+                "space-150": {
+                    "id": "VariableID:38:49",
+                    "name": "space/150",
+                    "px": 150,
+                    "sortOrder": 20
+                },
+                "space-160": {
+                    "id": "VariableID:38:50",
+                    "name": "space/160",
+                    "px": 160,
+                    "sortOrder": 21
+                },
+                "space-200": {
+                    "id": "VariableID:38:51",
+                    "name": "space/200",
+                    "px": 200,
+                    "sortOrder": 22
+                },
+                "xl": {
+                    "id": "VariableID:38:33",
+                    "name": "xl",
+                    "px": 64,
+                    "sortOrder": 4
+                },
+                "xs": {
+                    "id": "VariableID:38:29",
+                    "name": "xs",
+                    "px": 4,
+                    "sortOrder": 0
+                }
+            },
+            "textStyles": {
+                "body-lg": {
+                    "family": "DM Sans",
+                    "italic": false,
+                    "letterSpacing": 0,
+                    "lineHeight": 1.7,
+                    "lineHeightUnit": "percent",
+                    "name": "body-lg",
+                    "size": "font-size-body-lg",
+                    "sortOrder": 5,
+                    "weight": 400
+                },
+                "body-lg-medium": {
+                    "family": "DM Sans",
+                    "italic": false,
+                    "letterSpacing": -0.025,
+                    "lineHeight": 1.5,
+                    "lineHeightUnit": "percent",
+                    "name": "body-lg/medium",
+                    "size": "font-size-body-lg",
+                    "sortOrder": 6,
+                    "weight": 500
+                },
+                "body-md": {
+                    "family": "DM Sans",
+                    "italic": false,
+                    "letterSpacing": 0,
+                    "lineHeight": 1.5,
+                    "lineHeightUnit": "percent",
+                    "name": "body-md",
+                    "size": "font-size-body-md",
+                    "sortOrder": 7,
+                    "weight": 400
+                },
+                "body-md-loose": {
+                    "family": "DM Sans",
+                    "italic": false,
+                    "letterSpacing": 0,
+                    "lineHeight": 1.9,
+                    "lineHeightUnit": "percent",
+                    "name": "body-md/loose",
+                    "size": "font-size-body-md",
+                    "sortOrder": 11,
+                    "weight": 400
+                },
+                "body-sm": {
+                    "family": "DM Sans",
+                    "italic": false,
+                    "letterSpacing": 0,
+                    "lineHeight": 1.5,
+                    "lineHeightUnit": "percent",
+                    "name": "body-sm",
+                    "size": "font-size-body-sm",
+                    "sortOrder": 8,
+                    "weight": 400
+                },
+                "body-sm-loose": {
+                    "family": "DM Sans",
+                    "italic": false,
+                    "letterSpacing": 0,
+                    "lineHeight": 1.9,
+                    "lineHeightUnit": "percent",
+                    "name": "body-sm/loose",
+                    "size": "font-size-body-sm",
+                    "sortOrder": 13,
+                    "weight": 400
+                },
+                "body-sm-medium": {
+                    "family": "DM Sans",
+                    "italic": false,
+                    "letterSpacing": 0,
+                    "lineHeight": 1.5,
+                    "lineHeightUnit": "percent",
+                    "name": "body-sm/medium",
+                    "size": "font-size-body-sm",
+                    "sortOrder": 9,
+                    "weight": 500
+                },
+                "caption": {
+                    "family": "DM Sans",
+                    "italic": false,
+                    "letterSpacing": 0,
+                    "lineHeight": 1.5,
+                    "lineHeightUnit": "percent",
+                    "name": "caption",
+                    "size": "font-size-caption",
+                    "sortOrder": 10,
+                    "weight": 400
+                },
+                "caption-loose": {
+                    "family": "DM Sans",
+                    "italic": false,
+                    "letterSpacing": 0,
+                    "lineHeight": 1.7,
+                    "lineHeightUnit": "percent",
+                    "name": "caption/loose",
+                    "size": "font-size-caption",
+                    "sortOrder": 12,
+                    "weight": 400
+                },
+                "display": {
+                    "family": "DM Sans",
+                    "italic": false,
+                    "letterSpacing": -0.075,
+                    "lineHeight": 0.99,
+                    "lineHeightUnit": "percent",
+                    "name": "display",
+                    "size": "font-size-display",
+                    "sortOrder": 0,
+                    "weight": 400
+                },
+                "h1": {
+                    "family": "DM Sans",
+                    "italic": false,
+                    "letterSpacing": -0.06,
+                    "lineHeight": 1.07,
+                    "lineHeightUnit": "percent",
+                    "name": "h1",
+                    "size": "font-size-h1",
+                    "sortOrder": 1,
+                    "weight": 400
+                },
+                "h2": {
+                    "family": "DM Sans",
+                    "italic": false,
+                    "letterSpacing": -0.06,
+                    "lineHeight": 1.07,
+                    "lineHeightUnit": "percent",
+                    "name": "h2",
+                    "size": "font-size-h2",
+                    "sortOrder": 2,
+                    "weight": 400
+                },
+                "h3": {
+                    "family": "DM Sans",
+                    "italic": false,
+                    "letterSpacing": -0.06,
+                    "lineHeight": 1.07,
+                    "lineHeightUnit": "percent",
+                    "name": "h3",
+                    "size": "font-size-h3",
+                    "sortOrder": 3,
+                    "weight": 400
+                },
+                "h4": {
+                    "family": "DM Sans",
+                    "italic": false,
+                    "letterSpacing": -0.045,
+                    "lineHeight": 1.5,
+                    "lineHeightUnit": "percent",
+                    "name": "h4",
+                    "size": "font-size-h4",
+                    "sortOrder": 4,
+                    "weight": 500
+                },
+                "logo": {
+                    "family": "DM Sans",
+                    "italic": false,
+                    "letterSpacing": -0.055,
+                    "lineHeight": 1.5,
+                    "lineHeightUnit": "percent",
+                    "name": "logo",
+                    "size": "font-size-logo",
+                    "sortOrder": 15,
+                    "weight": 700
+                },
+                "relaxed": {
+                    "family": "DM Sans",
+                    "italic": false,
+                    "letterSpacing": 0,
+                    "lineHeight": 1.7,
+                    "lineHeightUnit": "percent",
+                    "name": "body-sm/relaxed",
+                    "size": "font-size-body-sm",
+                    "sortOrder": 14,
+                    "weight": 400
+                }
+            },
+            "typeCollection": "VariableCollectionId:38:59"
+        },
+        "fonts": {
+            "principal": {
+                "assetUid": null,
+                "fallback": null,
+                "family": "Inter",
+                "source": "google",
+                "tracking": "-0.02em",
+                "url": ""
+            },
+            "secondary": {
+                "assetUid": null,
+                "enabled": false,
+                "fallback": null,
+                "family": "Inter",
+                "source": "google",
+                "tracking": "0em",
+                "url": ""
+            }
+        },
+        "gradient": {
+            "enabled": false,
+            "from": "primary",
+            "to": "secondary"
+        },
+        "layout": {
+            "sectionMax": "1280px",
+            "sectionPx": "24px",
+            "sectionPy": "80px"
+        },
+        "radius": {
+            "full": "9999px",
+            "lg": "0px",
+            "md": "0px",
+            "sm": "0px"
+        },
+        "spacing": {
+            "2xl": "128px",
+            "base": "4px",
+            "lg": "32px",
+            "md": "16px",
+            "sm": "8px",
+            "xl": "64px",
+            "xs": "4px"
+        },
+        "typeScale": {
+            "body-lg": {
+                "family": "principal",
+                "lineHeight": 1.6,
+                "size": 18,
+                "weight": 400
+            },
+            "body-md": {
+                "family": "principal",
+                "lineHeight": 1.6,
+                "size": 16,
+                "weight": 400
+            },
+            "body-sm": {
+                "family": "principal",
+                "lineHeight": 1.6,
+                "size": 14,
+                "weight": 400
+            },
+            "caption": {
+                "family": "principal",
+                "lineHeight": 1.6,
+                "size": 12,
+                "weight": 400
+            },
+            "display": {
+                "family": "principal",
+                "lineHeight": 1.1,
+                "size": 72,
+                "weight": 600
+            },
+            "h1": {
+                "family": "principal",
+                "lineHeight": 1.1,
+                "size": 48,
+                "weight": 600
+            },
+            "h2": {
+                "family": "principal",
+                "lineHeight": 1.1,
+                "size": 36,
+                "weight": 600
+            },
+            "h3": {
+                "family": "principal",
+                "lineHeight": 1.1,
+                "size": 24,
+                "weight": 600
+            }
+        },
+        "uid": "8607c747-cf40-533b-9c0f-5104f57dd6e5"
+    }
+}

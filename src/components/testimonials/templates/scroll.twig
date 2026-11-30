@@ -1,0 +1,41 @@
+{#-
+  testimonials · scroll.
+
+  An optional heading over two marquee rows: the testimonials forward, then reversed. Each track holds
+  its list twice, so the testimonials keyframes (the tracks' Animation values) can loop at -50%. The rowWrapper
+  node renders once per track, so both rows share its classes, and so does each card's slot, cardSlot, which sizes
+  it in the row. A card is the testimonials-card preset r.card (the entry's override, else the preset's own card),
+  rendered per item through the renderer's 'item' option. Their pause control (marquee.pause, at the second row's bottom-right
+  corner) stops the rows (resources/runtime/HOOKS.md §14, WCAG 2.2.2).
+
+  Context: c (node classes), p (props: heading.*, items), t, o, r (card), s, fl, meta.
+  Nodes: section > heading (chip, title, subtitle, description) and rowWrapper > track > cardSlot, rowWrapper >
+  marquee.pause, trackReverse (> cardSlot).
+
+  Heading parts render only when they have text (N25), and the description in a div (N3). Without a card
+  preset (neither the override nor the preset's own), the cards render with the default card, so the
+  block still renders (N14).
+-#}
+{%- set forward = p.items|merge(p.items) -%}
+{%- set backward = p.items|reverse|merge(p.items|reverse) -%}
+<div {{ fl.attrs(c, 'section', {data: {'fl-marquee': ''}}) }}>
+	{% block before %}{% endblock %}
+	{% include '_fl/_fragments/heading.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'heading'} only %}
+	<div {{ fl.attrs(c, 'rowWrapper') }}>
+		<div {{ fl.attrs(c, 'track', {data: {'fl-marquee-track': true}}) }}>
+			{% for item in forward %}
+				<div {{ fl.attrs(c, 'cardSlot') }}>{{ fl.renderPreset('testimonials-card', r.card, {mode: meta.mode, item: item}) }}</div>
+			{% endfor %}
+		</div>
+	</div>
+	<div {{ fl.attrs(c, 'rowWrapper') }}>
+		{% include '_fl/_fragments/marquee-control.twig' with {c: c, fl: fl, id: 'marquee'} only %}
+		{#- The second row repeats the first, reversed: assistive technology reads the cards once. -#}
+		<div {{ fl.attrs(c, 'trackReverse', {data: {'fl-marquee-track': true}, aria: {hidden: 'true'}}) }}>
+			{% for item in backward %}
+				<div {{ fl.attrs(c, 'cardSlot') }}>{{ fl.renderPreset('testimonials-card', r.card, {mode: meta.mode, item: item}) }}</div>
+			{% endfor %}
+		</div>
+	</div>
+	{% block after %}{% endblock %}
+</div>

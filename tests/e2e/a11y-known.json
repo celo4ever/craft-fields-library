@@ -1,0 +1,11 @@
+{
+  "known": [
+    { "rule": "link-name", "label": "preset/footer/", "target": ".mt-4 > .w-6.h-6.inline-flex:nth-child(1)", "cause": "In the CP preview a social icon is the neutral placeholder image, which has no alt; on a site the icon asset's alt or title names the link (H-a11y-site checks it)." },
+    { "rule": "link-name", "label": "preset/footer/", "target": ".mt-4 > .w-6.h-6.inline-flex:nth-child(2)", "cause": "In the CP preview a social icon is the neutral placeholder image, which has no alt; on a site the icon asset's alt or title names the link (H-a11y-site checks it)." },
+    { "rule": "link-name", "label": "preset/footer/", "target": ".mt-4 > .w-6.h-6.inline-flex:nth-child(3)", "cause": "In the CP preview a social icon is the neutral placeholder image, which has no alt; on a site the icon asset's alt or title names the link (H-a11y-site checks it)." },
+    { "rule": "link-name", "label": "preset/footer/", "target": "div[data-fl-node=\"socialRowBottom\"] > .w-6.h-6.inline-flex:nth-child(1)", "cause": "In the CP preview a social icon is the neutral placeholder image, which has no alt; on a site the icon asset's alt or title names the link (H-a11y-site checks it)." },
+    { "rule": "link-name", "label": "preset/footer/", "target": "div[data-fl-node=\"socialRowBottom\"] > .w-6.h-6.inline-flex:nth-child(2)", "cause": "In the CP preview a social icon is the neutral placeholder image, which has no alt; on a site the icon asset's alt or title names the link (H-a11y-site checks it)." },
+    { "rule": "link-name", "label": "preset/footer/", "target": "div[data-fl-node=\"socialRowBottom\"] > .w-6.h-6.inline-flex:nth-child(3)", "cause": "In the CP preview a social icon is the neutral placeholder image, which has no alt; on a site the icon asset's alt or title names the link (H-a11y-site checks it)." },
+    { "rule": "link-name", "label": "preset/nav/", "target": "a[href=\"/\"]", "cause": "In the CP preview the logo is the neutral placeholder image, which has no alt; on a site the logo asset's alt or title names the home link (H-a11y-site checks it)." }
+  ]
+}

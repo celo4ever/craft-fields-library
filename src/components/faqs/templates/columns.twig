@@ -1,0 +1,49 @@
+{#-
+  faqs · columns.
+
+  An optional heading over one accordion list. Each item is a question button inside its heading and a
+  closed answer panel; resources/runtime/faqs.js opens and closes the panels (HOOKS.md §2).
+
+  Context: c (node classes), p (props: heading.*, items[question, answer]), t, o, r, s, fl, meta.
+  Nodes: section > heading (chip, title, subtitle, description) and list > item > questionHeading >
+  question > questionText, questionIcon > questionIconBar, and answerWrap > answerClip > answerInner > answer. The root renders as a div: the Section
+  block wraps every module in its <section>. The question heading takes its preset's level (c.tag(), P12).
+  Every node carries its preset background through the --fl-bg / --fl-bg-hover variables fl.attrs emits: a
+  background-image url class is unique per asset URL, so no build could compile it (N1).
+
+  Heading parts and the answer render only when they have text (N25), and the heading description in a
+  div (N3). Ids are unique per block, fl-faqs-<blockId>-heading|panel-<n> (N6), and the hooks are the
+  runtime's data-fl-faq-toggle, with no inline script (H). The runtime marks an open answer data-fl-open, and the
+  panel's Closed look hides it; preview state 'answersOpen' renders every answer open.
+-#}
+{%- set open = 'answersOpen' in s -%}
+<div {{ fl.attrs(c, 'section') }}>
+	{% block before %}{% endblock %}
+	{% include '_fl/_fragments/heading.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'heading'} only %}
+	<div {{ fl.attrs(c, 'list') }}>
+		{% for item in p.items %}
+			{% set headingId = 'fl-faqs-' ~ meta.blockId ~ '-heading-' ~ loop.index %}
+			{% set panelId = 'fl-faqs-' ~ meta.blockId ~ '-panel-' ~ loop.index %}
+			<div {{ fl.attrs(c, 'item') }}>
+				{% block item %}
+				<{{ c.tag('questionHeading') }} {{ fl.attrs(c, 'questionHeading', {id: headingId}) }}>
+					<button {{ fl.attrs(c, 'question', {type: 'button', 'aria-expanded': open ? 'true' : 'false', 'aria-controls': panelId, 'data-fl-faq-toggle': true}) }}>
+						<span {{ fl.attrs(c, 'questionText') }}>{{ item.question }}</span>
+						{% include '_fl/faqs/templates/_icon.twig' with {c: c, fl: fl} only %}
+					</button>
+				</{{ c.tag('questionHeading') }}>
+				<div {{ fl.attrs(c, 'answerWrap', {id: panelId, role: 'region', 'aria-labelledby': headingId, 'aria-hidden': open ? 'false' : 'true', 'data-fl-open': open ?: null}) }}>
+					<div {{ fl.attrs(c, 'answerClip') }}>
+						<div {{ fl.attrs(c, 'answerInner') }}>
+							{% if item.answer is not null %}
+								<div {{ fl.attrs(c, 'answer') }}>{{ item.answer }}</div>
+							{% endif %}
+						</div>
+					</div>
+				</div>
+				{% endblock %}
+			</div>
+		{% endfor %}
+	</div>
+	{% block after %}{% endblock %}
+</div>

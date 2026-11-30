@@ -1,0 +1,378 @@
+// Verify's browser half (docs/internal/figma/PLAN.md §3, tools 3 and 4): loads the page figma/render wrote at the
+// width of every version, measures the box of every node (data-fl-node) against the box of its Figma layer
+// in that version (structure.json), counts the pixels that differ from that version's PNG, and writes
+// verify/fidelity.json, verify/render-<bp>.png and verify/diff-<bp>.png: the Figma frame faded, the
+// differing pixels in red, and for every node more than the tolerance off its Figma box (blue) and its
+// rendered box (orange). A node missing from a version must render hidden at its width; a list item is
+// measured against its own Figma item. A tabs component is also shot with each other tab active, against
+// that option's variant (J6), and an item with a hover variant of its own with the pointer on it, at its
+// variant's width, against that variant (P10). A version with a hover variant is also shot with the pointer on the
+// component and diffed with that variant, and every style variant's preset with its own variants. The range
+// check renders the widths between the versions too, where Figma draws nothing: each version's range ends
+// must lay out as its design width does, without scrolling sideways, a node leaving its parent, siblings
+// running into each other or a node that fills its column's width no longer filling it. Runs on the host, with the Playwright of tests/e2e,
+// in Chromium unless another engine is named (firefox, webkit), which fidelity.json records.
+//
+// Usage: node shoot.mjs <workspace dir> <dir with @playwright/test installed> [chromium|firefox|webkit]
+
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { TOLERANCE, compare, compareLooks, hideAdded, layoutIn, lookScore, measureIn, nodesById, rangeProblems, rangeWidths, settleIn, styleIn, targetsOf } from './fidelity.js';
+
+// A pixel differs when one of its colour channels is more than this far apart (of 255) in the render and in Figma:
+// the two rasterizers antialias edges and glyphs differently by less than this on shapes and texts that match, so a
+// smaller difference is noise, not a fidelity gap.
+const CHANNEL_TOLERANCE = 40;
+
+const [, , workspace, playwrightDir, engineName = 'chromium'] = process.argv;
+const ENGINES = ['chromium', 'firefox', 'webkit'];
+if (!workspace || !playwrightDir || !ENGINES.includes(engineName)) {
+  console.error('usage: node shoot.mjs <workspace dir> <dir with @playwright/test> [chromium|firefox|webkit]');
+  process.exit(64);
+}
+const engine = createRequire(join(playwrightDir, 'package.json'))('@playwright/test')[engineName];
+const read = (file) => JSON.parse(readFileSync(join(workspace, file), 'utf8'));
+const meta = read('verify/meta.json');
+const structure = read('structure.json');
+const styles = read('styles.json');
+const png = (file) => 'data:image/png;base64,' + readFileSync(join(workspace, file)).toString('base64');
+
+// The nodes a render must place where their Figma layers are, and the switched ones matched to their items
+// (fidelity.js, shared with the CP's «Check automatically»).
+const { targets, switched } = targetsOf(structure);
+const byId = nodesById(structure);
+
+// Pre:  page shows the render at one width
+// Post: returns measureIn() of it, from the render's root
+const measure = (page) => page.evaluate(measureIn, { root: '#' + meta.root, switched });
+
+// Pre:  page shows the render at one width
+// Post: returns styleIn() of it: what each node's elements compute, for the comparison of looks
+const style = (page) => page.evaluate(styleIn, { switched });
+
+// Pre:  page is open
+// Post: page shows the render, without what the build added that Figma never drew (hideAdded())
+async function open(page) {
+  await page.goto(pathToFileURL(join(workspace, 'verify/render.html')).href);
+  await page.evaluate(hideAdded, Object.keys(byId));
+}
+
+// Pre:  canvasPage is a blank page; nodes are one breakpoint's node results
+// Post: draws the diff of the two images and the off boxes, returns the pixel statistics. A Figma image that
+//       reaches past its node (meta.origins: a shadow) is drawn with the node's top-left on the render's, over the
+//       render's area: what it shows past the node is not in an element's shot
+async function diff(canvasPage, figmaFile, renderFile, nodes) {
+  return canvasPage.evaluate(async ({ figmaUrl, renderUrl, boxes, channelTolerance, origin }) => {
+    const load = (src) => new Promise((resolve, reject) => { const image = new Image(); image.onload = () => resolve(image); image.onerror = reject; image.src = src; });
+    const [figma, render] = await Promise.all([load(figmaUrl), load(renderUrl)]);
+    const width = origin ? render.width : Math.max(figma.width, render.width);
+    const height = origin ? render.height : Math.max(figma.height, render.height);
+    const at = (image) => (image === figma && origin ? [-origin.x, -origin.y] : [0, 0]);
+    const layer = (image) => { const c = new OffscreenCanvas(width, height); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, width, height); g.drawImage(image, ...at(image)); return g.getImageData(0, 0, width, height).data; };
+    const a = layer(figma);
+    const b = layer(render);
+    document.body.innerHTML = '';
+    document.body.style.margin = '0';
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    document.body.appendChild(canvas);
+    const g = canvas.getContext('2d');
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, width, height);
+    g.globalAlpha = 0.35;
+    g.drawImage(figma, ...at(figma));
+    g.globalAlpha = 1;
+    const out = g.getImageData(0, 0, width, height);
+    let differing = 0;
+    for (let i = 0; i < a.length; i += 4) {
+      if (Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])) > channelTolerance) {
+        differing++;
+        out.data[i] = 230; out.data[i + 1] = 40; out.data[i + 2] = 40; out.data[i + 3] = 255;
+      }
+    }
+    g.putImageData(out, 0, 0);
+    g.lineWidth = 2;
+    g.font = '12px sans-serif';
+    for (const [id, node] of Object.entries(boxes)) {
+      if (node.ok || node.render === null || node.figma === null) continue;
+      g.strokeStyle = '#2458a6';
+      g.strokeRect(node.figma.x, node.figma.y, node.figma.w, node.figma.h);
+      g.strokeStyle = '#d9730d';
+      g.strokeRect(node.render.x, node.render.y, node.render.w, node.render.h);
+      g.fillStyle = '#d9730d';
+      g.fillText(id, node.render.x + 3, node.render.y + 13);
+    }
+    return { figma: [figma.width, figma.height], render: [render.width, render.height], differing: Math.round((differing / (width * height)) * 10000) / 100 };
+  }, { figmaUrl: png(figmaFile), renderUrl: png(renderFile), boxes: nodes, channelTolerance: CHANNEL_TOLERANCE, origin: meta.origins?.[figmaFile] ?? null });
+}
+
+// Pre:  the version at $bp has a hover variant (meta.hoverImages)
+// Post: shoots the render with the pointer on the component root, once its transitions are over, as
+//       verify/render-<bp>-hover.png, diffs it with the hover variant's PNG (verify/diff-<bp>-hover.png) and
+//       returns the pixel statistics
+async function shootHover(bp, width) {
+  const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+  await open(page);
+  await settle(page);
+  await page.hover(`#${meta.root} [data-fl-node="${structure.root}"]`);
+  await settle(page);
+  await page.locator('#' + meta.root).screenshot({ path: join(workspace, `verify/render-${bp}-hover.png`) });
+  await page.close();
+  const canvasPage = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+  const pixels = await diff(canvasPage, meta.hoverImages[bp], `verify/render-${bp}-hover.png`, {});
+  await canvasPage.locator('canvas').screenshot({ path: join(workspace, `verify/diff-${bp}-hover.png`) });
+  await canvasPage.close();
+  return pixels;
+}
+
+// Pre:  item is a node id with a hover variant image at bp (meta.itemHoverImages, P10)
+// Post: shoots the item's first occurrence with the pointer on it, laid out at the width of its hover variant
+//       (the component's own frame, which Figma renders), as verify/render-<bp>-item-<item>.png, diffs it with that
+//       image (verify/diff-<bp>-item-<item>.png) and returns the pixel statistics
+async function shootItemHover(bp, width, item) {
+  const image = meta.itemHoverImages[item][bp];
+  const own = readFileSync(join(workspace, image)).readUInt32BE(16);
+  const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+  await open(page);
+  const target = page.locator(`#${meta.root} [data-fl-node="${item}"]`).first();
+  await target.evaluate((el, w) => { el.style.width = `${w}px`; el.style.flex = 'none'; el.style.maxWidth = 'none'; }, own);
+  await settle(page);
+  await target.hover();
+  await settle(page);
+  const file = `verify/render-${bp}-item-${item}.png`;
+  await target.screenshot({ path: join(workspace, file) });
+  await page.close();
+  const canvasPage = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+  const pixels = await diff(canvasPage, image, file, {});
+  await canvasPage.locator('canvas').screenshot({ path: join(workspace, `verify/diff-${bp}-item-${item}.png`) });
+  await canvasPage.close();
+  return pixels;
+}
+
+// Pre:  the component is a tabs component and tab $key has an image at $bp (meta.tabImages, J6)
+// Post: shoots the render with tab $key active, as the runtime leaves it (resources/runtime/tabs.js): its
+//       triggers and panels data-active, every other panel hidden; as verify/render-<bp>-tab<key>.png, diffs it
+//       with that option's PNG (verify/diff-<bp>-tab<key>.png) and returns the pixel statistics
+async function shootTab(bp, width, key) {
+  const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+  await open(page);
+  await settle(page);
+  await page.evaluate(({ root, key }) => {
+    const group = document.querySelector(`#${root} [data-fl-tabs]`);
+    if (!group) return;
+    group.querySelectorAll('[data-fl-tab]').forEach((t) => t.toggleAttribute('data-active', t.getAttribute('data-fl-tab') === key));
+    group.querySelectorAll('[data-fl-tab-panel]').forEach((p) => {
+      const on = p.getAttribute('data-fl-tab-panel') === key;
+      p.toggleAttribute('data-active', on);
+      p.hidden = !on;
+    });
+  }, { root: meta.root, key });
+  await settle(page);
+  await page.locator('#' + meta.root).screenshot({ path: join(workspace, `verify/render-${bp}-tab${key}.png`) });
+  await page.close();
+  const canvasPage = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+  const pixels = await diff(canvasPage, meta.tabImages[key][bp], `verify/render-${bp}-tab${key}.png`, {});
+  await canvasPage.locator('canvas').screenshot({ path: join(workspace, `verify/diff-${bp}-tab${key}.png`) });
+  await canvasPage.close();
+  return pixels;
+}
+
+// Pre:  the component is a menu on phones (C16) whose Open variant has an image at $bp (meta.menuImages)
+// Post: opens the menu as a click on its toggle leaves it (resources/runtime/nav.js: the target's open mark
+//       `data-fl-open`, whose looks its preset styles, the toggle aria-expanded; the render page runs no runtime), then
+//       measures the panel's
+//       nodes against the Open variant's boxes and shoots the image's height from the root's top as
+//       verify/render-<bp>-menu.png, diffed with the Open variant's PNG (verify/diff-<bp>-menu.png); returns
+//       {pixels, score, nodes}
+async function shootMenu(bp, width) {
+  const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+  await open(page);
+  await settle(page);
+  await page.evaluate((root) => {
+    const toggle = document.querySelector(`#${root} [data-fl-toggle]`);
+    const target = toggle && document.getElementById(toggle.getAttribute('data-fl-toggle'));
+    if (!target) return;
+    target.setAttribute('data-fl-open', '');
+    toggle.setAttribute('aria-expanded', 'true');
+  }, meta.root);
+  await settle(page);
+  const rendered = await measure(page);
+  const nodes = compare(targets.filter((t) => t.menu), rendered, bp, true);
+  const image = readFileSync(join(workspace, meta.menuImages[bp]));
+  const height = image.readUInt32BE(20) - (meta.origins?.[meta.menuImages[bp]]?.y ?? 0);
+  const origin = await page.locator('#' + meta.root).boundingBox();
+  await page.screenshot({ path: join(workspace, `verify/render-${bp}-menu.png`), clip: { x: origin.x, y: origin.y, width, height } });
+  await page.close();
+  const canvasPage = await browser.newPage({ viewport: { width, height: Math.max(900, height) }, deviceScaleFactor: 1 });
+  const pixels = await diff(canvasPage, meta.menuImages[bp], `verify/render-${bp}-menu.png`, {});
+  await canvasPage.locator('canvas').screenshot({ path: join(workspace, `verify/diff-${bp}-menu.png`) });
+  await canvasPage.close();
+  const within = Object.values(nodes).filter((n) => n.ok).length;
+  return { pixels, score: { nodes: Object.keys(nodes).length, withinTolerance: within }, nodes };
+}
+
+// Pre:  page has loaded a render, and may just have changed its state (a hover, a tab)
+// Post: resolves once it is drawn and settled (settleIn())
+const settle = (page) => page.evaluate(settleIn);
+
+// Pre:  page shows the render at one width
+// Post: returns layoutIn() of it
+const layout = (page) => page.evaluate(layoutIn);
+
+// Pre:  page loads the render
+// Post: returns its layout() at width, once settled
+async function layoutAt(width) {
+  const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+  await open(page);
+  await settle(page);
+  const facts = await layout(page);
+  await page.close();
+  return facts;
+}
+
+// Pre:  meta.presets names a style variant preset (I4i): its page and its variants' images
+// Post: shoots its page at every version's width as verify/render-<preset>-<bp>.png, diffs it with that
+//       variant's PNG (verify/diff-<preset>-<bp>.png) and returns {breakpoints {<bp>: pixels}, differing}
+async function shootPreset(preset, spec) {
+  const out = { breakpoints: {} };
+  for (const [bp, width] of Object.entries(meta.widths)) {
+    if (!spec.images[bp] || !existsSync(join(workspace, spec.images[bp]))) continue;
+    const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+    await page.goto(pathToFileURL(join(workspace, 'verify', spec.html)).href);
+    await page.evaluate(hideAdded, Object.keys(byId));
+    await settle(page);
+    await page.locator('#' + meta.root).screenshot({ path: join(workspace, `verify/render-${preset}-${bp}.png`) });
+    await page.close();
+    const canvasPage = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+    out.breakpoints[bp] = await diff(canvasPage, spec.images[bp], `verify/render-${preset}-${bp}.png`, {});
+    await canvasPage.locator('canvas').screenshot({ path: join(workspace, `verify/diff-${preset}-${bp}.png`) });
+    await canvasPage.close();
+  }
+  const values = Object.values(out.breakpoints).map((p) => p.differing);
+  out.differing = values.length === 0 ? null : Math.round((values.reduce((a, b) => a + b, 0) / values.length) * 100) / 100;
+  return out;
+}
+
+const browser = await engine.launch();
+const breakpoints = {};
+for (const [bp, width] of Object.entries(meta.widths)) {
+  const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+  await open(page);
+  await settle(page);
+  const rendered = await measure(page);
+  const computed = await style(page);
+  await page.locator('#' + meta.root).screenshot({ path: join(workspace, `verify/render-${bp}.png`) });
+  await page.close();
+
+  const nodes = compare(targets, rendered, bp);
+  const canvasPage = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+  const pixels = await diff(canvasPage, meta.images[bp], `verify/render-${bp}.png`, nodes);
+  await canvasPage.locator('canvas').screenshot({ path: join(workspace, `verify/diff-${bp}.png`) });
+  await canvasPage.close();
+  const matched = Object.values(nodes).filter((n) => n.ok).length;
+  const looks = compareLooks(targets, computed, bp);
+  breakpoints[bp] = { width, score: { nodes: targets.length, withinTolerance: matched, ratio: Math.round((matched / targets.length) * 1000) / 1000 }, pixels, nodes, looks: { score: lookScore(looks), nodes: looks } };
+  if (meta.hoverImages?.[bp] && existsSync(join(workspace, meta.hoverImages[bp]))) {
+    breakpoints[bp].hover = { pixels: await shootHover(bp, width) };
+  }
+  for (const [item, images] of Object.entries(meta.itemHoverImages ?? {})) {
+    if (images[bp] && existsSync(join(workspace, images[bp]))) {
+      breakpoints[bp].items ??= {};
+      breakpoints[bp].items[item] = { pixels: await shootItemHover(bp, width, item) };
+    }
+  }
+  for (const [key, images] of Object.entries(meta.tabImages ?? {})) {
+    if (images[bp] && existsSync(join(workspace, images[bp]))) {
+      breakpoints[bp].tabs ??= {};
+      breakpoints[bp].tabs[key] = { pixels: await shootTab(bp, width, key) };
+    }
+  }
+  if (meta.menuImages?.[bp] && existsSync(join(workspace, meta.menuImages[bp]))) {
+    breakpoints[bp].menu = await shootMenu(bp, width);
+  }
+}
+const range = [];
+for (const [bp, widths] of Object.entries(rangeWidths(meta.widths))) {
+  const design = await layoutAt(meta.widths[bp]);
+  for (const width of widths) {
+    range.push({ breakpoint: bp, width, problems: rangeProblems(byId, design, await layoutAt(width), width, bp) });
+  }
+}
+const presets = {};
+for (const [preset, spec] of Object.entries(meta.presets ?? {})) {
+  presets[preset] = await shootPreset(preset, spec);
+}
+await browser.close();
+
+const total = Object.values(breakpoints).reduce((sum, b) => sum + b.score.nodes, 0);
+const matched = Object.values(breakpoints).reduce((sum, b) => sum + b.score.withinTolerance, 0);
+const pixels = Math.round((Object.values(breakpoints).reduce((sum, b) => sum + b.pixels.differing, 0) / Object.keys(breakpoints).length) * 100) / 100;
+const hovered = Object.values(breakpoints).filter((b) => b.hover);
+const hoverPixels = hovered.length === 0 ? null : Math.round((hovered.reduce((sum, b) => sum + b.hover.pixels.differing, 0) / hovered.length) * 100) / 100;
+const looked = { checks: Object.values(breakpoints).reduce((sum, b) => sum + b.looks.score.checks, 0), within: Object.values(breakpoints).reduce((sum, b) => sum + b.looks.score.within, 0) };
+writeFileSync(join(workspace, 'verify/fidelity.json'), JSON.stringify({
+  schema: 'figma-fidelity@1',
+  handle: structure.handle,
+  engine: engineName,
+  tolerancePx: TOLERANCE,
+  score: { nodes: total, withinTolerance: matched, ratio: Math.round((matched / total) * 1000) / 1000 },
+  pixels: { differing: pixels, hover: hoverPixels },
+  looks: looked,
+  breakpoints,
+  range,
+  presets,
+}, null, 2) + '\n');
+
+const pad = (s, n) => String(s).padEnd(n);
+const box = (b) => (b === null ? '—' : `${Math.round(b.x)},${Math.round(b.y)} ${Math.round(b.w)}×${Math.round(b.h)}`);
+console.log(`${structure.handle}: ${matched}/${total} node boxes within ${TOLERANCE} px over ${Object.keys(breakpoints).join(', ')}; ${pixels} % of pixels differ on average` + (hoverPixels === null ? '' : `, ${hoverPixels} % on hover`) + `; looks: ${looked.within}/${looked.checks} checks hold`);
+const failing = range.filter((r) => r.problems.length > 0);
+console.log(`range: ${range.length - failing.length}/${range.length} widths between the versions lay out as their design width (` + range.map((r) => `${r.width}${r.problems.length > 0 ? ' ✗' : ''}`).join(', ') + ')');
+for (const r of failing) {
+  for (const p of r.problems) {
+    console.log(`  ${r.width} px (${r.breakpoint}): ` + (p.kind === 'overflow' ? `the page scrolls sideways by ${p.by} px` : p.kind === 'escape' ? `${p.node} leaves ${p.parent} by ${p.by} px` : p.kind === 'detach' ? `${p.node} no longer fills ${p.parent}: its sides are ${p.by} px off` : `${p.node} runs into ${p.with} by ${p.by} px`) + ' ✗');
+  }
+}
+for (const [preset, result] of Object.entries(presets)) {
+  console.log(`preset ${preset}: ${result.differing} % of pixels differ on average (` + Object.entries(result.breakpoints).map(([bp, p]) => `${bp} ${p.differing} %`).join(', ') + ')');
+}
+for (const [bp, result] of Object.entries(breakpoints)) {
+  console.log(`\n${bp} at ${result.width} px: ${result.score.withinTolerance}/${result.score.nodes} nodes, ${result.pixels.differing} % pixels`);
+  console.log(pad('  node', 20) + pad('figma', 22) + pad('render', 22) + 'off');
+  for (const target of targets) {
+    const n = result.nodes[target.key];
+    const moved = n.moved && (n.moved.x !== 0 || n.moved.y !== 0) ? `, moved ${n.moved.x},${n.moved.y} with what places it` : '';
+    const state = n.figma === null ? (n.ok ? 'hidden, as in Figma' : 'shown, but Figma has no layer ✗') : n.off === null ? 'missing ✗' : `${n.off} px${n.ok ? '' : ' ✗'}${moved}`;
+    console.log(pad('  ' + target.key, 20) + pad(box(n.figma), 22) + pad(box(n.render), 22) + state);
+    if (!n.ok && target.item === 0) {
+      for (const d of styles.nodes[target.id]?.decisions ?? []) {
+        if (d.breakpoint === bp && d.delta) console.log(`${' '.repeat(22)}${d.group} = ${d.value} (${d.rule}; figma ${JSON.stringify(d.figma)}, delta ${d.delta})`);
+      }
+    }
+  }
+  console.log(`  ${join(workspace, `verify/diff-${bp}.png`)}`);
+  console.log(`  looks: ${result.looks.score.within}/${result.looks.score.checks} checks hold`);
+  for (const [key, look] of Object.entries(result.looks.nodes).filter(([, l]) => !l.ok)) {
+    for (const check of look.checks.filter((c) => c.skipped === undefined && !c.ok)) {
+      console.log(`    ${key.padEnd(18)}${check.prop} ${check.figma} → ${check.render}${check.deltaE === undefined ? '' : ` (ΔE ${check.deltaE})`} ✗`);
+    }
+  }
+  for (const [item, shot] of Object.entries(result.items ?? {})) {
+    console.log(`  ${item} on its own hover: ${shot.pixels.differing} % pixels, ${join(workspace, `verify/diff-${bp}-item-${item}.png`)}`);
+  }
+  for (const [key, tab] of Object.entries(result.tabs ?? {})) {
+    console.log(`  tab ${key}: ${tab.pixels.differing} % pixels, ${join(workspace, `verify/diff-${bp}-tab${key}.png`)}`);
+  }
+  if (result.menu) {
+    console.log(`  menu open: ${result.menu.score.withinTolerance}/${result.menu.score.nodes} nodes, ${result.menu.pixels.differing} % pixels, ${join(workspace, `verify/diff-${bp}-menu.png`)}`);
+    for (const [key, node] of Object.entries(result.menu.nodes).filter(([, n]) => !n.ok)) {
+      console.log(`    ${key.padEnd(18)}${node.figma ? `${node.figma.x},${node.figma.y} ${node.figma.w}×${node.figma.h}` : '—'}  →  ${node.render ? `${node.render.x},${node.render.y} ${node.render.w}×${node.render.h}` : 'hidden'} ✗`);
+    }
+  }
+  if (result.hover) {
+    console.log(`  on hover: ${result.hover.pixels.differing} % pixels, ${join(workspace, `verify/diff-${bp}-hover.png`)}`);
+  }
+}

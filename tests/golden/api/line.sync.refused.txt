@@ -1,0 +1,2 @@
+502
+{"ok":false,"errors":[{"path":"fileKey","code":"figma_refused","message":"Figma has no file aBO6tKTGKPyZFnKAWRG9Vn (404)."}]}

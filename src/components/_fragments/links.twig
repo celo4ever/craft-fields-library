@@ -1,0 +1,19 @@
+{#-
+  Links fragment (P3-CONTRACTS §4; manifest fragment 'links'): a list wrapper node '<id>' with one link
+  node '<id>.<item>' per link (the footer's column lists and privacy nav).
+
+  Inputs: c, fl, meta, id (the wrapper node id), links (LinkView[]), and optionally:
+    item ('link').
+  The wrapper takes its manifest tag (c.tag()): a <ul> or <ol> holds each link in an <li>, any other tag the
+  links directly. It renders when its node is visible, even with no links.
+-#}
+{%- set itemNode = id ~ '.' ~ (item ?? 'link') -%}
+{%- set listTag = c.tag(id) -%}
+{%- set wrapTag = listTag in ['ul', 'ol'] ? 'li' : null -%}
+{%- if c.visible(id) %}
+<{{ listTag }} {{ fl.attrs(c, id) }}>
+{%- for link in links ?? [] %}
+{% if wrapTag %}<{{ wrapTag }}>{% endif %}{% include '_fl/_fragments/link.twig' with {c: c, fl: fl, meta: meta, id: itemNode, link: link} only %}{% if wrapTag %}</{{ wrapTag }}>{% endif %}
+{%- endfor %}
+</{{ listTag }}>
+{%- endif -%}

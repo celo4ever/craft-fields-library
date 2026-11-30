@@ -1,0 +1,96 @@
+{
+    "component": "home-closing-cta",
+    "handle": "default",
+    "name": "Default",
+    "variant": "default",
+    "uid": "4de36eb6-9741-4705-970f-68283f741ade",
+    "sortOrder": 1,
+    "isDefault": true,
+    "settings": {
+        "nodes": {
+            "container": {
+                "style": {
+                    "alignItems": {
+                        "base": "left",
+                        "lg": "center"
+                    },
+                    "containerDisplay": "flex",
+                    "flexDirection": {
+                        "base": "column",
+                        "lg": "row"
+                    },
+                    "gapY": {
+                        "base": "lg",
+                        "lg": "0"
+                    },
+                    "imageWidth": "full",
+                    "justifyContent": {
+                        "lg": "between"
+                    },
+                    "maxWidth": "section",
+                    "paddingX": {
+                        "base": "space-24",
+                        "lg": "space-53"
+                    }
+                }
+            },
+            "heading": {
+                "style": {
+                    "flexShrink": {
+                        "lg": "shrink-0"
+                    },
+                    "imageWidth": {
+                        "base": "full",
+                        "lg": "676px"
+                    },
+                    "textColor": "neutral-900",
+                    "textStyle": "h1"
+                }
+            },
+            "icon": {
+                "style": {
+                    "flexShrink": "shrink-0",
+                    "imageHeight": "16",
+                    "imageWidth": "64px",
+                    "textColor": "primary-500"
+                }
+            },
+            "icon.drawing": {
+                "style": {
+                    "containerDisplay": "block",
+                    "size": "full"
+                }
+            },
+            "iconButton": {
+                "style": {
+                    "alignItems": "center",
+                    "containerDisplay": "flex",
+                    "flexDirection": "row",
+                    "flexShrink": {
+                        "lg": "shrink-0"
+                    },
+                    "imageWidth": "94px",
+                    "justifyContent": "center",
+                    "minHeight": "94px"
+                }
+            },
+            "section": {
+                "style": {
+                    "alignItems": "center",
+                    "bgColor": "neutral-50",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "overflowY": "clip",
+                    "paddingY": {
+                        "base": "space-56",
+                        "lg": "space-110"
+                    }
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

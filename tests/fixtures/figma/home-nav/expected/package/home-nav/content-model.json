@@ -1,0 +1,63 @@
+{
+    "component": "home-nav",
+    "engine": "globals",
+    "fields": [
+        {
+            "field": "fl_inline_text",
+            "handle": "logo",
+            "kit": "inlineText",
+            "label": "Logo",
+            "uid": "05255bd3-aa97-4323-b31d-e482b6311dce"
+        },
+        {
+            "field": "fl_home_nav_links",
+            "handle": "fl_home_nav_links",
+            "kit": "list",
+            "label": "Links",
+            "uid": "cd89c9b0-8c46-4127-aa0c-38d0a3622871"
+        },
+        {
+            "field": "fl_link",
+            "handle": "cta",
+            "kit": "link",
+            "label": "CTA",
+            "uid": "7eced9f3-4588-464b-8fab-7e51b0428f89"
+        }
+    ],
+    "globalSet": {
+        "handle": "fl_home_nav",
+        "name": "Home · Nav",
+        "uid": "2dd3d4e9-8566-4b10-a7a0-1bb7c0a55b8a"
+    },
+    "lists": [
+        {
+            "entryType": {
+                "handle": "fl_home_nav_text_link_item",
+                "name": "Home · Nav · Text link",
+                "uid": "6245ebec-1f87-42bf-a5e2-61ce5a27c8da"
+            },
+            "field": {
+                "handle": "fl_home_nav_links",
+                "name": "Home · Nav · Links",
+                "uid": "109e20dc-35b8-4fe0-8535-c0418e5b7f60"
+            },
+            "fields": [
+                {
+                    "field": "fl_link",
+                    "handle": "textLink",
+                    "kit": "link",
+                    "label": "Text link",
+                    "uid": "fe7bd959-305f-4274-8bb4-1e4db50acc42"
+                }
+            ],
+            "prop": "links2"
+        }
+    ],
+    "presetField": {
+        "component": "home-nav",
+        "handle": "fl_home_nav_dropdown",
+        "name": "Home · Nav Style",
+        "uid": "623ff737-60d1-4849-8e43-7a427e39a145"
+    },
+    "schema": "figma-content-model@1"
+}

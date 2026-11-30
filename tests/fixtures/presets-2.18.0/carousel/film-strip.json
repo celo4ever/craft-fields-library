@@ -1,0 +1,146 @@
+{
+    "component": "carousel",
+    "handle": "film-strip",
+    "name": "Film Strip",
+    "variant": "default",
+    "uid": "c45bcaf9-c2b5-4b08-86ea-ece4be84d6e5",
+    "sortOrder": 2,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "section": {
+                "style": {
+                    "bgColor": "neutral-50",
+                    "paddingY": "section",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "xl",
+                    "ground": "page"
+                }
+            },
+            "heading": {
+                "style": {
+                    "textAlign": "center",
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "alignItems": "center",
+                    "gap": "xs",
+                    "maxWidth": "section",
+                    "paddingX": "section"
+                }
+            },
+            "heading.chip": {
+                "style": {
+                    "textStyle": "caption",
+                    "fontWeight": "semibold",
+                    "textTransform": "uppercase",
+                    "letterSpacing": "widest",
+                    "textColor": "primary-500",
+                    "containerDisplay": "inline",
+                    "alignItems": "center",
+                    "gap": "1.5"
+                }
+            },
+            "heading.chipIcon": {
+                "style": {
+                    "imageWidth": "3.5",
+                    "imageHeight": "3.5"
+                }
+            },
+            "heading.title": {
+                "style": {
+                    "textStyle": "h2",
+                    "textColor": "neutral-800"
+                }
+            },
+            "heading.subtitle": {
+                "style": {
+                    "textStyle": "body-lg",
+                    "fontWeight": "medium",
+                    "textColor": "neutral-600"
+                }
+            },
+            "heading.description": {
+                "style": {
+                    "textStyle": "body-md",
+                    "lineHeight": "relaxed",
+                    "textColor": "neutral-600"
+                }
+            },
+            "wrapper": {
+                "style": {
+                    "paddingX": "md",
+                    "centerX": "auto",
+                    "imageWidth": "full"
+                }
+            },
+            "controls.rotation": {
+                "style": {
+                    "bgColor": {
+                        "base": "white/75",
+                        "hover": "white"
+                    },
+                    "textColor": "neutral-900",
+                    "imageWidth": "44px",
+                    "imageHeight": "44px",
+                    "borderRadius": "full"
+                }
+            },
+            "controls.arrow": {
+                "style": {
+                    "bgColor": {
+                        "base": "white/75",
+                        "hover": "white"
+                    },
+                    "textColor": "neutral-900",
+                    "imageWidth": "44px",
+                    "imageHeight": "44px",
+                    "borderRadius": "full"
+                }
+            },
+            "controls.dots": {
+                "style": {
+                    "gap": "0.5"
+                }
+            },
+            "controls.dot": {
+                "style": {
+                    "bgColor": "neutral-900",
+                    "opacity": {
+                        "base": "25",
+                        "currentSlide": "100"
+                    },
+                    "imageWidth": "10px",
+                    "imageHeight": "10px",
+                    "borderRadius": "full"
+                }
+            },
+            "cell": {
+                "style": {
+                    "marginRight": "3",
+                    "imageWidth": {
+                        "base": "2/5",
+                        "md": "1/3"
+                    }
+                }
+            },
+            "image": {
+                "style": {
+                    "imageWidth": "full",
+                    "imageHeight": "48",
+                    "borderRadius": "lg",
+                    "objectFit": "cover",
+                    "objectPosition": "center"
+                }
+            }
+        },
+        "toggles": {
+            "wrapAround": true,
+            "autoPlay": false
+        },
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

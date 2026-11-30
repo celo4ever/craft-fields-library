@@ -1,0 +1,31 @@
+{
+    "handle": "default",
+    "name": "Default",
+    "variant": "default",
+    "sortOrder": 1,
+    "isDefault": true,
+    "settings": {
+        "nodes": {
+            "root": {
+                "style": {
+                    "paddingX": "section",
+                    "maxWidth": "section",
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "lg"
+                }
+            },
+            "intro": {
+                "style": {
+                    "textStyle": "body-md",
+                    "textColor": "ink-body"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

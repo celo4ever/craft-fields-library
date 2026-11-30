@@ -1,0 +1,43 @@
+{#-
+  section · popup (docs/specs/POPUPS.md).
+
+  The Section as a popup: a native dialog, a layer above the page out of its flow, holding a panel with its Close
+  button, the heading and the Section's own module blocks. The runtime opens it with showModal() (popup.js, HOOKS.md
+  §18): a link to its id, the page's address, or the trigger its options name; it marks the layer and the panel
+  data-fl-open while open, which their Closed and Appearing looks read.
+
+  Context: c (node classes), p (props: heading.*, modules, background, anchor), t, o (opens, delay, depth, shows, days), r,
+  s, fl, meta.
+  Nodes: popup > panel > close > closeIcon, bgVideo, heading (heading.chip|title|subtitle|description), modules.
+
+  Its id is the entry's anchor, else one of its own (HOOKS.md §0.4); its name is its title's words, else «Popup». Close
+  comes first in the panel, so showModal() focuses it. The preview renders it open (not modal, which would cover the
+  editor's outlines) and pinned, so the runtime leaves it alone.
+-#}
+{%- set preview = meta.mode == 'preview' -%}
+<dialog {{ fl.attrs(c, 'popup', {
+	id: p.anchor ?: 'fl-section-' ~ meta.blockId ~ '-popup',
+	'aria-label': fl.plain(p.heading.title ?? null) ?: 'Popup'|t('fields-library'),
+	open: preview ?: null,
+	data: {
+		'fl-popup': true,
+		'fl-popup-opens': o.opens,
+		'fl-popup-delay': o.delay,
+		'fl-popup-depth': o.depth,
+		'fl-popup-shows': o.shows,
+		'fl-popup-days': o.days,
+		'fl-open': preview ?: null,
+		'fl-pinned': preview ? 'popup' : null,
+	},
+}) }}>
+	{% block before %}{% endblock %}
+	<div {{ fl.attrs(c, 'panel', {background: p.background, 'data-fl-open': preview ?: null}) }}>
+		<button {{ fl.attrs(c, 'close', {type: 'button', 'aria-label': 'Close'|t('fields-library'), 'data-fl-popup-close': true}) }}><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" {{ fl.attrs(c, 'closeIcon', {'aria-hidden': 'true'}) }}><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/></svg></button>
+		{%- include '_fl/_fragments/background-video.twig' with {c: c, fl: fl, meta: meta, background: p.background, id: 'bgVideo'} only %}
+		{% include '_fl/_fragments/heading.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'heading'} only %}
+		<div {{ fl.attrs(c, 'modules') }}>
+			{{ fl.renderBlocks(p.modules) }}
+		</div>
+	</div>
+	{% block after %}{% endblock %}
+</dialog>

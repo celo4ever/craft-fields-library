@@ -1,0 +1,378 @@
+{
+    "component": "pricing",
+    "handle": "detailed",
+    "name": "Detailed",
+    "variant": "cards",
+    "uid": "9a357a7e-cbb0-427a-823a-062201b37984",
+    "sortOrder": 1,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "section": {
+                "style": {
+                    "paddingX": "section",
+                    "maxWidth": "section",
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": {
+                        "base": "lg",
+                        "lg": "xl"
+                    }
+                }
+            },
+            "heading": {
+                "style": {
+                    "textAlign": "center",
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "alignItems": "center",
+                    "gap": "xs"
+                }
+            },
+            "heading.chip": {
+                "style": {
+                    "textStyle": "caption",
+                    "fontWeight": "semibold",
+                    "textTransform": "uppercase",
+                    "letterSpacing": "widest",
+                    "textColor": "ink-accent",
+                    "containerDisplay": "inline",
+                    "alignItems": "center",
+                    "gap": "1.5"
+                }
+            },
+            "heading.chipIcon": {
+                "style": {
+                    "imageWidth": "3.5",
+                    "imageHeight": "3.5"
+                }
+            },
+            "heading.title": {
+                "style": {
+                    "textStyle": "h2",
+                    "textColor": "ink-strong"
+                }
+            },
+            "heading.subtitle": {
+                "style": {
+                    "textStyle": "body-lg",
+                    "fontWeight": "medium",
+                    "textColor": "ink-soft"
+                }
+            },
+            "heading.description": {
+                "style": {
+                    "textStyle": "body-md",
+                    "lineHeight": "relaxed",
+                    "textColor": "ink-muted"
+                }
+            },
+            "switch": {
+                "style": {
+                    "visibility": "hidden"
+                }
+            },
+            "switchButton": {
+                "style": {
+                    "cursor": "pointer"
+                }
+            },
+            "plans": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "flexDirection": {
+                        "base": "column",
+                        "lg": "row"
+                    },
+                    "alignItems": "stretch",
+                    "gap": "lg"
+                }
+            },
+            "card": {
+                "style": {
+                    "ground": "page",
+                    "bgColor": "white",
+                    "paddingAll": "lg",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "md",
+                    "flexGrow": "fill",
+                    "borderRadius": "lg",
+                    "borderWidth": "thin",
+                    "borderColor": "neutral-200"
+                }
+            },
+            "badge": {
+                "style": {
+                    "textStyle": "caption",
+                    "fontWeight": "semibold",
+                    "textColor": "ink-accent-strong",
+                    "bgColor": "ink-surface-accent",
+                    "paddingY": "0.5",
+                    "paddingX": "sm",
+                    "alignSelf": "left",
+                    "borderRadius": "full"
+                }
+            },
+            "name": {
+                "style": {
+                    "textStyle": "h3",
+                    "textColor": "ink-strong"
+                }
+            },
+            "description": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "textColor": "ink-soft"
+                }
+            },
+            "price": {
+                "style": {
+                    "textStyle": "h2",
+                    "fontWeight": "bold",
+                    "textColor": "ink-strong"
+                }
+            },
+            "period": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "textColor": "ink-muted",
+                    "marginLeft": "1"
+                }
+            },
+            "yearlyPrice": {
+                "style": {
+                    "textStyle": "h2",
+                    "fontWeight": "bold",
+                    "textColor": "ink-strong"
+                }
+            },
+            "yearlyPeriod": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "textColor": "ink-muted",
+                    "marginLeft": "1"
+                }
+            },
+            "button": {
+                "style": {
+                    "containerDisplay": "inline",
+                    "justifyContent": "center",
+                    "alignItems": "center",
+                    "buttonWidth": "full",
+                    "contentAlign": "center"
+                },
+                "ref": "37497ec2-6f0e-43d0-b78e-70eadd088944"
+            },
+            "features": {
+                "style": {
+                    "paddingTop": "lg",
+                    "marginTop": "xs",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "sm",
+                    "borderWidthTop": "thin",
+                    "borderColor": "neutral-200"
+                }
+            },
+            "feature": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "alignItems": "center",
+                    "gap": "sm"
+                }
+            },
+            "featureIcon": {
+                "style": {
+                    "textColor": "ink-accent",
+                    "imageWidth": "5",
+                    "imageHeight": "5",
+                    "flexShrink": "shrink-0"
+                }
+            },
+            "featureLabel": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "textColor": "ink-body",
+                    "flexGrow": "grow"
+                }
+            },
+            "featureValue": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "fontWeight": "semibold",
+                    "textColor": "ink-strong"
+                }
+            },
+            "excludedFeature": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "alignItems": "center",
+                    "gap": "sm"
+                }
+            },
+            "excludedIcon": {
+                "style": {
+                    "textColor": "ink-muted",
+                    "imageWidth": "5",
+                    "imageHeight": "5",
+                    "flexShrink": "shrink-0"
+                }
+            },
+            "excludedLabel": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "textColor": "ink-muted"
+                }
+            },
+            "excludedNote": {
+                "style": {
+                    "cssVisibility": "screen-reader"
+                }
+            },
+            "featuredCard": {
+                "style": {
+                    "ground": "dark",
+                    "bgColor": "neutral-800",
+                    "paddingAll": "lg",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "md",
+                    "flexGrow": "fill",
+                    "borderRadius": "lg",
+                    "borderWidth": "thin",
+                    "borderColor": "neutral-700",
+                    "boxShadow": "lg"
+                }
+            },
+            "featuredBadge": {
+                "style": {
+                    "textStyle": "caption",
+                    "fontWeight": "semibold",
+                    "textColor": "ink-accent-strong",
+                    "bgColor": "ink-surface-accent",
+                    "paddingY": "0.5",
+                    "paddingX": "sm",
+                    "alignSelf": "left",
+                    "borderRadius": "full"
+                }
+            },
+            "featuredName": {
+                "style": {
+                    "textStyle": "h3",
+                    "textColor": "ink-strong"
+                }
+            },
+            "featuredDescription": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "textColor": "ink-soft"
+                }
+            },
+            "featuredPrice": {
+                "style": {
+                    "textStyle": "h2",
+                    "fontWeight": "bold",
+                    "textColor": "ink-strong"
+                }
+            },
+            "featuredPeriod": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "textColor": "ink-muted",
+                    "marginLeft": "1"
+                }
+            },
+            "featuredYearlyPrice": {
+                "style": {
+                    "textStyle": "h2",
+                    "fontWeight": "bold",
+                    "textColor": "ink-strong"
+                }
+            },
+            "featuredYearlyPeriod": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "textColor": "ink-muted",
+                    "marginLeft": "1"
+                }
+            },
+            "featuredButton": {
+                "style": {
+                    "containerDisplay": "inline",
+                    "justifyContent": "center",
+                    "alignItems": "center",
+                    "buttonWidth": "full",
+                    "contentAlign": "center"
+                }
+            },
+            "featuredFeatures": {
+                "style": {
+                    "paddingTop": "lg",
+                    "marginTop": "xs",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "sm",
+                    "borderWidthTop": "thin",
+                    "borderColor": "neutral-700"
+                }
+            },
+            "featuredFeature": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "alignItems": "center",
+                    "gap": "sm"
+                }
+            },
+            "featuredFeatureIcon": {
+                "style": {
+                    "textColor": "ink-accent",
+                    "imageWidth": "5",
+                    "imageHeight": "5",
+                    "flexShrink": "shrink-0"
+                }
+            },
+            "featuredFeatureLabel": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "textColor": "ink-body",
+                    "flexGrow": "grow"
+                }
+            },
+            "featuredFeatureValue": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "fontWeight": "semibold",
+                    "textColor": "ink-strong"
+                }
+            },
+            "featuredExcludedFeature": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "alignItems": "center",
+                    "gap": "sm"
+                }
+            },
+            "featuredExcludedIcon": {
+                "style": {
+                    "textColor": "ink-muted",
+                    "imageWidth": "5",
+                    "imageHeight": "5",
+                    "flexShrink": "shrink-0"
+                }
+            },
+            "featuredExcludedLabel": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "textColor": "ink-muted"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

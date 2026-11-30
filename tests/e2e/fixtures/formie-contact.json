@@ -1,0 +1,389 @@
+{
+    "handle": "contact",
+    "settings": "{\"displayFormTitle\":false,\"displayCurrentPageTitle\":false,\"displayPageTabs\":false,\"displayPageProgress\":false,\"scrollToTop\":true,\"progressCalculation\":\"completion\",\"progressPosition\":\"end\",\"progressValuePosition\":\"inside-center\",\"defaultLabelPosition\":\"verbb\\\\formie\\\\positions\\\\AboveInput\",\"defaultInstructionsPosition\":\"verbb\\\\formie\\\\positions\\\\AboveInput\",\"defaultErrorMessagePosition\":\"verbb\\\\formie\\\\positions\\\\BelowInput\",\"requiredIndicator\":\"asterisk\",\"submitMethod\":\"ajax\",\"completionBehavior\":\"message\",\"completionRedirectSource\":\"url\",\"redirectTarget\":\"same-tab\",\"redirectUrl\":null,\"enableRedirectRules\":false,\"redirectRules\":[],\"hideFormAfterSubmit\":false,\"automaticSubmissionState\":true,\"successMessage\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Submission saved.\"}]}],\"successMessageTimeout\":null,\"successMessagePosition\":\"top-form\",\"loadingIndicator\":null,\"loadingIndicatorText\":null,\"validationOnSubmit\":true,\"validationOnFocus\":false,\"disableSubmitButtonUntilValid\":false,\"errorMessage\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Couldn\u2019t save submission due to errors.\"}]}],\"errorMessagePosition\":\"top-form\",\"requireUser\":false,\"requireUserMessage\":[],\"scheduleForm\":false,\"scheduleFormStart\":null,\"scheduleFormEnd\":null,\"scheduleFormPendingMessage\":[],\"scheduleFormExpiredMessage\":[],\"limitSubmissions\":null,\"limitSubmissionsScope\":\"form\",\"limitSubmissionsNumber\":null,\"limitSubmissionsType\":\"total\",\"limitSubmissionsMessage\":[],\"limitSubmissionsIpAddressNumber\":null,\"limitSubmissionsIpAddressType\":null,\"limitSubmissionsIpAddressMessage\":[],\"integrations\":[],\"integrationDispatch\":[],\"submissionTitleFormat\":\"{timestamp}\",\"collectIp\":false,\"collectUser\":false,\"cpSubmissionFieldConditions\":null,\"enableStatusRules\":false,\"statusRules\":[],\"enableDefaultClientEvents\":false,\"defaultClientEvents\":[],\"allowedStatusIds\":null,\"dataRetention\":null,\"dataRetentionValue\":null,\"fileUploadsAction\":null,\"usePerFormPermissions\":false,\"scoringEnabled\":false,\"quizPassPercentage\":70,\"quizAllowRetakes\":true,\"quizShowScoreAfterSubmit\":true,\"pageRedirectUrl\":null,\"defaultEmailTemplateId\":null,\"disableCaptchas\":false}",
+    "redirectEntryId": null,
+    "redirectEntrySiteId": null,
+    "dataRetention": "forever",
+    "dataRetentionValue": null,
+    "userDeletedAction": "retain",
+    "fileUploadsAction": "retain",
+    "createdById": 1,
+    "updatedById": 1,
+    "title": "Contact",
+    "notifications": [
+        {
+            "name": "Admin Notification",
+            "handle": "adminNotification",
+            "enabled": 1,
+            "subject": "A new submission was made on \"{formName}\"",
+            "recipients": "email",
+            "to": "{systemEmail}",
+            "toConditions": null,
+            "cc": null,
+            "bcc": null,
+            "replyTo": "{field:fab2b06e-66fd-419d-b7a4-d9d5c1ab615d}",
+            "replyToName": null,
+            "from": null,
+            "fromName": null,
+            "sender": null,
+            "content": "[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"A user submission has been made on the \\\"\"},{\"type\":\"variableTag\",\"attrs\":{\"label\":\"Form Name\",\"value\":\"{formName}\"}},{\"type\":\"text\",\"text\":\"\\\" form on \"},{\"type\":\"variableTag\",\"attrs\":{\"label\":\"Site Name\",\"value\":\"{siteName}\"}},{\"type\":\"text\",\"text\":\" at \"},{\"type\":\"variableTag\",\"attrs\":{\"label\":\"Timestamp (yyyy-mm-dd hh:mm:ss)\",\"value\":\"{timestamp}\"}}]},{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Their submission details are:\"}]},{\"type\":\"paragraph\",\"content\":[{\"type\":\"variableTag\",\"attrs\":{\"label\":\"All Form Fields\",\"value\":\"{allFields}\"}}]}]",
+            "attachFiles": 1,
+            "attachPdf": null,
+            "attachAssets": null,
+            "enableConditions": null,
+            "conditions": null,
+            "dispatchTiming": "default",
+            "customSettings": "[]",
+            "uid": "e0421f76-6d3f-45d5-ba29-2ff7260fcf77"
+        }
+    ],
+    "pages": [
+        {
+            "uid": "5d3ad674-f90c-41b9-8611-d0f11f0d2462",
+            "label": "Page 1",
+            "settings": {
+                "submitButtonLabel": "Send",
+                "backButtonLabel": "Back",
+                "showBackButton": false,
+                "saveButtonLabel": "Save",
+                "showSaveButton": false,
+                "saveButtonStyle": "link",
+                "buttonsPosition": "right",
+                "submitButtonPlacement": "page-footer",
+                "cssClasses": null,
+                "containerAttributes": null,
+                "inputAttributes": null,
+                "enableNextButtonConditions": false,
+                "nextButtonConditions": [],
+                "enablePageConditions": false,
+                "pageConditions": [],
+                "enableClientEvents": false,
+                "clientEventFields": [],
+                "clientEvents": []
+            },
+            "rows": [
+                {
+                    "fields": [
+                        {
+                            "type": "verbb\\formie\\fields\\SingleLineText",
+                            "uid": "07f59d57-93ef-4a1b-87ca-7e32f958c3cd",
+                            "reference": "28920544-c2ca-43be-9978-4cdaa53f39cf",
+                            "definitionUid": "6a3ca28e-6161-4028-89d1-e5df8be2e153",
+                            "syncedDefinitionUid": null,
+                            "settings": {
+                                "autocomplete": null,
+                                "limit": false,
+                                "min": null,
+                                "minType": "characters",
+                                "max": null,
+                                "maxType": "characters",
+                                "uniqueValue": false,
+                                "instructions": [],
+                                "enabled": true,
+                                "matchField": null,
+                                "placeholder": null,
+                                "defaultValue": null,
+                                "prefillQueryParam": null,
+                                "errorMessage": null,
+                                "validationMessages": [],
+                                "labelPosition": null,
+                                "instructionsPosition": null,
+                                "errorMessagePosition": null,
+                                "cssClasses": null,
+                                "containerAttributes": [],
+                                "inputAttributes": [],
+                                "includeInEmailFieldSummaries": true,
+                                "emailFieldSummaryValue": null,
+                                "enableConditions": false,
+                                "conditions": null,
+                                "enableContentEncryption": false,
+                                "visibility": null,
+                                "builderNote": [],
+                                "builderLocked": false,
+                                "label": "First name",
+                                "handle": "firstName"
+                            },
+                            "instanceSettings": {
+                                "required": false
+                            }
+                        },
+                        {
+                            "type": "verbb\\formie\\fields\\SingleLineText",
+                            "uid": "2a2e0666-6da6-453a-be82-9e10fb5a0d58",
+                            "reference": "bbcbaee2-8b3c-4124-9233-a25ad3b76248",
+                            "definitionUid": "f6e48b8a-04de-438a-bab4-e76f55c6dbb6",
+                            "syncedDefinitionUid": null,
+                            "settings": {
+                                "autocomplete": null,
+                                "limit": false,
+                                "min": null,
+                                "minType": "characters",
+                                "max": null,
+                                "maxType": "characters",
+                                "uniqueValue": false,
+                                "instructions": [],
+                                "enabled": true,
+                                "matchField": null,
+                                "placeholder": null,
+                                "defaultValue": null,
+                                "prefillQueryParam": null,
+                                "errorMessage": null,
+                                "validationMessages": [],
+                                "labelPosition": null,
+                                "instructionsPosition": null,
+                                "errorMessagePosition": null,
+                                "cssClasses": null,
+                                "containerAttributes": [],
+                                "inputAttributes": [],
+                                "includeInEmailFieldSummaries": true,
+                                "emailFieldSummaryValue": null,
+                                "enableConditions": false,
+                                "conditions": null,
+                                "enableContentEncryption": false,
+                                "visibility": null,
+                                "builderNote": [],
+                                "builderLocked": false,
+                                "label": "Last name",
+                                "handle": "lastName"
+                            },
+                            "instanceSettings": {
+                                "required": false
+                            }
+                        }
+                    ]
+                },
+                {
+                    "fields": [
+                        {
+                            "type": "verbb\\formie\\fields\\Email",
+                            "uid": "95db0b93-d102-4e94-baaa-d2512e38dde3",
+                            "reference": "fab2b06e-66fd-419d-b7a4-d9d5c1ab615d",
+                            "definitionUid": "fc023d21-09a7-40ed-8b79-83067278d55f",
+                            "syncedDefinitionUid": null,
+                            "settings": {
+                                "validateDomain": false,
+                                "blockedDomains": [],
+                                "blockFreeDomains": false,
+                                "uniqueUserEmail": false,
+                                "uniqueValue": false,
+                                "instructions": [],
+                                "enabled": true,
+                                "matchField": null,
+                                "placeholder": null,
+                                "defaultValue": null,
+                                "prefillQueryParam": null,
+                                "errorMessage": null,
+                                "validationMessages": [],
+                                "labelPosition": null,
+                                "instructionsPosition": null,
+                                "errorMessagePosition": null,
+                                "cssClasses": null,
+                                "containerAttributes": [],
+                                "inputAttributes": [],
+                                "includeInEmailFieldSummaries": true,
+                                "emailFieldSummaryValue": null,
+                                "enableConditions": false,
+                                "conditions": null,
+                                "enableContentEncryption": false,
+                                "visibility": null,
+                                "builderNote": [],
+                                "builderLocked": false,
+                                "label": "Email address",
+                                "handle": "emailAddress"
+                            },
+                            "instanceSettings": {
+                                "required": true
+                            }
+                        },
+                        {
+                            "type": "verbb\\formie\\fields\\Phone",
+                            "uid": "8e635e6d-b469-4c94-8919-ab2f0d333320",
+                            "reference": "ac5dc07b-7407-4823-91d2-42b0321a07b1",
+                            "definitionUid": "bc019bcf-4095-4986-a77f-e687963d393c",
+                            "syncedDefinitionUid": null,
+                            "settings": {
+                                "countryEnabled": true,
+                                "countryDefaultValue": null,
+                                "countryLanguage": "auto",
+                                "allowedCountryCodes": [],
+                                "countryPreselectFromIp": false,
+                                "instructions": [],
+                                "enabled": true,
+                                "matchField": null,
+                                "placeholder": null,
+                                "defaultValue": null,
+                                "prefillQueryParam": null,
+                                "errorMessage": null,
+                                "validationMessages": [],
+                                "labelPosition": null,
+                                "instructionsPosition": null,
+                                "errorMessagePosition": null,
+                                "cssClasses": null,
+                                "containerAttributes": [],
+                                "inputAttributes": [],
+                                "includeInEmailFieldSummaries": true,
+                                "emailFieldSummaryValue": null,
+                                "enableConditions": false,
+                                "conditions": null,
+                                "enableContentEncryption": false,
+                                "visibility": null,
+                                "builderNote": [],
+                                "builderLocked": false,
+                                "label": "Phone",
+                                "handle": "phone"
+                            },
+                            "instanceSettings": {
+                                "required": false
+                            }
+                        }
+                    ]
+                },
+                {
+                    "fields": [
+                        {
+                            "type": "verbb\\formie\\fields\\MultiLineText",
+                            "uid": "02209eeb-ce2e-42ef-a340-25b0ddf51f65",
+                            "reference": "cb107309-b8c9-4548-8f66-ce51bed3b2c0",
+                            "definitionUid": "c5bd0b19-30c6-414c-9749-fd5428fa92b6",
+                            "syncedDefinitionUid": null,
+                            "settings": {
+                                "useRichText": false,
+                                "richTextButtons": [
+                                    "bold",
+                                    "italic"
+                                ],
+                                "plainTextPaste": false,
+                                "autocomplete": null,
+                                "limit": false,
+                                "min": null,
+                                "minType": "characters",
+                                "max": null,
+                                "maxType": "characters",
+                                "uniqueValue": false,
+                                "instructions": [],
+                                "enabled": true,
+                                "matchField": null,
+                                "placeholder": null,
+                                "defaultValue": null,
+                                "prefillQueryParam": null,
+                                "errorMessage": null,
+                                "validationMessages": [],
+                                "labelPosition": null,
+                                "instructionsPosition": null,
+                                "errorMessagePosition": null,
+                                "cssClasses": null,
+                                "containerAttributes": [],
+                                "inputAttributes": [],
+                                "includeInEmailFieldSummaries": true,
+                                "emailFieldSummaryValue": null,
+                                "enableConditions": false,
+                                "conditions": null,
+                                "enableContentEncryption": false,
+                                "visibility": null,
+                                "builderNote": [],
+                                "builderLocked": false,
+                                "label": "Message",
+                                "handle": "message"
+                            },
+                            "instanceSettings": {
+                                "required": false
+                            }
+                        }
+                    ]
+                },
+                {
+                    "fields": [
+                        {
+                            "type": "verbb\\formie\\fields\\Agree",
+                            "uid": "89bd1b93-3bea-49a6-93df-95569edf5a60",
+                            "reference": "44f723c0-24de-4fcd-8521-ed753f179ca3",
+                            "definitionUid": "e4dc01e5-9b05-4ed3-af8c-5a27edb4bf24",
+                            "syncedDefinitionUid": null,
+                            "settings": {
+                                "description": [
+                                    {
+                                        "type": "paragraph",
+                                        "attrs": {
+                                            "textAlign": "start"
+                                        },
+                                        "content": [
+                                            {
+                                                "type": "text",
+                                                "text": "I have read and agree to the "
+                                            },
+                                            {
+                                                "type": "text",
+                                                "marks": [
+                                                    {
+                                                        "type": "link",
+                                                        "attrs": {
+                                                            "href": "\/privacy"
+                                                        }
+                                                    }
+                                                ],
+                                                "text": "privacy policy"
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "checkedValue": "Yes",
+                                "uncheckedValue": "No",
+                                "instructions": [],
+                                "enabled": true,
+                                "matchField": null,
+                                "placeholder": null,
+                                "defaultValue": false,
+                                "prefillQueryParam": null,
+                                "errorMessage": null,
+                                "validationMessages": [],
+                                "labelPosition": "verbb\\formie\\positions\\Hidden",
+                                "instructionsPosition": null,
+                                "errorMessagePosition": null,
+                                "cssClasses": null,
+                                "containerAttributes": [],
+                                "inputAttributes": [],
+                                "includeInEmailFieldSummaries": true,
+                                "emailFieldSummaryValue": null,
+                                "enableConditions": false,
+                                "conditions": null,
+                                "enableContentEncryption": false,
+                                "visibility": null,
+                                "builderNote": [],
+                                "builderLocked": false,
+                                "label": "Privacy",
+                                "handle": "privacy"
+                            },
+                            "instanceSettings": {
+                                "required": true
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "schemaVersion": 1,
+    "formieVersion": "4.0.5",
+    "dependencies": [
+        {
+            "kind": "submissionStatus",
+            "config": {
+                "name": "New",
+                "handle": "new",
+                "description": null,
+                "color": "turquoise",
+                "uid": "904cb3bc-04cd-42d5-8246-e9ca952bab1f"
+            }
+        },
+        {
+            "kind": "formStatus",
+            "config": {
+                "name": "Active",
+                "handle": "active",
+                "description": null,
+                "color": "turquoise",
+                "uid": "2da58dc6-bbc3-403b-bdcc-d6687b660715"
+            }
+        }
+    ]
+}

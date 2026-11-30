@@ -1,0 +1,33 @@
+{
+  "source": "https://fonts.google.com/metadata/fonts (2026-11-10): the opsz axis, [min, max]; left out, as Figma draws them static: Inter",
+  "fonts": {
+    "Ballet": [16,72],
+    "Big Shoulders": [10,72],
+    "Big Shoulders Inline": [10,72],
+    "Big Shoulders Stencil": [10,72],
+    "Bodoni Moda": [6,96],
+    "Bodoni Moda SC": [6,96],
+    "Bricolage Grotesque": [12,96],
+    "DM Sans": [9,40],
+    "Fraunces": [9,144],
+    "Google Sans": [17,18],
+    "Google Sans Flex": [1,144],
+    "Hedvig Letters Serif": [12,24],
+    "Imbue": [10,100],
+    "Jaro": [6,72],
+    "Literata": [7,72],
+    "Merriweather": [18,144],
+    "Montagu Slab": [16,144],
+    "Newsreader": [6,72],
+    "Nunito Sans": [6,12],
+    "Pathway Extreme": [8,144],
+    "Piazzolla": [8,30],
+    "Playfair": [5,1200],
+    "Roboto Flex": [8,144],
+    "Roboto Serif": [8,144],
+    "Source Serif 4": [8,60],
+    "Texturina": [12,72],
+    "TikTok Sans": [12,36],
+    "Truculenta": [12,72]
+  }
+}

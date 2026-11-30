@@ -1,0 +1,78 @@
+{
+    "handle": "home-teaser",
+    "nodes": {
+        "belowHeading": {
+            "base": "146:133",
+            "lg": "96:29"
+        },
+        "container": {
+            "base": "251:216",
+            "lg": "251:211"
+        },
+        "figcaption": {
+            "base": "146:143",
+            "lg": "96:39"
+        },
+        "heading": {
+            "base": "146:132",
+            "lg": "96:28"
+        },
+        "headingColumn": {
+            "base": "146:131",
+            "lg": "96:27"
+        },
+        "iconWrap": {
+            "base": "146:138",
+            "lg": "103:110"
+        },
+        "meetPremium": {
+            "base": "193:616",
+            "lg": "193:612"
+        },
+        "paragraph": {
+            "base": "146:134",
+            "lg": "96:30"
+        },
+        "play": {
+            "base": "146:139",
+            "lg": "96:36"
+        },
+        "playButton": {
+            "base": "146:137",
+            "lg": "103:109"
+        },
+        "playTriangle": {
+            "base": "193:656",
+            "lg": "193:654"
+        },
+        "player": {
+            "base": "146:136",
+            "lg": "96:35"
+        },
+        "section": {
+            "base": "146:130",
+            "lg": "96:26"
+        },
+        "video": {
+            "base": "291:226",
+            "lg": "291:220"
+        }
+    },
+    "schema": "figma-lock@1",
+    "snapshot": "d4cf5b9ebbec8cc2db5cfa531cbc1f70573cc12f",
+    "source": {
+        "fileKey": "8VW2gunA28l3ZGMtMl1Y9X",
+        "fileName": "Fields Library — Editor style guide",
+        "fingerprint": "192bb33d:c8984849657cdecd5c521a8a71e876816bf2e97d",
+        "image": "images/96-26.png",
+        "images": {
+            "base": "images/146-130.png",
+            "lg": "images/96-26.png"
+        },
+        "lastModified": "2026-11-12T12:00:47Z",
+        "nodeId": "96:40",
+        "rootName": "Dark teaser",
+        "variant": "Breakpoint=Desktop",
+        "version": "2420949031490369726"
+    }
+}

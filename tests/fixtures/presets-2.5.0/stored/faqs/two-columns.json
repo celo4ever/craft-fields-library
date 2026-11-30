@@ -1,0 +1,131 @@
+{
+    "component": "faqs",
+    "handle": "two-columns",
+    "variant": "two-columns",
+    "uid": "09c72879-f186-42e6-8134-b6df57140102",
+    "shippedHash": "ec5b976106dcc3c3a3db1134b61e05b8f48a21a4",
+    "settings": {
+        "nodes": {
+            "answer": {
+                "style": {
+                    "lineHeight": "relaxed",
+                    "textColor": "neutral-500",
+                    "textSize": "body-md"
+                }
+            },
+            "answerInner": {
+                "style": {
+                    "paddingBottom": "md",
+                    "paddingX": "md"
+                }
+            },
+            "answerWrap": {
+                "style": {
+                    "transition": "all",
+                    "transitionDuration": "300"
+                }
+            },
+            "card": {
+                "style": {
+                    "bgColor": "white",
+                    "borderColor": "neutral-200",
+                    "borderRadius": "md",
+                    "borderWidth": "thin"
+                }
+            },
+            "col": {
+                "style": {
+                    "spaceY": "6"
+                }
+            },
+            "grid": {
+                "style": {
+                    "containerDisplay": "grid",
+                    "gap": "lg",
+                    "gridCols": {
+                        "lg": "2"
+                    }
+                }
+            },
+            "heading": {
+                "style": {
+                    "alignItems": "center",
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "xs",
+                    "textAlign": "center"
+                }
+            },
+            "heading.chip": {
+                "style": {
+                    "alignItems": "center",
+                    "containerDisplay": "inline",
+                    "fontWeight": "semibold",
+                    "letterSpacing": "widest",
+                    "textColor": "primary-500",
+                    "textSize": "caption",
+                    "textTransform": "uppercase"
+                }
+            },
+            "heading.description": {
+                "style": {
+                    "lineHeight": "relaxed",
+                    "textColor": "neutral-500",
+                    "textSize": "body-md"
+                }
+            },
+            "heading.subtitle": {
+                "style": {
+                    "fontWeight": "medium",
+                    "textColor": "neutral-600",
+                    "textSize": "body-lg"
+                }
+            },
+            "heading.title": {
+                "style": {
+                    "fontWeight": "bold",
+                    "lineHeight": "tight",
+                    "textColor": "neutral-800",
+                    "textSize": "h2"
+                }
+            },
+            "question": {
+                "extra": "outline-none focus-visible:ring-2 focus-visible:ring-[var(--fl-primary-500)]",
+                "style": {
+                    "alignItems": "center",
+                    "containerDisplay": "flex",
+                    "cursor": "pointer",
+                    "fontWeight": "semibold",
+                    "imageWidth": "full",
+                    "paddingX": "md",
+                    "paddingY": "md",
+                    "textAlign": "left",
+                    "textColor": "neutral-800",
+                    "textSize": "body-md"
+                }
+            },
+            "section": {
+                "style": {
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "xl",
+                    "paddingX": {
+                        "base": "md",
+                        "md": "lg"
+                    }
+                }
+            },
+            "wrapper": {
+                "style": {
+                    "centerX": "auto"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

@@ -1,0 +1,55 @@
+# Hover
+
+A hover look is how an element changes while the visitor's pointer is over it, and it doesn't have to be over the element itself. For example, an image can zoom when the pointer is anywhere on its card, or an arrow can move when it's anywhere on the block.
+
+## The Hover tab
+
+Select an element and switch the panel from **Base** to **Hover**. The Hover tab shows only the settings that can change on hover, and the preview shows the element hovered, so you see the result as you set it. These settings can change:
+
+- colours: background, text, border, outline, underline, and an icon's fill and stroke;
+- stroke, shadow, opacity, blur and background blur;
+- scale, rotation, slant and movement;
+- the motion it plays, which [Motion](motion.md) describes.
+
+Set a value here as you would on **Base**. It applies while the pointer is over the element, at the breakpoints where you set it.
+
+The first hover value you set also adds a transition, so the change animates instead of jumping. The transition covers all properties, over 200 ms. Change it in the **Transition** section, with **Transition**, **Duration**, **Easing** and **Delay**.
+
+A button has three more tabs, **Focus**, **Disabled** and **Pressed**, for its look while it has the keyboard focus, is turned off or is being pressed. A form's fields have states of their own too. A tab of the Tabs block has **Active**, its look while its panel shows, and so do the buttons of the Pricing block's billing switch, while their prices show. A carousel's dot has **Current slide**, its look while its slide is in view.
+
+Other elements have a tab for each look the page's script gives them: **Open** on a FAQ's question or the nav's menu button, **Paused** on a pause control, **Scrolled** and **Hidden on scroll** on the nav, **Ended** on a countdown and **Current** on a table of contents link. Each tab shows only on the elements that take it, and [The runtime](../reference/runtime.md) describes what sets each look.
+
+## What the hover follows
+
+**Activates on**, at the top of the Hover tab, says where the pointer has to be for the element to change:
+
+| Choice | The element changes when the pointer is over… | Offered on |
+|---|---|---|
+| **This element** | the element itself | every element |
+| **The item** | the card or list item it sits in | elements inside a card or a list item |
+| **The component** | the whole block | elements of a module or a global, below its root |
+
+So a card's image can zoom when the visitor points anywhere on the card, or a Hero's arrow can move when the visitor points anywhere on the Hero. When you switch the choice, the element's hover values move with it, so you don't have to set them again. The **i** button next to **Activates on** shows what each choice does.
+
+![The Hover tab of the Hero's title: Activates on, with This element and The component](../images/hover-activates-on.png)
+
+## Buttons on a hovered card
+
+A button or a link takes its whole look from its style preset, as [Style presets](style-presets.md) explains, so you don't recolour it on a card's hover. You swap its style instead. Under **The item** or **The component**, **Style preset while hovered** gives it another style while its card or block is hovered. For example, a dark button can turn light when the visitor points at its card. **Keep its own style** leaves it as it is.
+
+## Hover animations
+
+**Hover animation** adds an effect that no single property can make:
+
+- **Animation**, for an element: **Fill slide**, **Icon slide** or **Text swap**.
+- **Link animation**, for a link: **Underline slide**, **Underline rise**, **Icon slide** or **Text swap**.
+
+Once you choose one, its parts appear under it, each starting at the animation's own value:
+
+- **Fill colour**, for a fill slide.
+- **Grows from**, the side a fill or an underline grows from.
+- **Icon distance**, how far an icon slide moves the icon.
+- **Gap in the layers**, the space between the label and its icon in a text swap.
+- **Animation duration** and **Animation easing**, for every animation.
+
+The **Background** section of the Hover tab can also swap the element's background image. Animations and the hover background image belong to the element itself, so they're only offered under **This element**.

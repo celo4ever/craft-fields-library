@@ -1,0 +1,25 @@
+{
+  "name": "craft-fields-library-editor",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.editor.json",
+    "build:editor": "vite build -c vite.editor.config.ts",
+    "dev:editor": "vite build -c vite.editor.config.ts --watch"
+  },
+  "devDependencies": {
+    "@capsizecss/metrics": "4.5.0",
+    "@vitejs/plugin-vue": "6.0.11",
+    "@vue/test-utils": "2.6.0",
+    "axe-core": "4.14.1",
+    "bootstrap-icons": "1.13.2",
+    "happy-dom": "21.0.4",
+    "pinia": "4.1.0",
+    "typescript": "^6.0.3",
+    "vite": "8.4.0",
+    "vitest": "5.1.2",
+    "vue": "3.5.46",
+    "vue-tsc": "3.3.14"
+  }
+}

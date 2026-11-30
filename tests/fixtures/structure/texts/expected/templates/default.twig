@@ -1,0 +1,14 @@
+{#-
+  text-kinds · default. Generated from structure.json by Structure mode (docs/specs/STRUCTURE-MODE.md): change it in
+  the preset editor's Structure mode, never by hand.
+
+  Context: c (node classes), p (props), t, o, r, s, fl, meta. Every element renders through fl.attrs(c, '<id>'),
+  a text writes its tag with c.tag('<id>'), and each part renders only when it is visible and has content.
+-#}
+<div {{ fl.attrs(c, 'root') }}>
+	{% if c.visible('headline') and p.headline is not empty %}<{{ c.tag('headline') }} {{ fl.attrs(c, 'headline') }}>{{ fl.inline(p.headline) }}</{{ c.tag('headline') }}>{% endif %}
+	{% if c.visible('intro') and p.intro is not empty %}<{{ c.tag('intro') }} {{ fl.attrs(c, 'intro') }}>{{ p.intro|nl2br }}</{{ c.tag('intro') }}>{% endif %}
+	{% if c.visible('summary') and p.summary is not empty %}<{{ c.tag('summary') }} {{ fl.attrs(c, 'summary') }}>{{ p.summary|nl2br }}</{{ c.tag('summary') }}>{% endif %}
+	{% if c.visible('body') and p.body is not empty %}<div {{ fl.attrs(c, 'body') }}>{{ p.body }}</div>{% endif %}
+	{% if c.visible('note') and p.note is not empty %}<{{ c.tag('note') }} {{ fl.attrs(c, 'note') }}>{{ fl.inline(p.note) }}</{{ c.tag('note') }}>{% endif %}
+</div>

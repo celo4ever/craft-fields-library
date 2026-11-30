@@ -1,0 +1,41 @@
+{
+    "component": "link-style",
+    "handle": "secondary",
+    "name": "Secondary",
+    "variant": "default",
+    "uid": "d432a57a-c96e-41b3-aed8-bd4fa51a8601",
+    "sortOrder": 1,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "link": {
+                "style": {
+                    "textSize": "text-sm",
+                    "fontWeight": "medium",
+                    "textColor": {
+                        "base": "ink-muted",
+                        "hover": "ink"
+                    },
+                    "textDecoration": "always",
+                    "textDecorationThickness": "thin",
+                    "textDecorationColor": {
+                        "base": "neutral-300",
+                        "hover": "ink-muted"
+                    },
+                    "transition": "all",
+                    "transitionDuration": "200"
+                },
+                "extra": "underline-offset-4"
+            },
+            "icon": {
+                "style": {
+                    "visibility": "hidden"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

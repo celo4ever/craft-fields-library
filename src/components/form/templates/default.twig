@@ -1,0 +1,25 @@
+{#-
+  form · default.
+
+  An optional title and description, and a form of the site's forms plugin chosen per block
+  (docs/internal/integrations/FORMS-PLUGINS.md §18.5). The preset places them: the title above the form, or beside it.
+
+  Context: c (node classes), p (props: heading.title|description, form), t, o, r, s, fl, meta.
+  Nodes: section > layout > content > heading (title, description), and form.
+
+  The form fragment renders the plugin's markup, or nothing without a form; the preview shows the plugin's first form,
+  or a neutral sample without one.
+  Heading parts render only when they have text (N25), and the description in a div (N3).
+-#}
+<div {{ fl.attrs(c, 'section') }}>
+	{% block before %}{% endblock %}
+	<div {{ fl.attrs(c, 'layout') }}>
+		{% if c.visible('content') %}
+			<div {{ fl.attrs(c, 'content') }}>
+				{% include '_fl/_fragments/heading.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'heading'} only %}
+			</div>
+		{% endif %}
+		{% include '_fl/_fragments/form.twig' with {c: c, fl: fl, meta: meta, s: s, id: 'form', form: p.form} only %}
+	</div>
+	{% block after %}{% endblock %}
+</div>

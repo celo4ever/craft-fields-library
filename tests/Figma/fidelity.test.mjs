@@ -1,0 +1,413 @@
+// What Verify measures (resources/figma/fidelity.js), shared by its host shooter and the CP's «Check automatically»:
+// the nodes a render must place, read from real plans; the comparison of measured boxes, each from what places it;
+// the range widths and checks.
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { LOOK, TOLERANCE, compare, compareLooks, deltaE2000, nodesById, parseColor, parseShadows, rangeProblems, rangeWidths, targetsOf, widthsOf } from '../../resources/figma/fidelity.js';
+
+// The real plans read here are the design kits' fixtures, which only the makers' private repository holds, cloned at
+// docs/internal/ (tests/Figma/support.php, FL_FG_PRIVATE); their tests are skipped where it is not.
+const kits = join(dirname(fileURLToPath(import.meta.url)), '../../docs/internal/fixtures/figma');
+const itKit = it.skipIf(!existsSync(kits));
+const fixture = (name) => JSON.parse(readFileSync(join(kits, `${name}/expected/structure.json`), 'utf8'));
+const box = (x, y, w, h) => ({ x, y, w, h });
+
+describe('the nodes a render must place (targetsOf)', () => {
+  // The bench's node count of a fixture is its targets at every version (tests/fixtures/figma/bench.json).
+  const benchNodes = (name) => JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../fixtures/figma/bench.json'), 'utf8')).fixtures[name].nodes;
+
+  itKit('counts a list inside a list once per inner item, as the bench measures Area\'s comparison', () => {
+    const structure = fixture('area-comparison');
+    const { targets } = targetsOf(structure);
+
+    expect(targets.length * Object.keys(widthsOf(structure)).length).toBe(benchNodes('area-comparison'));
+    expect(new Set(targets.map((t) => t.key)).size).toBe(targets.length);
+  });
+
+  itKit('matches a node a switch shows to its items by its list\'s template, as Ilumnia\'s pricing cards', () => {
+    const structure = fixture('ilumnia-pricing');
+    const { targets, switched } = targetsOf(structure);
+
+    expect(targets.length * Object.keys(widthsOf(structure)).length).toBe(benchNodes('ilumnia-pricing'));
+    expect(Object.keys(switched).length).toBeGreaterThan(0);
+    expect(Object.values(switched).every((template) => nodesById(structure)[template].list)).toBe(true);
+  });
+
+  itKit('boxes a menu panel\'s nodes only while the menu is open', () => {
+    const structure = fixture('area-nav');
+    const panel = targetsOf(structure).targets.find((t) => nodesById(structure)[t.id].menu?.panel);
+
+    expect(panel.box('base')).toBeNull();
+    expect(panel.openBox('base')).not.toBeNull();
+  });
+
+  itKit('gives each target the one it lies in: the same item in its list, the outer item for a list inside a list', () => {
+    const structure = fixture('area-comparison');
+    const { targets } = targetsOf(structure);
+    const byKey = Object.fromEntries(targets.map((t) => [t.key, t]));
+    const rows = targets.filter((t) => t.id === 'row2');
+    const inside = (c, p) => c.x >= p.x - 1 && c.y >= p.y - 1 && c.x + c.w <= p.x + p.w + 1 && c.y + c.h <= p.y + p.h + 1;
+
+    expect(rows.map((t) => t.parent)).toEqual([...Array(6).fill('rows2'), ...Array(6).fill('rows2#2')]);
+    for (const row of rows) {
+      for (const bp of Object.keys(widthsOf(structure))) {
+        const [child, parent] = [row.box(bp), byKey[row.parent].box(bp)];
+        if (child !== null && parent !== null) expect(inside(child, parent)).toBe(true);
+      }
+    }
+    const services = targetsOf(fixture('ilumnia-services')).targets;
+    expect(services.find((t) => t.key === 'section').parent).toBeNull();
+    expect(services.find((t) => t.key === 'cardService#3').parent).toBe('cards');
+    expect(services.find((t) => t.key === 'serviceHeading#3').parent).toBe('cardService#3');
+  });
+
+  it('stacks a node after its previous sibling only in an auto layout from its start, unwrapped, in its flow', () => {
+    const layout = (direction, justify = 'start', wrap = false) => ({ base: { mode: 'flex', direction, justify, wrap } });
+    const node = (id, parent, extra = {}) => ({ id, parent, children: [], size: { base: { box: box(0, 0, 10, 10) } }, ...extra });
+    const { targets } = targetsOf({ nodes: [
+      node('root', null, { layout: layout('column') }),
+      node('stacked', 'root'),
+      node('pinned', 'root', { position: { base: { fill: false, h: 'start', v: 'start', inset: [0, 0, 0, 0] } } }),
+      node('row', 'root', { layout: layout('row') }),
+      node('inRow', 'row'),
+      node('spaced', 'root', { layout: layout('row', 'between') }),
+      node('inSpaced', 'spaced'),
+      node('wrapped', 'root', { layout: layout('row', 'start', true) }),
+      node('inWrapped', 'wrapped'),
+      node('grid', 'root', { layout: { base: { mode: 'grid' } } }),
+      node('inGrid', 'grid'),
+    ] });
+    const axis = Object.fromEntries(targets.map((t) => [t.key, t.axis('base')]));
+
+    expect(axis).toEqual({ root: null, stacked: 'y', pinned: null, row: 'y', inRow: 'x', spaced: 'y', inSpaced: null, wrapped: 'y', inWrapped: null, grid: 'y', inGrid: null });
+  });
+});
+
+describe('the design widths and the range (widthsOf, rangeWidths)', () => {
+  itKit('takes each version\'s width from its root, and checks every range end but the design width', () => {
+    expect(widthsOf(fixture('area-features'))).toEqual({ base: 375, md: 800, lg: 1280 });
+    expect(rangeWidths({ base: 375, md: 800, lg: 1280 })).toEqual({ base: [360, 767], md: [768, 1023], lg: [1024, 1920] });
+    expect(rangeWidths({ base: 390, lg: 1440 })).toEqual({ base: [360, 1023], lg: [1024, 1920] });
+  });
+});
+
+describe('the comparison (compare)', () => {
+  // A target as targetsOf() gives it: its Figma box, the key it lies in and the axis that one stacks it on.
+  const target = (key, figma, parent = null, axis = null) => {
+    const [id, n] = key.split('#');
+    return { key, id, item: n === undefined ? 0 : Number(n) - 1, menu: false, parent, axis: () => axis, box: () => figma, openBox: () => figma };
+  };
+
+  it('is ok within the tolerance, off past it, missing where Figma has the node and shown where it has none', () => {
+    const targets = [
+      target('title', box(10, 10, 100, 40)),
+      target('cta', box(10, 60, 80, 40)),
+      target('gone', box(0, 0, 10, 10)),
+      target('extra', null),
+      target('item#2', box(0, 100, 50, 50)),
+    ];
+    const nodes = compare(targets, {
+      title: [box(10 + TOLERANCE, 10, 100, 40)],
+      cta: [box(10, 60 + TOLERANCE + 1, 80, 40)],
+      gone: [box(0, 0, 0, 0)],
+      extra: [box(0, 0, 5, 5)],
+      item: [box(0, 0, 50, 50), box(0, 100.004, 50, 50)],
+    }, 'base');
+
+    expect(nodes.title).toMatchObject({ ok: true, off: TOLERANCE, moved: { x: 0, y: 0 } });
+    expect(nodes.cta).toMatchObject({ ok: false, off: TOLERANCE + 1, delta: { x: 0, y: TOLERANCE + 1, w: 0, h: 0 } });
+    expect(nodes.gone).toMatchObject({ ok: false, render: null, delta: null, moved: null });
+    expect(nodes.extra).toMatchObject({ ok: false, figma: null });
+    expect(nodes['item#2']).toMatchObject({ ok: true, render: { x: 0, y: 100, w: 50, h: 50 } });
+  });
+
+  it('counts a shift once: in the element that grows, and in every container it grows, not in what it pushes', () => {
+    // Three cards in a column, each 3 px taller than in Figma, as Ilumnia's Services on phones.
+    const targets = [
+      target('list', box(0, 0, 100, 300)),
+      target('card', box(0, 0, 100, 100), 'list', 'y'),
+      target('card#2', box(0, 100, 100, 100), 'list', 'y'),
+      target('card#3', box(0, 200, 100, 100), 'list', 'y'),
+      target('title#3', box(10, 210, 80, 20), 'card#3', 'y'),
+    ];
+    const nodes = compare(targets, {
+      list: [box(0, 0, 100, 309)],
+      card: [box(0, 0, 100, 103), box(0, 103, 100, 103), box(0, 206, 100, 103)],
+      title: [null, null, box(10, 216, 80, 20)],
+    }, 'base');
+
+    expect(nodes.list).toMatchObject({ ok: false, off: 9 });
+    expect(nodes['card#2']).toMatchObject({ ok: true, off: 3, moved: { x: 0, y: 3 } });
+    expect(nodes['card#3']).toMatchObject({ ok: true, off: 3, delta: { x: 0, y: 6, w: 0, h: 3 }, moved: { x: 0, y: 6 } });
+    expect(nodes['title#3']).toMatchObject({ ok: true, off: 0, moved: { x: 0, y: 6 } });
+  });
+
+  it('counts a padding in the first element it moves, and a gap in every element after it', () => {
+    const column = (render) => compare([
+      target('stack', box(0, 0, 100, 100)),
+      target('a', box(0, 0, 100, 20), 'stack', 'y'),
+      target('b', box(0, 30, 100, 20), 'stack', 'y'),
+      target('c', box(0, 60, 100, 20), 'stack', 'y'),
+    ], { stack: [box(0, 0, 100, 100)], a: [render[0]], b: [render[1]], c: [render[2]] }, 'base');
+
+    const padded = column([box(0, 6, 100, 20), box(0, 36, 100, 20), box(0, 66, 100, 20)]);
+    expect([padded.a.off, padded.b.off, padded.c.off]).toEqual([6, 0, 0]);
+    const spaced = column([box(0, 0, 100, 20), box(0, 36, 100, 20), box(0, 72, 100, 20)]);
+    expect([spaced.a.off, spaced.b.off, spaced.c.off]).toEqual([0, 6, 6]);
+  });
+
+  it('measures a node its parent does not stack from its start (centred, spaced, wrapped, a grid, absolute) from that parent', () => {
+    const nodes = compare([
+      target('row', box(0, 0, 300, 100)),
+      target('a', box(0, 0, 100, 20), 'row'),
+      target('b', box(0, 30, 100, 20), 'row'),
+      target('label', box(10, 35, 80, 10), 'b', 'y'),
+    ], { row: [box(0, 0, 300, 100)], a: [box(0, 0, 100, 30)], b: [box(0, 40, 100, 20)], label: [box(10, 45, 80, 10)] }, 'base');
+
+    expect(nodes.b).toMatchObject({ ok: false, off: 10, moved: { x: 0, y: 0 } });
+    expect(nodes.label).toMatchObject({ ok: true, off: 0, moved: { x: 0, y: 10 } });
+  });
+
+  it('places a node from its closest ancestor measured, and the root from nothing', () => {
+    const nodes = compare([
+      target('root', box(0, 0, 300, 100)),
+      target('gone', box(10, 10, 100, 50), 'root', 'y'),
+      target('inside', box(20, 20, 50, 20), 'gone', 'y'),
+    ], { root: [box(6, 0, 300, 100)], gone: [box(0, 0, 0, 0)], inside: [box(26, 20, 50, 20)] }, 'base');
+
+    expect(nodes.root).toMatchObject({ ok: false, off: 6, moved: { x: 0, y: 0 } });
+    expect(nodes.inside).toMatchObject({ ok: true, off: 0, moved: { x: 6, y: 0 } });
+  });
+
+  it('compares the open menu\'s nodes with their open boxes, the panel from nothing when its parent is not compared', () => {
+    const panel = { ...target('panel', null, 'nav', 'y'), menu: true, openBox: () => box(0, 60, 375, 300) };
+    const nodes = compare([panel], { panel: [box(0, 62, 375, 300)] }, 'base', true);
+
+    expect(nodes.panel).toMatchObject({ ok: true, off: 2, moved: { x: 0, y: 0 } });
+  });
+});
+
+describe('the range check (rangeProblems)', () => {
+  const layout = (scroll, nodes) => ({ scroll, nodes });
+  const byId = { section: { id: 'section', parent: null }, a: { id: 'a', parent: 'section' }, b: { id: 'b', parent: 'section' } };
+
+  it('reports what goes wrong between the versions that does not at the design width', () => {
+    const design = layout(375, [
+      { id: 'section', parent: null, box: { l: 0, t: 0, r: 375, b: 200 } },
+      { id: 'a', parent: 0, box: { l: 10, t: 10, r: 180, b: 50 } },
+      { id: 'b', parent: 0, box: { l: 190, t: 10, r: 360, b: 50 } },
+    ]);
+    const at = layout(372, [
+      { id: 'section', parent: null, box: { l: 0, t: 0, r: 360, b: 200 } },
+      { id: 'a', parent: 0, box: { l: 10, t: 10, r: 200, b: 50 } },
+      { id: 'b', parent: 0, box: { l: 190, t: 10, r: 370, b: 50 } },
+    ]);
+
+    expect(rangeProblems(byId, design, at, 360, 'base')).toEqual([
+      { kind: 'overflow', by: 12 },
+      { kind: 'escape', node: 'b', parent: 'section', by: 10 },
+      { kind: 'collision', node: 'a', with: 'b', by: 10 },
+    ]);
+    expect(rangeProblems(byId, design, design, 375, 'base')).toEqual([]);
+  });
+});
+
+describe('the colour difference (deltaE2000)', () => {
+  // Sharma, Wu and Dalal's test data (2005): pairs 1, 7, 17 and 25.
+  it('gives the published CIEDE2000 values', () => {
+    expect(deltaE2000([50, 2.6772, -79.7751], [50, 0, -82.7485])).toBeCloseTo(2.0425, 4);
+    expect(deltaE2000([50, 0, 0], [50, -1, 2])).toBeCloseTo(2.3669, 4);
+    expect(deltaE2000([50, 2.5, 0], [73, 25, -18])).toBeCloseTo(27.1492, 4);
+    expect(deltaE2000([60.2574, -34.0099, 36.2677], [60.4626, -34.1751, 39.4387])).toBeCloseTo(1.2644, 4);
+  });
+});
+
+describe('a computed colour (parseColor)', () => {
+  it('reads every syntax a browser computes, and nothing else', () => {
+    expect(parseColor('rgb(32, 33, 31)')).toEqual({ r: 32, g: 33, b: 31, a: 1 });
+    expect(parseColor('rgba(0, 0, 0, 0.5)')).toEqual({ r: 0, g: 0, b: 0, a: 0.5 });
+    expect(parseColor('rgb(32 33 31 / 50%)')).toEqual({ r: 32, g: 33, b: 31, a: 0.5 });
+    expect(parseColor('color(srgb 1 0 0.5)')).toEqual({ r: 255, g: 0, b: 127.5, a: 1 });
+    expect(parseColor('#3154e980')).toEqual({ r: 49, g: 84, b: 233, a: 128 / 255 });
+    expect(parseColor('transparent')).toEqual({ r: 0, g: 0, b: 0, a: 0 });
+    expect(parseColor('display-p3(1 0 0)')).toBeNull();
+    const red = parseColor('oklch(62.8% 0.2577 29.23)');
+    expect([red.r, red.g, red.b].map(Math.round)).toEqual([255, 0, 0]);
+  });
+});
+
+describe('the comparison of looks (compareLooks)', () => {
+  const text = (over = {}) => ({ color: { hex: '#20211f', opacity: 1, type: 'solid', variable: null }, sizePx: 16, weight: 500, lineHeight: { unit: 'percent', value: 150 }, letterSpacingPx: -0.4, mixed: false, ...over });
+  const target = (key, look, figma = box(0, 0, 100, 24)) => {
+    const [id, n] = key.split('#');
+    return { key, id, item: n === undefined ? 0 : Number(n) - 1, menu: false, parent: null, axis: () => null, box: () => figma, openBox: () => figma, look: () => look };
+  };
+  const style = (over = {}) => ({ w: 100, h: 24, color: 'rgb(32, 33, 31)', background: 'rgba(0, 0, 0, 0)', fontSize: '16px', fontWeight: '500', lineHeight: '24px', letterSpacing: '-0.4px', visibility: 'visible', opacity: '1', ...over });
+  const check = (result, prop) => result.checks.find((c) => c.prop === prop);
+
+  it('passes a text drawn as Figma declares it, and each type property at the edge of LOOK', () => {
+    const looks = compareLooks([target('title', { role: 'text', text: text(), fills: [], opacity: 1 })], { title: [style({ fontSize: `${16 + LOOK.sizePx}px`, lineHeight: `${24 + LOOK.lineHeightPx}px`, letterSpacing: `${-0.4 - LOOK.letterSpacingPx}px` })] }, 'base');
+
+    expect(looks.title.ok).toBe(true);
+    expect(looks.title.checks.map((c) => c.prop)).toEqual(['visibility', 'colour', 'size', 'weight', 'lineHeight', 'letterSpacing']);
+  });
+
+  it('fails each type property just past LOOK, naming both values', () => {
+    const looks = compareLooks([target('title', { role: 'text', text: text(), fills: [], opacity: 1 })], { title: [style({ fontSize: '16.6px', fontWeight: '400', lineHeight: '25.5px', letterSpacing: '-0.55px' })] }, 'base');
+
+    expect(looks.title.ok).toBe(false);
+    expect(check(looks.title, 'size')).toMatchObject({ figma: 16, render: 16.6, ok: false });
+    expect(check(looks.title, 'weight')).toMatchObject({ figma: 500, render: 400, ok: false });
+    expect(check(looks.title, 'lineHeight')).toMatchObject({ figma: 24, render: 25.5, ok: false });
+    expect(check(looks.title, 'letterSpacing')).toMatchObject({ figma: -0.4, render: -0.55, ok: false });
+  });
+
+  it('fails a list item drawn with the template\'s colour, against its own instance\'s', () => {
+    // Pricing's Premium title is blue in Figma; the fused list drew Basic's ink.
+    const targets = [target('title', { role: 'text', text: text(), fills: [], opacity: 1 }), target('title#2', { role: 'text', text: text({ color: { hex: '#3154e9', opacity: 1, type: 'solid' } }), fills: [], opacity: 1 })];
+    const looks = compareLooks(targets, { title: [style(), style()] }, 'lg');
+
+    expect(looks.title.ok).toBe(true);
+    expect(looks['title#2'].ok).toBe(false);
+    expect(check(looks['title#2'], 'colour')).toMatchObject({ figma: '#3154e9', render: '#20211f', ok: false });
+  });
+
+  it('folds the fill\'s and the layer\'s opacity into the colour, composited over white', () => {
+    const faded = { role: 'text', text: text({ color: { hex: '#000000', opacity: 0.5, type: 'solid' } }), fills: [], opacity: 1 };
+
+    expect(check(compareLooks([target('note', faded)], { note: [style({ color: 'rgba(0, 0, 0, 0.5)' })] }, 'base').note, 'colour').ok).toBe(true);
+    expect(check(compareLooks([target('note', faded)], { note: [style({ color: 'rgb(0, 0, 0)', opacity: '0.5' })] }, 'base').note, 'colour').ok).toBe(true);
+    expect(check(compareLooks([target('note', faded)], { note: [style({ color: 'rgb(0, 0, 0)' })] }, 'base').note, 'colour')).toMatchObject({ figma: '#000000 50%', render: '#000000', ok: false });
+  });
+
+  it('compares a container\'s one solid fill with its background, and skips what it cannot compare, saying why', () => {
+    const solid = { type: 'solid', hex: '#fafaf8', opacity: 1 };
+    const targets = [
+      target('panel', { role: 'container', text: null, fills: [solid], opacity: 1 }),
+      target('band', { role: 'container', text: null, fills: [{ type: 'gradient', stops: [] }], opacity: 1 }),
+      target('cta', { role: 'button', text: null, fills: [], opacity: 1 }),
+      target('arrow', { role: 'icon', text: null, fills: [], opacity: 1 }),
+      target('rich', { role: 'text', text: text({ mixed: true }), fills: [], opacity: 1 }),
+      target('auto', { role: 'text', text: text({ lineHeight: { unit: 'auto', value: null } }), fills: [], opacity: 1 }),
+      target('plain', { role: 'container', text: null, fills: [], opacity: 1 }),
+    ];
+    const looks = compareLooks(targets, Object.fromEntries(targets.map((t) => [t.id, [style({ background: t.id === 'panel' ? 'rgb(250, 250, 248)' : 'rgba(0, 0, 0, 0)' })]])), 'base');
+
+    expect(check(looks.panel, 'background')).toMatchObject({ figma: '#fafaf8', render: '#fafaf8', ok: true });
+    expect(check(looks.band, 'background').skipped).toBe('a gradient fill');
+    expect(looks.cta.checks.map((c) => c.prop)).toEqual(['visibility']);
+    expect(check(looks.arrow, 'colour').skipped).toBe('an icon: its drawing');
+    expect(check(looks.rich, 'type').skipped).toBe('mixed runs');
+    expect(check(looks.auto, 'lineHeight').skipped).toBe('auto');
+    expect(looks.plain.checks.map((c) => c.prop)).toEqual(['visibility']);
+    expect(Object.values(looks).every((look) => look.ok)).toBe(true);
+  });
+
+  const edge = (over = {}) => ({ strokes: [], widths: [0, 0, 0, 0], radius: [0, 0, 0, 0], effects: [], ...over });
+  const grey = { type: 'solid', hex: '#e9e9e9', opacity: 1 };
+  const flat = { borderWidths: ['0px', '0px', '0px', '0px'], borderColors: [], outlineWidth: '0px', outlineColor: '', outlineStyle: 'none', boxShadow: 'none', radii: [0, 0, 0, 0] };
+  const card = (over = {}) => ({ role: 'container', text: null, fills: [{ type: 'solid', hex: '#ffffff', opacity: 1 }], opacity: 1, edge: edge(over) });
+  const edges = (look, styleOver) => compareLooks([target('card', look, box(0, 0, 200, 100))], { card: [style({ w: 200, h: 100, background: 'rgb(255, 255, 255)', ...flat, ...styleOver })] }, 'base').card;
+
+  it('compares a stroke per side, drawn as a border, an outline or the stroke group\'s inset layers, at the edge of LOOK', () => {
+    const top = card({ strokes: [grey], widths: [0.5, 0, 0, 0] });
+
+    expect(check(edges(top, { boxShadow: 'rgb(233, 233, 233) 0px 0.5px 0px 0px inset' }), 'stroke')).toMatchObject({ figma: '0.5 0 0 0 #e9e9e9', ok: true });
+    expect(check(edges(card({ strokes: [grey], widths: [1, 1, 1, 1] }), { borderWidths: ['1px', '1px', '1px', '1px'], borderColors: Array(4).fill('rgb(233, 233, 233)') }), 'stroke').ok).toBe(true);
+    expect(check(edges(card({ strokes: [grey], widths: [1, 1, 1, 1] }), { outlineWidth: '1.5px', outlineColor: 'rgb(233, 233, 233)', outlineStyle: 'solid' }), 'stroke').ok).toBe(true);
+    expect(check(edges(card({ strokes: [grey], widths: [1, 1, 1, 1] }), { borderWidths: ['1.6px', '1px', '1px', '1px'], borderColors: Array(4).fill('rgb(233, 233, 233)') }), 'stroke').ok).toBe(false);
+    // Another colour, a side Figma does not draw, and a stroke the render lacks.
+    expect(check(edges(top, { boxShadow: 'rgb(0, 0, 0) 0px 0.5px 0px 0px inset' }), 'stroke').ok).toBe(false);
+    expect(check(edges(top, { boxShadow: 'rgb(233, 233, 233) 0px 0.5px 0px 0px inset, rgb(233, 233, 233) 0px -0.5px 0px 0px inset' }), 'stroke').ok).toBe(false);
+    expect(check(edges(top, {}), 'stroke')).toMatchObject({ render: '0 0 0 0', ok: false });
+    // A gradient stroke is skipped; a translucent one, which the borders draw opaque, is compared by its widths.
+    expect(check(edges(card({ strokes: [{ type: 'gradient', stops: [] }], widths: [1, 1, 1, 1] }), {}), 'stroke').skipped).toBe('a gradient stroke');
+    expect(check(edges(card({ strokes: [{ ...grey, opacity: 0.5 }], widths: [1, 0, 0, 0] }), { borderWidths: ['1px', '0px', '0px', '0px'], borderColors: ['rgb(0, 0, 0)'] }), 'stroke').ok).toBe(true);
+  });
+
+  it('compares each corner\'s radius, clamped to half the box, only on an element that paints', () => {
+    const round = card({ radius: [12, 12, 0, 0] });
+
+    expect(check(edges(round, { radii: [12 + LOOK.radiusPx, 12, 0, 0] }), 'radius')).toMatchObject({ figma: '12 12 0 0', ok: true });
+    expect(check(edges(round, { radii: [14, 12, 0, 0] }), 'radius').ok).toBe(false);
+    // A pill: Figma's 999 and the render's infinite radius are both half its height.
+    expect(check(edges(card({ radius: [999, 999, 999, 999] }), { radii: [3.4e38, 3.4e38, 3.4e38, 3.4e38] }), 'radius')).toMatchObject({ figma: '50 50 50 50', render: '50 50 50 50', ok: true });
+    // An ellipse is round whatever its corners say.
+    expect(check(edges({ ...card(), role: 'shape', shape: 'ellipse' }, { radii: [50, 50, 50, 50] }), 'radius')).toMatchObject({ figma: '50 50 50 50', ok: true });
+    // A radius on a frame that paints nothing shows nowhere.
+    expect(edges({ ...round, fills: [] }, { radii: [0, 0, 0, 0] }).checks.map((c) => c.prop)).not.toContain('radius');
+  });
+
+  it('compares the shadows, drop and inner, by their offsets, blur, spread and colour, apart from the stroke\'s layers', () => {
+    const lifted = card({ effects: [{ type: 'shadow', x: 0, y: -4, blur: 20, spread: 0, hex: '#000000', opacity: 0.1 }] });
+
+    expect(check(edges(lifted, { boxShadow: 'rgba(0, 0, 0, 0.1) 0px -4px 20px 0px' }), 'shadow')).toMatchObject({ figma: '0 -4 20 0 #000000 10%', ok: true });
+    expect(check(edges(lifted, { boxShadow: 'rgba(0, 0, 0, 0.1) 0px -4px 22px 0px' }), 'shadow').ok).toBe(false);
+    expect(check(edges(lifted, { boxShadow: 'rgba(0, 0, 0, 0.4) 0px -4px 20px 0px' }), 'shadow').ok).toBe(false);
+    expect(check(edges(lifted, {}), 'shadow')).toMatchObject({ render: 'none', ok: false });
+    // Tailwind's unset shadow and ring variables compose transparent layers of no size, which draw nothing.
+    const composed = 'rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px -4px 20px 0px';
+    expect(check(edges(lifted, { boxShadow: composed }), 'shadow').ok).toBe(true);
+    expect(edges(card(), { boxShadow: 'rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px' }).checks.map((c) => c.prop)).not.toContain('shadow');
+    // The stroke group's layer and the node's shadow in one box-shadow: each read by its own check.
+    const both = card({ strokes: [grey], widths: [0.5, 0, 0, 0], effects: lifted.edge.effects });
+    const result = edges(both, { boxShadow: 'rgba(0, 0, 0, 0.1) 0px -4px 20px 0px, rgb(233, 233, 233) 0px 0.5px 0px 0px inset' });
+    expect([check(result, 'stroke').ok, check(result, 'shadow').ok]).toEqual([true, true]);
+  });
+
+  it('compares a button drawn by its style preset with its instance: its label, its background and its edge; a link by its label', () => {
+    const filled = { role: 'button', cms: 'button', text: text({ color: { hex: '#ffffff', opacity: 1, type: 'solid' } }), fills: [{ type: 'solid', hex: '#485c11', opacity: 1 }], opacity: 1, edge: edge({ radius: [5, 5, 5, 5] }) };
+    const right = { color: 'rgb(255, 255, 255)', background: 'rgb(72, 92, 17)', radii: [5, 5, 5, 5] };
+    const button = (over) => compareLooks([target('cta', filled, box(0, 0, 200, 100))], { cta: [style({ w: 200, h: 100, ...flat, ...right, ...over })] }, 'base').cta;
+
+    expect(button({}).checks.map((c) => c.prop)).toEqual(['visibility', 'colour', 'size', 'weight', 'lineHeight', 'letterSpacing', 'background', 'radius']);
+    expect(button({}).ok).toBe(true);
+    expect(check(button({ background: 'rgb(0, 0, 0)' }), 'background').ok).toBe(false);
+    expect(check(button({ radii: [0, 0, 0, 0] }), 'radius').ok).toBe(false);
+    expect(check(button({ color: 'rgb(0, 0, 0)' }), 'colour').ok).toBe(false);
+    // A link's underline is its style's own layer, never the instance's paint: only its label is compared.
+    const link = compareLooks([target('more', { ...filled, cms: 'link' }, box(0, 0, 200, 100))], { more: [style({ w: 200, h: 100, ...flat, ...right, borderWidths: ['0px', '0px', '1px', '0px'] })] }, 'base').more;
+    expect(link.checks.map((c) => c.prop)).toEqual(['visibility', 'colour', 'size', 'weight', 'lineHeight', 'letterSpacing']);
+  });
+
+  it('reads a computed box-shadow\'s layers, whatever their colour\'s space', () => {
+    expect(parseShadows('none')).toEqual([]);
+    expect(parseShadows('rgba(0, 0, 0, 0.1) 0px -4px 20px 0px, oklch(0.9 0 0) 0px 0.5px 0px 0px inset').map(({ inset, x, y, blur, spread }) => [inset, x, y, blur, spread])).toEqual([[false, 0, -4, 20, 0], [true, 0, 0.5, 0, 0]]);
+    expect(parseShadows('rgba(0, 0, 0, 0.1) 0px -4px 20px 0px')[0].color).toEqual({ r: 0, g: 0, b: 0, a: 0.1 });
+  });
+
+  itKit('reads at rest the open tab\'s trigger in its active colours, and a card\'s hover layer as hidden, from real plans', () => {
+    // Ilumnia's Steps: the first trigger is open at rest, its text white; the structure keeps the inactive black apart.
+    const steps = targetsOf(fixture('ilumnia-steps')).targets;
+    const look = (targets, key, bp) => targets.find((t) => t.key === key).look(bp);
+    expect(look(steps, 'description', 'lg').text.color.hex).toBe('#ffffff');
+    expect(look(steps, 'description#2', 'lg').text.color.hex).toBe('#000000');
+    // Ilumnia's Services: a card's image and overlay show only on the card's hover.
+    const services = targetsOf(fixture('ilumnia-services')).targets;
+    expect(look(services, 'background', 'lg').hoverOnly).toBe(true);
+    expect(look(services, 'title', 'lg').hoverOnly).toBe(false);
+  });
+
+  it('wants a layer Figma shows only on a hover hidden at rest, and checks nothing else of it', () => {
+    const look = { role: 'shape', text: null, fills: [{ type: 'solid', hex: '#001113', opacity: 0.72 }], opacity: 1, hoverOnly: true };
+
+    expect(compareLooks([target('overlay', look)], { overlay: [style({ opacity: '0' })] }, 'lg').overlay).toEqual({ checks: [{ prop: 'visibility', figma: 'hidden', render: 'hidden', ok: true }], ok: true });
+    expect(compareLooks([target('overlay', look)], { overlay: [style()] }, 'lg').overlay.ok).toBe(false);
+  });
+
+  it('fails a node Figma shows that the render hides with CSS, and leaves presence to compare()', () => {
+    const look = { role: 'container', text: null, fills: [], opacity: 1 };
+    const looks = compareLooks([target('shown', look), target('faded', look), target('absent', look), target('notInFigma', look, null)], {
+      shown: [style({ visibility: 'hidden' })],
+      faded: [style({ opacity: '0' })],
+      absent: [style({ w: 0, h: 0 })],
+      notInFigma: [style()],
+    }, 'base');
+
+    expect(looks.shown.ok).toBe(false);
+    expect(check(looks.faded, 'visibility')).toMatchObject({ render: 'hidden', ok: false });
+    expect(looks.absent).toBeUndefined();
+    expect(looks.notInFigma).toBeUndefined();
+  });
+});

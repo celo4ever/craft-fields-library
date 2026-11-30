@@ -1,0 +1,21 @@
+{#-
+  Form fragment: a form of the site's forms plugin (render\views\FormView, docs/internal/integrations/FORMS-PLUGINS.md §18.5)
+  inside node `id`.
+
+  Inputs: c, fl, meta, s (the active preview states), id (the node id), form (?FormView).
+  The site shows the plugin's markup, and nothing at all, wrapper included, without a form or for a handle the plugin
+  has no form for. The preview shows the preset's form sample, else the plugin's first form, or the neutral sample, a
+  decorative drawing, without one. The form's parts (manifest\fragments\FormFragment) reach the plugin's markup through its adapter
+  (fl.formParts()); the preview shows the form with its errors or its success message while its preview state is on
+  (fl.formSample()).
+-#}
+{%- if form and c.visible(id) -%}
+{%- if form.isSample -%}
+<div {{ fl.attrs(c, id) }}><img src="{{ form.sampleSrc }}" alt="" width="{{ constant('celo4ever\\fieldslibrary\\render\\views\\FormView::SAMPLE_WIDTH') }}" height="{{ constant('celo4ever\\fieldslibrary\\render\\views\\FormView::SAMPLE_HEIGHT') }}" {{ fl.attrs(c, id ~ '.sample') }}></div>
+{%- else -%}
+{%- set html = form.html(fl.formParts(c, id), fl.formSample(s ?? [], id)) -%}
+{%- if html|length -%}
+<div {{ fl.attrs(c, id) }}>{{ html }}</div>
+{%- endif -%}
+{%- endif -%}
+{%- endif -%}

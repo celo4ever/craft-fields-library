@@ -1,0 +1,199 @@
+{
+    "component": "feature",
+    "handle": "illustrated-cards",
+    "name": "Illustrated Cards",
+    "variant": "grid",
+    "uid": "d078f78e-ddee-4713-8fee-23af683b26df",
+    "sortOrder": 4,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "section": {
+                "style": {
+                    "paddingX": "section",
+                    "maxWidth": "section",
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "xl"
+                }
+            },
+            "heading": {
+                "style": {
+                    "textAlign": "center",
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "alignItems": "center",
+                    "gap": "xs"
+                }
+            },
+            "heading.chip": {
+                "style": {
+                    "textStyle": "caption",
+                    "fontWeight": "semibold",
+                    "textTransform": "uppercase",
+                    "letterSpacing": "widest",
+                    "textColor": "ink-accent",
+                    "containerDisplay": "inline",
+                    "alignItems": "center",
+                    "gap": "1.5"
+                }
+            },
+            "heading.chipIcon": {
+                "style": {
+                    "imageWidth": "3.5",
+                    "imageHeight": "3.5"
+                }
+            },
+            "heading.title": {
+                "style": {
+                    "textStyle": "h2",
+                    "textColor": "ink"
+                }
+            },
+            "heading.subtitle": {
+                "style": {
+                    "textStyle": "body-lg",
+                    "fontWeight": "medium",
+                    "textColor": "ink-soft"
+                }
+            },
+            "heading.description": {
+                "style": {
+                    "textStyle": "body-md",
+                    "lineHeight": "relaxed",
+                    "textColor": "ink-muted"
+                }
+            },
+            "grid": {
+                "style": {
+                    "centerX": "auto",
+                    "containerDisplay": "grid",
+                    "gap": "lg",
+                    "gridCols": {
+                        "base": "1",
+                        "md": "2"
+                    }
+                }
+            },
+            "item": {
+                "style": {
+                    "textAlign": "left",
+                    "ground": "page",
+                    "bgColor": "white",
+                    "paddingY": "lg",
+                    "paddingX": "section",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "alignItems": "stretch",
+                    "borderRadius": "lg",
+                    "borderWidth": "thin",
+                    "borderColor": "neutral-200"
+                }
+            },
+            "image": {
+                "style": {
+                    "bgColor": "ink-surface",
+                    "marginBottom": "md",
+                    "imageWidth": "full",
+                    "overflow": "hidden",
+                    "aspectRatio": "video",
+                    "position": "relative",
+                    "borderRadius": "lg",
+                    "objectFit": "contain"
+                }
+            },
+            "image.animation": {
+                "style": {
+                    "size": "full",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "justifyContent": "center",
+                    "borderRadius": "inherit"
+                }
+            },
+            "image.animation.pause": {
+                "style": {
+                    "textColor": "ink-strong",
+                    "bgColor": {
+                        "base": "ink-surface",
+                        "hover": "ink-surface-accent"
+                    },
+                    "imageWidth": "32px",
+                    "imageHeight": "32px",
+                    "position": "absolute",
+                    "right": "3",
+                    "bottom": "3",
+                    "zIndex": "10",
+                    "borderRadius": "full",
+                    "borderWidth": "thin",
+                    "borderColor": "ink-muted",
+                    "boxShadow": {
+                        "focus": "0px_0px_0px_3px_#1199ff"
+                    },
+                    "outlineStyle": {
+                        "focus": "none"
+                    },
+                    "transition": "colors",
+                    "transitionDuration": "200",
+                    "cursor": "pointer"
+                }
+            },
+            "image.animation.pauseIcon": {
+                "style": {
+                    "size": "1/2",
+                    "position": "absolute",
+                    "top": "1/4",
+                    "left": "1/4",
+                    "containerDisplay": {
+                        "inPaused": "none"
+                    },
+                    "svgFill": "current"
+                }
+            },
+            "image.animation.playIcon": {
+                "style": {
+                    "size": "1/2",
+                    "position": "absolute",
+                    "top": "1/4",
+                    "left": "1/4",
+                    "containerDisplay": {
+                        "base": "none",
+                        "inPaused": "block"
+                    },
+                    "svgFill": "current"
+                }
+            },
+            "featureTitle": {
+                "style": {
+                    "textStyle": "body-md",
+                    "fontWeight": "semibold",
+                    "textColor": "neutral-800",
+                    "marginBottom": "sm"
+                }
+            },
+            "featureDescription": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "lineHeight": "relaxed",
+                    "textColor": "neutral-500"
+                }
+            },
+            "button": {
+                "style": {
+                    "marginTop": "5",
+                    "containerDisplay": "inline",
+                    "alignItems": "center",
+                    "alignSelf": "left",
+                    "buttonWidth": "auto",
+                    "contentAlign": "start"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

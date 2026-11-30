@@ -1,0 +1,39 @@
+{
+    "component": "home-footer",
+    "engine": "globals",
+    "fields": [
+        {
+            "field": "fl_inline_text",
+            "handle": "logo",
+            "kit": "inlineText",
+            "label": "Logo",
+            "uid": "f15ae777-4103-4f82-8fd1-09928af85085"
+        },
+        {
+            "field": "fl_simpleLabel",
+            "handle": "tagline",
+            "kit": "text",
+            "label": "Tagline",
+            "uid": "f3be20d0-1da9-4b43-8fe4-2651cfd77c09"
+        },
+        {
+            "field": "fl_link",
+            "handle": "backToTop",
+            "kit": "link",
+            "label": "Back to top",
+            "uid": "2c08e547-e26f-4f73-9a3c-04e8e786f469"
+        }
+    ],
+    "globalSet": {
+        "handle": "fl_home_footer",
+        "name": "Home · Footer",
+        "uid": "0947d5ec-ba86-4a29-ad77-4c46fb1a4555"
+    },
+    "presetField": {
+        "component": "home-footer",
+        "handle": "fl_home_footer_dropdown",
+        "name": "Home · Footer Style",
+        "uid": "60f3d873-1ab9-4d63-8f07-3f25d75f8f99"
+    },
+    "schema": "figma-content-model@1"
+}

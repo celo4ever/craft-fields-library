@@ -1,0 +1,14 @@
+{
+    "about": "Keyframe texts and whether a motion may hold them: PHP brand\\BrandMotions::parse() and the editor's parseKeyframes() answer the same (docs/internal/patterns/SECURITY-PATTERNS.md §28).",
+    "cases": [
+        { "css": "from { opacity: 0; transform: translateY(24px) } to { opacity: 1 }", "valid": true },
+        { "css": "0%, 100% { transform: rotate(0deg) } 50% { transform: rotate(calc(2deg + 1deg)) }", "valid": true },
+        { "css": "to { color: var(--fl-primary-500) }", "valid": true },
+        { "css": "from { opacity: 0; transform: translateY(24px } to { opacity: 1 }", "valid": false },
+        { "css": "from { transform: translateY)24px( }", "valid": false },
+        { "css": "to { transform: scale(1)) }", "valid": false },
+        { "css": "from { opacity: 0 } } body { color: red } x {", "valid": false },
+        { "css": "from { background-position: url(https://e.test/x.png) }", "valid": false },
+        { "css": "from { color: var(--evil) }", "valid": false }
+    ]
+}

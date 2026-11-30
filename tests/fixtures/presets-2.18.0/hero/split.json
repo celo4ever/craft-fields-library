@@ -1,0 +1,132 @@
+{
+    "component": "hero",
+    "handle": "split",
+    "name": "Split",
+    "variant": "default",
+    "uid": "de2cb205-d3a0-4dca-8ebd-d0872887cdf7",
+    "sortOrder": 0,
+    "isDefault": true,
+    "settings": {
+        "nodes": {
+            "section": {
+                "style": {
+                    "imageWidth": "full",
+                    "paddingY": "md"
+                }
+            },
+            "content": {
+                "style": {
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": {
+                        "base": "column",
+                        "lg": "row"
+                    },
+                    "justifyContent": "between",
+                    "alignItems": "center",
+                    "gap": "lg",
+                    "maxWidth": "section",
+                    "paddingX": "section"
+                },
+                "extra": "max-lg:text-center"
+            },
+            "titlesCol": {
+                "style": {
+                    "imageWidth": {
+                        "lg": "2/3"
+                    },
+                    "containerDisplay": "flex",
+                    "flexDirection": "column"
+                }
+            },
+            "heading.chip": {
+                "style": {
+                    "textStyle": "caption",
+                    "fontWeight": "semibold",
+                    "textTransform": "uppercase",
+                    "letterSpacing": "widest",
+                    "textColor": "ink-accent",
+                    "containerDisplay": "inline",
+                    "alignItems": "center",
+                    "gap": "1.5",
+                    "marginBottom": "3"
+                }
+            },
+            "heading.chipIcon": {
+                "style": {
+                    "imageWidth": "3.5",
+                    "imageHeight": "3.5"
+                }
+            },
+            "heading.title": {
+                "style": {
+                    "textStyle": {
+                        "base": "h2",
+                        "md": "h1",
+                        "lg": "h1"
+                    },
+                    "fontWeight": "semibold",
+                    "textColor": "ink"
+                }
+            },
+            "heading.subtitle": {
+                "style": {
+                    "textStyle": "body-lg",
+                    "fontWeight": "medium",
+                    "textColor": "ink-muted",
+                    "marginTop": "md"
+                }
+            },
+            "heading.description": {
+                "style": {
+                    "textStyle": "body-md",
+                    "textColor": "ink-muted",
+                    "marginTop": "3"
+                }
+            },
+            "buttonsRow": {
+                "style": {
+                    "marginTop": "lg",
+                    "containerDisplay": "flex",
+                    "alignItems": "center",
+                    "gap": "3",
+                    "flexWrap": "wrap"
+                },
+                "extra": "max-lg:justify-center"
+            },
+            "button": {
+                "style": {
+                    "buttonWidth": "auto",
+                    "contentAlign": "start"
+                },
+                "ref": "a0b79920-3572-49c4-9078-0a1c0d279bd9"
+            },
+            "imageCol": {
+                "style": {
+                    "marginTop": {
+                        "base": "10",
+                        "lg": "0"
+                    },
+                    "imageWidth": {
+                        "base": "full",
+                        "lg": "1/3"
+                    },
+                    "flexShrink": "shrink-0"
+                }
+            },
+            "image": {
+                "style": {
+                    "imageWidth": "full",
+                    "imageHeight": "auto",
+                    "borderRadius": "lg",
+                    "objectFit": "contain",
+                    "objectPosition": "center"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

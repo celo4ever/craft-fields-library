@@ -1,0 +1,41 @@
+{#-
+  feature · grid.
+
+  An optional section heading above a grid of feature items, one per fl_features block: image, h3 title,
+  description and button.
+
+  Context: c (node classes), p (props: heading.*, items with item.title|description|link|image), t, o,
+  r, s, fl, meta.
+  Nodes: section > heading (chip, title, subtitle, description), grid > item > image, featureTitle,
+  featureDescription, button. The item description is rich text, so it renders as a div although its
+  node tag is 'p' (N3). The root renders as a div.
+
+  The item title and description render only when they have text (N25). The heading description renders
+  in a div, never inside a p (N3). An SVG image renders inline with the image node classes (K5). Button
+  links keep their URL suffix and editor-set attributes (N5).
+-#}
+<div {{ fl.attrs(c, 'section') }}>
+	{% block before %}{% endblock %}
+	{% include '_fl/_fragments/heading.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'heading'} only %}
+	<div {{ fl.attrs(c, 'grid') }}>
+		{% for item in p.items %}
+			<div {{ fl.attrs(c, 'item') }}>
+				{% block item %}
+				{% if c.visible('image') %}
+					{% include '_fl/_fragments/image.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'image', key: loop.index, asset: item.image, animation: item.animation, alt: item.image.ownAlt ?? '', dims: false} only %}
+				{% endif %}
+				{% if item.title is not null %}
+					<{{ c.tag('featureTitle') }} {{ fl.attrs(c, 'featureTitle') }}>{{ item.title }}</{{ c.tag('featureTitle') }}>
+				{% endif %}
+				{% if item.description is not null %}
+					<div {{ fl.attrs(c, 'featureDescription') }}>{{ item.description }}</div>
+				{% endif %}
+				{% if c.visible('button') %}
+					{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'button', link: item.link} only %}
+				{% endif %}
+				{% endblock %}
+			</div>
+		{% endfor %}
+	</div>
+	{% block after %}{% endblock %}
+</div>

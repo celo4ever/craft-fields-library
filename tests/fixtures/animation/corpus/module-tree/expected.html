@@ -1,0 +1,61 @@
+<div class="viz" aria-hidden="true">
+<div class="mtree">
+<div class="mrow" style="--d: 0"><b>div</b>Sección</div>
+<div class="mrow" style="--d: 1"><b>img</b>Imagen</div>
+<div class="mrow" style="--d: 1"><b>div</b>Contenido</div>
+<div class="mrow r-c" style="--d: 2"><b>a</b>Botón</div>
+<div class="mrow r-d" style="--d: 2"><b>p</b>Texto</div>
+</div>
+<span class="undo"><kbd>⌘Z</kbd>deshace</span>
+</div>
+<style>
+.fl-scene { color-scheme: light; box-sizing: border-box; padding-top: env(safe-area-inset-top,0px); padding-bottom: env(safe-area-inset-bottom,0px); }
+.fl-scene { scroll-padding-top: env(safe-area-inset-top,0px); }
+.fl-scene { margin: 0; padding: 0; font: 14px -apple-system,BlinkMacSystemFont,sans-serif; background: #fff; color: #000; }
+.fl-scene { --paper: #F1F3F7; --panel: #FFFFFF; --ink: #141925; --ink-2: #465067; --ink-3: #687186; --line: #D9DEE8; --line-2: #E7EAF0; --code: #EBEEF4; --accent: #2E55F5; --accent-ink: #FFFFFF; --struct: #2E55F5; --yes: #0F6E49; --lift: 0 8px 22px rgba(16, 22, 35, .18); --canvas-mute: #687186; --f-display: 'Schibsted Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; --f-body: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; --f-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+* { box-sizing: border-box; }
+.fl-scene { background: var(--paper); color: var(--ink); font: 15px/1.55 var(--f-body); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.layer b { font-weight: 600; }
+.layer span { color: var(--ink-3); }
+.win-bar b { color: var(--ink); font-weight: 600; }
+.chip b { font: 500 10px var(--f-mono); color: var(--struct); }
+.insp-tabs span { padding: 2px 5px; border-radius: 3px; color: var(--ink-3); }
+.bpchips span { font: 500 9.5px var(--f-mono); padding: 2px 4px; border-radius: 3px; color: var(--ink-3); }
+.viz { position: relative; height: 172px; border-radius: 8px; background: var(--code); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.mtree { position: relative; display: flex; flex-direction: column; gap: 2px; }
+.mrow { display: flex; align-items: center; gap: 6px; height: 26px; width: 206px; padding: 0 8px 0 calc(8px + var(--d) * 14px); background: var(--panel); border: 1px solid var(--line-2); border-radius: 5px; font-size: 12px; white-space: nowrap; }
+.mrow b { font: 500 10.5px var(--f-mono); color: var(--struct); min-width: 24px; }
+.pchip b { font: 500 10.5px var(--f-mono); color: var(--struct); }
+.r-c { animation: dragdown 6s infinite; position: relative; z-index: 2; }
+.r-d { animation: dragup 6s infinite; }
+@keyframes dragdown {
+0%, 20% { transform: none; box-shadow: none; border-color: var(--line-2); }
+28% { transform: translateX(8px) scale(1.03); box-shadow: var(--lift); border-color: var(--struct); }
+46%, 80% { transform: translateY(28px); box-shadow: none; border-color: var(--struct); }
+90%, 100% { transform: none; border-color: var(--line-2); }
+}
+@keyframes dragup {
+0%, 30% { transform: none; }
+46%, 80% { transform: translateY(-28px); }
+90%, 100% { transform: none; }
+}
+.undo { position: absolute; right: 10px; bottom: 8px; display: flex; align-items: center; gap: 6px; font: 500 10.5px var(--f-mono); color: var(--ink-3); }
+.undo kbd { font: 500 10.5px var(--f-mono); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--line); background: var(--panel); color: var(--ink-2); animation: kbd 6s infinite; }
+@keyframes kbd {
+0%, 80% { background: var(--panel); color: var(--ink-2); border-color: var(--line); }
+83%, 91% { background: var(--struct); color: var(--accent-ink); border-color: var(--struct); }
+95%, 100% { background: var(--panel); color: var(--ink-2); border-color: var(--line); }
+}
+.bps span { padding: 3px 7px; border-radius: 4px; background: var(--panel); border: 1px solid var(--line); color: var(--ink-3); }
+.pg span { font: 500 9.5px var(--f-mono); color: var(--canvas-mute); width: 50px; }
+.mx-row > span { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.mx-row b { font: 600 14.5px/1.3 var(--f-display); }
+.sum-grid div { min-width: 0; border-top: 2px solid var(--line); padding-top: 10px; }
+.sum-grid div:first-child { border-top-color: var(--yes); }
+.sum-grid div:last-child { border-top-color: var(--accent); }
+.is-paused .viz, .is-paused .viz * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+.viz, .viz *, .demo *, .steps .bar { animation: none !important; transition: none !important; }
+}
+</style>

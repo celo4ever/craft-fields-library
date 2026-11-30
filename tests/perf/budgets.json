@@ -1,0 +1,63 @@
+{
+ "notes": {
+  "rule": "Each limit is the value measured on 2026-10-29 after the performance work, with headroom: counts and weights +10 %, server and editor times ×1.5 (dev mode varies) and never above 800 ms for a page (web.dev's good TTFB), LCP 2.5 s at 375 px on Lighthouse's mobile network and CPU and CLS 0.1 (Core Web Vitals' good). A limit changes by hand, in a commit that says why (docs/specs/PERFORMANCE.md).",
+  "queries": "The query limits were measured again on 2026-10-30, by the same rule: SEOmatic installed on the reference site adds 7 statements to every page; SiteReader now reads all of an element's ContentBlocks in one query instead of one a field (/engine 229 → 176, /fl-showcase 664 → 452), and /area's sections gained the ContentBlocks a save creates (docs/specs/PERFORMANCE.md).",
+  "forms": "On 2026-10-30 /fl-showcase gained the Form module's two presets, each with Formie's Contact form (Ilumnia's: names, email, phone, message, consent). Its limits were measured again by the same rule: Formie's script and theme (about 46 KB) and its Phone Number field's country list and number validation (about 207 KB, loaded only where a form has that field), and 39 statements for the two forms (docs/integrations/FORMIE-WITH-FIELDS-LIBRARY.md).",
+  "formSlot": "On 2026-10-30 /area's footer gained the Newsletter form (an email and Subscribe), placed after the import (figma/form). Measured with and without it in one sitting: 156 → 182 statements, +79 KB at every width (Formie's script, the modules it loads and its theme) and about +46 ms of server time. The counts and weights follow the rule over the measures with the form: 201 statements, 316 and 358 KB at 375 px, 1,295 and 1,660 KB at 1280 px. The server time takes the form's share ×1.5 (230 → 299): that day every page answered 1.5 to 2 times slower than on 2026-10-29, /engine and / included, so its times are no base for a limit (docs/specs/PERFORMANCE.md).",
+  "footerForm": "On 2026-11-02 the library footer gained its newsletter (the Footer global's «Form» picks Formie's Newsletter on the reference site), on every page with the library footer. Measured by the same rule: / 89 → 110 statements and 79 → 152 KB, /engine 184 → 205 statements and 222 → 281 KB at 375 px, 332 → 381 KB at 1280 px (Formie's script, its modules and theme); /fl-showcase, which already loaded Formie, 499 → 502, within its limits. Server times, LCP and CLS stay within theirs (docs/integrations/FORMIE-WITH-FIELDS-LIBRARY.md, docs/specs/PERFORMANCE.md).",
+  "tabs": "Measured again on 2026-11-03 after /fl-showcase gained its four Tabs blocks (FL_PERF_MEASURE=1): 539 statements, at 375 px 583 KB on load and 717 KB scrolled through, at 1280 px 1339 and 2081 KB (each block's open panel shows its photo; the closed panels' load lazily, when opened). Its count and weight limits follow the rule (+10 %). Server time and LCP were not measured again: the host's load average was 7 to 8, and every page's server time, unchanged ones included, read 50 to 65 % slower.",
+  "e2eMigration": "On 2026-11-06 P-performance (with S-site, H-a11y-site, S-tabs, H-a11y-forms, H-write-forms) moved off craft-base, whose /engine and /fl-showcase were removed, to the dedicated E2E fixture site (craft-base-e2e, tests/e2e/README.md) — PAGES is now just its kit page, `/fixture-kit` since 2026-11-10 (`/` before, until the reference site's home became its product page with imported nav and footer), its own menu/carousel/tabs/forms kit (tests/e2e/scripts/seed-fixture-content.php), not a production page's weight; /engine, /fl-showcase and @system's old entries are gone with them. Its carousel uses small generated SVG placeholders, not the Figma imports' own multi-megabyte sample photos (the first measurement: 3.6 MB at 1280 px). Measured fresh (FL_PERF_MEASURE=1) by the same rule, editor budgets included (a different site, its own server load); cls.375 is the one exception to the fixed 0.1 (Core Web Vitals' good): its four stacked Tabs blocks (S-tabs's own requirement, one per shipped preset) each open their first tab as a mobile accordion on load, and the shift of whichever opens last measured 0.179 both times, image weight included — a real characteristic of stacking four Tabs sections on one page, which no live page does today, not a regression to chase here.",
+  "brandMarks": "On 2026-11-12 the Brand page gained its own text marks (lib-text-marks, docs/figma/TEXT-MARKS.md): each mark's name, colour, weight, font, italic, decoration and case with a live specimen. The brand entry measured 65.0 KB gzipped (62.9 before); its limit follows the rule over the new measure, 65.0 KB +10 %: 72.",
+  "carousel": "On 2026-11-12 the carousels moved from Flickity to Embla Carousel (docs/specs/CAROUSEL.md), and the runtime drives their controls, their rotation and its pauses. The frame entry, which bundles the runtime, measured 11.58 KB gzipped (10.96 before); its limit follows the rule over the new measure, 11.58 KB +10 %: 13.",
+  "brandTokens": "On 2026-11-18 the Brand began to hold its Figma file's foundations (plugin schema 2.16.0, docs/specs/BRAND-TOKENS.md): the fixture site's Brand, loaded from Ilumnia's and Area's files, writes a utility and its constants for every text style at every breakpoint (the files' styles beside the library's eight) and loads the fonts its styles use, and its library blocks draw with them. /fixture-kit measured 184.9 KB at 375 px and 183.7 KB at 1280 px, on load and scrolled through (FL_PERF_MEASURE=1), about 6.9 KB over its limits of 178 and 177; the owner raised them by the same rule (+10 %): 204 and 203. Its statements (135), server time (176 ms), LCP (748 ms) and CLS (0) stay within theirs.",
+  "importedGroup": "On 2026-11-19 the presets and imports pages' entry (index) grew from 75.5 to 76.4 KB gzipped with the Imported grouping: the index's Custom and Imported blocks, a style grid's «Imported · <file>» groups and a Figma file's Styles rows. The owner raised its limit by the rule (+10 %) to 84 KB (docs/specs/PERFORMANCE.md).",
+  "brandPhase5": "On 2026-11-20 the Brand page became complete (docs/specs/BRAND-TOKENS.md phase 5): each colour group's stops edited one by one, the named colours, the type scale at every breakpoint with italic and case, every font, a Figma file's text marks editable, and every token's badge against its Figma file. The «Figma» tab loads as a chunk of its own (4.9 KB gzipped), outside this entry. The brand entry measured 72.0 KB gzipped (67.4 before the phase); its limit follows the rule over the new measure, 72.0 KB +10 %: 80.",
+  "selectMenu": "On 2026-11-25 every select of the CP's Vue pages became the plugin's own (SelectMenu, docs/specs/P7-EDITOR-UX.md §6f): about 3 KB gzipped more on each page that loads it, the editor 132.5 → 135.2 KB, the Brand page 79.8 → 82.8 and the presets pages (index) 80.8 → 84.0, over their limits of 135, 80 and 84. The owner raised them by the rule (+10 %) to 149, 88 and 92 KB (docs/specs/PERFORMANCE.md).",
+  "motion": "On 2026-11-26 the preview frame gained the runtime's motion module (an element that plays When in view, docs/specs/MOTION.md) and the panel's Play, which replays an element's motion: 14.9 → 15.2 KB gzipped, over its limit of 15. Raised by the owner's rule (+10 %, rounded up) to 17 KB, which the owner approved on 2026-11-26.",
+  "sticky": "On 2026-11-25 the runtime gained sticky.js, which marks a sticky element while it sticks, and the nav's header offset (docs/specs/STICKY.md): the preview frame's entry, which bundles the runtime, went from 12.5 to 13.2 KB gzipped, over its limit of 13. The owner raised it by the rule (+10 %, rounded up) to 15 KB (docs/specs/PERFORMANCE.md).",
+  "timeline": "On 2026-11-26 /fixture-kit gained a Timeline block on its Alternating preset, four events (docs/specs/TIMELINE.md, S-timeline): its database queries went from 153 to 158. The owner raised its budget to 158: the page holds one more block.",
+  "popups": "On 2026-11-26 every fixture page gained the site-wide popup of «Library · Popups» (docs/specs/POPUPS.md, S-popup), a closed dialog after the footer: /fixture-kit's database queries went from 158 to 163 (the set's Sections, the popup's heading and modules). Its budget went to 163 under the owner's standing word to take the recommended option; a site with no site-wide popup pays one query, the set's Sections.",
+  "animation": "On 2026-11-26 the Animation field's input became an entry of its own (animation, docs/specs/ANIMATIONS.md): the paste box, the scene's preview and a Brand colour per scene colour, loaded wherever an entry shows the field. Measured as bundleBudget.test.ts counts it, 36.9 KB gzipped (Vue and the plugin's select it shares with the picker included); its limit by the rule (+10 %, rounded up), 41 KB, which the owner approved on 2026-11-26.",
+  "templates": "On 2026-11-29 the Templates pages (docs/specs/PAGE-TEMPLATES.md §4.3) became an editor entry of their own: 52.4 KB gzipped with the chunks it shares (Vue, Pinia, the select menu and the dialog). Its limit follows the rule over that measure, 52.4 KB +10 %, rounded up: 58, which the owner approved on 2026-11-29."
+ },
+ "pages": {
+  "/fixture-kit": {
+   "queries": 163,
+   "serverMs": 406,
+   "weightKb": {
+    "375": {
+     "load": 204,
+     "full": 204
+    },
+    "1280": {
+     "load": 203,
+     "full": 203
+    }
+   },
+   "lcpMs375": 2500,
+   "cls": {
+    "375": 0.2,
+    "1280": 0.1
+   }
+  }
+ },
+ "editor": {
+  "library": {
+   "readyMs": 868,
+   "previewMs": 196
+  },
+  "import": {
+   "readyMs": 1324,
+   "previewMs": 451
+  }
+ },
+ "bundleGzipKb": {
+  "animation": 41,
+  "brand": 88,
+  "editor": 149,
+  "frame": 17,
+  "index": 92,
+  "picker": 38,
+  "templates": 58
+ }
+}

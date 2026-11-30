@@ -1,0 +1,16 @@
+{#-
+  home-footer · default. Imported from Figma (file 8VW2gunA28l3ZGMtMl1Y9X node 90:21) by the Fields Library
+  importer; `php craft fields-library/figma/build home-footer` rewrites it.
+
+  Context: c (node classes), p (props), t, o, r, s, fl, meta. The root renders as a <footer>, the
+  landmark the global's set declares. The site layout renders the global.
+-#}
+<footer {{ fl.attrs(c, 'section') }}>
+	{% if c.visible('container') %}
+		<div {{ fl.attrs(c, 'container') }}>
+			{% if c.visible('logo') and p.logo is not empty %}<{{ c.tag('logo') }} {{ fl.attrs(c, 'logo') }}>{{ fl.inline(p.logo) }}</{{ c.tag('logo') }}>{% endif %}
+			{% if c.visible('tagline') and p.tagline is not empty %}<{{ c.tag('tagline') }} {{ fl.attrs(c, 'tagline') }}>{{ p.tagline|nl2br }}</{{ c.tag('tagline') }}>{% endif %}
+			{% if c.visible('backToTop') and p.backToTop %}{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'backToTop', link: p.backToTop} only %}{% endif %}
+		</div>
+	{% endif %}
+</footer>

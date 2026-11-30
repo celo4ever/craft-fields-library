@@ -1,0 +1,44 @@
+{#
+  The plugin's settings page (BaseFields::settingsHtml()): the header and footer every page shows (Settings::$globals),
+  each a global component by its name in Globals, or None, and whether every page holds the site-wide popups
+  (Settings::$sitePopups). A value no component has any more stays selected, marked missing, so saving never changes it
+  unseen. While config/fields-library.php sets one of them (locked), it wins: locked, with why.
+#}
+{% import '_includes/forms' as forms %}
+
+{% set current = settings.siteGlobals() %}
+{% set overridden = 'globals' in locked %}
+{% set slots = {
+  nav: {label: 'Header'|t('fields-library'), instructions: 'The header every page shows. A page template can show another on its page.'|t('fields-library'), missing: 'No global component is named “{handle}”: the site shows no header.'|t('fields-library', {handle: (current.nav ?: '')|e})},
+  footer: {label: 'Footer'|t('fields-library'), instructions: 'The footer every page shows. A page template can show another on its page.'|t('fields-library'), missing: 'No global component is named “{handle}”: the site shows no footer.'|t('fields-library', {handle: (current.footer ?: '')|e})},
+} %}
+
+{% for slot, field in slots %}
+  {% set value = current[slot] ?: '' %}
+  {% set missing = value != '' and choices[value] is not defined %}
+  {% set options = (missing ? [{label: '{handle} (missing)'|t('fields-library', {handle: value}), value: value}] : [])
+    |merge(choices|map((name, handle) => {label: name, value: handle})|values)
+    |merge([{label: 'None'|t('fields-library'), value: ''}]) %}
+  {{ forms.selectField({
+    label: field.label,
+    instructions: field.instructions,
+    id: "globals-#{slot}",
+    name: "globals[#{slot}]",
+    options: options,
+    value: value,
+    disabled: overridden,
+    warning: overridden ? 'Set by `globals` in `config/fields-library.php`, which wins over this page.'|t('fields-library') : (missing ? field.missing : null),
+    errors: settings.getErrors("globals.#{slot}"),
+  }) }}
+{% endfor %}
+
+{{ forms.lightswitchField({
+  label: 'Site-wide popups'|t('fields-library'),
+  instructions: 'Every page holds the popups of «Library · Popups» in Globals: each opens from a link to its anchor, or by its preset’s trigger. A page template can leave them out on its page.'|t('fields-library'),
+  id: 'sitePopups',
+  name: 'sitePopups',
+  on: settings.sitePopups,
+  disabled: 'sitePopups' in locked,
+  warning: 'sitePopups' in locked ? 'Set by `sitePopups` in `config/fields-library.php`, which wins over this page.'|t('fields-library') : null,
+  errors: settings.getErrors('sitePopups'),
+}) }}

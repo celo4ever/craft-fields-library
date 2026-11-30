@@ -1,0 +1,336 @@
+# Changing an import later
+
+A design keeps changing after its first import, and so do the needs of the site. Each case below is a request to Claude Code, which follows the plugin's skills. The commands it runs come under each request, for when you work by hand or want to see what it did. Each case also says what a new import keeps and what it replaces, so nothing you changed by hand gets lost by surprise.
+
+> [!NOTE]
+> The commands are written for `php craft`. In a DDEV project, run them as `ddev craft`.
+
+## Import a changed design
+
+Ask Claude Code:
+
+```prompt
+The Home · Hero design changed in Figma. Import it again.
+```
+
+It runs the commands below, which you can also run yourself.
+
+When the designer changes a component in Figma, run the same command you imported it with:
+
+```bash
+php craft fields-library/figma/import "<figma url>" --handle=<handle> --name="<Display name>"
+```
+
+The importer reads the design again and rebuilds the package from scratch. What happens next depends on what changed, and the end of its output tells you which case you're in:
+
+- **The fields changed**, for example because the design gained a text property or a list. The build writes a new migration and prints the install steps. Run them as for the first import, which [Importing by hand](by-hand.md#install-it) describes. The new migration replaces the import's old one, because an import keeps exactly one migration, and Build lists the old one as `removed`. Commit both changes together.
+- **Only the look changed**, for example a colour, a spacing or a layout on phones. The fields are the same, so there's no migration. The output says `no migration` and, under `next:`, gives you this command:
+
+  ```bash
+  php craft fields-library/presets/install
+  ```
+
+  It updates the import's stored presets with the new design. Then run `npm run build`, so the site's CSS has any new class.
+- **Nothing changed.** Every file is `unchanged`, and the output ends with `nothing to install`:
+
+  ```text
+  Writing /var/www/html/fields-library/components/home-hero
+    unchanged component.php
+    unchanged templates/default.twig
+    unchanged presets/default.json
+    unchanged samples/productDemo.png
+    unchanged content-model.json
+    unchanged figma.lock.json
+    the content model and the sample images are unchanged: no migration (migrations/m261111_001936_fl_import_home_hero.php installs them)
+    nothing to install
+  ```
+
+If the plan finds a problem this time, nothing is rebuilt, exactly as on the first import, and the package you already have stays as it was.
+
+### What a new import keeps
+
+- **The content stays.** Entries keep what editors wrote, because the fields keep their handles and uids from one import to the next.
+- **A preset someone edited stays as they left it.** The `presets/install` command updates only the presets nobody has changed since they were installed. If you edited an import's preset in the editor, the new design doesn't reach it, so your edit is never overwritten. The grid marks such a preset **Modified**, and the command lists it as skipped:
+
+  ```text
+  skip      home-hero          default                      26b7a719-2cb5-44b6-bbe2-c32fe23c4bae  (modified since it was installed)
+  ```
+
+- **Your corrections stay.** The `overrides.json` file, described below, is applied again on every import.
+- **The review starts again.** Any rebuild that changes what your site gets is a new build to check, so it returns to **To check** on the review board. That's a changed design, and also an override, a new name, a form placed or a newer importer. A rebuild that changes nothing your site gets keeps its verdict.
+
+If you'd rather have the new design than an edit you made to a preset, import the component's own preset file over it.
+
+> [!WARNING]
+> Importing the preset file replaces your edit. If you want to keep a copy, duplicate the preset first.
+
+Back up the database, then import the file:
+
+```bash
+php craft db/backup
+php craft fields-library/presets/import fields-library/components/<handle>/presets/<preset>.json
+```
+
+The preset then matches the design again, and later imports update it as usual.
+
+### Read the content model's diff first
+
+Before you run `craft up` for a new migration, look at what changed in the fields:
+
+```bash
+git diff fields-library/components/<handle>/content-model.json
+```
+
+> [!NOTE]
+> When a field's or a list's uid changes, Craft treats it as a new field, so what editors wrote would stay behind in the old one. When they have written in it, the plan and the build stop instead, write nothing and name the pages that hold it. `craft up` refuses the same change on every environment.
+
+This happens when the designer renames a property or the frame that holds a list, because the uid comes from the name. If you see it and didn't expect it, ask the designer to keep the old name, or give the field its old `handle` back through an override, described next. A field's uid comes from its handle, so the old handle keeps the old field.
+
+## Correct one import
+
+Ask Claude Code:
+
+```prompt
+In the Home · Hero import, label the Paragraph field "Intro".
+```
+
+It runs the commands below, which you can also run yourself.
+
+Sometimes one import needs a correction that doesn't belong in Figma, such as a field label that reads better for editors, a handle your templates already use, or another kind of field. You make it in the `overrides.json` file, in the component's folder, next to the files the importer writes. For example, this override changes the label of the Hero's `paragraph` field:
+
+```json
+{
+    "schema": "figma-overrides@1",
+    "model": {
+        "props": {
+            "paragraph": {"label": "Intro text"}
+        }
+    }
+}
+```
+
+Then run the `figma/plan` command to see the correction, and the `figma/build` command to apply it, or import again. With this override, the Hero's plan shows the new label on its `paragraph` element:
+
+```text
+        paragraph <p> text → longText field “Intro text” (paragraph)
+```
+
+A label is part of the fields, so the build writes a new migration, which replaces the import's old one. To see that before anything is written, run the `figma/build` command with the `--dry-run` option. It prints:
+
+```text
+Would write /var/www/html/fields-library/components/home-hero
+  changed component.php
+  unchanged templates/default.twig
+  unchanged presets/default.json
+  unchanged samples/productDemo.png
+  changed content-model.json
+  unchanged figma.lock.json
+  would write migrations/m261111_002410_fl_import_home_hero.php
+  would remove migrations/m261111_001936_fl_import_home_hero.php
+  dry run: nothing written
+```
+
+Install it as usual. The importer applies the correction on every import from now on, so it survives the designer's next change.
+
+An override can change:
+
+- under `model.props`, keyed by the element's id, a field's `handle`, its `label`, and its `kind`, which is `text`, `longText`, `richText`, `inlineText`, `link`, `image` or `switch`;
+- under `interpret.nodes`, keyed by the Figma layer's id, an element's `id`, its `label`, its `role`, which is `container`, `text`, `button`, `image`, `icon`, `shape` or `drop` to leave the layer out, and its `tag`. The role `container` also answers `interpret.button.unmapped` for an instance of a team library's set you can't edit, whose description you can't add `CMS: container` to.
+
+The `figma/plan <handle>` command prints each element's id, and the `figma/explain <handle> <element>` command prints its Figma layer id.
+
+Use an override for what's specific to your site. A fix the design itself needs, such as a missing heading mark or a layer outside its parent, belongs in Figma, so every site that imports the design gets it. If the same correction would help every import, it's something the importer should do, so tell the plugin's makers.
+
+> [!WARNING]
+> The next import rewrites the package's other files, so an edit you make to them by hand is lost.
+
+## Add a form inside an import
+
+Ask Claude Code:
+
+```prompt
+Put the newsletter form at the end of the Home · Footer import.
+```
+
+It runs the commands below, which you can also run yourself.
+
+A form isn't part of a design, so an import never has one. To put a newsletter form in an imported footer, or a contact form in an imported section, you mark its place after the import:
+
+```bash
+php craft fields-library/figma/form <handle> <element> --place=end
+```
+
+The `<element>` argument is the element the form goes in. It has to be one that holds others, outside every list. If you want to list the ones that can take it, run the command without an element. The `--place` option puts the form at its `start` or its `end`. The command writes the place into the `overrides.json` file and rebuilds the import, adding a **Form** field to it. Then back up the database, run `craft up`, and pick the form in the component's **Form** field, in the entry or the global set.
+
+You can also do the same in the preset editor, without the console. Select the element, and click **At the start** or **At the end** in its **Form** section. [Formie](../integrations/formie.md#add-a-form-to-an-imported-component) walks through both.
+
+The form isn't part of what the designer drew in Figma, so it doesn't change the import's fingerprint, and the automatic checks hide it while they measure. It does change the component's files, so the import returns to **To check** for a new look. The `--remove` option takes it out again. [Formie](../integrations/formie.md) explains how forms look and work on the site.
+
+## Rename an import
+
+Ask Claude Code:
+
+```prompt
+Rename the Home · Hero import to "Home · Banner".
+```
+
+It runs the commands below, which you can also run yourself.
+
+The name editors see is the value of the `--name` option you import with. To rename an import, import it again with the new name, then back up the database and run `craft up`. Only the names change, and the fields, the presets and the content keep their uids.
+
+Giving every import of a design system the same prefix, such as `--name="Acme · Hero"`, groups them under **Acme** in a section's **Modules**, its design system's menu.
+
+## Make it your own
+
+Ask Claude Code:
+
+```prompt
+Detach the Home · Hero import: I'll edit it in code from now on.
+```
+
+It runs the commands below, which you can also run yourself.
+
+When you'd rather edit a component's template or manifest in code than keep it in sync with Figma, detach it:
+
+```bash
+php craft fields-library/figma/detach <handle>
+```
+
+It asks you to confirm, then deletes the package's `figma.lock.json` and `overrides.json` files. The headers of its files say where it came from, and so does the `figma.origin.json` file, so **Fields Library › Presets** still lists it under **Imported**, marked **Detached**. From then on the importer doesn't rebuild it, and its files are yours to edit, like a component you wrote yourself. Its entry type, fields, presets and migration stay as they are, so nothing changes for editors. If the import was approved, its link in Figma to the review page is removed too.
+
+> [!WARNING]
+> Detaching can't be undone, so the importer never rebuilds the component from Figma again.
+
+The command refuses while the import's Brand isn't the active one, so load that Brand first. It also refuses while its `figma.lock.json` can't be read, because that's where it learns which Figma file to record.
+
+[Customising a component in code](../extending/customising.md) covers the lighter ways to change a component's markup first.
+
+## Remove an import
+
+Ask Claude Code:
+
+```prompt
+Remove the Home · Hero import.
+```
+
+It runs the commands below, which you can also run yourself.
+
+In development, remove an import you no longer need:
+
+```bash
+php craft fields-library/figma/remove <handle>
+```
+
+It asks you to confirm, then checks the content first.
+
+> [!WARNING]
+> Removing an import deletes its entry type, and every block of that type goes with it.
+
+So while a page, a draft or a global set still holds one of its blocks, the command stops and removes nothing. It doesn't matter which preset the block picked, or whether it picked one at all. It prints:
+
+```text
+  STOP: the component home-hero is still in the content: 1 entry value. Remove that content, or move it to another component, first. Nothing was removed.
+```
+
+Remove those blocks, or move their content to another component, and run it again. When the import is a global, delete its global set in **Settings › Globals**, as the message reminds you. Old revisions don't count. It also stops, naming the preset, while another preset still points at one of the import's presets. Point that preset somewhere else first.
+
+The check sees only the site it runs on. When you deploy the removal, `craft up` checks each other environment the same way: while its content holds one of the import's blocks, it refuses to delete the entry type, changes nothing and names the pages, such as `error: Fields Library: content is stored in entries of the entry type fl_home_hero_module this change deletes (Home). Nothing was changed. …`. Remove those blocks there, then run `craft up` again.
+
+When the component has sample images, the removal also writes a migration, `m…_fl_remove_<handle>.php` with the handle's hyphens as underscores, that deletes them on every other environment. Commit it with the rest, and `craft up` runs it where you deploy.
+
+Once nothing holds it, it removes the presets, the sample images, the entry type and its fields, then the component's folder and its migration, listing each step:
+
+```text
+  deleted the preset home-hero/default
+  removed the presets
+  deleted the sample image home-hero-productDemo.png
+  removed the sample images
+  removed fl_home_hero_module from fl_modules_engine
+  deleted the entry type fl_home_hero_module
+  deleted the field fl_home_hero_dropdown
+  removed the content model
+  forgot its review on the line (0 problems, 1 event)
+  wrote migrations/m261127_033142_fl_remove_home_hero.php: it deletes the sample images on every other environment, so commit it with the removal
+  deleted migrations/m261127_031312_fl_import_home_hero.php
+  deleted /var/www/html/fields-library/components/home-hero
+```
+
+If Craft refuses a step, it stops there and says what it removed and what it didn't, so you can run it again.
+
+A few things outlive the import on purpose:
+
+- **Its classes stay in the site's CSS** until the next build. Run `npm run build`, which regenerates the list of classes the site's presets use, to drop them.
+- **Its component set stays in Figma**, and you can import it again later, starting its review afresh at **To check**. Its review on the review line goes with the import, unless another import of yours comes from the same set.
+- **Its working folder stays** in `storage/fields-library/figma/<handle>/`. Delete it if you don't plan to import the component again.
+
+### Remove a Figma file from Imports
+
+Ask Claude Code:
+
+```prompt
+Take the Figma file we no longer import from off Imports.
+```
+
+It runs the commands below, which you can also run yourself.
+
+Once none of a file's components is imported, the file can still show in **Fields Library › Imports**, for the sets of it the review board holds, such as one a designer marked Ready for dev. To take it off, open the file there and click **Remove from Imports**, then **Remove**.
+
+> [!WARNING]
+> Removing a file from Imports deletes its items from the review board, with their problems and history. The Figma file isn't touched, nor are its comments or the review links in it.
+
+Only an admin can remove a file, and it's refused while a package of your site still imports from the file, or while a package's `figma.lock.json` can't be read. From the console, the `figma/forget` command does the same, and its `--dry-run` option shows first what would go:
+
+```bash
+php craft fields-library/figma/forget <fileKey> --dry-run   # what would go
+php craft fields-library/figma/forget <fileKey>
+```
+
+It refuses while a component is still imported from the file, so remove those first. If the file had webhooks pointing at your site, delete them too, because they would keep calling your site, which now ignores them. The `figma/webhooks` command deletes them with its `--remove` option:
+
+```bash
+php craft fields-library/figma/webhooks <fileKey> --remove
+```
+
+## Work with a second design system
+
+Ask Claude Code:
+
+```prompt
+Import from this second design system, with its own Brand: <figma link>
+```
+
+It runs the commands below, which you can also run yourself.
+
+Your site has one Brand, and the importer reads one Figma file's foundations at a time. To import from the file of another design system, give each system its own Brand file, and load the one you're working on:
+
+1. **Save the current Brand** to a file, and commit it with the site:
+
+   ```bash
+   php craft fields-library/brand/save fields-library/brands/<system>.json
+   ```
+
+2. **Make the new system's Brand.** Start it from the plugin's default Brand, so it holds none of the first system's tokens, because loading a file keeps the tokens the Brand already has. These commands save the default Brand to a file and load it:
+
+   ```bash
+   php craft fields-library/brand/save fields-library/brands/default.json --defaults
+   php craft fields-library/brand/load fields-library/brands/default.json
+   ```
+
+   The load warns that the first system's presets use tokens this Brand lacks, so they show **Brand not active** until you load their Brand again. Export the new system's foundations to a file of their own, back up the database, and load them with the `figma/foundations` command, `php craft fields-library/figma/foundations --file=<that file>`. Check its colours and fonts on the **Brand** page, then save it with the `brand/save` command, `brand/save fields-library/brands/<new system>.json`.
+3. **Import its button and link sets with its name**, so their presets are its own and don't replace the first system's:
+
+   ```bash
+   php craft fields-library/figma/styles <set> --system="<its name>"
+   ```
+
+   Its presets are then called **<its name> · Button · Primary** and so on. Without the `--system` option, the `figma/styles` command refuses a set whose presets another file's styles already map, because it would replace that system's buttons.
+4. **Import its components** as usual.
+5. **Switch back** to a system whenever you work on it:
+
+   ```bash
+   php craft fields-library/brand/load fields-library/brands/<system>.json --dry-run
+   php craft fields-library/brand/load fields-library/brands/<system>.json
+   npm run build
+   ```
+
+While one system's Brand is active, the other system's imports show **Brand not active** in the Control Panel. They render without the colours, type, spacing and radii the active Brand lacks, and the `css/export` and `presets/install` commands report them without failing. If you want to measure one of them with the `figma-verify` tool, pass its Brand file with the `--brand` option, `--brand=fields-library/brands/<system>.json`. [Brand files](../brand/files.md) explains saving and loading a Brand.

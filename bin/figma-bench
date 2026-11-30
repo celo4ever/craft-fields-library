@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# The importer's bench (docs/internal/figma/PLAN.md §3, tool 2): every frozen snapshot in tests/fixtures/figma/ runs
+# through Interpret, Translate, Model, Build and Verify in its own workspace
+# (storage/fields-library/figma/_bench/<name>/), with the fixture's overrides.json when it has one, and its
+# fidelity is compared with the baseline tests/fixtures/figma/bench.json. --save writes the new baseline.
+# --engine=firefox or webkit shoots in that engine, against its own baseline bench.<engine>.json; its boxes are held to
+# the same targets, its pixels measured only (bench.mjs targets()), since each engine draws text its own way.
+# Each fixture is planned and rendered with its design system's Brand file (its fixture.json's system,
+# brands/<system>.json: figma/plan and figma/render --brand), so the site's own Brand is neither read nor changed.
+# Its buttons are read through the system's own map (map-<system>.json: figma/plan --map) and drawn with its own
+# style presets (presets-<system>.json, when it has any: figma/render --presets), as the tests read them, so neither
+# the site's map.json nor the presets it stores move a number.
+#
+# Usage: plugins/fields-library/bin/figma-bench [--engine=chromium|firefox|webkit] [--save]      (DDEV running; Node 26 on the host)
+set -euo pipefail
+engine=chromium
+save=""
+for arg in "$@"; do
+  case "$arg" in
+    --save) save=--save ;;
+    --engine=*) engine="${arg#--engine=}" ;;
+    *) echo "usage: figma-bench [--engine=chromium|firefox|webkit] [--save]" >&2; exit 64 ;;
+  esac
+done
+plugin="$(cd "$(dirname "$0")/.." && pwd)"
+site="$(cd "$plugin/../.." && pwd)"
+fixtures="$plugin/tests/fixtures/figma"
+# The design kits' fixtures and their systems' files live in the makers' private repository, cloned at docs/internal/.
+kits="$plugin/docs/internal/fixtures/figma"
+bench="$site/storage/fields-library/figma/_bench"
+if [ -s "$HOME/.nvm/nvm.sh" ]; then
+  # shellcheck disable=SC1091
+  . "$HOME/.nvm/nvm.sh" >/dev/null 2>&1 && nvm use 26 >/dev/null 2>&1 || true
+fi
+# The workspaces are regenerated: one left by a fixture that is gone would still be reported.
+rm -rf "$bench" && mkdir -p "$bench"
+# Pre:  $1 is a file name under the fixtures (a system's Brand, map or presets file)
+# Post: prints its path in the container, from the public fixtures or the private ones, or nothing
+inside() {
+  for root in tests/fixtures/figma docs/internal/fixtures/figma; do
+    [ -f "$plugin/$root/$1" ] && { printf '%s' "/var/www/html/plugins/fields-library/$root/$1"; return; }
+  done
+}
+for dir in "$fixtures"/*/ "$kits"/*/; do
+  [ -d "$dir" ] || continue
+  name="$(basename "$dir")"
+  # A component fixture holds a snapshot.json; other folders (styles/: button and link set snapshots) are not.
+  [ -f "$dir/snapshot.json" ] || continue
+  rm -rf "$bench/$name" && mkdir -p "$bench/$name"
+  cp "$dir/snapshot.json" "$bench/$name/" && cp -R "$dir/images" "$bench/$name/"
+  [ -d "$dir/fills" ] && cp -R "$dir/fills" "$bench/$name/"
+  [ -d "$dir/icons" ] && cp -R "$dir/icons" "$bench/$name/"
+  [ -f "$dir/overrides.json" ] && cp "$dir/overrides.json" "$bench/$name/"
+  cp "$dir/fixture.json" "$bench/$name/"
+  system="$(node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).system)' "$dir/fixture.json")"
+  brand="$(inside "brands/$system.json")"
+  presets=()
+  [ -n "$(inside "presets-$system.json")" ] && presets=(--presets="$(inside "presets-$system.json")")
+  # A plan with errors is still measured (the report counts its errors); ddev reports its exit code as 1,
+  # and a plan that wrote nothing makes render fail.
+  (cd "$site" && ddev mutagen sync >/dev/null 2>&1 || true
+   ddev craft fields-library/figma/plan "$name" --workspace="/var/www/html/storage/fields-library/figma/_bench/$name" --brand="$brand" --map="$(inside "map-$system.json")" >/dev/null 2>&1 || true
+   ddev craft fields-library/figma/render "$name" --workspace="/var/www/html/storage/fields-library/figma/_bench/$name" --brand="$brand" ${presets[@]+"${presets[@]}"} >/dev/null
+   ddev mutagen sync >/dev/null 2>&1 || true)
+  node "$plugin/resources/figma/shoot.mjs" "$bench/$name" "$plugin/tests/e2e" "$engine" >/dev/null
+done
+baseline="$fixtures/bench.json"
+[ "$engine" = chromium ] || baseline="$fixtures/bench.$engine.json"
+node "$plugin/resources/figma/bench-report.mjs" "$bench" "$baseline" "$save"

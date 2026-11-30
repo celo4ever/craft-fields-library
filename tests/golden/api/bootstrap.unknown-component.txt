@@ -1,0 +1,2 @@
+404
+{"ok":false,"errors":[{"path":"component","code":"unknown_component","message":"Unknown component 'ghost'."}]}

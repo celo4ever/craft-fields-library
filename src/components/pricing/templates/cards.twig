@@ -1,0 +1,52 @@
+{#-
+  pricing · cards.
+
+  An optional heading, the billing switch where the preset shows it, and one card per plan: its badge, name,
+  description, price row (and yearly price row), button and features; resources/runtime/pricing.js swaps the price
+  rows when the switch is pressed (HOOKS.md §13).
+
+  Context: c (node classes), p (props: heading.*, monthlyLabel, yearlyLabel, yearlyNote, plans with
+  item.name|badge|featured|description|price|period|yearlyPrice|yearlyPeriod|button and item.features with
+  feature.label|value|excluded), t, o, r, s (the preview state 'yearly'), fl, meta.
+  Nodes: section > heading, switch > switchButton, switchNote, and plans > card, the featured plan's featuredCard
+  (each of its nodes the card's after 'featured'). The root renders as a div: the Section block wraps every module
+  in its <section>. A plan's name takes its preset's level (c.tag(), P12).
+
+  A plan with «Featured» on draws through the featured nodes (_plan.twig takes the ids to use). The switch renders
+  hidden, so a page without the runtime shows the monthly prices and no control that does nothing; the runtime
+  shows it. Only a plan with a yearly price gets the price hooks and a yearly row, and the preview state 'yearly'
+  renders the switch's yearly side, so the editor previews the state the runtime would show. A feature not
+  included draws a dash and says so to a screen reader.
+-#}
+{%- set yearly = 'yearly' in s -%}
+{%- set switch = c.visible('switch') -%}
+{%- set parts = ['card', 'badge', 'name', 'description', 'pricing', 'price', 'period', 'yearlyPricing', 'yearlyPrice', 'yearlyPeriod', 'button', 'features', 'feature', 'featureIcon', 'featureLabel', 'featureValue', 'excludedFeature', 'excludedIcon', 'excludedLabel'] -%}
+{%- set plainIds = {} -%}
+{%- set featuredIds = {} -%}
+{%- for part in parts -%}
+	{%- set plainIds = plainIds|merge({(part): part}) -%}
+	{%- set featuredIds = featuredIds|merge({(part): 'featured' ~ part|first|upper ~ part|slice(1)}) -%}
+{%- endfor -%}
+<div {{ fl.attrs(c, 'section', {'data-fl-pricing': switch}) }}>
+	{% block before %}{% endblock %}
+	{% include '_fl/_fragments/heading.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'heading'} only %}
+	{% if switch %}
+		<div {{ fl.attrs(c, 'switch', {role: 'group', 'aria-label': 'Billing period'|t('fields-library'), 'data-fl-pricing-switch': true, hidden: true}) }}>
+			<button {{ fl.attrs(c, 'switchButton', {type: 'button', 'data-fl-pricing-period': 'monthly', 'aria-pressed': yearly ? 'false' : 'true', 'data-active': not yearly}) }}>{{ p.monthlyLabel ?? 'Monthly'|t('fields-library') }}</button>
+			<button {{ fl.attrs(c, 'switchButton', {type: 'button', 'data-fl-pricing-period': 'yearly', 'aria-pressed': yearly ? 'true' : 'false', 'data-active': yearly}) }}>{{ p.yearlyLabel ?? 'Yearly'|t('fields-library') }}</button>
+			{% if p.yearlyNote is not null %}
+				<span {{ fl.attrs(c, 'switchNote') }}>{{ p.yearlyNote }}</span>
+			{% endif %}
+		</div>
+	{% endif %}
+	{% if p.plans|length > 0 %}
+		<div {{ fl.attrs(c, 'plans') }}>
+			{% for item in p.plans %}
+				{% block item %}
+					{% include '_fl/pricing/templates/_plan.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, item: item, n: item.featured ? featuredIds : plainIds, switch: switch, yearly: yearly} only %}
+				{% endblock %}
+			{% endfor %}
+		</div>
+	{% endif %}
+	{% block after %}{% endblock %}
+</div>

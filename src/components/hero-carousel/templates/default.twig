@@ -1,0 +1,50 @@
+{#-
+  hero-carousel · default.
+
+  A full-bleed carousel of slides under an overlay tint, with the Hero text column (h1 heading and
+  buttons) on top.
+
+  Context: c (node classes), p (props: heading.*, buttons, slides), t, o, r, s, fl, meta.
+  Nodes: section > slides > stage > controls (rotation, prev, next, dots > dotButton > dot), viewport > track > cell
+  > slide; overlay; content > titlesCol (heading.title|subtitle|description, buttonsRow > button). The stage is the
+  carousel's root, a div.
+
+  The carousel's options are the runtime hook data-fl-carousel="fill <toggles>" (H, HOOKS.md §3); its controls are
+  the carousel-controls fragment's, on a layer above the overlay and the content (their zIndex values), since a
+  control a layer covers cannot be pressed. The root is a region and each cell a slide, as the WAI-ARIA
+  carousel pattern names them. Heading parts render only when they have text (N25), and the description in a div
+  (N3). Button links keep their URL suffix and editor-set attributes (N5).
+-#}
+{%- set carousel = ['fill']|merge(['wrapAround', 'autoPlay']|filter(name => t[name])) -%}
+{%- set total = p.slides|length -%}
+<div {{ fl.attrs(c, 'section') }}>
+	{% block before %}{% endblock %}
+	<div {{ fl.attrs(c, 'slides') }}>
+		<div {{ fl.attrs(c, 'stage', {data: {'fl-carousel': carousel|join(' '), 'fl-carousel-align': o.slideAlign, 'fl-carousel-delay': o.rotationDelay}, role: 'region', aria: {roledescription: 'carousel'|t('fields-library'), label: 'Background images'|t('fields-library')}}) }}>
+			{% include '_fl/_fragments/carousel-controls.twig' with {c: c, id: 'controls', fl: fl, t: t, count: total} only %}
+			<div {{ fl.attrs(c, 'viewport', {data: {'fl-carousel-viewport': true}}) }}>
+				<div {{ fl.attrs(c, 'track', {data: {'fl-carousel-track': true}, aria: {live: 'polite', atomic: 'false'}}) }}>
+					{% for asset in p.slides %}
+						<div {{ fl.attrs(c, 'cell', {role: 'group', aria: {roledescription: 'slide'|t('fields-library'), label: '{n} of {total}'|t('fields-library', {n: loop.index, total: total})}}) }}>
+							{% include '_fl/_fragments/image.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'slide', key: loop.index, asset: asset, dims: false} only %}
+						</div>
+					{% endfor %}
+				</div>
+			</div>
+		</div>
+	</div>
+	<div {{ fl.attrs(c, 'overlay') }}></div>
+	<div {{ fl.attrs(c, 'content') }}>
+		<div {{ fl.attrs(c, 'titlesCol') }}>
+			{% include '_fl/_fragments/heading.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'heading'} only %}
+			{% if c.visible('buttonsRow') %}
+				<div {{ fl.attrs(c, 'buttonsRow') }}>
+					{% for link in p.buttons %}
+						{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'button', link: link} only %}
+					{% endfor %}
+				</div>
+			{% endif %}
+		</div>
+	</div>
+	{% block after %}{% endblock %}
+</div>

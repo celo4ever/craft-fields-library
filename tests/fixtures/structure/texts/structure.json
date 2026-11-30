@@ -1,0 +1,45 @@
+{
+    "schema": "fields-library-structure@1",
+    "handle": "text-kinds",
+    "name": "Text kinds",
+    "engine": "modules",
+    "root": {
+        "id": "root",
+        "kind": "box",
+        "tag": "div",
+        "label": "Section",
+        "children": [
+            {
+                "id": "headline",
+                "kind": "title",
+                "tag": "h2",
+                "label": "Title"
+            },
+            {
+                "id": "intro",
+                "kind": "text",
+                "tag": "p",
+                "label": "Intro"
+            },
+            {
+                "id": "summary",
+                "kind": "longText",
+                "tag": "p",
+                "label": "Summary"
+            },
+            {
+                "id": "body",
+                "kind": "richText",
+                "tag": "div",
+                "label": "Body"
+            },
+            {
+                "id": "note",
+                "kind": "inlineText",
+                "tag": "span",
+                "label": "Note"
+            }
+        ]
+    },
+    "retired": []
+}

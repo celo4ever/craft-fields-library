@@ -1,0 +1,68 @@
+{
+    "component": "testimonials-card",
+    "handle": "gradient",
+    "name": "Gradient",
+    "variant": "gradient",
+    "uid": "36f48471-bbd0-4843-80a8-1e1674c7cbcc",
+    "sortOrder": 2,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "card": {
+                "style": {
+                    "textColor": "white",
+                    "bgColor": "gradient-neutral",
+                    "paddingY": "lg",
+                    "paddingX": "section",
+                    "imageWidth": "full",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "md",
+                    "borderRadius": "lg"
+                }
+            },
+            "text": {
+                "style": {
+                    "textStyle": "body-md",
+                    "lineHeight": "relaxed",
+                    "textColor": "neutral-200",
+                    "flexGrow": "fill"
+                }
+            },
+            "authorRow": {
+                "style": {
+                    "marginTop": "auto",
+                    "containerDisplay": "flex",
+                    "alignItems": "center",
+                    "gap": "sm"
+                }
+            },
+            "avatar": {
+                "style": {
+                    "imageWidth": "10",
+                    "imageHeight": "10",
+                    "flexShrink": "shrink-0",
+                    "borderRadius": "full",
+                    "objectFit": "cover"
+                }
+            },
+            "name": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "fontWeight": "semibold",
+                    "textColor": "white"
+                }
+            },
+            "company": {
+                "style": {
+                    "textStyle": "caption",
+                    "textColor": "neutral-400"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

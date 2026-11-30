@@ -1,0 +1,109 @@
+{
+    "component": "brands",
+    "handle": "scroll",
+    "variant": "scroll",
+    "uid": "87caa693-4df4-4adb-a03d-5c5036a42234",
+    "shippedHash": "082c9f3f8935c85ec5eda7fa5eba4d7350acb8a5",
+    "settings": {
+        "nodes": {
+            "heading": {
+                "style": {
+                    "alignItems": "center",
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "xs",
+                    "textAlign": "center"
+                }
+            },
+            "heading.chip": {
+                "style": {
+                    "alignItems": "center",
+                    "containerDisplay": "inline",
+                    "fontWeight": "semibold",
+                    "letterSpacing": "widest",
+                    "textColor": "primary-500",
+                    "textSize": "caption",
+                    "textTransform": "uppercase"
+                }
+            },
+            "heading.description": {
+                "style": {
+                    "lineHeight": "relaxed",
+                    "textColor": "neutral-500",
+                    "textSize": "body-md"
+                }
+            },
+            "heading.subtitle": {
+                "style": {
+                    "fontWeight": "medium",
+                    "textColor": "neutral-600",
+                    "textSize": "body-lg"
+                }
+            },
+            "heading.title": {
+                "style": {
+                    "fontWeight": "bold",
+                    "lineHeight": "tight",
+                    "textColor": "neutral-800",
+                    "textSize": "h2"
+                }
+            },
+            "image": {
+                "style": {
+                    "imageHeight": "full",
+                    "objectFit": "contain"
+                }
+            },
+            "item": {
+                "style": {
+                    "alignItems": "center",
+                    "bgColor": {
+                        "hover": "neutral-50"
+                    },
+                    "containerDisplay": "flex",
+                    "flexShrink": "shrink-0",
+                    "imageHeight": {
+                        "base": "20",
+                        "md": "32"
+                    },
+                    "imageWidth": {
+                        "base": "44",
+                        "md": "40"
+                    },
+                    "justifyContent": "center",
+                    "paddingX": "5"
+                }
+            },
+            "section": {
+                "extra": "min-w-0",
+                "style": {
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "xl",
+                    "paddingX": {
+                        "base": "md",
+                        "md": "lg"
+                    }
+                }
+            },
+            "track": {
+                "extra": "animate-logos will-change-transform",
+                "style": {
+                    "containerDisplay": "flex",
+                    "imageWidth": "max"
+                }
+            },
+            "wrapper": {
+                "extra": "min-w-0 select-none",
+                "style": {
+                    "imageWidth": "full"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

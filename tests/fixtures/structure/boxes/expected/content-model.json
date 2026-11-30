@@ -1,0 +1,27 @@
+{
+    "schema": "content-model@1",
+    "engine": "sections",
+    "group": "Custom",
+    "entryType": {
+        "handle": "nestedBoxes",
+        "name": "Nested boxes"
+    },
+    "presetField": {
+        "handle": "nestedBoxesPreset",
+        "name": "Nested boxes Style"
+    },
+    "fields": [
+        {
+            "kit": "text",
+            "field": "fl_simpleLabel",
+            "handle": "kicker",
+            "label": "Kicker"
+        },
+        {
+            "kit": "longText",
+            "field": "fl_excerpt",
+            "handle": "copy",
+            "label": "Copy"
+        }
+    ]
+}

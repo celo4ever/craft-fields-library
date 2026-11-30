@@ -1,0 +1,78 @@
+# Deploying
+
+Presets and the Brand travel from development to production the same way your fields and sections already do. They're files in your project, so you review and commit a change like code, and production, where admin changes are off, keeps them read-only.
+
+## Where presets live
+
+Presets, page templates and the Brand are stored in Craft's [Project Config](https://craftcms.com/docs/5.x/system/project-config.html), under `config/project/fieldsLibrary/`. So a change to a preset is a change to a YAML file, which you review in a diff and commit like any other code.
+
+## Deploy a change
+
+1. In development, design your presets and Brand.
+2. Build the site's CSS with `npm run build`. Besides the built files, the build writes four files into `src/css/`, named `_fl-brand.css`, `_fl-safelist.txt`, `_fl-layers.css` and `_fl-sources.css`. They hold the Brand's values and the classes your presets use.
+3. Commit `config/project/` and those four files. A site with components of its own or imports also commits `fields-library/` and the migrations in `migrations/` that install them.
+4. On the server, apply the changes and build again:
+
+```bash
+php craft up
+npm run build
+```
+
+The `craft up` command runs pending migrations, the plugin's included, and applies Project Config, so the server ends up with exactly the presets and Brand you committed.
+
+A component of your own or an import that lost an element, or a list, keeps the content production holds in it. Development only checks its own content, so `craft up` checks production's as it applies the change. When an element taken off holds content there, `craft up` stops before it changes anything and names the pages:
+
+```text
+error: Fields Library: content is stored in what this change takes off a layout (About us). Nothing was changed. Hide those elements in a preset instead, or move the content first, then apply again.
+```
+
+Move or remove that content on production, or deploy a version that keeps the element and hides it in a preset, then run `craft up` again.
+
+A package's migration writes nothing to Project Config on production, because Project Config is read-only there. It checks instead that the committed `config/project/` holds the package's fields and entry types. When one is missing, because `config/project/` wasn't deployed with the package, it stops:
+
+```text
+STOP: config/project lacks the entry type news (uid …). Deploy config/project from the environment that built this package, then run php craft up again.
+```
+
+A deploy that changes a page template passes the change on to the pages that follow it on the server, as a save does in development. A Section or block the template gains appears on those pages empty, and one it removes goes. If a page there holds content in a Section or block the deploy removes, or follows a template the deploy deletes, `craft up` stops before it changes anything:
+
+```text
+error: Pages hold content in the Sections or blocks this change removes: Fixture: Linked (Section 2). Remove that content, or detach those pages, first.
+```
+
+Remove that content or detach those pages on the server, then run `craft up` again. [Linked pages](../presets/linked-pages.md) explains what a template change does to a page.
+
+A page the deploy changes may have a draft on the server, made before the change. `craft up` names each one, so its editor checks it before applying it:
+
+```text
+Fields Library: «About» follows the template «Landing», which changed: its draft «Draft 1» by Ana was made before the change, so check it before applying it.
+```
+
+When the draft is applied, Craft brings the page's new Sections and blocks into it, so the page still has the template's structure.
+
+## Production is read-only
+
+Turn off the `allowAdminChanges` setting in production, as Craft recommends. The preset editor and the Brand page then open read-only, and every change is refused. That's deliberate, because a preset changed on production would be overwritten by the next deploy. So you design in development, commit, and deploy.
+
+> [!NOTE]
+> Marking a preset for review still works in production, because the review flag is stored in the database, not in Project Config.
+
+## After updating the plugin
+
+An update can bring new presets, improve the ones the plugin ships, and change how presets are stored. In development, apply the update first, then add its presets:
+
+```bash
+php craft up
+php craft fields-library/presets/install
+npm run build
+```
+
+The `craft up` command runs the plugin's migrations, which bring your stored presets up to the new version and, when an update needs it, the preset files of your own components and imports in `fields-library/components/` too. The `presets/install` command then adds the new presets and updates the shipped ones you haven't changed. A shipped preset you edited is never overwritten, so your work is safe.
+
+An update can also need a line your templates don't have yet, such as the favicon's in the layout. To list what's missing without changing anything, run the `install/frontend` command with the `--dry-run` option:
+
+```bash
+php craft fields-library/install/frontend --dry-run
+```
+
+Commit `config/project/`, `fields-library/`, `migrations/` and the four files in `src/css/`, and deploy as above.

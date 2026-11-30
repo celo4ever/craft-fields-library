@@ -1,0 +1,138 @@
+{
+    "component": "carousel",
+    "handle": "hero-slide",
+    "name": "Hero Slide",
+    "variant": "default",
+    "uid": "f0ce6705-2faa-4470-940b-91a00ba341c1",
+    "sortOrder": 3,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "section": {
+                "style": {
+                    "bgColor": "white",
+                    "paddingY": "section",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "xl",
+                    "ground": "page"
+                }
+            },
+            "heading": {
+                "style": {
+                    "textAlign": "center",
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "alignItems": "center",
+                    "gap": "xs",
+                    "maxWidth": "section",
+                    "paddingX": "section"
+                }
+            },
+            "heading.chip": {
+                "style": {
+                    "textStyle": "caption",
+                    "fontWeight": "semibold",
+                    "textTransform": "uppercase",
+                    "letterSpacing": "widest",
+                    "textColor": "primary-500",
+                    "containerDisplay": "inline",
+                    "alignItems": "center",
+                    "gap": "1.5"
+                }
+            },
+            "heading.chipIcon": {
+                "style": {
+                    "imageWidth": "3.5",
+                    "imageHeight": "3.5"
+                }
+            },
+            "heading.title": {
+                "style": {
+                    "textStyle": "h2",
+                    "textColor": "neutral-800"
+                }
+            },
+            "heading.subtitle": {
+                "style": {
+                    "textStyle": "body-lg",
+                    "fontWeight": "medium",
+                    "textColor": "neutral-600"
+                }
+            },
+            "heading.description": {
+                "style": {
+                    "textStyle": "body-md",
+                    "lineHeight": "relaxed",
+                    "textColor": "neutral-500"
+                }
+            },
+            "controls.rotation": {
+                "style": {
+                    "bgColor": {
+                        "base": "white/75",
+                        "hover": "white"
+                    },
+                    "textColor": "neutral-900",
+                    "imageWidth": "44px",
+                    "imageHeight": "44px",
+                    "borderRadius": "full"
+                }
+            },
+            "controls.arrow": {
+                "style": {
+                    "bgColor": {
+                        "base": "white/75",
+                        "hover": "white"
+                    },
+                    "textColor": "neutral-900",
+                    "imageWidth": "44px",
+                    "imageHeight": "44px",
+                    "borderRadius": "full"
+                }
+            },
+            "controls.dots": {
+                "style": {
+                    "gap": "0.5",
+                    "visibility": "hidden"
+                }
+            },
+            "controls.dot": {
+                "style": {
+                    "bgColor": "neutral-900",
+                    "opacity": {
+                        "base": "25",
+                        "currentSlide": "100"
+                    },
+                    "imageWidth": "10px",
+                    "imageHeight": "10px",
+                    "borderRadius": "full"
+                }
+            },
+            "cell": {
+                "style": {
+                    "imageWidth": "full"
+                }
+            },
+            "image": {
+                "style": {
+                    "imageWidth": "full",
+                    "imageHeight": {
+                        "base": "80",
+                        "md": "96"
+                    },
+                    "objectFit": "cover",
+                    "objectPosition": "center"
+                }
+            }
+        },
+        "toggles": {
+            "wrapAround": true,
+            "autoPlay": false
+        },
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

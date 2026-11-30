@@ -1,0 +1,895 @@
+{
+  "fixtures": {
+    "area-comparison": {
+      "nodes": 273,
+      "withinTolerance": 273,
+      "pixelsDiffering": 1.08,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 639,
+      "looksWithin": 639,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 25,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 4,
+        "translate": 19,
+        "model": 2,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
+    "area-cta": {
+      "nodes": 15,
+      "withinTolerance": 15,
+      "pixelsDiffering": 0.98,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 69,
+      "looksWithin": 69,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 0,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 0,
+        "translate": 0,
+        "model": 0,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
+    "area-features": {
+      "nodes": 84,
+      "withinTolerance": 84,
+      "pixelsDiffering": 1.17,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 267,
+      "looksWithin": 267,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 4,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 1,
+        "translate": 1,
+        "model": 2,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
+    "area-footer": {
+      "nodes": 36,
+      "withinTolerance": 36,
+      "pixelsDiffering": 0.66,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 129,
+      "looksWithin": 129,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 6,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 2,
+        "translate": 3,
+        "model": 1,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
+    "area-hero": {
+      "nodes": 21,
+      "withinTolerance": 21,
+      "pixelsDiffering": 2.34,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 51,
+      "looksWithin": 51,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 8,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 3,
+        "translate": 3,
+        "model": 2,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
+    "area-highlights": {
+      "nodes": 66,
+      "withinTolerance": 66,
+      "pixelsDiffering": 0.87,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 255,
+      "looksWithin": 255,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 7,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 1,
+        "translate": 5,
+        "model": 1,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
+    "area-how-it-works": {
+      "nodes": 63,
+      "withinTolerance": 63,
+      "pixelsDiffering": 1.24,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 246,
+      "looksWithin": 246,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 1,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 1,
+        "translate": 0,
+        "model": 0,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
+    "area-logos": {
+      "nodes": 45,
+      "withinTolerance": 45,
+      "pixelsDiffering": 0.12,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 60,
+      "looksWithin": 60,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 8,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 2,
+        "translate": 5,
+        "model": 1,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
+    "area-nav": {
+      "nodes": 48,
+      "withinTolerance": 48,
+      "pixelsDiffering": 1.65,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": 0.57,
+      "menuNodes": 7,
+      "menuWithinTolerance": 7,
+      "looks": 95,
+      "looksWithin": 95,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 10,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 9,
+        "translate": 1,
+        "model": 0,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
+    "area-photo": {
+      "nodes": 6,
+      "withinTolerance": 6,
+      "pixelsDiffering": 1.67,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 9,
+      "looksWithin": 9,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 2,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 0,
+        "translate": 1,
+        "model": 1,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
+    "area-testimonial": {
+      "nodes": 24,
+      "withinTolerance": 24,
+      "pixelsDiffering": 1.43,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 75,
+      "looksWithin": 75,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 7,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 1,
+        "translate": 5,
+        "model": 1,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
+    "home-closing-cta": {
+      "nodes": 10,
+      "withinTolerance": 10,
+      "pixelsDiffering": 1.33,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 14,
+      "looksWithin": 14,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 4,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 0,
+        "translate": 4,
+        "model": 0,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
+    "home-entries": {
+      "nodes": 34,
+      "withinTolerance": 30,
+      "pixelsDiffering": 4.22,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 118,
+      "looksWithin": 118,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 4,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 1,
+        "translate": 2,
+        "model": 1,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
+    "home-footer": {
+      "nodes": 10,
+      "withinTolerance": 10,
+      "pixelsDiffering": 0.87,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 34,
+      "looksWithin": 34,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 2,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 1,
+        "translate": 1,
+        "model": 0,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
+    "home-hero": {
+      "nodes": 24,
+      "withinTolerance": 24,
+      "pixelsDiffering": 1.02,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 72,
+      "looksWithin": 72,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 3,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 0,
+        "translate": 2,
+        "model": 1,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
+    "home-nav": {
+      "nodes": 40,
+      "withinTolerance": 40,
+      "pixelsDiffering": 2.1,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": 1.29,
+      "menuNodes": 8,
+      "menuWithinTolerance": 8,
+      "looks": 45,
+      "looksWithin": 45,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 8,
+        "warning": 1,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 7,
+        "translate": 2,
+        "model": 0,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
+    "home-teaser": {
+      "nodes": 28,
+      "withinTolerance": 28,
+      "pixelsDiffering": 0.92,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 62,
+      "looksWithin": 62,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 3,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 0,
+        "translate": 2,
+        "model": 1,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
+    "ilumnia-about": {
+      "nodes": 10,
+      "withinTolerance": 10,
+      "pixelsDiffering": 1.09,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 30,
+      "looksWithin": 30,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 2,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 0,
+        "translate": 1,
+        "model": 1,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
+    "ilumnia-footer": {
+      "nodes": 57,
+      "withinTolerance": 57,
+      "pixelsDiffering": 1.68,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 198,
+      "looksWithin": 198,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 4,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 1,
+        "translate": 2,
+        "model": 1,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
+    "ilumnia-hero": {
+      "nodes": 9,
+      "withinTolerance": 9,
+      "pixelsDiffering": 1.19,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": 1.83,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 39,
+      "looksWithin": 39,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 1,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 0,
+        "translate": 1,
+        "model": 0,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
+    "ilumnia-intro": {
+      "nodes": 9,
+      "withinTolerance": 9,
+      "pixelsDiffering": 4.33,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 24,
+      "looksWithin": 24,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 2,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 1,
+        "translate": 0,
+        "model": 1,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
+    "ilumnia-nav": {
+      "nodes": 16,
+      "withinTolerance": 16,
+      "pixelsDiffering": 1.42,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": 2.61,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 54,
+      "looksWithin": 54,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 6,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 3,
+        "translate": 3,
+        "model": 0,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
+    "ilumnia-pricing": {
+      "nodes": 516,
+      "withinTolerance": 516,
+      "pixelsDiffering": 1.34,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 1435,
+      "looksWithin": 1435,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 16,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 3,
+        "translate": 13,
+        "model": 0,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
+    "ilumnia-services": {
+      "nodes": 105,
+      "withinTolerance": 105,
+      "pixelsDiffering": 1.75,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": 1.94,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 297,
+      "looksWithin": 297,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 21,
+        "warning": 1,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 18,
+        "translate": 3,
+        "model": 1,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
+    "ilumnia-steps": {
+      "nodes": 158,
+      "withinTolerance": 158,
+      "pixelsDiffering": 1.2,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": 1.2,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 208,
+      "looksWithin": 208,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 16,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 8,
+        "translate": 6,
+        "model": 2,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
+    "kit-hover-banner": {
+      "nodes": 10,
+      "withinTolerance": 10,
+      "pixelsDiffering": 0.97,
+      "hoverPixelsDiffering": 0.59,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 54,
+      "looksWithin": 54,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 0,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 0,
+        "translate": 0,
+        "model": 0,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
+    "kit-list-versions": {
+      "nodes": 26,
+      "withinTolerance": 20,
+      "pixelsDiffering": 2.21,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 87,
+      "looksWithin": 87,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 2,
+        "warning": 1,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 3,
+        "translate": 0,
+        "model": 0,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
+    "kit-overlay": {
+      "nodes": 14,
+      "withinTolerance": 14,
+      "pixelsDiffering": 2.94,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 48,
+      "looksWithin": 48,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 1,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 0,
+        "translate": 0,
+        "model": 1,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
+    "kit-shapes": {
+      "nodes": 14,
+      "withinTolerance": 14,
+      "pixelsDiffering": 0.1,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 44,
+      "looksWithin": 44,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 9,
+        "warning": 3,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 2,
+        "translate": 10,
+        "model": 0,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
+    "kit-tab-switches": {
+      "nodes": 32,
+      "withinTolerance": 32,
+      "pixelsDiffering": 0.66,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": 0.68,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 74,
+      "looksWithin": 74,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 2,
+        "warning": 1,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 2,
+        "translate": 0,
+        "model": 0,
+        "contract": 1
+      },
+      "engine": "webkit"
+    },
+    "kit-tags": {
+      "nodes": 38,
+      "withinTolerance": 38,
+      "pixelsDiffering": 1.4,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 166,
+      "looksWithin": 166,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 1,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 1,
+        "translate": 0,
+        "model": 0,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
+    "kit-text": {
+      "nodes": 12,
+      "withinTolerance": 12,
+      "pixelsDiffering": 1.41,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 46,
+      "looksWithin": 46,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 0,
+        "warning": 1,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 1,
+        "translate": 0,
+        "model": 0,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
+    "kit-video-loop": {
+      "nodes": 14,
+      "withinTolerance": 14,
+      "pixelsDiffering": 1.03,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 48,
+      "looksWithin": 48,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 1,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 0,
+        "translate": 0,
+        "model": 1,
+        "contract": 0
+      },
+      "engine": "webkit"
+    }
+  }
+}

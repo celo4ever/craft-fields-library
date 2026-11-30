@@ -1,0 +1,168 @@
+{
+    "component": "footer",
+    "handle": "spacious-horizontal-none",
+    "name": "Spacious — Horizontal: None",
+    "variant": "default",
+    "uid": "c266116a-0c77-4de4-929c-88d3026d5a9f",
+    "sortOrder": 1,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "footer": {
+                "style": {
+                    "bgColor": "white",
+                    "paddingTop": "xl"
+                }
+            },
+            "grid": {
+                "style": {
+                    "textColor": "neutral-500",
+                    "paddingY": "lg",
+                    "containerDisplay": "flex",
+                    "flexDirection": {
+                        "base": "column",
+                        "md": "row"
+                    },
+                    "justifyContent": "between",
+                    "alignItems": "left",
+                    "gap": "lg",
+                    "borderWidthBottom": "thin",
+                    "borderColor": "neutral-400/30"
+                }
+            },
+            "description": {
+                "style": {
+                    "textSize": "text-sm",
+                    "lineHeight": "1.7143",
+                    "textColor": "neutral-600",
+                    "maxWidth": "384px"
+                }
+            },
+            "socialIcon": {
+                "style": {
+                    "imageWidth": "6",
+                    "imageHeight": "6"
+                }
+            },
+            "columnsCol": {
+                "style": {
+                    "imageWidth": {
+                        "base": "full",
+                        "md": "45%"
+                    },
+                    "containerDisplay": "flex",
+                    "justifyContent": "between",
+                    "gap": "md",
+                    "flexWrap": "wrap"
+                }
+            },
+            "columnHeader": {
+                "style": {
+                    "textSize": "body-md",
+                    "fontWeight": "semibold",
+                    "textColor": "neutral-800",
+                    "marginBottom": {
+                        "base": "sm",
+                        "md": "md"
+                    }
+                }
+            },
+            "columnList": {
+                "style": {
+                    "textSize": "body-sm",
+                    "spaceY": "1"
+                }
+            },
+            "columnList.link": {
+                "style": {
+                    "textDecoration": "hover",
+                    "transition": "default"
+                }
+            },
+            "newsletterTitle": {
+                "style": {
+                    "textSize": "body-lg",
+                    "textColor": "neutral-800"
+                }
+            },
+            "newsletterDescription": {
+                "style": {
+                    "textSize": "body-sm",
+                    "marginTop": "3"
+                }
+            },
+            "newsletterForm": {
+                "style": {
+                    "marginTop": "md",
+                    "containerDisplay": "flex",
+                    "alignItems": "center"
+                }
+            },
+            "newsletterInput": {
+                "style": {
+                    "bgColor": "white",
+                    "paddingX": "3",
+                    "imageHeight": "9",
+                    "borderWidth": "thin",
+                    "borderColor": "neutral-200"
+                },
+                "extra": "outline-none"
+            },
+            "newsletterButton": {
+                "style": {
+                    "contentAlign": "center"
+                }
+            },
+            "footerBottom": {
+                "style": {
+                    "paddingY": "md",
+                    "containerDisplay": "flex",
+                    "flexDirection": {
+                        "base": "column",
+                        "md": "row"
+                    },
+                    "justifyContent": "between",
+                    "alignItems": "center",
+                    "gap": "sm"
+                }
+            },
+            "copyright": {
+                "style": {
+                    "textSize": "body-sm",
+                    "textColor": "neutral-500"
+                }
+            },
+            "privacyNav": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "alignItems": "center",
+                    "gap": "md"
+                }
+            },
+            "privacyNav.link": {
+                "style": {
+                    "textSize": "body-sm",
+                    "textColor": "neutral-500"
+                }
+            },
+            "logo": {
+                "style": {
+                    "imageHeight": "12",
+                    "imageWidth": "auto"
+                }
+            },
+            "newsletterCol": {
+                "style": {
+                    "visibility": "hidden"
+                }
+            }
+        },
+        "toggles": {
+            "social": true,
+            "socialBottom": true
+        },
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

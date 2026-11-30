@@ -1,0 +1,270 @@
+{
+    "presets": [
+        {
+            "component": "button-style",
+            "variant": "default",
+            "handle": "button-filled",
+            "name": "Button · Filled",
+            "uid": "50ed1eb0-3701-41eb-9cba-d553f693ca9b",
+            "sortOrder": 100,
+            "isDefault": false,
+            "settings": {
+                "nodes": {
+                    "button": {
+                        "style": {
+                            "alignItems": "center",
+                            "bgColor": "linear-gradient(175.83deg,var(--fl-c-primary-400)_7.74%,var(--fl-c-primary-500)_54.23%,var(--fl-c-primary-600)_92.26%)",
+                            "borderRadius": "radius-5",
+                            "containerDisplay": "inline",
+                            "contentAlign": "between",
+                            "paddingX": "space-20",
+                            "paddingY": "space-17",
+                            "textColor": "c-white",
+                            "textSize": {
+                                "base": "font-size-body-sm-base",
+                                "lg": "font-size-body-sm-lg"
+                            },
+                            "textStyle": "body-sm-medium",
+                            "textWrap": "nowrap"
+                        }
+                    },
+                    "icon": {
+                        "style": {
+                            "imageHeight": "18px",
+                            "imageWidth": "18px",
+                            "textColor": "c-white"
+                        }
+                    }
+                },
+                "options": {
+                    "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M3 9H15M10.5 13.5L15 9L10.5 4.5\" stroke-width=\"1.2\" stroke=\"currentColor\"/></svg>"
+                }
+            }
+        },
+        {
+            "component": "button-style",
+            "variant": "default",
+            "handle": "button-outline",
+            "name": "Button · Outline",
+            "uid": "965eedfd-3555-4fa1-bd40-e6558eeab167",
+            "sortOrder": 101,
+            "isDefault": false,
+            "settings": {
+                "nodes": {
+                    "button": {
+                        "style": {
+                            "alignItems": "center",
+                            "bgColor": "c-white",
+                            "borderColor": "c-neutral-300",
+                            "borderRadius": "radius-5",
+                            "borderWidth": "thin",
+                            "containerDisplay": "inline",
+                            "contentAlign": "between",
+                            "paddingX": "space-20",
+                            "paddingY": "space-17",
+                            "textColor": "c-neutral-900",
+                            "textSize": {
+                                "base": "font-size-body-sm-base",
+                                "lg": "font-size-body-sm-lg"
+                            },
+                            "textStyle": "body-sm-medium",
+                            "textWrap": "nowrap"
+                        }
+                    },
+                    "icon": {
+                        "style": {
+                            "imageHeight": "18px",
+                            "imageWidth": "18px",
+                            "textColor": "c-neutral-900"
+                        }
+                    }
+                },
+                "options": {
+                    "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M3 9H15M10.5 13.5L15 9L10.5 4.5\" stroke-width=\"1.2\" stroke=\"currentColor\"/></svg>"
+                }
+            }
+        },
+        {
+            "component": "link-style",
+            "variant": "default",
+            "handle": "text-link-primary",
+            "name": "Text link · Primary",
+            "uid": "415bc132-a09e-4266-9d5f-bfd3e005e0b3",
+            "sortOrder": 100,
+            "isDefault": false,
+            "settings": {
+                "nodes": {
+                    "icon": {
+                        "style": {
+                            "imageHeight": "18px",
+                            "imageWidth": "18px",
+                            "textColor": "c-neutral-900"
+                        }
+                    },
+                    "link": {
+                        "style": {
+                            "alignItems": "center",
+                            "containerDisplay": "inline",
+                            "gap": "space-12",
+                            "textColor": "c-neutral-900",
+                            "textSize": {
+                                "base": "font-size-body-sm-base",
+                                "lg": "font-size-body-sm-lg"
+                            },
+                            "textStyle": "body-sm",
+                            "textWrap": "nowrap"
+                        }
+                    }
+                },
+                "options": {
+                    "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M3 9H15M10.5 13.5L15 9L10.5 4.5\" stroke-width=\"1.2\" stroke=\"currentColor\"/></svg>"
+                }
+            }
+        },
+        {
+            "component": "link-style",
+            "variant": "default",
+            "handle": "text-link-explore",
+            "name": "Text link · Explore",
+            "uid": "048904d9-5bda-4ecc-9631-cd48f4c6582e",
+            "sortOrder": 101,
+            "isDefault": false,
+            "settings": {
+                "nodes": {
+                    "icon": {
+                        "style": {
+                            "imageHeight": "18px",
+                            "imageWidth": "18px",
+                            "textColor": "c-neutral-900"
+                        }
+                    },
+                    "link": {
+                        "style": {
+                            "alignItems": "center",
+                            "containerDisplay": "inline",
+                            "gap": "space-12",
+                            "textColor": "c-neutral-900",
+                            "textSize": {
+                                "base": "font-size-body-sm-base",
+                                "lg": "font-size-body-sm-lg"
+                            },
+                            "textStyle": "body-sm",
+                            "textWrap": "nowrap"
+                        }
+                    }
+                },
+                "options": {
+                    "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M3.75 14.25L14.25 3.75M14.25 14.25V3.75H3.75\" stroke-width=\"1.2\" stroke=\"currentColor\"/></svg>"
+                }
+            }
+        },
+        {
+            "component": "link-style",
+            "variant": "default",
+            "handle": "text-link-subtle",
+            "name": "Text link · Subtle",
+            "uid": "f56096c5-be11-4069-8491-6c2904b11b7f",
+            "sortOrder": 102,
+            "isDefault": false,
+            "settings": {
+                "nodes": {
+                    "icon": {
+                        "style": {
+                            "imageHeight": "18px",
+                            "imageWidth": "18px",
+                            "textColor": "c-accent-slate"
+                        }
+                    },
+                    "link": {
+                        "style": {
+                            "alignItems": "center",
+                            "containerDisplay": "inline",
+                            "gap": "space-12",
+                            "textColor": "c-accent-slate",
+                            "textSize": {
+                                "base": "font-size-body-sm-base",
+                                "lg": "font-size-body-sm-lg"
+                            },
+                            "textStyle": "body-sm",
+                            "textWrap": "nowrap"
+                        }
+                    }
+                },
+                "options": {
+                    "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M3 9H15M10.5 13.5L15 9L10.5 4.5\" stroke-width=\"1.2\" stroke=\"currentColor\"/></svg>"
+                }
+            }
+        },
+        {
+            "component": "link-style",
+            "variant": "default",
+            "handle": "text-link-ondark",
+            "name": "Text link · OnDark",
+            "uid": "825d090a-b5f7-4a2b-a36c-0979b8690b73",
+            "sortOrder": 103,
+            "isDefault": false,
+            "settings": {
+                "nodes": {
+                    "icon": {
+                        "style": {
+                            "imageHeight": "18px",
+                            "imageWidth": "18px",
+                            "textColor": "c-navy-link"
+                        }
+                    },
+                    "link": {
+                        "style": {
+                            "alignItems": "center",
+                            "containerDisplay": "inline",
+                            "gap": "space-12",
+                            "textColor": "c-navy-link",
+                            "textSize": {
+                                "base": "font-size-body-sm-base",
+                                "lg": "font-size-body-sm-lg"
+                            },
+                            "textStyle": "body-sm",
+                            "textWrap": "nowrap"
+                        }
+                    }
+                },
+                "options": {
+                    "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M3 9H15M10.5 13.5L15 9L10.5 4.5\" stroke-width=\"1.2\" stroke=\"currentColor\"/></svg>"
+                }
+            }
+        },
+        {
+            "component": "link-style",
+            "variant": "default",
+            "handle": "text-link-nav",
+            "name": "Text link · Nav",
+            "uid": "ac99d892-375e-40bf-b828-2492519f15c9",
+            "sortOrder": 104,
+            "isDefault": false,
+            "settings": {
+                "nodes": {
+                    "icon": {
+                        "style": {
+                            "visibility": "hidden"
+                        }
+                    },
+                    "link": {
+                        "style": {
+                            "alignItems": "center",
+                            "containerDisplay": "inline",
+                            "textColor": "c-neutral-900",
+                            "textSize": {
+                                "base": "font-size-body-md-base",
+                                "lg": "font-size-body-md-lg"
+                            },
+                            "textStyle": "body-md",
+                            "textWrap": "nowrap"
+                        }
+                    }
+                },
+                "options": {
+                    "icon": "arrow-right"
+                }
+            }
+        }
+    ]
+}

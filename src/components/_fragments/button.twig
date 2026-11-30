@@ -1,0 +1,17 @@
+{#-
+  Button fragment (P3-CONTRACTS §4; manifest fragment 'button'): a node with the 'button' profile, whose
+  classes c resolves from its ref or the default button style.
+
+  Inputs: c, p, t, fl, meta, id (the node id), and
+    for tag 'a' (default): link (?LinkView), inner (optional Markup replacing the label) or label (text
+      replacing the link's label), as link.twig;
+    for tag 'button': inner (Markup) or label, attrs (extra attributes such as type or aria-label).
+  A label (not inner) gets the icon the node's style adds (P7, _label.twig).
+-#}
+{%- if (tag ?? 'a') == 'button' -%}
+<button {{ fl.attrs(c, id, attrs ?? {}) }}>
+{%- if (inner ?? null) is not null -%}{{ inner }}{%- else -%}{% include '_fl/_fragments/_label.twig' with {label: label ?? '', icon: fl.styleIcon(c, id)} only %}{%- endif -%}
+</button>
+{%- else -%}
+{% include '_fl/_fragments/link.twig' with {c: c, fl: fl, meta: meta, id: id, link: link ?? null, inner: inner ?? null, label: label ?? null} only %}
+{%- endif -%}

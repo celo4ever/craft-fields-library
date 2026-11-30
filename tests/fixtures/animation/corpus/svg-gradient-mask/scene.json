@@ -1,0 +1,5 @@
+{
+  "name": "svg-gradient-mask",
+  "source": "Written to the contract: an SVG with a gradient fill, a mask that wipes and a clip path, every reference to an id of its own.",
+  "issues": []
+}

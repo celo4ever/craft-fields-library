@@ -1,0 +1,398 @@
+<?php
+
+namespace celo4ever\fieldslibrary\twig;
+
+use Craft;
+use craft\elements\Asset;
+use celo4ever\fieldslibrary\BaseFields;
+use celo4ever\fieldslibrary\brand\Brand;
+use celo4ever\fieldslibrary\controls\Compiler;
+use celo4ever\fieldslibrary\forms\FormProvider;
+use celo4ever\fieldslibrary\presets\Preset;
+use celo4ever\fieldslibrary\render\Favicon;
+use celo4ever\fieldslibrary\render\HtmlAttributes;
+use celo4ever\fieldslibrary\render\views\BackgroundView;
+use celo4ever\fieldslibrary\render\NodeClasses;
+use celo4ever\fieldslibrary\render\RenderEngine;
+use celo4ever\fieldslibrary\render\RichTextNodes;
+use celo4ever\fieldslibrary\render\TrustedHtml;
+use celo4ever\fieldslibrary\render\SiteReader;
+use celo4ever\fieldslibrary\render\views\AssetView;
+use celo4ever\fieldslibrary\render\views\LinkView;
+use celo4ever\fieldslibrary\render\views\PricingTable;
+use celo4ever\fieldslibrary\social\Networks;
+use Twig\Markup;
+
+// The 'fl' Twig helper (P3-CONTRACTS §2.4).
+// - Site templates: fl.renderBlocks(entries), fl.renderBlock(entry), fl.renderGlobal('nav'|'footer'),
+//   fl.renderPreset(component, preset, options), mirroring the renderer; fl.richText(value) prints a rich text field
+//   as the components do (a post's body); fl.siteGlobals() gives the header and footer the settings choose.
+// - Component templates: fl.attrs(c, nodeId, {...}) and fl.cls(c, nodeId); fl.svg(…) inlines an SVG
+//   asset with the same attributes; fl.link(url, label) wraps a hard-coded href as a LinkView;
+//   fl.styleIcon(c, nodeId) gives the icon element of the node's style (P13; the button and link fragments draw it);
+//   fl.formParts(c, nodeId) gives the parts of a form node for the forms plugin's adapter to draw, and
+//   fl.formSample(s, nodeId) the state the preview shows it in;
+//   fl.icon(name) inlines a site icon (assets/icons/<name>, its name with .svg); fl.inline(richText) gives a rich text's
+//   paragraphs joined by <br>, for a heading; fl.imageLoading() tells the image fragment how an <img> loads where
+//   it sits in the page.
+// - Layouts: fl.brandFonts() prints the brand font <link> tags (Brand v2).
+//
+// Preview-mode hooks (P4-CONTRACTS §4.2), on every element of a node and never on the site:
+// - data-fl-node: the node id;
+// - data-fl-static: the static tokens the template passed, so the editor can rebuild the class as these
+//   plus freshly compiled tokens (PV2);
+// - data-fl-component and data-fl-preset: on the elements of the variant's top-level nodes, so hooks of a
+//   nested render (testimonials → card) are scoped to their own component (PV4);
+// - data-fl-server: when the class cannot be rebuilt that way, because the template reads the node's
+//   classes (manifest editor.serverNodes) or fl.attrs was told to drop tokens ('without'), so a style
+//   change takes a server render (PV5).
+//
+// The engine is built on first use, so registering the global costs nothing on pages that never render
+// a component.
+final class FlHelper
+{
+    // Pre:  $engine returns the request's RenderEngine
+    // Post: nothing is built until a render method is called
+    public function __construct(private readonly \Closure $engine)
+    {
+    }
+
+    // Pre:  $blocks yields Matrix entries or their ItemViews (a query or collection is read with all())
+    // Post: as RenderEngine::renderBlocks()
+    public function renderBlocks(mixed $blocks, array $options = []): Markup
+    {
+        return $this->engine()->renderBlocks($blocks, $options);
+    }
+
+    // Pre:  none
+    // Post: as RenderEngine::renderBlock(); null renders nothing
+    public function renderBlock(?object $block, array $options = []): Markup
+    {
+        return $block === null ? new Markup('', 'UTF-8') : $this->engine()->renderBlock($block, $options);
+    }
+
+    // Pre:  none
+    // Post: as RenderEngine::renderGlobal()
+    public function renderGlobal(string $component, array $options = []): Markup
+    {
+        return $this->engine()->renderGlobal($component, $options);
+    }
+
+    // Pre:  none
+    // Post: as RenderEngine::renderPreset()
+    public function renderPreset(string $component, Preset|string|int|null $preset = null, array $options = []): Markup
+    {
+        return $this->engine()->renderPreset($component, $preset, $options);
+    }
+
+    // Pre:  $c is the template's NodeClasses (or null for an element with no node); $attrs may hold
+    //       'class' (static tokens), 'style', 'without' (compiled tokens to drop: a space-separated string
+    //       or a list, PV3) and any other attribute
+    // Post: returns the attribute string of the element: class = the node's compiled classes minus the
+    //       'without' tokens, plus the static tokens (deduplicated); style = the node's --fl-bg variables
+    //       plus the given style; in preview mode the hooks of the class comment; every other attribute
+    //       escaped ('without' is never rendered). 'class' and 'style' come first unless $attrs places
+    //       them; null, false and empty class/style are omitted
+    public function attrs(?NodeClasses $c, ?string $id, array $attrs = []): Markup
+    {
+        return new Markup(HtmlAttributes::render($this->attributeMap($c, $id, $attrs)), 'UTF-8');
+    }
+
+    // Pre:  none
+    // Post: returns node $id's compiled class string ('' without a node)
+    public function cls(?NodeClasses $c, ?string $id): string
+    {
+        return $c === null || $id === null ? '' : $c->get($id);
+    }
+
+    // Pre:  $asset is an SVG AssetView, or an <svg> drawing's markup such as a social network's icon (null renders
+    //       nothing)
+    // Post: returns the inline SVG with the attributes attrs() would give its node, the class merged into the SVG's own
+    //       (fix K5); '' when the markup is unavailable
+    public function svg(?NodeClasses $c, ?string $id, AssetView|\Stringable|string|null $asset, array $attrs = []): Markup
+    {
+        $svg = $asset instanceof AssetView ? $asset->svgMarkup() : (string) $asset;
+        if ($svg === '') {
+            return new Markup('', 'UTF-8');
+        }
+
+        return new Markup(HtmlAttributes::onSvg($svg, $this->attributeMap($c, $id, $attrs)), 'UTF-8');
+    }
+
+    // Pre:  none
+    // Post: returns the icon element of the style that dresses node $id (P13, NodeClasses::styleIcon()) as
+    //       ['svg' => Markup]: its drawing with its classes on its <svg> (a flex item that keeps its size is the icon
+    //       node's own value), and, for a style's own icon node, the attributes attrs() gives a node (the editor's hooks
+    //       in preview); null when the style draws no icon
+    public function styleIcon(?NodeClasses $c, ?string $id): ?array
+    {
+        $icon = $c === null || $id === null ? null : $c->styleIcon($id);
+        if ($icon === null) {
+            return null;
+        }
+        $attributes = $icon['own'] ? $this->attributeMap($c, NodeClasses::STYLE_ICON, []) : ['class' => $icon['classes']];
+
+        return ['svg' => new Markup(HtmlAttributes::onSvg($icon['svg'], $attributes), 'UTF-8')];
+    }
+
+    // Pre:  none
+    // Post: returns the parts of form node $id (manifest\fragments\FormFragment) as FormProvider::render() takes them:
+    //       each part node '$id.<part>' with its compiled classes and, in preview mode, the editor's hooks a node's
+    //       element carries, which the forms plugin's adapter puts on that part's markup; a part with neither is left out
+    public function formParts(?NodeClasses $c, ?string $id): array
+    {
+        if ($c === null || $id === null) {
+            return [];
+        }
+        $parts = [];
+        foreach (FormProvider::PARTS as $part) {
+            $node = "{$id}.{$part}";
+            if (!$c->has($node)) {
+                continue;
+            }
+            $dress = ['classes' => $c->get($node), 'attributes' => $c->hooks() ? $this->hooks($c, $node, '', false) : []];
+            if ($dress['classes'] !== '' || $dress['attributes'] !== []) {
+                $parts[$part] = $dress;
+            }
+        }
+
+        return $parts;
+    }
+
+    // Pre:  none
+    // Post: returns {label, icon} of the social network $slug names (social\Networks::get()), its icon an inline <svg>
+    //       as Markup; null for no network, so the template shows the link's own icon
+    public function socialNetwork(mixed $slug): ?array
+    {
+        $network = Networks::get($slug);
+
+        return $network === null ? null : ['label' => $network['label'], 'icon' => new Markup($network['icon'], 'UTF-8')];
+    }
+
+    // Pre:  $plans is a pricing block's plans prop (p.plans)
+    // Post: returns its comparison table: the plans, and their features as rows grouped by feature group, a cell per
+    //       plan (render\views\PricingTable::of()); an absent prop is no plans
+    public function pricingTable(mixed $plans): array
+    {
+        return PricingTable::of(is_iterable($plans) ? $plans : []);
+    }
+
+    // Pre:  $states are the template's active preview states (s)
+    // Post: returns the state form node $id previews in (FormFragment's preview states): FormProvider::SAMPLE_INVALID
+    //       while '<id>Invalid' is on, SAMPLE_SENT while '<id>Sent' is, else null
+    public function formSample(mixed $states, string $id): ?string
+    {
+        $states = is_array($states) ? $states : [];
+
+        return match (true) {
+            in_array("{$id}Invalid", $states, true) => FormProvider::SAMPLE_INVALID,
+            in_array("{$id}Sent", $states, true) => FormProvider::SAMPLE_SENT,
+            default => null,
+        };
+    }
+
+    // Pre:  none
+    // Post: returns the inline markup of the site icon assets/icons/<$name>, as RenderEngine::icon()
+    public function icon(mixed $name): Markup
+    {
+        return new Markup($this->engine()->icon($name), 'UTF-8');
+    }
+
+    // Pre:  $classes and $nodeId are the image's node classes and node id, when it has a node; $candidate false for an
+    //       icon
+    // Post: as RenderEngine::imageLoading(), the image partly hidden when its node is (NodeClasses::partlyHidden())
+    public function imageLoading(?NodeClasses $classes = null, ?string $nodeId = null, bool $candidate = true): array
+    {
+        return $this->engine()->imageLoading($classes !== null && $nodeId !== null && $classes->partlyHidden($nodeId), $candidate);
+    }
+
+    // Pre:  none
+    // Post: returns the brand font tags of Brand v2 (BrandFonts::tags(), docs/specs/P4-BRAND.md §6): a stylesheet
+    //       link per 'link' font, then the Google Fonts preconnects and request; empty Markup when none load
+    public function brandFonts(): Markup
+    {
+        return new Markup(Brand::service()->fontTags(), 'UTF-8');
+    }
+
+    // Pre:  none
+    // Post: returns the site's icon tags (Favicon::tags()) from the Company global's Favicon, its raster sizes Craft's
+    //       PNG transforms of it; empty Markup without that global, field or asset
+    public function favicon(): Markup
+    {
+        $set = Craft::$app->getGlobals()->getSetByHandle(Favicon::GLOBAL_SET);
+        $asset = $set?->getFieldLayout()?->getFieldByHandle(Favicon::FIELD) !== null ? $set->getFieldValue(Favicon::FIELD)?->one() : null;
+        if (!$asset instanceof Asset) {
+            return new Markup('', 'UTF-8');
+        }
+        $png = static fn (int $size): ?string => $asset->getUrl(['width' => $size, 'height' => $size, 'mode' => 'crop', 'format' => 'png']);
+
+        return new Markup(Favicon::tags((string) $asset->getMimeType(), (string) $asset->getUrl(), $png), 'UTF-8');
+    }
+
+    // Pre:  none
+    // Post: returns a LinkView for a hard-coded href (the nav logo's '/'), or null for an empty URL
+    public function link(?string $url, ?string $label = null): ?LinkView
+    {
+        return LinkView::fromUrl($url, $label);
+    }
+
+    // Pre:  $value is rich text (CKEditor field data, Markup or a string of HTML), plain text, or null
+    // Post: returns its words as plain text, for Twig to escape: its tags left out (a line break or a paragraph's end a
+    //       space), its entities decoded and its runs of space one, trimmed; '' for none. A link's label reads a title so,
+    //       since the title's own links and marks must not nest in it (a Table of contents, docs/specs/TOC.md)
+    public function plain(mixed $value): string
+    {
+        $html = is_string($value) || $value instanceof \Stringable ? (string) $value : '';
+        $text = html_entity_decode(strip_tags((string) preg_replace('#<br\s*/?>|</p>#i', ' ', $html)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return trim((string) preg_replace('/\s+/u', ' ', $text));
+    }
+
+    // Pre:  $html is rich text (CKEditor field data, Markup or a string of HTML), or null
+    // Post: returns it as inline Markup for an element that holds only phrasing content (a heading): when it
+    //       is only paragraphs, their contents joined by <br>; any other rich text (a list, a quote) as it is;
+    //       empty Markup for null or blank text
+    public function inline(mixed $html): Markup
+    {
+        $text = is_string($html) || $html instanceof \Stringable ? trim((string) $html) : '';
+        if (preg_match('#^(?:<p(?:\s[^>]*)?>.*?</p>\s*)+$#s', $text) === 1 && preg_match('#<(?!/?(?:p|a|strong|b|em|i|u|s|span|br|code|sub|sup|mark|small)\b)#i', $text) !== 1) {
+            $text = (string) preg_replace(['#^<p(?:\s[^>]*)?>#', '#</p>$#', '#</p>\s*<p(?:\s[^>]*)?>#'], ['', '', '<br>'], $text);
+        }
+
+        return new Markup($text, 'UTF-8');
+    }
+
+    // Pre:  none
+    // Post: returns the header and footer every page shows, {nav, footer}: the global components the settings name in
+    //       'globals' (BaseFields::siteGlobals(): the settings page, or config/fields-library.php), the library's by
+    //       default; a layout merges a page's own over it
+    public function siteGlobals(): array
+    {
+        return BaseFields::siteGlobals();
+    }
+
+    // Pre:  none
+    // Post: returns the site-wide popups every page holds (RenderEngine::renderSitePopups(), docs/specs/POPUPS.md) while the
+    //       settings show them (BaseFields::sitePopups()); nothing otherwise
+    public function sitePopups(): Markup
+    {
+        return BaseFields::sitePopups() ? $this->engine()->renderSitePopups() : new Markup('', 'UTF-8');
+    }
+
+    // Pre:  $value is a rich text field's value: CKEditor's HTML, a plain text (a site without CKEditor) or null; $c is a
+    //       Rich text style's NodeClasses, or a component's whose text node $node holds the text's elements as its
+    //       children ('<node>.list'), or null
+    // Post: returns it as a component prints a rich text (SiteReader::richText()): HTML as it is, a plain text as escaped
+    //       paragraphs; empty Markup for none. With $c, each element of the text is its node's (RichTextNodes), under
+    //       $node's id when one is given: its class the node's classes and its own, and in preview mode the editor's
+    //       hooks, as fl.attrs() gives an element. A list in an item takes its list's node where $c has none of its own
+    public function richText(mixed $value, ?NodeClasses $c = null, ?string $node = null): Markup
+    {
+        $html = SiteReader::richText($value);
+        if ($html === null || $c === null) {
+            return $html ?? new Markup('', 'UTF-8');
+        }
+        $prefix = $node === null ? '' : "{$node}.";
+
+        return new TrustedHtml(RichTextNodes::apply((string) $html, function (string $part, string $own) use ($c, $prefix): ?array {
+            $id = $prefix . $part;
+            if (!$c->has($id) && isset(RichTextNodes::NESTED_OF[$part])) {
+                $id = $prefix . RichTextNodes::NESTED_OF[$part];
+            }
+
+            return $c->has($id) ? array_diff_key($this->attributeMap($c, $id, ['class' => $own]), ['style' => true]) : null;
+        }), 'UTF-8');
+    }
+
+    // Pre:  as attrs()
+    // Post: returns the ordered attribute map attrs() renders
+    private function attributeMap(?NodeClasses $c, ?string $id, array $attrs): array
+    {
+        $node = $c !== null && $id !== null && $c->has($id);
+        $without = self::tokens($attrs['without'] ?? null);
+        $background = $attrs['background'] ?? null;
+        unset($attrs['without'], $attrs['background']);
+        // A block's own background image binds to its variable, a static token as a template's would be.
+        if ($background instanceof BackgroundView && $background->hasImage()) {
+            $attrs['class'] = HtmlAttributes::classes(isset($attrs['class']) ? (string) $attrs['class'] : '', $background->binding());
+            $attrs['style'] = HtmlAttributes::style(isset($attrs['style']) ? (string) $attrs['style'] : '', (string) $background->cssVars());
+        }
+        $compiled = $node ? $c->get($id) : '';
+        if ($without !== []) {
+            $compiled = implode(' ', array_diff(self::tokens($compiled), $without));
+        }
+        $static = isset($attrs['class']) ? (string) $attrs['class'] : '';
+        $class = HtmlAttributes::classes($compiled, $static);
+        $style = HtmlAttributes::style($node ? $c->bgStyle($id) : '', isset($attrs['style']) ? (string) $attrs['style'] : '');
+
+        $map = [];
+        if (!array_key_exists('class', $attrs)) {
+            $map['class'] = $class;
+        }
+        if (!array_key_exists('style', $attrs)) {
+            $map['style'] = $style;
+        }
+        foreach ($attrs as $name => $value) {
+            $map[(string) $name] = match ((string) $name) {
+                'class' => $class,
+                'style' => $style,
+                default => $value,
+            };
+        }
+        // A sticky element's hook, which the runtime marks while it sticks (resources/runtime/HOOKS.md §15).
+        if ($node && $c->isSticky((string) $id)) {
+            $map['data-fl-sticky'] = true;
+        }
+        // An element whose motion plays once it scrolls into view, which the runtime marks then (HOOKS.md §19).
+        if ($node && $c->playsInView((string) $id)) {
+            $map['data-fl-motion'] = true;
+        }
+        // A scene that plays on hover, and the item whose hover plays it, which the runtime reads (HOOKS.md §20).
+        $trigger = $node ? $c->sceneTrigger((string) $id) : null;
+        if ($trigger !== null) {
+            $map['data-fl-animation-trigger'] = $trigger;
+        }
+        if ($node && $c->triggersScenes((string) $id)) {
+            $map['data-fl-animation-item'] = true;
+        }
+        if ($node && $c->hooks()) {
+            $map = [...$map, ...$this->hooks($c, (string) $id, $static, $without !== [])];
+        }
+
+        return $map;
+    }
+
+    // Pre:  $c is in preview mode and has node $id; $static are the static tokens its element carries; $dropped is
+    //       whether attrs() drops compiled tokens of it
+    // Post: returns the editor's hooks of the node's element (the class comment): its id, its static tokens, whether
+    //       a style change takes a server render, and the component and preset of a top-level node
+    private function hooks(NodeClasses $c, string $id, string $static, bool $dropped): array
+    {
+        $hooks = ['data-fl-node' => $id, 'data-fl-static' => HtmlAttributes::classes($static)];
+        if ($dropped || $c->isServerNode($id)) {
+            $hooks['data-fl-server'] = true;
+        }
+        if ($c->isRoot($id)) {
+            $hooks['data-fl-component'] = $c->component();
+            $hooks['data-fl-preset'] = $c->presetUid();
+        }
+
+        return $hooks;
+    }
+
+    // Pre:  $value is null, a space-separated token string or a list of tokens
+    // Post: returns its distinct non-empty tokens in order
+    private static function tokens(mixed $value): array
+    {
+        $list = is_array($value) ? implode(' ', array_map('strval', $value)) : (string) $value;
+
+        return array_values(array_unique(Compiler::splitTokens($list)));
+    }
+
+    // Pre:  none
+    // Post: returns the request's engine
+    private function engine(): RenderEngine
+    {
+        return ($this->engine)();
+    }
+}

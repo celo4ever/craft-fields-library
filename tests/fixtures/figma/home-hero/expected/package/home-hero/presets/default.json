@@ -1,0 +1,182 @@
+{
+    "component": "home-hero",
+    "handle": "default",
+    "name": "Default",
+    "variant": "default",
+    "uid": "26b7a719-2cb5-44b6-bbe2-c32fe23c4bae",
+    "sortOrder": 1,
+    "isDefault": true,
+    "settings": {
+        "nodes": {
+            "belowImage": {
+                "style": {
+                    "alignItems": "left",
+                    "containerDisplay": "flex",
+                    "flexDirection": "row",
+                    "justifyContent": {
+                        "lg": "end"
+                    },
+                    "paddingTop": {
+                        "base": "space-12",
+                        "lg": "space-28"
+                    }
+                }
+            },
+            "closerLook": {
+                "style": {
+                    "flexShrink": "shrink-0"
+                },
+                "ref": "f56096c5-be11-4069-8491-6c2904b11b7f"
+            },
+            "container": {
+                "style": {
+                    "alignItems": "center",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": {
+                        "base": "lg",
+                        "lg": "xl"
+                    },
+                    "imageWidth": "full",
+                    "maxWidth": "section",
+                    "paddingX": {
+                        "base": "space-24",
+                        "lg": "space-53"
+                    }
+                }
+            },
+            "content": {
+                "style": {
+                    "alignItems": {
+                        "lg": "left"
+                    },
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "space-20",
+                    "imageWidth": "full"
+                }
+            },
+            "demoPanel": {
+                "style": {
+                    "bgColor": {
+                        "base": "radial-gradient(128.06%_128.06%_at_20%_0%,color-mix(in_srgb,var(--fl-white)_85%,transparent)_0%,transparent_65%),linear-gradient(153.96deg,var(--fl-c-neutral-card-start)_6.17%,var(--fl-c-neutral-card-mid)_54.38%,var(--fl-c-neutral-card-end)_93.83%)",
+                        "lg": "radial-gradient(128.06%_128.06%_at_20%_0%,color-mix(in_srgb,var(--fl-white)_85%,transparent)_0%,transparent_65%),linear-gradient(155.28deg,var(--fl-c-neutral-card-start)_6.17%,var(--fl-c-neutral-card-mid)_54.38%,var(--fl-c-neutral-card-end)_93.83%)"
+                    },
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "imageWidth": "full",
+                    "paddingAll": {
+                        "base": "md",
+                        "lg": "space-45"
+                    }
+                }
+            },
+            "heading": {
+                "style": {
+                    "imageWidth": {
+                        "lg": "full"
+                    },
+                    "textColor": "neutral-900",
+                    "textStyle": "display"
+                }
+            },
+            "links": {
+                "style": {
+                    "alignItems": {
+                        "base": "left",
+                        "lg": "center"
+                    },
+                    "containerDisplay": "flex",
+                    "flexDirection": {
+                        "base": "column",
+                        "lg": "row"
+                    },
+                    "gapX": {
+                        "lg": "space-26"
+                    },
+                    "gapY": {
+                        "base": "md",
+                        "lg": "0"
+                    }
+                }
+            },
+            "paragraph": {
+                "style": {
+                    "imageWidth": {
+                        "lg": "full"
+                    },
+                    "textColor": "neutral-500",
+                    "textStyle": "body-lg"
+                }
+            },
+            "primaryCta": {
+                "style": {
+                    "flexShrink": {
+                        "lg": "shrink-0"
+                    },
+                    "imageWidth": {
+                        "base": "full",
+                        "lg": "191.27px"
+                    }
+                },
+                "ref": "50ed1eb0-3701-41eb-9cba-d553f693ca9b"
+            },
+            "productDemo": {
+                "style": {
+                    "aspectRatio": {
+                        "base": "1.755",
+                        "lg": "auto"
+                    },
+                    "borderRadius": "lg",
+                    "isolation": "isolate",
+                    "minHeight": {
+                        "lg": "496.39px"
+                    },
+                    "position": "relative"
+                }
+            },
+            "productDemo.background": {
+                "style": {
+                    "imageHeight": "full",
+                    "imageWidth": "full",
+                    "insetAll": "0",
+                    "objectFit": "cover",
+                    "pointerEvents": "none",
+                    "position": "absolute",
+                    "zIndex": "-10"
+                }
+            },
+            "secondaryLink": {
+                "style": {
+                    "flexShrink": {
+                        "lg": "shrink-0"
+                    }
+                },
+                "ref": "048904d9-5bda-4ecc-9631-cd48f4c6582e"
+            },
+            "section": {
+                "style": {
+                    "alignItems": "center",
+                    "bgColor": "neutral-50",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "overflowY": "clip",
+                    "paddingBottom": {
+                        "base": "space-56",
+                        "lg": "space-120"
+                    },
+                    "paddingTop": {
+                        "base": "lg",
+                        "lg": "space-55"
+                    }
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {
+            "productDemo": "6b5e442f-9b49-4a75-b25e-d120157515c7"
+        }
+    }
+}

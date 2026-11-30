@@ -1,0 +1,48 @@
+{#-
+  timeline · default.
+
+  An optional section heading above the events along a line: an ordered list, one item per fl_timeline_events block,
+  each its marker on the line, when it happened, and a card of its title, text, image or video and button. The line
+  and the markers are decorative, hidden from assistive technology; the list reads in order.
+
+  Context: c (node classes), p (props: heading.*, events, each with when, headline, text, image, button), t, o, r, s, fl,
+  meta.
+  Nodes: section > heading (heading.chip|title|subtitle|description), events > track, list > event > marker, when, card >
+  title, text, media, button.
+-#}
+<div {{ fl.attrs(c, 'section') }}>
+	{% block before %}{% endblock %}
+	{% include '_fl/_fragments/heading.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'heading'} only %}
+	{% if p.events|length > 0 %}
+		<div {{ fl.attrs(c, 'events') }}>
+			{%- if c.visible('track') %}<div {{ fl.attrs(c, 'track', {'aria-hidden': 'true'}) }}></div>{% endif %}
+			<ol {{ fl.attrs(c, 'list') }}>
+				{% for item in p.events %}
+					<li {{ fl.attrs(c, 'event') }}>
+						{% block item %}
+						{%- if c.visible('marker') %}<span {{ fl.attrs(c, 'marker', {'aria-hidden': 'true'}) }}></span>{% endif %}
+						{% if item.when is not null %}
+							<{{ c.tag('when') }} {{ fl.attrs(c, 'when') }}>{{ item.when }}</{{ c.tag('when') }}>
+						{% endif %}
+						<div {{ fl.attrs(c, 'card') }}>
+							{% if item.headline is not null %}
+								<{{ c.tag('title') }} {{ fl.attrs(c, 'title') }}>{{ item.headline }}</{{ c.tag('title') }}>
+							{% endif %}
+							{% if item.text is not null %}
+								<div {{ fl.attrs(c, 'text') }}>{{ item.text }}</div>
+							{% endif %}
+							{% if c.visible('media') %}
+								{% include '_fl/_fragments/image.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'media', key: loop.index, asset: item.image, animation: item.animation, alt: item.image.ownAlt ?? '', dims: false} only %}
+							{% endif %}
+							{% if c.visible('button') %}
+								{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'button', link: item.button} only %}
+							{% endif %}
+						</div>
+						{% endblock %}
+					</li>
+				{% endfor %}
+			</ol>
+		</div>
+	{% endif %}
+	{% block after %}{% endblock %}
+</div>

@@ -1,0 +1,46 @@
+{
+    "schema": "content-model@1",
+    "engine": "modules",
+    "group": "Custom",
+    "entryType": {
+        "handle": "retiredList",
+        "name": "Retired list"
+    },
+    "presetField": {
+        "handle": "retiredListPreset",
+        "name": "Retired list Style"
+    },
+    "fields": [
+        {
+            "kit": "list",
+            "field": "retiredListSteps",
+            "label": "Steps"
+        }
+    ],
+    "lists": [
+        {
+            "prop": "steps",
+            "field": {
+                "handle": "retiredListSteps",
+                "name": "Retired list · Steps"
+            },
+            "entryType": {
+                "handle": "retiredListStep",
+                "name": "Retired list · Step"
+            },
+            "fields": [
+                {
+                    "kit": "text",
+                    "field": "fl_simpleLabel",
+                    "handle": "stepText",
+                    "label": "Step text"
+                }
+            ]
+        }
+    ],
+    "retired": [
+        {
+            "prop": "oldPlans"
+        }
+    ]
+}

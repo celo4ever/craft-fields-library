@@ -1,0 +1,151 @@
+{
+    "component": "feature",
+    "handle": "split-showcase",
+    "name": "Split Showcase",
+    "variant": "split",
+    "uid": "d9326883-406b-40a7-8ab5-caca53200173",
+    "sortOrder": 3,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "section": {
+                "style": {
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "xl",
+                    "maxWidth": "section",
+                    "paddingX": "section"
+                }
+            },
+            "heading": {
+                "style": {
+                    "textAlign": "center",
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "alignItems": "center",
+                    "gap": "xs"
+                }
+            },
+            "heading.chip": {
+                "style": {
+                    "textStyle": "caption",
+                    "fontWeight": "semibold",
+                    "textTransform": "uppercase",
+                    "letterSpacing": "widest",
+                    "textColor": "ink-accent",
+                    "containerDisplay": "inline",
+                    "alignItems": "center",
+                    "gap": "1.5"
+                }
+            },
+            "heading.chipIcon": {
+                "style": {
+                    "imageWidth": "3.5",
+                    "imageHeight": "3.5"
+                }
+            },
+            "heading.title": {
+                "style": {
+                    "textStyle": "h2",
+                    "textColor": "ink"
+                }
+            },
+            "heading.subtitle": {
+                "style": {
+                    "textStyle": "body-lg",
+                    "fontWeight": "medium",
+                    "textColor": "ink-soft"
+                }
+            },
+            "heading.description": {
+                "style": {
+                    "textStyle": "body-md",
+                    "lineHeight": "relaxed",
+                    "textColor": "ink-muted"
+                }
+            },
+            "row": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "flexDirection": {
+                        "base": "column",
+                        "lg": "row"
+                    },
+                    "alignItems": "center",
+                    "gap": "lg"
+                }
+            },
+            "contentCol": {
+                "style": {
+                    "imageWidth": "full",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "lg"
+                }
+            },
+            "item": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "alignItems": "left",
+                    "gap": "md"
+                }
+            },
+            "check": {
+                "style": {
+                    "textColor": "secondary-600",
+                    "bgColor": "secondary-100",
+                    "marginTop": "0.5",
+                    "imageWidth": "5",
+                    "imageHeight": "5",
+                    "containerDisplay": "flex",
+                    "justifyContent": "center",
+                    "alignItems": "center",
+                    "flexShrink": "shrink-0",
+                    "borderRadius": "full"
+                }
+            },
+            "featureTitle": {
+                "style": {
+                    "textStyle": "body-md",
+                    "fontWeight": "semibold",
+                    "textColor": "ink"
+                }
+            },
+            "featureDescription": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "lineHeight": "relaxed",
+                    "textColor": "ink-muted",
+                    "marginTop": "xs"
+                }
+            },
+            "imageCol": {
+                "style": {
+                    "bgColor": "neutral-100",
+                    "imageWidth": {
+                        "base": "full",
+                        "lg": "1/2"
+                    },
+                    "minHeight": "80",
+                    "flexShrink": "shrink-0",
+                    "borderRadius": "lg",
+                    "ground": "page"
+                }
+            },
+            "image": {
+                "style": {
+                    "imageWidth": "full",
+                    "imageHeight": "full",
+                    "objectFit": "cover",
+                    "objectPosition": "center"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

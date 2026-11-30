@@ -1,0 +1,27 @@
+{
+    "schema": "content-model@1",
+    "engine": "modules",
+    "group": "Custom",
+    "entryType": {
+        "handle": "buttonBlock",
+        "name": "Button block"
+    },
+    "presetField": {
+        "handle": "buttonBlockPreset",
+        "name": "Button block Style"
+    },
+    "fields": [
+        {
+            "kit": "text",
+            "field": "fl_simpleLabel",
+            "handle": "intro",
+            "label": "Intro"
+        },
+        {
+            "kit": "link",
+            "field": "fl_link",
+            "handle": "cta",
+            "label": "Call to action"
+        }
+    ]
+}

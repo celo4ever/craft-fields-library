@@ -1,0 +1,43 @@
+{#-
+  nav · the mobile menu shared by the three variants, a child of the <nav> beside its container so it opens as wide
+  as the bar, with the hooks of resources/runtime/HOOKS.md §1.4-§1.5.
+
+  Inputs: c, p, t, o, s, fl, meta (the nav template's context) and menuId, the menu's id from meta.blockId.
+  The menu lists every item. A Dropdown Link follows the option mobileDropdowns: Expand opens its links as a
+  sub-list; Flatten renders it as its own link (its label link) or, without one, as its links, so it never
+  leaves the menu. Each sub-list takes its id from meta.blockId.
+
+  A sub-list toggle is a type="button" disclosure (N10), named by its item's label: aria-controls names the sub-list
+  and aria-expanded says whether it is open, which the runtime keeps in sync.
+
+  The menu and each sub-list carry data-fl-open while open, which the runtime sets: without it they take their Closed
+  look (display none, the preset's). Preview states: 'mobileMenuOpen' renders the menu open and pinned,
+  'mobileDropdownOpen' every sub-list. The menu and the sub-lists carry the runtime hooks (H), with one sub-list id per
+  item (K4). Links keep their URL suffix and editor-set attributes (N5).
+-#}
+{%- import '_fl/nav/templates/_icons.twig' as icons -%}
+{%- set menuOpen = 'mobileMenuOpen' in s -%}
+{%- set subOpen = 'mobileDropdownOpen' in s -%}
+<div {{ fl.attrs(c, 'mobileMenu', {id: menuId, 'data-fl-open': menuOpen ?: null, 'data-fl-pinned': menuOpen ? 'mobileMenuOpen' : false}) }}>
+	{% for item in p.items %}
+		{% if item.type == 'fl_dropdown_link' and o.mobileDropdowns == 'expand' %}
+			{%- set subId = 'fl-nav-' ~ meta.blockId ~ '-sub-' ~ loop.index %}
+			<button {{ fl.attrs(c, 'mobileDropdown', {type: 'button', 'data-fl-toggle': subId, 'aria-controls': subId, 'aria-expanded': subOpen ? 'true' : 'false'}) }}>
+				{{- item.label -}}
+				{{- icons.chevron(c, 'mobileDropdownChevron') }}
+			</button>
+			<div {{ fl.attrs(c, 'mobileDropdownList', {id: subId, 'data-fl-open': subOpen ?: null, 'data-fl-pinned': subOpen ? 'mobileDropdownOpen' : false}) }}>
+				{% for link in item.children %}
+					{% include '_fl/_fragments/link.twig' with {c: c, fl: fl, meta: meta, id: 'mobileDropdownLink', link: link} only %}
+				{% endfor %}
+			</div>
+		{% elseif item.type == 'fl_dropdown_link' %}
+			{% for link in item.hasLink and item.headerLink ? [item.headerLink] : item.children %}
+				{% include '_fl/_fragments/link.twig' with {c: c, fl: fl, meta: meta, id: 'mobileLink', link: link} only %}
+			{% endfor %}
+		{% else %}
+			{% include '_fl/_fragments/link.twig' with {c: c, fl: fl, meta: meta, id: 'mobileLink', link: item.link} only %}
+		{% endif %}
+	{% endfor %}
+	{% include '_fl/nav/templates/_cta.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'mobileCta'} only %}
+</div>

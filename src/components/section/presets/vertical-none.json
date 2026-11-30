@@ -1,0 +1,168 @@
+{
+    "component": "section",
+    "handle": "vertical-none",
+    "name": "None",
+    "variant": "default",
+    "uid": "d7051dff-9322-42c1-bd3e-67191b4c36d1",
+    "sortOrder": 0,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "section": {
+                "style": {
+                    "position": "relative",
+                    "isolation": "isolate",
+                    "bgSize": "cover",
+                    "bgPosition": "center",
+                    "bgRepeat": "no-repeat"
+                }
+            },
+            "bgVideo": {
+                "style": {
+                    "size": "full",
+                    "position": "absolute",
+                    "insetAll": "0",
+                    "zIndex": "-10",
+                    "objectFit": "cover",
+                    "pointerEvents": "none"
+                }
+            },
+            "bgVideo.pause": {
+                "style": {
+                    "textColor": "white",
+                    "bgColor": "black",
+                    "imageWidth": "10",
+                    "imageHeight": "10",
+                    "position": "absolute",
+                    "right": "3",
+                    "bottom": "3",
+                    "zIndex": "10",
+                    "containerDisplay": "inline",
+                    "justifyContent": "center",
+                    "alignItems": "center",
+                    "borderRadius": "full"
+                }
+            },
+            "bgVideo.pauseIcon": {
+                "style": {
+                    "size": "4",
+                    "containerDisplay": {
+                        "inPaused": "none"
+                    },
+                    "svgFill": "current"
+                }
+            },
+            "bgVideo.resumeIcon": {
+                "style": {
+                    "size": "4",
+                    "containerDisplay": {
+                        "base": "none",
+                        "inPaused": "block"
+                    },
+                    "svgFill": "current"
+                }
+            },
+            "dividerTop": {
+                "style": {
+                    "bgColor": "white",
+                    "imageHeight": {
+                        "base": "10",
+                        "md": "16"
+                    },
+                    "position": "absolute",
+                    "insetX": "0",
+                    "top": "0",
+                    "zIndex": "-10",
+                    "visibility": "hidden",
+                    "shape": "wave",
+                    "scaleY": "mirrored",
+                    "pointerEvents": "none"
+                }
+            },
+            "content": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "xl"
+                }
+            },
+            "heading": {
+                "style": {
+                    "textAlign": "center",
+                    "paddingX": "section",
+                    "maxWidth": "section",
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "alignItems": "center",
+                    "gap": "xs"
+                }
+            },
+            "heading.chip": {
+                "style": {
+                    "textStyle": "caption",
+                    "fontWeight": "semibold",
+                    "textTransform": "uppercase",
+                    "letterSpacing": "widest",
+                    "textColor": "ink-accent",
+                    "containerDisplay": "inline",
+                    "alignItems": "center",
+                    "gap": "1.5"
+                }
+            },
+            "heading.chipIcon": {
+                "style": {
+                    "imageWidth": "3.5",
+                    "imageHeight": "3.5"
+                }
+            },
+            "heading.title": {
+                "style": {
+                    "textStyle": "h2",
+                    "textColor": "ink"
+                }
+            },
+            "heading.subtitle": {
+                "style": {
+                    "textStyle": "body-lg",
+                    "fontWeight": "medium",
+                    "textColor": "ink-soft"
+                }
+            },
+            "heading.description": {
+                "style": {
+                    "textStyle": "body-md",
+                    "lineHeight": "relaxed",
+                    "textColor": "ink-muted"
+                }
+            },
+            "modules": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "xl"
+                }
+            },
+            "dividerBottom": {
+                "style": {
+                    "bgColor": "white",
+                    "imageHeight": {
+                        "base": "10",
+                        "md": "16"
+                    },
+                    "position": "absolute",
+                    "insetX": "0",
+                    "bottom": "0",
+                    "zIndex": "-10",
+                    "visibility": "hidden",
+                    "shape": "wave",
+                    "pointerEvents": "none"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

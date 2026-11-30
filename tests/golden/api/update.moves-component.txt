@@ -1,0 +1,2 @@
+400
+{"ok":false,"errors":[{"path":"component","code":"immutable","message":"Preset de2cb205-d3a0-4dca-8ebd-d0872887cdf7 belongs to 'hero'; a preset cannot move to another component."}]}

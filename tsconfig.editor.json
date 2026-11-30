@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "preserve",
+    "types": ["vitest/globals", "vite/client"]
+  },
+  "include": [
+    "resources/editor/src/**/*.ts",
+    "resources/editor/src/**/*.vue",
+    "resources/editor/tests/**/*.ts"
+  ]
+}

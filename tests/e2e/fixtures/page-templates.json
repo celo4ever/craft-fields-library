@@ -1,0 +1,32 @@
+{
+  "schema": "fields-library-templates@1",
+  "savedAt": "2026-11-29T12:00:00Z",
+  "site": "Fields Library E2E fixture",
+  "schemaVersion": "2.26.0",
+  "templates": [
+    {
+      "uid": "c0ffee00-7e3a-4f1b-9c2d-1a2b3c4d5e6f",
+      "handle": "fixture-landing",
+      "name": "Fixture landing",
+      "sortOrder": 1,
+      "sections": [
+        {
+          "id": "c0ffee01-7e3a-4f1b-9c2d-1a2b3c4d5e6f",
+          "preset": "37cb81f5-75cf-4e79-bcba-de3aba76ec3f",
+          "modules": [
+            { "id": "c0ffee02-7e3a-4f1b-9c2d-1a2b3c4d5e6f", "component": "hero", "preset": "de2cb205-d3a0-4dca-8ebd-d0872887cdf7" }
+          ]
+        },
+        {
+          "id": "c0ffee03-7e3a-4f1b-9c2d-1a2b3c4d5e6f",
+          "preset": "ec327190-ced9-4343-9a4d-4c031b20a18a",
+          "modules": [
+            { "id": "c0ffee04-7e3a-4f1b-9c2d-1a2b3c4d5e6f", "component": "feature", "preset": "7b3c5f2b-ccc3-4dca-bbfa-8e461c2213ac" },
+            { "id": "c0ffee05-7e3a-4f1b-9c2d-1a2b3c4d5e6f", "component": "cta", "preset": "1a194a03-e0da-4669-b744-af57b030444d" }
+          ]
+        }
+      ]
+    }
+  ],
+  "presets": []
+}

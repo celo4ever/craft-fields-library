@@ -1,0 +1,23 @@
+.fl-mark-accent {
+  color: var(--fl-primary-600);
+  font-weight: 600;
+}
+
+.fl-mark-glow {
+  background-image: var(--fl-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.fl-mark-serif {
+  font-family: var(--fl-font-secondary);
+  font-style: italic;
+}
+
+.fl-mark-caps {
+  color: var(--fl-neutral-500);
+  text-transform: uppercase;
+  text-decoration-line: underline;
+}

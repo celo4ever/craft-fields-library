@@ -1,0 +1,71 @@
+{
+ "variant": "standard",
+ "settings": {
+  "nodes": {
+   "section": {
+    "style": {
+     "maxWidth": "section",
+     "centerX": "auto",
+     "paddingX": "section"
+    }
+   },
+   "grid": {
+    "style": {
+     "containerDisplay": "grid",
+     "gap": "lg",
+     "maxWidth": "4xl",
+     "centerX": "auto"
+    }
+   },
+   "aspect": {
+    "style": {
+     "imageWidth": "full",
+     "aspectRatio": "video"
+    }
+   },
+   "image": {
+    "style": {
+     "imageWidth": "full",
+     "imageHeight": "full",
+     "objectFit": "cover",
+     "objectPosition": "center",
+     "borderRadius": "lg"
+    }
+   },
+   "col": {
+    "style": {
+     "textAlign": "center",
+     "maxWidth": "2xl",
+     "centerX": "auto"
+    }
+   },
+   "heading.title": {
+    "style": {
+     "textStyle": {
+      "base": "h3",
+      "md": "h2"
+     },
+     "marginBottom": "md"
+    }
+   },
+   "heading.description": {
+    "style": {
+     "textStyle": "body-md",
+     "lineHeight": "relaxed",
+     "textColor": "ink-muted"
+    }
+   },
+   "button": {
+    "style": {
+     "marginTop": "lg",
+     "buttonWidth": "auto",
+     "contentAlign": "start"
+    }
+   }
+  },
+  "toggles": {},
+  "options": {},
+  "refs": {},
+  "samples": {}
+ }
+}

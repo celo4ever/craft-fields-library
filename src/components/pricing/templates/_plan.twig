@@ -1,0 +1,62 @@
+{#-
+  pricing · one plan's card (cards.twig).
+
+  Inputs: c, p, t, fl, meta, item (the plan), n (part => node id: the card's ids, or the featured card's), switch
+  (whether the billing switch renders), yearly (whether the yearly side is the one shown).
+  Each part renders only when it has content. A plan with a yearly price has a yearly row where the switch renders,
+  and the price hooks there (HOOKS.md §13); while the editor previews the yearly side (a yearly row selected) it shows
+  that row without the switch too, so a preset that hides the switch can still style it.
+-#}
+{%- import '_fl/pricing/templates/_icons.twig' as icons -%}
+{%- set swaps = switch and item.yearlyPrice is not null -%}
+{%- set yearlyRow = item.yearlyPrice is not null and (switch or yearly) -%}
+<div {{ fl.attrs(c, n.card) }}>
+	{% if item.badge is not null %}
+		<span {{ fl.attrs(c, n.badge) }}>{{ item.badge }}</span>
+	{% endif %}
+	{% if item.name is not null %}
+		<{{ c.tag(n.name) }} {{ fl.attrs(c, n.name) }}>{{ item.name }}</{{ c.tag(n.name) }}>
+	{% endif %}
+	{% if item.description is not null %}
+		<p {{ fl.attrs(c, n.description) }}>{{ item.description }}</p>
+	{% endif %}
+	{% if item.price is not null %}
+		<div {{ fl.attrs(c, n.pricing, {'data-fl-pricing-price': swaps ? 'monthly' : null, hidden: yearlyRow and yearly}) }}>
+			<span {{ fl.attrs(c, n.price) }}>{{ item.price }}</span>
+			{% if item.period is not null %}
+				<span {{ fl.attrs(c, n.period) }}>{{ item.period }}</span>
+			{% endif %}
+		</div>
+	{% endif %}
+	{% if yearlyRow %}
+		<div {{ fl.attrs(c, n.yearlyPricing, {'data-fl-pricing-price': swaps ? 'yearly' : null, hidden: not yearly}) }}>
+			<span {{ fl.attrs(c, n.yearlyPrice) }}>{{ item.yearlyPrice }}</span>
+			{% if item.yearlyPeriod is not null %}
+				<span {{ fl.attrs(c, n.yearlyPeriod) }}>{{ item.yearlyPeriod }}</span>
+			{% endif %}
+		</div>
+	{% endif %}
+	{% if c.visible(n.button) %}
+		{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: n.button, link: item.button} only %}
+	{% endif %}
+	{% if item.features|length > 0 %}
+		<ul {{ fl.attrs(c, n.features, {role: 'list'}) }}>
+			{% for feature in item.features %}
+				{% if feature.label is not null and feature.excluded %}
+					<li {{ fl.attrs(c, n.excludedFeature) }}>
+						{{ icons.dash(c, fl, n.excludedIcon) }}
+						<span {{ fl.attrs(c, n.excludedLabel) }}>{{ feature.label }}<span {{ fl.attrs(c, 'excludedNote') }}> ({{ 'Not included'|t('fields-library') }})</span></span>
+					</li>
+				{% elseif feature.label is not null %}
+					<li {{ fl.attrs(c, n.feature) }}>
+						{{ icons.check(c, fl, n.featureIcon) }}
+						<span {{ fl.attrs(c, n.featureLabel) }}>{{ feature.label }}</span>
+						{% if feature.value is not null %}
+							<span {{ fl.attrs(c, n.featureValue) }}>{{ feature.value }}</span>
+						{% endif %}
+					</li>
+				{% endif %}
+			{% endfor %}
+		</ul>
+	{% endif %}
+</div>

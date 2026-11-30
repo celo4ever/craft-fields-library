@@ -1,0 +1,111 @@
+# Motion (plan and record, 2026-11-26)
+
+## Why
+
+The owner asked (2026-11-26) for motions like those of a study artifact: entrances (fade, rise, pop, a typing reveal),
+loops (pulse, float, wiggle, shake), staggered by an item's place, with a pause control and reduced motion respected;
+or ones Claude Design generates. The plugin had a few fixed animations (the marquee strips, spin, pulse) and the
+Appearing look (`@starting-style`), but no motion a designer chooses for any element.
+
+The owner's standing word (2026-11-26) was to take the recommended option at every choice and not stop until done, so
+this plan was not waited on; each choice is recorded here.
+
+## Design
+
+**The Brand holds the motions, as it holds the text styles and marks** (the Brand is the single axis of the styles).
+- **`brand\BrandMotions`:** a motion is `{slug, name, keyframes, duration (ms), easing, iterations}`.
+  - **The library's motions** (`BrandMotions::LIBRARY`): every Brand keeps them, editable but never removed, so a
+    preset that names one always draws:
+    - entrances: Fade in, Rise, Drop, Slide in from the left, Slide in from the right, Pop, Zoom out, Blur in, Reveal
+      upward, Typing;
+    - attention: Wiggle, Shake, Bounce;
+    - loops: Pulse, Float, Spin, Blink.
+  - **A site's own motions** are added on the Brand page, by hand or pasted from CSS (Claude Design's `@keyframes`),
+    and travel in Brand files.
+- **Keyframes are parsed and written back, never copied** (`BrandMotions::parse()`):
+  - keyframe selectors `from`, `to` or a percentage;
+  - declarations of an allowed property (opacity, transform, translate, scale, rotate, filter, clip-path,
+    background-position, letter-spacing, color, background-color, box-shadow);
+  - values of plain CSS tokens, the Brand's colour variables included, and no `url()`, `@`, quotes or braces.
+
+  A pasted motion cannot break out of its block or fetch anything.
+- **`_fl-brand.css`** gets, for each motion:
+  - its `@keyframes fl-motion-<slug>`;
+  - a utility `fl-motion-<slug>` that plays it under `prefers-reduced-motion: no-preference` only, its duration,
+    easing, delay and iterations read from variables a preset sets, with the motion's own as defaults.
+
+**A preset gives any element a motion** (registry groups, section «Motion», on every node):
+
+| Group | Values |
+|---|---|
+| **Motion** | none, or a Brand motion; takes the Hover, item hover and component hover states |
+| **Plays** | when it loads (unset), or **When in view** |
+| **Duration** | 150 to 3000 ms |
+| **Delay** | 0 to 1500 ms |
+| **Easing** | Linear, Ease out, Ease in and out, Spring, Overshoot |
+| **Repeats** | 1, 2, 3 times, or Forever |
+| **Stagger** | 50 to 300 ms per item, from the item's place among its siblings |
+
+**The runtime** (`motion.js`, `HOOKS.md` §19):
+- an element whose preset plays it **When in view** carries `data-fl-motion` (from `fl.attrs`, as a sticky element
+  carries `data-fl-sticky`);
+- the runtime marks the page `data-fl-motion-ready` and each such element `data-fl-in-view` once it scrolls into view;
+- `resources/css/motion.css` holds such an element paused at its first keyframe until then, and gives a staggered
+  item its place;
+- without the runtime, every motion plays on load.
+
+**WCAG.**
+- Reduced motion turns every motion off.
+- The library's loops repeat a finite number of times within five seconds.
+- **Forever** carries the editor's note that WCAG 2.2.2 asks for a way to pause motion that runs over five seconds
+  beside other content, so it belongs on a Hover look or in a block with a pause control.
+
+**The editor:**
+- the Motion section;
+- a **Play** button that plays the selected element's motion again in the preview;
+- the Brand page's **Motion** tab:
+  - each motion with a live specimen;
+  - its name, timing and keyframes;
+  - add, and paste CSS.
+
+## Slices
+
+1. `BrandMotions` (library, parse, config, CSS), the Brand model, validator, file and CSS.
+2. The registry groups, the section, the token set, the display metadata, both compilers.
+3. `fl.attrs`' `data-fl-motion`, `motion.js`, `motion.css`, `HOOKS.md` §19.
+4. The editor's Motion section and Play.
+5. The Brand page's Motion tab and paste.
+6. Records: the guide, the changelog, the roadmap; the browser spec S-motion.
+
+## Record (2026-11-26)
+
+Built as designed, with three additions the work found:
+
+- **The page's first content block plays no motion that starts without the pointer** (the roadmap's `motion-groups` rule of 2026-10-29: never the first section or the LCP element, enforced by the renderer). On the site, `RenderEngine::nodeClasses()` drops a node's Motion at the breakpoints, and its Plays, while a block of `renderBlocks()` takes the page's first image place (`blocksDepth > 0`, `imagePlace === IMAGES_FIRST`, as the LCP image priority does); its state values (hover, the item's, the component's, stuck…) stay. A component rendered alone, the safelist (`css/export`, which compiles every preset outside a page: S-motion found its entrances missing before `blocksDepth` was part of the rule) and the preview keep every motion.
+- **The timing variables do not inherit.** `--fl-motion-duration`, `-delay`, `-ease`, `-iterations`, `-step` and `-index` are registered `@property … { syntax: '*'; inherits: false }` (`resources/css/motion.css`), so a card's stagger or duration never reaches a motion inside it, and with no initial value an unset one leaves each motion's own default (S-motion's hover test).
+- **A hover motion on an element with an entrance replays the entrance when the pointer leaves** (CSS restarts an animation whose name changes). The guide gives the hover motion to an element inside, through The item.
+
+**The Brand page's Motion tab** (`MotionTab.vue`, `MotionRow.vue`, a chunk of its own): the library's motions, then the Brand's own; each row's specimen plays with the Web Animations API from the parsed keyframes, so nothing typed reaches the page's style sheet; keyframes the TS twin of the parser refuses (`brand/motions.ts`, held to PHP's by `twins.test.ts`) stay in the box with the reason; **Paste CSS** reads `@keyframes` rules and the `animation` naming each (`motionsFromCss()`). `rootCss()` writes the motions in TS as PHP does.
+
+**The panel:** the Motion group is a select (seventeen motions and the Brand's own); **Play the motion** sends the frame `replay`, which cancels and plays every animation of the node's elements (`frame/motion.ts`).
+
+**Budgets.** The preview frame grew 14.9 → 15.2 KB gzipped (the runtime's motion module and the replay), over its 15; raised by the owner's rule (+10 %, rounded up) to 17, for the owner to confirm. The Brand page 82.8 → 84.1 KB (limit 88), the editor 135.7 → 135.9 (limit 149).
+
+**Evidence.** Pest (`BrandMotionsTest`, `MotionTest`, the Brand fixtures and CSS, the registry pins), Vitest (`motion.test.js`, the Brand page's Motion tab and the twins, the panel's Play, the protocol), phpstan, the typecheck, and the browser spec `S-motion` on `/fixture-motions` (on load, held below the fold then staggered 0 / 0.1 / 0.2 s, an item title's hover motion without the item's delay, none under reduced motion).
+
+**Not built:** Figma Motion (`motion-figma`, after its beta); scroll-linked motions (CSS `view()` timelines); a motion per breakpoint in the Brand (a preset sets one per breakpoint instead).
+
+## Scrolling strips (2026-11-27)
+
+The owner asked whether the Brands strip's movement was hardcoded and whether the preset editor could show its configuration. It was half and half:
+- **What the preset chose:** Effects › Animation picked one of seven marquees by internal name (`logos`, `logos-right`, `testimonials`, `testimonials-reverse`, `scroll-up-1` to `-3`).
+- **What the stylesheet fixed:** `resources/css/animations.css` fixed their speed (25, 30, 24, 32 and 28 s), direction (a second set of keyframes), easing and repeats.
+
+Plugin schema 2.25.0 makes the speed and the way preset values:
+- **Two loops:** `marquee-x` (Scroll sideways) and `marquee-y` (Scroll up), `animate-marquee-x|y`, linear and endless. That is what a marquee is, since an easing or a last loop jumps at the seam.
+- **Speed and way:** the existing P15 groups **Loop duration** (`animationDuration`: pills from 10 to 60 s, and exact seconds, the new custom kind `s`) and **Direction** (`animationDirection`). They show only while the element plays a loop (`visibleWhen`). Tailwind emits their longhands after the `animate-*` shorthand, so they win.
+- **The upgrade:** `presets/MarqueeLoopUpgrade` (in `SettingsUpgrades::apply()`, so every rewrite and import applies it) gives each retired value its loop with the duration and direction it drew with. `m261127_002900_fl_marquee_loops` rewrites the stored presets, so every strip moves as before. The shipped Brands and Testimonials presets carry the values.
+- **The stylesheet** keeps the two keyframes and the marquee's play-state rules only.
+
+A marquee did not become a Brand motion: the page's first block drops a motion that starts on its own (the LCP rule), and a marquee needs its doubled list and the runtime's pause control (HOOKS.md §14).
+

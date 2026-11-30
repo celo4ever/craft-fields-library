@@ -1,0 +1,335 @@
+<?php
+
+use celo4ever\fieldslibrary\figma\toolkit\Box;
+use celo4ever\fieldslibrary\figma\toolkit\Issues;
+use celo4ever\fieldslibrary\figma\toolkit\Numbers;
+use celo4ever\fieldslibrary\figma\translate\Declarations;
+use celo4ever\fieldslibrary\figma\translate\GradientGeometry;
+use celo4ever\fieldslibrary\figma\translate\Lengths;
+use celo4ever\fieldslibrary\figma\translate\Mapping;
+use celo4ever\fieldslibrary\figma\translate\NodeStyle;
+use celo4ever\fieldslibrary\figma\translate\Placement;
+use celo4ever\fieldslibrary\figma\translate\Responsive;
+use celo4ever\fieldslibrary\figma\translate\StateLook;
+use celo4ever\fieldslibrary\figma\translate\StylePresets;
+use celo4ever\fieldslibrary\figma\translate\States;
+
+require_once __DIR__ . '/support.php';
+
+// Translate's parts one rule at a time (docs/figma/CONTRACTS.md §4): each is pure, so its rule is tested here on its
+// own, and the module's whole result in ModulesTest and GoldenTest. They run over the test file's registry and
+// foundations (fl_fg_figma_vocabulary(), fl_fg_foundations()).
+
+describe('gradient geometry (GradientGeometry)', function () {
+    it('draws a linear gradient at the normal of its colour lines, its stops projected on CSS\'s gradient line', function () {
+        expect(GradientGeometry::linear([[0, 0.5], [1, 0.5], [0, 1]], 100, 100, [0.0, 1.0]))->toBe(['head' => 'linear-gradient(90deg', 'angle' => 90.0, 'positions' => [0.0, 100.0]])
+            // In a 2:1 box, handles from corner to corner whose width handle runs along the top: the colour is
+            // constant along the box's rows, so CSS's direction is straight down.
+            ->and(GradientGeometry::linear([[0, 0], [1, 1], [1, 0]], 200, 100, [0.0, 0.5, 1.0]))->toBe(['head' => 'linear-gradient(180deg', 'angle' => 180.0, 'positions' => [0.0, 50.0, 100.0]])
+            ->and(GradientGeometry::linear([[0.5, 0.5], [0.5, 0.5], [0, 1]], 100, 100, [0.0, 1.0]))->toBeNull();
+    });
+
+    it('draws a radial gradient as its ellipse in % of the box, and refuses one CSS cannot turn', function () {
+        expect(GradientGeometry::radial([[0.5, 0.5], [1, 0.5], [0.5, 1]], 200, 100, [0.0, 1.0]))->toBe(['head' => 'radial-gradient(50%_50%_at_50%_50%', 'radii' => [50.0, 50.0], 'centre' => [50.0, 50.0], 'positions' => [0.0, 100.0]])
+            ->and(GradientGeometry::radial([[0.5, 0.5], [1, 1], [0, 1]], 100, 200, [0.0, 1.0]))->toBeNull();
+    });
+
+    it('draws an angular gradient as a conic turn, a mirrored one read backwards', function () {
+        $clockwise = GradientGeometry::conic([[0.5, 0.5], [0.5, 0], [1, 0.5]], 100, 100, [0.0, 0.25, 1.0]);
+        $mirrored = GradientGeometry::conic([[0.5, 0.5], [0.5, 0], [0, 0.5]], 100, 100, [0.0, 0.25, 1.0]);
+
+        expect($clockwise['head'])->toBe('conic-gradient(from_0deg_at_50%_50%')
+            ->and($clockwise['positions'])->toBe([0.0, 25.0, 100.0])
+            ->and($clockwise['order'])->toBe([0, 1, 2])
+            ->and($clockwise['stretched'])->toBeFalse()
+            ->and($mirrored['positions'])->toBe([100.0, 75.0, 0.0])
+            ->and($mirrored['order'])->toBe([2, 1, 0]);
+    });
+});
+
+describe('exact numbers (Lengths)', function () {
+    $lengths = static fn (): Lengths => new Lengths(fl_fg_figma_vocabulary());
+
+    it('takes a step only when it measures the value exactly, else the exact value, never a nearby step', function () use ($lengths) {
+        $l = $lengths();
+
+        expect($l->exactLength('borderWidthBottom', 2.0))->toBe('medium')
+            ->and($l->exactLength('borderWidthBottom', 3.0))->toBe('3px')
+            ->and($l->length('minHeight', 63.5))->toMatchArray(['value' => '63.5px', 'exact' => true, 'measure' => 63.5, 'delta' => 0.0])
+            ->and($l->spacingValue('gap', 24.0))->toBe('6')
+            ->and($l->spacingValue('gap', 1.0))->toBe('px')
+            ->and($l->spacingValue('gap', 412.0))->toBe('412px')
+            // A spacing step counts as exact within half the snapshot's 0.01 px, as every other length does.
+            ->and($l->spacingValue('gap', 24.004))->toBe('6')
+            ->and($l->spacingValue('gap', 24.008))->toBe('24.01px')
+            ->and($l->stepOrExact('opacity', '50', 50.0))->toBe('50')
+            ->and($l->stepOrExact('opacity', '72.2', 72.2))->toBe('72.2%')
+            ->and($l->stepOrExact('transitionDuration', '400', 400.0))->toBe('400ms')
+            ->and($l->exactValue('textAlign', 3.0))->toBeNull();
+    });
+
+    it('takes a width as its fraction of the row only when it is that share, and an aspect ratio as its step or its exact ratio', function () use ($lengths) {
+        $l = $lengths();
+        $third = $l->fraction('imageWidth', 400.0, 1200.0);
+        $other = $l->fraction('imageWidth', 410.0, 1200.0);
+
+        expect($third)->toMatchArray(['value' => '1/3', 'exact' => false, 'delta' => 0.04])
+            ->and($other)->toMatchArray(['value' => '410px', 'exact' => true, 'measure' => 410.0])
+            ->and($other['nearest']['value'])->toBe('1/3')
+            ->and($l->ratio('aspectRatio', 16 / 9))->toBe(['value' => 'video', 'exact' => false, 'measure' => 1.7778])
+            ->and($l->ratio('aspectRatio', 1.234)['exact'])->toBeTrue();
+    });
+
+    it('calls a measure far beyond max(1 px, 1 %)', function () {
+        expect(Lengths::far(100.0, 101.5))->toBeTrue()
+            ->and(Lengths::far(100.0, 100.9))->toBeFalse()
+            ->and(Lengths::far(400.0, 403.9))->toBeFalse()
+            ->and(Lengths::far(400.0, 404.1))->toBeTrue();
+    });
+});
+
+describe('the responsive merge (Responsive)', function () {
+    $merge = static function (array $values, ?Issues $issues = null): array {
+        return (new Responsive(fl_fg_figma_registry()))->merge($values, ['base', 'md', 'lg'], 'node', $issues ?? new Issues());
+    };
+
+    it('keeps each group\'s changes, undoing at a wider breakpoint what it drops', function () use ($merge) {
+        expect($merge(['base' => ['gap' => '4'], 'md' => [], 'lg' => ['gap' => '8']]))->toBe(['gap' => ['base' => '4', 'md' => '0', 'lg' => '8']])
+            ->and($merge(['base' => ['gap' => '4'], 'md' => ['gap' => '4'], 'lg' => ['gap' => '4']]))->toBe(['gap' => '4'])
+            // A node missing below its first version: its first value is its base one for a group that is not
+            // responsive.
+            ->and($merge(['lg' => ['transition' => 'all']]))->toBe(['transition' => 'all']);
+    });
+
+    it('undoes a side, axis or corner with the broader group that covers it at the wider breakpoint, which CSS would let it beat', function () use ($merge) {
+        // The Area Hero's iPad: two top corners at md, every corner at lg; lg:rounded-tl-none would square them.
+        expect($merge(['md' => ['borderRadiusTopLeft' => '18px', 'borderRadiusTopRight' => '18px'], 'lg' => ['borderRadius' => '3xl']]))->toBe([
+            'borderRadiusTopLeft' => ['md' => '18px', 'lg' => '3xl'],
+            'borderRadiusTopRight' => ['md' => '18px', 'lg' => '3xl'],
+            'borderRadius' => ['lg' => '3xl'],
+        ])
+            // A side takes its axis before every side; an axis takes every side.
+            ->and($merge(['base' => ['paddingTop' => '4', 'paddingX' => '2'], 'lg' => ['paddingY' => '8', 'paddingAll' => '6']]))->toBe([
+                'paddingTop' => ['base' => '4', 'lg' => '8'],
+                'paddingX' => ['base' => '2', 'lg' => '6'],
+                'paddingY' => ['lg' => '8'],
+                'paddingAll' => ['lg' => '6'],
+            ])
+            ->and($merge(['base' => ['borderWidthLeft' => '1.5px'], 'lg' => ['borderWidth' => 'medium']]))->toBe(['borderWidthLeft' => ['base' => '1.5px', 'lg' => 'medium'], 'borderWidth' => ['lg' => 'medium']])
+            // Without a broader group there, the neutral value still undoes it.
+            ->and($merge(['base' => ['borderRadiusTopLeft' => '18px'], 'lg' => []]))->toBe(['borderRadiusTopLeft' => ['base' => '18px', 'lg' => 'none']]);
+    });
+
+    it('warns of a group with no neutral value or no breakpoints, unless what it keeps draws nothing', function () use ($merge) {
+        $issues = new Issues();
+        $kept = $merge(['base' => ['textColor' => 'c-ink', 'borderColor' => 'c-ink', 'borderWidth' => 'thin'], 'md' => [], 'lg' => []], $issues);
+        $fixed = new Issues();
+        $base = $merge(['base' => ['transition' => 'all'], 'md' => ['transition' => 'colors'], 'lg' => ['transition' => 'colors']], $fixed);
+
+        expect($kept)->toBe(['textColor' => 'c-ink', 'borderColor' => 'c-ink', 'borderWidth' => ['base' => 'thin', 'md' => 'none']])
+            ->and(array_column($issues->all(), 'data'))->toBe([['group' => 'textColor', 'breakpoint' => 'md'], ['group' => 'textColor', 'breakpoint' => 'lg']])
+            ->and(array_unique(array_column($issues->all(), 'code')))->toBe(['translate.responsive.no_reset'])
+            ->and($base)->toBe(['transition' => 'all'])
+            ->and(array_column($fixed->all(), 'code'))->toBe(['translate.responsive.fixed_group']);
+    });
+
+    it('hides a node at the breakpoints it is missing from', function () {
+        expect(Responsive::visibility(['base', 'md', 'lg'], ['lg']))->toBe(['base' => 'hidden', 'lg' => 'visible'])
+            ->and(Responsive::visibility(['base', 'md', 'lg'], ['base', 'md']))->toBe(['lg' => 'hidden'])
+            ->and(Responsive::visibility(['base', 'lg'], []))->toBe('hidden');
+    });
+});
+
+describe('looks (StateLook, States)', function () {
+    $node = static fn (array $extra = []): array => $extra + ['id' => 'title', 'parent' => 'section', 'figmaId' => ['lg' => '1:2']];
+    $states = static fn (Issues $issues, ?Mapping $mapping = null): States => new States(fl_fg_figma_registry(), new Lengths(fl_fg_figma_vocabulary()), $mapping ?? new Mapping(), $issues);
+
+    it('names each look\'s state: the root\'s own hover, the component\'s, the active tab\'s, the item\'s from its breakpoint', function () use ($node) {
+        $item = ['item' => ['transition' => ['ms' => 300, 'easing' => 'EASE_OUT']]];
+
+        expect(StateLook::componentHover(['parent' => null], null)->state)->toBe('hover')
+            ->and(StateLook::componentHover($node(), null)->state)->toBe('groupHover')
+            ->and(StateLook::componentHover($node(), null)->when())->toBe('on the component\'s hover')
+            ->and(StateLook::activeTab($node(['tab' => ['trigger' => 1]]), null)->state)->toBe('active')
+            ->and(StateLook::activeTab($node(), null)->when())->toBe('in the active tab')
+            ->and(StateLook::itemHover($node(['itemHover' => ['breakpoint' => 'lg']]), $item)->state)->toBe('lg:itemHover')
+            ->and(StateLook::itemHover($node(['itemHover' => ['breakpoint' => 'lg']]), $item)->bare())->toBe('itemHover')
+            ->and(StateLook::itemHover($node(['itemHover' => ['breakpoint' => 'lg']]), $item)->container())->toBeTrue()
+            ->and(StateLook::itemHover($node(['itemHover' => ['breakpoint' => 'base'], 'item' => []]), $item)->state)->toBe('hover')
+            ->and(StateLook::itemHover($node(['itemHover' => ['breakpoint' => 'lg']]), $item)->timing)->toBe(['ms' => 300, 'easing' => 'EASE_OUT'])
+            ->and(StateLook::activeTab($node(), null)->container())->toBeFalse();
+    });
+
+    it('puts a look\'s values under its state, drops what its variant no longer paints, times it by its prototype and reports a group with no such state', function () use ($node, $states) {
+        $issues = new Issues();
+        $out = new NodeStyle(['bgColor' => 'c-ink', 'opacity' => '80', 'gap' => '4']);
+        $changed = ['textColor' => ['value' => 'c-white', 'rule' => 'figma.variable', 'figma' => '#ffffff', 'measure' => '#ffffff', 'delta' => 0.0], 'gap' => ['value' => '8', 'rule' => 'figma.spacing', 'figma' => 32.0, 'measure' => 32.0, 'delta' => 0.0]];
+        $states($issues)->apply('title', StateLook::componentHover($node(), ['ms' => 400, 'easing' => 'EASE_OUT']), $changed, ['bgColor' => 'c-ink', 'opacity' => '80', 'gap' => '4'], false, $out);
+
+        expect($out->style)->toBe([
+            'bgColor' => ['base' => 'c-ink', 'groupHover' => 'transparent'], 'opacity' => ['base' => '80', 'groupHover' => '100'], 'gap' => '4',
+            'textColor' => ['groupHover' => 'c-white'], 'transition' => 'all', 'transitionDuration' => '400ms', 'transitionEase' => 'out',
+        ])
+            ->and(array_column($out->decisions, 'rule'))->toBe(['figma.variable', 'hover.reset', 'hover.reset', 'prototype.transition', 'prototype.transition', 'prototype.transition'])
+            ->and(array_column($issues->all(), 'code'))->toBe(['translate.hover.unsupported'])
+            ->and($issues->all()[0]['message'])->toContain('on the component\'s hover');
+    });
+
+    it('gives a button its swapped variant\'s style preset under a container\'s look only, and fades in what a look alone shows', function () use ($node, $states) {
+        $issues = new Issues();
+        $mapping = new Mapping(['schema' => Mapping::SCHEMA, 'components' => ['Button|Style=Light' => ['component' => 'button-style', 'preset' => 'uid-light', 'name' => 'Button · Light', 'status' => 'confirmed']]]);
+        $light = ['componentId' => 'c:2', 'component' => 'Style=Light', 'set' => 'Button', 'fill' => '#ffffff'];
+        $out = new NodeStyle([]);
+        $states($issues, $mapping)->button('go', $light, StateLook::itemHover($node(['itemHover' => ['breakpoint' => 'lg']]), ['item' => []]), $out);
+        $states($issues, $mapping)->button('go', $light, StateLook::componentHover(['parent' => null], null), new NodeStyle([]));
+        $shown = new NodeStyle(['opacity' => ['base' => '90', 'lg' => '60']]);
+        $states($issues)->hoverOnly($node(), $shown, null);
+
+        expect($out->stateRefs)->toBe(['lg:itemHover' => 'uid-light'])
+            ->and($out->style)->toBe(['transition' => 'all', 'transitionDuration' => '200'])
+            ->and(array_column($issues->all(), 'code'))->toBe(['translate.hover.style'])
+            ->and($issues->all()[0]['message'])->toStartWith('On hover the button becomes')
+            ->and($shown->style['opacity'])->toBe(['base' => '0', 'groupHover' => '90', 'lg:groupHover' => '60']);
+    });
+
+    it('fades in a layer its item\'s hover shows with its own opacity at each breakpoint from the hover\'s on', function () use ($node, $states) {
+        $base = new NodeStyle(['opacity' => ['base' => '90', 'lg' => '60']]);
+        $states(new Issues())->itemHoverOnly($node(), $base, 'itemHover', null);
+        $lg = new NodeStyle(['opacity' => ['base' => '90', 'md' => '70', 'lg' => '60', 'xl' => '50']]);
+        $states(new Issues())->itemHoverOnly($node(), $lg, 'lg:itemHover', null);
+
+        expect($base->style['opacity'])->toBe(['base' => '0', 'itemHover' => '90', 'lg:itemHover' => '60'])
+            ->and($lg->style['opacity'])->toBe(['base' => '0', 'lg:itemHover' => '60', 'xl:itemHover' => '50']);
+    });
+});
+
+describe('declarations (Declarations)', function () {
+    it('looks the foundations up as the file binds them', function () {
+        $declarations = new Declarations(fl_fg_foundations());
+
+        expect($declarations->color('V:ink')['slug'])->toBe('black-ink')
+            ->and($declarations->color(null))->toBeNull()
+            ->and($declarations->textStyle('Typography/Headings/Heading 1')['size'])->toBe('heading-h1')
+            ->and($declarations->size('heading-h1')['values'])->toBe(['base' => 36, 'lg' => 56])
+            ->and($declarations->spacing('V:s24')['px'])->toBe(24)
+            ->and($declarations->number('V:r8')['px'])->toBe(8)
+            ->and($declarations->number('V:s24')['px'])->toBe(24)
+            ->and($declarations->spacing('V:r8'))->toBeNull()
+            ->and($declarations->modeBreakpoint(['C:type' => 'm']))->toBe('base')
+            ->and($declarations->modeBreakpoint(null))->toBe('lg')
+            ->and(Declarations::cite('C4', 'S2', 'Bind it.'))->toBe(['rule' => 'C4', 'step' => 'S2', 'fix' => 'Bind it.']);
+    });
+});
+
+describe('boxes (Box)', function () {
+    it('calls a box outside another when it passes an edge by more than a pixel', function () {
+        $frame = ['x' => 0.0, 'y' => 0.0, 'w' => 100.0, 'h' => 50.0];
+
+        expect(Box::outside(['x' => -0.9, 'y' => 0.0, 'w' => 101.8, 'h' => 50.9], $frame))->toBeFalse()
+            ->and(Box::outside(['x' => -1.1, 'y' => 0.0, 'w' => 10.0, 'h' => 10.0], $frame))->toBeTrue()
+            ->and(Box::outside(['x' => 50.0, 'y' => 45.0, 'w' => 10.0, 'h' => 6.5], $frame))->toBeTrue();
+    });
+
+    it('calls a box past a rounded corner when it reaches into the corner\'s cut, unless it is rounded as much there', function () {
+        $frame = ['x' => 0.0, 'y' => 0.0, 'w' => 100.0, 'h' => 50.0];
+        $round = [16.0, 16.0, 16.0, 16.0];
+        $top = ['x' => 0.0, 'y' => 0.0, 'w' => 100.0, 'h' => 20.0];
+
+        expect(Box::pastCorner($top, $frame, $round))->toBeTrue()
+            ->and(Box::pastCorner($top, $frame, [0.0, 0.0, 16.0, 16.0]))->toBeFalse()
+            ->and(Box::pastCorner($top, $frame, $round, [16.0, 16.0, 0.0, 0.0]))->toBeFalse()
+            ->and(Box::pastCorner($top, $frame, $round, [8.0, 8.0, 0.0, 0.0]))->toBeTrue()
+            ->and(Box::pastCorner(['x' => 0.0, 'y' => 34.0, 'w' => 10.0, 'h' => 16.0], $frame, $round))->toBeTrue()
+            ->and(Box::pastCorner(['x' => 16.0, 'y' => 0.0, 'w' => 68.0, 'h' => 50.0], $frame, $round))->toBeFalse()
+            ->and(Box::pastCorner(['x' => 4.0, 'y' => 4.0, 'w' => 92.0, 'h' => 42.0], $frame, $round))->toBeFalse()
+            ->and(Box::pastCorner($top, $frame, [0.5, 0.5, 0.5, 0.5]))->toBeFalse()
+            ->and(Box::pastCorner($top, $frame, $round, [], [2, 3]))->toBeFalse()
+            ->and(Box::pastCorner($top, $frame, $round, [], [1]))->toBeTrue();
+    });
+});
+
+describe('numbers (Numbers)', function () {
+    it('writes a number with its decimals and no trailing zeros', function () {
+        expect(Numbers::format(16.0))->toBe('16')
+            ->and(Numbers::format(1.5))->toBe('1.5')
+            ->and(Numbers::format(0.256))->toBe('0.26')
+            ->and(Numbers::format(0.7216, 3))->toBe('0.722')
+            ->and(Numbers::format(100.0))->toBe('100')
+            ->and(Numbers::format(-0.001))->toBe('0');
+    });
+});
+
+describe('placement (Placement, P15)', function () {
+    // Pre:  $more overrides a structure node
+    // Post: returns a structure node of the role and versions placement reads
+    function fl_tp_node(array $more): array
+    {
+        return $more + ['id' => 'n', 'parent' => 'root', 'role' => 'container', 'tag' => 'div', 'children' => [], 'size' => ['base' => ['box' => ['x' => 0, 'y' => 0, 'w' => 100, 'h' => 50]], 'md' => ['box' => ['x' => 0, 'y' => 0, 'w' => 100, 'h' => 50]]]];
+    }
+
+    it('places a positioned layer by its constraints at each version, a covering image at its size, as the registry\'s values', function () {
+        $corner = ['h' => 'end', 'v' => 'start', 'inset' => [8.0, 12.0, 0.0, 0.0], 'fill' => false];
+        $centre = ['h' => 'center', 'v' => 'scale', 'inset' => [10.0, 0.0, 30.0, 0.0], 'fill' => false];
+        [$values, $decisions] = Placement::of(fl_tp_node(['position' => ['base' => $corner, 'md' => $centre]]), []);
+        [$covers] = Placement::of(fl_tp_node(['role' => 'image', 'position' => ['base' => ['h' => 'stretch', 'v' => 'stretch', 'inset' => [0, 0, 0, 0], 'fill' => true]]]), []);
+
+        expect($values['base'])->toBe(['position' => 'absolute', 'top' => '8px', 'right' => '12px'])
+            ->and($values['md'])->toBe(['position' => 'absolute', 'top' => '11.11%', 'bottom' => '33.33%', 'left' => '1/2', 'translateX' => '-1/2'])
+            ->and(array_unique(array_column($decisions, 'rule')))->toBe(['layout.position', 'layout.constraints'])
+            ->and($covers['base'])->toBe(['position' => 'absolute', 'insetAll' => '0', 'imageWidth' => 'full', 'imageHeight' => 'full']);
+    });
+
+    it('reports a Center constraint that Figma draws off its parent\'s centre past the slack, and centres it all the same', function () {
+        $issues = new Issues();
+        $off = ['h' => 'center', 'v' => 'center', 'inset' => [10.0, 20.0, 10.0, 0.0], 'fill' => false];
+        $near = ['h' => 'center', 'v' => 'center', 'inset' => [10.0, 1.5, 10.0, 0.0], 'fill' => false];
+        [$values] = Placement::of(fl_tp_node(['label' => 'Badge', 'position' => ['base' => $off, 'md' => $near]]), [], $issues);
+        $warned = array_values(array_filter($issues->all(), static fn (array $i): bool => $i['code'] === 'translate.place.center'));
+
+        expect($values['base'])->toMatchArray(['left' => '1/2', 'translateX' => '-1/2', 'top' => '1/2', 'translateY' => '-1/2'])
+            ->and(array_column($warned, 'data'))->toBe([['breakpoint' => 'base', 'axis' => 'h', 'offset' => -10.0]])
+            ->and($warned[0]['node'])->toBe('n')
+            ->and($warned[0]['severity'])->toBe('warning')
+            ->and($warned[0]['message'])->toBe('“Badge” is centred horizontally by its constraint, yet Figma draws it 10 px off its parent\'s centre at base: it renders exactly centred.');
+    });
+
+    it('makes a box relative that a positioned layer sits in or paints after, and its own stacking context with background media', function () {
+        $byId = [
+            'root' => fl_tp_node(['id' => 'root', 'parent' => null, 'children' => ['layer', 'after']]),
+            'layer' => fl_tp_node(['id' => 'layer', 'position' => ['base' => ['h' => 'start', 'v' => 'start', 'inset' => [0, 0, 0, 0], 'fill' => false]]]),
+            'after' => fl_tp_node(['id' => 'after']),
+        ];
+        $media = fl_tp_node(['paint' => ['base' => ['fills' => [['type' => 'image', 'scaleMode' => 'FILL']]]]]);
+
+        expect(Placement::of($byId['root'], $byId)[0]['base'])->toBe(['position' => 'relative'])
+            ->and(Placement::of($byId['after'], $byId)[0]['base'])->toBe(['position' => 'relative'])
+            ->and(Placement::of($media, [])[0]['md'])->toBe(['position' => 'relative', 'isolation' => 'isolate'])
+            ->and(Placement::of(fl_tp_node(['video' => ['mode' => 'loop']] + $media), [])[0]['base'])->toBe(['position' => 'relative'])
+            ->and(Placement::of(fl_tp_node([]), [])[0])->toBe([]);
+    });
+
+    it('mirrors a layer at each version Figma mirrors it, and clips the root below only when nothing passes it', function () {
+        $root = fl_tp_node(['id' => 'root', 'parent' => null, 'children' => ['inside']]);
+        $inside = fl_tp_node(['id' => 'inside', 'size' => ['base' => ['box' => ['x' => 10, 'y' => 10, 'w' => 20, 'h' => 20]]]]);
+        $past = fl_tp_node(['id' => 'past', 'size' => ['base' => ['box' => ['x' => 10, 'y' => 40, 'w' => 20, 'h' => 30]]]]);
+
+        expect(Placement::flips(fl_tp_node(['flip' => ['base' => ['x' => false, 'y' => true], 'md' => ['x' => true, 'y' => false]]])))->toBe(['base' => ['scaleY' => 'mirrored'], 'md' => ['scaleX' => 'mirrored']])
+            ->and(Placement::flips(fl_tp_node([])))->toBe([])
+            ->and(Placement::clips($root, ['root' => $root, 'inside' => $inside]))->toBeTrue()
+            ->and(Placement::clips($root, ['root' => $root, 'past' => $past]))->toBeFalse()
+            ->and(Placement::clips($inside, ['inside' => $inside]))->toBeFalse();
+    });
+});
+
+describe('style variants\' presets (StylePresets)', function () {
+    it('stops a style variant whose preset handle is longer than a preset handle may be (translate.preset.handle)', function () {
+        $empty = ['nodes' => [], 'versions' => [], 'issues' => []];
+        $variant = static fn (string $handle): array => ['handle' => $handle, 'name' => 'Long', 'properties' => []];
+        $long = StylePresets::preset($empty, $empty, $variant(str_repeat('a', 65)), $empty, $empty)['issues'];
+
+        expect(array_column($long, 'code'))->toBe(['translate.preset.handle'])
+            ->and($long[0]['severity'])->toBe('error')
+            ->and($long[0]['message'])->toBe('The preset of the style variant “Long” would be the handle “' . str_repeat('a', 65) . '”, 65 characters, more than the 64 a preset handle takes: give its options shorter names in Figma.')
+            ->and(StylePresets::preset($empty, $empty, $variant(str_repeat('a', 64)), $empty, $empty)['issues'])->toBe([]);
+    });
+});

@@ -1,0 +1,133 @@
+{
+    "component": "entries",
+    "handle": "portfolio-grid",
+    "variant": "portfolio",
+    "uid": "88e153f5-5112-41eb-9f56-411fb69b37bc",
+    "shippedHash": "6e4969ecacaec33d3dd75fd5ae4535bbef49dd69",
+    "settings": {
+        "nodes": {
+            "button": {
+                "style": {
+                    "buttonWidth": "auto",
+                    "contentAlign": "start",
+                    "marginBottom": "lg",
+                    "marginLeft": "section",
+                    "marginRight": "section",
+                    "marginTop": "sm",
+                    "visibility": "hidden"
+                }
+            },
+            "grid": {
+                "style": {
+                    "containerDisplay": "grid",
+                    "gap": "lg",
+                    "gridCols": {
+                        "base": "1",
+                        "lg": "3",
+                        "sm": "2"
+                    }
+                }
+            },
+            "heading": {
+                "style": {
+                    "alignItems": "center",
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "xs",
+                    "textAlign": "center"
+                }
+            },
+            "heading.chip": {
+                "style": {
+                    "alignItems": "center",
+                    "containerDisplay": "inline",
+                    "fontWeight": "semibold",
+                    "letterSpacing": "widest",
+                    "textColor": "primary-500",
+                    "textSize": "caption",
+                    "textTransform": "uppercase"
+                }
+            },
+            "heading.description": {
+                "style": {
+                    "lineHeight": "relaxed",
+                    "textColor": "neutral-500",
+                    "textSize": "body-md"
+                }
+            },
+            "heading.subtitle": {
+                "style": {
+                    "fontWeight": "medium",
+                    "textColor": "neutral-600",
+                    "textSize": "body-lg"
+                }
+            },
+            "heading.title": {
+                "style": {
+                    "fontWeight": "bold",
+                    "lineHeight": "tight",
+                    "textColor": "neutral-800",
+                    "textSize": "h2"
+                }
+            },
+            "image": {
+                "extra": "opacity-80 group-hover:opacity-60",
+                "style": {
+                    "aspectRatio": "4/3",
+                    "imageWidth": "full",
+                    "objectFit": "cover",
+                    "objectPosition": "center",
+                    "transition": "opacity"
+                }
+            },
+            "item": {
+                "extra": "group",
+                "style": {
+                    "bgColor": "neutral-800"
+                }
+            },
+            "loadMore": {
+                "style": {
+                    "buttonWidth": "auto",
+                    "contentAlign": "start",
+                    "marginTop": "12"
+                }
+            },
+            "meta": {
+                "style": {
+                    "fontWeight": "medium",
+                    "letterSpacing": "widest",
+                    "textColor": "white/70",
+                    "textSize": "caption",
+                    "textTransform": "uppercase"
+                }
+            },
+            "section": {
+                "style": {
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "xl",
+                    "paddingX": {
+                        "base": "md",
+                        "md": "lg"
+                    }
+                }
+            },
+            "title": {
+                "style": {
+                    "fontWeight": "semibold",
+                    "paddingX": "section",
+                    "paddingY": "lg",
+                    "textColor": "white",
+                    "textSize": "body-lg"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

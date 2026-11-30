@@ -1,0 +1,2 @@
+404
+{"ok":false,"errors":[{"path":"fileKey","code":"not_found","message":"Nothing of Figma file NoSuchFile0 is on the line: no component is imported from it, and no sync found a set of it marked Ready for dev."}]}

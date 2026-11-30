@@ -1,0 +1,121 @@
+{
+    "component": "content",
+    "handle": "card",
+    "name": "Card",
+    "variant": "standard",
+    "uid": "94f48ee7-f5e8-4c1d-b46f-8b7db07838d5",
+    "sortOrder": 3,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "section": {
+                "style": {
+                    "maxWidth": "section",
+                    "centerX": "auto",
+                    "paddingX": "section"
+                }
+            },
+            "grid": {
+                "style": {
+                    "containerDisplay": "grid",
+                    "gridCols": {
+                        "lg": "2"
+                    },
+                    "bgColor": "white",
+                    "borderWidth": "thin",
+                    "borderColor": "neutral-200",
+                    "boxShadow": "sm",
+                    "borderRadius": "lg",
+                    "overflow": "hidden"
+                }
+            },
+            "aspect": {
+                "style": {
+                    "imageWidth": "full",
+                    "imageHeight": {
+                        "lg": "full"
+                    },
+                    "aspectRatio": {
+                        "base": "video",
+                        "lg": "auto"
+                    }
+                }
+            },
+            "image": {
+                "style": {
+                    "imageWidth": "full",
+                    "imageHeight": "full",
+                    "objectFit": "cover",
+                    "objectPosition": "center"
+                }
+            },
+            "col": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "justifyContent": "center",
+                    "alignItems": "left",
+                    "paddingAll": {
+                        "base": "lg",
+                        "lg": "xl"
+                    }
+                }
+            },
+            "heading.chip": {
+                "style": {
+                    "textStyle": "caption",
+                    "fontWeight": "semibold",
+                    "textTransform": "uppercase",
+                    "letterSpacing": "widest",
+                    "textColor": "primary-600",
+                    "containerDisplay": "inline",
+                    "alignItems": "center",
+                    "gap": "1.5",
+                    "marginBottom": "sm"
+                }
+            },
+            "heading.chipIcon": {
+                "style": {
+                    "imageWidth": "3.5",
+                    "imageHeight": "3.5"
+                }
+            },
+            "heading.title": {
+                "style": {
+                    "textStyle": {
+                        "base": "h3",
+                        "md": "h2"
+                    },
+                    "textColor": "neutral-900",
+                    "marginBottom": "md"
+                }
+            },
+            "heading.subtitle": {
+                "style": {
+                    "textStyle": "body-lg",
+                    "fontWeight": "medium",
+                    "textColor": "neutral-600",
+                    "marginBottom": "md"
+                }
+            },
+            "heading.description": {
+                "style": {
+                    "textStyle": "body-md",
+                    "lineHeight": "relaxed",
+                    "textColor": "neutral-600"
+                }
+            },
+            "button": {
+                "style": {
+                    "marginTop": "lg",
+                    "buttonWidth": "auto",
+                    "contentAlign": "start"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

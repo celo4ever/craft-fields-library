@@ -1,0 +1,45 @@
+{
+    "component": "link-style",
+    "handle": "secondary",
+    "name": "Secondary",
+    "variant": "default",
+    "uid": "d432a57a-c96e-41b3-aed8-bd4fa51a8601",
+    "sortOrder": 1,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "link": {
+                "style": {
+                    "textStyle": "body-md",
+                    "textSize": "text-sm",
+                    "fontWeight": "medium",
+                    "textColor": {
+                        "base": "ink-muted",
+                        "hover": "ink"
+                    },
+                    "textDecoration": "always",
+                    "textDecorationThickness": "thin",
+                    "textUnderlineOffset": "4",
+                    "textDecorationColor": {
+                        "base": "neutral-300",
+                        "hover": "ink-muted"
+                    },
+                    "transition": "all",
+                    "transitionDuration": "200"
+                }
+            },
+            "icon": {
+                "style": {
+                    "flexShrink": "shrink-0",
+                    "visibility": "hidden"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {
+            "icon": "arrow-right"
+        },
+        "refs": {},
+        "samples": {}
+    }
+}

@@ -1,0 +1,2 @@
+405
+{"ok":false,"errors":[{"path":"","code":"method_not_allowed","message":"The 'save' endpoint only accepts POST."}]}

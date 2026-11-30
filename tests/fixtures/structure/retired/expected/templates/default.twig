@@ -1,0 +1,20 @@
+{#-
+  retired-list · default. Generated from structure.json by Structure mode (docs/specs/STRUCTURE-MODE.md): change it in
+  the preset editor's Structure mode, never by hand.
+
+  Context: c (node classes), p (props), t, o, r, s, fl, meta. Every element renders through fl.attrs(c, '<id>'),
+  a text writes its tag with c.tag('<id>'), and each part renders only when it is visible and has content.
+-#}
+<div {{ fl.attrs(c, 'root') }}>
+	{% if c.visible('steps') and p.steps|length > 0 %}
+		<div {{ fl.attrs(c, 'steps') }}>
+			{% for item in p.steps %}
+				{% if c.visible('step') %}
+					<div {{ fl.attrs(c, 'step') }}>
+						{% if c.visible('stepText') and item.stepText is not empty %}<{{ c.tag('stepText') }} {{ fl.attrs(c, 'stepText') }}>{{ item.stepText|nl2br }}</{{ c.tag('stepText') }}>{% endif %}
+					</div>
+				{% endif %}
+			{% endfor %}
+		</div>
+	{% endif %}
+</div>

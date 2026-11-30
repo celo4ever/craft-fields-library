@@ -1,0 +1,47 @@
+{
+    "components": {
+        "8VW2gunA28l3ZGMtMl1Y9X/Button|Style=Filled": {
+            "component": "button-style",
+            "name": "Button · Filled",
+            "preset": "50ed1eb0-3701-41eb-9cba-d553f693ca9b",
+            "status": "proposed"
+        },
+        "8VW2gunA28l3ZGMtMl1Y9X/Button|Style=Outline": {
+            "component": "button-style",
+            "name": "Button · Outline",
+            "preset": "965eedfd-3555-4fa1-bd40-e6558eeab167",
+            "status": "proposed"
+        },
+        "8VW2gunA28l3ZGMtMl1Y9X/Text link|Style=Explore": {
+            "component": "link-style",
+            "name": "Text link · Explore",
+            "preset": "048904d9-5bda-4ecc-9631-cd48f4c6582e",
+            "status": "proposed"
+        },
+        "8VW2gunA28l3ZGMtMl1Y9X/Text link|Style=Nav": {
+            "component": "link-style",
+            "name": "Text link · Nav",
+            "preset": "ac99d892-375e-40bf-b828-2492519f15c9",
+            "status": "proposed"
+        },
+        "8VW2gunA28l3ZGMtMl1Y9X/Text link|Style=OnDark": {
+            "component": "link-style",
+            "name": "Text link · OnDark",
+            "preset": "825d090a-b5f7-4a2b-a36c-0979b8690b73",
+            "status": "proposed"
+        },
+        "8VW2gunA28l3ZGMtMl1Y9X/Text link|Style=Primary": {
+            "component": "link-style",
+            "name": "Text link · Primary",
+            "preset": "415bc132-a09e-4266-9d5f-bfd3e005e0b3",
+            "status": "proposed"
+        },
+        "8VW2gunA28l3ZGMtMl1Y9X/Text link|Style=Subtle": {
+            "component": "link-style",
+            "name": "Text link · Subtle",
+            "preset": "f56096c5-be11-4069-8491-6c2904b11b7f",
+            "status": "proposed"
+        }
+    },
+    "schema": "figma-map@1"
+}

@@ -1,0 +1,146 @@
+{#-
+  The listing pages (P4-CONTRACTS §7.1, §7.2), rendered by PresetsCpController, in the plugin subnav's two
+  sections (boot.section, Craft's selectedSubnavItem):
+  - Presets: the index of the library components (boot.page 'index') and a library component's preset grid
+    ('component');
+  - Imports: the Figma files of the imports and of the import line ('imports'), one file's items ('import'),
+    an imported component's preset grid ('component', boot.import set) and an item's review page ('review').
+
+  The sidebar lists the section's sources, as Craft's element indexes do: in Presets, the library components by
+  manifest category, then «Custom», the components the site made in code, then «Imported», what came from Figma
+  (boot.components' group), by Figma file and name, a detached import noted «Detached» and an import linking to
+  its grid under Imports; each with its open reviews (E87). In Imports, the imported Figma files with their
+  component counts and open reviews, then the files only the import line holds (boot.line.files, not imported). The content is the mount
+  point of the editor build's 'index' entry
+  (resources/editor/src/pages/index), booted from data-boot. Craft's read-only notice comes in as
+  contentNotice while allowAdminChanges is false.
+
+  Inputs: title, boot (the boot payload), bootJson (its JSON text), buildMissing, contentNotice (HTML or
+  null), selected (the component handle, or null), importFile (the import of boot.import, or null),
+  importCrumbs (the Imports section's crumbs, PresetsCpController::importCrumbs(), or null in Presets).
+-#}
+{% extends '_layouts/cp' %}
+{% set fullPageForm = false %}
+{% set selectedSubnavItem = boot.section %}
+{% if importCrumbs %}
+	{% set crumbs = importCrumbs %}
+{% elseif selected %}
+	{% set crumbs = [
+		{label: 'Fields Library'|t('fields-library'), url: boot.urls.presets},
+	] %}
+{% endif %}
+
+{% block sidebar %}
+	{%- if boot.section == 'imports' %}
+		{% css %}
+			#sidebar .fl-nav-count {
+				flex-shrink: 0;
+				margin-inline-start: 10px;
+				color: var(--light-text-color);
+				font-size: 12px;
+				font-variant-numeric: tabular-nums;
+			}
+			#sidebar a.sel .fl-nav-count {
+				color: inherit;
+			}
+		{% endcss %}
+		{%- set lineOnly = (boot.line ? boot.line.files : [])|filter(f => not f.imported) %}
+		<nav aria-label="{{ 'Imports'|t('fields-library') }}">
+			<ul class="sources-list">
+				<li>
+					<div class="source-item source-item--link">
+						<a href="{{ boot.urls.imports }}"{% if boot.page == 'imports' %} class="sel" aria-current="page"{% endif %}>
+							{%- if icons.all ?? '' %}<span class="icon icon-mask" aria-hidden="true">{{ icons.all|raw }}</span>{% endif -%}
+							<span class="label">{{ 'All imports'|t('fields-library') }}</span>
+						</a>
+					</div>
+				</li>
+				{%- if boot.imports|length or lineOnly|length %}
+				<li class="heading">
+					<div class="source-item source-item--heading">
+						<span class="type-heading-small">{{ 'Figma files'|t('fields-library') }}</span>
+						<craft-disclosure persist storage-key="fl-imports:files" storage-mode="localStorage">
+							<button type="button" class="source-item__toggle" aria-controls="fl-imports-sources-files" aria-expanded="true" data-fl-toggle="files">
+								<span class="cp-icon puny" aria-hidden="true">{{ (icons.toggle ?? '')|raw }}</span>
+								<span class="visually-hidden">{{ 'Toggle {heading}'|t('fields-library', {heading: 'Figma files'|t('fields-library')}) }}</span>
+							</button>
+						</craft-disclosure>
+					</div>
+					<ul id="fl-imports-sources-files" class="sources-list">
+				{%- for file in boot.imports %}
+					{%- set isSelected = file.fileKey == boot.import %}
+					{%- set count = file.components|length %}
+					<li>
+						<div class="source-item source-item--link">
+						<a href="{{ cpUrl('fields-library/imports/' ~ file.fileKey) }}"{% if isSelected %} class="sel" aria-current="{{ boot.page == 'import' ? 'page' : 'true' }}"{% elseif file.openReviews %} class="has-badge"{% endif %} data-fl-import="{{ file.fileKey }}">
+							{%- if icons.figma ?? '' %}<span class="icon icon-mask" aria-hidden="true">{{ icons.figma|raw }}</span>{% endif -%}
+							<span class="label">{{ file.name }}</span>
+							<span class="fl-nav-count" aria-hidden="true">{{ count }}</span>
+							<span class="visually-hidden">{{ '{num, plural, =1{# component} other{# components}}'|t('fields-library', {num: count}) }}</span>
+							{%- if file.openReviews and not isSelected %}
+								<span class="badge" aria-hidden="true">{{ file.openReviews }}</span>
+								<span class="visually-hidden">{{ '{num, plural, =1{# open review} other{# open reviews}}'|t('fields-library', {num: file.openReviews}) }}</span>
+							{%- endif %}
+						</a>
+						</div>
+					</li>
+				{%- endfor %}
+				{%- for file in lineOnly %}
+					{%- set isSelected = file.fileKey == boot.import %}
+					{%- set count = file.items|length %}
+					<li>
+						<div class="source-item source-item--link">
+						<a href="{{ cpUrl('fields-library/imports/' ~ file.fileKey) }}"{% if isSelected %} class="sel" aria-current="{{ boot.page == 'import' ? 'page' : 'true' }}"{% endif %} data-fl-import="{{ file.fileKey }}">
+							{%- if icons.figma ?? '' %}<span class="icon icon-mask" aria-hidden="true">{{ icons.figma|raw }}</span>{% endif -%}
+							<span class="label">{{ 'Figma file {fileKey}'|t('fields-library', {fileKey: file.fileKey}) }}</span>
+							<span class="fl-nav-count" aria-hidden="true">{{ count }}</span>
+							<span class="visually-hidden">{{ '{num, plural, =1{# component set} other{# component sets}}'|t('fields-library', {num: count}) }}</span>
+						</a>
+						</div>
+					</li>
+				{%- endfor %}
+					</ul>
+				</li>
+				{%- endif %}
+			</ul>
+		</nav>
+	{%- else %}
+		{% css %}
+			#sidebar .fl-nav-note {
+				flex-shrink: 0;
+				margin-inline-start: 10px;
+				color: var(--light-text-color);
+				font-size: 12px;
+			}
+			#sidebar a.sel .fl-nav-note {
+				color: inherit;
+			}
+		{% endcss %}
+		{% include 'fields-library/presets/_sidebar' %}
+	{%- endif %}
+{% endblock %}
+
+{% block content %}
+	{%- if buildMissing %}
+		<p class="warning">{{ 'The editor build is missing: run npm run build:editor in the plugin.'|t('fields-library') }}</p>
+	{%- endif %}
+	<div id="fl-presets" class="fl-presets-host" data-boot="{{ bootJson|e('html_attr') }}">
+		<noscript>
+			<ul>
+				{%- if boot.page == 'imports' %}
+					{%- for file in boot.imports %}
+						<li><a href="{{ cpUrl('fields-library/imports/' ~ file.fileKey) }}">{{ file.name }}</a> ({{ file.components|length }})</li>
+					{%- endfor %}
+				{%- elseif boot.page == 'review' %}
+					{%- for problem in boot.review.problems|filter(p => p.status == 'open' or p.status == 'sent') %}
+						<li>{{ problem.message }}</li>
+					{%- endfor %}
+				{%- else %}
+					{%- for component in boot.components|filter(c => c.import == boot.import) %}
+						<li><a href="{{ component.import ? boot.urls.imports ~ '/' ~ component.import ~ '/' ~ component.handle : boot.urls.presets ~ '/' ~ component.handle }}">{{ component.name }}</a> ({{ component.presetCount }})</li>
+					{%- endfor %}
+				{%- endif %}
+			</ul>
+		</noscript>
+	</div>
+{% endblock %}

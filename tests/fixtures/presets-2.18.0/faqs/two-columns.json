@@ -1,0 +1,143 @@
+{
+    "component": "faqs",
+    "handle": "two-columns",
+    "name": "Two Columns",
+    "variant": "two-columns",
+    "uid": "09c72879-f186-42e6-8134-b6df57140102",
+    "sortOrder": 1,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "section": {
+                "style": {
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "xl",
+                    "maxWidth": "section",
+                    "paddingX": "section"
+                }
+            },
+            "heading": {
+                "style": {
+                    "textAlign": "center",
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "alignItems": "center",
+                    "gap": "xs"
+                }
+            },
+            "heading.chip": {
+                "style": {
+                    "textStyle": "caption",
+                    "fontWeight": "semibold",
+                    "textTransform": "uppercase",
+                    "letterSpacing": "widest",
+                    "textColor": "ink-accent",
+                    "containerDisplay": "inline",
+                    "alignItems": "center",
+                    "gap": "1.5"
+                }
+            },
+            "heading.chipIcon": {
+                "style": {
+                    "imageWidth": "3.5",
+                    "imageHeight": "3.5"
+                }
+            },
+            "heading.title": {
+                "style": {
+                    "textStyle": "h2",
+                    "textColor": "ink"
+                }
+            },
+            "heading.subtitle": {
+                "style": {
+                    "textStyle": "body-lg",
+                    "fontWeight": "medium",
+                    "textColor": "ink-soft"
+                }
+            },
+            "heading.description": {
+                "style": {
+                    "textStyle": "body-md",
+                    "lineHeight": "relaxed",
+                    "textColor": "ink-muted"
+                }
+            },
+            "wrapper": {
+                "style": {
+                    "centerX": "auto"
+                }
+            },
+            "grid": {
+                "style": {
+                    "containerDisplay": "grid",
+                    "gap": "lg",
+                    "gridCols": {
+                        "lg": "2"
+                    }
+                }
+            },
+            "col": {
+                "style": {
+                    "spaceY": "6"
+                }
+            },
+            "card": {
+                "style": {
+                    "bgColor": "white",
+                    "borderRadius": "md",
+                    "borderWidth": "thin",
+                    "borderColor": "neutral-200",
+                    "ground": "page"
+                }
+            },
+            "question": {
+                "style": {
+                    "textStyle": "body-md",
+                    "fontWeight": "semibold",
+                    "textAlign": "left",
+                    "textColor": "neutral-800",
+                    "paddingY": "md",
+                    "paddingX": "md",
+                    "imageWidth": "full",
+                    "containerDisplay": "flex",
+                    "alignItems": "center",
+                    "cursor": "pointer"
+                },
+                "extra": "outline-none focus-visible:ring-2 focus-visible:ring-[var(--fl-primary-500)]"
+            },
+            "answerWrap": {
+                "style": {
+                    "transition": "all",
+                    "transitionDuration": "300"
+                }
+            },
+            "answerInner": {
+                "style": {
+                    "paddingX": "md",
+                    "paddingBottom": "md"
+                }
+            },
+            "answer": {
+                "style": {
+                    "textStyle": "body-md",
+                    "lineHeight": "relaxed",
+                    "textColor": "neutral-500"
+                }
+            },
+            "questionIcon": {
+                "style": {
+                    "imageWidth": "3.5",
+                    "imageHeight": "3.5"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

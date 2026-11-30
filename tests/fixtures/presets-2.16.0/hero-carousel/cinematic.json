@@ -1,0 +1,124 @@
+{
+ "variant": "default",
+ "settings": {
+  "nodes": {
+   "section": {
+    "style": {
+     "imageHeight": "70vh",
+     "containerDisplay": "flex",
+     "alignItems": "right"
+    }
+   },
+   "overlay": {
+    "style": {
+     "bgColor": "gradient-overlay"
+    }
+   },
+   "content": {
+    "style": {
+     "textAlign": "left",
+     "paddingBottom": "xl",
+     "containerDisplay": "flex",
+     "flexDirection": "column",
+     "alignItems": "left",
+     "maxWidth": "section",
+     "centerX": "auto",
+     "paddingX": "section"
+    }
+   },
+   "heading.title": {
+    "style": {
+     "textStyle": {
+      "base": "h2",
+      "md": "display"
+     },
+     "textColor": "white",
+     "marginBottom": "sm"
+    }
+   },
+   "heading.subtitle": {
+    "style": {
+     "textStyle": "body-lg",
+     "textColor": "white/80",
+     "marginBottom": "sm"
+    }
+   },
+   "heading.description": {
+    "style": {
+     "textStyle": "body-sm",
+     "textColor": "white/60",
+     "marginBottom": "lg"
+    }
+   },
+   "buttonsRow": {
+    "style": {
+     "containerDisplay": "flex",
+     "gap": "sm"
+    }
+   },
+   "button": {
+    "style": {
+     "buttonWidth": "auto",
+     "contentAlign": "start"
+    }
+   },
+   "controls.rotation": {
+    "style": {
+     "bgColor": {
+      "base": "white/75",
+      "hover": "white"
+     },
+     "textColor": "neutral-900",
+     "imageWidth": "44px",
+     "imageHeight": "44px",
+     "borderRadius": "full"
+    }
+   },
+   "controls.arrow": {
+    "style": {
+     "bgColor": {
+      "base": "white/75",
+      "hover": "white"
+     },
+     "textColor": "neutral-900",
+     "imageWidth": "44px",
+     "imageHeight": "44px",
+     "borderRadius": "full"
+    }
+   },
+   "controls.dots": {
+    "style": {
+     "gap": "0.5",
+     "visibility": "hidden"
+    }
+   },
+   "controls.dot": {
+    "style": {
+     "bgColor": "neutral-900",
+     "opacity": {
+      "base": "25",
+      "currentSlide": "100"
+     },
+     "imageWidth": "10px",
+     "imageHeight": "10px",
+     "borderRadius": "full"
+    }
+   },
+   "slide": {
+    "style": {
+     "imageWidth": "full",
+     "imageHeight": "full",
+     "objectFit": "cover",
+     "objectPosition": "center"
+    }
+   }
+  },
+  "toggles": {
+   "wrapAround": true,
+   "autoPlay": false
+  },
+  "options": {},
+  "refs": {},
+  "samples": {}
+ }
+}

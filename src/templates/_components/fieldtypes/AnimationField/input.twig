@@ -1,0 +1,21 @@
+{#-
+  AnimationField input (docs/specs/ANIMATIONS.md), rendered by AnimationField::inputHtml().
+
+  The paste box, the description and each colour's Brand choice are the form fields and the fallback without the
+  editor build. Its 'animation' entry (resources/editor/src/animation) finds every [data-fl-animation-input] wrapper,
+  including ones added later (Matrix blocks, slideouts), and puts the input in front: the paste box, the scene's
+  preview, a Brand colour per scene colour and the description, posting under the names Craft gave these fields,
+  which it then hides and disables.
+
+  Inputs: id, name, describedBy, value (a normalized value or null), data (AnimationField::inputData()).
+-#}
+{%- import '_includes/forms' as forms -%}
+<div class="fl-animation-input" data-fl-animation-input="{{ data|json_encode|e('html_attr') }}">
+	<div class="fl-animation-input__fallback">
+		{{ forms.textarea({id: id, name: name ~ '[paste]', value: data.paste, rows: 8, class: 'code', describedBy: describedBy, placeholder: data.labels.paste}) }}
+		{{ forms.text({name: name ~ '[label]', value: value.label ?? '', placeholder: data.labels.description}) }}
+		{%- for color in value.colors ?? [] %}
+			{{ hiddenInput(name ~ '[colors][' ~ color.var ~ ']', color.brand ?? '') }}
+		{%- endfor %}
+	</div>
+</div>

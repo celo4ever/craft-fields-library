@@ -1,0 +1,12 @@
+/* What a popup's runtime relies on (resources/runtime/HOOKS.md §7, §18; docs/specs/POPUPS.md). While a popup is open as a
+   modal the page behind it keeps still, its scrollbar's room kept so nothing shifts; and the browser's own tint under a
+   modal dialog is cleared, so the overlay a popup draws is its preset's (its popup layer's background), the same in the
+   editor's preview, where no modal opens. */
+:root:has(dialog[data-fl-popup][open]:modal) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+dialog[data-fl-popup]::backdrop {
+  background: transparent;
+}

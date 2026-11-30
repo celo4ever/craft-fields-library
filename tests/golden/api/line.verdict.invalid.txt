@@ -1,0 +1,2 @@
+400
+{"ok":false,"errors":[{"path":"verdict","code":"invalid_value","message":"The verdict must be one of: ok, review."}]}

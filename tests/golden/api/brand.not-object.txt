@@ -1,0 +1,2 @@
+400
+{"ok":false,"errors":[{"path":"","code":"invalid_type","message":"The body must be an object with a brand."}]}

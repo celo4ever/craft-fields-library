@@ -1,0 +1,28 @@
+# Not in the Composer archive: the makers' tooling and tests. docs/internal/, the makers' records, is a private
+# repository of its own, ignored here. Each path is anchored at the root (a pattern without a leading slash matches in
+# every folder: the starter's package.json too).
+/.gitattributes export-ignore
+/.github/ export-ignore
+/.gitignore export-ignore
+/CHANGELOG.md export-ignore
+/README.md export-ignore
+/composer.lock export-ignore
+/docs/internal/ export-ignore
+/ecs.php export-ignore
+/package-lock.json export-ignore
+/package.json export-ignore
+/phpstan.neon export-ignore
+/resources/editor/tests/ export-ignore
+/tests/ export-ignore
+# The makers' tools no running code and no product skill reads: docs/specs/ and schemas/controls.json stay, since the
+# product skills read their contracts.
+/CONTEXT.md export-ignore
+/bin/figma-bench export-ignore
+/bin/upgrade-replay export-ignore
+/phpunit.xml export-ignore
+/schemas/manifests.json export-ignore
+/scripts/ export-ignore
+/vitest.config.ts export-ignore
+
+# Auto-detect text files and perform LF normalization
+* text=auto

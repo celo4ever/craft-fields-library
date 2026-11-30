@@ -1,0 +1,198 @@
+{
+    "component": "tabs",
+    "handle": "pills",
+    "name": "Pills",
+    "variant": "default",
+    "uid": "79a23a06-1793-46aa-9bfb-1bebbfb178a6",
+    "sortOrder": 1,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "section": {
+                "style": {
+                    "imageWidth": {
+                        "lg": "full"
+                    },
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": {
+                        "base": "lg",
+                        "lg": "xl"
+                    },
+                    "maxWidth": "section",
+                    "centerX": "auto",
+                    "paddingX": "section"
+                }
+            },
+            "heading": {
+                "style": {
+                    "textAlign": "center",
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "alignItems": "center",
+                    "gap": "xs"
+                }
+            },
+            "heading.chip": {
+                "style": {
+                    "textStyle": "caption",
+                    "fontWeight": "semibold",
+                    "textTransform": "uppercase",
+                    "letterSpacing": "widest",
+                    "textColor": "ink-accent",
+                    "containerDisplay": "inline",
+                    "alignItems": "center",
+                    "gap": "1.5"
+                }
+            },
+            "heading.chipIcon": {
+                "style": {
+                    "imageWidth": "3.5",
+                    "imageHeight": "3.5"
+                }
+            },
+            "heading.title": {
+                "style": {
+                    "textStyle": {
+                        "base": "h2",
+                        "lg": "h2"
+                    },
+                    "textColor": "ink-accent"
+                }
+            },
+            "heading.subtitle": {
+                "style": {
+                    "textStyle": "body-lg",
+                    "fontWeight": "medium",
+                    "textColor": "ink-soft"
+                }
+            },
+            "heading.description": {
+                "style": {
+                    "textStyle": "body-md",
+                    "lineHeight": "relaxed",
+                    "textColor": "ink-muted"
+                }
+            },
+            "tabs": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": {
+                        "base": "lg",
+                        "md": "xl"
+                    },
+                    "imageWidth": "full",
+                    "maxWidth": "6xl",
+                    "centerX": "auto"
+                }
+            },
+            "tabList": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "flexWrap": "wrap",
+                    "justifyContent": "center",
+                    "gap": "sm"
+                }
+            },
+            "tab": {
+                "style": {
+                    "flexShrink": "shrink-0",
+                    "paddingX": "lg",
+                    "paddingY": "xs",
+                    "textStyle": "body-md",
+                    "fontWeight": "medium",
+                    "textColor": {
+                        "base": "neutral-700",
+                        "active": "white"
+                    },
+                    "transition": "colors",
+                    "transitionDuration": "200",
+                    "transitionEase": "out",
+                    "borderRadius": "full",
+                    "bgColor": {
+                        "base": "neutral-100",
+                        "hover": "neutral-200",
+                        "active": "primary-500"
+                    }
+                }
+            },
+            "header": {
+                "style": {
+                    "visibility": "hidden"
+                }
+            },
+            "headerIcon": {
+                "style": {
+                    "imageWidth": "4",
+                    "imageHeight": "4"
+                }
+            },
+            "panel": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "flexDirection": {
+                        "base": "column",
+                        "md": "row"
+                    },
+                    "alignItems": "center",
+                    "gap": {
+                        "base": "lg",
+                        "md": "xl"
+                    },
+                    "transition": "opacity",
+                    "transitionDuration": "300",
+                    "transitionEase": "out"
+                }
+            },
+            "media": {
+                "style": {
+                    "imageWidth": {
+                        "base": "full",
+                        "md": "1/2"
+                    },
+                    "aspectRatio": "4/3",
+                    "objectFit": "cover",
+                    "borderRadius": "lg"
+                }
+            },
+            "body": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "alignItems": "left",
+                    "gap": "sm",
+                    "imageWidth": {
+                        "base": "full",
+                        "md": "1/2"
+                    }
+                }
+            },
+            "title": {
+                "style": {
+                    "textStyle": "h3",
+                    "textColor": "ink-strong"
+                }
+            },
+            "text": {
+                "style": {
+                    "textStyle": "body-md",
+                    "lineHeight": "relaxed",
+                    "textColor": "ink-soft"
+                }
+            },
+            "button": {
+                "style": {
+                    "marginTop": "sm",
+                    "buttonWidth": "auto",
+                    "contentAlign": "start"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

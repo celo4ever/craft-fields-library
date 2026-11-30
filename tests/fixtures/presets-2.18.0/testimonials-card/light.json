@@ -1,0 +1,69 @@
+{
+    "component": "testimonials-card",
+    "handle": "light",
+    "name": "Light",
+    "variant": "light",
+    "uid": "b44d9d0b-9fe1-45c9-8b44-b2c09aac17ce",
+    "sortOrder": 1,
+    "isDefault": true,
+    "settings": {
+        "nodes": {
+            "card": {
+                "style": {
+                    "bgColor": "white",
+                    "paddingY": "lg",
+                    "paddingX": "section",
+                    "imageWidth": "full",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "md",
+                    "borderRadius": "lg",
+                    "borderWidth": "thin",
+                    "borderColor": "neutral-200",
+                    "ground": "page"
+                }
+            },
+            "stars": {
+                "style": {
+                    "textColor": "amber-400"
+                }
+            },
+            "text": {
+                "style": {
+                    "textStyle": "body-md",
+                    "lineHeight": "relaxed",
+                    "textColor": "neutral-500",
+                    "flexGrow": "fill"
+                }
+            },
+            "authorRow": {
+                "style": {
+                    "marginTop": "auto",
+                    "containerDisplay": "flex",
+                    "alignItems": "center",
+                    "gap": "sm"
+                }
+            },
+            "avatar": {
+                "style": {
+                    "imageWidth": "10",
+                    "imageHeight": "10",
+                    "flexShrink": "shrink-0",
+                    "borderRadius": "full",
+                    "objectFit": "cover"
+                }
+            },
+            "name": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "fontWeight": "semibold",
+                    "textColor": "neutral-800"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

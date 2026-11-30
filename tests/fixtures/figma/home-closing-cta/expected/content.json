@@ -1,0 +1,47 @@
+{
+    "contentModel": {
+        "engine": "modules",
+        "entryType": {
+            "handle": "fl_home_closing_cta_module",
+            "name": "Home · Closing CTA"
+        },
+        "fields": [
+            {
+                "field": "fl_heading_tag",
+                "handle": "fl_heading_tag",
+                "kit": "headingTag",
+                "label": "Title tag"
+            },
+            {
+                "field": "fl_inline_text",
+                "handle": "heading",
+                "kit": "inlineText",
+                "label": "Heading"
+            }
+        ],
+        "lists": [],
+        "presetField": {
+            "handle": "fl_home_closing_cta_dropdown",
+            "name": "Home · Closing CTA Style"
+        }
+    },
+    "handle": "home-closing-cta",
+    "issues": [],
+    "name": "Home · Closing CTA",
+    "props": {
+        "heading": {
+            "handle": "heading",
+            "kind": "inlineText",
+            "label": "Heading",
+            "node": "heading",
+            "nodes": [
+                "heading"
+            ],
+            "placeholder": {
+                "html": "Less friction between<br>what you imagine <span class=\"fl-mark-muted\">and what you build.</span>"
+            },
+            "property": "Heading#196:0"
+        }
+    },
+    "schema": "figma-content@1"
+}

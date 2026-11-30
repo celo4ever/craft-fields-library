@@ -1,0 +1,36 @@
+{#-
+  Carousel controls fragment (resources/runtime/HOOKS.md §3, docs/specs/CAROUSEL.md): the controls of a [data-fl-carousel]
+  root, rendered before its viewport so the rotation control comes first in the tab sequence, as the WAI-ARIA carousel
+  pattern asks. Each is hidden until the runtime shows it, since it works only with it.
+
+  Inputs: c (node classes), id (the fragment's node id: its nodes id.rotation, id.prev, id.next, id.dots, id.dotButton
+  and id.dot, and their icons), t (the toggles: autoPlay), count (the number of slides, one dot each).
+
+  Where each control sits, its layer, its focus ring, its pressed and disabled looks, each dot's 24 px target and which
+  rotation icon shows are its nodes' values. The rotation control renders with autoPlay, which WCAG 2.2.2 then asks
+  for, the arrows and the dots where their nodes are visible; the runtime labels the rotation control by what pressing
+  it does and marks it data-fl-paused while it stopped the rotation.
+-#}
+{%- if t.autoPlay ?? false %}
+<button {{ fl.attrs(c, id ~ '.rotation', {type: 'button', data: {'fl-carousel-control': 'rotation', 'fl-label-stop': 'Stop slide rotation'|t('fields-library'), 'fl-label-start': 'Start slide rotation'|t('fields-library')}, aria: {label: 'Stop slide rotation'|t('fields-library')}, hidden: true}) }}>
+	<svg {{ fl.attrs(c, id ~ '.rotationPause', {viewBox: '0 0 100 100', 'aria-hidden': 'true'}) }}><path d="M25 15h18v70H25zM57 15h18v70H57z"/></svg>
+	<svg {{ fl.attrs(c, id ~ '.rotationPlay', {viewBox: '0 0 100 100', 'aria-hidden': 'true'}) }}><path d="M25 12l60 38-60 38z"/></svg>
+</button>
+{%- endif %}
+{%- if c.visible(id ~ '.prev') %}
+<button {{ fl.attrs(c, id ~ '.prev', {type: 'button', data: {'fl-carousel-control': 'prev'}, aria: {label: 'Previous slide'|t('fields-library')}, hidden: true}) }}>
+	<svg {{ fl.attrs(c, id ~ '.prevIcon', {viewBox: '0 0 100 100', 'aria-hidden': 'true'}) }}><path d="M 10,50 L 60,100 L 70,90 L 30,50 L 70,10 L 60,0 Z"/></svg>
+</button>
+{%- endif %}
+{%- if c.visible(id ~ '.next') %}
+<button {{ fl.attrs(c, id ~ '.next', {type: 'button', data: {'fl-carousel-control': 'next'}, aria: {label: 'Next slide'|t('fields-library')}, hidden: true}) }}>
+	<svg {{ fl.attrs(c, id ~ '.nextIcon', {viewBox: '0 0 100 100', 'aria-hidden': 'true'}) }}><path d="M 10,50 L 60,100 L 70,90 L 30,50 L 70,10 L 60,0 Z" transform="translate(100, 100) rotate(180)"/></svg>
+</button>
+{%- endif %}
+{%- if c.visible(id ~ '.dots') %}
+<div {{ fl.attrs(c, id ~ '.dots', {data: {'fl-carousel-control': 'dots'}, hidden: true}) }}>
+	{%- for n in count > 0 ? 1..count : [] %}
+	<button {{ fl.attrs(c, id ~ '.dotButton', {type: 'button', 'aria-label': 'Go to slide {n}'|t('fields-library', {n: n})}) }}><span {{ fl.attrs(c, id ~ '.dot') }}></span></button>
+	{%- endfor %}
+</div>
+{%- endif %}

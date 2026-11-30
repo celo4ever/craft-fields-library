@@ -1,0 +1,12 @@
+{#-
+  faqs · the plus/minus icon of a question button, shared by both variants: the 'questionIcon' node, a bar and the
+  vertical bar, the 'questionIconBar' node, whose Open look (inside its toggle) hides it while the answer is open. Its
+  size, colour and place are the preset's; drawn in currentColor, it takes the question's text colour unless the
+  preset sets its own.
+
+  Inputs: c, fl (the template's context).
+-#}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" {{ fl.attrs(c, 'questionIcon', {'aria-hidden': 'true'}) }}>
+	<path d="M40.421 215.579H471.579C493.868 215.579 512 233.711 512 256s-18.132 40.421-40.421 40.421H40.421C18.132 296.421 0 278.289 0 256s18.132-40.421 40.421-40.421z"/>
+	<path {{ fl.attrs(c, 'questionIconBar') }} d="M215.579 40.421C215.579 18.132 233.711 0 256 0s40.421 18.132 40.421 40.421v431.158C296.421 493.868 278.289 512 256 512s-40.421-18.132-40.421-40.421V40.421z"/>
+</svg>

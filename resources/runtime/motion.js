@@ -1,0 +1,71 @@
+// Motion (HOOKS.md §19, docs/specs/MOTION.md): an element whose preset plays its motion When in view, [data-fl-motion], is
+// held at its first keyframe (resources/css/motion.css) until it first scrolls into view, when it carries
+// data-fl-in-view and plays. The page carries data-fl-motion-ready once the runtime runs, so a page without it plays every
+// motion on load. It writes nothing else.
+import { docOf, docState, queryAll } from './dom.js';
+
+const MOTION = '[data-fl-motion]';
+const IN_VIEW = 'data-fl-in-view';
+const READY = 'data-fl-motion-ready';
+
+/**
+ * @typedef {object} MotionState
+ * @property {WeakSet<Element>} seen The elements set up, each once.
+ * @property {IntersectionObserver | null} observer The observer that marks an element in view, null without one.
+ */
+
+/**
+ * @pre doc is a document.
+ * @post Returns doc's motion state, created once with an observer that marks each element it sees enter the viewport
+ *       (a sixth of it showing, above the viewport's lowest tenth) in view and stops watching it; null as the observer
+ *       where the browser has no IntersectionObserver.
+ * @param {Document} doc
+ * @returns {MotionState}
+ */
+function stateOf(doc) {
+  return docState(doc, 'motion', () => {
+    const win = doc.defaultView;
+    /** @type {IntersectionObserver | null} */
+    let observer = null;
+    if (win !== null && typeof win.IntersectionObserver === 'function') {
+      observer = new win.IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.setAttribute(IN_VIEW, '');
+            observer?.unobserve(entry.target);
+          }
+        }
+      }, { rootMargin: '0px 0px -10% 0px', threshold: 0.15 });
+    }
+    return { seen: new WeakSet(), observer };
+  });
+}
+
+/**
+ * @pre root is a Document, or an Element or DocumentFragment owned by one.
+ * @post The page carries data-fl-motion-ready; every element under root that plays When in view is watched once, and
+ *       marked in view as it first scrolls into view; at once where the browser cannot watch. A root with none creates
+ *       no observer.
+ * @param {import('./dom.js').Root} root
+ * @returns {void}
+ */
+export function initMotion(root) {
+  const doc = docOf(root);
+  doc.documentElement.setAttribute(READY, '');
+  const els = queryAll(root, MOTION);
+  if (els.length === 0) {
+    return;
+  }
+  const state = stateOf(doc);
+  for (const el of els) {
+    if (state.seen.has(el)) {
+      continue;
+    }
+    state.seen.add(el);
+    if (state.observer === null) {
+      el.setAttribute(IN_VIEW, '');
+    } else {
+      state.observer.observe(el);
+    }
+  }
+}

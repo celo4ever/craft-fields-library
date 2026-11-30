@@ -1,0 +1,41 @@
+{#-
+  home-nav · default. Imported from Figma (file 8VW2gunA28l3ZGMtMl1Y9X node 90:13) by the Fields Library
+  importer; `php craft fields-library/figma/build home-nav` rewrites it.
+
+  Context: c (node classes), p (props), t, o, r, s, fl, meta. The root renders as a <nav>, the
+  landmark the global's set declares. The site layout renders the global.
+-#}
+{%- set menuId = 'fl-home-nav-' ~ meta.blockId ~ '-menu' -%}
+{%- set menuOpen = 'menuOpen' in s -%}
+<nav {{ fl.attrs(c, 'section') }}>
+	{% if c.visible('container') %}
+		<div {{ fl.attrs(c, 'container') }}>
+			{% if c.visible('logo') and p.logo is not empty %}<{{ c.tag('logo') }} {{ fl.attrs(c, 'logo') }}>{{ fl.inline(p.logo) }}</{{ c.tag('logo') }}>{% endif %}
+			{% if c.visible('links') %}
+				<div {{ fl.attrs(c, 'links') }}>
+					{% if c.visible('textLink') %}
+						{% for item in p.links2 %}
+							{% if item.textLink %}{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'textLink', link: item.textLink} only %}{% endif %}
+						{% endfor %}
+					{% endif %}
+				</div>
+			{% endif %}
+			{% if c.visible('cta') and p.cta %}{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'cta', link: p.cta} only %}{% endif %}
+			{% if c.visible('menuIcon') %}<button type="button" {{ fl.attrs(c, 'menuIcon', {'data-fl-toggle': menuId, 'aria-controls': menuId, 'aria-expanded': menuOpen ? 'true' : 'false', 'aria-label': 'Menu'|t('fields-library')}) }}><svg {{ fl.attrs(c, 'menuIcon.drawing', {'aria-hidden': 'true'}) }} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4.8 7.8H19.2M4.8 12H19.2M4.8 16.2H19.2" stroke-width="1.6" stroke="currentColor"/></svg><svg {{ fl.attrs(c, 'menuIcon.openDrawing', {'aria-hidden': 'true'}) }} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4.8 4.8L12 12M12 12L19.2 19.2M12 12L19.2 4.8M12 12L4.8 19.2" stroke-width="1.6" stroke="currentColor"/></svg></button>{% endif %}
+		</div>
+	{% endif %}
+	{% if c.visible('menuPanel') %}
+		<div {{ fl.attrs(c, 'menuPanel', {id: menuId, 'data-fl-open': menuOpen ?: null, 'data-fl-pinned': menuOpen ? 'menuOpen' : false}) }}>
+			{% if c.visible('menuLinks') %}
+				<div {{ fl.attrs(c, 'menuLinks') }}>
+					{% if c.visible('textLink2') %}
+						{% for item in p.links2 %}
+							{% if item.textLink %}{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'textLink2', link: item.textLink} only %}{% endif %}
+						{% endfor %}
+					{% endif %}
+				</div>
+			{% endif %}
+			{% if c.visible('menuCta') and p.cta %}{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'menuCta', link: p.cta} only %}{% endif %}
+		</div>
+	{% endif %}
+</nav>

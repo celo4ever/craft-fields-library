@@ -1,0 +1,132 @@
+#!/usr/bin/env bash
+# The upgrade replay (docs/internal/records/UPGRADES.md): a site's database from an older plugin schema, upgraded by today's plugin.
+# It snapshots the site, imports <dump>, writes config/project from that database (project-config/write, so the YAML
+# is exactly what that database stored) and, with --site, puts the site's own files of that commit on disk (its
+# packages and Brand files, templates, migrations and generated CSS: a plugin upgrade leaves them as they were). Then
+# it runs `craft up`, checks what came out and restores the site whatever happens: its snapshot, then those paths
+# from HEAD. The result is <dump>.json beside the dump, with the pages it rendered in <dump>.pages/; the exit code
+# is 1 when a check failed.
+#
+# Usage: plugins/fields-library/bin/upgrade-replay <dump.sql.gz> [--site=<commit>]      (DDEV running; on the host)
+set -uo pipefail
+dump="" commit=""
+for arg in "$@"; do
+  case "$arg" in --site=*) commit="${arg#--site=}" ;; *) dump="$arg" ;; esac
+done
+[ -f "$dump" ] || { echo "usage: upgrade-replay <dump.sql.gz> [--site=<commit>]" >&2; exit 64; }
+dump="$(cd "$(dirname "$dump")" && pwd)/$(basename "$dump")"
+plugin="$(cd "$(dirname "$0")/.." && pwd)"
+declared="$(sed -n "s/.*public string \$schemaVersion = '\([0-9.]*\)';.*/\1/p" "$plugin/src/BaseFields.php")"
+site="$(cd "$plugin/../.." && pwd)"
+report="${dump%.sql.gz}.json"
+own=(fields-library templates migrations src/css/_fl-brand.css src/css/_fl-safelist.txt)
+cd "$site"
+
+if [ -n "$commit" ] && ! git rev-parse --verify -q "$commit^{commit}" >/dev/null; then
+  echo "No site commit $commit." >&2
+  exit 64
+fi
+if [ -n "$(git status --porcelain --ignored -- config/project "${own[@]}")" ]; then
+  echo "config/project or the site's own files have uncommitted changes: commit or stash them first." >&2
+  exit 65
+fi
+sql() { ddev mysql -N -e "$1" 2>/dev/null; }
+state() { sql "select concat((select count(*) from migrations), '/', (select count(*) from elements), '/', (select max(dateUpdated) from elements))"; }
+
+# ddev snapshot exits 0 when it writes nothing (a snapshot of that name exists), so the file is what proves it.
+snapshot=upgrade-replay-pre
+before="$(state)"
+ddev snapshot --cleanup --name "$snapshot" --yes >/dev/null 2>&1
+ddev snapshot --name "$snapshot" >/dev/null 2>&1
+ls .ddev/db_snapshots/"$snapshot"-* >/dev/null 2>&1 || { echo "Could not snapshot the site." >&2; exit 70; }
+
+restore() {
+  if ddev snapshot restore "$snapshot" >/dev/null 2>&1 && [ "$(state)" = "$before" ]; then
+    ddev snapshot --cleanup --name "$snapshot" --yes >/dev/null 2>&1
+  else
+    echo "The site's database is not back as it was: restore the snapshot $snapshot by hand." >&2
+  fi
+  rm -rf config/project "${own[@]}" && git checkout HEAD -- config/project "${own[@]}"
+  ddev mutagen sync >/dev/null 2>&1 || true
+}
+trap restore EXIT
+
+ddev import-db --file="$dump" >/dev/null 2>&1 || { echo "Could not import $dump." >&2; exit 70; }
+rm -rf config/project && mkdir config/project
+if [ -n "$commit" ]; then
+  rm -rf "${own[@]}"
+  # git archive with no path extracts the whole tree, so a commit holding none of them extracts nothing.
+  present=()
+  while IFS= read -r path; do present+=("$path"); done < <(git ls-tree --name-only "$commit" -- "${own[@]}")
+  [ ${#present[@]} -eq 0 ] || git archive "$commit" -- "${present[@]}" | tar -x
+fi
+ddev mutagen sync >/dev/null 2>&1 || true
+ddev craft project-config/write --interactive=0 >/dev/null 2>&1
+from="$(sql "select schemaVersion from plugins where handle='fields-library'")"
+craft_from="$(sql "select version from info")"
+
+started=$(date +%s)
+up_out="$(ddev craft up --interactive=0 2>&1)"; up_exit=$?
+seconds=$(( $(date +%s) - started ))
+to="$(sql "select schemaVersion from plugins where handle='fields-library'")"
+craft_to="$(sql "select version from info")"
+applied="$(sql "select name from migrations where track='plugin:fields-library'" | tr '\n' ' ')"
+missing=""
+for file in "$plugin"/src/migrations/m*.php; do
+  migration="$(basename "$file" .php)"
+  case " $applied " in *" $migration "*) ;; *) missing="$missing $migration" ;; esac
+done
+diff_out="$(ddev craft project-config/diff 2>&1)"
+css_out="$(ddev craft fields-library/css/export --dry-run 2>&1)"; css_exit=$?
+plan_out="$(ddev craft fields-library/install/plan 2>&1)"; plan_exit=$?
+presets_out="$(ddev craft fields-library/presets/install --dry-run 2>&1)"; presets_exit=$?
+pages=""
+html="${dump%.sql.gz}.pages"
+rm -rf "$html" && mkdir -p "$html"
+# Every live entry with a URL, as the dump's site had them (its home, its pages, its posts), so a dump of any schema
+# checks the pages it holds.
+paths=()
+while IFS= read -r uri; do
+  [ "$uri" = "__home__" ] && paths+=("/") || paths+=("/$uri")
+done < <(sql "select es.uri from elements_sites es join elements e on e.id = es.elementId where es.uri is not null and es.enabled = 1 and e.enabled = 1 and e.dateDeleted is null and e.draftId is null and e.revisionId is null and e.type like '%Entry' order by es.uri")
+for path in "${paths[@]}"; do
+  body="$(curl -sk -w '\n%{http_code}' "https://craft-base.ddev.site$path")"
+  code="${body##*$'\n'}"
+  name="${path#/}"; name="${name//\//-}"
+  printf '%s\n' "${body%$'\n'*}" > "$html/${name:-home}.html"
+  if [ "$code" = 200 ] && ! grep -qE 'Twig\\Error|An error occurred|Internal Server Error' <<<"$body"; then pages="$pages $path=ok"; else pages="$pages $path=$code"; fi
+done
+
+export declared html name="$(basename "$dump" .sql.gz)" commit from to craft_from craft_to up_exit seconds missing diff_out css_exit css_out plan_exit plan_out presets_exit presets_out pages up_out
+python3 - "$report" <<'PY'
+import glob, json, os, re, sys
+e = os.environ
+tail = lambda text, n=12: [line for line in text.strip().splitlines() if line.strip()][-n:]
+# A link that points nowhere (a title read as a URL, an empty href) is a page that renders and is still broken.
+bad_links = {}
+for page in sorted(glob.glob(os.path.join(e['html'], '*.html'))):
+    hrefs = re.findall(r'<a\b[^>]*?\bhref="([^"]*)"', open(page).read())
+    bad = sorted({h for h in hrefs if not re.match(r'(https?:)?//|/|#|\?|mailto:|tel:', h)})
+    if bad:
+        bad_links[os.path.basename(page)] = bad
+checks = {
+    'craft up succeeds': e['up_exit'] == '0',
+    'schema ' + e['declared']: e['to'] == e['declared'] != '',
+    'every plugin migration applied': e['missing'].strip() == '',
+    'project config clean': 'No pending project config' in e['diff_out'],
+    'every preset compiles (css/export)': e['css_exit'] == '0',
+    'the install plan holds (install/plan)': e['plan_exit'] == '0',
+    'shipped presets install cleanly (presets/install)': e['presets_exit'] == '0',
+    'pages render': all(part.endswith('=ok') for part in e['pages'].split()),
+    'every link points somewhere': bad_links == {},
+}
+report = {
+    'dump': e['name'], 'site': e['commit'] or None, 'from': e['from'], 'to': e['to'], 'craft': [e['craft_from'], e['craft_to']], 'upSeconds': int(e['seconds']),
+    'checks': checks, 'ok': all(checks.values()),
+    'missingMigrations': e['missing'].split(), 'pages': dict(part.split('=', 1) for part in e['pages'].split()), 'badLinks': bad_links,
+    'up': tail(e['up_out']), 'diff': tail(e['diff_out'], 4), 'css': tail(e['css_out'], 4), 'plan': tail(e['plan_out'], 4), 'presets': tail(e['presets_out'], 6),
+}
+open(sys.argv[1], 'w').write(json.dumps(report, indent=2, ensure_ascii=False) + '\n')
+print(f"{report['dump']}: {report['from']} → {report['to']} in {report['upSeconds']} s: " + ('ok' if report['ok'] else 'FAILED ' + ', '.join(k for k, v in checks.items() if not v)))
+sys.exit(0 if report['ok'] else 1)
+PY

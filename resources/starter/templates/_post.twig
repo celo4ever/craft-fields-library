@@ -1,0 +1,27 @@
+{% extends '_layout.twig' %}
+
+{% block title %}{{ entry.title }} — {{ siteName }}{% endblock %}
+
+{% block content %}
+  {% set image = entry.fl_image.one() %}
+  {% set body = fl.richText(entry.fl_simple_rich_text ?? null) %}
+  <article class="mx-auto flex max-w-3xl flex-col gap-[var(--fl-spacing-md)] px-[var(--fl-section-px)] py-[var(--fl-section-py)]">
+    <p class="fl-text-caption text-[var(--fl-ink-accent)]">
+      {{ entry.fl_category ?: entry.section.name }} · <time datetime="{{ entry.postDate|date('Y-m-d') }}">{{ entry.postDate|date('M j, Y') }}</time>
+    </p>
+    <h1 class="fl-text-h1 text-[var(--fl-ink-strong)]">{{ entry.title }}</h1>
+    {% if entry.fl_excerpt %}
+      <p class="fl-text-body-lg text-[var(--fl-ink-soft)]">{{ entry.fl_excerpt }}</p>
+    {% endif %}
+    {% if image %}
+      {% set width = min(image.width ?: 1536, 1536) %}
+      {% set widths = [768, 1152]|filter(w => w < width)|merge([width]) %}
+      {% do image.setTransform({width: width}) %}
+      <img src="{{ image.url }}" srcset="{{ image.getSrcset(widths|map(w => w ~ 'w')) }}" sizes="(min-width: 48rem) 48rem, 100vw" width="{{ image.width }}" height="{{ image.height }}" alt="{{ image.alt }}" fetchpriority="high" class="aspect-video w-full rounded-[var(--fl-radius-lg)] object-cover">
+    {% endif %}
+    {% if body is not empty %}
+      {#- The body in the default Rich text style (Fields Library › Presets › Styles › Rich text). -#}
+      {{ fl.renderPreset('rich-text-style', null, {source: entry}) }}
+    {% endif %}
+  </article>
+{% endblock %}

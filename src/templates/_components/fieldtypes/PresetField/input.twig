@@ -1,0 +1,15 @@
+{#-
+  PresetField input (P4-CONTRACTS §7.5, E94), rendered by PresetField::inputHtml().
+
+  The plain select is the form field and the no-JS fallback. The editor build's 'picker' entry
+  (resources/editor/src/pages/picker) finds every [data-fl-preset-picker] wrapper, including ones added
+  later (Matrix blocks, slideouts), and puts a thumbnail combobox with search in front of the select,
+  which it keeps in sync and hides.
+
+  The combobox finds the select inside the wrapper: Craft namespaces ids in Matrix blocks and slideouts.
+
+  Inputs: select (Markup, the select HTML), picker (PresetField::pickerData()).
+-#}
+<div class="fl-preset-picker" data-fl-preset-picker="{{ picker|json_encode|e('html_attr') }}">
+	{{ select }}
+</div>

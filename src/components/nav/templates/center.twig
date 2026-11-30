@@ -1,0 +1,21 @@
+{#-
+  nav · center.
+
+  The logo, the links group and the CTA are siblings. The <nav>, its scroll behaviours and the mobile bar
+  and menu are the root every variant embeds (_nav.twig).
+
+  Context: c (node classes), p (props: logo, items, cta), t (sticky, hideOnScroll, bgOnScroll, ctaMobile),
+  o (dropdownAnimation, openMode, mobileDropdowns), r, s (preview states), fl, meta.
+  Links keep their URL suffix and editor-set attributes (N5).
+-#}
+{% embed '_fl/nav/templates/_nav.twig' with {c: c, p: p, t: t, o: o, s: s, fl: fl, meta: meta} only %}
+	{% block content %}
+	{% include '_fl/nav/templates/_logo.twig' with {c: c, p: p, fl: fl, meta: meta} only %}
+	<div {{ fl.attrs(c, 'links') }}>
+		{% include '_fl/nav/templates/_links.twig' with {c: c, p: p, o: o, s: s, fl: fl, meta: meta} only %}
+	</div>
+	<div {{ fl.attrs(c, 'ctaWrap') }}>
+		{% include '_fl/nav/templates/_cta.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'cta'} only %}
+	</div>
+	{% endblock %}
+{% endembed %}

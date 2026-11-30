@@ -1,0 +1,22 @@
+<div class="grid-scene" aria-hidden="true">
+<div class="tile"></div><div class="tile"></div><div class="tile"></div>
+<div class="tile"></div><div class="tile"></div><div class="tile"></div>
+</div>
+<style>
+.fl-scene { --tile: #10B981; --tile-soft: #D1FAE5; --bg: #ECFDF5; }
+.grid-scene { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 20px; background: var(--bg); }
+.tile { aspect-ratio: 1; border-radius: 10px; background: var(--tile-soft); transform-origin: 50% 100%; animation: pop 3s cubic-bezier(.34, 1.56, .64, 1) infinite; }
+.tile:nth-child(odd) { background: var(--tile); }
+.tile:nth-child(2) { animation-delay: .2s; }
+.tile:nth-child(3) { animation-delay: .4s; }
+.tile:nth-child(4) { animation-delay: .6s; }
+.tile:nth-child(5) { animation-delay: .8s; }
+.tile:nth-child(6) { animation-delay: 1s; }
+@supports (aspect-ratio: 1) {
+.grid-scene { align-items: end; }
+}
+@keyframes pop {
+0%, 100% { transform: scaleY(.4); }
+40% { transform: scaleY(1); }
+}
+</style>

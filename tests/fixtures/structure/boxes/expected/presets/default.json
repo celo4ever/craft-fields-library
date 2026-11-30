@@ -1,0 +1,65 @@
+{
+    "handle": "default",
+    "name": "Default",
+    "variant": "default",
+    "sortOrder": 1,
+    "isDefault": true,
+    "settings": {
+        "nodes": {
+            "root": {
+                "style": {
+                    "paddingX": "section",
+                    "maxWidth": "section",
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "lg"
+                }
+            },
+            "top": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "md"
+                }
+            },
+            "kicker": {
+                "style": {
+                    "textStyle": "body-md",
+                    "textColor": "ink-body"
+                }
+            },
+            "middle": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "md"
+                }
+            },
+            "inner": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "md"
+                }
+            },
+            "copy": {
+                "style": {
+                    "textStyle": "body-md",
+                    "textColor": "ink-body"
+                }
+            },
+            "bottom": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "md"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

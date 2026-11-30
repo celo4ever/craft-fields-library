@@ -1,0 +1,10 @@
+{
+    "schema": "figma-fixture@1",
+    "handle": "home-entries",
+    "name": "Home · Entries",
+    "system": "editor-style-guide",
+    "known": {
+        "nodes": "The Mobile heading, «Components for your entries.» in 342 px (measured 2026-11-10): its first line inks 252 px in Figma and 251.5 in the browser, and the whole line needs 342.1 px without the last letter's tracking, which Figma does not count and the browser does (−1.8 px), so Figma breaks it into two lines and the browser keeps one.",
+        "pixels": "The Mobile heading on one line in the browser, two in Figma (nodes), which moves every node below it."
+    }
+}

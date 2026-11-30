@@ -1,0 +1,134 @@
+{
+    "contentModel": {
+        "engine": "modules",
+        "entryType": {
+            "handle": "fl_home_hero_module",
+            "name": "Home · Hero"
+        },
+        "fields": [
+            {
+                "field": "fl_heading_tag",
+                "handle": "fl_heading_tag",
+                "kit": "headingTag",
+                "label": "Title tag"
+            },
+            {
+                "field": "fl_inline_text",
+                "handle": "heading",
+                "kit": "inlineText",
+                "label": "Heading"
+            },
+            {
+                "field": "fl_excerpt",
+                "handle": "paragraph",
+                "kit": "longText",
+                "label": "Paragraph"
+            },
+            {
+                "field": "fl_link",
+                "handle": "primaryCta",
+                "kit": "link",
+                "label": "Primary CTA"
+            },
+            {
+                "field": "fl_link",
+                "handle": "secondaryLink",
+                "kit": "link",
+                "label": "Secondary link"
+            },
+            {
+                "field": "fl_image_video",
+                "handle": "productDemoBackground",
+                "kit": "image",
+                "label": "Product demo background"
+            },
+            {
+                "field": "fl_link",
+                "handle": "closerLook",
+                "kit": "link",
+                "label": "Closer look"
+            }
+        ],
+        "lists": [],
+        "presetField": {
+            "handle": "fl_home_hero_dropdown",
+            "name": "Home · Hero Style"
+        }
+    },
+    "handle": "home-hero",
+    "issues": [
+        {
+            "code": "model.image.sample",
+            "data": {},
+            "message": "“Product demo background” previews with its Figma image, which the package ships as its sample when the snapshot kept its fill.",
+            "node": "productDemo",
+            "severity": "info"
+        }
+    ],
+    "name": "Home · Hero",
+    "props": {
+        "closerLook": {
+            "handle": "closerLook",
+            "kind": "link",
+            "label": "Closer look",
+            "node": "closerLook",
+            "placeholder": {
+                "label": "Take a closer look",
+                "url": "#"
+            }
+        },
+        "heading": {
+            "handle": "heading",
+            "kind": "inlineText",
+            "label": "Heading",
+            "node": "heading",
+            "nodes": [
+                "heading"
+            ],
+            "placeholder": {
+                "html": "Less setup.<br>More <span class=\"fl-mark-accent-gradient\">possibility.</span>"
+            },
+            "property": "Heading#190:0"
+        },
+        "paragraph": {
+            "handle": "paragraph",
+            "kind": "longText",
+            "label": "Paragraph",
+            "node": "paragraph",
+            "nodes": [
+                "paragraph"
+            ],
+            "placeholder": "Editable components for Craft CMS.\n A shorter path from the idea to the website.",
+            "property": "Paragraph#190:3"
+        },
+        "primaryCta": {
+            "handle": "primaryCta",
+            "kind": "link",
+            "label": "Primary CTA",
+            "node": "primaryCta",
+            "placeholder": {
+                "label": "Explore the library",
+                "url": "#"
+            }
+        },
+        "productDemo": {
+            "background": "fill",
+            "handle": "productDemoBackground",
+            "kind": "image",
+            "label": "Product demo background",
+            "node": "productDemo",
+            "placeholder": null
+        },
+        "secondaryLink": {
+            "handle": "secondaryLink",
+            "kind": "link",
+            "label": "Secondary link",
+            "node": "secondaryLink",
+            "placeholder": {
+                "label": "Coming from Figma?",
+                "url": "#"
+            }
+        }
+    },
+    "schema": "figma-content@1"
+}

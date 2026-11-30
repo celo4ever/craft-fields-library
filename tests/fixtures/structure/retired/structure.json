@@ -1,0 +1,39 @@
+{
+    "schema": "fields-library-structure@1",
+    "handle": "retired-list",
+    "name": "Retired list",
+    "engine": "modules",
+    "root": {
+        "id": "root",
+        "kind": "box",
+        "tag": "div",
+        "label": "Section",
+        "children": [
+            {
+                "id": "steps",
+                "kind": "list",
+                "label": "Steps",
+                "preview": 2,
+                "item": {
+                    "id": "step",
+                    "kind": "box",
+                    "tag": "div",
+                    "label": "Step",
+                    "children": [
+                        {
+                            "id": "stepText",
+                            "kind": "text",
+                            "tag": "p",
+                            "label": "Step text"
+                        }
+                    ]
+                }
+            }
+        ]
+    },
+    "retired": [
+        {
+            "prop": "oldPlans"
+        }
+    ]
+}

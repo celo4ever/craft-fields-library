@@ -1,0 +1,381 @@
+{
+ "variant": "cards",
+ "settings": {
+  "nodes": {
+   "section": {
+    "style": {
+     "containerDisplay": "flex",
+     "flexDirection": "column",
+     "gap": {
+      "base": "lg",
+      "lg": "xl"
+     },
+     "maxWidth": "section",
+     "centerX": "auto",
+     "paddingX": "section"
+    }
+   },
+   "heading": {
+    "style": {
+     "textAlign": "center",
+     "centerX": "auto",
+     "containerDisplay": "flex",
+     "flexDirection": "column",
+     "alignItems": "center",
+     "gap": "xs"
+    }
+   },
+   "heading.chip": {
+    "style": {
+     "textStyle": "caption",
+     "fontWeight": "semibold",
+     "textTransform": "uppercase",
+     "letterSpacing": "widest",
+     "textColor": "ink-accent",
+     "containerDisplay": "inline",
+     "alignItems": "center"
+    }
+   },
+   "heading.title": {
+    "style": {
+     "textStyle": "h2",
+     "textColor": "ink-strong"
+    }
+   },
+   "heading.subtitle": {
+    "style": {
+     "textStyle": "body-lg",
+     "fontWeight": "medium",
+     "textColor": "ink-soft"
+    }
+   },
+   "heading.description": {
+    "style": {
+     "textStyle": "body-md",
+     "lineHeight": "relaxed",
+     "textColor": "ink-muted"
+    }
+   },
+   "switch": {
+    "style": {
+     "containerDisplay": "flex",
+     "alignItems": "center",
+     "gap": "1",
+     "alignSelf": "center",
+     "paddingAll": "1",
+     "bgColor": "white",
+     "ground": "page",
+     "borderRadius": "full",
+     "borderWidth": "thin",
+     "borderColor": "neutral-200"
+    }
+   },
+   "switchButton": {
+    "style": {
+     "paddingX": "md",
+     "paddingY": "xs",
+     "borderRadius": "full",
+     "textStyle": "body-sm",
+     "fontWeight": "medium",
+     "textColor": {
+      "base": "ink-soft",
+      "hover": "ink-strong",
+      "active": "white"
+     },
+     "bgColor": {
+      "base": "transparent",
+      "active": "ink-accent-strong"
+     },
+     "transition": "colors",
+     "transitionDuration": "200",
+     "transitionEase": "out"
+    }
+   },
+   "switchNote": {
+    "style": {
+     "paddingX": "sm",
+     "textStyle": "caption",
+     "fontWeight": "semibold",
+     "textColor": "ink-accent-strong"
+    }
+   },
+   "plans": {
+    "style": {
+     "containerDisplay": "flex",
+     "flexDirection": {
+      "base": "column",
+      "lg": "row"
+     },
+     "alignItems": "stretch",
+     "gap": "lg"
+    }
+   },
+   "card": {
+    "style": {
+     "containerDisplay": "flex",
+     "flexDirection": "column",
+     "gap": "md",
+     "flexGrow": "fill",
+     "paddingAll": "lg",
+     "bgColor": "white",
+     "ground": "page",
+     "borderRadius": "xl",
+     "borderWidth": "thin",
+     "borderColor": "neutral-200"
+    }
+   },
+   "badge": {
+    "style": {
+     "alignSelf": "left",
+     "paddingX": "sm",
+     "paddingY": "0.5",
+     "borderRadius": "full",
+     "bgColor": "ink-surface-accent",
+     "textColor": "ink-accent-strong",
+     "textStyle": "caption",
+     "fontWeight": "semibold"
+    }
+   },
+   "name": {
+    "style": {
+     "textStyle": "h3",
+     "textColor": "ink-strong"
+    }
+   },
+   "description": {
+    "style": {
+     "textStyle": "body-sm",
+     "textColor": "ink-soft"
+    }
+   },
+   "price": {
+    "style": {
+     "textStyle": "h2",
+     "fontWeight": "bold",
+     "textColor": "ink-strong"
+    }
+   },
+   "period": {
+    "style": {
+     "textStyle": "body-sm",
+     "textColor": "ink-muted",
+     "marginLeft": "1"
+    }
+   },
+   "yearlyPrice": {
+    "style": {
+     "textStyle": "h2",
+     "fontWeight": "bold",
+     "textColor": "ink-strong"
+    }
+   },
+   "yearlyPeriod": {
+    "style": {
+     "textStyle": "body-sm",
+     "textColor": "ink-muted",
+     "marginLeft": "1"
+    }
+   },
+   "button": {
+    "ref": "37497ec2-6f0e-43d0-b78e-70eadd088944",
+    "style": {
+     "buttonWidth": "full",
+     "contentAlign": "center",
+     "order": "last",
+     "marginTop": "auto"
+    }
+   },
+   "features": {
+    "style": {
+     "containerDisplay": "flex",
+     "flexDirection": "column",
+     "gap": "sm",
+     "marginTop": "xs"
+    }
+   },
+   "feature": {
+    "style": {
+     "containerDisplay": "flex",
+     "alignItems": "center",
+     "gap": "sm"
+    }
+   },
+   "featureIcon": {
+    "style": {
+     "imageWidth": "5",
+     "imageHeight": "5",
+     "textColor": "ink-accent"
+    }
+   },
+   "featureLabel": {
+    "style": {
+     "textStyle": "body-sm",
+     "textColor": "ink-body",
+     "flexGrow": "grow"
+    }
+   },
+   "featureValue": {
+    "style": {
+     "textStyle": "body-sm",
+     "fontWeight": "semibold",
+     "textColor": "ink-strong"
+    }
+   },
+   "excludedFeature": {
+    "style": {
+     "containerDisplay": "flex",
+     "alignItems": "center",
+     "gap": "sm"
+    }
+   },
+   "excludedIcon": {
+    "style": {
+     "imageWidth": "5",
+     "imageHeight": "5",
+     "textColor": "ink-muted"
+    }
+   },
+   "excludedLabel": {
+    "style": {
+     "textStyle": "body-sm",
+     "textColor": "ink-muted"
+    }
+   },
+   "featuredCard": {
+    "style": {
+     "containerDisplay": "flex",
+     "flexDirection": "column",
+     "gap": "md",
+     "flexGrow": "fill",
+     "paddingAll": "lg",
+     "bgColor": "white",
+     "ground": "page",
+     "borderRadius": "xl",
+     "borderWidth": "medium",
+     "borderColor": "ink-accent",
+     "boxShadow": "lg"
+    }
+   },
+   "featuredBadge": {
+    "style": {
+     "alignSelf": "left",
+     "paddingX": "sm",
+     "paddingY": "0.5",
+     "borderRadius": "full",
+     "bgColor": "ink-surface-accent",
+     "textColor": "ink-accent-strong",
+     "textStyle": "caption",
+     "fontWeight": "semibold"
+    }
+   },
+   "featuredName": {
+    "style": {
+     "textStyle": "h3",
+     "textColor": "ink-strong"
+    }
+   },
+   "featuredDescription": {
+    "style": {
+     "textStyle": "body-sm",
+     "textColor": "ink-soft"
+    }
+   },
+   "featuredPrice": {
+    "style": {
+     "textStyle": "h2",
+     "fontWeight": "bold",
+     "textColor": "ink-strong"
+    }
+   },
+   "featuredPeriod": {
+    "style": {
+     "textStyle": "body-sm",
+     "textColor": "ink-muted",
+     "marginLeft": "1"
+    }
+   },
+   "featuredYearlyPrice": {
+    "style": {
+     "textStyle": "h2",
+     "fontWeight": "bold",
+     "textColor": "ink-strong"
+    }
+   },
+   "featuredYearlyPeriod": {
+    "style": {
+     "textStyle": "body-sm",
+     "textColor": "ink-muted",
+     "marginLeft": "1"
+    }
+   },
+   "featuredButton": {
+    "style": {
+     "buttonWidth": "full",
+     "contentAlign": "center",
+     "order": "last",
+     "marginTop": "auto"
+    }
+   },
+   "featuredFeatures": {
+    "style": {
+     "containerDisplay": "flex",
+     "flexDirection": "column",
+     "gap": "sm",
+     "marginTop": "xs"
+    }
+   },
+   "featuredFeature": {
+    "style": {
+     "containerDisplay": "flex",
+     "alignItems": "center",
+     "gap": "sm"
+    }
+   },
+   "featuredFeatureIcon": {
+    "style": {
+     "imageWidth": "5",
+     "imageHeight": "5",
+     "textColor": "ink-accent"
+    }
+   },
+   "featuredFeatureLabel": {
+    "style": {
+     "textStyle": "body-sm",
+     "textColor": "ink-body",
+     "flexGrow": "grow"
+    }
+   },
+   "featuredFeatureValue": {
+    "style": {
+     "textStyle": "body-sm",
+     "fontWeight": "semibold",
+     "textColor": "ink-strong"
+    }
+   },
+   "featuredExcludedFeature": {
+    "style": {
+     "containerDisplay": "flex",
+     "alignItems": "center",
+     "gap": "sm"
+    }
+   },
+   "featuredExcludedIcon": {
+    "style": {
+     "imageWidth": "5",
+     "imageHeight": "5",
+     "textColor": "ink-muted"
+    }
+   },
+   "featuredExcludedLabel": {
+    "style": {
+     "textStyle": "body-sm",
+     "textColor": "ink-muted"
+    }
+   }
+  },
+  "toggles": {},
+  "options": {},
+  "refs": {},
+  "samples": {}
+ }
+}

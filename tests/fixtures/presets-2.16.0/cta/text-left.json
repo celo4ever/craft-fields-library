@@ -1,0 +1,75 @@
+{
+ "variant": "default",
+ "settings": {
+  "nodes": {
+   "card": {
+    "style": {
+     "paddingY": "lg",
+     "paddingX": {
+      "base": "lg",
+      "lg": "xl"
+     },
+     "centerX": "auto",
+     "imageWidth": "full",
+     "borderRadius": "lg",
+     "borderWidth": "thin",
+     "borderColor": "neutral-200"
+    }
+   },
+   "content": {
+    "style": {
+     "containerDisplay": "flex",
+     "flexDirection": "column",
+     "alignItems": "left"
+    }
+   },
+   "heading.title": {
+    "style": {
+     "textStyle": {
+      "base": "h2",
+      "lg": "h1"
+     },
+     "textColor": "ink"
+    }
+   },
+   "heading.description": {
+    "style": {
+     "textStyle": "body-md",
+     "lineHeight": "relaxed",
+     "textColor": "ink-muted",
+     "marginTop": "md"
+    }
+   },
+   "buttonsRow": {
+    "style": {
+     "marginTop": "6",
+     "containerDisplay": "flex",
+     "gap": "3",
+     "flexWrap": "wrap"
+    }
+   },
+   "button": {
+    "style": {
+     "buttonWidth": "auto",
+     "contentAlign": "start"
+    }
+   },
+   "imageCol": {
+    "style": {
+     "visibility": "hidden"
+    }
+   },
+   "section": {
+    "style": {
+     "maxWidth": "section",
+     "centerX": "auto",
+     "paddingX": "section"
+    }
+   }
+  },
+  "toggles": {},
+  "options": {},
+  "refs": {},
+  "samples": {}
+ }
+}

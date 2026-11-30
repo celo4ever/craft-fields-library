@@ -1,0 +1,40 @@
+/* What a preset's Motion relies on (docs/specs/MOTION.md, resources/runtime/HOOKS.md §19). A Brand motion's keyframes and its
+   fl-motion-<slug> utility are the Brand's (_fl-brand.css); here are the parts every motion shares: none, which cancels a
+   motion at a breakpoint or in a state; an element that plays When in view, held at its first keyframe until the runtime
+   marks it in view (only once the runtime runs, so a page without it plays every motion on load); and a staggered item's
+   step and its place among its siblings, which delay it after the one before.
+   The timing variables a preset sets on an element are that element's alone: registered not to inherit, so a card's
+   stagger or duration never reaches a motion inside it. With no initial value (syntax *), an unset one leaves each
+   motion its own default, var()'s fallback. */
+@property --fl-motion-duration { syntax: '*'; inherits: false; }
+@property --fl-motion-delay { syntax: '*'; inherits: false; }
+@property --fl-motion-ease { syntax: '*'; inherits: false; }
+@property --fl-motion-iterations { syntax: '*'; inherits: false; }
+@property --fl-motion-step { syntax: '*'; inherits: false; }
+@property --fl-motion-index { syntax: '*'; inherits: false; }
+
+@utility fl-motion-none {
+  animation: none;
+}
+
+:root[data-fl-motion-ready] .fl-motion-on-view:not([data-fl-in-view]) {
+  animation-play-state: paused;
+}
+
+.fl-motion-stagger-50 { --fl-motion-step: 50ms; }
+.fl-motion-stagger-100 { --fl-motion-step: 100ms; }
+.fl-motion-stagger-150 { --fl-motion-step: 150ms; }
+.fl-motion-stagger-200 { --fl-motion-step: 200ms; }
+.fl-motion-stagger-300 { --fl-motion-step: 300ms; }
+
+[class*="fl-motion-stagger-"]:nth-child(2) { --fl-motion-index: 1; }
+[class*="fl-motion-stagger-"]:nth-child(3) { --fl-motion-index: 2; }
+[class*="fl-motion-stagger-"]:nth-child(4) { --fl-motion-index: 3; }
+[class*="fl-motion-stagger-"]:nth-child(5) { --fl-motion-index: 4; }
+[class*="fl-motion-stagger-"]:nth-child(6) { --fl-motion-index: 5; }
+[class*="fl-motion-stagger-"]:nth-child(7) { --fl-motion-index: 6; }
+[class*="fl-motion-stagger-"]:nth-child(8) { --fl-motion-index: 7; }
+[class*="fl-motion-stagger-"]:nth-child(9) { --fl-motion-index: 8; }
+[class*="fl-motion-stagger-"]:nth-child(10) { --fl-motion-index: 9; }
+[class*="fl-motion-stagger-"]:nth-child(11) { --fl-motion-index: 10; }
+[class*="fl-motion-stagger-"]:nth-child(n + 12) { --fl-motion-index: 11; }

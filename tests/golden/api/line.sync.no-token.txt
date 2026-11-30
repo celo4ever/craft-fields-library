@@ -1,0 +1,2 @@
+503
+{"ok":false,"errors":[{"path":"","code":"figma_unavailable","message":"FIGMA_TOKEN is not set: add a Figma personal access token (File content: Read) to the site .env."}]}

@@ -1,0 +1,95 @@
+{
+ "variant": "default",
+ "settings": {
+  "nodes": {
+   "card": {
+    "style": {
+     "paddingY": "lg",
+     "paddingX": {
+      "base": "section",
+      "lg": "xl"
+     },
+     "centerX": "auto",
+     "imageWidth": "full",
+     "borderRadius": "lg",
+     "borderWidth": "thin",
+     "borderColor": "neutral-200"
+    }
+   },
+   "layout": {
+    "style": {
+     "containerDisplay": "grid",
+     "alignItems": "center",
+     "gap": "lg",
+     "gridCols": {
+      "lg": "5"
+     }
+    }
+   },
+   "imageCol": {
+    "extra": "lg:col-span-3"
+   },
+   "image": {
+    "style": {
+     "imageWidth": "full",
+     "imageHeight": "auto",
+     "borderRadius": "md",
+     "objectFit": "contain",
+     "objectPosition": "center"
+    }
+   },
+   "content": {
+    "style": {
+     "paddingY": "lg",
+     "containerDisplay": "flex",
+     "flexDirection": "column",
+     "alignItems": "left"
+    },
+    "extra": "lg:col-span-2 max-lg:items-center max-lg:text-center"
+   },
+   "heading.title": {
+    "style": {
+     "textStyle": {
+      "base": "h2",
+      "lg": "h1"
+     },
+     "textColor": "ink"
+    }
+   },
+   "heading.description": {
+    "style": {
+     "textStyle": "body-md",
+     "lineHeight": "relaxed",
+     "textColor": "ink-muted",
+     "marginTop": "md"
+    }
+   },
+   "buttonsRow": {
+    "style": {
+     "marginTop": "6",
+     "containerDisplay": "flex",
+     "gap": "3",
+     "flexWrap": "wrap"
+    },
+    "extra": "max-lg:justify-center"
+   },
+   "button": {
+    "style": {
+     "buttonWidth": "auto",
+     "contentAlign": "start"
+    }
+   },
+   "section": {
+    "style": {
+     "maxWidth": "section",
+     "centerX": "auto",
+     "paddingX": "section"
+    }
+   }
+  },
+  "toggles": {},
+  "options": {},
+  "refs": {},
+  "samples": {}
+ }
+}

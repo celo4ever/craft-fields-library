@@ -1,0 +1,67 @@
+{
+    "component": "home-hero",
+    "engine": "modules",
+    "entryType": {
+        "handle": "fl_home_hero_module",
+        "name": "Home · Hero",
+        "uid": "e5ec7a8b-0eb1-4649-8e4b-516fd57e67ee"
+    },
+    "fields": [
+        {
+            "field": "fl_heading_tag",
+            "handle": "fl_heading_tag",
+            "kit": "headingTag",
+            "label": "Title tag",
+            "uid": "ba7a401e-6d2b-4f2d-b3d0-feb9dfd21953"
+        },
+        {
+            "field": "fl_inline_text",
+            "handle": "heading",
+            "kit": "inlineText",
+            "label": "Heading",
+            "uid": "21bbe402-cbfc-45ba-90c6-ecf480703d50"
+        },
+        {
+            "field": "fl_excerpt",
+            "handle": "paragraph",
+            "kit": "longText",
+            "label": "Paragraph",
+            "uid": "b3c391b0-eb29-4968-be6e-0e95472f90cd"
+        },
+        {
+            "field": "fl_link",
+            "handle": "primaryCta",
+            "kit": "link",
+            "label": "Primary CTA",
+            "uid": "e3286c3d-a91f-4c82-9312-3de4f0121d93"
+        },
+        {
+            "field": "fl_link",
+            "handle": "secondaryLink",
+            "kit": "link",
+            "label": "Secondary link",
+            "uid": "3263e7a7-6c75-4c2c-853c-7b229412cad1"
+        },
+        {
+            "field": "fl_image_video",
+            "handle": "productDemoBackground",
+            "kit": "image",
+            "label": "Product demo background",
+            "uid": "30e2cd62-9ab9-42c9-a104-fa73bb89407b"
+        },
+        {
+            "field": "fl_link",
+            "handle": "closerLook",
+            "kit": "link",
+            "label": "Closer look",
+            "uid": "d870caa0-9ab4-49db-a8f2-0affd5bd254a"
+        }
+    ],
+    "presetField": {
+        "component": "home-hero",
+        "handle": "fl_home_hero_dropdown",
+        "name": "Home · Hero Style",
+        "uid": "08644594-1c25-4f93-87d7-d0b8b1428820"
+    },
+    "schema": "figma-content-model@1"
+}

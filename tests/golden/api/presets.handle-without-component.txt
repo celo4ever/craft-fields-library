@@ -1,0 +1,2 @@
+400
+{"ok":false,"errors":[{"path":"component","code":"required","message":"Filtering by 'handle' needs 'component'."}]}

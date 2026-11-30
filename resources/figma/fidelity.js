@@ -1,0 +1,694 @@
+// What Verify measures (docs/figma/CONTRACTS.md §8), shared by its shooter on the host (shoot.mjs, Playwright) and by
+// the CP's «Check automatically» in the reviewer's own browser (resources/editor/src/line/measure.ts): the nodes a
+// render must place where their Figma layers are, the comparison of the measured boxes with them (each box's place
+// from what places it, so a shift counts once), the comparison of each node's look (its colour, type and visibility,
+// a list item's against its own Figma instance), and the range check between the versions. The in-page functions
+// (settleIn, measureIn, styleIn, layoutIn) are self-contained, so
+// Playwright can serialize them into a page and the CP can run them on a frame's document. Pure otherwise.
+
+/** A node box may be this many px off its Figma box. */
+export const TOLERANCE = 4;
+
+/**
+ * How far a node's look may be from its Figma layer's (docs/internal/figma/IMPORTER-DIRECTION.md, decisions §2): a colour by
+ * ΔE2000, the font size, line height and letter spacing in px, a stroke's width per side, a corner's radius and a
+ * shadow's offsets, blur and spread in px; the weight and the visibility exactly.
+ */
+export const LOOK = { deltaE: 2, sizePx: 0.5, lineHeightPx: 1, letterSpacingPx: 0.1, strokePx: 0.5, radiusPx: 1, shadowPx: 1 };
+
+// The narrowest width each breakpoint applies from (the registry's breakpoints; base from the narrowest phone the
+// design contract checks), and the widest the range check renders (DESIGN-CONTRACT §5.1).
+const RANGE_FROM = { base: 360, sm: 640, md: 768, lg: 1024, xl: 1280 };
+const RANGE_WIDEST = 1920;
+
+const round = (n) => Math.round(n * 100) / 100;
+
+/**
+ * @pre structure is a figma-structure@1 document.
+ * @post Returns its nodes by id.
+ * @param {{nodes: Array<Record<string, any>>}} structure
+ * @returns {Record<string, Record<string, any>>}
+ */
+export function nodesById(structure) {
+  return Object.fromEntries(structure.nodes.map((node) => [node.id, node]));
+}
+
+/**
+ * @pre structure is a figma-structure@1 document.
+ * @post Returns each version's design width, its root's box width in Figma (as VerifyMeta's widths).
+ * @param {{nodes: Array<Record<string, any>>}} structure
+ * @returns {Record<string, number>}
+ */
+export function widthsOf(structure) {
+  const root = structure.nodes.find((node) => node.parent === null);
+  return Object.fromEntries(Object.entries(root.size).map(([bp, size]) => [bp, Math.round(size.box.w)]));
+}
+
+/**
+ * @pre structure is a figma-structure@1 document, its nodes in document order.
+ * @post Returns {targets, switched}: one target per element a render must place, {key, id, item, menu, parent,
+ *       axis(bp), box(bp), openBox(bp), look(bp)}, in document order, a list template's and its nodes' once per item, under
+ *       '<id>#<n>' from the second item on; inside a list inside another, every outer item's own inner items in
+ *       document order, each shown at a width only where its outer item shows the inner list's parent; a menu
+ *       panel's nodes (C16) boxed only while open (openBox). parent is the key of the target its element lies in
+ *       (null at the root); axis(bp) is the axis along which its parent stacks it after its previous sibling at bp
+ *       ('y' in a column, 'x' in a row: an auto layout from its start, unwrapped, the node in its flow), else null.
+ *       switched maps each node a BOOLEAN shows per item (C3) to its list's template, since its elements are
+ *       matched to their items by the item they are in, not by their order. look(bp) is what Figma draws of the
+ *       element at bp at rest, {role, text, fills, opacity, hoverOnly}: the node's own text, fills and layer opacity,
+ *       a list item's from its own layers (the item's looks), since the template keeps one look; in the trigger of the
+ *       tab open at rest (the first, J6) the colours of its active look; hoverOnly for a layer Figma shows only on a
+ *       hover (its own or its card's), which the render keeps hidden at rest.
+ * @param {{nodes: Array<Record<string, any>>}} structure
+ * @returns {{targets: Array<Record<string, any>>, switched: Record<string, string>}}
+ */
+export function targetsOf(structure) {
+  const byId = nodesById(structure);
+  const parentOf = Object.fromEntries(structure.nodes.map((node) => [node.id, node.parent]));
+  const keyOf = (id, item) => (item === 0 ? id : `${id}#${item + 1}`);
+  // Each item also keeps the index of the outer item it is in, the one its list's parent is measured in.
+  const itemsOf = (id) => {
+    const templates = [];
+    for (let at = id; at !== null; at = parentOf[at]) { if (byId[at].list) templates.push(at); }
+    if (templates.length === 0) return null;
+    let items = byId[templates[templates.length - 1]].list.items.map((item) => ({ item, shows: () => true, outer: null }));
+    for (let level = templates.length - 2; level >= 0; level--) {
+      const holder = parentOf[templates[level]];
+      items = items.flatMap(({ item, shows }, outer) => (item.lists?.[templates[level]] ?? []).map((inner) => ({ item: inner, shows: (bp) => shows(bp) && (item.boxes[holder]?.[bp] ?? null) !== null, outer })));
+    }
+    return items;
+  };
+  const axisOf = (node) => (bp) => {
+    const layout = byId[node.parent]?.layout?.[bp];
+    if (layout?.mode !== 'flex' || layout.justify !== 'start' || layout.wrap || node.position?.[bp]) return null;
+    return layout.direction === 'column' ? 'y' : 'x';
+  };
+  const templateOf = (id) => { for (let at = id; at !== null; at = parentOf[at]) { if (byId[at].list) return at; } return null; };
+  const switched = Object.fromEntries(structure.nodes.filter((node) => node.references?.visible && templateOf(node.id) !== null && templateOf(node.id) !== node.id).map((node) => [node.id, templateOf(node.id)]));
+  // The tab open at rest is the first (J6): its trigger draws its active look, whose colours the structure keeps apart.
+  const triggerOf = (id) => { for (let at = id; at !== null; at = parentOf[at]) { if (byId[at].tab?.trigger !== undefined) return at; } return null; };
+  const restLook = (node, own, item) => {
+    const trigger = triggerOf(node.id);
+    const open = trigger !== null && (byId[trigger].list ? item === 0 : byId[trigger].tab.trigger === 1);
+    const active = open ? node.active ?? null : null;
+    const text = own.text && active?.text?.color ? { ...own.text, color: active.text.color } : own.text;
+    return { role: node.role, cms: node.instance?.cms ?? null, shape: node.shape ?? null, text, fills: active?.paint?.fills ?? own.fills, opacity: own.opacity, edge: own.edge, hoverOnly: Boolean(node.hoverOnly || node.itemHoverOnly) };
+  };
+  const menuPanel = structure.nodes.find((node) => node.menu?.panel)?.id ?? null;
+  const inMenu = new Set();
+  for (const stack = menuPanel === null ? [] : [menuPanel]; stack.length > 0;) {
+    const id = stack.pop();
+    inMenu.add(id);
+    stack.push(...byId[id].children);
+  }
+  const targets = structure.nodes.flatMap((node) => {
+    const items = itemsOf(node.id);
+    const menu = inMenu.has(node.id);
+    const axis = axisOf(node);
+    // A layer its switch hides in the design shows nowhere in Figma.
+    if (items === null) {
+      const openBox = (bp) => (node.shown === false ? null : node.size[bp]?.box ?? null);
+      const look = (bp) => restLook(node, ownLook(node, bp), 0);
+      return [{ key: node.id, id: node.id, item: 0, menu, parent: node.parent, axis, openBox, box: (bp) => (menu ? null : openBox(bp)), look }];
+    }
+    return items.map(({ item, shows, outer }, k) => {
+      const openBox = (bp) => (shows(bp) ? item.boxes[node.id]?.[bp] ?? null : null);
+      // A list's template lies in the scope around its list: the outer item's, or none.
+      const parent = node.list ? (outer === null ? node.parent : keyOf(node.parent, outer)) : keyOf(node.parent, k);
+      // A button in an item keeps its template's look: the item's own button is a variant the CMS draws as the template's.
+      const look = (bp) => { const own = item.looks?.[node.id]?.[bp]; return restLook(node, own === undefined && node.role === 'button' ? ownLook(node, bp) : { text: own?.text ?? null, fills: own?.fills ?? [], opacity: own?.opacity ?? 1, edge: edgeOf(own) }, k); };
+      return { key: keyOf(node.id, k), id: node.id, item: k, menu, parent, axis, openBox, box: (bp) => (menu ? null : openBox(bp)), look };
+    });
+  });
+  return { targets, switched };
+}
+
+/**
+ * @pre targets are targetsOf()'s, in its order (an element after the one it lies in and after its previous
+ *      siblings); measured is measureIn()'s of one render at bp; open compares the menu panel's nodes open (their
+ *      openBox(bp)), else every target's box(bp).
+ * @post Returns key => {figma, render, delta, moved, off, ok}. delta is the render's box less Figma's; moved is how
+ *       far what places the node moved it: along the axis its parent stacks it on, the far edge of its closest
+ *       previous sibling measured there (the start of its parent's box for the first), across it and otherwise the
+ *       origin of its closest ancestor measured, nothing at the root. A node Figma has is ok when it renders within
+ *       TOLERANCE on every side once moved is taken off its place (off, the largest), so a shift counts in the node
+ *       that causes it, and a size change in every container it grows; one Figma has not is ok when it does not
+ *       render.
+ * @param {Array<Record<string, any>>} targets
+ * @param {Record<string, Array<{x: number, y: number, w: number, h: number}>>} measured
+ * @param {string} bp
+ * @param {boolean} [open]
+ * @returns {Record<string, Record<string, any>>}
+ */
+export function compare(targets, measured, bp, open = false) {
+  const nodes = {};
+  const still = { x: 0, y: 0 };
+  // Per measured key, what its children move with: its own delta, or its closest measured ancestor's.
+  const origins = {};
+  // Per parent key, the delta of its last measured child in its stack.
+  const stacked = {};
+  for (const target of targets) {
+    const figma = open ? target.openBox(bp) : target.box(bp);
+    const box = measured[target.id]?.[target.item] ?? null;
+    const render = box && { x: round(box.x), y: round(box.y), w: round(box.w), h: round(box.h) };
+    const shown = render !== null && (render.w > 0 || render.h > 0);
+    const delta = figma && shown ? { x: round(render.x - figma.x), y: round(render.y - figma.y), w: round(render.w - figma.w), h: round(render.h - figma.h) } : null;
+    const origin = origins[target.parent] ?? still;
+    const axis = target.axis(bp);
+    const before = axis === null ? null : stacked[target.parent] ?? null;
+    const moved = delta && {
+      x: axis === 'x' && before !== null ? round(before.x + before.w) : origin.x,
+      y: axis === 'y' && before !== null ? round(before.y + before.h) : origin.y,
+    };
+    const off = delta && round(Math.max(Math.abs(delta.x - moved.x), Math.abs(delta.y - moved.y), Math.abs(delta.w), Math.abs(delta.h)));
+    origins[target.key] = delta ?? origin;
+    if (delta && axis !== null) stacked[target.parent] = delta;
+    nodes[target.key] = { figma, render: shown ? render : null, delta, moved, off, ok: figma === null ? !shown : shown && off <= TOLERANCE };
+  }
+  return nodes;
+}
+
+/**
+ * @pre targets are targetsOf()'s; styles is styleIn()'s of one render at bp; open compares the menu panel's nodes
+ *      open (their openBox(bp)), else every target's box(bp).
+ * @post Returns key => {checks, ok} for every node Figma shows at bp that the render draws with a size: each check
+ *       {prop, figma, render, ok} against LOOK, or {prop, skipped} for what is not compared, ok when every check
+ *       compared is. Visibility: the render must not hide a node Figma shows (visibility, an opacity of 0); whether it
+ *       renders at all is compare()'s; a layer Figma shows only on a hover must be hidden at rest, and is checked for
+ *       nothing else. A text: its colour (the fill's and the layer's alpha composited over white,
+ *       then ΔE2000), size, weight, line height (Figma's percent laid out to the pixel) and letter spacing. A
+ *       container or shape with one solid fill: its background colour. A container, a shape or an image: its stroke
+ *       (each side's width and its colour), its corners' radius and its shadows, where Figma or the render draws
+ *       any (edgeChecks()). A button or link, drawn by its style preset, against its instance: its label's colour
+ *       and type, and a button's background and edge. Skipped: an icon (its drawing), a text with mixed runs (its
+ *       type), an auto line height, a gradient, image or several fills.
+ * @param {Array<Record<string, any>>} targets
+ * @param {Record<string, Array<Record<string, any> | null>>} styles
+ * @param {string} bp
+ * @param {boolean} [open]
+ * @returns {Record<string, {checks: Array<Record<string, any>>, ok: boolean}>}
+ */
+export function compareLooks(targets, styles, bp, open = false) {
+  const looks = {};
+  for (const target of targets) {
+    const figma = open ? target.openBox(bp) : target.box(bp);
+    const style = styles[target.id]?.[target.item] ?? null;
+    if (figma === null || style === null || (style.w <= 0 && style.h <= 0)) continue;
+    const look = target.look(bp);
+    const opacity = style.opacity === '' ? 1 : Number(style.opacity);
+    const hidden = style.visibility === 'hidden' || style.visibility === 'collapse' || opacity <= 0;
+    if (look.hoverOnly) {
+      looks[target.key] = { checks: [{ prop: 'visibility', figma: 'hidden', render: hidden ? 'hidden' : 'visible', ok: hidden }], ok: hidden };
+      continue;
+    }
+    const checks = [{ prop: 'visibility', figma: 'visible', render: hidden ? 'hidden' : 'visible', ok: !hidden }];
+    if (look.role === 'button') {
+      // Its style preset draws it: its label's colour and type, and a button's background and edge, against its
+      // instance in Figma. A link's underline is the style's own layer, so a link is compared by its label.
+      if (look.text) checks.push(...textChecks(look, style, opacity));
+      if (look.cms !== 'link') {
+        const fill = fillCheck(look, style, opacity);
+        if (fill !== null) checks.push(fill);
+        checks.push(...edgeChecks(look, style, opacity));
+      }
+    } else if (look.role === 'icon') {
+      checks.push({ prop: 'colour', skipped: 'an icon: its drawing' });
+    } else if (look.text) {
+      checks.push(...textChecks(look, style, opacity));
+    } else if (look.role === 'container' || look.role === 'shape') {
+      const fill = fillCheck(look, style, opacity);
+      if (fill !== null) checks.push(fill);
+    }
+    if (look.role === 'container' || look.role === 'shape' || look.role === 'image') {
+      checks.push(...edgeChecks(look, style, opacity));
+    }
+    looks[target.key] = { checks, ok: checks.every((check) => check.skipped !== undefined || check.ok) };
+  }
+  return looks;
+}
+
+/**
+ * @pre looks is compareLooks()'s.
+ * @post Returns {checks, within}: how many checks it compared (skips left out), and how many of them hold.
+ * @param {Record<string, {checks: Array<Record<string, any>>}>} looks
+ * @returns {{checks: number, within: number}}
+ */
+export function lookScore(looks) {
+  const checks = Object.values(looks).flatMap((look) => look.checks.filter((check) => check.skipped === undefined));
+  return { checks: checks.length, within: checks.filter((check) => check.ok).length };
+}
+
+// Pre:  look is a text node's (targetsOf()'s look(bp)); style its element's (styleIn()); opacity the element's own
+// Post: returns the checks of its colour and, unless its runs are mixed, of its type
+function textChecks({ text, opacity: layer }, style, opacity) {
+  const color = text.color;
+  const checks = [color?.type === 'solid' ? colourCheck('colour', color.hex, (color.opacity ?? 1) * layer, style.color, opacity) : { prop: 'colour', skipped: color ? `a ${color.type} fill` : 'no fill' }];
+  if (text.mixed) return [...checks, { prop: 'type', skipped: 'mixed runs' }];
+  const lineHeight = text.lineHeight;
+  return [
+    ...checks,
+    numberCheck('size', text.sizePx, px(style.fontSize), LOOK.sizePx),
+    { prop: 'weight', figma: text.weight, render: Number(style.fontWeight), ok: text.weight === Number(style.fontWeight) },
+    !lineHeight || lineHeight.unit === 'auto'
+      ? { prop: 'lineHeight', skipped: 'auto' }
+      : numberCheck('lineHeight', lineHeight.unit === 'percent' ? Math.round((text.sizePx * lineHeight.value) / 100) : lineHeight.value, style.lineHeight === 'normal' ? null : px(style.lineHeight), LOOK.lineHeightPx),
+    numberCheck('letterSpacing', text.letterSpacingPx, style.letterSpacing === 'normal' ? 0 : px(style.letterSpacing), LOOK.letterSpacingPx),
+  ];
+}
+
+// Pre:  look is a container's or a shape's; style its element's; opacity the element's own
+// Post: returns the check of its one solid fill against its background colour, a skip for a gradient, an image or
+//       several fills, or null when Figma fills it with nothing
+function fillCheck({ fills, opacity: layer }, style, opacity) {
+  const visible = fills.filter((fill) => (fill.opacity ?? 1) > 0);
+  if (visible.length === 0) return null;
+  if (visible.length > 1) return { prop: 'background', skipped: `${visible.length} fills` };
+  const [fill] = visible;
+  if (fill.type !== 'solid') return { prop: 'background', skipped: `a ${fill.type ?? (fill.stops ? 'gradient' : 'image')} fill` };
+  return colourCheck('background', fill.hex, (fill.opacity ?? 1) * layer, style.background, opacity);
+}
+
+// Pre:  node is a structure node; bp a breakpoint
+// Post: returns what Figma draws of the node itself at bp, {text, fills, opacity, edge}: a button's from its instance's
+//       own paint and its label's text (its look), any other node's from its text and paint
+function ownLook(node, bp) {
+  const paint = node.role === 'button' ? node.look?.[bp]?.paint : node.paint?.[bp];
+  const text = node.role === 'button' ? node.look?.[bp]?.text : node.text?.[bp];
+  return { text: text ?? null, fills: paint?.fills ?? [], opacity: paint?.opacity ?? 1, edge: edgeOf(paint) };
+}
+
+// Pre:  paint is a node's paint at a breakpoint (Normalize::paint()), or a list item's look there, or undefined
+// Post: returns what Verify compares of its edge: {strokes, widths [t, r, b, l], radius [tl, tr, br, bl], effects}
+function edgeOf(paint) {
+  return { strokes: paint?.strokes ?? [], widths: paint?.strokeWidths ?? [0, 0, 0, 0], radius: paint?.radius ?? [0, 0, 0, 0], effects: paint?.effects ?? [] };
+}
+
+// Pre:  look is a container's, a shape's or an image's (with its edge, edgeOf()); style its element's (styleIn());
+//       opacity the element's own
+// Post: returns the checks of its stroke, its radius and its shadows, each only where Figma or the render draws one:
+//       the stroke's width per side, drawn on the same sides, and its colour (the top visible solid stroke, as Translate draws one; a
+//       gradient or image stroke skipped, and a translucent one's colour, which the borders draw opaque), each
+//       corner's radius (both clamped to half the element's box, as each tool draws it; only on an element that
+//       paints, where a radius shows), and the shadows, drop and inner, each by its offsets, blur, spread and colour
+function edgeChecks(look, style, opacity) {
+  const edge = look.edge ?? edgeOf(undefined);
+  const checks = [];
+  const strokes = edge.strokes.filter((stroke) => (stroke.opacity ?? 1) > 0);
+  const top = strokes[strokes.length - 1] ?? null;
+  const widths = top === null ? [0, 0, 0, 0] : edge.widths;
+  const drawn = renderStroke(style);
+  if (widths.some((w) => w > 0) || drawn.some((side) => side.width > 0)) {
+    if (top !== null && top.type !== 'solid') {
+      checks.push({ prop: 'stroke', skipped: `a ${top.type} stroke` });
+    } else {
+      // A side one draws and the other does not is off at any width; a drawn side, within strokePx.
+      const sides = widths.map((w, k) => ({ ok: (w > 0) === (drawn[k].width > 0) && Math.abs(w - drawn[k].width) <= LOOK.strokePx + 1e-9, figma: w, render: round(drawn[k].width) }));
+      const colour = top === null || (top.opacity ?? 1) < 0.995
+        ? null
+        : drawn.filter((side) => side.width > 0).map((side) => colourCheck('stroke', top.hex, 1, side.color, 1)).find((check) => !check.ok) ?? null;
+      const text = (ws, hex) => `${ws.join(' ')}${hex ? ` ${hex}` : ''}`;
+      checks.push({ prop: 'stroke', figma: text(sides.map((side) => side.figma), top?.hex ?? null), render: text(sides.map((side) => side.render), drawn.find((side) => side.width > 0)?.color ?? null), ok: sides.every((side) => side.ok) && colour === null });
+    }
+  }
+  const paints = look.fills.some((fill) => (fill.opacity ?? 1) > 0) || strokes.length > 0 || edge.effects.length > 0 || look.role === 'image';
+  const half = Math.min(style.w, style.h) / 2;
+  const corners = (list) => list.map((r) => round(Math.min(Number(r) || 0, half)));
+  // An ellipse is round whatever its corners say, as Figma draws it.
+  const [want, got] = [corners(look.shape === 'ellipse' ? [Infinity, Infinity, Infinity, Infinity] : edge.radius), corners(style.radii ?? [0, 0, 0, 0])];
+  if (paints && (want.some((r) => r > 0) || got.some((r) => r > 0))) {
+    checks.push({ prop: 'radius', figma: want.join(' '), render: got.join(' '), ok: want.every((r, k) => Math.abs(r - got[k]) <= LOOK.radiusPx + 1e-9) });
+  }
+  const figmaShadows = edge.effects.filter((effect) => (effect.type === 'shadow' || effect.type === 'innerShadow') && (effect.opacity ?? 1) > 0).map((effect) => ({ inset: effect.type === 'innerShadow', x: effect.x, y: effect.y, blur: effect.blur, spread: effect.spread ?? 0, color: { ...hexRgb(effect.hex), a: (effect.opacity ?? 1) * look.opacity } }));
+  const renderShadows = parseShadows(style.boxShadow).filter((layer) => visibleLayer(layer) && !strokeLayer(layer));
+  if (figmaShadows.length > 0 || renderShadows.length > 0) {
+    const order = (a, b) => Number(a.inset) - Number(b.inset) || a.y - b.y || a.x - b.x || a.blur - b.blur;
+    const [want2, got2] = [[...figmaShadows].sort(order), [...renderShadows].sort(order)];
+    const same = (a, b) => a.inset === b.inset && ['x', 'y', 'blur', 'spread'].every((k) => Math.abs(a[k] - b[k]) <= LOOK.shadowPx + 1e-9)
+      && b.color !== null && deltaE2000(lab(overWhite(a.color)), lab(overWhite({ ...b.color, a: b.color.a * opacity }))) <= LOOK.deltaE;
+    const text = (list) => list.map((l) => `${l.inset ? 'inset ' : ''}${round(l.x)} ${round(l.y)} ${round(l.blur)} ${round(l.spread)}${l.color ? ` ${colourText(l.color)}` : ''}`).join(', ') || 'none';
+    checks.push({ prop: 'shadow', figma: text(want2), render: text(got2), ok: want2.length === got2.length && want2.every((a, k) => same(a, got2[k])) });
+  }
+  return checks;
+}
+
+// A box-shadow layer the stroke group draws (P14): inset, no blur or spread, offset along one axis.
+const strokeLayer = (layer) => layer.inset && layer.blur === 0 && layer.spread === 0 && (layer.x === 0) !== (layer.y === 0);
+
+// Whether a box-shadow layer draws anything: Tailwind composes box-shadow of every shadow and ring variable, the
+// unset ones a transparent layer of no size.
+const visibleLayer = (layer) => layer.color === null || layer.color.a > 0;
+
+// Pre:  style is styleIn()'s
+// Post: returns the stroke the element draws on each side [t, r, b, l], {width, color}: its borders, else its outline
+//       (on every side), else the stroke group's inset layers of its box shadow, as Paint::strokeMode() writes a
+//       stroke one of those three ways
+function renderStroke(style) {
+  const borders = (style.borderWidths ?? [0, 0, 0, 0]).map((w, k) => ({ width: px(w) || 0, color: (style.borderColors ?? [])[k] ?? null }));
+  if (borders.some((side) => side.width > 0)) return borders;
+  const outline = px(style.outlineWidth) || 0;
+  if (outline > 0 && style.outlineStyle !== 'none') return [0, 1, 2, 3].map(() => ({ width: outline, color: style.outlineColor }));
+  const sides = [0, 1, 2, 3].map(() => ({ width: 0, color: null }));
+  for (const layer of parseShadows(style.boxShadow).filter((one) => visibleLayer(one) && strokeLayer(one))) {
+    const k = layer.y > 0 ? 0 : layer.x < 0 ? 1 : layer.y < 0 ? 2 : 3;
+    sides[k] = { width: Math.abs(layer.x || layer.y), color: layer.css };
+  }
+  return sides;
+}
+
+/**
+ * @pre css is a computed box-shadow: none, or layers of a colour, two to four lengths and an optional inset.
+ * @post Returns its layers in order, {inset, x, y, blur, spread, color, css}: color as parseColor()'s (null when it
+ *       reads none), css the layer's colour as written.
+ * @param {string | undefined} css
+ * @returns {Array<{inset: boolean, x: number, y: number, blur: number, spread: number, color: {r: number, g: number, b: number, a: number} | null, css: string | null}>}
+ */
+export function parseShadows(css) {
+  const value = String(css ?? 'none').trim();
+  if (value === '' || value === 'none') return [];
+  const layers = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i <= value.length; i++) {
+    const ch = value[i];
+    if (ch === '(') depth++;
+    else if (ch === ')') depth--;
+    if (i === value.length || (ch === ',' && depth === 0)) {
+      layers.push(value.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  return layers.map((layer) => {
+    const css = layer.match(/[a-z-]+\([^)]*\)|#[0-9a-f]{3,8}\b|transparent/i)?.[0] ?? null;
+    const rest = css === null ? layer : layer.replace(css, ' ');
+    const [x = 0, y = 0, blur = 0, spread = 0] = (rest.match(/-?[\d.]+(?:px)?/g) ?? []).map((n) => Number.parseFloat(n));
+    return { inset: /\binset\b/.test(rest), x, y, blur, spread, color: css === null ? null : parseColor(css), css };
+  });
+}
+
+// Pre:  figma and render are lengths in px, render null when the render has none (normal); within the threshold
+// Post: returns the check, ok when they differ by no more than within
+function numberCheck(prop, figma, render, within) {
+  return { prop, figma: round(figma), render: render === null ? 'normal' : round(render), ok: render !== null && Math.abs(render - figma) <= within + 1e-9 };
+}
+
+// Pre:  hex and alpha are Figma's colour; css the render's computed colour; opacity the element's own
+// Post: returns the check of both composited over white, by ΔE2000 (LOOK.deltaE)
+export function colourCheck(prop, hex, alpha, css, opacity) {
+  const want = { ...hexRgb(hex), a: alpha };
+  const got = parseColor(css);
+  if (got === null) return { prop, figma: colourText(want), render: String(css), ok: false };
+  got.a *= opacity;
+  const deltaE = deltaE2000(lab(overWhite(want)), lab(overWhite(got)));
+  return { prop, figma: colourText(want), render: colourText(got), deltaE: round(deltaE), ok: deltaE <= LOOK.deltaE };
+}
+
+const px = (value) => Number.parseFloat(String(value));
+
+const hexRgb = (hex) => ({ r: Number.parseInt(hex.slice(1, 3), 16), g: Number.parseInt(hex.slice(3, 5), 16), b: Number.parseInt(hex.slice(5, 7), 16) });
+
+const overWhite = ({ r, g, b, a }) => ({ r: r * a + 255 * (1 - a), g: g * a + 255 * (1 - a), b: b * a + 255 * (1 - a) });
+
+const colourText = ({ r, g, b, a }) => `#${[r, g, b].map((c) => Math.round(c).toString(16).padStart(2, '0')).join('')}${a < 0.995 ? ` ${Math.round(a * 100)}%` : ''}`;
+
+/**
+ * @pre css is a computed CSS colour: a hex, rgb()/rgba() (either syntax), color(srgb …), oklch(), oklab() or
+ *      transparent.
+ * @post Returns {r, g, b, a}, channels 0–255 and alpha 0–1, or null for a colour of another space.
+ * @param {string} css
+ * @returns {{r: number, g: number, b: number, a: number} | null}
+ */
+export function parseColor(css) {
+  const value = String(css).trim().toLowerCase();
+  if (value === 'transparent') return { r: 0, g: 0, b: 0, a: 0 };
+  const hex = value.match(/^#([0-9a-f]{6})([0-9a-f]{2})?$/);
+  if (hex) return { ...hexRgb(`#${hex[1]}`), a: hex[2] ? Number.parseInt(hex[2], 16) / 255 : 1 };
+  const call = value.match(/^([a-z]+)\((.*)\)$/);
+  if (!call) return null;
+  const [name, body] = [call[1], call[2].replace(/^srgb\s+/, '')];
+  const parts = body.split(/[\s,/]+/).filter(Boolean);
+  const number = (part, scale) => (part.endsWith('%') ? (Number.parseFloat(part) / 100) * scale : Number.parseFloat(part));
+  const alpha = parts[3] === undefined ? 1 : number(parts[3], 1);
+  if (name === 'rgb' || name === 'rgba') return { r: number(parts[0], 255), g: number(parts[1], 255), b: number(parts[2], 255), a: alpha };
+  if (name === 'color' && call[2].startsWith('srgb')) return { r: number(parts[0], 1) * 255, g: number(parts[1], 1) * 255, b: number(parts[2], 1) * 255, a: alpha };
+  if (name === 'oklch' || name === 'oklab') {
+    const l = number(parts[0], 1);
+    const [a, b] = name === 'oklab'
+      ? [number(parts[1], 0.4), number(parts[2], 0.4)]
+      : [number(parts[1], 0.4) * Math.cos((Number.parseFloat(parts[2]) * Math.PI) / 180), number(parts[1], 0.4) * Math.sin((Number.parseFloat(parts[2]) * Math.PI) / 180)];
+    return { ...oklabRgb(l, a, b), a: alpha };
+  }
+  return null;
+}
+
+// Pre:  l, a, b are an OKLab colour
+// Post: returns its sRGB channels, 0–255, clamped (Björn Ottosson's matrices)
+function oklabRgb(l, a, b) {
+  const lms = [l + 0.3963377774 * a + 0.2158037573 * b, l - 0.1055613458 * a - 0.0638541728 * b, l - 0.0894841775 * a - 1.291485548 * b].map((v) => v ** 3);
+  const linear = [
+    4.0767416621 * lms[0] - 3.3077115913 * lms[1] + 0.2309699292 * lms[2],
+    -1.2684380046 * lms[0] + 2.6097574011 * lms[1] - 0.3413193965 * lms[2],
+    -0.0041960863 * lms[0] - 0.7034186147 * lms[1] + 1.707614701 * lms[2],
+  ];
+  const [r, g, bl] = linear.map((c) => 255 * Math.min(1, Math.max(0, c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055)));
+  return { r, g, b: bl };
+}
+
+// Pre:  {r, g, b} are sRGB channels, 0–255
+// Post: returns the colour in CIELAB, under D65
+function lab({ r, g, b }) {
+  const linear = (c) => { const v = c / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const [lr, lg, lb] = [linear(r), linear(g), linear(b)];
+  const f = (t) => (t > 216 / 24389 ? Math.cbrt(t) : ((24389 / 27) * t + 16) / 116);
+  const x = f((0.4124564 * lr + 0.3575761 * lg + 0.1804375 * lb) / 0.95047);
+  const y = f(0.2126729 * lr + 0.7151522 * lg + 0.072175 * lb);
+  const z = f((0.0193339 * lr + 0.119192 * lg + 0.9503041 * lb) / 1.08883);
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+}
+
+/**
+ * @pre lab1 and lab2 are CIELAB colours, [L, a, b].
+ * @post Returns their CIEDE2000 difference (Sharma, Wu and Dalal, 2005).
+ * @param {number[]} lab1
+ * @param {number[]} lab2
+ * @returns {number}
+ */
+export function deltaE2000([l1, a1, b1], [l2, a2, b2]) {
+  const deg = Math.PI / 180;
+  const chroma = (Math.hypot(a1, b1) + Math.hypot(a2, b2)) / 2;
+  const g = 0.5 * (1 - Math.sqrt(chroma ** 7 / (chroma ** 7 + 25 ** 7)));
+  const [a1p, a2p] = [(1 + g) * a1, (1 + g) * a2];
+  const [c1, c2] = [Math.hypot(a1p, b1), Math.hypot(a2p, b2)];
+  const hue = (b, a) => (a === 0 && b === 0 ? 0 : (Math.atan2(b, a) / deg + 360) % 360);
+  const [h1, h2] = [hue(b1, a1p), hue(b2, a2p)];
+  let dh = 0;
+  if (c1 * c2 !== 0) dh = h2 - h1 > 180 ? h2 - h1 - 360 : h2 - h1 < -180 ? h2 - h1 + 360 : h2 - h1;
+  const dH = 2 * Math.sqrt(c1 * c2) * Math.sin((dh / 2) * deg);
+  const [lm, cm] = [(l1 + l2) / 2, (c1 + c2) / 2];
+  let hm = h1 + h2;
+  if (c1 * c2 !== 0) hm = Math.abs(h1 - h2) <= 180 ? hm / 2 : hm < 360 ? (hm + 360) / 2 : (hm - 360) / 2;
+  const t = 1 - 0.17 * Math.cos((hm - 30) * deg) + 0.24 * Math.cos(2 * hm * deg) + 0.32 * Math.cos((3 * hm + 6) * deg) - 0.2 * Math.cos((4 * hm - 63) * deg);
+  const rotation = -Math.sin(60 * Math.exp(-(((hm - 275) / 25) ** 2)) * deg) * 2 * Math.sqrt(cm ** 7 / (cm ** 7 + 25 ** 7));
+  const sl = 1 + (0.015 * (lm - 50) ** 2) / Math.sqrt(20 + (lm - 50) ** 2);
+  const sc = 1 + 0.045 * cm;
+  const sh = 1 + 0.015 * cm * t;
+  const [dl, dc] = [(l2 - l1) / sl, (c2 - c1) / sc];
+  return Math.sqrt(dl ** 2 + dc ** 2 + (dH / sh) ** 2 + rotation * dc * (dH / sh));
+}
+
+/**
+ * @pre widths holds every version's design width (widthsOf()).
+ * @post Returns, per breakpoint, its range ends that are not its design width: from RANGE_FROM to the next
+ *       version's first width less one, the widest version's up to RANGE_WIDEST.
+ * @param {Record<string, number>} widths
+ * @returns {Record<string, number[]>}
+ */
+export function rangeWidths(widths) {
+  const order = Object.keys(widths).sort((a, b) => (RANGE_FROM[a] ?? 0) - (RANGE_FROM[b] ?? 0));
+  return Object.fromEntries(order.map((bp, i) => {
+    const from = i === 0 ? RANGE_FROM.base : RANGE_FROM[bp] ?? widths[bp];
+    const to = i === order.length - 1 ? Math.max(RANGE_WIDEST, widths[bp]) : (RANGE_FROM[order[i + 1]] ?? widths[order[i + 1]]) - 1;
+    return [bp, [...new Set([from, to])].filter((w) => w !== widths[bp])];
+  }));
+}
+
+/**
+ * @pre node is a structure node (or undefined); byId the structure's nodes by id; bp a breakpoint of its version.
+ * @post Returns whether Figma declares it filling the width of the column it is in at bp, up to no maximum: its
+ *       sides then stay where its parent's are at every width of the range (an absolute layer is out of the flow).
+ * @param {Record<string, any> | undefined} node
+ * @param {Record<string, Record<string, any>>} byId
+ * @param {string} bp
+ * @returns {boolean}
+ */
+function fillsAcross(node, byId, bp) {
+  const parent = byId[node?.parent];
+  const size = node?.size?.[bp];
+  return size?.h?.sizing === 'fill' && (size.maxWidth ?? null) === null && !node.position?.[bp] && parent?.layout?.[bp]?.mode === 'flex' && parent.layout[bp].direction === 'column';
+}
+
+/**
+ * @pre design and at are layoutIn() of one render at bp's design width and at width, in its range; byId the
+ *      structure's nodes by id.
+ * @post Returns what goes wrong at width that does not at the design width: the page scrolling sideways (overflow,
+ *       by how much), a node leaving the parent it lies within (escape), two siblings that come to overlap
+ *       (collision), and a node Figma declares filling its column's width whose sides move away from the column's
+ *       (detach), each by its largest overshoot in px.
+ * @param {Record<string, Record<string, any>>} byId
+ * @param {{scroll: number, nodes: Array<Record<string, any>>}} design
+ * @param {{scroll: number, nodes: Array<Record<string, any>>}} at
+ * @param {number} width
+ * @param {string} bp
+ * @returns {Array<Record<string, any>>}
+ */
+export function rangeProblems(byId, design, at, width, bp) {
+  const inside = (c, p) => Math.max(p.l - c.l, c.r - p.r, p.t - c.t, c.b - p.b, 0);
+  const overlap = (a, b) => Math.min(Math.min(a.r, b.r) - Math.max(a.l, b.l), Math.min(a.b, b.b) - Math.max(a.t, b.t));
+  const sides = (c, p) => [c.l - p.l, p.r - c.r];
+  const problems = [];
+  if (at.scroll > width + 1) problems.push({ kind: 'overflow', by: round(at.scroll - width) });
+  const siblings = new Map();
+  at.nodes.forEach((node, i) => {
+    const before = design.nodes[i];
+    if (node.parent === null || node.box === null || before?.box == null) return;
+    (siblings.get(node.parent) ?? siblings.set(node.parent, []).get(node.parent)).push(i);
+    const parent = at.nodes[node.parent].box;
+    const parentBefore = design.nodes[node.parent].box;
+    if (parent !== null && parentBefore !== null && inside(before.box, parentBefore) <= 1 && inside(node.box, parent) > 2) {
+      problems.push({ kind: 'escape', node: node.id, parent: at.nodes[node.parent].id, by: round(inside(node.box, parent)) });
+    }
+    if (parent !== null && parentBefore !== null && at.nodes[node.parent].id === byId[node.id]?.parent && fillsAcross(byId[node.id], byId, bp)) {
+      const [l, r] = sides(node.box, parent);
+      const [l0, r0] = sides(before.box, parentBefore);
+      const drift = Math.max(Math.abs(l - l0), Math.abs(r - r0));
+      if (drift > 2) problems.push({ kind: 'detach', node: node.id, parent: at.nodes[node.parent].id, by: round(drift) });
+    }
+  });
+  for (const group of siblings.values()) {
+    for (let a = 0; a < group.length; a++) {
+      for (let b = a + 1; b < group.length; b++) {
+        const [i, j] = [group[a], group[b]];
+        if (overlap(design.nodes[i].box, design.nodes[j].box) <= 1 && overlap(at.nodes[i].box, at.nodes[j].box) > 2) {
+          problems.push({ kind: 'collision', node: at.nodes[i].id, with: at.nodes[j].id, by: round(overlap(at.nodes[i].box, at.nodes[j].box)) });
+        }
+      }
+    }
+  }
+  return problems;
+}
+
+/**
+ * @pre doc has loaded a render, and may just have changed its state or its width.
+ * @post Resolves once that change is drawn, the fonts are loaded and every finite animation and transition is
+ *       over, however long it runs; an endless one (a marquee) is not waited for. Self-contained.
+ * @param {Document} [doc]
+ * @returns {Promise<void>}
+ */
+export async function settleIn(doc = document) {
+  const view = doc.defaultView;
+  // Two frames, so the state change has been styled and its transitions exist before they are collected.
+  await new Promise((resolve) => view.requestAnimationFrame(() => view.requestAnimationFrame(resolve)));
+  await doc.fonts.ready;
+  await Promise.all(doc.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => null)));
+}
+
+/**
+ * @pre doc shows a render; ids are its structure's node ids.
+ * @post Hides, with one style rule, every element whose data-fl-node is neither a structure node nor an element Build
+ *       writes for one, named '<node>.<part>' (a drawing, a list, a video's controls, a background image: Translate's
+ *       parts, docs/figma/CONTRACTS.md §4): what the build added after the import (a form's place,
+ *       docs/integrations/FORMIE-WITH-FIELDS-LIBRARY.md §2), which Figma never drew, so it neither shows nor moves what
+ *       Figma did. Returns the hidden node ids. Self-contained.
+ * @param {string[]} ids
+ * @param {Document} [doc]
+ * @returns {string[]}
+ */
+export function hideAdded(ids, doc = document) {
+  const known = new Set(ids);
+  const drawn = (id) => known.has(id) || [...id.matchAll(/\./g)].some((dot) => known.has(id.slice(0, dot.index)));
+  const added = [...new Set([...doc.querySelectorAll('[data-fl-node]')].map((el) => el.getAttribute('data-fl-node') ?? ''))].filter((id) => !drawn(id));
+  if (added.length > 0) {
+    const style = doc.createElement('style');
+    style.textContent = added.map((id) => `[data-fl-node="${CSS.escape(id)}"]`).join(',') + '{display:none!important}';
+    doc.head.append(style);
+  }
+  return added;
+}
+
+/**
+ * @pre doc shows a render at one width; root selects its root element; switched is targetsOf()'s.
+ * @post Returns node id => the boxes of its elements in document order, relative to the root (a zero box when
+ *       hidden); a switched node's one per item of its list, in the item's order, a zero box where the item does
+ *       not render it. Self-contained.
+ * @param {{root: string, switched: Record<string, string>}} args
+ * @param {Document} [doc]
+ * @returns {Record<string, Array<{x: number, y: number, w: number, h: number}>>}
+ */
+export function measureIn({ root, switched }, doc = document) {
+  const origin = doc.querySelector(root).getBoundingClientRect();
+  const box = (element) => { const r = element.getBoundingClientRect(); return { x: r.x - origin.x, y: r.y - origin.y, w: r.width, h: r.height }; };
+  const boxes = {};
+  for (const element of doc.querySelectorAll('[data-fl-node]')) {
+    const id = element.getAttribute('data-fl-node');
+    if (!(id in switched)) (boxes[id] ??= []).push(box(element));
+  }
+  for (const [id, template] of Object.entries(switched)) {
+    boxes[id] = [...doc.querySelectorAll(`[data-fl-node="${template}"]`)].map((item) => { const element = item.querySelector(`[data-fl-node="${id}"]`); return element ? box(element) : { x: 0, y: 0, w: 0, h: 0 }; });
+  }
+  return boxes;
+}
+
+/**
+ * @pre doc shows a render at one width; switched is targetsOf()'s.
+ * @post Returns node id => what each of its elements computes, in document order (as measureIn()'s boxes): {w, h,
+ *       color, background, fontSize, fontWeight, lineHeight, letterSpacing, visibility, opacity, borderWidths and
+ *       borderColors [t, r, b, l], outlineWidth, outlineColor, outlineStyle, boxShadow, radii [tl, tr, br, bl] in px},
+ *       as getComputedStyle gives them; a switched node's one per item of its list, null where the item does not
+ *       render it. Self-contained.
+ * @param {{switched: Record<string, string>}} args
+ * @param {Document} [doc]
+ * @returns {Record<string, Array<Record<string, any> | null>>}
+ */
+export function styleIn({ switched }, doc = document) {
+  const view = doc.defaultView;
+  const read = (element) => {
+    const s = view.getComputedStyle(element);
+    const r = element.getBoundingClientRect();
+    return {
+      w: r.width, h: r.height, color: s.color, background: s.backgroundColor, fontSize: s.fontSize, fontWeight: s.fontWeight, lineHeight: s.lineHeight, letterSpacing: s.letterSpacing, visibility: s.visibility, opacity: s.opacity,
+      borderWidths: [s.borderTopWidth, s.borderRightWidth, s.borderBottomWidth, s.borderLeftWidth], borderColors: [s.borderTopColor, s.borderRightColor, s.borderBottomColor, s.borderLeftColor],
+      outlineWidth: s.outlineWidth, outlineColor: s.outlineColor, outlineStyle: s.outlineStyle, boxShadow: s.boxShadow,
+      radii: [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius].map((v) => Number.parseFloat(v) || 0),
+    };
+  };
+  const styles = {};
+  for (const element of doc.querySelectorAll('[data-fl-node]')) {
+    const id = element.getAttribute('data-fl-node');
+    if (!(id in switched)) (styles[id] ??= []).push(read(element));
+  }
+  for (const [id, template] of Object.entries(switched)) {
+    styles[id] = [...doc.querySelectorAll(`[data-fl-node="${template}"]`)].map((item) => { const element = item.querySelector(`[data-fl-node="${id}"]`); return element ? read(element) : null; });
+  }
+  return styles;
+}
+
+/**
+ * @pre doc shows a render at one width.
+ * @post Returns what the range check compares: the width the page scrolls to, and per element with data-fl-node,
+ *       in document order, its node id, the index of its closest node element above (null at the top) and its box
+ *       in page coordinates (null when it is not rendered). Self-contained.
+ * @param {Document} [doc]
+ * @returns {{scroll: number, nodes: Array<Record<string, any>>}}
+ */
+export function layoutIn(doc = document) {
+  const view = doc.defaultView;
+  const elements = [...doc.querySelectorAll('[data-fl-node]')];
+  const index = new Map(elements.map((element, i) => [element, i]));
+  return {
+    scroll: doc.documentElement.scrollWidth,
+    nodes: elements.map((element) => {
+      const r = element.getBoundingClientRect();
+      const parent = element.parentElement?.closest('[data-fl-node]') ?? null;
+      return { id: element.getAttribute('data-fl-node'), parent: parent === null ? null : index.get(parent), box: r.width > 0 || r.height > 0 ? { l: r.left + view.scrollX, t: r.top + view.scrollY, r: r.right + view.scrollX, b: r.bottom + view.scrollY } : null };
+    }),
+  };
+}

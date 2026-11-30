@@ -1,0 +1,39 @@
+{#-
+  home-hero · default. Imported from Figma (file 8VW2gunA28l3ZGMtMl1Y9X node 92:30) by the Fields Library
+  importer; `php craft fields-library/figma/build home-hero` rewrites it.
+
+  Context: c (node classes), p (props), t, o, r, s, fl, meta. The root renders as a div: the section
+  engine wraps every module in its own section.
+-#}
+<div {{ fl.attrs(c, 'section') }}>
+	{% if c.visible('container') %}
+		<div {{ fl.attrs(c, 'container') }}>
+			{% if c.visible('content') %}
+				<div {{ fl.attrs(c, 'content') }}>
+					{% if c.visible('heading') and p.heading is not empty %}<{{ c.tag('heading') }} {{ fl.attrs(c, 'heading') }}>{{ fl.inline(p.heading) }}</{{ c.tag('heading') }}>{% endif %}
+					{% if c.visible('paragraph') and p.paragraph is not empty %}<{{ c.tag('paragraph') }} {{ fl.attrs(c, 'paragraph') }}>{{ p.paragraph|nl2br }}</{{ c.tag('paragraph') }}>{% endif %}
+					{% if c.visible('links') %}
+						<div {{ fl.attrs(c, 'links') }}>
+							{% if c.visible('primaryCta') and p.primaryCta %}{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'primaryCta', link: p.primaryCta} only %}{% endif %}
+							{% if c.visible('secondaryLink') and p.secondaryLink %}{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'secondaryLink', link: p.secondaryLink} only %}{% endif %}
+						</div>
+					{% endif %}
+				</div>
+			{% endif %}
+			{% if c.visible('demoPanel') %}
+				<div {{ fl.attrs(c, 'demoPanel') }}>
+					{% if c.visible('productDemo') %}
+						<div {{ fl.attrs(c, 'productDemo') }}>
+							{% include '_fl/_fragments/image.twig' with {c: c, fl: fl, meta: meta, id: 'productDemo.background', asset: p.productDemo, alt: '', dims: false} only %}
+						</div>
+					{% endif %}
+					{% if c.visible('belowImage') %}
+						<div {{ fl.attrs(c, 'belowImage') }}>
+							{% if c.visible('closerLook') and p.closerLook %}{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'closerLook', link: p.closerLook} only %}{% endif %}
+						</div>
+					{% endif %}
+				</div>
+			{% endif %}
+		</div>
+	{% endif %}
+</div>

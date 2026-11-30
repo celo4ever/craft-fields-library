@@ -1,0 +1,466 @@
+{
+  "registry": {
+    "breakpoints": [
+      { "key": "base", "label": "Mobile", "prefix": "" },
+      { "key": "sm", "label": "Small", "prefix": "sm:" },
+      { "key": "md", "label": "Tablet", "prefix": "md:" },
+      { "key": "lg", "label": "Desktop", "prefix": "lg:" },
+      { "key": "xl", "label": "Wide", "prefix": "xl:" }
+    ],
+    "groups": {
+      "alignSelf": {
+        "aliases": {},
+        "appearance": false,
+        "boxModel": null,
+        "label": "Align self",
+        "match": "^self-(?:auto|start|end|center|stretch|baseline)$",
+        "responsive": false,
+        "section": "flex-grid",
+        "states": [],
+        "values": [
+          { "class": "self-start", "value": "start" },
+          { "class": "self-center", "value": "center" }
+        ],
+        "visibleWhen": { "parent": { "containerDisplay": ["flex"] } },
+        "widget": "alignButtons"
+      },
+      "bgColor": {
+        "aliases": {},
+        "appearance": true,
+        "boxModel": null,
+        "label": "Background color",
+        "match": "^bg-(?:white|transparent|\\[var\\(--fl-[a-z0-9-]+\\)\\])$",
+        "responsive": false,
+        "section": "background",
+        "states": ["hover"],
+        "values": [
+          { "class": "bg-[var(--fl-primary-500)]", "label": "Primary 500", "value": "primary-500" },
+          { "class": "bg-linear-to-br from-[var(--fl-neutral-600)] to-[var(--fl-neutral-800)]", "label": "Neutral gradient", "value": "gradient-neutral" }
+        ],
+        "visibleWhen": null,
+        "widget": "colorDots"
+      },
+      "buttonSize": {
+        "aliases": {},
+        "appearance": true,
+        "boxModel": null,
+        "label": "Button size",
+        "match": null,
+        "responsive": true,
+        "section": "button",
+        "states": [],
+        "values": [
+          { "class": "px-[var(--fl-spacing-sm)] py-[var(--fl-spacing-xs)]", "value": "sm" },
+          { "class": "px-[var(--fl-spacing-md)] py-[var(--fl-spacing-sm)]", "value": "md" }
+        ],
+        "visibleWhen": null,
+        "widget": "segmented"
+      },
+      "buttonVariant": {
+        "aliases": {},
+        "appearance": true,
+        "boxModel": null,
+        "label": "Variant",
+        "match": null,
+        "responsive": false,
+        "section": "button",
+        "states": [],
+        "values": [
+          { "class": "bg-[var(--fl-primary-500)] text-white", "value": "primary" },
+          { "class": "bg-transparent text-[var(--fl-neutral-800)] border border-[var(--fl-neutral-400)]", "value": "ghost" }
+        ],
+        "visibleWhen": null,
+        "widget": "pills"
+      },
+      "containerDisplay": {
+        "aliases": {},
+        "appearance": false,
+        "boxModel": null,
+        "label": "Display",
+        "match": "^(?:block|hidden|(?:inline-)?(?:flex|grid))$",
+        "responsive": true,
+        "section": "flex-grid",
+        "states": [],
+        "values": [
+          { "class": "block", "value": "block" },
+          { "class": "flex", "value": "flex" },
+          { "class": "hidden", "value": "none" }
+        ],
+        "visibleWhen": null,
+        "widget": "segmented"
+      },
+      "hoverEffect": {
+        "aliases": {},
+        "appearance": true,
+        "boxModel": null,
+        "label": "Animation",
+        "match": null,
+        "responsive": false,
+        "section": "hover",
+        "states": [],
+        "values": [
+          { "class": "transition-none", "value": "none" },
+          { "class": "hover:scale-105 transition-all duration-200", "value": "scale" }
+        ],
+        "visibleWhen": null,
+        "widget": "segmented"
+      },
+      "paddingTop": {
+        "aliases": { "medium": "md" },
+        "appearance": false,
+        "boxModel": { "domain": "padding", "slot": "top" },
+        "label": "Padding top",
+        "match": "^pt-(?:\\d+(?:\\.\\d+)?|px|\\[.+\\])$",
+        "responsive": true,
+        "section": "spacing",
+        "states": [],
+        "values": [
+          { "class": "pt-[var(--fl-spacing-md)]", "value": "md" },
+          { "class": "pt-0", "value": "0" },
+          { "class": "pt-0.5", "value": "0.5" }
+        ],
+        "visibleWhen": null,
+        "widget": "boxModel"
+      },
+      "textColor": {
+        "aliases": {},
+        "appearance": true,
+        "boxModel": null,
+        "label": "Text color",
+        "match": "^text-(?:white|black|\\[var\\(--fl-[a-z0-9-]+\\)\\])$",
+        "responsive": true,
+        "section": "typography",
+        "states": ["hover"],
+        "values": [
+          { "class": "text-white", "label": "White", "value": "white" },
+          { "class": "text-[var(--fl-primary-500)]", "label": "Primary 500", "value": "primary-500" }
+        ],
+        "visibleWhen": null,
+        "widget": "colorDots"
+      },
+      "textSize": {
+        "aliases": { "small": "sm" },
+        "appearance": true,
+        "boxModel": null,
+        "label": "Text size",
+        "match": "^text-(?:xs|sm|base|lg|[2-9]?xl)$|^\\[font-size:[^\\]]+\\]$",
+        "responsive": true,
+        "section": "typography",
+        "states": [],
+        "values": [
+          { "class": "[font-size:var(--fl-text-h2)]", "value": "h2" },
+          { "class": "text-sm", "value": "sm" }
+        ],
+        "visibleWhen": null,
+        "widget": "textSizeList"
+      },
+      "zIndex": {
+        "aliases": {},
+        "appearance": false,
+        "boxModel": null,
+        "label": "Stack order",
+        "match": "^-?z-(?:\\d+|auto)$",
+        "responsive": false,
+        "section": "layout",
+        "states": [],
+        "values": [
+          { "class": "z-0", "value": "0" },
+          { "class": "z-10", "value": "10" }
+        ],
+        "visibleWhen": null,
+        "widget": "pills"
+      }
+    },
+    "hash": "d89748cec4ab1f14b588f3c6a03951a71d16667c",
+    "order": [
+      "textSize",
+      "textColor",
+      "bgColor",
+      "paddingTop",
+      "zIndex",
+      "containerDisplay",
+      "alignSelf",
+      "hoverEffect",
+      "buttonVariant",
+      "buttonSize"
+    ],
+    "profiles": {
+      "button": ["buttonVariant", "buttonSize", "textColor", "bgColor", "hoverEffect"],
+      "tag:div": ["textSize", "textColor", "bgColor", "paddingTop", "zIndex", "containerDisplay", "alignSelf", "hoverEffect"]
+    },
+    "sections": [
+      { "icon": "<svg viewBox=\"0 0 16 16\"><path d=\"M3 3h10M8 3v10\"/></svg>", "id": "typography", "label": "Typography" },
+      { "icon": "<svg viewBox=\"0 0 16 16\"><rect x=\"3\" y=\"3\" width=\"10\" height=\"10\"/></svg>", "id": "spacing", "label": "Spacing" },
+      { "icon": "<svg viewBox=\"0 0 16 16\"><path d=\"M2 8h12\"/></svg>", "id": "flex-grid", "label": "Flex / Grid" },
+      { "icon": "<svg viewBox=\"0 0 16 16\"><path d=\"M2 2h12v12H2z\"/></svg>", "id": "layout", "label": "Layout" },
+      { "icon": "<svg viewBox=\"0 0 16 16\"><circle cx=\"8\" cy=\"8\" r=\"6\"/></svg>", "id": "background", "label": "Background" },
+      { "icon": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 12l8-8\"/></svg>", "id": "hover", "label": "Hover" },
+      { "icon": "<svg viewBox=\"0 0 16 16\"><rect x=\"2\" y=\"5\" width=\"12\" height=\"6\" rx=\"3\"/></svg>", "id": "button", "label": "Button" }
+    ],
+    "states": [
+      { "key": "hover", "label": "Hover", "prefix": "hover:" }
+    ],
+    "system": {
+      "bgHoverImage": "hover:bg-[image:var(--fl-bg-hover)]",
+      "bgImage": "bg-[image:var(--fl-bg)] bg-cover bg-center bg-no-repeat"
+    },
+    "version": 1
+  },
+  "cases": [
+    { "name": "textSize=h2@base", "node": { "style": { "textSize": "h2" } }, "expected": "[font-size:var(--fl-text-h2)]" },
+    { "name": "textSize=sm@base", "node": { "style": { "textSize": "sm" } }, "expected": "text-sm" },
+    { "name": "textColor=white@base", "node": { "style": { "textColor": "white" } }, "expected": "text-white" },
+    { "name": "textColor=primary-500@base", "node": { "style": { "textColor": "primary-500" } }, "expected": "text-[var(--fl-primary-500)]" },
+    { "name": "bgColor=primary-500@base", "node": { "style": { "bgColor": "primary-500" } }, "expected": "bg-[var(--fl-primary-500)]" },
+    { "name": "bgColor=gradient-neutral@base", "node": { "style": { "bgColor": "gradient-neutral" } }, "expected": "bg-linear-to-br from-[var(--fl-neutral-600)] to-[var(--fl-neutral-800)]" },
+    { "name": "paddingTop=md@base", "node": { "style": { "paddingTop": "md" } }, "expected": "pt-[var(--fl-spacing-md)]" },
+    { "name": "paddingTop=0@base", "node": { "style": { "paddingTop": "0" } }, "expected": "pt-0" },
+    { "name": "paddingTop=0.5@base", "node": { "style": { "paddingTop": "0.5" } }, "expected": "pt-0.5" },
+    { "name": "zIndex=0@base", "node": { "style": { "zIndex": "0" } }, "expected": "z-0" },
+    { "name": "zIndex=10@base", "node": { "style": { "zIndex": "10" } }, "expected": "z-10" },
+    { "name": "containerDisplay=block@base", "node": { "style": { "containerDisplay": "block" } }, "expected": "block" },
+    { "name": "containerDisplay=flex@base", "node": { "style": { "containerDisplay": "flex" } }, "expected": "flex" },
+    { "name": "containerDisplay=none@base", "node": { "style": { "containerDisplay": "none" } }, "expected": "hidden" },
+    { "name": "alignSelf=start@base", "node": { "style": { "alignSelf": "start" } }, "expected": "self-start" },
+    { "name": "alignSelf=center@base", "node": { "style": { "alignSelf": "center" } }, "expected": "self-center" },
+    { "name": "hoverEffect=none@base", "node": { "style": { "hoverEffect": "none" } }, "expected": "transition-none" },
+    { "name": "hoverEffect=scale@base", "node": { "style": { "hoverEffect": "scale" } }, "expected": "hover:scale-105 transition-all duration-200" },
+    { "name": "buttonVariant=primary@base", "node": { "style": { "buttonVariant": "primary" } }, "expected": "bg-[var(--fl-primary-500)] text-white" },
+    { "name": "buttonVariant=ghost@base", "node": { "style": { "buttonVariant": "ghost" } }, "expected": "bg-transparent text-[var(--fl-neutral-800)] border border-[var(--fl-neutral-400)]" },
+    { "name": "buttonSize=sm@base", "node": { "style": { "buttonSize": "sm" } }, "expected": "px-[var(--fl-spacing-sm)] py-[var(--fl-spacing-xs)]" },
+    { "name": "buttonSize=md@base", "node": { "style": { "buttonSize": "md" } }, "expected": "px-[var(--fl-spacing-md)] py-[var(--fl-spacing-sm)]" },
+
+    { "name": "textSize=h2@md", "node": { "style": { "textSize": { "md": "h2" } } }, "expected": "md:[font-size:var(--fl-text-h2)]" },
+    { "name": "textSize=sm@md", "node": { "style": { "textSize": { "md": "sm" } } }, "expected": "md:text-sm" },
+    { "name": "textColor=white@md", "node": { "style": { "textColor": { "md": "white" } } }, "expected": "md:text-white" },
+    { "name": "textColor=primary-500@md", "node": { "style": { "textColor": { "md": "primary-500" } } }, "expected": "md:text-[var(--fl-primary-500)]" },
+    { "name": "paddingTop=md@md", "node": { "style": { "paddingTop": { "md": "md" } } }, "expected": "md:pt-[var(--fl-spacing-md)]" },
+    { "name": "paddingTop=0@md", "node": { "style": { "paddingTop": { "md": "0" } } }, "expected": "md:pt-0" },
+    { "name": "paddingTop=0.5@md", "node": { "style": { "paddingTop": { "md": "0.5" } } }, "expected": "md:pt-0.5" },
+    { "name": "containerDisplay=block@md", "node": { "style": { "containerDisplay": { "md": "block" } } }, "expected": "md:block" },
+    { "name": "containerDisplay=flex@md", "node": { "style": { "containerDisplay": { "md": "flex" } } }, "expected": "md:flex" },
+    { "name": "containerDisplay=none@md", "node": { "style": { "containerDisplay": { "md": "none" } } }, "expected": "md:hidden" },
+    { "name": "buttonSize=sm@md", "node": { "style": { "buttonSize": { "md": "sm" } } }, "expected": "md:px-[var(--fl-spacing-sm)] md:py-[var(--fl-spacing-xs)]" },
+    { "name": "buttonSize=md@md", "node": { "style": { "buttonSize": { "md": "md" } } }, "expected": "md:px-[var(--fl-spacing-md)] md:py-[var(--fl-spacing-sm)]" },
+
+    { "name": "textColor=white@hover", "node": { "style": { "textColor": { "hover": "white" } } }, "expected": "hover:text-white" },
+    { "name": "textColor=primary-500@hover", "node": { "style": { "textColor": { "hover": "primary-500" } } }, "expected": "hover:text-[var(--fl-primary-500)]" },
+    { "name": "bgColor=primary-500@hover", "node": { "style": { "bgColor": { "hover": "primary-500" } } }, "expected": "hover:bg-[var(--fl-primary-500)]" },
+    { "name": "bgColor=gradient-neutral@hover", "node": { "style": { "bgColor": { "hover": "gradient-neutral" } } }, "expected": "hover:bg-linear-to-br hover:from-[var(--fl-neutral-600)] hover:to-[var(--fl-neutral-800)]" },
+
+    { "name": "textColor=white@md:hover", "node": { "style": { "textColor": { "md:hover": "white" } } }, "expected": "md:hover:text-white" },
+
+    {
+      "name": "composite: several groups follow registry order and dedupe keeps the first token",
+      "node": {
+        "style": {
+          "buttonVariant": "primary",
+          "paddingTop": { "md": "md", "base": "0" },
+          "textColor": { "hover": "primary-500", "base": "white" },
+          "bgColor": "primary-500",
+          "textSize": "h2"
+        }
+      },
+      "expected": "[font-size:var(--fl-text-h2)] text-white hover:text-[var(--fl-primary-500)] bg-[var(--fl-primary-500)] pt-0 md:pt-[var(--fl-spacing-md)]"
+    },
+    {
+      "name": "composite: every key kind in canonical order",
+      "node": {
+        "style": {
+          "textColor": { "md:hover": "white", "hover": "primary-500", "xl": "white", "sm": "primary-500", "base": "white", "lg:hover": "primary-500" }
+        }
+      },
+      "expected": "text-white sm:text-[var(--fl-primary-500)] xl:text-white hover:text-[var(--fl-primary-500)] md:hover:text-white lg:hover:text-[var(--fl-primary-500)]"
+    },
+    {
+      "name": "composite: a resolved ref skips the node's appearance groups",
+      "node": { "ref": "preset-a", "style": { "textColor": "primary-500", "bgColor": "gradient-neutral", "textSize": "sm" } },
+      "refs": { "preset-a": { "style": { "textColor": "white", "bgColor": "primary-500", "paddingTop": "md" } } },
+      "expected": "text-white bg-[var(--fl-primary-500)] pt-[var(--fl-spacing-md)]"
+    },
+    {
+      "name": "composite: a resolved ref keeps the node's local placement groups",
+      "node": {
+        "ref": "preset-b",
+        "style": { "paddingTop": { "base": "0", "lg": "0.5" }, "zIndex": "10", "containerDisplay": { "md": "flex" }, "textColor": "white" }
+      },
+      "refs": { "preset-b": { "style": { "bgColor": "primary-500", "hoverEffect": "scale" }, "extra": "rounded-full" } },
+      "expected": "bg-[var(--fl-primary-500)] hover:scale-105 transition-all duration-200 rounded-full pt-0 lg:pt-0.5 z-10 md:flex"
+    },
+    {
+      "name": "composite: a ref resolving to an empty node still skips appearance groups",
+      "node": { "ref": "preset-empty", "style": { "textColor": "white", "zIndex": "0" } },
+      "refs": { "preset-empty": {} },
+      "expected": "z-0"
+    },
+    {
+      "name": "composite: an unresolved ref keeps appearance groups",
+      "node": { "ref": "missing-uid", "style": { "textColor": "white" } },
+      "expected": "text-white"
+    },
+    {
+      "name": "composite: refs resolve recursively",
+      "node": { "ref": "outer", "style": { "bgColor": "gradient-neutral", "paddingTop": "0" } },
+      "refs": {
+        "outer": { "ref": "inner", "style": { "zIndex": "10", "bgColor": "primary-500" } },
+        "inner": { "style": { "bgColor": "primary-500" } }
+      },
+      "expected": "bg-[var(--fl-primary-500)] z-10 pt-0"
+    },
+    {
+      "name": "composite: bg.image and bg.hover",
+      "node": { "style": { "bgColor": "primary-500" }, "bg": { "image": "asset-uid-1", "hover": "asset-uid-2" } },
+      "expected": "bg-[var(--fl-primary-500)] bg-[image:var(--fl-bg)] bg-cover bg-center bg-no-repeat hover:bg-[image:var(--fl-bg-hover)]"
+    },
+    {
+      "name": "composite: bg.hover without bg.image",
+      "node": { "bg": { "image": null, "hover": "asset-uid-2" } },
+      "expected": "hover:bg-[image:var(--fl-bg-hover)]"
+    },
+    {
+      "name": "composite: extra with duplicates and mixed whitespace",
+      "node": { "style": { "zIndex": "10", "textColor": "white" }, "extra": "  text-white\tcustom-a\n z-10 custom-a  custom-b " },
+      "expected": "text-white z-10 custom-a custom-b"
+    },
+    {
+      "name": "composite: aliases",
+      "node": { "style": { "textSize": { "base": "small", "md": "h2" }, "paddingTop": "medium" } },
+      "expected": "text-sm md:[font-size:var(--fl-text-h2)] pt-[var(--fl-spacing-md)]"
+    },
+    {
+      "name": "composite: multi-token classes under a bp prefix and a state prefix",
+      "node": { "style": { "buttonSize": { "base": "sm", "lg": "md" }, "bgColor": { "hover": "gradient-neutral" } } },
+      "expected": "hover:bg-linear-to-br hover:from-[var(--fl-neutral-600)] hover:to-[var(--fl-neutral-800)] px-[var(--fl-spacing-sm)] py-[var(--fl-spacing-xs)] lg:px-[var(--fl-spacing-md)] lg:py-[var(--fl-spacing-sm)]"
+    },
+    {
+      "name": "composite: unset entries are dropped",
+      "node": { "style": { "textColor": { "base": "white", "md": null, "hover": "" }, "zIndex": null, "bgColor": "" } },
+      "expected": "text-white"
+    },
+    {
+      "name": "composite: empty node",
+      "node": {},
+      "expected": ""
+    }
+  ],
+  "normalize": [
+    {
+      "name": "groups follow registry order and map keys follow canonical order",
+      "input": {
+        "buttonSize": { "lg": "md", "base": "sm" },
+        "zIndex": "10",
+        "textColor": { "md:hover": "white", "hover": "primary-500", "md": "white", "sm": "primary-500", "base": "white" },
+        "textSize": "h2"
+      },
+      "expected": {
+        "textSize": "h2",
+        "textColor": { "base": "white", "sm": "primary-500", "md": "white", "hover": "primary-500", "md:hover": "white" },
+        "zIndex": "10",
+        "buttonSize": { "base": "sm", "lg": "md" }
+      }
+    },
+    {
+      "name": "a base-only map collapses to a scalar",
+      "input": { "textSize": { "base": "h2" }, "bgColor": { "base": "primary-500", "hover": null } },
+      "expected": { "textSize": "h2", "bgColor": "primary-500" }
+    },
+    {
+      "name": "null and empty values are dropped and emptied groups removed",
+      "input": {
+        "textSize": null,
+        "textColor": "",
+        "paddingTop": { "md": null, "lg": "" },
+        "zIndex": "0",
+        "bgColor": { "hover": "primary-500", "base": "" }
+      },
+      "expected": { "bgColor": { "hover": "primary-500" }, "zIndex": "0" }
+    },
+    {
+      "name": "aliases resolve to their target value key",
+      "input": { "textSize": { "md": "small", "base": "h2" }, "paddingTop": "medium" },
+      "expected": { "textSize": { "base": "h2", "md": "sm" }, "paddingTop": "md" }
+    },
+    {
+      "name": "an aliased base-only map collapses to the target scalar",
+      "input": { "textSize": { "base": "small" } },
+      "expected": { "textSize": "sm" }
+    },
+    {
+      "name": "empty style",
+      "input": {},
+      "expected": {}
+    },
+    {
+      "name": "error: unknown group",
+      "input": { "fontFamily": "serif" },
+      "expected": null,
+      "errorPath": "style.fontFamily"
+    },
+    {
+      "name": "error: unknown scalar value",
+      "input": { "textSize": "huge" },
+      "expected": null,
+      "errorPath": "style.textSize"
+    },
+    {
+      "name": "error: unknown value in a map",
+      "input": { "textSize": { "base": "h2", "md": "huge" } },
+      "expected": null,
+      "errorPath": "style.textSize.md"
+    },
+    {
+      "name": "error: breakpoint key on a non-responsive group",
+      "input": { "zIndex": { "md": "10" } },
+      "expected": null,
+      "errorPath": "style.zIndex.md"
+    },
+    {
+      "name": "error: state key on a group without that state",
+      "input": { "textSize": { "hover": "h2" } },
+      "expected": null,
+      "errorPath": "style.textSize.hover"
+    },
+    {
+      "name": "error: bp:state key on a non-responsive group with the state",
+      "input": { "bgColor": { "md:hover": "primary-500" } },
+      "expected": null,
+      "errorPath": "style.bgColor.md:hover"
+    },
+    {
+      "name": "error: unknown map key",
+      "input": { "textColor": { "2xl": "white" } },
+      "expected": null,
+      "errorPath": "style.textColor.2xl"
+    },
+    {
+      "name": "error: base is not a breakpoint inside a combination",
+      "input": { "textColor": { "base:hover": "white" } },
+      "expected": null,
+      "errorPath": "style.textColor.base:hover"
+    },
+    {
+      "name": "error: state before breakpoint",
+      "input": { "textColor": { "hover:md": "white" } },
+      "expected": null,
+      "errorPath": "style.textColor.hover:md"
+    },
+    {
+      "name": "error: unknown group with an unset value",
+      "input": { "fontFamily": null },
+      "expected": null,
+      "errorPath": "style.fontFamily"
+    },
+    {
+      "name": "error: disallowed key with an unset value",
+      "input": { "zIndex": { "md": null } },
+      "expected": null,
+      "errorPath": "style.zIndex.md"
+    },
+    {
+      "name": "error: a number is not a value key",
+      "input": { "zIndex": 10 },
+      "expected": null,
+      "errorPath": "style.zIndex"
+    }
+  ]
+}

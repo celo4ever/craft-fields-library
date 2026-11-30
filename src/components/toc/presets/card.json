@@ -1,0 +1,118 @@
+{
+    "component": "toc",
+    "handle": "card",
+    "name": "Card",
+    "variant": "default",
+    "uid": "8d3a6a2f-f4c6-4437-93b6-48af5e46bffb",
+    "sortOrder": 0,
+    "isDefault": true,
+    "settings": {
+        "nodes": {
+            "section": {
+                "style": {
+                    "paddingX": "section",
+                    "maxWidth": "section",
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "alignItems": "center",
+                    "gap": "md"
+                }
+            },
+            "heading": {
+                "style": {
+                    "textAlign": "center",
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "alignItems": "center",
+                    "gap": "xs"
+                }
+            },
+            "heading.chip": {
+                "style": {
+                    "textStyle": "caption",
+                    "fontWeight": "semibold",
+                    "textTransform": "uppercase",
+                    "letterSpacing": "widest",
+                    "textColor": "ink-accent",
+                    "containerDisplay": "inline",
+                    "alignItems": "center",
+                    "gap": "1.5",
+                    "visibility": "hidden"
+                }
+            },
+            "heading.chipIcon": {
+                "style": {
+                    "imageWidth": "3.5",
+                    "imageHeight": "3.5"
+                }
+            },
+            "heading.title": {
+                "style": {
+                    "textStyle": "h3",
+                    "textColor": "ink-strong"
+                }
+            },
+            "heading.subtitle": {
+                "style": {
+                    "textStyle": "body-lg",
+                    "fontWeight": "medium",
+                    "textColor": "ink-soft",
+                    "visibility": "hidden"
+                }
+            },
+            "heading.description": {
+                "style": {
+                    "textStyle": "body-md",
+                    "lineHeight": "relaxed",
+                    "textColor": "ink-muted",
+                    "visibility": "hidden"
+                }
+            },
+            "nav": {
+                "style": {
+                    "ground": "page",
+                    "bgColor": "white",
+                    "paddingAll": "6",
+                    "maxWidth": "2xl",
+                    "imageWidth": "full",
+                    "borderRadius": "lg",
+                    "borderWidth": "thin",
+                    "borderColor": "neutral-200"
+                }
+            },
+            "list": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "xs"
+                }
+            },
+            "link": {
+                "style": {
+                    "textStyle": "body-md",
+                    "textColor": {
+                        "base": "ink-soft",
+                        "hover": "ink-accent",
+                        "current": "ink-accent"
+                    },
+                    "paddingY": "1",
+                    "paddingLeft": "3",
+                    "containerDisplay": "block",
+                    "borderWidthLeft": "medium",
+                    "borderColor": {
+                        "base": "transparent",
+                        "current": "ink-accent"
+                    },
+                    "transition": "colors",
+                    "transitionDuration": "200"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

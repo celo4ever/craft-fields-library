@@ -1,0 +1,12 @@
+{#-
+  button-style · default: the CP preview of a button style preset.
+
+  A style has no markup of its own on the site: its classes reach the page through the nodes that
+  reference it (c resolves refs and the default style). The preview shows its button as the button fragment
+  draws one on the site: a link with the preview label and its «Icon» element (P13), which the editor selects as a
+  node of the style. The editor shows it as a specimen, centred on the canvas, in the inline flex row the site's
+  buttons are (the preview frame's, templates/preview/frame.twig).
+
+  Context: c (node classes), p (label), t, o, r, s, fl, meta.
+-#}
+{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'button', link: fl.link('#', p.label)} only %}

@@ -1,0 +1,82 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// The site's pages as a visitor's browser lays them out and runs them, in each engine (Chromium daily, Firefox and
+// WebKit before a release or on request): no sideways scroll, no script error, every section drawn, and the
+// runtime's menu, FAQ, carousel and tabs working. Pixel fidelity per engine is Verify's (bin/figma-bench --engine).
+// Read-only. Runs against the E2E fixture site (tests/e2e/README.md): its kit page carries the menu/carousel/tabs
+// content this spec needs (tests/e2e/scripts/seed-fixture-content.php); no FAQ, so that check never opens here.
+const PAGES = ['/fixture-kit'];
+
+const WIDTHS = [375, 800, 1280];
+
+test.use({ actionTimeout: 5_000 });
+
+/**
+ * @pre page is open.
+ * @post Resolves once its fonts are loaded and its network is quiet.
+ */
+async function settle(page: Page): Promise<void> {
+  await page.waitForLoadState('networkidle');
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+}
+
+for (const path of PAGES) {
+  for (const width of WIDTHS) {
+    test(`${path} at ${width} px lays out with no sideways scroll or script error, and its runtime works`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(String(error)));
+      page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path);
+      await settle(page);
+
+      const layout = await page.evaluate(() => ({
+        sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        empty: [...document.querySelectorAll('main > *')].filter((section) => section.getBoundingClientRect().height === 0).map((section) => section.outerHTML.slice(0, 80)),
+      }));
+      expect(layout.sideways, 'the page scrolls sideways').toBeLessThanOrEqual(0);
+      expect(layout.empty, 'a section draws nothing').toEqual([]);
+
+      const toggle = page.locator('button[data-fl-toggle][aria-controls$="-menu"]').first();
+      if (await toggle.isVisible()) {
+        await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        await expect(page.locator(`#${await toggle.getAttribute('aria-controls')}`)).toBeVisible();
+        await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      }
+
+      const faq = page.locator('[data-fl-faq-toggle]').first();
+      if ((await faq.count()) > 0) {
+        await faq.scrollIntoViewIfNeeded();
+        await faq.click();
+        await expect(faq).toHaveAttribute('aria-expanded', 'true');
+        await expect(page.locator(`#${await faq.getAttribute('aria-controls')}`)).toBeVisible();
+      }
+
+      const carousel = page.locator('[data-fl-carousel]:has([data-fl-carousel-control="next"])').first();
+      const next = carousel.locator('[data-fl-carousel-control="next"]');
+      if ((await carousel.count()) > 0 && (await next.isVisible())) {
+        // Where the library has moved the track, to the pixel (its glide settles by fractions of one).
+        const selected = () => carousel.locator('[data-fl-carousel-track]').evaluate((track) => Math.round(new DOMMatrix(getComputedStyle(track).transform).m41));
+        const before = await selected();
+        await next.scrollIntoViewIfNeeded();
+        await next.click();
+        await expect.poll(selected).not.toBe(before);
+      }
+
+      for (const group of await page.locator('[data-fl-tabs]').all()) {
+        const tab = group.locator('[data-fl-tab="2"]:visible, [data-fl-tab-header="2"]:visible').first();
+        if ((await tab.count()) === 0) {
+          continue;
+        }
+        await tab.scrollIntoViewIfNeeded();
+        await tab.hover();
+        await tab.click();
+        await expect(group.locator('[data-fl-tab-panel="2"]').first()).toBeVisible();
+      }
+
+      expect(errors, 'the page logged errors').toEqual([]);
+    });
+  }
+}

@@ -1,0 +1,11 @@
+{#-
+  link-style · default: the CP preview of a link style preset.
+
+  A style has no markup of its own on the site: its classes reach the page through the nodes that
+  reference it (c resolves refs). The preview shows its link as the link fragment draws one: the preview label
+  and its «Icon» element (P13), which the editor selects as a node of the style. The editor shows it as a
+  specimen, centred on the canvas.
+
+  Context: c (node classes), p (label), t, o, r, s, fl, meta.
+-#}
+{% include '_fl/_fragments/link.twig' with {c: c, fl: fl, meta: meta, id: 'link', link: fl.link('#', p.label)} only %}

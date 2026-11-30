@@ -1,0 +1,22 @@
+{#-
+  pricing-cards · default. Generated from structure.json by Structure mode (docs/specs/STRUCTURE-MODE.md): change it in
+  the preset editor's Structure mode, never by hand.
+
+  Context: c (node classes), p (props), t, o, r, s, fl, meta. Every element renders through fl.attrs(c, '<id>'),
+  a text writes its tag with c.tag('<id>'), and each part renders only when it is visible and has content.
+-#}
+<div {{ fl.attrs(c, 'root') }}>
+	{% if c.visible('headline') and p.headline is not empty %}<{{ c.tag('headline') }} {{ fl.attrs(c, 'headline') }}>{{ fl.inline(p.headline) }}</{{ c.tag('headline') }}>{% endif %}
+	{% if c.visible('plans') and p.plans|length > 0 %}
+		<div {{ fl.attrs(c, 'plans') }}>
+			{% for item in p.plans %}
+				{% if c.visible('plan') %}
+					<article {{ fl.attrs(c, 'plan') }}>
+						{% if c.visible('planName') and item.planName is not empty %}<{{ c.tag('planName') }} {{ fl.attrs(c, 'planName') }}>{{ item.planName|nl2br }}</{{ c.tag('planName') }}>{% endif %}
+						{% if c.visible('planButton') and item.planButton %}{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'planButton', link: item.planButton} only %}{% endif %}
+					</article>
+				{% endif %}
+			{% endfor %}
+		</div>
+	{% endif %}
+</div>

@@ -1,0 +1,83 @@
+{#-
+  entries · featured.
+
+  An optional section heading, then the first entry as a large featured card (the translatable
+  "Featured" label, h2 title, excerpt, "Read more" link, image column), a grid of cards for the other
+  entries, and the optional section CTA, the block's own link (sectionCta).
+
+  Context: c (node classes), p (props: heading.*, items with item.title|url|date|image|description,
+  sectionCta), t, o, r, s, fl, meta.
+  Nodes: section > heading (chip, title, subtitle, description), featuredWrapper > featuredContent
+  (featuredLabel, featuredTitle, featuredDescription, featuredButton) and featuredImageCol > featuredImage;
+  grid > item > image, meta, title, button; sectionCta > sectionCtaButton. The card
+  body <div class="flex-1"> and the <time> have no node: they are template literals. The root renders as a
+  div: the Section block wraps every module in its <section>.
+
+  The featured image and the grid images are separate nodes, the grid cards have no excerpt,
+  and the featured card renders only when there is at least one entry. The grid buttons keep the width
+  rule of cards.twig; the featured button is always 'self-start'.
+
+  The section CTA renders only with the block's link, as a button with its label (K3); its look is its
+  sectionCtaButton node's values, or the style preset it references. Titles and the featured excerpt render only when they have
+  text (N25). The heading description renders in a div, never inside a p (N3). An SVG image renders inline
+  with the image node classes (K5).
+-#}
+{%- set featured = p.items[0] ?? null -%}
+{%- set rest = p.items|slice(1) -%}
+<div {{ fl.attrs(c, 'section') }}>
+	{% block before %}{% endblock %}
+	{% include '_fl/_fragments/heading.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'heading'} only %}
+	{% if featured %}
+		<div {{ fl.attrs(c, 'featuredWrapper') }}>
+			<div {{ fl.attrs(c, 'featuredContent') }}>
+				{% if c.visible('featuredLabel') %}
+					<span {{ fl.attrs(c, 'featuredLabel') }}>{{ 'Featured'|t('fields-library') }}</span>
+				{% endif %}
+				{% if featured.title is not null %}
+					<{{ c.tag('featuredTitle') }} {{ fl.attrs(c, 'featuredTitle') }}>{{ featured.title }}</{{ c.tag('featuredTitle') }}>
+				{% endif %}
+				{% if c.visible('featuredDescription') and featured.description is not null %}
+					<{{ c.tag('featuredDescription') }} {{ fl.attrs(c, 'featuredDescription') }}>{{ featured.description }}</{{ c.tag('featuredDescription') }}>
+				{% endif %}
+				{% if c.visible('featuredButton') %}
+					{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'featuredButton', link: featured.url, label: 'Read more'|t('fields-library')} only %}
+				{% endif %}
+			</div>
+			{% if c.visible('featuredImageCol') %}
+				<div {{ fl.attrs(c, 'featuredImageCol') }}>
+					{% include '_fl/_fragments/image.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'featuredImage', asset: featured.image, alt: featured.image.ownAlt ?? '', dims: false} only %}
+				</div>
+			{% endif %}
+		</div>
+	{% endif %}
+	<div {{ fl.attrs(c, 'grid') }}>
+		{% for item in rest %}
+			<article {{ fl.attrs(c, 'item') }}>
+				{% block item %}
+				{% if c.visible('image') %}
+					{% include '_fl/_fragments/image.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'image', asset: item.image, alt: item.image.ownAlt ?? '', dims: false} only %}
+				{% endif %}
+				<div {{ fl.attrs(c, 'body') }}>
+					{% if c.visible('meta') %}
+						<div {{ fl.attrs(c, 'meta') }}>
+							<time {{ fl.attrs(c, 'date', {datetime: item.date|date('Y-m-d')}) }}>{{ item.date|date('M j, Y') }}</time>
+						</div>
+					{% endif %}
+					{% if item.title is not null %}
+						<{{ c.tag('title') }} {{ fl.attrs(c, 'title') }}>{{ item.title }}</{{ c.tag('title') }}>
+					{% endif %}
+				</div>
+				{% if c.visible('button') %}
+					{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'button', link: item.url, label: 'Read more'|t('fields-library')} only %}
+				{% endif %}
+				{% endblock %}
+			</article>
+		{% endfor %}
+	</div>
+	{% if c.visible('sectionCta') and p.sectionCta %}
+		<div {{ fl.attrs(c, 'sectionCta') }}>
+			{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'sectionCtaButton', link: p.sectionCta} only %}
+		</div>
+	{% endif %}
+	{% block after %}{% endblock %}
+</div>

@@ -1,0 +1,9 @@
+{
+  "name": "trash-row",
+  "source": "The study artifact U8J6LVt2qydLh7xmRna8Mx (Claude, 2026-11-26): its scene \u00aba row removed in production\u00bb, copied as a person copies one, with the page's whole style sheet.",
+  "styles": "_study-page.css",
+  "issues": [
+    "dark-theme",
+    "unused"
+  ]
+}

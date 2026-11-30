@@ -1,0 +1,1799 @@
+{
+    "handle": "home-teaser",
+    "issues": [
+        {
+            "code": "translate.value.exact",
+            "data": {
+                "group": "minHeight",
+                "nearest": "96",
+                "value": "427.5px"
+            },
+            "message": "minHeight: no registry value is close to 427.5px (nearest 96, 43.50 px off), so it takes the exact 427.5px.",
+            "node": "player",
+            "severity": "info"
+        },
+        {
+            "code": "translate.value.exact",
+            "data": {
+                "group": "imageHeight",
+                "nearest": "16",
+                "value": "62px"
+            },
+            "message": "imageHeight: no registry value is close to 62px (nearest 16, 2.00 px off), so it takes the exact 62px.",
+            "node": "play",
+            "severity": "info"
+        }
+    ],
+    "nodes": {
+        "belowHeading": {
+            "controls": [],
+            "decisions": [
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": "auto layout",
+                    "group": "containerDisplay",
+                    "measure": null,
+                    "rule": "layout.flex",
+                    "value": "flex"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": "column",
+                    "group": "flexDirection",
+                    "measure": null,
+                    "rule": "layout.direction",
+                    "value": "column"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": 0.0,
+                    "figma": 24.0,
+                    "group": "gap",
+                    "measure": 24.0,
+                    "rule": "figma.spacing_token",
+                    "value": "space-24"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": "start",
+                    "group": "alignItems",
+                    "measure": null,
+                    "rule": "layout.align",
+                    "value": "left"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": "auto layout",
+                    "group": "containerDisplay",
+                    "measure": null,
+                    "rule": "layout.flex",
+                    "value": "flex"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": "column",
+                    "group": "flexDirection",
+                    "measure": null,
+                    "rule": "layout.direction",
+                    "value": "column"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": 0.0,
+                    "figma": 24.0,
+                    "group": "gap",
+                    "measure": 24.0,
+                    "rule": "figma.spacing_token",
+                    "value": "space-24"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": "start",
+                    "group": "alignItems",
+                    "measure": null,
+                    "rule": "layout.align",
+                    "value": "left"
+                }
+            ],
+            "profile": "tag:div",
+            "ref": null,
+            "style": {
+                "alignItems": "left",
+                "containerDisplay": "flex",
+                "flexDirection": "column",
+                "gap": "space-24"
+            }
+        },
+        "container": {
+            "controls": [],
+            "decisions": [
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": "auto layout",
+                    "group": "containerDisplay",
+                    "measure": null,
+                    "rule": "layout.flex",
+                    "value": "flex"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": "column",
+                    "group": "flexDirection",
+                    "measure": null,
+                    "rule": "layout.direction",
+                    "value": "column"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": 0.0,
+                    "figma": 32.0,
+                    "group": "gap",
+                    "measure": 32.0,
+                    "rule": "figma.spacing_token",
+                    "value": "lg"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": "center",
+                    "group": "alignItems",
+                    "measure": null,
+                    "rule": "layout.align",
+                    "value": "center"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": 0.0,
+                    "figma": "fill",
+                    "group": "imageWidth",
+                    "measure": 1.0,
+                    "rule": "sizing.fill_cross",
+                    "value": "full"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": 0.0,
+                    "figma": 1280.0,
+                    "group": "maxWidth",
+                    "measure": 1280,
+                    "rule": "figma.content_width",
+                    "value": "section"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": "auto layout",
+                    "group": "containerDisplay",
+                    "measure": null,
+                    "rule": "layout.flex",
+                    "value": "flex"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": "column",
+                    "group": "flexDirection",
+                    "measure": null,
+                    "rule": "layout.direction",
+                    "value": "column"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": 0.0,
+                    "figma": 52.0,
+                    "group": "gap",
+                    "measure": 52.0,
+                    "rule": "figma.spacing_token",
+                    "value": "space-52"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": "center",
+                    "group": "alignItems",
+                    "measure": null,
+                    "rule": "layout.align",
+                    "value": "center"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": 0.0,
+                    "figma": "fill",
+                    "group": "imageWidth",
+                    "measure": 1.0,
+                    "rule": "sizing.fill_cross",
+                    "value": "full"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": 0.0,
+                    "figma": 1280.0,
+                    "group": "maxWidth",
+                    "measure": 1280,
+                    "rule": "figma.content_width",
+                    "value": "section"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": 0.0,
+                    "figma": 24.0,
+                    "group": "paddingX",
+                    "measure": 24.0,
+                    "rule": "figma.spacing_token",
+                    "value": "space-24"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": 0.0,
+                    "figma": 53.0,
+                    "group": "paddingX",
+                    "measure": 53.0,
+                    "rule": "figma.spacing_token",
+                    "value": "space-53"
+                }
+            ],
+            "profile": "tag:div",
+            "ref": null,
+            "style": {
+                "alignItems": "center",
+                "containerDisplay": "flex",
+                "flexDirection": "column",
+                "gap": {
+                    "base": "lg",
+                    "lg": "space-52"
+                },
+                "imageWidth": "full",
+                "maxWidth": "section",
+                "paddingX": {
+                    "base": "space-24",
+                    "lg": "space-53"
+                }
+            }
+        },
+        "figcaption": {
+            "controls": [],
+            "decisions": [
+                {
+                    "breakpoint": "base",
+                    "delta": 0.0,
+                    "figma": "fill",
+                    "group": "imageWidth",
+                    "measure": 1.0,
+                    "rule": "sizing.fill_cross",
+                    "value": "full"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": "caption/loose",
+                    "group": "textStyle",
+                    "measure": null,
+                    "rule": "figma.text_style",
+                    "value": "caption-loose"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": "center",
+                    "group": "textAlign",
+                    "measure": null,
+                    "rule": "text.align",
+                    "value": "center"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": 0.0,
+                    "figma": "#afb9d1",
+                    "group": "textColor",
+                    "measure": "#afb9d1",
+                    "rule": "figma.variable",
+                    "value": "navy-fg-muted"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": 0.0,
+                    "figma": "fill",
+                    "group": "imageWidth",
+                    "measure": 1.0,
+                    "rule": "sizing.fill_cross",
+                    "value": "full"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": "caption/loose",
+                    "group": "textStyle",
+                    "measure": null,
+                    "rule": "figma.text_style",
+                    "value": "caption-loose"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": "center",
+                    "group": "textAlign",
+                    "measure": null,
+                    "rule": "text.align",
+                    "value": "center"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": 0.0,
+                    "figma": "#afb9d1",
+                    "group": "textColor",
+                    "measure": "#afb9d1",
+                    "rule": "figma.variable",
+                    "value": "navy-fg-muted"
+                }
+            ],
+            "profile": "tag:p",
+            "ref": null,
+            "style": {
+                "imageWidth": "full",
+                "textAlign": "center",
+                "textColor": "navy-fg-muted",
+                "textStyle": "caption-loose"
+            }
+        },
+        "heading": {
+            "controls": [],
+            "decisions": [
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": "h1",
+                    "group": "textStyle",
+                    "measure": null,
+                    "rule": "figma.text_style",
+                    "value": "h1"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": 0.0,
+                    "figma": "#f5f7ff",
+                    "group": "textColor",
+                    "measure": "#f5f7ff",
+                    "rule": "figma.variable",
+                    "value": "navy-fg"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": "h1",
+                    "group": "textStyle",
+                    "measure": null,
+                    "rule": "figma.text_style",
+                    "value": "h1"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": 0.0,
+                    "figma": "#f5f7ff",
+                    "group": "textColor",
+                    "measure": "#f5f7ff",
+                    "rule": "figma.variable",
+                    "value": "navy-fg"
+                }
+            ],
+            "profile": "tag:h2",
+            "ref": null,
+            "style": {
+                "textColor": "navy-fg",
+                "textStyle": "h1"
+            }
+        },
+        "headingColumn": {
+            "controls": [],
+            "decisions": [
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": "auto layout",
+                    "group": "containerDisplay",
+                    "measure": null,
+                    "rule": "layout.flex",
+                    "value": "flex"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": "column",
+                    "group": "flexDirection",
+                    "measure": null,
+                    "rule": "layout.direction",
+                    "value": "column"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": 0.0,
+                    "figma": 28.0,
+                    "group": "gap",
+                    "measure": 28.0,
+                    "rule": "figma.spacing_token",
+                    "value": "space-28"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": 0.0,
+                    "figma": "fill",
+                    "group": "imageWidth",
+                    "measure": 1.0,
+                    "rule": "sizing.fill_cross",
+                    "value": "full"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": "auto layout",
+                    "group": "containerDisplay",
+                    "measure": null,
+                    "rule": "layout.flex",
+                    "value": "flex"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": "column",
+                    "group": "flexDirection",
+                    "measure": null,
+                    "rule": "layout.direction",
+                    "value": "column"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": 0.0,
+                    "figma": 28.0,
+                    "group": "gap",
+                    "measure": 28.0,
+                    "rule": "figma.spacing_token",
+                    "value": "space-28"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": 0.0,
+                    "figma": "fill",
+                    "group": "imageWidth",
+                    "measure": 1.0,
+                    "rule": "sizing.fill_cross",
+                    "value": "full"
+                }
+            ],
+            "profile": "tag:div",
+            "ref": null,
+            "style": {
+                "containerDisplay": "flex",
+                "flexDirection": "column",
+                "gap": "space-28",
+                "imageWidth": "full"
+            }
+        },
+        "iconWrap": {
+            "controls": [],
+            "decisions": [
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": "auto layout",
+                    "group": "containerDisplay",
+                    "measure": null,
+                    "rule": "layout.flex",
+                    "value": "flex"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": "column",
+                    "group": "flexDirection",
+                    "measure": null,
+                    "rule": "layout.direction",
+                    "value": "column"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": "start",
+                    "group": "alignItems",
+                    "measure": null,
+                    "rule": "layout.align",
+                    "value": "left"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": "auto layout",
+                    "group": "containerDisplay",
+                    "measure": null,
+                    "rule": "layout.flex",
+                    "value": "flex"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": "column",
+                    "group": "flexDirection",
+                    "measure": null,
+                    "rule": "layout.direction",
+                    "value": "column"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": "start",
+                    "group": "alignItems",
+                    "measure": null,
+                    "rule": "layout.align",
+                    "value": "left"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": 0.0,
+                    "figma": 8.0,
+                    "group": "paddingBottom",
+                    "measure": 8.0,
+                    "rule": "figma.spacing_token",
+                    "value": "sm"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": 0.0,
+                    "figma": 8.0,
+                    "group": "paddingBottom",
+                    "measure": 8.0,
+                    "rule": "figma.spacing_token",
+                    "value": "sm"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": null,
+                    "group": "position",
+                    "measure": null,
+                    "rule": "layout.holds",
+                    "value": "relative"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": null,
+                    "group": "position",
+                    "measure": null,
+                    "rule": "layout.holds",
+                    "value": "relative"
+                }
+            ],
+            "profile": "tag:div",
+            "ref": null,
+            "style": {
+                "alignItems": "left",
+                "containerDisplay": "flex",
+                "flexDirection": "column",
+                "paddingBottom": "sm",
+                "position": "relative"
+            }
+        },
+        "meetPremium": {
+            "controls": [],
+            "decisions": [
+                {
+                    "breakpoint": null,
+                    "delta": null,
+                    "figma": "Text link|Style=OnDark",
+                    "group": "ref",
+                    "measure": "Text link · OnDark",
+                    "rule": "map.component",
+                    "value": "825d090a-b5f7-4a2b-a36c-0979b8690b73"
+                }
+            ],
+            "profile": "button",
+            "ref": "825d090a-b5f7-4a2b-a36c-0979b8690b73",
+            "style": {}
+        },
+        "paragraph": {
+            "controls": [],
+            "decisions": [
+                {
+                    "breakpoint": "base",
+                    "delta": 0.0,
+                    "figma": "fill",
+                    "group": "imageWidth",
+                    "measure": 1.0,
+                    "rule": "sizing.fill_cross",
+                    "value": "full"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": "body-md/loose",
+                    "group": "textStyle",
+                    "measure": null,
+                    "rule": "figma.text_style",
+                    "value": "body-md-loose"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": 0.0,
+                    "figma": "#afb9d1",
+                    "group": "textColor",
+                    "measure": "#afb9d1",
+                    "rule": "figma.variable",
+                    "value": "navy-fg-muted"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": 0.0,
+                    "figma": 360.0,
+                    "group": "imageWidth",
+                    "measure": 360.0,
+                    "rule": "sizing.fixed_cross",
+                    "value": "360px"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": "body-md/loose",
+                    "group": "textStyle",
+                    "measure": null,
+                    "rule": "figma.text_style",
+                    "value": "body-md-loose"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": 0.0,
+                    "figma": "#afb9d1",
+                    "group": "textColor",
+                    "measure": "#afb9d1",
+                    "rule": "figma.variable",
+                    "value": "navy-fg-muted"
+                }
+            ],
+            "profile": "tag:p",
+            "ref": null,
+            "style": {
+                "imageWidth": {
+                    "base": "full",
+                    "lg": "360px"
+                },
+                "textColor": "navy-fg-muted",
+                "textStyle": "body-md-loose"
+            }
+        },
+        "play": {
+            "controls": [],
+            "decisions": [
+                {
+                    "breakpoint": "base",
+                    "delta": 0.0,
+                    "figma": 62.0,
+                    "group": "imageWidth",
+                    "measure": 62.0,
+                    "rule": "sizing.fixed_cross",
+                    "value": "62px"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": 0.0,
+                    "figma": 62.0,
+                    "group": "imageHeight",
+                    "measure": 62.0,
+                    "rule": "sizing.fixed_height.exact",
+                    "value": "62px"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": 0.0,
+                    "figma": {
+                        "handles": [
+                            [
+                                0.149896,
+                                0.0
+                            ],
+                            [
+                                0.850104,
+                                1.0
+                            ],
+                            [
+                                -0.850104,
+                                0.700208
+                            ]
+                        ],
+                        "kind": "linear",
+                        "stops": [
+                            {
+                                "hex": "#ffffff",
+                                "opacity": 0.13,
+                                "position": 0.0,
+                                "variable": "VariableID:38:23"
+                            },
+                            {
+                                "hex": "#ffffff",
+                                "opacity": 0.13,
+                                "position": 1.0,
+                                "variable": "VariableID:38:23"
+                            }
+                        ]
+                    },
+                    "group": "bgColor",
+                    "measure": {
+                        "angle": 145.0,
+                        "head": "linear-gradient(145deg",
+                        "positions": [
+                            6.17,
+                            93.83
+                        ]
+                    },
+                    "rule": "paint.fill_gradient",
+                    "value": "linear-gradient(145deg,color-mix(in_srgb,var(--fl-white)_13%,transparent)_6.17%,color-mix(in_srgb,var(--fl-white)_13%,transparent)_93.83%)"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": "ellipse",
+                    "group": "borderRadius",
+                    "measure": null,
+                    "rule": "paint.ellipse",
+                    "value": "full"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": 0.0,
+                    "figma": 62.0,
+                    "group": "imageWidth",
+                    "measure": 62.0,
+                    "rule": "sizing.fixed_cross",
+                    "value": "62px"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": 0.0,
+                    "figma": 62.0,
+                    "group": "imageHeight",
+                    "measure": 62.0,
+                    "rule": "sizing.fixed_height.exact",
+                    "value": "62px"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": 0.0,
+                    "figma": {
+                        "handles": [
+                            [
+                                0.149896,
+                                0.0
+                            ],
+                            [
+                                0.850104,
+                                1.0
+                            ],
+                            [
+                                -0.850104,
+                                0.700208
+                            ]
+                        ],
+                        "kind": "linear",
+                        "stops": [
+                            {
+                                "hex": "#ffffff",
+                                "opacity": 0.13,
+                                "position": 0.0,
+                                "variable": "VariableID:38:23"
+                            },
+                            {
+                                "hex": "#ffffff",
+                                "opacity": 0.13,
+                                "position": 1.0,
+                                "variable": "VariableID:38:23"
+                            }
+                        ]
+                    },
+                    "group": "bgColor",
+                    "measure": {
+                        "angle": 145.0,
+                        "head": "linear-gradient(145deg",
+                        "positions": [
+                            6.17,
+                            93.83
+                        ]
+                    },
+                    "rule": "paint.fill_gradient",
+                    "value": "linear-gradient(145deg,color-mix(in_srgb,var(--fl-white)_13%,transparent)_6.17%,color-mix(in_srgb,var(--fl-white)_13%,transparent)_93.83%)"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": "ellipse",
+                    "group": "borderRadius",
+                    "measure": null,
+                    "rule": "paint.ellipse",
+                    "value": "full"
+                }
+            ],
+            "profile": "tag:div",
+            "ref": null,
+            "style": {
+                "bgColor": "linear-gradient(145deg,color-mix(in_srgb,var(--fl-white)_13%,transparent)_6.17%,color-mix(in_srgb,var(--fl-white)_13%,transparent)_93.83%)",
+                "borderRadius": "full",
+                "imageHeight": "62px",
+                "imageWidth": "62px"
+            }
+        },
+        "playButton": {
+            "controls": [],
+            "decisions": [
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": "auto layout",
+                    "group": "containerDisplay",
+                    "measure": null,
+                    "rule": "layout.flex",
+                    "value": "flex"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": "column",
+                    "group": "flexDirection",
+                    "measure": null,
+                    "rule": "layout.direction",
+                    "value": "column"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": 0.0,
+                    "figma": 12.0,
+                    "group": "gap",
+                    "measure": 12.0,
+                    "rule": "figma.spacing_token",
+                    "value": "space-12"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": "center",
+                    "group": "justifyContent",
+                    "measure": null,
+                    "rule": "layout.justify",
+                    "value": "center"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": "center",
+                    "group": "alignItems",
+                    "measure": null,
+                    "rule": "layout.align",
+                    "value": "center"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": "fill",
+                    "group": "flexGrow",
+                    "measure": null,
+                    "rule": "sizing.fill_main",
+                    "value": "fill"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": 0.0,
+                    "figma": "fill",
+                    "group": "imageWidth",
+                    "measure": 1.0,
+                    "rule": "sizing.fill_cross",
+                    "value": "full"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": "auto layout",
+                    "group": "containerDisplay",
+                    "measure": null,
+                    "rule": "layout.flex",
+                    "value": "flex"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": "column",
+                    "group": "flexDirection",
+                    "measure": null,
+                    "rule": "layout.direction",
+                    "value": "column"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": 0.0,
+                    "figma": 12.0,
+                    "group": "gap",
+                    "measure": 12.0,
+                    "rule": "figma.spacing_token",
+                    "value": "space-12"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": "center",
+                    "group": "justifyContent",
+                    "measure": null,
+                    "rule": "layout.justify",
+                    "value": "center"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": "center",
+                    "group": "alignItems",
+                    "measure": null,
+                    "rule": "layout.align",
+                    "value": "center"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": "fill",
+                    "group": "flexGrow",
+                    "measure": null,
+                    "rule": "sizing.fill_main",
+                    "value": "fill"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": 0.0,
+                    "figma": "fill",
+                    "group": "imageWidth",
+                    "measure": 1.0,
+                    "rule": "sizing.fill_cross",
+                    "value": "full"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": null,
+                    "group": "position",
+                    "measure": null,
+                    "rule": "layout.above",
+                    "value": "relative"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": null,
+                    "group": "position",
+                    "measure": null,
+                    "rule": "layout.above",
+                    "value": "relative"
+                }
+            ],
+            "profile": "tag:div",
+            "ref": null,
+            "style": {
+                "alignItems": "center",
+                "containerDisplay": "flex",
+                "flexDirection": "column",
+                "flexGrow": "fill",
+                "gap": "space-12",
+                "imageWidth": "full",
+                "justifyContent": "center",
+                "position": "relative"
+            }
+        },
+        "playTriangle": {
+            "controls": [],
+            "decisions": [
+                {
+                    "breakpoint": "base",
+                    "delta": 0.0,
+                    "figma": 10.0,
+                    "group": "imageWidth",
+                    "measure": 10.0,
+                    "rule": "position.size",
+                    "value": "10px"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": 0.0,
+                    "figma": 13.0,
+                    "group": "imageHeight",
+                    "measure": 13.0,
+                    "rule": "position.size",
+                    "value": "13px"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": 0.0,
+                    "figma": "#e0e6ff",
+                    "group": "textColor",
+                    "measure": "#e0e6ff",
+                    "rule": "figma.variable",
+                    "value": "navy-link"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": 0.0,
+                    "figma": 10.0,
+                    "group": "imageWidth",
+                    "measure": 10.0,
+                    "rule": "position.size",
+                    "value": "10px"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": 0.0,
+                    "figma": 13.0,
+                    "group": "imageHeight",
+                    "measure": 13.0,
+                    "rule": "position.size",
+                    "value": "13px"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": 0.0,
+                    "figma": "#e0e6ff",
+                    "group": "textColor",
+                    "measure": "#e0e6ff",
+                    "rule": "figma.variable",
+                    "value": "navy-link"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": null,
+                    "group": "position",
+                    "measure": null,
+                    "rule": "layout.position",
+                    "value": "absolute"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": {
+                        "fill": false,
+                        "h": "start",
+                        "inset": [
+                            24.5,
+                            26.0,
+                            32.5,
+                            26.0
+                        ],
+                        "v": "start"
+                    },
+                    "group": "top",
+                    "measure": null,
+                    "rule": "layout.constraints",
+                    "value": "24.5px"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": {
+                        "fill": false,
+                        "h": "start",
+                        "inset": [
+                            24.5,
+                            26.0,
+                            32.5,
+                            26.0
+                        ],
+                        "v": "start"
+                    },
+                    "group": "left",
+                    "measure": null,
+                    "rule": "layout.constraints",
+                    "value": "26px"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": null,
+                    "group": "position",
+                    "measure": null,
+                    "rule": "layout.position",
+                    "value": "absolute"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": {
+                        "fill": false,
+                        "h": "start",
+                        "inset": [
+                            24.5,
+                            26.0,
+                            32.5,
+                            26.0
+                        ],
+                        "v": "start"
+                    },
+                    "group": "top",
+                    "measure": null,
+                    "rule": "layout.constraints",
+                    "value": "24.5px"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": {
+                        "fill": false,
+                        "h": "start",
+                        "inset": [
+                            24.5,
+                            26.0,
+                            32.5,
+                            26.0
+                        ],
+                        "v": "start"
+                    },
+                    "group": "left",
+                    "measure": null,
+                    "rule": "layout.constraints",
+                    "value": "26px"
+                }
+            ],
+            "profile": "tag:span",
+            "ref": null,
+            "style": {
+                "imageHeight": "13px",
+                "imageWidth": "10px",
+                "left": "26px",
+                "position": "absolute",
+                "textColor": "navy-link",
+                "top": "24.5px"
+            }
+        },
+        "playTriangle.drawing": {
+            "controls": [],
+            "decisions": [
+                {
+                    "breakpoint": null,
+                    "delta": null,
+                    "figma": null,
+                    "group": "size",
+                    "measure": null,
+                    "rule": "icon.drawing",
+                    "value": "full"
+                },
+                {
+                    "breakpoint": null,
+                    "delta": null,
+                    "figma": null,
+                    "group": "containerDisplay",
+                    "measure": null,
+                    "rule": "icon.drawing",
+                    "value": "block"
+                }
+            ],
+            "label": "Drawing",
+            "parent": "playTriangle",
+            "profile": "tag:span",
+            "ref": null,
+            "style": {
+                "containerDisplay": "block",
+                "size": "full"
+            },
+            "tag": "svg"
+        },
+        "player": {
+            "controls": [],
+            "decisions": [
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": "auto layout",
+                    "group": "containerDisplay",
+                    "measure": null,
+                    "rule": "layout.flex",
+                    "value": "flex"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": "column",
+                    "group": "flexDirection",
+                    "measure": null,
+                    "rule": "layout.direction",
+                    "value": "column"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": "center",
+                    "group": "justifyContent",
+                    "measure": null,
+                    "rule": "layout.justify",
+                    "value": "center"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": "center",
+                    "group": "alignItems",
+                    "measure": null,
+                    "rule": "layout.align",
+                    "value": "center"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": 0.0,
+                    "figma": "fill",
+                    "group": "imageWidth",
+                    "measure": 1.0,
+                    "rule": "sizing.fill_cross",
+                    "value": "full"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": 0.0,
+                    "figma": 1.7778,
+                    "group": "aspectRatio",
+                    "measure": 1.7778,
+                    "rule": "sizing.aspect",
+                    "value": "video"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": 0.0,
+                    "figma": 10.0,
+                    "group": "borderRadius",
+                    "measure": 10.0,
+                    "rule": "figma.radius_token",
+                    "value": "radius-10"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": "auto layout",
+                    "group": "containerDisplay",
+                    "measure": null,
+                    "rule": "layout.flex",
+                    "value": "flex"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": "column",
+                    "group": "flexDirection",
+                    "measure": null,
+                    "rule": "layout.direction",
+                    "value": "column"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": "center",
+                    "group": "justifyContent",
+                    "measure": null,
+                    "rule": "layout.justify",
+                    "value": "center"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": "center",
+                    "group": "alignItems",
+                    "measure": null,
+                    "rule": "layout.align",
+                    "value": "center"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": 0.0,
+                    "figma": 760.0,
+                    "group": "imageWidth",
+                    "measure": 760.0,
+                    "rule": "sizing.fixed_cross",
+                    "value": "760px"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": 0.0,
+                    "figma": 427.5,
+                    "group": "minHeight",
+                    "measure": 427.5,
+                    "rule": "sizing.fixed_height.exact",
+                    "value": "427.5px"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": 0.0,
+                    "figma": 10.0,
+                    "group": "borderRadius",
+                    "measure": 10.0,
+                    "rule": "figma.radius_token",
+                    "value": "radius-10"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": null,
+                    "group": "position",
+                    "measure": null,
+                    "rule": "layout.holds",
+                    "value": "relative"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": null,
+                    "group": "position",
+                    "measure": null,
+                    "rule": "layout.holds",
+                    "value": "relative"
+                },
+                {
+                    "breakpoint": null,
+                    "delta": null,
+                    "figma": [
+                        "base",
+                        "lg"
+                    ],
+                    "group": "overflow",
+                    "measure": null,
+                    "rule": "layout.clips",
+                    "value": "hidden"
+                }
+            ],
+            "profile": "tag:div",
+            "ref": null,
+            "style": {
+                "alignItems": "center",
+                "aspectRatio": {
+                    "base": "video",
+                    "lg": "auto"
+                },
+                "borderRadius": "radius-10",
+                "containerDisplay": "flex",
+                "flexDirection": "column",
+                "imageWidth": {
+                    "base": "full",
+                    "lg": "760px"
+                },
+                "justifyContent": "center",
+                "minHeight": {
+                    "lg": "427.5px"
+                },
+                "overflow": "hidden",
+                "position": "relative"
+            }
+        },
+        "section": {
+            "controls": [],
+            "decisions": [
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": "auto layout",
+                    "group": "containerDisplay",
+                    "measure": null,
+                    "rule": "layout.flex",
+                    "value": "flex"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": "column",
+                    "group": "flexDirection",
+                    "measure": null,
+                    "rule": "layout.direction",
+                    "value": "column"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": "center",
+                    "group": "alignItems",
+                    "measure": null,
+                    "rule": "layout.align",
+                    "value": "center"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": 0.0,
+                    "figma": [
+                        "gradient",
+                        "gradient",
+                        "solid"
+                    ],
+                    "group": "bgColor",
+                    "measure": 3,
+                    "rule": "paint.fill_layers",
+                    "value": "radial-gradient(116.73%_116.73%_at_85%_20%,color-mix(in_srgb,var(--fl-primary-500)_22%,transparent)_0%,transparent_55%),radial-gradient(141.42%_141.42%_at_0%_100%,color-mix(in_srgb,var(--fl-primary-500)_11%,transparent)_0%,transparent_55%),linear-gradient(0deg,var(--fl-c-navy-bg)_0%,var(--fl-c-navy-bg)_100%)"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": "auto layout",
+                    "group": "containerDisplay",
+                    "measure": null,
+                    "rule": "layout.flex",
+                    "value": "flex"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": "column",
+                    "group": "flexDirection",
+                    "measure": null,
+                    "rule": "layout.direction",
+                    "value": "column"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": "center",
+                    "group": "alignItems",
+                    "measure": null,
+                    "rule": "layout.align",
+                    "value": "center"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": 0.0,
+                    "figma": [
+                        "gradient",
+                        "gradient",
+                        "solid"
+                    ],
+                    "group": "bgColor",
+                    "measure": 3,
+                    "rule": "paint.fill_layers",
+                    "value": "radial-gradient(116.73%_116.73%_at_85%_20%,color-mix(in_srgb,var(--fl-primary-500)_22%,transparent)_0%,transparent_55%),radial-gradient(141.42%_141.42%_at_0%_100%,color-mix(in_srgb,var(--fl-primary-500)_11%,transparent)_0%,transparent_55%),linear-gradient(0deg,var(--fl-c-navy-bg)_0%,var(--fl-c-navy-bg)_100%)"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": 0.0,
+                    "figma": 56.0,
+                    "group": "paddingY",
+                    "measure": 56.0,
+                    "rule": "figma.spacing_token",
+                    "value": "space-56"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": 0.0,
+                    "figma": 110.0,
+                    "group": "paddingY",
+                    "measure": 110.0,
+                    "rule": "figma.spacing_token",
+                    "value": "space-110"
+                },
+                {
+                    "breakpoint": null,
+                    "delta": null,
+                    "figma": "nothing drawn below it",
+                    "group": "overflowY",
+                    "measure": null,
+                    "rule": "layout.root_clip",
+                    "value": "clip"
+                }
+            ],
+            "profile": "tag:div",
+            "ref": null,
+            "style": {
+                "alignItems": "center",
+                "bgColor": "radial-gradient(116.73%_116.73%_at_85%_20%,color-mix(in_srgb,var(--fl-primary-500)_22%,transparent)_0%,transparent_55%),radial-gradient(141.42%_141.42%_at_0%_100%,color-mix(in_srgb,var(--fl-primary-500)_11%,transparent)_0%,transparent_55%),linear-gradient(0deg,var(--fl-c-navy-bg)_0%,var(--fl-c-navy-bg)_100%)",
+                "containerDisplay": "flex",
+                "flexDirection": "column",
+                "overflowY": "clip",
+                "paddingY": {
+                    "base": "space-56",
+                    "lg": "space-110"
+                }
+            }
+        },
+        "video": {
+            "controls": [],
+            "decisions": [
+                {
+                    "breakpoint": "base",
+                    "delta": 0.0,
+                    "figma": 1.7778,
+                    "group": "aspectRatio",
+                    "measure": 1.7778,
+                    "rule": "sizing.aspect",
+                    "value": "video"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": null,
+                    "group": "position",
+                    "measure": null,
+                    "rule": "layout.position",
+                    "value": "absolute"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": {
+                        "fill": true,
+                        "h": "stretch",
+                        "inset": [
+                            0.0,
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "v": "stretch"
+                    },
+                    "group": "insetAll",
+                    "measure": null,
+                    "rule": "layout.covers",
+                    "value": "0"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": null,
+                    "group": "position",
+                    "measure": null,
+                    "rule": "layout.position",
+                    "value": "absolute"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": {
+                        "fill": true,
+                        "h": "stretch",
+                        "inset": [
+                            0.0,
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "v": "stretch"
+                    },
+                    "group": "insetAll",
+                    "measure": null,
+                    "rule": "layout.covers",
+                    "value": "0"
+                }
+            ],
+            "profile": "tag:div",
+            "ref": null,
+            "style": {
+                "aspectRatio": {
+                    "base": "video",
+                    "lg": "auto"
+                },
+                "insetAll": "0",
+                "position": "absolute"
+            }
+        },
+        "video.video": {
+            "controls": [],
+            "decisions": [
+                {
+                    "breakpoint": null,
+                    "delta": null,
+                    "figma": null,
+                    "group": "video",
+                    "measure": null,
+                    "rule": "video.slot",
+                    "value": "Video"
+                }
+            ],
+            "label": "Video",
+            "parent": "video",
+            "profile": "tag:video",
+            "ref": null,
+            "style": {
+                "imageHeight": "full",
+                "imageWidth": "full",
+                "insetAll": "0",
+                "objectFit": "cover",
+                "pointerEvents": {
+                    "loop": "none"
+                },
+                "position": "absolute"
+            },
+            "tag": "video"
+        },
+        "video.video.frame": {
+            "controls": [],
+            "decisions": [
+                {
+                    "breakpoint": null,
+                    "delta": null,
+                    "figma": null,
+                    "group": "video",
+                    "measure": null,
+                    "rule": "video.slot",
+                    "value": "Player"
+                }
+            ],
+            "label": "Player",
+            "parent": "video.video",
+            "profile": "tag:div",
+            "ref": null,
+            "style": {
+                "borderWidth": "none",
+                "insetAll": "0",
+                "position": "absolute",
+                "size": "full"
+            },
+            "tag": "iframe"
+        },
+        "video.video.pause": {
+            "controls": [
+                "+justifyContent"
+            ],
+            "decisions": [
+                {
+                    "breakpoint": null,
+                    "delta": null,
+                    "figma": null,
+                    "group": "video",
+                    "measure": null,
+                    "rule": "video.slot",
+                    "value": "Pause control"
+                }
+            ],
+            "label": "Pause control",
+            "parent": "video",
+            "profile": "button",
+            "ref": null,
+            "style": {
+                "alignItems": "center",
+                "bgColor": "black",
+                "borderRadius": "full",
+                "bottom": "3",
+                "containerDisplay": "inline",
+                "imageHeight": "10",
+                "imageWidth": "10",
+                "justifyContent": "center",
+                "position": "absolute",
+                "right": "3",
+                "textColor": "white",
+                "zIndex": "10"
+            },
+            "tag": "button"
+        },
+        "video.video.pauseIcon": {
+            "controls": [],
+            "decisions": [
+                {
+                    "breakpoint": null,
+                    "delta": null,
+                    "figma": null,
+                    "group": "video",
+                    "measure": null,
+                    "rule": "video.slot",
+                    "value": "Pause icon"
+                }
+            ],
+            "label": "Pause icon",
+            "parent": "video.video.pause",
+            "profile": "tag:span",
+            "ref": null,
+            "style": {
+                "containerDisplay": {
+                    "inPaused": "none"
+                },
+                "size": "4",
+                "svgFill": "current"
+            },
+            "tag": "svg"
+        },
+        "video.video.play": {
+            "controls": [
+                "+justifyContent"
+            ],
+            "decisions": [
+                {
+                    "breakpoint": null,
+                    "delta": null,
+                    "figma": null,
+                    "group": "video",
+                    "measure": null,
+                    "rule": "video.slot",
+                    "value": "Play control"
+                }
+            ],
+            "label": "Play control",
+            "parent": "video.video",
+            "profile": "button",
+            "ref": null,
+            "style": {
+                "alignItems": "center",
+                "bgColor": "black",
+                "borderRadius": "full",
+                "containerDisplay": "inline",
+                "imageHeight": "16",
+                "imageWidth": "16",
+                "insetAll": "0",
+                "justifyContent": "center",
+                "marginAll": "auto",
+                "position": "absolute",
+                "textColor": "white",
+                "zIndex": "10"
+            },
+            "tag": "button"
+        },
+        "video.video.playIcon": {
+            "controls": [],
+            "decisions": [
+                {
+                    "breakpoint": null,
+                    "delta": null,
+                    "figma": null,
+                    "group": "video",
+                    "measure": null,
+                    "rule": "video.slot",
+                    "value": "Play icon"
+                }
+            ],
+            "label": "Play icon",
+            "parent": "video.video.play",
+            "profile": "tag:span",
+            "ref": null,
+            "style": {
+                "size": "5",
+                "svgFill": "current"
+            },
+            "tag": "svg"
+        },
+        "video.video.resumeIcon": {
+            "controls": [],
+            "decisions": [
+                {
+                    "breakpoint": null,
+                    "delta": null,
+                    "figma": null,
+                    "group": "video",
+                    "measure": null,
+                    "rule": "video.slot",
+                    "value": "Play icon"
+                }
+            ],
+            "label": "Play icon",
+            "parent": "video.video.pause",
+            "profile": "tag:span",
+            "ref": null,
+            "style": {
+                "containerDisplay": {
+                    "base": "none",
+                    "inPaused": "block"
+                },
+                "size": "4",
+                "svgFill": "current"
+            },
+            "tag": "svg"
+        },
+        "video.video.still": {
+            "controls": [
+                "+containerDisplay"
+            ],
+            "decisions": [
+                {
+                    "breakpoint": null,
+                    "delta": null,
+                    "figma": null,
+                    "group": "video",
+                    "measure": null,
+                    "rule": "video.slot",
+                    "value": "Poster"
+                }
+            ],
+            "label": "Poster",
+            "parent": "video.video",
+            "profile": "tag:img",
+            "ref": null,
+            "style": {
+                "containerDisplay": "block",
+                "objectFit": "cover",
+                "size": "full"
+            },
+            "tag": "img"
+        }
+    },
+    "schema": "figma-styles@1"
+}

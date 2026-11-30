@@ -1,0 +1,33 @@
+{#-
+  testimonials · vertical.
+
+  An optional heading over three columns that scroll upwards: the testimonials split into slices of
+  ceil(n/3), each column holding its slice twice, so the columns' upward marquees (Effects › Animation, each at its
+  own Loop duration) can loop. A card is the testimonials-card preset r.card (the entry's override, else the
+  preset's own card), rendered per item through the renderer's 'item' option. Their pause control (marquee.pause, at
+  the grid's bottom-right corner) stops the columns (resources/runtime/HOOKS.md §14, WCAG 2.2.2).
+
+  Context: c (node classes), p (props: heading.*, items), t, o, r (card), s, fl, meta.
+  Nodes: section > heading (chip, title, subtitle, description) and grid > marquee.pause, col1, col2, col3.
+
+  Heading parts render only when they have text (N25), and the description in a div (N3). Without a card
+  preset (neither the override nor the preset's own), the cards render with the default card, so the
+  block still renders (N14).
+-#}
+{%- set third = (p.items|length / 3)|round(0, 'ceil') -%}
+{%- set columnSlices = {col1: p.items|slice(0, third), col2: p.items|slice(third, third), col3: p.items|slice(third * 2)} -%}
+<div {{ fl.attrs(c, 'section', {data: {'fl-marquee': ''}}) }}>
+	{% block before %}{% endblock %}
+	{% include '_fl/_fragments/heading.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'heading'} only %}
+	<div {{ fl.attrs(c, 'grid') }}>
+		{% include '_fl/_fragments/marquee-control.twig' with {c: c, fl: fl, id: 'marquee'} only %}
+		{% for nodeId, columnItems in columnSlices %}
+			<div {{ fl.attrs(c, nodeId, {data: {'fl-marquee-track': true}}) }}>
+				{% for item in columnItems|merge(columnItems) %}
+					{% block item %}{{ fl.renderPreset('testimonials-card', r.card, {mode: meta.mode, item: item}) }}{% endblock %}
+				{% endfor %}
+			</div>
+		{% endfor %}
+	</div>
+	{% block after %}{% endblock %}
+</div>

@@ -1,0 +1,10 @@
+{#-
+  Label fragment (P7, P13): the text of a button or link, then the icon element its style draws (fl.styleIcon():
+  the style's «Icon» node, an <svg> with its classes), as Figma's auto layout holds a label and an icon. The icon's
+  place before or after the label is its order, the space between them the button's or link's gap. Without an icon
+  it prints the label alone, byte for byte.
+
+  Inputs: label (text), icon (null, or {svg: Markup}).
+-#}
+{{- label -}}
+{%- if icon -%}{{ icon.svg }}{%- endif -%}

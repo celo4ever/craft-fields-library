@@ -1,0 +1,160 @@
+{
+    "contentModel": {
+        "engine": "modules",
+        "entryType": {
+            "handle": "fl_home_entries_module",
+            "name": "Home · Entries"
+        },
+        "fields": [
+            {
+                "field": "fl_heading_tag",
+                "handle": "fl_heading_tag",
+                "kit": "headingTag",
+                "label": "Title tag"
+            },
+            {
+                "field": "fl_simpleLabel",
+                "handle": "heading",
+                "kit": "text",
+                "label": "Heading"
+            },
+            {
+                "field": "fl_excerpt",
+                "handle": "subtitle",
+                "kit": "longText",
+                "label": "Subtitle"
+            },
+            {
+                "field": "fl_image_video",
+                "handle": "productDemoBackground",
+                "kit": "image",
+                "label": "Product demo background"
+            },
+            {
+                "field": "fl_home_entries_articles",
+                "handle": "fl_home_entries_articles",
+                "kit": "list",
+                "label": "Articles"
+            }
+        ],
+        "lists": [
+            {
+                "entryType": {
+                    "handle": "fl_home_entries_article_item",
+                    "name": "Home · Entries · Article"
+                },
+                "field": {
+                    "handle": "fl_home_entries_articles",
+                    "name": "Home · Entries · Articles"
+                },
+                "fields": [
+                    {
+                        "field": "fl_simpleLabel",
+                        "handle": "headline",
+                        "kit": "text",
+                        "label": "Title"
+                    },
+                    {
+                        "field": "fl_excerpt",
+                        "handle": "description",
+                        "kit": "longText",
+                        "label": "Description"
+                    }
+                ],
+                "prop": "articles2"
+            }
+        ],
+        "presetField": {
+            "handle": "fl_home_entries_dropdown",
+            "name": "Home · Entries Style"
+        }
+    },
+    "handle": "home-entries",
+    "issues": [
+        {
+            "code": "model.image.sample",
+            "data": {},
+            "message": "“Product demo background” previews with its Figma image, which the package ships as its sample when the snapshot kept its fill.",
+            "node": "productDemo",
+            "severity": "info"
+        }
+    ],
+    "name": "Home · Entries",
+    "props": {
+        "articles2": {
+            "handle": "fl_home_entries_articles",
+            "items": {
+                "paragraph": {
+                    "handle": "description",
+                    "kind": "longText",
+                    "label": "Description",
+                    "node": "paragraph",
+                    "nodes": [
+                        "paragraph"
+                    ],
+                    "placeholder": "Combine and rearrange components within your entries. Build the page your content needs, not the other way around.",
+                    "property": "Description#93:1"
+                },
+                "title": {
+                    "handle": "headline",
+                    "kind": "text",
+                    "label": "Title",
+                    "node": "title",
+                    "nodes": [
+                        "title"
+                    ],
+                    "placeholder": "For the way you create.",
+                    "property": "Title#93:0"
+                }
+            },
+            "kind": "list",
+            "label": "Articles",
+            "node": "article",
+            "placeholder": [
+                {
+                    "paragraph": "Combine and rearrange components within your entries. Build the page your content needs, not the other way around.",
+                    "title": "For the way you create."
+                },
+                {
+                    "paragraph": "Native Craft fields, clear controls, and a straightforward editing experience. No new system to learn.",
+                    "title": "Familiar from the first edit."
+                },
+                {
+                    "paragraph": "Keep a coherent design language across your site, with enough flexibility to make every page feel considered.",
+                    "title": "Consistent. Never identical."
+                }
+            ]
+        },
+        "heading": {
+            "handle": "heading",
+            "kind": "text",
+            "label": "Heading",
+            "node": "heading",
+            "nodes": [
+                "heading"
+            ],
+            "placeholder": "Components for your entries.",
+            "property": "Heading#191:0"
+        },
+        "productDemo": {
+            "background": "fill",
+            "handle": "productDemoBackground",
+            "kind": "image",
+            "label": "Product demo background",
+            "node": "productDemo",
+            "placeholder": null
+        },
+        "subtitle": {
+            "handle": "subtitle",
+            "kind": "longText",
+            "label": "Subtitle",
+            "node": "subtitle",
+            "nodes": [
+                "subtitle"
+            ],
+            "placeholder": "Heroes, calls to action, content blocks, and tabs.\nBuilt to work together. Ready for your content.",
+            "property": "Subtitle#191:3"
+        }
+    },
+    "schema": "figma-content@1"
+}

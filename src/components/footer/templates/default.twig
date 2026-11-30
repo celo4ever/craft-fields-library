@@ -1,0 +1,76 @@
+{#-
+  footer · default («Without form»).
+
+  An optional image panel, then a container: a grid of the logo column (logo, contact, description, social icons) and
+  the link columns, then the divider and the bottom bar (_bottom.twig). The <footer> spans the screen and paints its
+  background; the container holds the content at the Brand's gutter and content width (docs/specs/LAYOUT.md, the inner
+  rule).
+
+  Context: c (node classes), p (props: logo, description, social, columns, privacyLinks, copyright, image, phone,
+  email, address), t
+  (social, socialBottom), o, r, s, fl, meta. The logo is the 'logo' node (its size, P7) with the literal 'block'.
+
+  The image panel is relative and its image absolute across it, so the image takes the footer's height and gives it
+  none; the preset sizes the panel, which the site draws only with an image. The contact is the company's phone under
+  «Call us» (a tel: link of its digits and a leading +, or the text alone when it has no digit), its email (a mailto:
+  link) and its address (its lines in an <address>, upright: a browser draws one in italics); it draws with any of
+  them, «Call us» only with a phone.
+
+  Every text renders only with content (N25), never a stand-in. Links keep their URL suffix and editor-set attributes
+  (N5). The social icons are _social.twig's, in socialRow and socialRowBottom, whose layout, gap and margin are the
+  preset's.
+-#}
+<footer {{ fl.attrs(c, 'footer') }}>
+	{% if c.visible('imagePanel') and (p.image or (meta.mode ?? null) == 'preview') %}
+		<div {{ fl.attrs(c, 'imagePanel') }}>
+			{% include '_fl/_fragments/image.twig' with {c: c, fl: fl, meta: meta, id: 'image', asset: p.image} only %}
+		</div>
+	{% endif %}
+	<div {{ fl.attrs(c, 'container') }}>
+		{% block before %}{% endblock %}
+		<div {{ fl.attrs(c, 'grid') }}>
+			<div {{ fl.attrs(c, 'logoCol') }}>
+				{% include '_fl/_fragments/image.twig' with {c: c, fl: fl, meta: meta, id: 'logo', asset: p.logo} only %}
+				{% if c.visible('contact') and ((p.phone is not null and c.visible('phone')) or (p.email is not null and c.visible('email')) or (p.address is not null and c.visible('address'))) %}
+					<div {{ fl.attrs(c, 'contact') }}>
+						{% if p.phone is not null and c.visible('phone') %}
+							<{{ c.tag('contactLabel') }} {{ fl.attrs(c, 'contactLabel') }}>{{ 'Call us'|t('fields-library') }}</{{ c.tag('contactLabel') }}>
+							{%- set tel = p.phone|split('')|filter(ch => ch matches '/^[+0-9]$/')|join('') %}
+							<{{ c.tag('phone') }} {{ fl.attrs(c, 'phone') }}>{% if tel %}<a {{ fl.attrs(c, 'phoneLink', {href: 'tel:' ~ tel}) }}>{{ p.phone }}</a>{% else %}{{ p.phone }}{% endif %}</{{ c.tag('phone') }}>
+						{% endif %}
+						{% if p.email is not null and c.visible('email') %}
+							<{{ c.tag('email') }} {{ fl.attrs(c, 'email') }}><a {{ fl.attrs(c, 'emailLink', {href: 'mailto:' ~ p.email|trim}) }}>{{ p.email|trim }}</a></{{ c.tag('email') }}>
+						{% endif %}
+						{% if p.address is not null and c.visible('address') %}
+							<{{ c.tag('address') }} {{ fl.attrs(c, 'address') }}>{% for line in p.address %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</{{ c.tag('address') }}>
+						{% endif %}
+					</div>
+				{% endif %}
+				{% if c.visible('description') and p.description is not null %}
+					<{{ c.tag('description') }} {{ fl.attrs(c, 'description') }}>{{ p.description }}</{{ c.tag('description') }}>
+				{% endif %}
+				{% if t.social and c.visible('socialRow') %}
+					<div {{ fl.attrs(c, 'socialRow') }}>{% include '_fl/footer/templates/_social.twig' with {c: c, p: p, fl: fl, meta: meta} only %}</div>
+				{% endif %}
+			</div>
+			{% if c.visible('columnsCol') %}
+			<div {{ fl.attrs(c, 'columnsCol') }}>
+				{% for column in p.columns %}
+					<div {{ fl.attrs(c, 'columnItem') }}>
+						{% block item %}
+						{% if column.headerHasLink %}
+							{% include '_fl/_fragments/link.twig' with {c: c, fl: fl, meta: meta, id: 'columnHeader', link: column.headerLink} only %}
+						{% elseif column.header is not null %}
+							<{{ c.tag('columnHeader') }} {{ fl.attrs(c, 'columnHeader') }}>{{ column.header }}</{{ c.tag('columnHeader') }}>
+						{% endif %}
+						{% include '_fl/_fragments/links.twig' with {c: c, fl: fl, meta: meta, id: 'columnList', links: column.links} only %}
+						{% endblock %}
+					</div>
+				{% endfor %}
+			</div>
+			{% endif %}
+		</div>
+		{% include '_fl/footer/templates/_bottom.twig' with {c: c, p: p, t: t, fl: fl, meta: meta} only %}
+		{% block after %}{% endblock %}
+	</div>
+</footer>

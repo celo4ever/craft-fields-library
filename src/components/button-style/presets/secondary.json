@@ -1,0 +1,45 @@
+{
+    "component": "button-style",
+    "handle": "secondary",
+    "name": "Secondary",
+    "variant": "default",
+    "uid": "37497ec2-6f0e-43d0-b78e-70eadd088944",
+    "sortOrder": 1,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "button": {
+                "style": {
+                    "textStyle": "body-md",
+                    "textSize": "text-sm",
+                    "fontWeight": "semibold",
+                    "textColor": "ink-accent",
+                    "bgColor": {
+                        "base": "transparent",
+                        "hover": "ink-surface-accent"
+                    },
+                    "paddingY": "2.5",
+                    "paddingX": "5",
+                    "borderRadius": "full",
+                    "borderWidth": "thin",
+                    "borderColor": "ink-accent",
+                    "transition": "all",
+                    "transitionDuration": "200",
+                    "cursor": "pointer"
+                }
+            },
+            "icon": {
+                "style": {
+                    "flexShrink": "shrink-0",
+                    "visibility": "hidden"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {
+            "icon": "arrow-right"
+        },
+        "refs": {},
+        "samples": {}
+    }
+}

@@ -1,0 +1,35 @@
+<div class="viz" aria-hidden="true">
+  <div class="pal">
+    <span class="pchip" style="--i:0"><b>div</b>Contenedor</span>
+    <span class="pchip" style="--i:1"><b>h2</b>Título</span>
+    <span class="pchip" style="--i:2"><b>p</b>Texto</span>
+    <span class="pchip" style="--i:3"><b>rich</b>Texto enriquecido</span>
+    <span class="pchip" style="--i:4"><b>img</b>Imagen o vídeo</span>
+    <span class="pchip" style="--i:5"><b>a</b>Botón</span>
+    <span class="pchip" style="--i:6"><b>a</b>Enlace</span>
+    <span class="pchip" style="--i:7"><b>svg</b>Icono</span>
+    <span class="pchip" style="--i:8"><b>hr</b>Divisor</span>
+    <span class="pchip" style="--i:9"><b>form</b>Formulario</span>
+  </div>
+</div>
+<style>
+:root {
+  --panel: #FFFFFF;
+  --line: #D9DEE8;
+  --struct: #2E55F5;
+  --struct-soft: #E2E8FF;
+  --f-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --panel: #161B26; --line: #2A3140; --struct: #8FA5FF; --struct-soft: #1E2850; }
+}
+:root[data-theme="dark"] { --panel: #161B26; --line: #2A3140; --struct: #8FA5FF; --struct-soft: #1E2850; }
+.viz { position: relative; height: 172px; border-radius: 8px; background: var(--code, #EBEEF4); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.pal { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 320px; padding: 10px; }
+.pchip { display: inline-flex; gap: 6px; align-items: center; padding: 5px 8px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line); font-size: 12px; white-space: nowrap; animation: pchip 6s infinite; animation-delay: calc(var(--i) * .6s); }
+.pchip b { font: 500 10.5px var(--f-mono); color: var(--struct); }
+@keyframes pchip { 0%, 9% { background: var(--struct-soft); border-color: var(--struct); transform: translateY(-2px); } 13%, 100% { background: var(--panel); border-color: var(--line); transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .viz, .viz * { animation: none !important; transition: none !important; }
+}
+</style>

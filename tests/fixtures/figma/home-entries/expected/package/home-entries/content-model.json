@@ -1,0 +1,84 @@
+{
+    "component": "home-entries",
+    "engine": "modules",
+    "entryType": {
+        "handle": "fl_home_entries_module",
+        "name": "Home · Entries",
+        "uid": "e383f14d-ffb1-438e-ae41-02a5ec762a3e"
+    },
+    "fields": [
+        {
+            "field": "fl_heading_tag",
+            "handle": "fl_heading_tag",
+            "kit": "headingTag",
+            "label": "Title tag",
+            "uid": "b04c4759-0e99-4a7f-9590-6072ab19556a"
+        },
+        {
+            "field": "fl_simpleLabel",
+            "handle": "heading",
+            "kit": "text",
+            "label": "Heading",
+            "uid": "dd465a60-0173-4067-9d7e-552702dde116"
+        },
+        {
+            "field": "fl_excerpt",
+            "handle": "subtitle",
+            "kit": "longText",
+            "label": "Subtitle",
+            "uid": "cb4235d9-dedd-4c82-bf9d-ca254b257cce"
+        },
+        {
+            "field": "fl_image_video",
+            "handle": "productDemoBackground",
+            "kit": "image",
+            "label": "Product demo background",
+            "uid": "165b3d58-daea-43df-bbda-b523248317c2"
+        },
+        {
+            "field": "fl_home_entries_articles",
+            "handle": "fl_home_entries_articles",
+            "kit": "list",
+            "label": "Articles",
+            "uid": "278328c8-dcce-4731-afd0-5cd2c95ab17b"
+        }
+    ],
+    "lists": [
+        {
+            "entryType": {
+                "handle": "fl_home_entries_article_item",
+                "name": "Home · Entries · Article",
+                "uid": "ccf2df6c-b3be-4285-8aa4-e0ef288aebe2"
+            },
+            "field": {
+                "handle": "fl_home_entries_articles",
+                "name": "Home · Entries · Articles",
+                "uid": "40666de2-7def-453b-8a2a-02f62f2b181f"
+            },
+            "fields": [
+                {
+                    "field": "fl_simpleLabel",
+                    "handle": "headline",
+                    "kit": "text",
+                    "label": "Title",
+                    "uid": "e2d4b7ad-7283-468f-9574-e46d1f2dc11f"
+                },
+                {
+                    "field": "fl_excerpt",
+                    "handle": "description",
+                    "kit": "longText",
+                    "label": "Description",
+                    "uid": "064de512-15f3-4b78-9d93-4ff76c81573e"
+                }
+            ],
+            "prop": "articles2"
+        }
+    ],
+    "presetField": {
+        "component": "home-entries",
+        "handle": "fl_home_entries_dropdown",
+        "name": "Home · Entries Style",
+        "uid": "99a1a79f-49d8-4c86-bb06-ac2919eae394"
+    },
+    "schema": "figma-content-model@1"
+}

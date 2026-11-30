@@ -1,0 +1,78 @@
+// Fields Library site runtime: the behaviour behind the data-fl-* hooks of HOOKS.md. Plain ES modules with no
+// package imports, so the site bundle (Vite) and the CP preview frame load the same files.
+import { bindAnimations, initAnimations } from './animation.js';
+import { initCarousels } from './carousel.js';
+import { bindCountdowns, initCountdowns } from './countdown.js';
+import { docOf } from './dom.js';
+import { bindFaqs } from './faqs.js';
+import { bindTextSwap, initTextSwaps } from './fx.js';
+import { initInlineSubmits } from './inline-submit.js';
+import { bindMarquees, initMarquees } from './marquee.js';
+import { initMotion } from './motion.js';
+import { bindNav, initNav } from './nav.js';
+import { bindPopups, initPopups } from './popup.js';
+import { bindPricing, initPricing } from './pricing.js';
+import { bindSmoothScroll } from './scroll.js';
+import { bindSticky, initSticky } from './sticky.js';
+import { bindTabs, initTabs } from './tabs.js';
+import { bindToc, initToc } from './toc.js';
+import { bindVideos, initVideos } from './video.js';
+
+/**
+ * @typedef {object} InitOptions
+ * @property {import('./carousel.js').EmblaLike} [EmblaCarousel] Embla Carousel's constructor (embla-carousel); kept
+ *           for the document, so a later call without it starts new carousels too. Carousels stay uninitialised until
+ *           one call gives it.
+ * @property {import('./carousel.js').AutoplayLike} [Autoplay] Embla's Autoplay plugin (embla-carousel-autoplay), for
+ *           the carousels with autoPlay.
+ * @property {boolean} [smoothScroll] false leaves `a[href^="#"]` clicks to the browser (default true).
+ */
+
+/**
+ * @pre root is a Document, or an Element or DocumentFragment owned by one, whose markup follows HOOKS.md.
+ * @post The document's delegated handlers (nav dropdowns and toggles, FAQ accordion, tabs, pricing switches, marquee
+ *       and countdown pause controls, video slots, text-swap, sticky elements' re-observing, tables of contents, popups,
+ *       smooth scroll unless options.smoothScroll is false) are bound exactly once; under root,
+ *       scroll-behaviour navs are tracked, open dropdowns and toggles are synced, carousels are started and
+ *       text-swap layers are built, each at most once, every tab group shows its active key with its ARIA
+ *       wiring, every pricing switch shows with its pressed period's prices, every marquee moves only while its pause
+ *       control shows unpressed, every video slot is set up, every
+ *       inline submit is lined up with its field, every sticky element is marked while it sticks, every countdown
+ *       counts down to its end, every table of contents marks the link to the section in view, every popup waits for
+ *       its link, its address or its trigger, and every element whose motion plays When in view waits for it. Calling it again, on the document or on HTML inserted later, is safe.
+ * @param {import('./dom.js').Root} [root]
+ * @param {InitOptions} [options]
+ * @returns {void}
+ */
+export function init(root = document, options = {}) {
+  const doc = docOf(root);
+  bindNav(doc);
+  bindFaqs(doc);
+  bindTabs(doc);
+  bindPricing(doc);
+  bindMarquees(doc);
+  bindAnimations(doc);
+  bindVideos(doc);
+  bindTextSwap(doc);
+  bindSticky(doc);
+  bindCountdowns(doc);
+  bindToc(doc);
+  bindPopups(doc);
+  if (options.smoothScroll !== false) {
+    bindSmoothScroll(doc);
+  }
+  initNav(root);
+  initCarousels(root, options.EmblaCarousel ? { EmblaCarousel: options.EmblaCarousel, Autoplay: options.Autoplay } : undefined);
+  initTabs(root);
+  initPricing(root);
+  initMarquees(root);
+  initAnimations(root);
+  initVideos(root);
+  initTextSwaps(root);
+  initInlineSubmits(root);
+  initSticky(root);
+  initCountdowns(root);
+  initToc(root);
+  initPopups(root);
+  initMotion(root);
+}

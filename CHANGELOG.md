@@ -1,0 +1,21 @@
+# Release Notes for Fields Library
+
+> **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
+
+## 1.0.0 - Unreleased
+
+The first public version.
+
+### Added
+- **A library of 24 components with 90 presets:** Hero, Hero carousel, CTA, Columns, Content, Entries, Features, Carousel, FAQs, Brands, Testimonials, Form, Tabs, Pricing, Timeline, Countdown and Table of contents; the Section, which also opens as a popup; the Nav and the Footer; and the button, link, testimonial card and rich text styles. Editors add blocks and choose a preset for each; the preset decides the look.
+- **The preset editor:** every value a component renders is editable, at five screen sizes, with hover and the other states (focus, active, open, stuck, even item, after the first…), per-element visibility, HTML tags, undo and redo, and a live preview, alone or in context on a page.
+- **The Brand:** colours with generated scales, fonts with metric-matched fallbacks, the type scale, spacing, corners, text marks and 17 motions, written to CSS variables every preset reads; Brand files export and import a whole Brand, and a contrast check flags texts below WCAG AA.
+- **Page templates:** a page made of Sections and blocks, each on a preset. A page can follow a template, so its editors fill content while the template keeps its structure, and a template's changes reach the pages that follow it, on save and on deploy.
+- **Components of your own:** build one in the editor with Structure mode, or in code with `fields-library/components/create`; customise a library component by wrapping, ejecting or forking its template.
+- **The Figma importer:** Claude Code imports a Figma component as a Craft block with its fields and presets, checks it against the design and brings it to a review line, where problems go back to Figma or the preset editor.
+- **Motion and animations:** elements fade, rise or wiggle as they load, scroll into view or are hovered, and a block can show an animated scene pasted from Claude Design; the strips, carousels, videos and scenes that keep moving have a pause control, and nothing moves for a visitor who asks for reduced motion.
+- **Forms through Formie,** shown by the Form block and the newsletter footer in the Brand's look, and compatibility with SEOmatic, which keeps every SEO feature.
+- **Accessibility:** every shipped preset meets WCAG 2.2 AA as axe measures it, and the tabs, accordion, carousel, popup and menu follow the WAI-ARIA patterns.
+- **Deploying through Project Config:** presets, templates and the Brand travel with your deploys, the design tools are read-only where admin changes are off, and `craft up` upgrades stored data on every environment.
+- **A backward compatibility promise** for the Twig functions, commands, settings, file formats, front-end runtime and Brand CSS a site builds on.
+- **Licensing:** free to try in development; on a production domain without a valid licence, the design tools are read-only while the site and its content keep working.

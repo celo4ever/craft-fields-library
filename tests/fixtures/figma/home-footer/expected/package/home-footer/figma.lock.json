@@ -1,0 +1,42 @@
+{
+    "handle": "home-footer",
+    "nodes": {
+        "backToTop": {
+            "base": "142:115",
+            "lg": "90:17"
+        },
+        "container": {
+            "base": "251:54",
+            "lg": "251:50"
+        },
+        "logo": {
+            "base": "142:113",
+            "lg": "90:15"
+        },
+        "section": {
+            "base": "142:112",
+            "lg": "90:14"
+        },
+        "tagline": {
+            "base": "142:114",
+            "lg": "90:16"
+        }
+    },
+    "schema": "figma-lock@1",
+    "snapshot": "328b4f2ff31a475f4bd5cf8f0cd0f6f0df205c60",
+    "source": {
+        "fileKey": "8VW2gunA28l3ZGMtMl1Y9X",
+        "fileName": "Fields Library — Editor style guide",
+        "fingerprint": "192bb33d:d3892bfae01180e132736250beded95e9053ee63",
+        "image": "images/90-14.png",
+        "images": {
+            "base": "images/142-112.png",
+            "lg": "images/90-14.png"
+        },
+        "lastModified": "2026-11-11T20:42:10Z",
+        "nodeId": "90:21",
+        "rootName": "Footer #footer",
+        "variant": "Breakpoint=Desktop",
+        "version": "2420701942028280016"
+    }
+}

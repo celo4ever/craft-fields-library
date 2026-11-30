@@ -1,0 +1,44 @@
+{
+    "component": "button-style",
+    "handle": "solid",
+    "name": "Solid",
+    "variant": "default",
+    "uid": "418958e3-0b03-46a1-a878-91881c3e4d55",
+    "sortOrder": 3,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "button": {
+                "style": {
+                    "textStyle": "body-md",
+                    "textSize": "text-sm",
+                    "fontWeight": "bold",
+                    "textColor": "neutral-50",
+                    "bgColor": {
+                        "base": "primary-500",
+                        "hover": "primary-600"
+                    },
+                    "paddingY": "4",
+                    "paddingX": "10",
+                    "borderRadius": "full",
+                    "borderWidth": "none",
+                    "transition": "all",
+                    "transitionDuration": "200",
+                    "cursor": "pointer"
+                }
+            },
+            "icon": {
+                "style": {
+                    "flexShrink": "shrink-0",
+                    "visibility": "hidden"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {
+            "icon": "arrow-right"
+        },
+        "refs": {},
+        "samples": {}
+    }
+}

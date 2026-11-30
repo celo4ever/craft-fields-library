@@ -1,0 +1,2 @@
+400
+{"ok":false,"errors":[{"path":"brand.colorGroups.3.name","code":"required","message":"Give the colour a name."},{"path":"brand.colors.5.hex","code":"invalid_value","message":"Use a 6-digit hex colour, e.g. #4000ff."}]}

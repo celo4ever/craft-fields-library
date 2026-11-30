@@ -1,0 +1,17 @@
+{#-
+  Preview-only fallback for a variant that has no template yet (RenderEngine::FALLBACK_TEMPLATE): the
+  variant's node tree, each node with its compiled classes and its label as text. Never used on the site.
+
+  Inputs: c, fl, and nodes (a c.tree() subtree; the whole tree when absent).
+-#}
+{%- for node in nodes ?? c.tree() -%}
+{%- if c.visible(node.id) -%}
+{%- if node.tag in ['img', 'hr', 'input', 'br'] -%}
+<{{ node.tag }} {{ fl.attrs(c, node.id, {alt: node.tag == 'img' ? node.label : null}) }}>
+{%- else -%}
+<{{ node.tag }} {{ fl.attrs(c, node.id) }}>
+{%- if node.children is empty %}{{ node.label }}{% else %}{% include '_fl/_fragments/_tree.twig' with {c: c, fl: fl, nodes: node.children} only %}{% endif -%}
+</{{ node.tag }}>
+{%- endif -%}
+{%- endif -%}
+{%- endfor -%}

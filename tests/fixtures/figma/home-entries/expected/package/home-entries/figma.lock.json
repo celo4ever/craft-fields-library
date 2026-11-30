@@ -1,0 +1,82 @@
+{
+    "handle": "home-entries",
+    "lists": {
+        "articles2": [
+            {
+                "base": "143:140",
+                "lg": "93:29"
+            },
+            {
+                "base": "143:141",
+                "lg": "93:32"
+            },
+            {
+                "base": "143:142",
+                "lg": "93:35"
+            }
+        ]
+    },
+    "nodes": {
+        "article": {
+            "base": "143:140",
+            "lg": "93:29"
+        },
+        "articles": {
+            "base": "143:139",
+            "lg": "93:28"
+        },
+        "container": {
+            "base": "251:939",
+            "lg": "251:932"
+        },
+        "demoPanel": {
+            "base": "180:333",
+            "lg": "179:328"
+        },
+        "heading": {
+            "base": "143:136",
+            "lg": "93:25"
+        },
+        "headingRow": {
+            "base": "143:135",
+            "lg": "93:24"
+        },
+        "paragraph": {
+            "base": "I143:140;93:4",
+            "lg": "I93:29;93:4"
+        },
+        "productDemo": {
+            "base": "143:138",
+            "lg": "93:27"
+        },
+        "section": {
+            "base": "143:134",
+            "lg": "93:23"
+        },
+        "subtitle": {
+            "base": "143:137",
+            "lg": "93:26"
+        },
+        "title": {
+            "base": "I143:140;93:3",
+            "lg": "I93:29;93:3"
+        }
+    },
+    "schema": "figma-lock@1",
+    "snapshot": "584801c4cfa8955f96651bb599fbae6dac05a71b",
+    "source": {
+        "fileKey": "8VW2gunA28l3ZGMtMl1Y9X",
+        "fileName": "Fields Library — Editor style guide",
+        "fingerprint": "192bb33d:730d56adabaf590413e1bf752ec81dbbc49bf071",
+        "image": "images/93-23.png",
+        "images": {
+            "base": "images/143-134.png",
+            "lg": "images/93-23.png"
+        },
+        "lastModified": "2026-11-11T13:10:34Z",
+        "nodeId": "93:38",
+        "rootName": "Entries showcase",
+        "variant": "Breakpoint=Desktop",
+        "version": "2420595507354783846"
+    }
+}

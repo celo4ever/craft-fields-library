@@ -1,0 +1,895 @@
+{
+  "fixtures": {
+    "area-comparison": {
+      "nodes": 273,
+      "withinTolerance": 273,
+      "pixelsDiffering": 1.45,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 639,
+      "looksWithin": 639,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 25,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 4,
+        "translate": 19,
+        "model": 2,
+        "contract": 0
+      },
+      "engine": "chromium"
+    },
+    "area-cta": {
+      "nodes": 15,
+      "withinTolerance": 15,
+      "pixelsDiffering": 1.42,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 69,
+      "looksWithin": 69,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 0,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 0,
+        "translate": 0,
+        "model": 0,
+        "contract": 0
+      },
+      "engine": "chromium"
+    },
+    "area-features": {
+      "nodes": 84,
+      "withinTolerance": 84,
+      "pixelsDiffering": 1.62,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 267,
+      "looksWithin": 267,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 4,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 1,
+        "translate": 1,
+        "model": 2,
+        "contract": 0
+      },
+      "engine": "chromium"
+    },
+    "area-footer": {
+      "nodes": 36,
+      "withinTolerance": 36,
+      "pixelsDiffering": 0.61,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 129,
+      "looksWithin": 129,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 6,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 2,
+        "translate": 3,
+        "model": 1,
+        "contract": 0
+      },
+      "engine": "chromium"
+    },
+    "area-hero": {
+      "nodes": 21,
+      "withinTolerance": 21,
+      "pixelsDiffering": 2.47,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 51,
+      "looksWithin": 51,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 8,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 3,
+        "translate": 3,
+        "model": 2,
+        "contract": 0
+      },
+      "engine": "chromium"
+    },
+    "area-highlights": {
+      "nodes": 66,
+      "withinTolerance": 66,
+      "pixelsDiffering": 1.57,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 255,
+      "looksWithin": 255,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 7,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 1,
+        "translate": 5,
+        "model": 1,
+        "contract": 0
+      },
+      "engine": "chromium"
+    },
+    "area-how-it-works": {
+      "nodes": 63,
+      "withinTolerance": 63,
+      "pixelsDiffering": 1.17,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 246,
+      "looksWithin": 246,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 1,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 1,
+        "translate": 0,
+        "model": 0,
+        "contract": 0
+      },
+      "engine": "chromium"
+    },
+    "area-logos": {
+      "nodes": 45,
+      "withinTolerance": 45,
+      "pixelsDiffering": 0.15,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 60,
+      "looksWithin": 60,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 8,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 2,
+        "translate": 5,
+        "model": 1,
+        "contract": 0
+      },
+      "engine": "chromium"
+    },
+    "area-nav": {
+      "nodes": 48,
+      "withinTolerance": 48,
+      "pixelsDiffering": 1.62,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": 0.34,
+      "menuNodes": 7,
+      "menuWithinTolerance": 7,
+      "looks": 95,
+      "looksWithin": 95,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 10,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 9,
+        "translate": 1,
+        "model": 0,
+        "contract": 0
+      },
+      "engine": "chromium"
+    },
+    "area-photo": {
+      "nodes": 6,
+      "withinTolerance": 6,
+      "pixelsDiffering": 2.12,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 9,
+      "looksWithin": 9,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 2,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 0,
+        "translate": 1,
+        "model": 1,
+        "contract": 0
+      },
+      "engine": "chromium"
+    },
+    "area-testimonial": {
+      "nodes": 24,
+      "withinTolerance": 24,
+      "pixelsDiffering": 0.5,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 75,
+      "looksWithin": 75,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 7,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 1,
+        "translate": 5,
+        "model": 1,
+        "contract": 0
+      },
+      "engine": "chromium"
+    },
+    "home-closing-cta": {
+      "nodes": 10,
+      "withinTolerance": 10,
+      "pixelsDiffering": 0.32,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 14,
+      "looksWithin": 14,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 4,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 0,
+        "translate": 4,
+        "model": 0,
+        "contract": 0
+      },
+      "engine": "chromium"
+    },
+    "home-entries": {
+      "nodes": 34,
+      "withinTolerance": 30,
+      "pixelsDiffering": 4.22,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 118,
+      "looksWithin": 118,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 4,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 1,
+        "translate": 2,
+        "model": 1,
+        "contract": 0
+      },
+      "engine": "chromium"
+    },
+    "home-footer": {
+      "nodes": 10,
+      "withinTolerance": 10,
+      "pixelsDiffering": 0.42,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 34,
+      "looksWithin": 34,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 2,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 1,
+        "translate": 1,
+        "model": 0,
+        "contract": 0
+      },
+      "engine": "chromium"
+    },
+    "home-hero": {
+      "nodes": 24,
+      "withinTolerance": 24,
+      "pixelsDiffering": 0.68,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 72,
+      "looksWithin": 72,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 3,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 0,
+        "translate": 2,
+        "model": 1,
+        "contract": 0
+      },
+      "engine": "chromium"
+    },
+    "home-nav": {
+      "nodes": 26,
+      "withinTolerance": 26,
+      "pixelsDiffering": 1.4,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": 0.74,
+      "menuNodes": 5,
+      "menuWithinTolerance": 5,
+      "looks": 36,
+      "looksWithin": 36,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 8,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 6,
+        "translate": 2,
+        "model": 0,
+        "contract": 0
+      },
+      "engine": "chromium"
+    },
+    "home-teaser": {
+      "nodes": 28,
+      "withinTolerance": 28,
+      "pixelsDiffering": 0.48,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 62,
+      "looksWithin": 62,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 3,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 0,
+        "translate": 2,
+        "model": 1,
+        "contract": 0
+      },
+      "engine": "chromium"
+    },
+    "ilumnia-about": {
+      "nodes": 10,
+      "withinTolerance": 10,
+      "pixelsDiffering": 0.54,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 30,
+      "looksWithin": 30,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 2,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 0,
+        "translate": 1,
+        "model": 1,
+        "contract": 0
+      },
+      "engine": "chromium"
+    },
+    "ilumnia-footer": {
+      "nodes": 57,
+      "withinTolerance": 57,
+      "pixelsDiffering": 1.36,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 198,
+      "looksWithin": 198,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 4,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 1,
+        "translate": 2,
+        "model": 1,
+        "contract": 0
+      },
+      "engine": "chromium"
+    },
+    "ilumnia-hero": {
+      "nodes": 9,
+      "withinTolerance": 9,
+      "pixelsDiffering": 1.41,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": 0.4,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 39,
+      "looksWithin": 39,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 1,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 0,
+        "translate": 1,
+        "model": 0,
+        "contract": 0
+      },
+      "engine": "chromium"
+    },
+    "ilumnia-intro": {
+      "nodes": 9,
+      "withinTolerance": 9,
+      "pixelsDiffering": 4.48,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 24,
+      "looksWithin": 24,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 2,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 1,
+        "translate": 0,
+        "model": 1,
+        "contract": 0
+      },
+      "engine": "chromium"
+    },
+    "ilumnia-nav": {
+      "nodes": 16,
+      "withinTolerance": 16,
+      "pixelsDiffering": 1.25,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": 2.41,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 54,
+      "looksWithin": 54,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 6,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 3,
+        "translate": 3,
+        "model": 0,
+        "contract": 0
+      },
+      "engine": "chromium"
+    },
+    "ilumnia-pricing": {
+      "nodes": 516,
+      "withinTolerance": 516,
+      "pixelsDiffering": 1.13,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 1435,
+      "looksWithin": 1435,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 16,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 3,
+        "translate": 13,
+        "model": 0,
+        "contract": 0
+      },
+      "engine": "chromium"
+    },
+    "ilumnia-services": {
+      "nodes": 105,
+      "withinTolerance": 105,
+      "pixelsDiffering": 2.27,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": 0.96,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 297,
+      "looksWithin": 297,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 21,
+        "warning": 1,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 18,
+        "translate": 3,
+        "model": 1,
+        "contract": 0
+      },
+      "engine": "chromium"
+    },
+    "ilumnia-steps": {
+      "nodes": 158,
+      "withinTolerance": 158,
+      "pixelsDiffering": 1.13,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": 1.12,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 208,
+      "looksWithin": 208,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 16,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 8,
+        "translate": 6,
+        "model": 2,
+        "contract": 0
+      },
+      "engine": "chromium"
+    },
+    "kit-hover-banner": {
+      "nodes": 10,
+      "withinTolerance": 10,
+      "pixelsDiffering": 0.78,
+      "hoverPixelsDiffering": 0.14,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 54,
+      "looksWithin": 54,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 0,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 0,
+        "translate": 0,
+        "model": 0,
+        "contract": 0
+      },
+      "engine": "chromium"
+    },
+    "kit-list-versions": {
+      "nodes": 26,
+      "withinTolerance": 20,
+      "pixelsDiffering": 2.02,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 87,
+      "looksWithin": 87,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 2,
+        "warning": 1,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 3,
+        "translate": 0,
+        "model": 0,
+        "contract": 0
+      },
+      "engine": "chromium"
+    },
+    "kit-overlay": {
+      "nodes": 14,
+      "withinTolerance": 14,
+      "pixelsDiffering": 2.63,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 48,
+      "looksWithin": 48,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 1,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 0,
+        "translate": 0,
+        "model": 1,
+        "contract": 0
+      },
+      "engine": "chromium"
+    },
+    "kit-shapes": {
+      "nodes": 14,
+      "withinTolerance": 14,
+      "pixelsDiffering": 0.04,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 44,
+      "looksWithin": 44,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 9,
+        "warning": 3,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 2,
+        "translate": 10,
+        "model": 0,
+        "contract": 0
+      },
+      "engine": "chromium"
+    },
+    "kit-tab-switches": {
+      "nodes": 32,
+      "withinTolerance": 32,
+      "pixelsDiffering": 0.31,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": 0.36,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 74,
+      "looksWithin": 74,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 2,
+        "warning": 1,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 2,
+        "translate": 0,
+        "model": 0,
+        "contract": 1
+      },
+      "engine": "chromium"
+    },
+    "kit-tags": {
+      "nodes": 38,
+      "withinTolerance": 38,
+      "pixelsDiffering": 0.98,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 166,
+      "looksWithin": 166,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 1,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 1,
+        "translate": 0,
+        "model": 0,
+        "contract": 0
+      },
+      "engine": "chromium"
+    },
+    "kit-text": {
+      "nodes": 12,
+      "withinTolerance": 12,
+      "pixelsDiffering": 0.45,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 46,
+      "looksWithin": 46,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 0,
+        "warning": 1,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 1,
+        "translate": 0,
+        "model": 0,
+        "contract": 0
+      },
+      "engine": "chromium"
+    },
+    "kit-video-loop": {
+      "nodes": 14,
+      "withinTolerance": 14,
+      "pixelsDiffering": 0.59,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": null,
+      "menuPixelsDiffering": null,
+      "menuNodes": 0,
+      "menuWithinTolerance": 0,
+      "looks": 48,
+      "looksWithin": 48,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 1,
+        "warning": 0,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 0,
+        "translate": 0,
+        "model": 1,
+        "contract": 0
+      },
+      "engine": "chromium"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{#-
+  cta · default.
+
+  A card holding an optional image column beside a text column (h2 title, description and buttons). The
+  entry's own background (contentBackground) paints the card (K8), next to the preset's own card
+  background pair.
+
+  Context: c (node classes), p (props: heading.title|description, buttons, visual, background), t, o, r,
+  s, fl, meta.
+  Nodes: section > card > layout > imageCol > image, and content > heading (title, description),
+  buttonsRow > button.
+
+  The background: the entry's background binds to its node through fl.attrs (the --fl-bg variable: a background-image url class per
+  entry could never be compiled, N1), its cover and the stacking context a video plays in being the node's values. A background colour is the preset's, never the entry's (N2). Heading parts render
+  only when they have text (N25), and the description in a div (N3). Button links keep their URL suffix and editor-set
+  attributes (N5).
+-#}
+<div {{ fl.attrs(c, 'section') }}>
+	{% block before %}{% endblock %}
+	<div {{ fl.attrs(c, 'card', {background: p.background}) }}>{% include '_fl/_fragments/background-video.twig' with {c: c, fl: fl, meta: meta, background: p.background, id: 'bgVideo'} only %}
+		<div {{ fl.attrs(c, 'layout') }}>
+			{% if c.visible('imageCol') %}
+				<div {{ fl.attrs(c, 'imageCol') }}>
+					{% include '_fl/_fragments/image.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'image', asset: p.visual, animation: p.visualAnimation} only %}
+				</div>
+			{% endif %}
+			<div {{ fl.attrs(c, 'content') }}>
+				{% include '_fl/_fragments/heading.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'heading'} only %}
+				{% if c.visible('buttonsRow') %}
+					<div {{ fl.attrs(c, 'buttonsRow') }}>
+						{% for link in p.buttons %}
+							{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'button', link: link} only %}
+						{% endfor %}
+					</div>
+				{% endif %}
+			</div>
+		</div>
+	</div>
+	{% block after %}{% endblock %}
+</div>

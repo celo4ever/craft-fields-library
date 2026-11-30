@@ -1,0 +1,125 @@
+{
+    "component": "toc",
+    "handle": "bar",
+    "name": "Bar",
+    "variant": "default",
+    "uid": "19d4990f-8cd4-480d-b140-6c5f729b2078",
+    "sortOrder": 1,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "section": {
+                "style": {
+                    "paddingX": "section",
+                    "maxWidth": "section",
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "alignItems": "center",
+                    "gap": "md"
+                }
+            },
+            "heading": {
+                "style": {
+                    "textAlign": "center",
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "alignItems": "center",
+                    "gap": "xs",
+                    "visibility": "hidden"
+                }
+            },
+            "heading.chip": {
+                "style": {
+                    "textStyle": "caption",
+                    "fontWeight": "semibold",
+                    "textTransform": "uppercase",
+                    "letterSpacing": "widest",
+                    "textColor": "ink-accent",
+                    "containerDisplay": "inline",
+                    "alignItems": "center",
+                    "gap": "1.5",
+                    "visibility": "hidden"
+                }
+            },
+            "heading.chipIcon": {
+                "style": {
+                    "imageWidth": "3.5",
+                    "imageHeight": "3.5"
+                }
+            },
+            "heading.title": {
+                "style": {
+                    "textStyle": "h3",
+                    "textColor": "ink-strong"
+                }
+            },
+            "heading.subtitle": {
+                "style": {
+                    "textStyle": "body-lg",
+                    "fontWeight": "medium",
+                    "textColor": "ink-soft",
+                    "visibility": "hidden"
+                }
+            },
+            "heading.description": {
+                "style": {
+                    "textStyle": "body-md",
+                    "lineHeight": "relaxed",
+                    "textColor": "ink-muted",
+                    "visibility": "hidden"
+                }
+            },
+            "nav": {
+                "style": {
+                    "imageWidth": "full",
+                    "overflowX": "auto"
+                }
+            },
+            "list": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "flexDirection": "row",
+                    "justifyContent": {
+                        "base": "start",
+                        "md": "center"
+                    },
+                    "gap": "xs",
+                    "flexWrap": "nowrap"
+                }
+            },
+            "item": {
+                "style": {
+                    "flexShrink": "shrink-0"
+                }
+            },
+            "link": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "fontWeight": "medium",
+                    "textWrap": "nowrap",
+                    "textColor": {
+                        "base": "ink-soft",
+                        "hover": "ink-accent",
+                        "current": "ink-accent"
+                    },
+                    "bgColor": {
+                        "hover": "ink-surface",
+                        "current": "ink-surface-accent"
+                    },
+                    "paddingY": "1.5",
+                    "paddingX": "3",
+                    "containerDisplay": "block",
+                    "borderRadius": "full",
+                    "transition": "colors",
+                    "transitionDuration": "200"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

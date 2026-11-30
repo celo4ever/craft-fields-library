@@ -1,0 +1,32 @@
+{
+    "component": "home-closing-cta",
+    "engine": "modules",
+    "entryType": {
+        "handle": "fl_home_closing_cta_module",
+        "name": "Home · Closing CTA",
+        "uid": "c2c903a2-b095-48cd-8308-1772159cfc25"
+    },
+    "fields": [
+        {
+            "field": "fl_heading_tag",
+            "handle": "fl_heading_tag",
+            "kit": "headingTag",
+            "label": "Title tag",
+            "uid": "2b7be5aa-30c2-41bc-a006-09ab16abb902"
+        },
+        {
+            "field": "fl_inline_text",
+            "handle": "heading",
+            "kit": "inlineText",
+            "label": "Heading",
+            "uid": "bf99f00b-822d-4e38-901b-fec25d4c8379"
+        }
+    ],
+    "presetField": {
+        "component": "home-closing-cta",
+        "handle": "fl_home_closing_cta_dropdown",
+        "name": "Home · Closing CTA Style",
+        "uid": "18044be6-fe3c-4b00-a480-d220c2b1d335"
+    },
+    "schema": "figma-content-model@1"
+}

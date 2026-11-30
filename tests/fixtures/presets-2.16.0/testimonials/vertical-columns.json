@@ -1,0 +1,107 @@
+{
+ "variant": "vertical",
+ "settings": {
+  "nodes": {
+   "section": {
+    "style": {
+     "centerX": "auto",
+     "containerDisplay": "flex",
+     "flexDirection": "column",
+     "gap": "xl",
+     "maxWidth": "section",
+     "paddingX": "section"
+    }
+   },
+   "heading": {
+    "style": {
+     "textAlign": "center",
+     "centerX": "auto",
+     "containerDisplay": "flex",
+     "flexDirection": "column",
+     "alignItems": "center",
+     "gap": "xs"
+    }
+   },
+   "heading.chip": {
+    "style": {
+     "textStyle": "caption",
+     "fontWeight": "semibold",
+     "textTransform": "uppercase",
+     "letterSpacing": "widest",
+     "textColor": "ink-accent",
+     "containerDisplay": "inline",
+     "alignItems": "center"
+    }
+   },
+   "heading.title": {
+    "style": {
+     "textStyle": "h2",
+     "textColor": "ink"
+    }
+   },
+   "heading.subtitle": {
+    "style": {
+     "textStyle": "body-lg",
+     "fontWeight": "medium",
+     "textColor": "ink-soft"
+    }
+   },
+   "heading.description": {
+    "style": {
+     "textStyle": "body-md",
+     "lineHeight": "relaxed",
+     "textColor": "ink-muted"
+    }
+   },
+   "grid": {
+    "style": {
+     "centerX": "auto",
+     "imageHeight": "600px",
+     "containerDisplay": "grid",
+     "gap": "lg",
+     "gridCols": {
+      "base": "1",
+      "md": "2",
+      "lg": "3"
+     }
+    }
+   },
+   "col1": {
+    "style": {
+     "containerDisplay": "flex",
+     "flexDirection": "column",
+     "gap": "6"
+    },
+    "extra": "animate-scroll-up-1"
+   },
+   "col2": {
+    "style": {
+     "containerDisplay": {
+      "base": "none",
+      "md": "flex"
+     },
+     "flexDirection": "column",
+     "gap": "6"
+    },
+    "extra": "animate-scroll-up-2"
+   },
+   "col3": {
+    "style": {
+     "containerDisplay": {
+      "base": "none",
+      "lg": "flex"
+     },
+     "flexDirection": "column",
+     "gap": "6"
+    },
+    "extra": "animate-scroll-up-3"
+   }
+  },
+  "toggles": {},
+  "options": {},
+  "refs": {
+   "card": "36f48471-bbd0-4843-80a8-1e1674c7cbcc"
+  },
+  "samples": {}
+ }
+}

@@ -1,0 +1,136 @@
+<?php
+
+use celo4ever\fieldslibrary\controls\Compiler;
+use celo4ever\fieldslibrary\css\CssVerifier;
+use celo4ever\fieldslibrary\manifest\ManifestLoader;
+use celo4ever\fieldslibrary\manifest\SettingsValidator;
+use celo4ever\fieldslibrary\render\NodeClasses;
+use celo4ever\fieldslibrary\render\StyleRefs;
+use celo4ever\fieldslibrary\tests\Render\Support\RenderHarness;
+use celo4ever\fieldslibrary\tests\Render\Support\ShippedPresetSource;
+
+require_once dirname(__DIR__) . '/Manifest/support.php';
+
+// The item hover (docs/specs/P10-ITEM-HOVER.md): a node's itemHover value applies while the pointer is on the
+// item around it, a node the manifest marks 'item', which takes the named group group/item.
+
+// Pre:  none
+// Post: returns a demo module: a list of cards, each card an item holding a title and a nested panel
+function fl_ih_demo(): \celo4ever\fieldslibrary\manifest\ComponentDefinition
+{
+    return (new ManifestLoader())->fromArray(fl_mf_with_nodes([
+        ['id' => 'root', 'label' => 'Root', 'tag' => 'div', 'children' => [
+            ['id' => 'heading', 'label' => 'Heading', 'tag' => 'h2'],
+            ['id' => 'card', 'label' => 'Card', 'tag' => 'div', 'item' => true, 'children' => [
+                ['id' => 'title', 'label' => 'Title', 'tag' => 'p'],
+                ['id' => 'panel', 'label' => 'Panel', 'tag' => 'div', 'children' => [
+                    ['id' => 'body', 'label' => 'Body', 'tag' => 'p'],
+                ]],
+            ]],
+        ]],
+    ]), RenderHarness::registry());
+}
+
+// Pre:  $nodes are the demo's node settings
+// Post: returns its NodeClasses in site mode
+function fl_ih_classes(array $nodes): NodeClasses
+{
+    $registry = RenderHarness::registry();
+
+    return new NodeClasses(fl_ih_demo(), 'default', ['nodes' => $nodes], new Compiler($registry), new StyleRefs(RenderHarness::library(), ShippedPresetSource::shipped()), [], false);
+}
+
+describe('item hover (P10)', function () {
+    it('gives the item the item group when a node inside it uses the item hover, and only then', function () {
+        $c = fl_ih_classes(['body' => ['style' => ['textColor' => ['base' => 'black', 'lg:itemHover' => 'white']]]]);
+        $plain = fl_ih_classes(['body' => ['style' => ['textColor' => ['base' => 'black', 'hover' => 'white']]]]);
+
+        expect(Compiler::splitTokens($c->get('card')))->toContain('group/item')
+            ->and(Compiler::splitTokens($c->get('body')))->toBe(['text-black', 'lg:group-hover/item:text-white'])
+            ->and(Compiler::splitTokens($c->get('root')))->not->toContain('group/item')->not->toContain('group/fl')
+            ->and(Compiler::splitTokens($plain->get('card')))->not->toContain('group/item');
+    });
+
+    it('gives the item its group for an item hover set as an Advanced class too', function () {
+        $c = fl_ih_classes(['title' => ['extra' => 'group-hover/item:opacity-60']]);
+
+        expect(Compiler::splitTokens($c->get('card')))->toContain('group/item');
+    });
+
+    it('gives the item its group when its only item hover is a styled node\'s stateRefs preset', function () {
+        $primary = '427378fc-e682-4fdc-9d80-7f551f488c8e';
+        $secondary = '37497ec2-6f0e-43d0-b78e-70eadd088944';
+        $registry = RenderHarness::registry();
+        $definition = (new ManifestLoader())->fromArray(fl_mf_with_nodes([
+            ['id' => 'root', 'label' => 'Root', 'tag' => 'div', 'children' => [
+                ['id' => 'card', 'label' => 'Card', 'tag' => 'div', 'item' => true, 'children' => [
+                    ['use' => 'button', 'id' => 'button', 'label' => 'Button'],
+                ]],
+            ]],
+        ]), $registry);
+        $classes = static fn (array $button): NodeClasses => new NodeClasses($definition, 'default', ['nodes' => ['button' => $button]], new Compiler($registry), new StyleRefs(RenderHarness::library(), ShippedPresetSource::shipped()), [], false);
+        $c = $classes(['ref' => $primary, 'stateRefs' => ['lg:itemHover' => $secondary]]);
+        $plain = $classes(['ref' => $primary]);
+
+        expect(Compiler::splitTokens($c->get('card')))->toContain('group/item')
+            ->and(Compiler::splitTokens($c->get('button')))->toContain('lg:group-hover/item:text-[var(--fl-ink-accent)]')
+            ->and(Compiler::splitTokens($c->get('root')))->not->toContain('group/item')->not->toContain('group/fl')
+            ->and(Compiler::splitTokens($plain->get('card')))->not->toContain('group/item');
+    });
+
+    it('lets only a node inside an item use it: not the item itself, not a node outside', function () {
+        $codes = static fn (string $node): array => array_column(SettingsValidator::validate(fl_ih_demo(), 'default', ['nodes' => [$node => ['style' => ['textColor' => ['itemHover' => 'white']]]]], RenderHarness::registry())->errors(), 'code');
+
+        expect($codes('body'))->toBe([])
+            ->and($codes('title'))->toBe([])
+            ->and($codes('card'))->toBe(['state_not_allowed'])
+            ->and($codes('heading'))->toBe(['state_not_allowed'])
+            ->and(fl_ih_demo()->itemOf('default', 'body'))->toBe('card')
+            ->and(fl_ih_demo()->itemOf('default', 'card'))->toBeNull();
+    });
+
+    it('drops a styled node\'s own appearance in every state, and takes another preset\'s look while its container is hovered', function () {
+        $compiler = new Compiler(RenderHarness::registry());
+        $presets = ['dark' => ['style' => ['bgColor' => ['base' => 'black', 'hover' => 'neutral-800'], 'textColor' => 'white', 'paddingX' => '6']], 'light' => ['style' => ['bgColor' => 'white', 'textColor' => 'black', 'paddingX' => '6']]];
+        $resolve = static fn (string $uid): ?array => $presets[$uid] ?? null;
+        $node = ['ref' => 'dark', 'stateRefs' => ['lg:itemHover' => 'light'], 'style' => ['bgColor' => ['itemHover' => 'neutral-100'], 'marginTop' => '4']];
+
+        // Light's appearance under the state's prefix, its base background also under Dark's own hover state.
+        expect(Compiler::splitTokens($compiler->compileNode($node, $resolve)))->toBe([
+            'text-white', 'bg-black', 'hover:bg-[var(--fl-neutral-800)]', 'px-6',
+            'lg:group-hover/item:text-black', 'lg:group-hover/item:bg-white', 'lg:group-hover/item:hover:bg-white',
+            'mt-4',
+        ])
+            ->and(Compiler::splitTokens($compiler->compileNode(['stateRefs' => ['itemHover' => 'light']], $resolve)))->toBe([]);
+    });
+
+    it('validates stateRefs: container states only, on a styled node, the item hover inside an item, in canonical order', function () {
+        $registry = RenderHarness::registry();
+        $definition = (new ManifestLoader())->fromArray(fl_mf_with_nodes([
+            ['id' => 'root', 'label' => 'Root', 'tag' => 'div', 'children' => [
+                ['use' => 'button', 'id' => 'outside', 'label' => 'Outside'],
+                ['id' => 'card', 'label' => 'Card', 'tag' => 'div', 'item' => true, 'children' => [
+                    ['use' => 'button', 'id' => 'button', 'label' => 'Button'],
+                    ['id' => 'title', 'label' => 'Title', 'tag' => 'p'],
+                ]],
+            ]],
+        ]), $registry);
+        $outcome = static fn (string $node, array $stateRefs) => SettingsValidator::validate($definition, 'default', ['nodes' => [$node => ['stateRefs' => $stateRefs]]], $registry);
+        $codes = static fn (string $node, array $stateRefs): array => array_column($outcome($node, $stateRefs)->errors(), 'code');
+        $uid = '0b8d5a3e-6a3f-4c4a-9d6e-2f7a1b3c4d5e';
+
+        expect($codes('button', ['lg:itemHover' => $uid, 'groupHover' => $uid]))->toBe([])
+            ->and(array_keys($outcome('button', ['lg:itemHover' => $uid, 'groupHover' => $uid])->normalized()['nodes']['button']['stateRefs']))->toBe(['groupHover', 'lg:itemHover'])
+            ->and($codes('button', ['hover' => $uid]))->toBe(['unknown_key'])
+            ->and($codes('outside', ['itemHover' => $uid]))->toBe(['state_not_allowed'])
+            ->and($codes('title', ['itemHover' => $uid]))->toBe(['ref_not_allowed']);
+    });
+
+    it('writes the item hover under group-hover/item:, and takes the item group for a marker', function () {
+        $classes = (new Compiler(RenderHarness::registry()))->compileNode(['style' => ['textColor' => ['base' => 'black', 'itemHover' => 'white', 'lg:itemHover' => 'neutral-50']]]);
+
+        expect($classes)->toBe('text-black group-hover/item:text-white lg:group-hover/item:text-[var(--fl-neutral-50)]')
+            ->and(CssVerifier::isMarker('group/item'))->toBeTrue()
+            ->and(RenderHarness::registry()->system()['itemGroup'])->toBe('group/item');
+    });
+});

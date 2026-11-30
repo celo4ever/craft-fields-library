@@ -1,0 +1,2 @@
+400
+{"ok":false,"errors":[{"path":"handle","code":"handle_taken","message":"The handle 'split' is already used by another 'hero' preset."}]}

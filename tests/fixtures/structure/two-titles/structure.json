@@ -1,0 +1,27 @@
+{
+    "schema": "fields-library-structure@1",
+    "handle": "two-titles",
+    "name": "Two titles",
+    "engine": "modules",
+    "root": {
+        "id": "root",
+        "kind": "box",
+        "tag": "div",
+        "label": "Section",
+        "children": [
+            {
+                "id": "headline",
+                "kind": "title",
+                "tag": "h1",
+                "label": "Title"
+            },
+            {
+                "id": "subhead",
+                "kind": "title",
+                "tag": "h3",
+                "label": "Subtitle"
+            }
+        ]
+    },
+    "retired": []
+}

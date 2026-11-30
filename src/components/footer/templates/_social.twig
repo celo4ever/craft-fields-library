@@ -1,0 +1,16 @@
+{#-
+  The footer's social icons, each the socialIcon node: a link its network's icon fills (fl.socialNetwork(), in
+  currentColor, its name in the socialLabel node), or else its uploaded image or inline SVG, either one the socialImage
+  node, so the node's size, colour, border and hover apply once. The logo column's row and the bottom bar's include it.
+
+  Inputs: c, p (social), fl, meta.
+-#}
+{%- for item in p.social %}
+	{%- set network = fl.socialNetwork(item.network ?? null) %}
+	{%- if network %}
+	{%- set icon %}{{ fl.svg(c, 'socialImage', network.icon) }}<span {{ fl.attrs(c, 'socialLabel') }}>{{ network.label }}</span>{% endset %}
+	{% include '_fl/_fragments/link.twig' with {c: c, fl: fl, meta: meta, id: 'socialIcon', link: item.url ?? fl.link('/'), inner: icon} only %}
+	{%- else %}
+	{% include '_fl/_fragments/link.twig' with {c: c, fl: fl, meta: meta, id: 'socialIcon', link: item.url ?? fl.link('/'), asset: item.icon, imageId: 'socialImage', inner: ''} only %}
+	{%- endif %}
+{%- endfor -%}

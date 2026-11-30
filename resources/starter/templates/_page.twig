@@ -1,0 +1,7 @@
+{% extends '_layout.twig' %}
+
+{% block title %}{{ entry.title ?: entry.section.name }} — {{ siteName }}{% endblock %}
+
+{% block content %}
+  {{ fl.renderBlocks(entry.fl_sections_engine ?? []) }}
+{% endblock %}

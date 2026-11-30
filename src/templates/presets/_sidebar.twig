@@ -1,0 +1,81 @@
+{#-
+  The Presets section's sidebar (P4-CONTRACTS §7.1), included by presets/index.twig: All components, then each
+  component in its block, boot.components' group: the library's by manifest category, then «Custom», the components the
+  site made in code, by name, then «Imported», what came from Figma (an import or a detached one), by Figma file name
+  then name, a detached one noted «Detached» and an import linking to its grid under Imports; each with its Craft icon
+  and its open reviews (E87), and a layer variant (a popup) listed after its component, opening its own grid. It is
+  Craft's sources markup (_elements/sources.twig), so each block's heading collapses it with Craft's own toggle, the
+  state kept in the browser (craft-disclosure, storage key fl-presets:<block>), the selected item showing still, and
+  each link carries data-source-item, which Craft's selected look («.sel») is written for. Plain
+  Twig and the |t filter, so a test renders it outside the CP.
+
+  Inputs: boot (the listing's boot payload), selected (the selected component's handle, or null), icons (the SVG of each
+  item's icon: PresetsCpController::sidebarIcons(); none outside the CP).
+-#}
+{%- set blocks = boot.categories|map(category => {key: category.key, label: category.label, members: boot.components|filter(c => c.group == 'library' and c.category == category.key)})|merge([
+	{key: 'custom', label: 'Custom'|t('fields-library'), members: boot.components|filter(c => c.group == 'custom')|sort((a, b) => a.name|lower <=> b.name|lower)},
+	{key: 'imported', label: 'Imported'|t('fields-library'), members: boot.components|filter(c => c.group == 'imported')|sort((a, b) => ((a.origin.fileName ?? '')|lower <=> (b.origin.fileName ?? '')|lower) ?: (a.name|lower <=> b.name|lower))},
+]) %}
+{%- set listedVariant = boot.variant ?? null %}
+{%- set icons = icons ?? {} %}
+{%- macro icon(svg) -%}
+	{%- if svg %}<span class="icon icon-mask" aria-hidden="true">{{ svg|raw }}</span>{% endif -%}
+{%- endmacro %}
+<nav aria-label="{{ 'Presets'|t('fields-library') }}">
+	<ul class="sources-list">
+		<li>
+			<div class="source-item source-item--link">
+				<a href="{{ boot.urls.presets }}"{% if not selected %} class="sel" aria-current="page"{% endif %} data-source-item>
+					{{- _self.icon(icons.all ?? '') -}}
+					<span class="label">{{ 'All components'|t('fields-library') }}</span>
+				</a>
+			</div>
+		</li>
+		{%- for block in blocks|filter(b => b.members|length) %}
+			{%- set listId = 'fl-presets-sources-' ~ block.key %}
+			<li class="heading">
+				<div class="source-item source-item--heading">
+					<span class="type-heading-small">{{ block.label }}</span>
+					<craft-disclosure persist storage-key="fl-presets:{{ block.key }}" storage-mode="localStorage">
+						<button type="button" class="source-item__toggle" aria-controls="{{ listId }}" aria-expanded="true" data-fl-toggle="{{ block.key }}">
+							<span class="cp-icon puny" aria-hidden="true">{{ (icons.toggle ?? '')|raw }}</span>
+							<span class="visually-hidden">{{ 'Toggle {heading}'|t('fields-library', {heading: block.label}) }}</span>
+						</button>
+					</craft-disclosure>
+				</div>
+				<ul id="{{ listId }}" class="sources-list">
+					{%- for component in block.members %}
+						{%- set isSelected = component.handle == selected and not listedVariant %}
+						<li>
+							<div class="source-item source-item--link">
+								<a href="{{ component.import ? boot.urls.imports ~ '/' ~ component.import ~ '/' ~ component.handle : boot.urls.presets ~ '/' ~ component.handle }}"{% if isSelected %} class="sel" aria-current="page"{% elseif component.openReviews %} class="has-badge"{% endif %} data-source-item data-fl-component="{{ component.handle }}">
+									{{- _self.icon(icons[component.handle] ?? '') -}}
+									<span class="label">{{ component.name|t('fields-library') }}</span>
+									{%- if component.origin and component.origin.detached %}
+										<span class="fl-nav-note">{{ 'Detached'|t('fields-library') }}</span>
+									{%- endif %}
+									{%- if component.openReviews and not isSelected %}
+										<span class="badge" aria-hidden="true">{{ component.openReviews }}</span>
+										<span class="visually-hidden">{{ '{num, plural, =1{# open review} other{# open reviews}}'|t('fields-library', {num: component.openReviews}) }}</span>
+									{%- endif %}
+								</a>
+							</div>
+						</li>
+						{#- A layer variant (a popup) is listed apart, after its component: its own grid, ?variant=. #}
+						{%- for layer in component.layers ?? [] %}
+							{%- set isLayerSelected = component.handle == selected and listedVariant == layer.name %}
+							<li>
+								<div class="source-item source-item--link">
+									<a href="{{ layer.url }}"{% if isLayerSelected %} class="sel" aria-current="page"{% endif %} data-source-item data-fl-component="{{ component.handle }}" data-fl-variant="{{ layer.name }}">
+										{{- _self.icon(icons[component.handle ~ '/' ~ layer.name] ?? icons[component.handle] ?? '') -}}
+										<span class="label">{{ layer.label|t('fields-library') }}</span>
+									</a>
+								</div>
+							</li>
+						{%- endfor %}
+					{%- endfor %}
+				</ul>
+			</li>
+		{%- endfor %}
+	</ul>
+</nav>

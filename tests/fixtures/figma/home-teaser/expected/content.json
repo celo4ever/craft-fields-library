@@ -1,0 +1,178 @@
+{
+    "contentModel": {
+        "engine": "modules",
+        "entryType": {
+            "handle": "fl_home_teaser_module",
+            "name": "Home · Teaser"
+        },
+        "fields": [
+            {
+                "field": "fl_heading_tag",
+                "handle": "fl_heading_tag",
+                "kit": "headingTag",
+                "label": "Title tag"
+            },
+            {
+                "field": "fl_inline_text",
+                "handle": "heading",
+                "kit": "inlineText",
+                "label": "Heading"
+            },
+            {
+                "field": "fl_excerpt",
+                "handle": "paragraph",
+                "kit": "longText",
+                "label": "Paragraph"
+            },
+            {
+                "field": "fl_link",
+                "handle": "meetPremium",
+                "kit": "link",
+                "label": "Meet Premium"
+            },
+            {
+                "field": "fl_image_video",
+                "handle": "video",
+                "kit": "image",
+                "label": "Video"
+            },
+            {
+                "field": "fl_image",
+                "handle": "videoPoster",
+                "kit": "poster",
+                "label": "Video poster"
+            },
+            {
+                "field": "fl_video_captions",
+                "handle": "videoCaptions",
+                "kit": "captions",
+                "label": "Video captions"
+            },
+            {
+                "field": "fl_video_mode",
+                "handle": "videoMode",
+                "kit": "videoMode",
+                "label": "Video plays as"
+            },
+            {
+                "field": "fl_video_link",
+                "handle": "videoLink",
+                "kit": "videoLink",
+                "label": "Video link"
+            },
+            {
+                "field": "fl_excerpt",
+                "handle": "figcaption",
+                "kit": "longText",
+                "label": "Figcaption"
+            }
+        ],
+        "lists": [],
+        "presetField": {
+            "handle": "fl_home_teaser_dropdown",
+            "name": "Home · Teaser Style"
+        }
+    },
+    "handle": "home-teaser",
+    "issues": [
+        {
+            "code": "model.image.sample",
+            "data": {},
+            "message": "“Video” previews with its Figma image, which the package ships as its sample when the snapshot kept its fill.",
+            "node": "video",
+            "severity": "info"
+        }
+    ],
+    "name": "Home · Teaser",
+    "props": {
+        "figcaption": {
+            "handle": "figcaption",
+            "kind": "longText",
+            "label": "Figcaption",
+            "node": "figcaption",
+            "nodes": [
+                "figcaption"
+            ],
+            "placeholder": "From design to editable content. See the workflow in action.",
+            "property": "Figcaption#192:12"
+        },
+        "heading": {
+            "handle": "heading",
+            "kind": "inlineText",
+            "label": "Heading",
+            "node": "heading",
+            "nodes": [
+                "heading"
+            ],
+            "placeholder": {
+                "html": "Figma designs.<br><span class=\"fl-mark-accent-gradient-on-dark\">Craft components.</span>"
+            },
+            "property": "Heading#192:0"
+        },
+        "meetPremium": {
+            "handle": "meetPremium",
+            "kind": "link",
+            "label": "Meet Premium",
+            "node": "meetPremium",
+            "placeholder": {
+                "label": "Meet Premium",
+                "url": "#"
+            }
+        },
+        "paragraph": {
+            "handle": "paragraph",
+            "kind": "longText",
+            "label": "Paragraph",
+            "node": "paragraph",
+            "nodes": [
+                "paragraph"
+            ],
+            "placeholder": "With Premium, export Figma frames into editable Craft components. Bring your design structure into the CMS without rebuilding it from scratch.",
+            "property": "Paragraph#192:3"
+        },
+        "video": {
+            "background": "fill",
+            "handle": "video",
+            "kind": "image",
+            "label": "Video",
+            "node": "video",
+            "placeholder": null,
+            "video": {
+                "captions": "videoCaptions",
+                "link": "videoLink",
+                "mode": "player",
+                "modeKey": "videoMode",
+                "poster": "videoPoster"
+            }
+        },
+        "videoCaptions": {
+            "handle": "videoCaptions",
+            "kind": "captions",
+            "label": "Video captions",
+            "node": "video",
+            "placeholder": null
+        },
+        "videoLink": {
+            "handle": "videoLink",
+            "kind": "videoLink",
+            "label": "Video link",
+            "node": "video",
+            "placeholder": null
+        },
+        "videoMode": {
+            "handle": "videoMode",
+            "kind": "videoMode",
+            "label": "Video plays as",
+            "node": "video",
+            "placeholder": null
+        },
+        "videoPoster": {
+            "handle": "videoPoster",
+            "kind": "poster",
+            "label": "Video poster",
+            "node": "video",
+            "placeholder": null
+        }
+    },
+    "schema": "figma-content@1"
+}

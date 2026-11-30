@@ -1,0 +1,27 @@
+{#-
+  nested-boxes · default. Generated from structure.json by Structure mode (docs/specs/STRUCTURE-MODE.md): change it in
+  the preset editor's Structure mode, never by hand.
+
+  Context: c (node classes), p (props), t, o, r, s, fl, meta. Every element renders through fl.attrs(c, '<id>'),
+  a text writes its tag with c.tag('<id>'), and each part renders only when it is visible and has content.
+-#}
+<section {{ fl.attrs(c, 'root') }}>
+	{% if c.visible('top') %}
+		<header {{ fl.attrs(c, 'top') }}>
+			{% if c.visible('kicker') and p.kicker is not empty %}<{{ c.tag('kicker') }} {{ fl.attrs(c, 'kicker') }}>{{ p.kicker|nl2br }}</{{ c.tag('kicker') }}>{% endif %}
+		</header>
+	{% endif %}
+	{% if c.visible('middle') %}
+		<article {{ fl.attrs(c, 'middle') }}>
+			{% if c.visible('inner') %}
+				<div {{ fl.attrs(c, 'inner') }}>
+					{% if c.visible('copy') and p.copy is not empty %}<{{ c.tag('copy') }} {{ fl.attrs(c, 'copy') }}>{{ p.copy|nl2br }}</{{ c.tag('copy') }}>{% endif %}
+				</div>
+			{% endif %}
+		</article>
+	{% endif %}
+	{% if c.visible('bottom') %}
+		<footer {{ fl.attrs(c, 'bottom') }}>
+		</footer>
+	{% endif %}
+</section>

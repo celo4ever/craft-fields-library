@@ -1,0 +1,43 @@
+{#-
+  feature · list.
+
+  An optional section heading above a numbered list of feature items, one per fl_features block: the
+  two-digit number ("01."), then the h3 title, description and link.
+
+  Context: c (node classes), p (props: heading.*, items with item.title|description|link), t, o, r, s,
+  fl, meta.
+  Nodes: section > heading (chip, title, subtitle, description), list > item > number, featureTitle,
+  featureDescription, link, the last three inside the 'text' node.
+  The item description is rich text, so it renders as a div although its node tag is 'p' (N3). The root
+  renders as a div.
+
+  The link takes no default style (its node has defaultStyle false).
+
+  The item title and description render only when they have text (N25). The heading description renders
+  in a div, never inside a p (N3). Links keep their URL suffix and editor-set attributes (N5).
+-#}
+<div {{ fl.attrs(c, 'section') }}>
+	{% block before %}{% endblock %}
+	{% include '_fl/_fragments/heading.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'heading'} only %}
+	<div {{ fl.attrs(c, 'list') }}>
+		{% for item in p.items %}
+			<div {{ fl.attrs(c, 'item') }}>
+				{% block item %}
+				<span {{ fl.attrs(c, 'number') }}>{{ loop.index < 10 ? '0' ~ loop.index : loop.index }}.</span>
+				<div {{ fl.attrs(c, 'text') }}>
+					{% if item.title is not null %}
+						<{{ c.tag('featureTitle') }} {{ fl.attrs(c, 'featureTitle') }}>{{ item.title }}</{{ c.tag('featureTitle') }}>
+					{% endif %}
+					{% if item.description is not null %}
+						<div {{ fl.attrs(c, 'featureDescription') }}>{{ item.description }}</div>
+					{% endif %}
+					{% if c.visible('link') %}
+						{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'link', link: item.link} only %}
+					{% endif %}
+				</div>
+				{% endblock %}
+			</div>
+		{% endfor %}
+	</div>
+	{% block after %}{% endblock %}
+</div>

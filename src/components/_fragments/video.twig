@@ -1,0 +1,82 @@
+{#-
+  Video fragment (manifest fragment 'video', resources/runtime/HOOKS.md §video): a video slot, as a player, a loop or
+  a YouTube or Vimeo embed.
+
+  Inputs: c, fl, meta, id (the video node id, or null for a video with no node of its own), and optionally:
+    name (the video's id after fl-{component}-{blockId}- when id is null), layer (true: the video is a layer under
+    its slot's content, which a loop lets clicks through), video (?AssetView, the slot's video), link (?EmbedView,
+    the slot's YouTube or Vimeo link), poster (?AssetView, an image), captions (?AssetView, a WebVTT file), mode
+    ('player' or 'loop', the block's «Plays as» or the design's; anything else is 'player'), control (true: the
+    design draws the play control a player starts with, outside this fragment), label (the video's accessible name),
+    decorative (true: hidden from assistive technology, unnamed, as a block's background video), dims (as the image
+    fragment's). Every element's look is its node's: the video {id}, a loop's pause control {id}.pause and its icons
+    ({id}.pauseIcon, {id}.resumeIcon), an embed's poster {id}.still, play control {id}.play and its icon {id}.playIcon,
+    and the provider's player {id}.frame.
+
+  The uploaded video wins over the link: a file of the site's own depends on no third party.
+
+  A player loads nothing until played (preload="none") and keeps its native controls, which the runtime takes away
+  when the slot's play control is in the page, so without the runtime it is still a player, though one its play
+  control covers where the design lays it over the video; its captions are its <track>. A loop plays by itself,
+  muted, with the pause control WCAG 2.2.2 asks for, the {id}.pause node, hidden until the runtime shows it, since it
+  works only with it, and paused under reduced motion; a slot without that node plays its video as a player.
+
+  An embed always plays as a player, since a provider's loop would load its iframe with the page and no pause control
+  of ours could stop it. It is its poster and the provider's player URL as data: the runtime puts the iframe its
+  <template> holds in the slot when a visitor plays it, so nothing of the provider loads before. Its play control is
+  the design's (control), else the {id}.play node, hidden until the runtime shows it. Its captions are the provider's.
+
+  Without a video or a link (a preview, whose sample is the poster frame, or a block with none) the poster, else the
+  slot's own image, renders through the image fragment with the node's classes, so the design shows and Verify
+  measures it.
+-#}
+{%- set video = video ?? null -%}
+{%- set link = link ?? null -%}
+{%- set poster = poster ?? null -%}
+{%- set id = id ?? null -%}
+{%- set has = id is not null and c ?? null -%}
+{#- A loop needs its pause control (WCAG 2.2.2), which is a node of the slot: a video with none plays as a player, with
+    its native controls. -#}
+{%- set requested = mode ?? 'player' -%}
+{%- set mode = requested == 'loop' and has and c.has(id ~ '.pause') ? 'loop' : 'player' -%}
+{%- set decorative = decorative ?? false -%}
+{%- set label = decorative ? '' : label ?? '' -%}
+{%- set layer = layer ?? false -%}
+{%- set domId = meta ?? null ? 'fl-' ~ meta.component ~ '-' ~ meta.blockId ~ '-' ~ (name ?? id ?? '')|replace({'.': '-'}) : null -%}
+{%- if video and video.url and video.isVideo() -%}
+{%- set withDims = (dims ?? true) and video.width and video.height -%}
+{%- set common = {id: domId, src: video.url, poster: poster and poster.url ? poster.src() : null, width: withDims ? video.width : null, height: withDims ? video.height : null, playsinline: true, aria: {label: label != '' ? label : null, hidden: decorative ? 'true' : null}} -%}
+{%- if mode == 'player' -%}
+<video {{ fl.attrs(c ?? null, id, {data: {'fl-video': 'player', 'fl-video-layer': layer ? true : null}} + common + {controls: true, preload: 'none'}) }}>
+{%- if captions ?? null and captions.url -%}<track kind="captions" src="{{ captions.url }}" label="{{ 'Captions'|t('fields-library') }}" default>{%- endif -%}
+</video>
+{%- else -%}
+{%- set pauseNode = id ~ '.pause' -%}
+<video {{ fl.attrs(c, id, {data: {'fl-video': 'loop'}} + common + {autoplay: true, muted: true, loop: true, preload: 'metadata'}) }}></video>
+<button {{ fl.attrs(c, pauseNode, {type: 'button', data: {'fl-video-pause': true}, aria: {controls: domId, pressed: 'false', label: 'Pause video'|t('fields-library')}, hidden: true}) }}>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" {{ fl.attrs(c, pauseNode ~ 'Icon', {'aria-hidden': 'true'}) }}><path d="M4 2h3v12H4zM9 2h3v12H9z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" {{ fl.attrs(c, id ~ '.resumeIcon', {'aria-hidden': 'true'}) }}><path d="M4 2.5v11l9-5.5z"/></svg>
+</button>
+{%- endif -%}
+{%- elseif link -%}
+{%- set still = poster and poster.url ? poster : (video and video.url ? video : null) -%}
+{%- set stillNode = has and c.has(id ~ '.still') ? id ~ '.still' : null -%}
+{%- set playNode = has and c.has(id ~ '.play') ? id ~ '.play' : null -%}
+{%- set playIconNode = has and c.has(id ~ '.playIcon') ? id ~ '.playIcon' : null -%}
+{%- set frameNode = has and c.has(id ~ '.frame') ? id ~ '.frame' : null -%}
+<div {{ fl.attrs(c ?? null, id, {id: domId, data: {'fl-video': 'embed', 'fl-video-src': link.src(), 'fl-video-title': label != '' ? label : '{provider} video'|t('fields-library', {provider: link.providerName()}), 'fl-video-layer': layer ? true : null}}) }}>
+{%- if still -%}
+{%- include '_fl/_fragments/image.twig' with {c: c ?? null, fl: fl, meta: meta ?? null, id: stillNode, asset: still, alt: '', dims: dims ?? true} only -%}
+{%- endif -%}
+{#- The design draws its play control only for a slot asked to play as a player (its template's condition). -#}
+{%- if not ((control ?? false) and requested == 'player') -%}
+<button {{ fl.attrs(c ?? null, playNode, {type: 'button', data: {'fl-video-play': true}, aria: {controls: domId, label: 'Play video'|t('fields-library')}, hidden: true}) }}>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" {{ fl.attrs(c ?? null, playIconNode, {'aria-hidden': 'true'}) }}><path d="M4 2.5v11l9-5.5z"/></svg>
+</button>
+{%- endif -%}
+{#- The provider's player, which the runtime puts in the slot when a visitor plays it (HOOKS.md §video). -#}
+<template data-fl-video-frame><iframe {{ fl.attrs(c ?? null, frameNode) }}></iframe></template>
+</div>
+{%- else -%}
+{%- include '_fl/_fragments/image.twig' with {c: c ?? null, fl: fl, meta: meta ?? null, id: id, asset: poster ?? video, alt: label, dims: dims ?? true} only -%}
+{%- endif -%}

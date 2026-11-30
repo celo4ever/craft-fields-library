@@ -1,0 +1,188 @@
+{
+    "component": "home-nav",
+    "handle": "default",
+    "name": "Default",
+    "variant": "default",
+    "uid": "8e8bb1b9-6886-43b4-8678-a94403195208",
+    "sortOrder": 1,
+    "isDefault": true,
+    "settings": {
+        "nodes": {
+            "container": {
+                "style": {
+                    "alignItems": "center",
+                    "containerDisplay": "flex",
+                    "flexDirection": "row",
+                    "flexGrow": {
+                        "lg": "fill"
+                    },
+                    "imageWidth": "full",
+                    "justifyContent": "between",
+                    "maxWidth": "section",
+                    "paddingX": {
+                        "base": "space-24",
+                        "lg": "space-53"
+                    }
+                }
+            },
+            "cta": {
+                "style": {
+                    "flexShrink": "shrink-0"
+                },
+                "ref": "048904d9-5bda-4ecc-9631-cd48f4c6582e"
+            },
+            "links": {
+                "style": {
+                    "alignItems": {
+                        "lg": "left"
+                    },
+                    "containerDisplay": {
+                        "lg": "flex"
+                    },
+                    "flexDirection": {
+                        "lg": "row"
+                    },
+                    "flexShrink": {
+                        "lg": "shrink-0"
+                    },
+                    "gap": {
+                        "lg": "space-35"
+                    },
+                    "visibility": {
+                        "base": "hidden",
+                        "lg": "visible"
+                    }
+                }
+            },
+            "logo": {
+                "style": {
+                    "flexShrink": "shrink-0",
+                    "textColor": "neutral-900",
+                    "textStyle": "logo",
+                    "textWrap": "nowrap"
+                }
+            },
+            "menuCta": {
+                "style": {
+                    "visibility": {
+                        "lg": "hidden"
+                    }
+                },
+                "ref": "048904d9-5bda-4ecc-9631-cd48f4c6582e"
+            },
+            "menuIcon": {
+                "style": {
+                    "cursor": "pointer",
+                    "flexShrink": "shrink-0",
+                    "imageHeight": "6",
+                    "imageWidth": "24px",
+                    "textColor": "neutral-900",
+                    "visibility": {
+                        "lg": "hidden"
+                    }
+                }
+            },
+            "menuIcon.drawing": {
+                "style": {
+                    "containerDisplay": {
+                        "base": "block",
+                        "inExpanded": "none"
+                    },
+                    "size": "full"
+                }
+            },
+            "menuIcon.openDrawing": {
+                "style": {
+                    "containerDisplay": {
+                        "base": "none",
+                        "inExpanded": "block"
+                    },
+                    "size": "full"
+                }
+            },
+            "menuLinks": {
+                "style": {
+                    "alignItems": "left",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "space-20",
+                    "visibility": {
+                        "lg": "hidden"
+                    }
+                }
+            },
+            "menuPanel": {
+                "style": {
+                    "alignItems": "left",
+                    "bgColor": "neutral-50",
+                    "containerDisplay": {
+                        "base": "flex",
+                        "closed": "none"
+                    },
+                    "flexDirection": "column",
+                    "gap": "space-20",
+                    "left": "0",
+                    "opacity": {
+                        "closed": "0",
+                        "starting": "0"
+                    },
+                    "paddingBottom": "space-24",
+                    "paddingLeft": "space-24",
+                    "paddingRight": "space-24",
+                    "paddingTop": "space-20",
+                    "position": "absolute",
+                    "right": "0",
+                    "top": "71px",
+                    "transition": "opacity",
+                    "transitionBehavior": "discrete",
+                    "transitionDuration": "200",
+                    "transitionEase": "out",
+                    "visibility": {
+                        "lg": "hidden"
+                    },
+                    "zIndex": "50"
+                }
+            },
+            "section": {
+                "style": {
+                    "alignItems": "center",
+                    "bgColor": "neutral-50",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "minHeight": {
+                        "lg": "110px"
+                    },
+                    "paddingY": {
+                        "base": "space-20",
+                        "lg": "space-35"
+                    },
+                    "position": "relative"
+                }
+            },
+            "textLink": {
+                "style": {
+                    "flexShrink": {
+                        "lg": "shrink-0"
+                    },
+                    "visibility": {
+                        "base": "hidden",
+                        "lg": "visible"
+                    }
+                },
+                "ref": "ac99d892-375e-40bf-b828-2492519f15c9"
+            },
+            "textLink2": {
+                "style": {
+                    "visibility": {
+                        "lg": "hidden"
+                    }
+                },
+                "ref": "ac99d892-375e-40bf-b828-2492519f15c9"
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

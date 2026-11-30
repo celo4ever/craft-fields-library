@@ -1,0 +1,40 @@
+{
+    "component": "button-style",
+    "handle": "secondary",
+    "name": "Secondary",
+    "variant": "default",
+    "uid": "37497ec2-6f0e-43d0-b78e-70eadd088944",
+    "sortOrder": 1,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "button": {
+                "style": {
+                    "textSize": "text-sm",
+                    "fontWeight": "semibold",
+                    "textColor": "ink-accent",
+                    "bgColor": {
+                        "base": "transparent",
+                        "hover": "ink-surface-accent"
+                    },
+                    "borderRadius": "full",
+                    "borderWidth": "thin",
+                    "borderColor": "ink-accent",
+                    "buttonSize": "library",
+                    "cursor": "pointer",
+                    "transition": "all",
+                    "transitionDuration": "200"
+                }
+            },
+            "icon": {
+                "style": {
+                    "visibility": "hidden"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

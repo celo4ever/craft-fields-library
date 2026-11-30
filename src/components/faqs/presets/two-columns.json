@@ -1,0 +1,176 @@
+{
+    "component": "faqs",
+    "handle": "two-columns",
+    "name": "Two Columns",
+    "variant": "two-columns",
+    "uid": "09c72879-f186-42e6-8134-b6df57140102",
+    "sortOrder": 1,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "section": {
+                "style": {
+                    "paddingX": "section",
+                    "maxWidth": "section",
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "xl"
+                }
+            },
+            "heading": {
+                "style": {
+                    "textAlign": "center",
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "alignItems": "center",
+                    "gap": "xs"
+                }
+            },
+            "heading.chip": {
+                "style": {
+                    "textStyle": "caption",
+                    "fontWeight": "semibold",
+                    "textTransform": "uppercase",
+                    "letterSpacing": "widest",
+                    "textColor": "ink-accent",
+                    "containerDisplay": "inline",
+                    "alignItems": "center",
+                    "gap": "1.5"
+                }
+            },
+            "heading.chipIcon": {
+                "style": {
+                    "imageWidth": "3.5",
+                    "imageHeight": "3.5"
+                }
+            },
+            "heading.title": {
+                "style": {
+                    "textStyle": "h2",
+                    "textColor": "ink"
+                }
+            },
+            "heading.subtitle": {
+                "style": {
+                    "textStyle": "body-lg",
+                    "fontWeight": "medium",
+                    "textColor": "ink-soft"
+                }
+            },
+            "heading.description": {
+                "style": {
+                    "textStyle": "body-md",
+                    "lineHeight": "relaxed",
+                    "textColor": "ink-muted"
+                }
+            },
+            "wrapper": {
+                "style": {
+                    "centerX": "auto"
+                }
+            },
+            "grid": {
+                "style": {
+                    "containerDisplay": "grid",
+                    "gap": "lg",
+                    "gridCols": {
+                        "lg": "2"
+                    }
+                }
+            },
+            "col": {
+                "style": {
+                    "spaceY": "6"
+                }
+            },
+            "card": {
+                "style": {
+                    "ground": "page",
+                    "bgColor": "white",
+                    "borderRadius": "lg",
+                    "borderWidth": "thin",
+                    "borderColor": "neutral-200"
+                }
+            },
+            "question": {
+                "style": {
+                    "textStyle": "body-md",
+                    "fontWeight": "semibold",
+                    "textAlign": "left",
+                    "textColor": "neutral-800",
+                    "paddingY": "md",
+                    "paddingX": "md",
+                    "imageWidth": "full",
+                    "containerDisplay": "flex",
+                    "alignItems": "center",
+                    "boxShadow": {
+                        "focus": "0px_0px_0px_2px_var(--fl-primary-500)"
+                    },
+                    "outlineStyle": "none",
+                    "cursor": "pointer"
+                }
+            },
+            "questionText": {
+                "style": {
+                    "marginRight": "4"
+                }
+            },
+            "questionIcon": {
+                "style": {
+                    "marginLeft": "auto",
+                    "imageWidth": "3.5",
+                    "imageHeight": "3.5",
+                    "flexShrink": "shrink-0",
+                    "svgFill": "current"
+                }
+            },
+            "questionIconBar": {
+                "style": {
+                    "containerDisplay": {
+                        "inExpanded": "none"
+                    }
+                }
+            },
+            "answerWrap": {
+                "style": {
+                    "overflow": "hidden",
+                    "containerDisplay": "grid",
+                    "gridRows": {
+                        "base": "1fr",
+                        "closed": "0fr"
+                    },
+                    "transition": "all",
+                    "transitionDuration": "300",
+                    "cssVisibility": {
+                        "closed": "invisible"
+                    }
+                }
+            },
+            "answerClip": {
+                "style": {
+                    "minHeight": "0",
+                    "overflow": "hidden"
+                }
+            },
+            "answerInner": {
+                "style": {
+                    "paddingX": "md",
+                    "paddingBottom": "md"
+                }
+            },
+            "answer": {
+                "style": {
+                    "textStyle": "body-md",
+                    "lineHeight": "relaxed",
+                    "textColor": "neutral-500"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

@@ -1,0 +1,2 @@
+400
+{"ok":false,"errors":[{"path":"settings.nodes.title","code":"unknown_node","message":"Variant 'default' has no node 'title'."},{"path":"settings.nodes.ghost","code":"unknown_node","message":"Variant 'default' has no node 'ghost'."}]}

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="{{ craft.app.language|split('-')|first }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ siteName }}{% endblock %}</title>
+    {{ fl.brandFonts() }}
+    {{ fl.favicon() }}
+    {# false: the CSS loads before the first paint, so the page never shifts when it arrives. #}
+    {{ craft.vite.script('src/js/app.js', false) }}
+  </head>
+  <body class="antialiased">
+    {# The header and footer chosen in Fields Library › Settings (the library's by default); a page template sets globalComponents to show others, false for none. #}
+    {% set globalComponents = fl.siteGlobals()|merge(globalComponents ?? {}) %}
+    <header class="contents">{% if globalComponents.nav %}{{ fl.renderGlobal(globalComponents.nav) }}{% endif %}</header>
+    <main>{% block content %}{% endblock %}</main>
+    {% if globalComponents.footer %}{{ fl.renderGlobal(globalComponents.footer) }}{% endif %}
+    {# The site-wide popups of «Library · Popups», while Fields Library › Settings shows them; a page template sets sitePopups to false to leave them out. #}
+    {% if sitePopups ?? true %}{{ fl.sitePopups() }}{% endif %}
+  </body>
+</html>

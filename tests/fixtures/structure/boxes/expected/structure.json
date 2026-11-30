@@ -1,0 +1,58 @@
+{
+    "schema": "fields-library-structure@1",
+    "handle": "nested-boxes",
+    "name": "Nested boxes",
+    "engine": "sections",
+    "root": {
+        "id": "root",
+        "kind": "box",
+        "tag": "section",
+        "label": "Section",
+        "children": [
+            {
+                "id": "top",
+                "kind": "box",
+                "tag": "header",
+                "label": "Top",
+                "children": [
+                    {
+                        "id": "kicker",
+                        "kind": "text",
+                        "tag": "span",
+                        "label": "Kicker"
+                    }
+                ]
+            },
+            {
+                "id": "middle",
+                "kind": "box",
+                "tag": "article",
+                "label": "Middle",
+                "children": [
+                    {
+                        "id": "inner",
+                        "kind": "box",
+                        "tag": "div",
+                        "label": "Inner",
+                        "children": [
+                            {
+                                "id": "copy",
+                                "kind": "longText",
+                                "tag": "p",
+                                "label": "Copy"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "bottom",
+                "kind": "box",
+                "tag": "footer",
+                "label": "Bottom",
+                "children": []
+            }
+        ]
+    },
+    "retired": []
+}

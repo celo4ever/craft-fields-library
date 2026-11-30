@@ -1,0 +1,158 @@
+{
+    "component": "footer",
+    "handle": "spacious-horizontal-none",
+    "variant": "default",
+    "uid": "c266116a-0c77-4de4-929c-88d3026d5a9f",
+    "shippedHash": "b57ab8aab2f9398ada526c22ab92e933d71cf5ed",
+    "settings": {
+        "nodes": {
+            "columnHeader": {
+                "style": {
+                    "fontWeight": "semibold",
+                    "marginBottom": {
+                        "base": "sm",
+                        "md": "md"
+                    },
+                    "textColor": "neutral-800",
+                    "textSize": "body-md"
+                }
+            },
+            "columnList": {
+                "style": {
+                    "spaceY": "1",
+                    "textSize": "body-sm"
+                }
+            },
+            "columnList.link": {
+                "style": {
+                    "textDecoration": "hover",
+                    "transition": "default"
+                }
+            },
+            "columnsCol": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "flexWrap": "wrap",
+                    "gap": "md",
+                    "imageWidth": {
+                        "base": "full",
+                        "md": "45%"
+                    },
+                    "justifyContent": "between"
+                }
+            },
+            "copyright": {
+                "style": {
+                    "textColor": "neutral-500",
+                    "textSize": "body-sm"
+                }
+            },
+            "footer": {
+                "style": {
+                    "bgColor": "white",
+                    "paddingTop": "xl"
+                }
+            },
+            "footerBottom": {
+                "style": {
+                    "alignItems": "center",
+                    "containerDisplay": "flex",
+                    "flexDirection": {
+                        "base": "column",
+                        "md": "row"
+                    },
+                    "gap": "sm",
+                    "justifyContent": "between",
+                    "paddingY": "md"
+                }
+            },
+            "grid": {
+                "style": {
+                    "alignItems": "left",
+                    "borderColor": "neutral-400/30",
+                    "borderWidthBottom": "thin",
+                    "containerDisplay": "flex",
+                    "flexDirection": {
+                        "base": "column",
+                        "md": "row"
+                    },
+                    "gap": "lg",
+                    "justifyContent": "between",
+                    "paddingY": "lg",
+                    "textColor": "neutral-500"
+                }
+            },
+            "logo": {
+                "style": {
+                    "imageHeight": "12",
+                    "imageWidth": "auto"
+                }
+            },
+            "newsletterButton": {
+                "style": {
+                    "contentAlign": "center"
+                }
+            },
+            "newsletterCol": {
+                "style": {
+                    "visibility": "hidden"
+                }
+            },
+            "newsletterDescription": {
+                "style": {
+                    "marginTop": "3",
+                    "textSize": "body-sm"
+                }
+            },
+            "newsletterForm": {
+                "style": {
+                    "alignItems": "center",
+                    "containerDisplay": "flex",
+                    "marginTop": "md"
+                }
+            },
+            "newsletterInput": {
+                "extra": "outline-none",
+                "style": {
+                    "bgColor": "white",
+                    "borderColor": "neutral-200",
+                    "borderWidth": "thin",
+                    "imageHeight": "9",
+                    "paddingX": "3"
+                }
+            },
+            "newsletterTitle": {
+                "style": {
+                    "textColor": "neutral-800",
+                    "textSize": "body-lg"
+                }
+            },
+            "privacyNav": {
+                "style": {
+                    "alignItems": "center",
+                    "containerDisplay": "flex",
+                    "gap": "md"
+                }
+            },
+            "privacyNav.link": {
+                "style": {
+                    "textColor": "neutral-500",
+                    "textSize": "body-sm"
+                }
+            },
+            "socialIcon": {
+                "style": {
+                    "imageHeight": "6",
+                    "imageWidth": "6"
+                }
+            }
+        },
+        "toggles": {
+            "social": true,
+            "socialBottom": true
+        },
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

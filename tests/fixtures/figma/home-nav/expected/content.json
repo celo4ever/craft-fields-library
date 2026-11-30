@@ -1,0 +1,115 @@
+{
+    "contentModel": {
+        "engine": "globals",
+        "fields": [
+            {
+                "field": "fl_inline_text",
+                "handle": "logo",
+                "kit": "inlineText",
+                "label": "Logo"
+            },
+            {
+                "field": "fl_home_nav_links",
+                "handle": "fl_home_nav_links",
+                "kit": "list",
+                "label": "Links"
+            },
+            {
+                "field": "fl_link",
+                "handle": "cta",
+                "kit": "link",
+                "label": "CTA"
+            }
+        ],
+        "globalSet": {
+            "handle": "fl_home_nav",
+            "name": "Home · Nav"
+        },
+        "lists": [
+            {
+                "entryType": {
+                    "handle": "fl_home_nav_text_link_item",
+                    "name": "Home · Nav · Text link"
+                },
+                "field": {
+                    "handle": "fl_home_nav_links",
+                    "name": "Home · Nav · Links"
+                },
+                "fields": [
+                    {
+                        "field": "fl_link",
+                        "handle": "textLink",
+                        "kit": "link",
+                        "label": "Text link"
+                    }
+                ],
+                "prop": "links2"
+            }
+        ],
+        "presetField": {
+            "handle": "fl_home_nav_dropdown",
+            "name": "Home · Nav Style"
+        }
+    },
+    "handle": "home-nav",
+    "issues": [],
+    "name": "Home · Nav",
+    "props": {
+        "cta": {
+            "handle": "cta",
+            "kind": "link",
+            "label": "CTA",
+            "node": "cta",
+            "placeholder": {
+                "label": "Find your plan",
+                "url": "#"
+            }
+        },
+        "links2": {
+            "handle": "fl_home_nav_links",
+            "items": {
+                "textLink": {
+                    "handle": "textLink",
+                    "kind": "link",
+                    "label": "Text link",
+                    "node": "textLink",
+                    "placeholder": {
+                        "label": "The library",
+                        "url": "#"
+                    }
+                }
+            },
+            "kind": "list",
+            "label": "Links",
+            "node": "textLink",
+            "placeholder": [
+                {
+                    "textLink": {
+                        "label": "The library",
+                        "url": "#"
+                    }
+                },
+                {
+                    "textLink": {
+                        "label": "Figma to Craft",
+                        "url": "#"
+                    }
+                }
+            ]
+        },
+        "logo": {
+            "handle": "logo",
+            "kind": "inlineText",
+            "label": "Logo",
+            "node": "logo",
+            "nodes": [
+                "logo"
+            ],
+            "placeholder": {
+                "html": "Fields <span class=\"fl-mark-logo-light\">Library</span><span class=\"fl-mark-accent\">.</span>"
+            },
+            "property": "Logo#186:1"
+        }
+    },
+    "schema": "figma-content@1"
+}

@@ -1,0 +1,19 @@
+{#-
+  The footer's divider and bottom bar: the copyright, the privacy links and the social icons again. The divider renders
+  only while its node has classes, so its classes double as its toggle; the copyright line is the translatable
+  '© {year} {holder}. All rights reserved.' with the company's name as holder.
+
+  Inputs: c, p (copyright, privacyLinks, social), t (socialBottom), fl, meta.
+-#}
+{% if fl.cls(c, 'footerHr') %}
+	<hr {{ fl.attrs(c, 'footerHr') }}/>
+{% endif %}
+<div {{ fl.attrs(c, 'footerBottom') }}>
+	{% if c.visible('copyright') and p.copyright is not null %}
+		<{{ c.tag('copyright') }} {{ fl.attrs(c, 'copyright') }}>{{ '© {year} {holder}. All rights reserved.'|t('fields-library', {year: 'now'|date('Y'), holder: p.copyright}) }}</{{ c.tag('copyright') }}>
+	{% endif %}
+	{% include '_fl/_fragments/links.twig' with {c: c, fl: fl, meta: meta, id: 'privacyNav', links: p.privacyLinks} only %}
+	{% if t.socialBottom and c.visible('socialRowBottom') %}
+		<div {{ fl.attrs(c, 'socialRowBottom') }}>{% include '_fl/footer/templates/_social.twig' with {c: c, p: p, fl: fl, meta: meta} only %}</div>
+	{% endif %}
+</div>

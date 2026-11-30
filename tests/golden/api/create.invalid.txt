@@ -1,0 +1,2 @@
+400
+{"ok":false,"errors":[{"path":"handle","code":"invalid_value","message":"The handle must match ^[a-z][a-z0-9-]*$ and be at most 64 characters."}]}

@@ -1,0 +1,24 @@
+{#-
+  nav · the mobile bar shared by the three variants, inside the nav's container, with the hooks of
+  resources/runtime/HOOKS.md §1.3: the CTA again when 'ctaMobile' is on (the desktop cta node) and the hamburger,
+  which opens the mobile menu (_menu.twig).
+
+  Inputs: c, p, t, s, fl, meta (the nav template's context) and menuId, the menu's id from meta.blockId.
+
+  The hamburger is a type="button" disclosure (N10): aria-controls names the menu and aria-expanded says whether it
+  is open, which the runtime keeps in sync; it has no text, so the translatable 'Menu' names it. It carries the
+  runtime hook (H), with no onclick handler. Its bars turn into a cross by their own Open look.
+-#}
+{%- set menuOpen = 'mobileMenuOpen' in s -%}
+<div {{ fl.attrs(c, 'mobileBar') }}>
+	{% if t.ctaMobile %}
+		<div {{ fl.attrs(c, 'mobileCtaWrap') }}>
+			{% include '_fl/nav/templates/_cta.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'cta'} only %}
+		</div>
+	{% endif %}
+	<button {{ fl.attrs(c, 'mobileToggle', {type: 'button', 'data-fl-toggle': menuId, 'aria-controls': menuId, 'aria-expanded': menuOpen ? 'true' : 'false', 'aria-label': 'Menu'|t('fields-library')}) }}>
+		<span {{ fl.attrs(c, 'barTop', {'data-fl-bar': '1'}) }}></span>
+		<span {{ fl.attrs(c, 'barMiddle', {'data-fl-bar': '2'}) }}></span>
+		<span {{ fl.attrs(c, 'barBottom', {'data-fl-bar': '3'}) }}></span>
+	</button>
+</div>

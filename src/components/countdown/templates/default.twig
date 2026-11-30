@@ -1,0 +1,43 @@
+{#-
+  countdown · default.
+
+  An optional section heading above the time left until p.ends: one unit per days, hours, minutes and seconds, each its
+  number (data-fl-countdown-unit, drawn by the server at render time) and its label, in a timer the runtime counts down
+  every second (resources/runtime/HOOKS.md §16); the pause control beside them (WCAG 2.2.2); the block's message, which
+  its preset shows once it has ended; and its button. A countdown already ended when the page renders is marked
+  data-fl-ended and renders no pause control.
+
+  Context: c (node classes), p (props: heading.*, ends, endedText, button), t, o, r, s, fl, meta.
+  Nodes: section > heading, clock > units > (days|hours|minutes|seconds)Unit > Value, Label; countdown.pause; message;
+  button.
+-#}
+{%- set ended = p.ends is not null and p.ends.ended -%}
+{%- set parts = p.ends is not null ? p.ends.parts(c.visible('daysUnit')) : {days: '0', hours: '00', minutes: '00', seconds: '00'} -%}
+<div {{ fl.attrs(c, 'section', {'data-fl-countdown': p.ends is not null, 'data-fl-countdown-end': p.ends is not null ? p.ends.iso : null, 'data-fl-ended': ended}) }}>
+	{% block before %}{% endblock %}
+	{% include '_fl/_fragments/heading.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'heading'} only %}
+	{%- if c.visible('clock') %}
+	<div {{ fl.attrs(c, 'clock') }}>
+		<div {{ fl.attrs(c, 'units', {role: 'timer'}) }}>
+			{% for unit, label in {days: 'Days'|t('fields-library'), hours: 'Hours'|t('fields-library'), minutes: 'Minutes'|t('fields-library'), seconds: 'Seconds'|t('fields-library')} %}
+				{%- if c.visible(unit ~ 'Unit') %}
+				<div {{ fl.attrs(c, unit ~ 'Unit') }}>
+					<span {{ fl.attrs(c, unit ~ 'Value', {'data-fl-countdown-unit': unit}) }}>{{ parts[unit] }}</span>
+					<span {{ fl.attrs(c, unit ~ 'Label') }}>{{ label }}</span>
+				</div>
+				{%- endif %}
+			{% endfor %}
+		</div>
+		{%- if not ended %}
+		{% include '_fl/_fragments/marquee-control.twig' with {c: c, fl: fl, id: 'countdown', hook: 'countdown', label: 'Pause countdown'|t('fields-library')} only %}
+		{%- endif %}
+	</div>
+	{%- endif %}
+	{% if p.endedText is not null %}
+		<{{ c.tag('message') }} {{ fl.attrs(c, 'message') }}>{{ p.endedText }}</{{ c.tag('message') }}>
+	{% endif %}
+	{% if c.visible('button') %}
+		{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'button', link: p.button} only %}
+	{% endif %}
+	{% block after %}{% endblock %}
+</div>

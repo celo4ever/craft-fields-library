@@ -1,0 +1,219 @@
+{
+    "component": "footer",
+    "handle": "split-image",
+    "name": "Split with image",
+    "variant": "default",
+    "uid": "692226fb-5827-48ce-831f-db4f3d57b034",
+    "sortOrder": 4,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "footer": {
+                "style": {
+                    "bgColor": "white",
+                    "ground": "page",
+                    "containerDisplay": "flex",
+                    "flexDirection": {
+                        "base": "column",
+                        "lg": "row"
+                    }
+                }
+            },
+            "imagePanel": {
+                "style": {
+                    "imageWidth": {
+                        "lg": "2/5"
+                    },
+                    "imageHeight": {
+                        "base": "32",
+                        "lg": "auto"
+                    },
+                    "flexShrink": "shrink-0"
+                }
+            },
+            "container": {
+                "style": {
+                    "flexGrow": "fill",
+                    "paddingY": "xl",
+                    "paddingX": "section",
+                    "maxWidth": "section",
+                    "centerX": "auto"
+                }
+            },
+            "grid": {
+                "style": {
+                    "containerDisplay": "grid",
+                    "gridCols": {
+                        "base": "1",
+                        "sm": "2"
+                    },
+                    "gap": "xl"
+                }
+            },
+            "logo": {
+                "style": {
+                    "imageHeight": "12",
+                    "imageWidth": "auto",
+                    "visibility": "hidden"
+                }
+            },
+            "contact": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "xs"
+                }
+            },
+            "contactLabel": {
+                "style": {
+                    "textStyle": "caption",
+                    "textTransform": "uppercase",
+                    "letterSpacing": "widest",
+                    "textColor": "ink-muted"
+                }
+            },
+            "phone": {
+                "style": {
+                    "textStyle": "h3",
+                    "fontWeight": "medium",
+                    "textColor": "ink-strong"
+                }
+            },
+            "email": {
+                "style": {
+                    "textStyle": "body-md",
+                    "fontWeight": "medium",
+                    "textColor": "ink-strong",
+                    "marginTop": "sm"
+                }
+            },
+            "address": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "textColor": "ink-muted"
+                }
+            },
+            "description": {
+                "style": {
+                    "marginTop": "lg",
+                    "textSize": "text-sm",
+                    "lineHeight": "1.7143",
+                    "textColor": "ink-muted",
+                    "maxWidth": "384px"
+                }
+            },
+            "socialRow": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "alignItems": "center",
+                    "gap": "md",
+                    "marginTop": "lg"
+                }
+            },
+            "socialIcon": {
+                "style": {
+                    "imageWidth": "6",
+                    "imageHeight": "6",
+                    "textColor": {
+                        "base": "ink-soft",
+                        "hover": "ink-accent"
+                    },
+                    "transition": "colors"
+                }
+            },
+            "columnsCol": {
+                "style": {
+                    "containerDisplay": "grid",
+                    "gridCols": {
+                        "base": "1",
+                        "sm": "2"
+                    },
+                    "gap": "lg"
+                }
+            },
+            "columnHeader": {
+                "style": {
+                    "textStyle": "body-md",
+                    "fontWeight": "semibold",
+                    "textColor": "ink-strong",
+                    "marginBottom": "md"
+                }
+            },
+            "columnList": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "spaceY": "2"
+                }
+            },
+            "columnList.link": {
+                "style": {
+                    "textColor": {
+                        "base": "ink-muted",
+                        "hover": "ink-strong"
+                    },
+                    "transition": "colors"
+                }
+            },
+            "footerBottom": {
+                "style": {
+                    "marginTop": "xl",
+                    "containerDisplay": "flex",
+                    "flexDirection": {
+                        "base": "column",
+                        "sm": "row"
+                    },
+                    "justifyContent": "between",
+                    "alignItems": {
+                        "base": "left",
+                        "sm": "center"
+                    },
+                    "gap": "sm",
+                    "paddingTop": "lg",
+                    "borderWidthTop": "thin",
+                    "borderColor": "neutral-200"
+                }
+            },
+            "copyright": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "textColor": "ink-muted",
+                    "order": {
+                        "sm": "last"
+                    }
+                }
+            },
+            "privacyNav": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "flexWrap": "wrap",
+                    "alignItems": "center",
+                    "gap": "md"
+                }
+            },
+            "privacyNav.link": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "textColor": {
+                        "base": "ink-muted",
+                        "hover": "ink-strong"
+                    },
+                    "transition": "colors"
+                }
+            },
+            "socialRowBottom": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "alignItems": "center",
+                    "gap": "md"
+                }
+            }
+        },
+        "toggles": {
+            "social": true,
+            "socialBottom": false
+        },
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

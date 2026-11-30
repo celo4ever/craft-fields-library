@@ -1,0 +1,2455 @@
+{
+    "handle": "home-entries",
+    "issues": [
+        {
+            "code": "interpret.list.found",
+            "data": {
+                "count": 3
+            },
+            "message": "3 items “Article” become the list “Articles”: a Matrix field with one entry per item, the first item its template.",
+            "node": "article",
+            "severity": "info"
+        }
+    ],
+    "name": "Home · Entries",
+    "nodes": [
+        {
+            "children": [
+                "container"
+            ],
+            "figmaId": {
+                "base": "143:134",
+                "lg": "93:23"
+            },
+            "id": "section",
+            "label": "Home · Entries",
+            "layout": {
+                "base": {
+                    "align": "center",
+                    "clips": false,
+                    "crossGap": null,
+                    "direction": "column",
+                    "gap": 0.0,
+                    "justify": "start",
+                    "mode": "flex",
+                    "padding": [
+                        0.0,
+                        0.0,
+                        56.0,
+                        0.0
+                    ],
+                    "variables": {
+                        "crossGap": null,
+                        "gap": null,
+                        "padding": [
+                            null,
+                            null,
+                            "VariableID:38:43",
+                            null
+                        ]
+                    },
+                    "wrap": false
+                },
+                "lg": {
+                    "align": "center",
+                    "clips": false,
+                    "crossGap": null,
+                    "direction": "column",
+                    "gap": 0.0,
+                    "justify": "start",
+                    "mode": "flex",
+                    "padding": [
+                        0.0,
+                        0.0,
+                        130.0,
+                        0.0
+                    ],
+                    "variables": {
+                        "crossGap": null,
+                        "gap": null,
+                        "padding": [
+                            null,
+                            null,
+                            "VariableID:130:11",
+                            null
+                        ]
+                    },
+                    "wrap": false
+                }
+            },
+            "modes": {
+                "base": {
+                    "VariableCollectionId:38:59": "38:4"
+                }
+            },
+            "paint": {
+                "base": {
+                    "effects": [],
+                    "fills": [
+                        {
+                            "hex": "#fafaf8",
+                            "opacity": 1.0,
+                            "type": "solid",
+                            "variable": "VariableID:38:13"
+                        }
+                    ],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": true
+                },
+                "lg": {
+                    "effects": [],
+                    "fills": [
+                        {
+                            "hex": "#fafaf8",
+                            "opacity": 1.0,
+                            "type": "solid",
+                            "variable": "VariableID:38:13"
+                        }
+                    ],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": true
+                }
+            },
+            "parent": null,
+            "role": "container",
+            "size": {
+                "base": {
+                    "absolute": false,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 806.63,
+                        "w": 390.0,
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 390.0,
+                        "sizing": "fixed"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 806.63,
+                        "sizing": "hug"
+                    }
+                },
+                "lg": {
+                    "absolute": false,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 1028.0,
+                        "w": 1068.0,
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 1068.0,
+                        "sizing": "fixed"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 1028.0,
+                        "sizing": "hug"
+                    }
+                }
+            },
+            "tag": "div"
+        },
+        {
+            "children": [
+                "headingRow",
+                "demoPanel",
+                "articles"
+            ],
+            "figmaId": {
+                "base": "251:939",
+                "lg": "251:932"
+            },
+            "id": "container",
+            "label": "Container",
+            "layout": {
+                "base": {
+                    "align": "center",
+                    "clips": false,
+                    "crossGap": null,
+                    "direction": "column",
+                    "gap": 32.0,
+                    "justify": "start",
+                    "mode": "flex",
+                    "padding": [
+                        0.0,
+                        24.0,
+                        0.0,
+                        24.0
+                    ],
+                    "variables": {
+                        "crossGap": null,
+                        "gap": "VariableID:38:32",
+                        "padding": [
+                            null,
+                            "VariableID:38:40",
+                            null,
+                            "VariableID:38:40"
+                        ]
+                    },
+                    "wrap": false
+                },
+                "lg": {
+                    "align": "center",
+                    "clips": false,
+                    "crossGap": null,
+                    "direction": "column",
+                    "gap": 52.0,
+                    "justify": "start",
+                    "mode": "flex",
+                    "padding": [
+                        0.0,
+                        53.0,
+                        0.0,
+                        53.0
+                    ],
+                    "variables": {
+                        "crossGap": null,
+                        "gap": "VariableID:130:9",
+                        "padding": [
+                            null,
+                            "VariableID:157:367",
+                            null,
+                            "VariableID:157:367"
+                        ]
+                    },
+                    "wrap": false
+                }
+            },
+            "paint": {
+                "base": {
+                    "effects": [],
+                    "fills": [],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": true
+                },
+                "lg": {
+                    "effects": [],
+                    "fills": [],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": true
+                }
+            },
+            "parent": "section",
+            "role": "container",
+            "size": {
+                "base": {
+                    "absolute": false,
+                    "alignSelf": "stretch",
+                    "box": {
+                        "h": 750.63,
+                        "w": 390.0,
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 390.0,
+                        "sizing": "fill"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": 1280.0,
+                    "maxWidthVariable": "VariableID:246:2",
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 750.63,
+                        "sizing": "hug"
+                    }
+                },
+                "lg": {
+                    "absolute": false,
+                    "alignSelf": "stretch",
+                    "box": {
+                        "h": 898.0,
+                        "w": 1068.0,
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 1068.0,
+                        "sizing": "fill"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": 1280.0,
+                    "maxWidthVariable": "VariableID:246:2",
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 898.0,
+                        "sizing": "hug"
+                    }
+                }
+            },
+            "tag": "div"
+        },
+        {
+            "children": [
+                "heading",
+                "subtitle"
+            ],
+            "figmaId": {
+                "base": "143:135",
+                "lg": "93:24"
+            },
+            "id": "headingRow",
+            "label": "Heading row",
+            "layout": {
+                "base": {
+                    "align": "start",
+                    "clips": true,
+                    "crossGap": null,
+                    "direction": "column",
+                    "gap": 12.0,
+                    "justify": "start",
+                    "mode": "flex",
+                    "padding": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "variables": {
+                        "crossGap": null,
+                        "gap": "VariableID:38:38",
+                        "padding": [
+                            null,
+                            null,
+                            null,
+                            null
+                        ]
+                    },
+                    "wrap": false
+                },
+                "lg": {
+                    "align": "start",
+                    "clips": true,
+                    "crossGap": null,
+                    "direction": "row",
+                    "gap": 30.0,
+                    "justify": "start",
+                    "mode": "flex",
+                    "padding": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "variables": {
+                        "crossGap": null,
+                        "gap": "VariableID:130:7",
+                        "padding": [
+                            null,
+                            null,
+                            null,
+                            null
+                        ]
+                    },
+                    "wrap": false
+                }
+            },
+            "paint": {
+                "base": {
+                    "effects": [],
+                    "fills": [],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": true
+                },
+                "lg": {
+                    "effects": [],
+                    "fills": [],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": true
+                }
+            },
+            "parent": "container",
+            "role": "container",
+            "size": {
+                "base": {
+                    "absolute": false,
+                    "alignSelf": "stretch",
+                    "box": {
+                        "h": 126.0,
+                        "w": 342.0,
+                        "x": 24.0,
+                        "y": 0.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 342.0,
+                        "sizing": "fill"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 126.0,
+                        "sizing": "hug"
+                    }
+                },
+                "lg": {
+                    "absolute": false,
+                    "alignSelf": "stretch",
+                    "box": {
+                        "h": 50.0,
+                        "w": 962.0,
+                        "x": 53.0,
+                        "y": 0.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 962.0,
+                        "sizing": "fill"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 50.0,
+                        "sizing": "hug"
+                    }
+                }
+            },
+            "tag": "div"
+        },
+        {
+            "children": [],
+            "content": "Components for your entries.",
+            "figmaId": {
+                "base": "143:136",
+                "lg": "93:25"
+            },
+            "id": "heading",
+            "label": "Heading",
+            "paint": {
+                "base": {
+                    "effects": [],
+                    "fills": [
+                        {
+                            "hex": "#20211f",
+                            "opacity": 1.0,
+                            "type": "solid",
+                            "variable": "VariableID:38:22"
+                        }
+                    ],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "outside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": false
+                },
+                "lg": {
+                    "effects": [],
+                    "fills": [
+                        {
+                            "hex": "#20211f",
+                            "opacity": 1.0,
+                            "type": "solid",
+                            "variable": "VariableID:38:22"
+                        }
+                    ],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "outside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": false
+                }
+            },
+            "parent": "headingRow",
+            "references": {
+                "characters": "Heading#191:0"
+            },
+            "role": "text",
+            "size": {
+                "base": {
+                    "absolute": false,
+                    "alignSelf": "stretch",
+                    "box": {
+                        "h": 64.0,
+                        "w": 342.0,
+                        "x": 24.0,
+                        "y": 0.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 342.0,
+                        "sizing": "fill"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 64.0,
+                        "sizing": "hug"
+                    }
+                },
+                "lg": {
+                    "absolute": false,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 48.0,
+                        "w": 641.0,
+                        "x": 53.0,
+                        "y": 0.0
+                    },
+                    "grow": true,
+                    "h": {
+                        "px": 641.0,
+                        "sizing": "fill"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 48.0,
+                        "sizing": "hug"
+                    }
+                }
+            },
+            "tag": "h2",
+            "text": {
+                "base": {
+                    "align": "left",
+                    "alignV": "top",
+                    "autoResize": "height",
+                    "case": "none",
+                    "color": {
+                        "hex": "#20211f",
+                        "opacity": 1.0,
+                        "type": "solid",
+                        "variable": "VariableID:38:22"
+                    },
+                    "decoration": "none",
+                    "family": "DM Sans",
+                    "letterSpacingPx": -1.8,
+                    "lineHeight": {
+                        "unit": "percent",
+                        "value": 107.0
+                    },
+                    "mixed": false,
+                    "sizePx": 30.0,
+                    "style": "h2",
+                    "weight": 400
+                },
+                "lg": {
+                    "align": "left",
+                    "alignV": "top",
+                    "autoResize": "height",
+                    "case": "none",
+                    "color": {
+                        "hex": "#20211f",
+                        "opacity": 1.0,
+                        "type": "solid",
+                        "variable": "VariableID:38:22"
+                    },
+                    "decoration": "none",
+                    "family": "DM Sans",
+                    "letterSpacingPx": -2.69,
+                    "lineHeight": {
+                        "unit": "percent",
+                        "value": 107.0
+                    },
+                    "mixed": false,
+                    "sizePx": 44.86,
+                    "style": "h2",
+                    "weight": 400
+                }
+            }
+        },
+        {
+            "children": [],
+            "content": "Heroes, calls to action, content blocks, and tabs.\nBuilt to work together. Ready for your content.",
+            "figmaId": {
+                "base": "143:137",
+                "lg": "93:26"
+            },
+            "id": "subtitle",
+            "label": "Subtitle",
+            "paint": {
+                "base": {
+                    "effects": [],
+                    "fills": [
+                        {
+                            "hex": "#6d706b",
+                            "opacity": 1.0,
+                            "type": "solid",
+                            "variable": "VariableID:38:18"
+                        }
+                    ],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "outside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": false
+                },
+                "lg": {
+                    "effects": [],
+                    "fills": [
+                        {
+                            "hex": "#6d706b",
+                            "opacity": 1.0,
+                            "type": "solid",
+                            "variable": "VariableID:38:18"
+                        }
+                    ],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "outside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": false
+                }
+            },
+            "parent": "headingRow",
+            "references": {
+                "characters": "Subtitle#191:3"
+            },
+            "role": "text",
+            "size": {
+                "base": {
+                    "absolute": false,
+                    "alignSelf": "stretch",
+                    "box": {
+                        "h": 50.0,
+                        "w": 342.0,
+                        "x": 24.0,
+                        "y": 76.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 342.0,
+                        "sizing": "fill"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 50.0,
+                        "sizing": "hug"
+                    }
+                },
+                "lg": {
+                    "absolute": false,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 50.0,
+                        "w": 291.0,
+                        "x": 724.0,
+                        "y": 0.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 291.0,
+                        "sizing": "fixed"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 50.0,
+                        "sizing": "hug"
+                    }
+                }
+            },
+            "tag": "p",
+            "text": {
+                "base": {
+                    "align": "left",
+                    "alignV": "top",
+                    "autoResize": "height",
+                    "case": "none",
+                    "color": {
+                        "hex": "#6d706b",
+                        "opacity": 1.0,
+                        "type": "solid",
+                        "variable": "VariableID:38:18"
+                    },
+                    "decoration": "none",
+                    "family": "DM Sans",
+                    "letterSpacingPx": 0.0,
+                    "lineHeight": {
+                        "unit": "percent",
+                        "value": 190.0
+                    },
+                    "mixed": false,
+                    "sizePx": 13.0,
+                    "style": "body-md/loose",
+                    "weight": 400
+                },
+                "lg": {
+                    "align": "left",
+                    "alignV": "top",
+                    "autoResize": "height",
+                    "case": "none",
+                    "color": {
+                        "hex": "#6d706b",
+                        "opacity": 1.0,
+                        "type": "solid",
+                        "variable": "VariableID:38:18"
+                    },
+                    "decoration": "none",
+                    "family": "DM Sans",
+                    "letterSpacingPx": 0.0,
+                    "lineHeight": {
+                        "unit": "percent",
+                        "value": 190.0
+                    },
+                    "mixed": false,
+                    "sizePx": 13.0,
+                    "style": "body-md/loose",
+                    "weight": 400
+                }
+            }
+        },
+        {
+            "children": [
+                "productDemo"
+            ],
+            "figmaId": {
+                "base": "180:333",
+                "lg": "179:328"
+            },
+            "id": "demoPanel",
+            "label": "Demo panel",
+            "layout": {
+                "base": {
+                    "align": "start",
+                    "clips": true,
+                    "crossGap": null,
+                    "direction": "column",
+                    "gap": 0.0,
+                    "justify": "start",
+                    "mode": "flex",
+                    "padding": [
+                        16.0,
+                        16.0,
+                        16.0,
+                        16.0
+                    ],
+                    "variables": {
+                        "crossGap": null,
+                        "gap": null,
+                        "padding": [
+                            "VariableID:38:31",
+                            "VariableID:38:31",
+                            "VariableID:38:31",
+                            "VariableID:38:31"
+                        ]
+                    },
+                    "wrap": false
+                },
+                "lg": {
+                    "align": "start",
+                    "clips": true,
+                    "crossGap": null,
+                    "direction": "column",
+                    "gap": 0.0,
+                    "justify": "start",
+                    "mode": "flex",
+                    "padding": [
+                        45.0,
+                        77.0,
+                        45.0,
+                        77.0
+                    ],
+                    "variables": {
+                        "crossGap": null,
+                        "gap": null,
+                        "padding": [
+                            "VariableID:182:457",
+                            "VariableID:182:458",
+                            "VariableID:182:457",
+                            "VariableID:182:458"
+                        ]
+                    },
+                    "wrap": false
+                }
+            },
+            "paint": {
+                "base": {
+                    "effects": [],
+                    "fills": [
+                        {
+                            "handles": [
+                                [
+                                    0.5,
+                                    0.0
+                                ],
+                                [
+                                    0.5,
+                                    -1.118034
+                                ],
+                                [
+                                    -0.618034,
+                                    0.0
+                                ]
+                            ],
+                            "kind": "radial",
+                            "stops": [
+                                {
+                                    "hex": "#ffffff",
+                                    "opacity": 1.0,
+                                    "position": 0.0,
+                                    "variable": "VariableID:38:23"
+                                },
+                                {
+                                    "hex": "#f3f4ef",
+                                    "opacity": 1.0,
+                                    "position": 0.5,
+                                    "variable": "VariableID:182:183"
+                                },
+                                {
+                                    "hex": "#e9ece5",
+                                    "opacity": 1.0,
+                                    "position": 1.0,
+                                    "variable": "VariableID:182:184"
+                                }
+                            ],
+                            "type": "gradient"
+                        }
+                    ],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": true
+                },
+                "lg": {
+                    "effects": [],
+                    "fills": [
+                        {
+                            "handles": [
+                                [
+                                    0.5,
+                                    0.0
+                                ],
+                                [
+                                    0.5,
+                                    -1.118034
+                                ],
+                                [
+                                    -0.618034,
+                                    0.0
+                                ]
+                            ],
+                            "kind": "radial",
+                            "stops": [
+                                {
+                                    "hex": "#ffffff",
+                                    "opacity": 1.0,
+                                    "position": 0.0,
+                                    "variable": "VariableID:38:23"
+                                },
+                                {
+                                    "hex": "#f3f4ef",
+                                    "opacity": 1.0,
+                                    "position": 0.5,
+                                    "variable": "VariableID:182:183"
+                                },
+                                {
+                                    "hex": "#e9ece5",
+                                    "opacity": 1.0,
+                                    "position": 1.0,
+                                    "variable": "VariableID:182:184"
+                                }
+                            ],
+                            "type": "gradient"
+                        }
+                    ],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": true
+                }
+            },
+            "parent": "container",
+            "role": "container",
+            "size": {
+                "base": {
+                    "absolute": false,
+                    "alignSelf": "stretch",
+                    "box": {
+                        "h": 241.63,
+                        "w": 342.0,
+                        "x": 24.0,
+                        "y": 158.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 342.0,
+                        "sizing": "fill"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 241.63,
+                        "sizing": "hug"
+                    }
+                },
+                "lg": {
+                    "absolute": false,
+                    "alignSelf": "stretch",
+                    "box": {
+                        "h": 636.0,
+                        "w": 962.0,
+                        "x": 53.0,
+                        "y": 102.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 962.0,
+                        "sizing": "fill"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 636.0,
+                        "sizing": "hug"
+                    }
+                }
+            },
+            "tag": "div"
+        },
+        {
+            "children": [],
+            "figmaId": {
+                "base": "143:138",
+                "lg": "93:27"
+            },
+            "id": "productDemo",
+            "label": "Product demo",
+            "layout": {
+                "base": {
+                    "clips": true,
+                    "mode": "none"
+                },
+                "lg": {
+                    "clips": true,
+                    "mode": "none"
+                }
+            },
+            "paint": {
+                "base": {
+                    "effects": [],
+                    "fills": [
+                        {
+                            "imageRef": "74c36f81b60c24a82000396af9fdb2adb33bd54d",
+                            "opacity": 1.0,
+                            "scaleMode": "fill",
+                            "type": "image"
+                        }
+                    ],
+                    "opacity": 1.0,
+                    "radius": [
+                        12.0,
+                        12.0,
+                        12.0,
+                        12.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": false,
+                    "variables": {
+                        "radius": [
+                            "VariableID:38:56",
+                            "VariableID:38:56",
+                            "VariableID:38:56",
+                            "VariableID:38:56"
+                        ]
+                    }
+                },
+                "lg": {
+                    "effects": [],
+                    "fills": [
+                        {
+                            "imageRef": "74c36f81b60c24a82000396af9fdb2adb33bd54d",
+                            "opacity": 1.0,
+                            "scaleMode": "fill",
+                            "type": "image"
+                        }
+                    ],
+                    "opacity": 1.0,
+                    "radius": [
+                        12.0,
+                        12.0,
+                        12.0,
+                        12.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": false,
+                    "variables": {
+                        "radius": [
+                            "VariableID:38:56",
+                            "VariableID:38:56",
+                            "VariableID:38:56",
+                            "VariableID:38:56"
+                        ]
+                    }
+                }
+            },
+            "parent": "demoPanel",
+            "role": "container",
+            "size": {
+                "base": {
+                    "absolute": false,
+                    "alignSelf": "stretch",
+                    "aspect": 1.4788,
+                    "box": {
+                        "h": 209.63,
+                        "w": 310.0,
+                        "x": 40.0,
+                        "y": 174.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 310.0,
+                        "sizing": "fill"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 209.63,
+                        "sizing": "fixed"
+                    }
+                },
+                "lg": {
+                    "absolute": false,
+                    "alignSelf": "stretch",
+                    "box": {
+                        "h": 546.0,
+                        "w": 808.0,
+                        "x": 130.0,
+                        "y": 147.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 808.0,
+                        "sizing": "fill"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 546.0,
+                        "sizing": "fixed"
+                    }
+                }
+            },
+            "tag": "div"
+        },
+        {
+            "children": [
+                "article"
+            ],
+            "figmaId": {
+                "base": "143:139",
+                "lg": "93:28"
+            },
+            "id": "articles",
+            "label": "Articles",
+            "layout": {
+                "base": {
+                    "align": "start",
+                    "clips": true,
+                    "crossGap": null,
+                    "direction": "column",
+                    "gap": 32.0,
+                    "justify": "start",
+                    "mode": "flex",
+                    "padding": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "variables": {
+                        "crossGap": null,
+                        "gap": "VariableID:38:32",
+                        "padding": [
+                            null,
+                            null,
+                            null,
+                            null
+                        ]
+                    },
+                    "wrap": false
+                },
+                "lg": {
+                    "align": "start",
+                    "clips": true,
+                    "crossGap": null,
+                    "direction": "row",
+                    "gap": 35.0,
+                    "justify": "start",
+                    "mode": "flex",
+                    "padding": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "variables": {
+                        "crossGap": null,
+                        "gap": "VariableID:130:8",
+                        "padding": [
+                            null,
+                            null,
+                            null,
+                            null
+                        ]
+                    },
+                    "wrap": false
+                }
+            },
+            "paint": {
+                "base": {
+                    "effects": [],
+                    "fills": [],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": true
+                },
+                "lg": {
+                    "effects": [],
+                    "fills": [],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": true
+                }
+            },
+            "parent": "container",
+            "role": "container",
+            "size": {
+                "base": {
+                    "absolute": false,
+                    "alignSelf": "stretch",
+                    "box": {
+                        "h": 319.0,
+                        "w": 342.0,
+                        "x": 24.0,
+                        "y": 431.63
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 342.0,
+                        "sizing": "fill"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 319.0,
+                        "sizing": "hug"
+                    }
+                },
+                "lg": {
+                    "absolute": false,
+                    "alignSelf": "stretch",
+                    "box": {
+                        "h": 108.0,
+                        "w": 962.0,
+                        "x": 53.0,
+                        "y": 790.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 962.0,
+                        "sizing": "fill"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 108.0,
+                        "sizing": "hug"
+                    }
+                }
+            },
+            "tag": "div"
+        },
+        {
+            "children": [
+                "title",
+                "paragraph"
+            ],
+            "figmaId": {
+                "base": "143:140",
+                "lg": "93:29"
+            },
+            "id": "article",
+            "instance": {
+                "component": "Article",
+                "componentId": "93:2",
+                "set": null
+            },
+            "label": "Article",
+            "layout": {
+                "base": {
+                    "align": "start",
+                    "clips": false,
+                    "crossGap": null,
+                    "direction": "column",
+                    "gap": 15.0,
+                    "justify": "start",
+                    "mode": "flex",
+                    "padding": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "variables": {
+                        "crossGap": null,
+                        "gap": "VariableID:130:3",
+                        "padding": [
+                            null,
+                            null,
+                            null,
+                            null
+                        ]
+                    },
+                    "wrap": false
+                },
+                "lg": {
+                    "align": "start",
+                    "clips": false,
+                    "crossGap": null,
+                    "direction": "column",
+                    "gap": 15.0,
+                    "justify": "start",
+                    "mode": "flex",
+                    "padding": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "variables": {
+                        "crossGap": null,
+                        "gap": "VariableID:130:3",
+                        "padding": [
+                            null,
+                            null,
+                            null,
+                            null
+                        ]
+                    },
+                    "wrap": false
+                }
+            },
+            "list": {
+                "id": "articles2",
+                "items": [
+                    {
+                        "boxes": {
+                            "article": {
+                                "base": {
+                                    "h": 85.0,
+                                    "w": 342.0,
+                                    "x": 24.0,
+                                    "y": 431.63
+                                },
+                                "lg": {
+                                    "h": 108.0,
+                                    "w": 297.33,
+                                    "x": 53.0,
+                                    "y": 790.0
+                                }
+                            },
+                            "paragraph": {
+                                "base": {
+                                    "h": 46.0,
+                                    "w": 342.0,
+                                    "x": 24.0,
+                                    "y": 470.63
+                                },
+                                "lg": {
+                                    "h": 69.0,
+                                    "w": 297.33,
+                                    "x": 53.0,
+                                    "y": 829.0
+                                }
+                            },
+                            "title": {
+                                "base": {
+                                    "h": 24.0,
+                                    "w": 342.0,
+                                    "x": 24.0,
+                                    "y": 431.63
+                                },
+                                "lg": {
+                                    "h": 24.0,
+                                    "w": 297.33,
+                                    "x": 53.0,
+                                    "y": 790.0
+                                }
+                            }
+                        },
+                        "content": {
+                            "paragraph": "Combine and rearrange components within your entries. Build the page your content needs, not the other way around.",
+                            "title": "For the way you create."
+                        },
+                        "figmaId": {
+                            "base": "143:140",
+                            "lg": "93:29"
+                        },
+                        "looks": {
+                            "article": {
+                                "base": {
+                                    "opacity": 1.0
+                                },
+                                "lg": {
+                                    "opacity": 1.0
+                                }
+                            },
+                            "paragraph": {
+                                "base": {
+                                    "fills": [
+                                        {
+                                            "hex": "#6d706b",
+                                            "opacity": 1.0,
+                                            "type": "solid",
+                                            "variable": "VariableID:38:18"
+                                        }
+                                    ],
+                                    "opacity": 1.0,
+                                    "text": {
+                                        "color": {
+                                            "hex": "#6d706b",
+                                            "opacity": 1.0,
+                                            "type": "solid",
+                                            "variable": "VariableID:38:18"
+                                        },
+                                        "letterSpacingPx": 0.0,
+                                        "lineHeight": {
+                                            "unit": "percent",
+                                            "value": 190.0
+                                        },
+                                        "mixed": false,
+                                        "sizePx": 12.0,
+                                        "weight": 400
+                                    }
+                                },
+                                "lg": {
+                                    "fills": [
+                                        {
+                                            "hex": "#6d706b",
+                                            "opacity": 1.0,
+                                            "type": "solid",
+                                            "variable": "VariableID:38:18"
+                                        }
+                                    ],
+                                    "opacity": 1.0,
+                                    "text": {
+                                        "color": {
+                                            "hex": "#6d706b",
+                                            "opacity": 1.0,
+                                            "type": "solid",
+                                            "variable": "VariableID:38:18"
+                                        },
+                                        "letterSpacingPx": 0.0,
+                                        "lineHeight": {
+                                            "unit": "percent",
+                                            "value": 190.0
+                                        },
+                                        "mixed": false,
+                                        "sizePx": 12.0,
+                                        "weight": 400
+                                    }
+                                }
+                            },
+                            "title": {
+                                "base": {
+                                    "fills": [
+                                        {
+                                            "hex": "#20211f",
+                                            "opacity": 1.0,
+                                            "type": "solid",
+                                            "variable": "VariableID:38:22"
+                                        }
+                                    ],
+                                    "opacity": 1.0,
+                                    "text": {
+                                        "color": {
+                                            "hex": "#20211f",
+                                            "opacity": 1.0,
+                                            "type": "solid",
+                                            "variable": "VariableID:38:22"
+                                        },
+                                        "letterSpacingPx": -0.4,
+                                        "lineHeight": {
+                                            "unit": "percent",
+                                            "value": 150.0
+                                        },
+                                        "mixed": false,
+                                        "sizePx": 16.0,
+                                        "weight": 500
+                                    }
+                                },
+                                "lg": {
+                                    "fills": [
+                                        {
+                                            "hex": "#20211f",
+                                            "opacity": 1.0,
+                                            "type": "solid",
+                                            "variable": "VariableID:38:22"
+                                        }
+                                    ],
+                                    "opacity": 1.0,
+                                    "text": {
+                                        "color": {
+                                            "hex": "#20211f",
+                                            "opacity": 1.0,
+                                            "type": "solid",
+                                            "variable": "VariableID:38:22"
+                                        },
+                                        "letterSpacingPx": -0.4,
+                                        "lineHeight": {
+                                            "unit": "percent",
+                                            "value": 150.0
+                                        },
+                                        "mixed": false,
+                                        "sizePx": 16.0,
+                                        "weight": 500
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "boxes": {
+                            "article": {
+                                "base": {
+                                    "h": 85.0,
+                                    "w": 342.0,
+                                    "x": 24.0,
+                                    "y": 548.63
+                                },
+                                "lg": {
+                                    "h": 108.0,
+                                    "w": 297.33,
+                                    "x": 385.33,
+                                    "y": 790.0
+                                }
+                            },
+                            "paragraph": {
+                                "base": {
+                                    "h": 46.0,
+                                    "w": 342.0,
+                                    "x": 24.0,
+                                    "y": 587.63
+                                },
+                                "lg": {
+                                    "h": 69.0,
+                                    "w": 297.33,
+                                    "x": 385.33,
+                                    "y": 829.0
+                                }
+                            },
+                            "title": {
+                                "base": {
+                                    "h": 24.0,
+                                    "w": 342.0,
+                                    "x": 24.0,
+                                    "y": 548.63
+                                },
+                                "lg": {
+                                    "h": 24.0,
+                                    "w": 297.33,
+                                    "x": 385.33,
+                                    "y": 790.0
+                                }
+                            }
+                        },
+                        "content": {
+                            "paragraph": "Native Craft fields, clear controls, and a straightforward editing experience. No new system to learn.",
+                            "title": "Familiar from the first edit."
+                        },
+                        "figmaId": {
+                            "base": "143:141",
+                            "lg": "93:32"
+                        },
+                        "looks": {
+                            "article": {
+                                "base": {
+                                    "opacity": 1.0
+                                },
+                                "lg": {
+                                    "opacity": 1.0
+                                }
+                            },
+                            "paragraph": {
+                                "base": {
+                                    "fills": [
+                                        {
+                                            "hex": "#6d706b",
+                                            "opacity": 1.0,
+                                            "type": "solid",
+                                            "variable": "VariableID:38:18"
+                                        }
+                                    ],
+                                    "opacity": 1.0,
+                                    "text": {
+                                        "color": {
+                                            "hex": "#6d706b",
+                                            "opacity": 1.0,
+                                            "type": "solid",
+                                            "variable": "VariableID:38:18"
+                                        },
+                                        "letterSpacingPx": 0.0,
+                                        "lineHeight": {
+                                            "unit": "percent",
+                                            "value": 190.0
+                                        },
+                                        "mixed": false,
+                                        "sizePx": 12.0,
+                                        "weight": 400
+                                    }
+                                },
+                                "lg": {
+                                    "fills": [
+                                        {
+                                            "hex": "#6d706b",
+                                            "opacity": 1.0,
+                                            "type": "solid",
+                                            "variable": "VariableID:38:18"
+                                        }
+                                    ],
+                                    "opacity": 1.0,
+                                    "text": {
+                                        "color": {
+                                            "hex": "#6d706b",
+                                            "opacity": 1.0,
+                                            "type": "solid",
+                                            "variable": "VariableID:38:18"
+                                        },
+                                        "letterSpacingPx": 0.0,
+                                        "lineHeight": {
+                                            "unit": "percent",
+                                            "value": 190.0
+                                        },
+                                        "mixed": false,
+                                        "sizePx": 12.0,
+                                        "weight": 400
+                                    }
+                                }
+                            },
+                            "title": {
+                                "base": {
+                                    "fills": [
+                                        {
+                                            "hex": "#20211f",
+                                            "opacity": 1.0,
+                                            "type": "solid",
+                                            "variable": "VariableID:38:22"
+                                        }
+                                    ],
+                                    "opacity": 1.0,
+                                    "text": {
+                                        "color": {
+                                            "hex": "#20211f",
+                                            "opacity": 1.0,
+                                            "type": "solid",
+                                            "variable": "VariableID:38:22"
+                                        },
+                                        "letterSpacingPx": -0.4,
+                                        "lineHeight": {
+                                            "unit": "percent",
+                                            "value": 150.0
+                                        },
+                                        "mixed": false,
+                                        "sizePx": 16.0,
+                                        "weight": 500
+                                    }
+                                },
+                                "lg": {
+                                    "fills": [
+                                        {
+                                            "hex": "#20211f",
+                                            "opacity": 1.0,
+                                            "type": "solid",
+                                            "variable": "VariableID:38:22"
+                                        }
+                                    ],
+                                    "opacity": 1.0,
+                                    "text": {
+                                        "color": {
+                                            "hex": "#20211f",
+                                            "opacity": 1.0,
+                                            "type": "solid",
+                                            "variable": "VariableID:38:22"
+                                        },
+                                        "letterSpacingPx": -0.4,
+                                        "lineHeight": {
+                                            "unit": "percent",
+                                            "value": 150.0
+                                        },
+                                        "mixed": false,
+                                        "sizePx": 16.0,
+                                        "weight": 500
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "boxes": {
+                            "article": {
+                                "base": {
+                                    "h": 85.0,
+                                    "w": 342.0,
+                                    "x": 24.0,
+                                    "y": 665.63
+                                },
+                                "lg": {
+                                    "h": 108.0,
+                                    "w": 297.33,
+                                    "x": 717.67,
+                                    "y": 790.0
+                                }
+                            },
+                            "paragraph": {
+                                "base": {
+                                    "h": 46.0,
+                                    "w": 342.0,
+                                    "x": 24.0,
+                                    "y": 704.63
+                                },
+                                "lg": {
+                                    "h": 69.0,
+                                    "w": 297.33,
+                                    "x": 717.67,
+                                    "y": 829.0
+                                }
+                            },
+                            "title": {
+                                "base": {
+                                    "h": 24.0,
+                                    "w": 342.0,
+                                    "x": 24.0,
+                                    "y": 665.63
+                                },
+                                "lg": {
+                                    "h": 24.0,
+                                    "w": 297.33,
+                                    "x": 717.67,
+                                    "y": 790.0
+                                }
+                            }
+                        },
+                        "content": {
+                            "paragraph": "Keep a coherent design language across your site, with enough flexibility to make every page feel considered.",
+                            "title": "Consistent. Never identical."
+                        },
+                        "figmaId": {
+                            "base": "143:142",
+                            "lg": "93:35"
+                        },
+                        "looks": {
+                            "article": {
+                                "base": {
+                                    "opacity": 1.0
+                                },
+                                "lg": {
+                                    "opacity": 1.0
+                                }
+                            },
+                            "paragraph": {
+                                "base": {
+                                    "fills": [
+                                        {
+                                            "hex": "#6d706b",
+                                            "opacity": 1.0,
+                                            "type": "solid",
+                                            "variable": "VariableID:38:18"
+                                        }
+                                    ],
+                                    "opacity": 1.0,
+                                    "text": {
+                                        "color": {
+                                            "hex": "#6d706b",
+                                            "opacity": 1.0,
+                                            "type": "solid",
+                                            "variable": "VariableID:38:18"
+                                        },
+                                        "letterSpacingPx": 0.0,
+                                        "lineHeight": {
+                                            "unit": "percent",
+                                            "value": 190.0
+                                        },
+                                        "mixed": false,
+                                        "sizePx": 12.0,
+                                        "weight": 400
+                                    }
+                                },
+                                "lg": {
+                                    "fills": [
+                                        {
+                                            "hex": "#6d706b",
+                                            "opacity": 1.0,
+                                            "type": "solid",
+                                            "variable": "VariableID:38:18"
+                                        }
+                                    ],
+                                    "opacity": 1.0,
+                                    "text": {
+                                        "color": {
+                                            "hex": "#6d706b",
+                                            "opacity": 1.0,
+                                            "type": "solid",
+                                            "variable": "VariableID:38:18"
+                                        },
+                                        "letterSpacingPx": 0.0,
+                                        "lineHeight": {
+                                            "unit": "percent",
+                                            "value": 190.0
+                                        },
+                                        "mixed": false,
+                                        "sizePx": 12.0,
+                                        "weight": 400
+                                    }
+                                }
+                            },
+                            "title": {
+                                "base": {
+                                    "fills": [
+                                        {
+                                            "hex": "#20211f",
+                                            "opacity": 1.0,
+                                            "type": "solid",
+                                            "variable": "VariableID:38:22"
+                                        }
+                                    ],
+                                    "opacity": 1.0,
+                                    "text": {
+                                        "color": {
+                                            "hex": "#20211f",
+                                            "opacity": 1.0,
+                                            "type": "solid",
+                                            "variable": "VariableID:38:22"
+                                        },
+                                        "letterSpacingPx": -0.4,
+                                        "lineHeight": {
+                                            "unit": "percent",
+                                            "value": 150.0
+                                        },
+                                        "mixed": false,
+                                        "sizePx": 16.0,
+                                        "weight": 500
+                                    }
+                                },
+                                "lg": {
+                                    "fills": [
+                                        {
+                                            "hex": "#20211f",
+                                            "opacity": 1.0,
+                                            "type": "solid",
+                                            "variable": "VariableID:38:22"
+                                        }
+                                    ],
+                                    "opacity": 1.0,
+                                    "text": {
+                                        "color": {
+                                            "hex": "#20211f",
+                                            "opacity": 1.0,
+                                            "type": "solid",
+                                            "variable": "VariableID:38:22"
+                                        },
+                                        "letterSpacingPx": -0.4,
+                                        "lineHeight": {
+                                            "unit": "percent",
+                                            "value": 150.0
+                                        },
+                                        "mixed": false,
+                                        "sizePx": 16.0,
+                                        "weight": 500
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ],
+                "label": "Articles"
+            },
+            "paint": {
+                "base": {
+                    "effects": [],
+                    "fills": [],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": true
+                },
+                "lg": {
+                    "effects": [],
+                    "fills": [],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": true
+                }
+            },
+            "parent": "articles",
+            "role": "container",
+            "size": {
+                "base": {
+                    "absolute": false,
+                    "alignSelf": "stretch",
+                    "box": {
+                        "h": 85.0,
+                        "w": 342.0,
+                        "x": 24.0,
+                        "y": 431.63
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 342.0,
+                        "sizing": "fill"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 85.0,
+                        "sizing": "hug"
+                    }
+                },
+                "lg": {
+                    "absolute": false,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 108.0,
+                        "w": 297.33,
+                        "x": 53.0,
+                        "y": 790.0
+                    },
+                    "grow": true,
+                    "h": {
+                        "px": 297.33,
+                        "sizing": "fill"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 108.0,
+                        "sizing": "hug"
+                    }
+                }
+            },
+            "tag": "div"
+        },
+        {
+            "children": [],
+            "content": "For the way you create.",
+            "figmaId": {
+                "base": "I143:140;93:3",
+                "lg": "I93:29;93:3"
+            },
+            "id": "title",
+            "label": "Title",
+            "paint": {
+                "base": {
+                    "effects": [],
+                    "fills": [
+                        {
+                            "hex": "#20211f",
+                            "opacity": 1.0,
+                            "type": "solid",
+                            "variable": "VariableID:38:22"
+                        }
+                    ],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "outside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": false
+                },
+                "lg": {
+                    "effects": [],
+                    "fills": [
+                        {
+                            "hex": "#20211f",
+                            "opacity": 1.0,
+                            "type": "solid",
+                            "variable": "VariableID:38:22"
+                        }
+                    ],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "outside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": false
+                }
+            },
+            "parent": "article",
+            "references": {
+                "characters": "Title#93:0"
+            },
+            "role": "text",
+            "size": {
+                "base": {
+                    "absolute": false,
+                    "alignSelf": "stretch",
+                    "box": {
+                        "h": 24.0,
+                        "w": 342.0,
+                        "x": 24.0,
+                        "y": 431.63
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 342.0,
+                        "sizing": "fill"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 24.0,
+                        "sizing": "hug"
+                    }
+                },
+                "lg": {
+                    "absolute": false,
+                    "alignSelf": "stretch",
+                    "box": {
+                        "h": 24.0,
+                        "w": 297.33,
+                        "x": 53.0,
+                        "y": 790.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 297.33,
+                        "sizing": "fill"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 24.0,
+                        "sizing": "hug"
+                    }
+                }
+            },
+            "tag": "h3",
+            "text": {
+                "base": {
+                    "align": "left",
+                    "alignV": "top",
+                    "autoResize": "height",
+                    "case": "none",
+                    "color": {
+                        "hex": "#20211f",
+                        "opacity": 1.0,
+                        "type": "solid",
+                        "variable": "VariableID:38:22"
+                    },
+                    "decoration": "none",
+                    "family": "DM Sans",
+                    "letterSpacingPx": -0.4,
+                    "lineHeight": {
+                        "unit": "percent",
+                        "value": 150.0
+                    },
+                    "mixed": false,
+                    "sizePx": 16.0,
+                    "style": "body-lg/medium",
+                    "weight": 500
+                },
+                "lg": {
+                    "align": "left",
+                    "alignV": "top",
+                    "autoResize": "height",
+                    "case": "none",
+                    "color": {
+                        "hex": "#20211f",
+                        "opacity": 1.0,
+                        "type": "solid",
+                        "variable": "VariableID:38:22"
+                    },
+                    "decoration": "none",
+                    "family": "DM Sans",
+                    "letterSpacingPx": -0.4,
+                    "lineHeight": {
+                        "unit": "percent",
+                        "value": 150.0
+                    },
+                    "mixed": false,
+                    "sizePx": 16.0,
+                    "style": "body-lg/medium",
+                    "weight": 500
+                }
+            }
+        },
+        {
+            "children": [],
+            "content": "Combine and rearrange components within your entries. Build the page your content needs, not the other way around.",
+            "figmaId": {
+                "base": "I143:140;93:4",
+                "lg": "I93:29;93:4"
+            },
+            "id": "paragraph",
+            "label": "Paragraph",
+            "paint": {
+                "base": {
+                    "effects": [],
+                    "fills": [
+                        {
+                            "hex": "#6d706b",
+                            "opacity": 1.0,
+                            "type": "solid",
+                            "variable": "VariableID:38:18"
+                        }
+                    ],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "outside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": false
+                },
+                "lg": {
+                    "effects": [],
+                    "fills": [
+                        {
+                            "hex": "#6d706b",
+                            "opacity": 1.0,
+                            "type": "solid",
+                            "variable": "VariableID:38:18"
+                        }
+                    ],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "outside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": false
+                }
+            },
+            "parent": "article",
+            "references": {
+                "characters": "Description#93:1"
+            },
+            "role": "text",
+            "size": {
+                "base": {
+                    "absolute": false,
+                    "alignSelf": "stretch",
+                    "box": {
+                        "h": 46.0,
+                        "w": 342.0,
+                        "x": 24.0,
+                        "y": 470.63
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 342.0,
+                        "sizing": "fill"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 46.0,
+                        "sizing": "hug"
+                    }
+                },
+                "lg": {
+                    "absolute": false,
+                    "alignSelf": "stretch",
+                    "box": {
+                        "h": 69.0,
+                        "w": 297.33,
+                        "x": 53.0,
+                        "y": 829.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 297.33,
+                        "sizing": "fill"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 69.0,
+                        "sizing": "hug"
+                    }
+                }
+            },
+            "tag": "p",
+            "text": {
+                "base": {
+                    "align": "left",
+                    "alignV": "top",
+                    "autoResize": "height",
+                    "case": "none",
+                    "color": {
+                        "hex": "#6d706b",
+                        "opacity": 1.0,
+                        "type": "solid",
+                        "variable": "VariableID:38:18"
+                    },
+                    "decoration": "none",
+                    "family": "DM Sans",
+                    "letterSpacingPx": 0.0,
+                    "lineHeight": {
+                        "unit": "percent",
+                        "value": 190.0
+                    },
+                    "mixed": false,
+                    "sizePx": 12.0,
+                    "style": "body-sm/loose",
+                    "weight": 400
+                },
+                "lg": {
+                    "align": "left",
+                    "alignV": "top",
+                    "autoResize": "height",
+                    "case": "none",
+                    "color": {
+                        "hex": "#6d706b",
+                        "opacity": 1.0,
+                        "type": "solid",
+                        "variable": "VariableID:38:18"
+                    },
+                    "decoration": "none",
+                    "family": "DM Sans",
+                    "letterSpacingPx": 0.0,
+                    "lineHeight": {
+                        "unit": "percent",
+                        "value": 190.0
+                    },
+                    "mixed": false,
+                    "sizePx": 12.0,
+                    "style": "body-sm/loose",
+                    "weight": 400
+                }
+            }
+        }
+    ],
+    "properties": {
+        "Heading#191:0": {
+            "default": "Components for your entries.",
+            "label": "Heading",
+            "type": "TEXT"
+        },
+        "Subtitle#191:3": {
+            "default": "Heroes, calls to action, content blocks, and tabs.\nBuilt to work together. Ready for your content.",
+            "label": "Subtitle",
+            "type": "TEXT"
+        }
+    },
+    "root": "section",
+    "schema": "figma-structure@1",
+    "source": {
+        "fileKey": "8VW2gunA28l3ZGMtMl1Y9X",
+        "fileName": "Fields Library — Editor style guide",
+        "fingerprint": "192bb33d:730d56adabaf590413e1bf752ec81dbbc49bf071",
+        "image": "images/93-23.png",
+        "images": {
+            "base": "images/143-134.png",
+            "lg": "images/93-23.png"
+        },
+        "lastModified": "2026-11-11T13:10:34Z",
+        "nodeId": "93:38",
+        "rootName": "Entries showcase",
+        "variant": "Breakpoint=Desktop",
+        "version": "2420595507354783846"
+    },
+    "versions": {
+        "base": "143:134",
+        "lg": "93:23"
+    }
+}

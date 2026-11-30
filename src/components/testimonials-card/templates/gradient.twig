@@ -1,0 +1,38 @@
+{#-
+  testimonials-card · gradient.
+
+  One card per item of p.items: the single testimonial the testimonials component passes through the
+  renderer's 'item' option, or the placeholder testimonials in the card's own preview. The gradient card
+  shows a quote icon, the text, and an author row with the avatar, the name and the company.
+
+  Context: c (node classes), p (props: items[text, name, role, stars, avatar, company]), t, o, r, s, fl,
+  meta.
+  Nodes: card > text, authorRow > avatar, name, company. The quote icon's wrapper and the name/company
+  wrapper are unclassed.
+
+  The company renders from the testimonial's fl_company field (K2). The text and the name render only
+  when they have text (N25).
+-#}
+{% for item in p.items %}
+	<div {{ fl.attrs(c, 'card') }}>
+		<div {{ fl.attrs(c, 'quote') }}>
+			<svg viewBox="3 3 10 9" xmlns="http://www.w3.org/2000/svg" {{ fl.attrs(c, 'quoteIcon', {'aria-hidden': 'true'}) }}>
+				<path d="M12 12a1 1 0 0 0 1-1V8.558a1 1 0 0 0-1-1h-1.388q0-.527.062-1.054.093-.558.31-.992t.559-.683q.34-.279.868-.279V3q-.868 0-1.52.372a3.3 3.3 0 0 0-1.085.992 4.9 4.9 0 0 0-.62 1.458A7.7 7.7 0 0 0 9 7.558V11a1 1 0 0 0 1 1zm-6 0a1 1 0 0 0 1-1V8.558a1 1 0 0 0-1-1H4.612q0-.527.062-1.054.094-.558.31-.992.217-.434.559-.683.34-.279.868-.279V3q-.868 0-1.52.372a3.3 3.3 0 0 0-1.085.992 4.9 4.9 0 0 0-.62 1.458A7.7 7.7 0 0 0 3 7.558V11a1 1 0 0 0 1 1z"/>
+			</svg>
+		</div>
+		{% if item.text is not null %}
+			<div {{ fl.attrs(c, 'text') }}>{{ item.text }}</div>
+		{% endif %}
+		<div {{ fl.attrs(c, 'authorRow') }}>
+			{% include '_fl/_fragments/image.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'avatar', asset: item.avatar, alt: item.name ?? '', dims: false} only %}
+			<div {{ fl.attrs(c, 'author') }}>
+				{% if item.name is not null %}
+					<{{ c.tag('name') }} {{ fl.attrs(c, 'name') }}>{{ item.name }}</{{ c.tag('name') }}>
+				{% endif %}
+				{% if item.company is not null %}
+					<{{ c.tag('company') }} {{ fl.attrs(c, 'company') }}>{{ item.company }}</{{ c.tag('company') }}>
+				{% endif %}
+			</div>
+		</div>
+	</div>
+{% endfor %}

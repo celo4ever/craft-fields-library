@@ -1,0 +1,2 @@
+400
+{"ok":false,"errors":[{"path":"status","code":"invalid_value","message":"'status' must be open or resolved."},{"path":"note","code":"invalid_type","message":"'note' must be a string or null."}]}

@@ -1,0 +1,38 @@
+{#-
+  carousel · default.
+
+  An optional section heading above a carousel of the block's images, one slide per image.
+
+  Context: c (node classes), p (props: heading.*, slides), t, o, r, s, fl, meta.
+  Nodes: section > heading (chip, title, subtitle, description), wrapper > stage > controls (rotation, prev, next,
+  dots > dotButton > dot), viewport > track > cell > image. The stage is the carousel's root, a div; the cells are the
+  track's direct children.
+
+  The carousel's options are the runtime hook data-fl-carousel="<toggles>" (H, HOOKS.md §3); its controls are the
+  carousel-controls fragment's. The root is a region and each cell a slide, as the WAI-ARIA carousel pattern names
+  them. The heading description renders in a div, never inside a p (N3). An SVG slide renders inline with the image
+  node classes (K5).
+-#}
+{%- set slider = ['wrapAround', 'autoPlay']|filter(name => t[name]) -%}
+{%- set total = p.slides|length -%}
+<div {{ fl.attrs(c, 'section') }}>
+	{% block before %}{% endblock %}
+	{% include '_fl/_fragments/heading.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'heading'} only %}
+	<div {{ fl.attrs(c, 'wrapper') }}>
+		<div {{ fl.attrs(c, 'stage', {data: {'fl-carousel': slider|join(' '), 'fl-carousel-align': o.slideAlign, 'fl-carousel-delay': o.rotationDelay}, role: 'region', aria: {roledescription: 'carousel'|t('fields-library'), label: 'Images'|t('fields-library')}}) }}>
+			{% include '_fl/_fragments/carousel-controls.twig' with {c: c, id: 'controls', fl: fl, t: t, count: total} only %}
+			<div {{ fl.attrs(c, 'viewport', {data: {'fl-carousel-viewport': true}}) }}>
+				<div {{ fl.attrs(c, 'track', {data: {'fl-carousel-track': true}, aria: {live: 'polite', atomic: 'false'}}) }}>
+					{% for asset in p.slides %}
+						<div {{ fl.attrs(c, 'cell', {role: 'group', aria: {roledescription: 'slide'|t('fields-library'), label: '{n} of {total}'|t('fields-library', {n: loop.index, total: total})}}) }}>
+							{% block item %}
+							{% include '_fl/_fragments/image.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'image', key: loop.index, asset: asset, dims: false} only %}
+							{% endblock %}
+						</div>
+					{% endfor %}
+				</div>
+			</div>
+		</div>
+	</div>
+	{% block after %}{% endblock %}
+</div>

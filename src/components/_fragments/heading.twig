@@ -1,0 +1,39 @@
+{#-
+  Heading fragment (P3-CONTRACTS §4; manifest fragment 'heading'): the chip, title, subtitle and
+  description block of a component's heading.
+
+  Inputs: c, p, t, fl, meta, id (the use id, e.g. 'heading').
+  The manifest use decides the shape, so the template passes nothing else: the wrapper renders when the
+  use has one (node '<id>'), a part when the use includes it and its visibility (P8) does not hide it on
+  every breakpoint (c.visible() is false for a node the use left out), and every element takes its tag
+  through c.tag() (P12): the block's or the preset's for a text that may take another, else the manifest's.
+  Content comes from p[id]: the chip (text) and its icon (chipIcon, an asset), the title and the subtitle (inline
+  texts, which may hold marked words, printed through fl.inline() so a heading holds no <p>) and the description
+  (rich text). The chip renders with its text, its icon or both; the icon is decorative (empty alt: the chip's text
+  names it), drawn before the text, and never the page's first image (priority: false), so it cannot take a hero
+  picture's fetch priority.
+
+  A part renders only when it has text (N25), and on the site the wrapper only when a part does: an empty
+  wrapper would still take its parent's gap. The editor's preview keeps it, so it stays selectable. The
+  description is rich text, so its manifest tag is a div, never a p (N3).
+-#}
+{%- set h = p[id] ?? {} -%}
+{%- set parts -%}
+{%- for part in ['chip', 'title', 'subtitle', 'description'] %}
+{%- set node = id ~ '.' ~ part %}
+{%- set icon = part == 'chip' and c.visible(id ~ '.chipIcon') ? (h.chipIcon ?? null) : null %}
+{%- if c.visible(node) and ((h[part] ?? null) is not null or icon) %}
+<{{ c.tag(node) }} {{ fl.attrs(c, node) }}>
+{%- if icon %}{% include '_fl/_fragments/image.twig' with {c: c, fl: fl, meta: meta, id: id ~ '.chipIcon', asset: icon, alt: '', priority: false} only %}{% endif -%}
+{{ part in ['title', 'subtitle'] ? fl.inline(h[part]) : h[part] }}</{{ c.tag(node) }}>
+{%- endif %}
+{%- endfor %}
+{%- endset -%}
+{%- if c.has(id) -%}
+{%- if c.visible(id) and (parts|trim is not empty or (meta.mode ?? null) == 'preview') %}
+<{{ c.tag(id) }} {{ fl.attrs(c, id) }}>{{ parts }}
+</{{ c.tag(id) }}>
+{%- endif -%}
+{%- else -%}
+{{ parts }}
+{%- endif -%}

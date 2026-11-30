@@ -1,0 +1,2 @@
+404
+{"ok":false,"errors":[{"path":"variant","code":"unknown_variant","message":"Component 'hero' has no variant 'wide'."}]}

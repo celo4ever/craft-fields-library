@@ -1,0 +1,266 @@
+{
+    "component": "feature",
+    "handle": "split-showcase",
+    "name": "Split Showcase",
+    "variant": "split",
+    "uid": "d9326883-406b-40a7-8ab5-caca53200173",
+    "sortOrder": 3,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "section": {
+                "style": {
+                    "paddingX": "section",
+                    "maxWidth": "section",
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "xl"
+                }
+            },
+            "heading": {
+                "style": {
+                    "textAlign": "center",
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "alignItems": "center",
+                    "gap": "xs"
+                }
+            },
+            "heading.chip": {
+                "style": {
+                    "textStyle": "caption",
+                    "fontWeight": "semibold",
+                    "textTransform": "uppercase",
+                    "letterSpacing": "widest",
+                    "textColor": "ink-accent",
+                    "containerDisplay": "inline",
+                    "alignItems": "center",
+                    "gap": "1.5"
+                }
+            },
+            "heading.chipIcon": {
+                "style": {
+                    "imageWidth": "3.5",
+                    "imageHeight": "3.5"
+                }
+            },
+            "heading.title": {
+                "style": {
+                    "textStyle": "h2",
+                    "textColor": "ink"
+                }
+            },
+            "heading.subtitle": {
+                "style": {
+                    "textStyle": "body-lg",
+                    "fontWeight": "medium",
+                    "textColor": "ink-soft"
+                }
+            },
+            "heading.description": {
+                "style": {
+                    "textStyle": "body-md",
+                    "lineHeight": "relaxed",
+                    "textColor": "ink-muted"
+                }
+            },
+            "row": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "flexDirection": {
+                        "base": "column",
+                        "lg": "row"
+                    },
+                    "alignItems": "center",
+                    "gap": "lg"
+                }
+            },
+            "contentCol": {
+                "style": {
+                    "imageWidth": "full",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "lg"
+                }
+            },
+            "item": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "alignItems": "left",
+                    "gap": "md"
+                }
+            },
+            "check": {
+                "style": {
+                    "textColor": "ink-accent-strong",
+                    "bgColor": "ink-surface-accent",
+                    "marginTop": "0.5",
+                    "imageWidth": "5",
+                    "imageHeight": "5",
+                    "containerDisplay": "flex",
+                    "justifyContent": "center",
+                    "alignItems": "center",
+                    "flexShrink": "shrink-0",
+                    "borderRadius": "full"
+                }
+            },
+            "checkIcon": {
+                "style": {
+                    "imageWidth": "3",
+                    "imageHeight": "3"
+                }
+            },
+            "featureTitle": {
+                "style": {
+                    "textStyle": "body-md",
+                    "fontWeight": "semibold",
+                    "textColor": "ink"
+                }
+            },
+            "featureDescription": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "lineHeight": "relaxed",
+                    "textColor": "ink-muted",
+                    "marginTop": "xs"
+                }
+            },
+            "imageCol": {
+                "style": {
+                    "ground": "page",
+                    "bgColor": "neutral-100",
+                    "imageWidth": {
+                        "base": "full",
+                        "lg": "1/2"
+                    },
+                    "minHeight": "80",
+                    "overflow": "hidden",
+                    "position": "relative",
+                    "flexShrink": "shrink-0",
+                    "borderRadius": "lg",
+                    "containerDisplay": "grid"
+                }
+            },
+            "image": {
+                "style": {
+                    "imageWidth": "full",
+                    "imageHeight": "full",
+                    "position": "relative",
+                    "objectFit": "cover",
+                    "objectPosition": "center"
+                }
+            },
+            "image.video": {
+                "style": {
+                    "size": "full",
+                    "containerDisplay": "block",
+                    "borderRadius": "inherit",
+                    "objectFit": "cover",
+                    "objectPosition": "center"
+                }
+            },
+            "image.video.pause": {
+                "style": {
+                    "textColor": "white",
+                    "bgColor": "black",
+                    "imageWidth": "10",
+                    "imageHeight": "10",
+                    "position": "absolute",
+                    "right": "3",
+                    "bottom": "3",
+                    "zIndex": "10",
+                    "containerDisplay": "inline",
+                    "justifyContent": "center",
+                    "alignItems": "center",
+                    "borderRadius": "full"
+                }
+            },
+            "image.video.pauseIcon": {
+                "style": {
+                    "size": "4",
+                    "containerDisplay": {
+                        "inPaused": "none"
+                    },
+                    "svgFill": "current"
+                }
+            },
+            "image.video.resumeIcon": {
+                "style": {
+                    "size": "4",
+                    "containerDisplay": {
+                        "base": "none",
+                        "inPaused": "block"
+                    },
+                    "svgFill": "current"
+                }
+            },
+            "image.animation": {
+                "style": {
+                    "size": "full",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "justifyContent": "center",
+                    "borderRadius": "inherit"
+                }
+            },
+            "image.animation.pause": {
+                "style": {
+                    "textColor": "ink-strong",
+                    "bgColor": {
+                        "base": "ink-surface",
+                        "hover": "ink-surface-accent"
+                    },
+                    "imageWidth": "32px",
+                    "imageHeight": "32px",
+                    "position": "absolute",
+                    "right": "3",
+                    "bottom": "3",
+                    "zIndex": "10",
+                    "borderRadius": "full",
+                    "borderWidth": "thin",
+                    "borderColor": "ink-muted",
+                    "boxShadow": {
+                        "focus": "0px_0px_0px_3px_#1199ff"
+                    },
+                    "outlineStyle": {
+                        "focus": "none"
+                    },
+                    "transition": "colors",
+                    "transitionDuration": "200",
+                    "cursor": "pointer"
+                }
+            },
+            "image.animation.pauseIcon": {
+                "style": {
+                    "size": "1/2",
+                    "position": "absolute",
+                    "top": "1/4",
+                    "left": "1/4",
+                    "containerDisplay": {
+                        "inPaused": "none"
+                    },
+                    "svgFill": "current"
+                }
+            },
+            "image.animation.playIcon": {
+                "style": {
+                    "size": "1/2",
+                    "position": "absolute",
+                    "top": "1/4",
+                    "left": "1/4",
+                    "containerDisplay": {
+                        "base": "none",
+                        "inPaused": "block"
+                    },
+                    "svgFill": "current"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

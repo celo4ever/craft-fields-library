@@ -1,0 +1,45 @@
+{
+    "component": "button-style",
+    "handle": "ghost",
+    "name": "Ghost",
+    "variant": "default",
+    "uid": "267bd1d0-5273-4cd0-8017-190a78436494",
+    "sortOrder": 2,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "button": {
+                "style": {
+                    "textStyle": "body-md",
+                    "textSize": "text-sm",
+                    "fontWeight": "semibold",
+                    "textColor": "ink",
+                    "bgColor": {
+                        "base": "transparent",
+                        "hover": "ink-surface"
+                    },
+                    "paddingY": "2.5",
+                    "paddingX": "5",
+                    "borderRadius": "full",
+                    "borderWidth": "thin",
+                    "borderColor": "neutral-400",
+                    "transition": "all",
+                    "transitionDuration": "200",
+                    "cursor": "pointer"
+                }
+            },
+            "icon": {
+                "style": {
+                    "flexShrink": "shrink-0",
+                    "visibility": "hidden"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {
+            "icon": "arrow-right"
+        },
+        "refs": {},
+        "samples": {}
+    }
+}

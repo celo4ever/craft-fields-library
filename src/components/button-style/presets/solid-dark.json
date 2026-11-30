@@ -1,0 +1,44 @@
+{
+    "component": "button-style",
+    "handle": "solid-dark",
+    "name": "Solid Dark",
+    "variant": "default",
+    "uid": "fde0c0b4-0782-4176-aa71-337355b8853e",
+    "sortOrder": 4,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "button": {
+                "style": {
+                    "textStyle": "body-md",
+                    "textSize": "text-sm",
+                    "fontWeight": "bold",
+                    "textColor": "white",
+                    "bgColor": {
+                        "base": "neutral-800",
+                        "hover": "neutral-600"
+                    },
+                    "paddingY": "4",
+                    "paddingX": "10",
+                    "borderRadius": "full",
+                    "borderWidth": "none",
+                    "transition": "all",
+                    "transitionDuration": "200",
+                    "cursor": "pointer"
+                }
+            },
+            "icon": {
+                "style": {
+                    "flexShrink": "shrink-0",
+                    "visibility": "hidden"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {
+            "icon": "arrow-right"
+        },
+        "refs": {},
+        "samples": {}
+    }
+}

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Verify an import (docs/internal/figma/PLAN.md §3) in any project: resources/figma/verify.mjs with the Node on the PATH (20 or
+# later). Run it from the project, as vendor/bin/figma-verify:
+#
+#   vendor/bin/figma-verify <handle> [--engine=chromium|firefox|webkit] [--brand=<Brand file>]
+#
+# Craft runs as FL_CRAFT says, else `ddev craft` in a DDEV project, else `php craft`; Playwright is the project's
+# (npm install --save-dev @playwright/test), and without it the import is rendered, not measured.
+set -euo pipefail
+exec node "$(cd "$(dirname "$0")/.." && pwd)/resources/figma/verify.mjs" "$@"

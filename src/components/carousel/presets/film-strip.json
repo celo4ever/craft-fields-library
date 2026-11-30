@@ -1,0 +1,305 @@
+{
+    "component": "carousel",
+    "handle": "film-strip",
+    "name": "Film Strip",
+    "variant": "default",
+    "uid": "c45bcaf9-c2b5-4b08-86ea-ece4be84d6e5",
+    "sortOrder": 2,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "section": {
+                "style": {
+                    "ground": "page",
+                    "bgColor": "neutral-50",
+                    "paddingY": "section",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "xl"
+                }
+            },
+            "heading": {
+                "style": {
+                    "textAlign": "center",
+                    "paddingX": "section",
+                    "maxWidth": "section",
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "alignItems": "center",
+                    "gap": "xs"
+                }
+            },
+            "heading.chip": {
+                "style": {
+                    "textStyle": "caption",
+                    "fontWeight": "semibold",
+                    "textTransform": "uppercase",
+                    "letterSpacing": "widest",
+                    "textColor": "primary-500",
+                    "containerDisplay": "inline",
+                    "alignItems": "center",
+                    "gap": "1.5"
+                }
+            },
+            "heading.chipIcon": {
+                "style": {
+                    "imageWidth": "3.5",
+                    "imageHeight": "3.5"
+                }
+            },
+            "heading.title": {
+                "style": {
+                    "textStyle": "h2",
+                    "textColor": "neutral-800"
+                }
+            },
+            "heading.subtitle": {
+                "style": {
+                    "textStyle": "body-lg",
+                    "fontWeight": "medium",
+                    "textColor": "neutral-600"
+                }
+            },
+            "heading.description": {
+                "style": {
+                    "textStyle": "body-md",
+                    "lineHeight": "relaxed",
+                    "textColor": "neutral-600"
+                }
+            },
+            "wrapper": {
+                "style": {
+                    "paddingX": "md",
+                    "centerX": "auto",
+                    "imageWidth": "full"
+                }
+            },
+            "stage": {
+                "style": {
+                    "position": "relative"
+                }
+            },
+            "controls.rotation": {
+                "style": {
+                    "textColor": "neutral-900",
+                    "bgColor": {
+                        "base": "white/75",
+                        "hover": "white"
+                    },
+                    "imageWidth": "44px",
+                    "imageHeight": "44px",
+                    "position": "absolute",
+                    "bottom": "2.5",
+                    "left": "2.5",
+                    "zIndex": "10",
+                    "borderRadius": "full",
+                    "boxShadow": {
+                        "focus": "0px_0px_0px_5px_#1199ff"
+                    },
+                    "outlineStyle": {
+                        "focus": "none"
+                    },
+                    "opacity": {
+                        "disabled": "30",
+                        "pressed": "60"
+                    },
+                    "cursor": "pointer",
+                    "pointerEvents": {
+                        "disabled": "none"
+                    }
+                }
+            },
+            "controls.rotationPause": {
+                "style": {
+                    "size": "3/5",
+                    "position": "absolute",
+                    "top": "1/5",
+                    "left": "1/5",
+                    "containerDisplay": {
+                        "inPaused": "none"
+                    },
+                    "svgFill": "current"
+                }
+            },
+            "controls.rotationPlay": {
+                "style": {
+                    "size": "3/5",
+                    "position": "absolute",
+                    "top": "1/5",
+                    "left": "1/5",
+                    "containerDisplay": {
+                        "base": "none",
+                        "inPaused": "block"
+                    },
+                    "svgFill": "current"
+                }
+            },
+            "controls.prev": {
+                "style": {
+                    "textColor": "neutral-900",
+                    "bgColor": {
+                        "base": "white/75",
+                        "hover": "white"
+                    },
+                    "imageWidth": "44px",
+                    "imageHeight": "44px",
+                    "position": "absolute",
+                    "top": "1/2",
+                    "left": "2.5",
+                    "zIndex": "10",
+                    "borderRadius": "full",
+                    "boxShadow": {
+                        "focus": "0px_0px_0px_5px_#1199ff"
+                    },
+                    "outlineStyle": {
+                        "focus": "none"
+                    },
+                    "opacity": {
+                        "disabled": "30",
+                        "pressed": "60"
+                    },
+                    "translateY": "-1/2",
+                    "cursor": "pointer",
+                    "pointerEvents": {
+                        "disabled": "none"
+                    }
+                }
+            },
+            "controls.prevIcon": {
+                "style": {
+                    "size": "3/5",
+                    "position": "absolute",
+                    "top": "1/5",
+                    "left": "1/5",
+                    "svgFill": "current"
+                }
+            },
+            "controls.next": {
+                "style": {
+                    "textColor": "neutral-900",
+                    "bgColor": {
+                        "base": "white/75",
+                        "hover": "white"
+                    },
+                    "imageWidth": "44px",
+                    "imageHeight": "44px",
+                    "position": "absolute",
+                    "top": "1/2",
+                    "right": "2.5",
+                    "zIndex": "10",
+                    "borderRadius": "full",
+                    "boxShadow": {
+                        "focus": "0px_0px_0px_5px_#1199ff"
+                    },
+                    "outlineStyle": {
+                        "focus": "none"
+                    },
+                    "opacity": {
+                        "disabled": "30",
+                        "pressed": "60"
+                    },
+                    "translateY": "-1/2",
+                    "cursor": "pointer",
+                    "pointerEvents": {
+                        "disabled": "none"
+                    }
+                }
+            },
+            "controls.nextIcon": {
+                "style": {
+                    "size": "3/5",
+                    "position": "absolute",
+                    "top": "1/5",
+                    "left": "1/5",
+                    "svgFill": "current"
+                }
+            },
+            "controls.dots": {
+                "style": {
+                    "marginTop": "2",
+                    "position": "absolute",
+                    "insetX": "0",
+                    "top": "full",
+                    "zIndex": "10",
+                    "containerDisplay": "flex",
+                    "justifyContent": "center",
+                    "gap": "0.5",
+                    "flexWrap": "wrap"
+                }
+            },
+            "controls.dotButton": {
+                "style": {
+                    "size": "6",
+                    "containerDisplay": "grid",
+                    "placeItems": "center",
+                    "borderRadius": "full",
+                    "boxShadow": {
+                        "focus": "0px_0px_0px_2px_#1199ff"
+                    },
+                    "outlineStyle": {
+                        "focus": "none"
+                    },
+                    "cursor": "pointer"
+                }
+            },
+            "controls.dot": {
+                "style": {
+                    "bgColor": "neutral-900",
+                    "imageWidth": "10px",
+                    "imageHeight": "10px",
+                    "borderRadius": "full",
+                    "opacity": {
+                        "base": "25",
+                        "currentSlide": "100"
+                    }
+                }
+            },
+            "viewport": {
+                "style": {
+                    "overflow": "hidden",
+                    "cursor": {
+                        "base": "grab",
+                        "pressed": "grabbing"
+                    }
+                }
+            },
+            "track": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "touchAction": "pan-y-zoom"
+                }
+            },
+            "cell": {
+                "style": {
+                    "marginRight": "3",
+                    "imageWidth": {
+                        "base": "2/5",
+                        "md": "1/3"
+                    },
+                    "minWidth": "0",
+                    "flexShrink": "shrink-0"
+                }
+            },
+            "image": {
+                "style": {
+                    "imageWidth": "full",
+                    "imageHeight": "48",
+                    "borderRadius": "lg",
+                    "objectFit": "cover",
+                    "objectPosition": "center"
+                }
+            }
+        },
+        "toggles": {
+            "wrapAround": true,
+            "autoPlay": false
+        },
+        "options": {
+            "slideAlign": "center",
+            "rotationDelay": "3000"
+        },
+        "refs": {},
+        "samples": {}
+    }
+}

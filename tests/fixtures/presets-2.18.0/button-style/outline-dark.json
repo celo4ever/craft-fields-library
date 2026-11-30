@@ -1,0 +1,40 @@
+{
+    "component": "button-style",
+    "handle": "outline-dark",
+    "name": "Outline Dark",
+    "variant": "default",
+    "uid": "233974cc-c3f4-41dc-b782-8c821c1c52cc",
+    "sortOrder": 6,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "button": {
+                "style": {
+                    "textSize": "text-sm",
+                    "fontWeight": "bold",
+                    "textColor": "neutral-800",
+                    "bgColor": {
+                        "base": "white",
+                        "hover": "neutral-50"
+                    },
+                    "paddingY": "4",
+                    "paddingX": "10",
+                    "borderWidth": "medium",
+                    "borderColor": "neutral-800",
+                    "cursor": "pointer",
+                    "transition": "all",
+                    "transitionDuration": "200"
+                }
+            },
+            "icon": {
+                "style": {
+                    "visibility": "hidden"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

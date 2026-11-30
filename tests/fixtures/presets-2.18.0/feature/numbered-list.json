@@ -1,0 +1,138 @@
+{
+    "component": "feature",
+    "handle": "numbered-list",
+    "name": "Numbered List",
+    "variant": "list",
+    "uid": "3ff3441f-b52c-4580-abe8-206576cde667",
+    "sortOrder": 2,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "section": {
+                "style": {
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "xl",
+                    "maxWidth": "section",
+                    "paddingX": "section"
+                }
+            },
+            "heading": {
+                "style": {
+                    "textAlign": "center",
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "alignItems": "center",
+                    "gap": "xs"
+                }
+            },
+            "heading.chip": {
+                "style": {
+                    "textStyle": "caption",
+                    "fontWeight": "semibold",
+                    "textTransform": "uppercase",
+                    "letterSpacing": "widest",
+                    "textColor": "ink-accent",
+                    "containerDisplay": "inline",
+                    "alignItems": "center",
+                    "gap": "1.5"
+                }
+            },
+            "heading.chipIcon": {
+                "style": {
+                    "imageWidth": "3.5",
+                    "imageHeight": "3.5"
+                }
+            },
+            "heading.title": {
+                "style": {
+                    "textStyle": "h2",
+                    "textColor": "ink"
+                }
+            },
+            "heading.subtitle": {
+                "style": {
+                    "textStyle": "body-lg",
+                    "fontWeight": "medium",
+                    "textColor": "ink-soft"
+                }
+            },
+            "heading.description": {
+                "style": {
+                    "textStyle": "body-md",
+                    "lineHeight": "relaxed",
+                    "textColor": "ink-muted"
+                }
+            },
+            "list": {
+                "style": {
+                    "centerX": "auto",
+                    "containerDisplay": "grid",
+                    "gapX": "xl",
+                    "gapY": "lg",
+                    "gridCols": {
+                        "base": "1",
+                        "md": "2"
+                    }
+                }
+            },
+            "item": {
+                "style": {
+                    "paddingBottom": "lg",
+                    "containerDisplay": "flex",
+                    "alignItems": "left",
+                    "gap": "lg",
+                    "borderWidthBottom": "thin",
+                    "borderColor": "neutral-100"
+                },
+                "extra": "last:border-0 last:pb-0"
+            },
+            "number": {
+                "style": {
+                    "textStyle": "h2",
+                    "lineHeight": "none",
+                    "textColor": "ink-muted",
+                    "imageWidth": "10",
+                    "flexShrink": "shrink-0"
+                },
+                "extra": "tabular-nums"
+            },
+            "featureTitle": {
+                "style": {
+                    "textStyle": "body-lg",
+                    "fontWeight": "bold",
+                    "textColor": "ink",
+                    "marginBottom": "sm"
+                }
+            },
+            "featureDescription": {
+                "style": {
+                    "textStyle": "body-md",
+                    "lineHeight": "relaxed",
+                    "textColor": "ink-muted"
+                }
+            },
+            "link": {
+                "style": {
+                    "textSize": "text-sm",
+                    "fontWeight": "semibold",
+                    "textColor": "ink-accent",
+                    "textDecoration": "hover",
+                    "marginTop": "md",
+                    "containerDisplay": "inline",
+                    "alignItems": "center",
+                    "gap": "xs",
+                    "buttonWidth": "auto",
+                    "contentAlign": "start",
+                    "cursor": "pointer"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

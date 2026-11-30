@@ -1,0 +1,25 @@
+/* What the Brand's text styles need beside their utilities, which the Brand writes (brand\TextStyles, in
+   _fl-brand.css): the variables an element's own weight, line height or letter spacing sets do not inherit, so
+   a text style's value applies to every element that sets none. */
+@property --tw-font-weight {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --tw-leading {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --tw-tracking {
+  syntax: "*";
+  inherits: false;
+}
+
+/* An element a plugin draws itself keeps that plugin's line height under a Brand text style: the plugin's adapter marks
+   it (Formie's text parts), and the line height falls back to the plugin's own layer, unless the element sets one. */
+@layer utilities {
+  .fl-plugin-leading:not([class*="leading-"]) {
+    line-height: revert-layer;
+  }
+}

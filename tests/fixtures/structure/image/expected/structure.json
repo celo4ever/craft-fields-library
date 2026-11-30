@@ -1,0 +1,26 @@
+{
+    "schema": "fields-library-structure@1",
+    "handle": "image-block",
+    "name": "Image block",
+    "engine": "modules",
+    "root": {
+        "id": "root",
+        "kind": "box",
+        "tag": "div",
+        "label": "Section",
+        "children": [
+            {
+                "id": "headline",
+                "kind": "title",
+                "tag": "h2",
+                "label": "Title"
+            },
+            {
+                "id": "visual",
+                "kind": "image",
+                "label": "Visual"
+            }
+        ]
+    },
+    "retired": []
+}

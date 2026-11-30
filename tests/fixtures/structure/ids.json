@@ -1,0 +1,240 @@
+{
+    "maxId": 24,
+    "reserved": [
+        "ancestors",
+        "applyingdraft",
+        "archived",
+        "attribute",
+        "attributelabel",
+        "attributelabels",
+        "attributenames",
+        "attributes",
+        "awaitingfieldvalues",
+        "behavior",
+        "behaviors",
+        "canonical",
+        "cansetproperties",
+        "children",
+        "contenttable",
+        "datecreated",
+        "datedeleted",
+        "datelastmerged",
+        "dateupdated",
+        "descendants",
+        "draftid",
+        "duplicateof",
+        "enabled",
+        "enabledforsite",
+        "error",
+        "errors",
+        "errorsummary",
+        "false",
+        "fieldlayoutid",
+        "fields",
+        "fieldvalue",
+        "fieldvalues",
+        "firstsave",
+        "handle",
+        "harddelete",
+        "hasmethods",
+        "icon",
+        "id",
+        "isnewforsite",
+        "isprovisionaldraft",
+        "language",
+        "level",
+        "lft",
+        "link",
+        "localized",
+        "mergingcanonicalchanges",
+        "n",
+        "name",
+        "newsiteids",
+        "next",
+        "nextsibling",
+        "no",
+        "owner",
+        "parent",
+        "parents",
+        "prev",
+        "previewing",
+        "prevsibling",
+        "propagateall",
+        "propagaterequired",
+        "propagating",
+        "ref",
+        "relatedtoassets",
+        "relatedtocategories",
+        "relatedtoentries",
+        "relatedtotags",
+        "relatedtousers",
+        "resaving",
+        "revisionid",
+        "rgt",
+        "root",
+        "rules",
+        "scenario",
+        "searchkeywords",
+        "searchscore",
+        "siblings",
+        "site",
+        "siteid",
+        "sitesettingsid",
+        "slug",
+        "sortorder",
+        "status",
+        "structureid",
+        "tempid",
+        "this",
+        "title",
+        "trashed",
+        "true",
+        "uid",
+        "updatingfromderivative",
+        "uri",
+        "url",
+        "viewmode",
+        "where",
+        "y",
+        "yes"
+    ],
+    "renames": {
+        "title": "headline",
+        "link": "linkField",
+        "url": "urlField",
+        "type": "kind",
+        "status": "state",
+        "slug": "slugText"
+    },
+    "cases": [
+        {
+            "label": "Plan name",
+            "taken": [],
+            "id": "planName"
+        },
+        {
+            "label": "Préstamo único",
+            "taken": [],
+            "id": "prestamoUnico"
+        },
+        {
+            "label": "API key",
+            "taken": [],
+            "id": "apiKey"
+        },
+        {
+            "label": "2 columns",
+            "taken": [],
+            "id": "element2Columns"
+        },
+        {
+            "label": "!!",
+            "taken": [],
+            "id": "element"
+        },
+        {
+            "label": "Title",
+            "taken": [],
+            "id": "headline"
+        },
+        {
+            "label": "Name",
+            "taken": [],
+            "id": "nameField"
+        },
+        {
+            "label": "Link",
+            "taken": [],
+            "id": "linkField"
+        },
+        {
+            "label": "Status",
+            "taken": [],
+            "id": "state"
+        },
+        {
+            "label": "URL",
+            "taken": [],
+            "id": "urlField"
+        },
+        {
+            "label": "Plan name",
+            "taken": [
+                "planName"
+            ],
+            "id": "planName2"
+        },
+        {
+            "label": "Plan name",
+            "taken": [
+                "PLANNAME",
+                "planName2"
+            ],
+            "id": "planName3"
+        },
+        {
+            "label": "Title",
+            "taken": [
+                "headline"
+            ],
+            "id": "headline2"
+        },
+        {
+            "label": "Straße",
+            "taken": [],
+            "id": "strasse"
+        },
+        {
+            "label": "Æble øl",
+            "taken": [],
+            "id": "aebleOl"
+        },
+        {
+            "label": "Łódź",
+            "taken": [],
+            "id": "lodz"
+        },
+        {
+            "label": "Þór",
+            "taken": [],
+            "id": "thor"
+        },
+        {
+            "label": "Ça va",
+            "taken": [],
+            "id": "caVa"
+        },
+        {
+            "label": "Ñandú",
+            "taken": [],
+            "id": "nandu"
+        },
+        {
+            "label": "Œuvre",
+            "taken": [],
+            "id": "oeuvre"
+        },
+        {
+            "label": "Đorđe",
+            "taken": [],
+            "id": "dorde"
+        },
+        {
+            "label": "A very long element name that goes on and on",
+            "taken": [],
+            "id": "aVeryLongElementNameThat"
+        },
+        {
+            "label": "A very long element name that goes on and on",
+            "taken": [
+                "aVeryLongElementNameThat"
+            ],
+            "id": "aVeryLongElementNameTha2"
+        },
+        {
+            "label": "Name of a field that Craft reserves if cut",
+            "taken": [],
+            "id": "nameOfAFieldThatCraftRes"
+        }
+    ]
+}

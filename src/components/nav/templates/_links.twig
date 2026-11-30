@@ -1,0 +1,40 @@
+{#-
+  nav · the desktop link list shared by the three variants, with the dropdown hooks of
+  resources/runtime/HOOKS.md §1.2.
+
+  Inputs: c, p, o, s, fl, meta (the nav template's context).
+  The list is the 'linkList' node: hidden below md (the mobile menu lists the links there), its display
+  from md, alignment and gap the preset's. A Normal Link renders as its 'linkItem' › link, and a Dropdown Link as the
+  'dropdownItem', an <li> too (N8), so the list holds only list items. Preview state 'dropdownOpen' renders every
+  dropdown open and pinned.
+
+  The dropdowns carry the runtime hooks and no onclick, in click mode too (H; one runtime controller, N7): the runtime
+  sets the toggles' aria-expanded and the panel's data-fl-open, and the panel takes its Closed look without it. The
+  chevron-only toggle beside a header link is named by the translatable 'Toggle submenu'.
+  Links keep their URL suffix and editor-set attributes (N5).
+-#}
+{%- set open = 'dropdownOpen' in s -%}
+{%- import '_fl/nav/templates/_icons.twig' as icons -%}
+<ul {{ fl.attrs(c, 'linkList') }}>
+	{% for item in p.items %}
+		{% if item.type == 'fl_dropdown_link' %}
+			<li {{ fl.attrs(c, 'dropdownItem', {'data-fl-dropdown': o.openMode, 'data-fl-pinned': open ? 'dropdownOpen' : false}) }}>
+				{% if item.hasLink %}
+					<div {{ fl.attrs(c, 'dropdownHeader') }}>
+						{% include '_fl/_fragments/link.twig' with {c: c, fl: fl, meta: meta, id: 'dropdownHeaderLink', link: item.headerLink} only %}
+						<button {{ fl.attrs(c, 'dropdownToggle', {type: 'button', 'data-fl-dropdown-toggle': true, 'aria-haspopup': 'true', 'aria-expanded': open ? 'true' : 'false', 'aria-label': 'Toggle submenu'|t('fields-library')}) }}>{{ icons.chevron(c, 'dropdownChevron') }}</button>
+					</div>
+				{% else %}
+					<button {{ fl.attrs(c, 'dropdown', {type: 'button', 'data-fl-dropdown-toggle': true, 'aria-haspopup': 'true', 'aria-expanded': open ? 'true' : 'false'}) }}>{{ item.label }}{{ icons.chevron(c, 'dropdownChevron') }}</button>
+				{% endif %}
+				<div {{ fl.attrs(c, 'dropdownPanel', {'data-fl-dropdown-panel': true, 'data-fl-open': open ?: null}) }}>
+					{% for link in item.children %}
+						{% include '_fl/_fragments/link.twig' with {c: c, fl: fl, meta: meta, id: 'dropdownLink', link: link} only %}
+					{% endfor %}
+				</div>
+			</li>
+		{% else %}
+			<li {{ fl.attrs(c, 'linkItem') }}>{% include '_fl/_fragments/link.twig' with {c: c, fl: fl, meta: meta, id: 'link', link: item.link} only %}</li>
+		{% endif %}
+	{% endfor %}
+</ul>

@@ -1,0 +1,59 @@
+{#-
+  Image fragment (P3-CONTRACTS §4; manifest fragment 'image'): one <img>, an SVG inline, or a <video>.
+
+  Inputs: c, fl, meta, id (the img node id, or null), asset (?AssetView), and optionally:
+    alt (overrides the asset's alt, which falls back to its title), key (the item's index where
+    the node repeats, so each video's id is its own),
+    dims (true: width and height when both are known; false: neither),
+    priority (false for an icon: it loads as its place asks but never takes the page's first image priority),
+    animation (?AnimationView: the block's animation, drawn instead of the asset where the slot takes one).
+  Nothing renders without an asset or an animation.
+
+  An animation (docs/specs/ANIMATIONS.md) draws in the node's box as a capsule, a shadow root that keeps its CSS in and
+  the page's out, written declaratively so it draws before any script; the runtime attaches one where the page was
+  inserted without the HTML parser (resources/runtime/HOOKS.md §20). Its description, when it has one, is its
+  accessible name; else it is decorative. Its pause control (WCAG 2.2.2) is the marqueeControl fragment's, which the
+  runtime shows and drives.
+
+  An SVG renders inline with the node classes applied (K5), never a caller's (N18); one whose markup cannot be
+  inlined (Craft could not sanitize it) draws as an <img> of its file, so it still shows. Like an <img>, it is an image named by its alt, and hidden from assistive technology
+  when its alt is empty (decorative). A video asset (a field that allows videos, such as fl_image_video) plays as a
+  loop of the video fragment, muted and inline, with the pause control WCAG 2.2.2 asks for (resources/runtime/HOOKS.md
+  §10): the node is its box, so the node's size, radius and visibility hold, and the video and its control are the
+  nodes the image fragment declares for a slot that takes a video (<node>.video, <node>.video.pause and its icons). A
+  node with none renders the video itself, with the node's look, as a player (video.twig). Its id is fl-<component>-<blockId>-<node>[-<key>]; its alt, when there is
+  one, is its accessible name.
+
+  An <img> of an image Craft transforms takes its srcset and src (AssetView::srcset(), src()). Every <img> loads as
+  its place in the page asks (fl.imageLoading(), docs/specs/PERFORMANCE.md): eagerly in the page's first content block,
+  a global or a single component, the first image of that first block fetched first, and lazily below it or where
+  its element is hidden on some breakpoint.
+-#}
+{%- set asset = asset ?? null -%}
+{%- set animation = animation ?? null -%}
+{%- if animation and id is not null and c ?? null and c.has(id ~ '.animation') -%}
+{%- set label = animation.label() -%}
+<div {{ fl.attrs(c, id) }}>
+<div {{ fl.attrs(c, id ~ '.animation', {data: {'fl-animation': true}, role: label != '' ? 'img' : null, aria: {label: label != '' ? label : null, hidden: label == '' ? 'true' : null}}) }}><template shadowrootmode="open"><style>{{ animation.styles() }}</style>{{ animation.html() }}</template></div>
+{%- include '_fl/_fragments/marquee-control.twig' with {c: c, fl: fl, id: id ~ '.animation', hook: 'animation'} only -%}
+</div>
+{%- elseif asset -%}
+{%- if asset.isSvg and asset.svgMarkup() != '' -%}
+{%- set label = alt ?? asset.alt ?? '' -%}
+{{ fl.svg(c ?? null, id ?? null, asset, {role: label != '' ? 'img' : null, aria: {label: label != '' ? label : null, hidden: label == '' ? 'true' : null}}) }}
+{%- elseif asset.url and asset.isVideo() and id is not null and c ?? null and c.has(id ~ '.video') -%}
+<div {{ fl.attrs(c, id) }}>
+{%- include '_fl/_fragments/video.twig' with {c: c, fl: fl, meta: meta ?? null, id: id ~ '.video', name: id ~ (key ?? null ? '-' ~ key : ''), video: asset, mode: 'loop', label: alt ?? asset.alt ?? '', dims: dims ?? true} only -%}
+</div>
+{%- elseif asset.url and asset.isVideo() -%}
+{#- A node with no video nodes of its own: the video takes the node's look and plays as a player (video.twig). -#}
+{%- include '_fl/_fragments/video.twig' with {c: c ?? null, fl: fl, meta: meta ?? null, id: id ?? null, name: (id ?? 'video') ~ (key ?? null ? '-' ~ key : ''), video: asset, mode: 'loop', label: alt ?? asset.alt ?? '', dims: dims ?? true} only -%}
+{%- elseif asset.url -%}
+{%- set withDims = (dims ?? true) and asset.width and asset.height -%}
+{%- set srcset = asset.srcset() -%}
+{%- set loading = fl.imageLoading(c ?? null, id ?? null, priority ?? true) -%}
+{#- 100vw, never auto: a srcset image's natural size is its candidate's, and auto makes it its laid-out width,
+    which lets a flex parent of fixed height shrink it (Area's hero). -#}
+<img {{ fl.attrs(c ?? null, id ?? null, {src: asset.src(), srcset: srcset, sizes: srcset ? '100vw' : null, alt: alt ?? asset.alt ?? '', width: withDims ? asset.width : null, height: withDims ? asset.height : null, loading: loading.loading, fetchpriority: loading.fetchpriority, decoding: 'async'}) }}>
+{%- endif -%}
+{%- endif -%}

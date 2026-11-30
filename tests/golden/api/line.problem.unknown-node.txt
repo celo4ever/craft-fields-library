@@ -1,0 +1,2 @@
+400
+{"ok":false,"errors":[{"path":"node","code":"invalid_value","message":"The component has no node \"ghost\": give one of its nodes."}]}

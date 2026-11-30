@@ -1,0 +1,14 @@
+{
+    "schema": "content-model@1",
+    "engine": "modules",
+    "group": "Custom",
+    "entryType": {
+        "handle": "blankCanvas",
+        "name": "Blank canvas"
+    },
+    "presetField": {
+        "handle": "blankCanvasPreset",
+        "name": "Blank canvas Style"
+    },
+    "fields": []
+}

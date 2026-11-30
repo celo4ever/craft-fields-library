@@ -1,0 +1,14 @@
+includes:
+    - vendor/craftcms/phpstan/phpstan.neon
+
+parameters:
+    level: 8
+    paths:
+        - src
+    ignoreErrors:
+        # The shape of every array is written in its method's Pre/Post contract, not repeated as a PHPDoc type.
+        - identifier: missingType.iterableValue
+        # Craft turns a plain Twig\Markup method argument into a string; a subclass passes, as CKEditor's HtmlFieldData
+        # (craftcms/html-field) does. Twig marks Markup final in its PHPDoc only, and Craft 5 stays on Twig 3.
+        - identifier: class.extendsFinalByPhpDoc
+          path: src/render/TrustedHtml.php

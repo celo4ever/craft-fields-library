@@ -1,0 +1,2497 @@
+<!-- Grow: SVG + CSS, sin JavaScript, imÃ¡genes ni fuentes propias -->
+<style>
+:root {
+    --grow-ink: #000;
+    --grow-paper: #fff;
+    --grow-line: #e2e2e2;
+    --grow-mute: #c2c2c2;
+    --grow-text-mute: #6e6e6e;
+    --grow-img: #f4f4f4;
+    --grow-img-edge: #e6e6e6;
+    --grow-img-cross: #dcdcdc;
+    --grow-sidebar: #fafafa;
+    --grow-flash: rgb(0 0 0 / .05);
+}
+
+.grow {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--grow-paper);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.grow * {
+    transform-box: view-box;
+}
+
+.f-ink {
+    fill: var(--grow-ink);
+}
+
+.f-paper {
+    fill: var(--grow-paper);
+}
+
+.f-line {
+    fill: var(--grow-line);
+}
+
+.f-mute {
+    fill: var(--grow-mute);
+}
+
+.f-text-mute {
+    fill: var(--grow-text-mute);
+}
+
+.f-img {
+    fill: var(--grow-img);
+}
+
+.f-sidebar {
+    fill: var(--grow-sidebar);
+}
+
+.f-flash {
+    fill: var(--grow-flash);
+}
+
+.s-ink {
+    stroke: var(--grow-ink);
+}
+
+.s-paper {
+    stroke: var(--grow-paper);
+}
+
+.s-line {
+    stroke: var(--grow-line);
+}
+
+.s-mute {
+    stroke: var(--grow-mute);
+}
+
+.s-img-edge {
+    stroke: var(--grow-img-edge);
+}
+
+.s-img-cross {
+    stroke: var(--grow-img-cross);
+}
+
+.o-0 {
+    transform-origin: 0 0;
+}
+
+.o-drift {
+    transform-origin: 640px 400px;
+}
+
+.o-kid {
+    transform-origin: 560px 0;
+}
+
+.o-grand {
+    transform-origin: 250px 0;
+}
+
+.grow .o-c {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.grow-cam, .grow-drift, .grow-kline0, .grow-kline1, .grow-kline2, .grow-gline0, .grow-gline1, .grow-gline2, .grow-gline3, .grow-gline4, .grow-gline5, .grow-kid0, .grow-kid1, .grow-kid2, .grow-grand0, .grow-grand1, .grow-grand2, .grow-grand3, .grow-grand4, .grow-grand5, .grow-url-admin, .grow-url-site, .grow-wipe, .grow-edge, .grow-btn, .grow-flash1, .grow-row1, .grow-flash2, .grow-row2, .grow-flash3, .grow-row3, .grow-cursor, .grow-cursor-fade, .grow-press, .grow-ripple0, .grow-ripple1, .grow-ripple2, .grow-home-stroke {
+    animation: 10s linear infinite;
+}
+
+.grow-cam {
+    animation-name: grow-cam;
+}
+
+.grow-drift {
+    animation-name: grow-drift;
+}
+
+.grow-kline0 {
+    animation-name: grow-kline0;
+}
+
+.grow-kline1 {
+    animation-name: grow-kline1;
+}
+
+.grow-kline2 {
+    animation-name: grow-kline2;
+}
+
+.grow-gline0 {
+    animation-name: grow-gline0;
+}
+
+.grow-gline1 {
+    animation-name: grow-gline1;
+}
+
+.grow-gline2 {
+    animation-name: grow-gline2;
+}
+
+.grow-gline3 {
+    animation-name: grow-gline3;
+}
+
+.grow-gline4 {
+    animation-name: grow-gline4;
+}
+
+.grow-gline5 {
+    animation-name: grow-gline5;
+}
+
+.grow-kid0 {
+    animation-name: grow-kid0;
+}
+
+.grow-kid1 {
+    animation-name: grow-kid1;
+}
+
+.grow-kid2 {
+    animation-name: grow-kid2;
+}
+
+.grow-grand0 {
+    animation-name: grow-grand0;
+}
+
+.grow-grand1 {
+    animation-name: grow-grand1;
+}
+
+.grow-grand2 {
+    animation-name: grow-grand2;
+}
+
+.grow-grand3 {
+    animation-name: grow-grand3;
+}
+
+.grow-grand4 {
+    animation-name: grow-grand4;
+}
+
+.grow-grand5 {
+    animation-name: grow-grand5;
+}
+
+.grow-url-admin {
+    animation-name: grow-url-admin;
+}
+
+.grow-url-site {
+    animation-name: grow-url-site;
+}
+
+.grow-wipe {
+    animation-name: grow-wipe;
+}
+
+.grow-edge {
+    animation-name: grow-edge;
+}
+
+.grow-btn {
+    animation-name: grow-btn;
+}
+
+.grow-flash1 {
+    animation-name: grow-flash1;
+}
+
+.grow-row1 {
+    animation-name: grow-row1;
+}
+
+.grow-flash2 {
+    animation-name: grow-flash2;
+}
+
+.grow-row2 {
+    animation-name: grow-row2;
+}
+
+.grow-flash3 {
+    animation-name: grow-flash3;
+}
+
+.grow-row3 {
+    animation-name: grow-row3;
+}
+
+.grow-cursor {
+    animation-name: grow-cursor;
+}
+
+.grow-cursor-fade {
+    animation-name: grow-cursor-fade;
+}
+
+.grow-press {
+    animation-name: grow-press;
+}
+
+.grow-ripple0 {
+    animation-name: grow-ripple0;
+}
+
+.grow-ripple1 {
+    animation-name: grow-ripple1;
+}
+
+.grow-ripple2 {
+    animation-name: grow-ripple2;
+}
+
+.grow-home-stroke {
+    animation-name: grow-home-stroke;
+}
+
+@keyframes grow-cam {
+    0% {
+        transform: translate(-1240.00px, 80.00px) scale(1.0000);
+        animation-timing-function: linear;
+    }
+
+    47% {
+        transform: translate(-1240.00px, 80.00px) scale(1.0000);
+        animation-timing-function: linear;
+    }
+
+    47.5% {
+        transform: translate(-1240.00px, 80.00px) scale(1.0000);
+        animation-timing-function: linear;
+    }
+
+    48% {
+        transform: translate(-1240.00px, 80.00px) scale(1.0000);
+        animation-timing-function: linear;
+    }
+
+    48.5% {
+        transform: translate(-1240.00px, 80.00px) scale(1.0000);
+        animation-timing-function: linear;
+    }
+
+    49% {
+        transform: translate(-1239.99px, 80.00px) scale(1.0000);
+        animation-timing-function: linear;
+    }
+
+    49.5% {
+        transform: translate(-1239.93px, 80.00px) scale(1.0000);
+        animation-timing-function: linear;
+    }
+
+    50% {
+        transform: translate(-1239.66px, 80.01px) scale(0.9998);
+        animation-timing-function: linear;
+    }
+
+    50.5% {
+        transform: translate(-1238.64px, 80.05px) scale(0.9993);
+        animation-timing-function: linear;
+    }
+
+    51% {
+        transform: translate(-1235.48px, 80.16px) scale(0.9976);
+        animation-timing-function: linear;
+    }
+
+    51.5% {
+        transform: translate(-1226.96px, 80.46px) scale(0.9931);
+        animation-timing-function: linear;
+    }
+
+    52% {
+        transform: translate(-1206.33px, 81.18px) scale(0.9821);
+        animation-timing-function: linear;
+    }
+
+    52.5% {
+        transform: translate(-1160.61px, 82.79px) scale(0.9578);
+        animation-timing-function: linear;
+    }
+
+    53% {
+        transform: translate(-1066.28px, 86.10px) scale(0.9076);
+        animation-timing-function: linear;
+    }
+
+    53.5% {
+        transform: translate(-882.98px, 92.54px) scale(0.8101);
+        animation-timing-function: linear;
+    }
+
+    54% {
+        transform: translate(-544.40px, 104.43px) scale(0.6300);
+        animation-timing-function: linear;
+    }
+
+    54.5% {
+        transform: translate(-205.82px, 116.31px) scale(0.4499);
+        animation-timing-function: linear;
+    }
+
+    55% {
+        transform: translate(-22.52px, 122.75px) scale(0.3524);
+        animation-timing-function: linear;
+    }
+
+    55.5% {
+        transform: translate(71.81px, 126.06px) scale(0.3022);
+        animation-timing-function: linear;
+    }
+
+    56% {
+        transform: translate(117.53px, 127.67px) scale(0.2779);
+        animation-timing-function: linear;
+    }
+
+    56.5% {
+        transform: translate(138.16px, 128.39px) scale(0.2669);
+        animation-timing-function: linear;
+    }
+
+    57% {
+        transform: translate(146.68px, 128.69px) scale(0.2624);
+        animation-timing-function: linear;
+    }
+
+    57.5% {
+        transform: translate(149.84px, 128.80px) scale(0.2607);
+        animation-timing-function: linear;
+    }
+
+    58% {
+        transform: translate(150.86px, 128.84px) scale(0.2602);
+        animation-timing-function: linear;
+    }
+
+    58.5% {
+        transform: translate(151.13px, 128.85px) scale(0.2600);
+        animation-timing-function: linear;
+    }
+
+    59% {
+        transform: translate(151.19px, 128.85px) scale(0.2600);
+        animation-timing-function: linear;
+    }
+
+    59.5% {
+        transform: translate(151.20px, 128.85px) scale(0.2600);
+        animation-timing-function: linear;
+    }
+
+    60% {
+        transform: translate(151.20px, 128.85px) scale(0.2600);
+        animation-timing-function: linear;
+    }
+
+    60.5% {
+        transform: translate(151.20px, 128.85px) scale(0.2600);
+        animation-timing-function: linear;
+    }
+
+    61% {
+        transform: translate(151.20px, 128.85px) scale(0.2600);
+        animation-timing-function: linear;
+    }
+
+    90% {
+        transform: translate(151.20px, 128.85px) scale(0.2600);
+        animation-timing-function: linear;
+    }
+
+    90.5% {
+        transform: translate(151.20px, 128.85px) scale(0.2600);
+        animation-timing-function: linear;
+    }
+
+    91% {
+        transform: translate(151.20px, 128.85px) scale(0.2600);
+        animation-timing-function: linear;
+    }
+
+    91.5% {
+        transform: translate(151.18px, 128.85px) scale(0.2600);
+        animation-timing-function: linear;
+    }
+
+    92% {
+        transform: translate(150.91px, 128.84px) scale(0.2602);
+        animation-timing-function: linear;
+    }
+
+    92.5% {
+        transform: translate(149.04px, 128.77px) scale(0.2611);
+        animation-timing-function: linear;
+    }
+
+    93% {
+        transform: translate(140.08px, 128.46px) scale(0.2659);
+        animation-timing-function: linear;
+    }
+
+    93.5% {
+        transform: translate(106.66px, 127.29px) scale(0.2837);
+        animation-timing-function: linear;
+    }
+
+    94% {
+        transform: translate(3.07px, 123.65px) scale(0.3388);
+        animation-timing-function: linear;
+    }
+
+    94.5% {
+        transform: translate(-276.39px, 113.84px) scale(0.4874);
+        animation-timing-function: linear;
+    }
+
+    95% {
+        transform: translate(-812.41px, 95.01px) scale(0.7726);
+        animation-timing-function: linear;
+    }
+
+    95.5% {
+        transform: translate(-1091.87px, 85.20px) scale(0.9212);
+        animation-timing-function: linear;
+    }
+
+    96% {
+        transform: translate(-1195.46px, 81.56px) scale(0.9763);
+        animation-timing-function: linear;
+    }
+
+    96.5% {
+        transform: translate(-1228.88px, 80.39px) scale(0.9941);
+        animation-timing-function: linear;
+    }
+
+    97% {
+        transform: translate(-1237.84px, 80.08px) scale(0.9989);
+        animation-timing-function: linear;
+    }
+
+    97.5% {
+        transform: translate(-1239.71px, 80.01px) scale(0.9998);
+        animation-timing-function: linear;
+    }
+
+    98% {
+        transform: translate(-1239.98px, 80.00px) scale(1.0000);
+        animation-timing-function: linear;
+    }
+
+    98.5% {
+        transform: translate(-1240.00px, 80.00px) scale(1.0000);
+        animation-timing-function: linear;
+    }
+
+    99% {
+        transform: translate(-1240.00px, 80.00px) scale(1.0000);
+        animation-timing-function: linear;
+    }
+
+    99.5% {
+        transform: translate(-1240.00px, 80.00px) scale(1.0000);
+        animation-timing-function: linear;
+    }
+
+    100% {
+        transform: translate(-1240.00px, 80.00px) scale(1.0000);
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-drift {
+    0% {
+        transform: scale(1);
+        animation-timing-function: cubic-bezier(.61, 1, .88, 1);
+    }
+
+    50% {
+        transform: scale(1.02);
+        animation-timing-function: cubic-bezier(.12, 0, .39, 0);
+    }
+
+    100% {
+        transform: scale(1);
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-kline0 {
+    0% {
+        stroke-dashoffset: 1720.0;
+        animation-timing-function: linear;
+    }
+
+    54% {
+        stroke-dashoffset: 1720.0;
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    59% {
+        stroke-dashoffset: 0;
+        animation-timing-function: linear;
+    }
+
+    86% {
+        stroke-dashoffset: 0;
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    90% {
+        stroke-dashoffset: 1720.0;
+        animation-timing-function: linear;
+    }
+
+    100% {
+        stroke-dashoffset: 1720.0;
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-kline1 {
+    0% {
+        stroke-dashoffset: 400.0;
+        animation-timing-function: linear;
+    }
+
+    56% {
+        stroke-dashoffset: 400.0;
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    61% {
+        stroke-dashoffset: 0;
+        animation-timing-function: linear;
+    }
+
+    86% {
+        stroke-dashoffset: 0;
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    90% {
+        stroke-dashoffset: 400.0;
+        animation-timing-function: linear;
+    }
+
+    100% {
+        stroke-dashoffset: 400.0;
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-kline2 {
+    0% {
+        stroke-dashoffset: 1720.0;
+        animation-timing-function: linear;
+    }
+
+    58% {
+        stroke-dashoffset: 1720.0;
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    63% {
+        stroke-dashoffset: 0;
+        animation-timing-function: linear;
+    }
+
+    86% {
+        stroke-dashoffset: 0;
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    90% {
+        stroke-dashoffset: 1720.0;
+        animation-timing-function: linear;
+    }
+
+    100% {
+        stroke-dashoffset: 1720.0;
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-gline0 {
+    0% {
+        stroke-dashoffset: 710.0;
+        animation-timing-function: linear;
+    }
+
+    64.5% {
+        stroke-dashoffset: 710.0;
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    68.5% {
+        stroke-dashoffset: 0;
+        animation-timing-function: linear;
+    }
+
+    86% {
+        stroke-dashoffset: 0;
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    89% {
+        stroke-dashoffset: 710.0;
+        animation-timing-function: linear;
+    }
+
+    100% {
+        stroke-dashoffset: 710.0;
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-gline1 {
+    0% {
+        stroke-dashoffset: 710.0;
+        animation-timing-function: linear;
+    }
+
+    66.7% {
+        stroke-dashoffset: 710.0;
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    70.7% {
+        stroke-dashoffset: 0;
+        animation-timing-function: linear;
+    }
+
+    86% {
+        stroke-dashoffset: 0;
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    89% {
+        stroke-dashoffset: 710.0;
+        animation-timing-function: linear;
+    }
+
+    100% {
+        stroke-dashoffset: 710.0;
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-gline2 {
+    0% {
+        stroke-dashoffset: 710.0;
+        animation-timing-function: linear;
+    }
+
+    68.9% {
+        stroke-dashoffset: 710.0;
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    72.9% {
+        stroke-dashoffset: 0;
+        animation-timing-function: linear;
+    }
+
+    86% {
+        stroke-dashoffset: 0;
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    89% {
+        stroke-dashoffset: 710.0;
+        animation-timing-function: linear;
+    }
+
+    100% {
+        stroke-dashoffset: 710.0;
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-gline3 {
+    0% {
+        stroke-dashoffset: 710.0;
+        animation-timing-function: linear;
+    }
+
+    71.1% {
+        stroke-dashoffset: 710.0;
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    75.1% {
+        stroke-dashoffset: 0;
+        animation-timing-function: linear;
+    }
+
+    86% {
+        stroke-dashoffset: 0;
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    89% {
+        stroke-dashoffset: 710.0;
+        animation-timing-function: linear;
+    }
+
+    100% {
+        stroke-dashoffset: 710.0;
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-gline4 {
+    0% {
+        stroke-dashoffset: 710.0;
+        animation-timing-function: linear;
+    }
+
+    73.3% {
+        stroke-dashoffset: 710.0;
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    77.3% {
+        stroke-dashoffset: 0;
+        animation-timing-function: linear;
+    }
+
+    86% {
+        stroke-dashoffset: 0;
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    89% {
+        stroke-dashoffset: 710.0;
+        animation-timing-function: linear;
+    }
+
+    100% {
+        stroke-dashoffset: 710.0;
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-gline5 {
+    0% {
+        stroke-dashoffset: 710.0;
+        animation-timing-function: linear;
+    }
+
+    75.5% {
+        stroke-dashoffset: 710.0;
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    79.5% {
+        stroke-dashoffset: 0;
+        animation-timing-function: linear;
+    }
+
+    86% {
+        stroke-dashoffset: 0;
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    89% {
+        stroke-dashoffset: 710.0;
+        animation-timing-function: linear;
+    }
+
+    100% {
+        stroke-dashoffset: 710.0;
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-kid0 {
+    0% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: linear;
+    }
+
+    57% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: cubic-bezier(.34, 1.56, .64, 1);
+    }
+
+    62% {
+        opacity: 1;
+        transform: scale(1);
+        animation-timing-function: linear;
+    }
+
+    86% {
+        opacity: 1;
+        transform: scale(1);
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    90% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: linear;
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-kid1 {
+    0% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: linear;
+    }
+
+    59% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: cubic-bezier(.34, 1.56, .64, 1);
+    }
+
+    64% {
+        opacity: 1;
+        transform: scale(1);
+        animation-timing-function: linear;
+    }
+
+    86% {
+        opacity: 1;
+        transform: scale(1);
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    90% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: linear;
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-kid2 {
+    0% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: linear;
+    }
+
+    61% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: cubic-bezier(.34, 1.56, .64, 1);
+    }
+
+    66% {
+        opacity: 1;
+        transform: scale(1);
+        animation-timing-function: linear;
+    }
+
+    86% {
+        opacity: 1;
+        transform: scale(1);
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    90% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: linear;
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-grand0 {
+    0% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: linear;
+    }
+
+    67% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: cubic-bezier(.34, 1.56, .64, 1);
+    }
+
+    72% {
+        opacity: 1;
+        transform: scale(1);
+        animation-timing-function: linear;
+    }
+
+    86% {
+        opacity: 1;
+        transform: scale(1);
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    89% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: linear;
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-grand1 {
+    0% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: linear;
+    }
+
+    69.2% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: cubic-bezier(.34, 1.56, .64, 1);
+    }
+
+    74.2% {
+        opacity: 1;
+        transform: scale(1);
+        animation-timing-function: linear;
+    }
+
+    86% {
+        opacity: 1;
+        transform: scale(1);
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    89% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: linear;
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-grand2 {
+    0% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: linear;
+    }
+
+    71.4% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: cubic-bezier(.34, 1.56, .64, 1);
+    }
+
+    76.4% {
+        opacity: 1;
+        transform: scale(1);
+        animation-timing-function: linear;
+    }
+
+    86% {
+        opacity: 1;
+        transform: scale(1);
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    89% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: linear;
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-grand3 {
+    0% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: linear;
+    }
+
+    73.6% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: cubic-bezier(.34, 1.56, .64, 1);
+    }
+
+    78.6% {
+        opacity: 1;
+        transform: scale(1);
+        animation-timing-function: linear;
+    }
+
+    86% {
+        opacity: 1;
+        transform: scale(1);
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    89% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: linear;
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-grand4 {
+    0% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: linear;
+    }
+
+    75.8% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: cubic-bezier(.34, 1.56, .64, 1);
+    }
+
+    80.8% {
+        opacity: 1;
+        transform: scale(1);
+        animation-timing-function: linear;
+    }
+
+    86% {
+        opacity: 1;
+        transform: scale(1);
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    89% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: linear;
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-grand5 {
+    0% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: linear;
+    }
+
+    78% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: cubic-bezier(.34, 1.56, .64, 1);
+    }
+
+    83% {
+        opacity: 1;
+        transform: scale(1);
+        animation-timing-function: linear;
+    }
+
+    86% {
+        opacity: 1;
+        transform: scale(1);
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    89% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: linear;
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(.6);
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-url-admin {
+    0% {
+        opacity: 1;
+        animation-timing-function: linear;
+    }
+
+    48% {
+        opacity: 1;
+        animation-timing-function: steps(1, end);
+    }
+
+    48.1% {
+        opacity: 0;
+        animation-timing-function: linear;
+    }
+
+    93.5% {
+        opacity: 0;
+        animation-timing-function: steps(1, end);
+    }
+
+    93.6% {
+        opacity: 1;
+        animation-timing-function: linear;
+    }
+
+    100% {
+        opacity: 1;
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-url-site {
+    0% {
+        opacity: 0;
+        animation-timing-function: linear;
+    }
+
+    48% {
+        opacity: 0;
+        animation-timing-function: steps(1, end);
+    }
+
+    48.1% {
+        opacity: 1;
+        animation-timing-function: linear;
+    }
+
+    93.5% {
+        opacity: 1;
+        animation-timing-function: steps(1, end);
+    }
+
+    93.6% {
+        opacity: 0;
+        animation-timing-function: linear;
+    }
+
+    100% {
+        opacity: 0;
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-wipe {
+    0% {
+        transform: translateX(0);
+        animation-timing-function: linear;
+    }
+
+    45% {
+        transform: translateX(0);
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    51% {
+        transform: translateX(1116px);
+        animation-timing-function: linear;
+    }
+
+    91% {
+        transform: translateX(1116px);
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    96% {
+        transform: translateX(0);
+        animation-timing-function: linear;
+    }
+
+    100% {
+        transform: translateX(0);
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-edge {
+    0% {
+        opacity: 0;
+        animation-timing-function: linear;
+    }
+
+    45% {
+        opacity: 0;
+        animation-timing-function: steps(1, end);
+    }
+
+    45.1% {
+        opacity: 1;
+        animation-timing-function: linear;
+    }
+
+    51% {
+        opacity: 1;
+        animation-timing-function: steps(1, end);
+    }
+
+    51.1% {
+        opacity: 0;
+        animation-timing-function: linear;
+    }
+
+    91% {
+        opacity: 0;
+        animation-timing-function: steps(1, end);
+    }
+
+    91.1% {
+        opacity: 1;
+        animation-timing-function: linear;
+    }
+
+    96% {
+        opacity: 1;
+        animation-timing-function: steps(1, end);
+    }
+
+    96.1% {
+        opacity: 0;
+        animation-timing-function: linear;
+    }
+
+    100% {
+        opacity: 0;
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-btn {
+    0% {
+        fill: var(--grow-ink);
+        animation-timing-function: linear;
+    }
+
+    17.5% {
+        fill: var(--grow-ink);
+        animation-timing-function: steps(1, end);
+    }
+
+    17.6% {
+        fill: var(--grow-text-mute);
+        animation-timing-function: linear;
+    }
+
+    19.5% {
+        fill: var(--grow-text-mute);
+        animation-timing-function: steps(1, end);
+    }
+
+    19.6% {
+        fill: var(--grow-ink);
+        animation-timing-function: linear;
+    }
+
+    28.5% {
+        fill: var(--grow-ink);
+        animation-timing-function: steps(1, end);
+    }
+
+    28.6% {
+        fill: var(--grow-text-mute);
+        animation-timing-function: linear;
+    }
+
+    30.5% {
+        fill: var(--grow-text-mute);
+        animation-timing-function: steps(1, end);
+    }
+
+    30.6% {
+        fill: var(--grow-ink);
+        animation-timing-function: linear;
+    }
+
+    39.5% {
+        fill: var(--grow-ink);
+        animation-timing-function: steps(1, end);
+    }
+
+    39.6% {
+        fill: var(--grow-text-mute);
+        animation-timing-function: linear;
+    }
+
+    41.5% {
+        fill: var(--grow-text-mute);
+        animation-timing-function: steps(1, end);
+    }
+
+    41.6% {
+        fill: var(--grow-ink);
+        animation-timing-function: linear;
+    }
+
+    100% {
+        fill: var(--grow-ink);
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-flash1 {
+    0% {
+        opacity: 0;
+        animation-timing-function: linear;
+    }
+
+    19.2% {
+        opacity: 0;
+        animation-timing-function: steps(1, end);
+    }
+
+    19.3% {
+        opacity: 1;
+        animation-timing-function: linear;
+    }
+
+    28% {
+        opacity: 0;
+        animation-timing-function: linear;
+    }
+
+    100% {
+        opacity: 0;
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-row1 {
+    0% {
+        opacity: 0;
+        transform: translateY(-16px);
+        animation-timing-function: linear;
+    }
+
+    19.2% {
+        opacity: 0;
+        transform: translateY(-16px);
+        animation-timing-function: cubic-bezier(.33, 1, .68, 1);
+    }
+
+    22.5% {
+        opacity: 1;
+        transform: translateY(0);
+        animation-timing-function: linear;
+    }
+
+    87% {
+        opacity: 1;
+        transform: translateY(0);
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    90% {
+        opacity: 0;
+        transform: translateY(-16px);
+        animation-timing-function: linear;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(-16px);
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-flash2 {
+    0% {
+        opacity: 0;
+        animation-timing-function: linear;
+    }
+
+    30.2% {
+        opacity: 0;
+        animation-timing-function: steps(1, end);
+    }
+
+    30.3% {
+        opacity: 1;
+        animation-timing-function: linear;
+    }
+
+    39% {
+        opacity: 0;
+        animation-timing-function: linear;
+    }
+
+    100% {
+        opacity: 0;
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-row2 {
+    0% {
+        opacity: 0;
+        transform: translateY(-16px);
+        animation-timing-function: linear;
+    }
+
+    30.2% {
+        opacity: 0;
+        transform: translateY(-16px);
+        animation-timing-function: cubic-bezier(.33, 1, .68, 1);
+    }
+
+    33.5% {
+        opacity: 1;
+        transform: translateY(0);
+        animation-timing-function: linear;
+    }
+
+    87% {
+        opacity: 1;
+        transform: translateY(0);
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    90% {
+        opacity: 0;
+        transform: translateY(-16px);
+        animation-timing-function: linear;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(-16px);
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-flash3 {
+    0% {
+        opacity: 0;
+        animation-timing-function: linear;
+    }
+
+    41.2% {
+        opacity: 0;
+        animation-timing-function: steps(1, end);
+    }
+
+    41.3% {
+        opacity: 1;
+        animation-timing-function: linear;
+    }
+
+    50% {
+        opacity: 0;
+        animation-timing-function: linear;
+    }
+
+    100% {
+        opacity: 0;
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-row3 {
+    0% {
+        opacity: 0;
+        transform: translateY(-16px);
+        animation-timing-function: linear;
+    }
+
+    41.2% {
+        opacity: 0;
+        transform: translateY(-16px);
+        animation-timing-function: cubic-bezier(.33, 1, .68, 1);
+    }
+
+    44.5% {
+        opacity: 1;
+        transform: translateY(0);
+        animation-timing-function: linear;
+    }
+
+    87% {
+        opacity: 1;
+        transform: translateY(0);
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    90% {
+        opacity: 0;
+        transform: translateY(-16px);
+        animation-timing-function: linear;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(-16px);
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-cursor {
+    0% {
+        transform: translate(640px, 600px);
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    16.5% {
+        transform: translate(960px, 70px);
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    44% {
+        transform: translate(960px, 70px);
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    50% {
+        transform: translate(760px, 420px);
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    96% {
+        transform: translate(700px, 560px);
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    100% {
+        transform: translate(640px, 600px);
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+}
+
+@keyframes grow-cursor-fade {
+    0% {
+        opacity: 1;
+        animation-timing-function: linear;
+    }
+
+    46% {
+        opacity: 1;
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    49% {
+        opacity: 0;
+        animation-timing-function: linear;
+    }
+
+    96% {
+        opacity: 0;
+        animation-timing-function: cubic-bezier(.65, 0, .35, 1);
+    }
+
+    100% {
+        opacity: 1;
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-press {
+    0% {
+        transform: scale(1);
+        animation-timing-function: linear;
+    }
+
+    17.5% {
+        transform: scale(1);
+        animation-timing-function: steps(1, end);
+    }
+
+    17.6% {
+        transform: scale(.84);
+        animation-timing-function: linear;
+    }
+
+    19.4% {
+        transform: scale(.84);
+        animation-timing-function: steps(1, end);
+    }
+
+    19.5% {
+        transform: scale(1);
+        animation-timing-function: linear;
+    }
+
+    28.5% {
+        transform: scale(1);
+        animation-timing-function: steps(1, end);
+    }
+
+    28.6% {
+        transform: scale(.84);
+        animation-timing-function: linear;
+    }
+
+    30.4% {
+        transform: scale(.84);
+        animation-timing-function: steps(1, end);
+    }
+
+    30.5% {
+        transform: scale(1);
+        animation-timing-function: linear;
+    }
+
+    39.5% {
+        transform: scale(1);
+        animation-timing-function: steps(1, end);
+    }
+
+    39.6% {
+        transform: scale(.84);
+        animation-timing-function: linear;
+    }
+
+    41.4% {
+        transform: scale(.84);
+        animation-timing-function: steps(1, end);
+    }
+
+    41.5% {
+        transform: scale(1);
+        animation-timing-function: linear;
+    }
+
+    100% {
+        transform: scale(1);
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-ripple0 {
+    0% {
+        opacity: 0;
+        transform: scale(.233);
+        stroke-width: 8.6px;
+        animation-timing-function: linear;
+    }
+
+    18% {
+        opacity: 0;
+        transform: scale(.233);
+        stroke-width: 8.6px;
+        animation-timing-function: steps(1, end);
+    }
+
+    18.01% {
+        opacity: 1;
+        transform: scale(.233);
+        stroke-width: 8.6px;
+        animation-timing-function: cubic-bezier(.33, 1, .68, 1);
+    }
+
+    23% {
+        opacity: 0;
+        transform: scale(1);
+        stroke-width: 2px;
+        animation-timing-function: linear;
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1);
+        stroke-width: 2px;
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-ripple1 {
+    0% {
+        opacity: 0;
+        transform: scale(.233);
+        stroke-width: 8.6px;
+        animation-timing-function: linear;
+    }
+
+    29% {
+        opacity: 0;
+        transform: scale(.233);
+        stroke-width: 8.6px;
+        animation-timing-function: steps(1, end);
+    }
+
+    29.01% {
+        opacity: 1;
+        transform: scale(.233);
+        stroke-width: 8.6px;
+        animation-timing-function: cubic-bezier(.33, 1, .68, 1);
+    }
+
+    34% {
+        opacity: 0;
+        transform: scale(1);
+        stroke-width: 2px;
+        animation-timing-function: linear;
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1);
+        stroke-width: 2px;
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-ripple2 {
+    0% {
+        opacity: 0;
+        transform: scale(.233);
+        stroke-width: 8.6px;
+        animation-timing-function: linear;
+    }
+
+    40% {
+        opacity: 0;
+        transform: scale(.233);
+        stroke-width: 8.6px;
+        animation-timing-function: steps(1, end);
+    }
+
+    40.01% {
+        opacity: 1;
+        transform: scale(.233);
+        stroke-width: 8.6px;
+        animation-timing-function: cubic-bezier(.33, 1, .68, 1);
+    }
+
+    45% {
+        opacity: 0;
+        transform: scale(1);
+        stroke-width: 2px;
+        animation-timing-function: linear;
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1);
+        stroke-width: 2px;
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes grow-home-stroke {
+    0% {
+        stroke-width: 2.00px;
+        animation-timing-function: linear;
+    }
+
+    47% {
+        stroke-width: 2.00px;
+        animation-timing-function: linear;
+    }
+
+    47.5% {
+        stroke-width: 2.00px;
+        animation-timing-function: linear;
+    }
+
+    48% {
+        stroke-width: 2.00px;
+        animation-timing-function: linear;
+    }
+
+    48.5% {
+        stroke-width: 2.00px;
+        animation-timing-function: linear;
+    }
+
+    49% {
+        stroke-width: 2.00px;
+        animation-timing-function: linear;
+    }
+
+    49.5% {
+        stroke-width: 2.00px;
+        animation-timing-function: linear;
+    }
+
+    50% {
+        stroke-width: 2.00px;
+        animation-timing-function: linear;
+    }
+
+    50.5% {
+        stroke-width: 2.00px;
+        animation-timing-function: linear;
+    }
+
+    51% {
+        stroke-width: 2.02px;
+        animation-timing-function: linear;
+    }
+
+    51.5% {
+        stroke-width: 2.05px;
+        animation-timing-function: linear;
+    }
+
+    52% {
+        stroke-width: 2.12px;
+        animation-timing-function: linear;
+    }
+
+    52.5% {
+        stroke-width: 2.29px;
+        animation-timing-function: linear;
+    }
+
+    53% {
+        stroke-width: 2.62px;
+        animation-timing-function: linear;
+    }
+
+    53.5% {
+        stroke-width: 3.28px;
+        animation-timing-function: linear;
+    }
+
+    54% {
+        stroke-width: 4.50px;
+        animation-timing-function: linear;
+    }
+
+    54.5% {
+        stroke-width: 5.72px;
+        animation-timing-function: linear;
+    }
+
+    55% {
+        stroke-width: 6.38px;
+        animation-timing-function: linear;
+    }
+
+    55.5% {
+        stroke-width: 6.71px;
+        animation-timing-function: linear;
+    }
+
+    56% {
+        stroke-width: 6.88px;
+        animation-timing-function: linear;
+    }
+
+    56.5% {
+        stroke-width: 6.95px;
+        animation-timing-function: linear;
+    }
+
+    57% {
+        stroke-width: 6.98px;
+        animation-timing-function: linear;
+    }
+
+    57.5% {
+        stroke-width: 7.00px;
+        animation-timing-function: linear;
+    }
+
+    58% {
+        stroke-width: 7.00px;
+        animation-timing-function: linear;
+    }
+
+    58.5% {
+        stroke-width: 7.00px;
+        animation-timing-function: linear;
+    }
+
+    59% {
+        stroke-width: 7.00px;
+        animation-timing-function: linear;
+    }
+
+    59.5% {
+        stroke-width: 7.00px;
+        animation-timing-function: linear;
+    }
+
+    60% {
+        stroke-width: 7.00px;
+        animation-timing-function: linear;
+    }
+
+    60.5% {
+        stroke-width: 7.00px;
+        animation-timing-function: linear;
+    }
+
+    61% {
+        stroke-width: 7.00px;
+        animation-timing-function: linear;
+    }
+
+    90% {
+        stroke-width: 7.00px;
+        animation-timing-function: linear;
+    }
+
+    90.5% {
+        stroke-width: 7.00px;
+        animation-timing-function: linear;
+    }
+
+    91% {
+        stroke-width: 7.00px;
+        animation-timing-function: linear;
+    }
+
+    91.5% {
+        stroke-width: 7.00px;
+        animation-timing-function: linear;
+    }
+
+    92% {
+        stroke-width: 7.00px;
+        animation-timing-function: linear;
+    }
+
+    92.5% {
+        stroke-width: 6.99px;
+        animation-timing-function: linear;
+    }
+
+    93% {
+        stroke-width: 6.96px;
+        animation-timing-function: linear;
+    }
+
+    93.5% {
+        stroke-width: 6.84px;
+        animation-timing-function: linear;
+    }
+
+    94% {
+        stroke-width: 6.47px;
+        animation-timing-function: linear;
+    }
+
+    94.5% {
+        stroke-width: 5.46px;
+        animation-timing-function: linear;
+    }
+
+    95% {
+        stroke-width: 3.54px;
+        animation-timing-function: linear;
+    }
+
+    95.5% {
+        stroke-width: 2.53px;
+        animation-timing-function: linear;
+    }
+
+    96% {
+        stroke-width: 2.16px;
+        animation-timing-function: linear;
+    }
+
+    96.5% {
+        stroke-width: 2.04px;
+        animation-timing-function: linear;
+    }
+
+    97% {
+        stroke-width: 2.01px;
+        animation-timing-function: linear;
+    }
+
+    97.5% {
+        stroke-width: 2.00px;
+        animation-timing-function: linear;
+    }
+
+    98% {
+        stroke-width: 2.00px;
+        animation-timing-function: linear;
+    }
+
+    98.5% {
+        stroke-width: 2.00px;
+        animation-timing-function: linear;
+    }
+
+    99% {
+        stroke-width: 2.00px;
+        animation-timing-function: linear;
+    }
+
+    99.5% {
+        stroke-width: 2.00px;
+        animation-timing-function: linear;
+    }
+
+    100% {
+        stroke-width: 2.00px;
+        animation-timing-function: linear;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .grow * {
+        animation-delay: -7.5s !important;
+        animation-play-state: paused !important;
+    }
+}
+</style>
+<svg viewBox="0 0 1280 1000" role="img" aria-label="AnimaciÃ³n: se aÃ±aden pÃ¡ginas en el CMS y el Ã¡rbol del sitio web crece" class="grow">
+    <g class="grow-drift o-drift">
+        <g class="grow-cam o-0">
+            <path d="M1880.0 840V1040.0H560.0V1240" fill="none" stroke-width="7" stroke-dasharray="1720.0 1720.0" class="s-ink grow-kline0"/>
+            <path d="M1880.0 840V1040.0H1880.0V1240" fill="none" stroke-width="7" stroke-dasharray="400.0 400.0" class="s-ink grow-kline1"/>
+            <path d="M1880.0 840V1040.0H3200.0V1240" fill="none" stroke-width="7" stroke-dasharray="1720.0 1720.0" class="s-ink grow-kline2"/>
+            <path d="M560.0 2080V2280.0H250.0V2480" fill="none" stroke-width="7" stroke-dasharray="710.0 710.0" class="s-ink grow-gline0"/>
+            <path d="M560.0 2080V2280.0H870.0V2480" fill="none" stroke-width="7" stroke-dasharray="710.0 710.0" class="s-ink grow-gline1"/>
+            <path d="M1880.0 2080V2280.0H1570.0V2480" fill="none" stroke-width="7" stroke-dasharray="710.0 710.0" class="s-ink grow-gline2"/>
+            <path d="M1880.0 2080V2280.0H2190.0V2480" fill="none" stroke-width="7" stroke-dasharray="710.0 710.0" class="s-ink grow-gline3"/>
+            <path d="M3200.0 2080V2280.0H2890.0V2480" fill="none" stroke-width="7" stroke-dasharray="710.0 710.0" class="s-ink grow-gline4"/>
+            <path d="M3200.0 2080V2280.0H3510.0V2480" fill="none" stroke-width="7" stroke-dasharray="710.0 710.0" class="s-ink grow-gline5"/>
+            <g transform="translate(0 1240)">
+                <g class="grow-kid0 o-kid">
+                    <rect width="1120" height="840" class="f-paper"/>
+                    <g transform="translate(7 7)">
+                        <circle cx="28" cy="31.0" r="7" stroke-width="2" class="f-paper s-mute"/>
+                        <circle cx="56" cy="31.0" r="7" stroke-width="2" class="f-paper s-mute"/>
+                        <circle cx="84" cy="31.0" r="7" stroke-width="2" class="f-paper s-mute"/>
+                        <rect x="109" y="14.399999999999999" width="976" height="33.2" fill="none" stroke-width="2" class="s-ink"/>
+                        <text x="124" y="31.0" dominant-baseline="central" text-anchor="start" font-size="22" font-weight="500" class="f-ink">yoursite.com/services</text>
+                        <path d="M0 63H1106" stroke-width="2" fill="none" class="s-ink"/>
+                        <g transform="translate(0 64)">
+                            <text x="40" y="45" dominant-baseline="central" text-anchor="start" font-size="28" font-weight="800" letter-spacing="-0.03em" class="f-ink">studio.</text>
+                            <text x="1064" y="45" dominant-baseline="central" text-anchor="end" font-size="20" font-weight="500" class="f-text-mute">Shop</text>
+                            <text x="981" y="45" dominant-baseline="central" text-anchor="end" font-size="20" font-weight="500" class="f-text-mute">Contact</text>
+                            <text x="873" y="45" dominant-baseline="central" text-anchor="end" font-size="20" font-weight="500" class="f-text-mute">About</text>
+                            <text x="783" y="45" dominant-baseline="central" text-anchor="end" font-size="20" font-weight="500" class="f-text-mute">Work</text>
+                            <path d="M0 89H1104" stroke-width="2" fill="none" class="s-line"/>
+                            <g transform="translate(0 90)">
+                                <text x="40" y="73" dominant-baseline="central" text-anchor="start" font-size="48" font-weight="800" letter-spacing="-0.03em" class="f-ink">Services</text>
+                                <g transform="translate(40.0 132)">
+                                    <rect width="325.3333333333333" height="260" class="f-img"/>
+                                    <rect x="1" y="1" width="323.3333333333333" height="258" fill="none" stroke-width="2" class="s-img-edge"/>
+                                    <path d="M0 0L325.3333333333333 260M325.3333333333333 0L0 260" stroke-width="3" class="s-img-cross"/>
+                                </g>
+                                <rect x="40.0" y="406" width="180" height="16" class="f-mute"/>
+                                <rect x="40.0" y="436" width="260" height="10" class="f-line"/>
+                                <rect x="40.0" y="460" width="220" height="10" class="f-line"/>
+                                <g transform="translate(389.3333333333333 132)">
+                                    <rect width="325.3333333333333" height="260" class="f-img"/>
+                                    <rect x="1" y="1" width="323.3333333333333" height="258" fill="none" stroke-width="2" class="s-img-edge"/>
+                                    <path d="M0 0L325.3333333333333 260M325.3333333333333 0L0 260" stroke-width="3" class="s-img-cross"/>
+                                </g>
+                                <rect x="389.3333333333333" y="406" width="180" height="16" class="f-mute"/>
+                                <rect x="389.3333333333333" y="436" width="260" height="10" class="f-line"/>
+                                <rect x="389.3333333333333" y="460" width="220" height="10" class="f-line"/>
+                                <g transform="translate(738.6666666666666 132)">
+                                    <rect width="325.3333333333333" height="260" class="f-img"/>
+                                    <rect x="1" y="1" width="323.3333333333333" height="258" fill="none" stroke-width="2" class="s-img-edge"/>
+                                    <path d="M0 0L325.3333333333333 260M325.3333333333333 0L0 260" stroke-width="3" class="s-img-cross"/>
+                                </g>
+                                <rect x="738.6666666666666" y="406" width="180" height="16" class="f-mute"/>
+                                <rect x="738.6666666666666" y="436" width="260" height="10" class="f-line"/>
+                                <rect x="738.6666666666666" y="460" width="220" height="10" class="f-line"/>
+                            </g>
+                        </g>
+                    </g>
+                    <rect x="3.5" y="3.5" width="1113" height="833" fill="none" stroke-width="7" class="s-ink"/>
+                </g>
+            </g>
+            <g transform="translate(1320 1240)">
+                <g class="grow-kid1 o-kid">
+                    <rect width="1120" height="840" class="f-paper"/>
+                    <g transform="translate(7 7)">
+                        <circle cx="28" cy="31.0" r="7" stroke-width="2" class="f-paper s-mute"/>
+                        <circle cx="56" cy="31.0" r="7" stroke-width="2" class="f-paper s-mute"/>
+                        <circle cx="84" cy="31.0" r="7" stroke-width="2" class="f-paper s-mute"/>
+                        <rect x="109" y="14.399999999999999" width="976" height="33.2" fill="none" stroke-width="2" class="s-ink"/>
+                        <text x="124" y="31.0" dominant-baseline="central" text-anchor="start" font-size="22" font-weight="500" class="f-ink">yoursite.com/blog</text>
+                        <path d="M0 63H1106" stroke-width="2" fill="none" class="s-ink"/>
+                        <g transform="translate(0 64)">
+                            <text x="40" y="45" dominant-baseline="central" text-anchor="start" font-size="28" font-weight="800" letter-spacing="-0.03em" class="f-ink">studio.</text>
+                            <text x="1064" y="45" dominant-baseline="central" text-anchor="end" font-size="20" font-weight="500" class="f-text-mute">Shop</text>
+                            <text x="981" y="45" dominant-baseline="central" text-anchor="end" font-size="20" font-weight="500" class="f-text-mute">Contact</text>
+                            <text x="873" y="45" dominant-baseline="central" text-anchor="end" font-size="20" font-weight="500" class="f-text-mute">About</text>
+                            <text x="783" y="45" dominant-baseline="central" text-anchor="end" font-size="20" font-weight="500" class="f-text-mute">Work</text>
+                            <path d="M0 89H1104" stroke-width="2" fill="none" class="s-line"/>
+                            <g transform="translate(0 90)">
+                                <text x="40" y="73" dominant-baseline="central" text-anchor="start" font-size="48" font-weight="800" letter-spacing="-0.03em" class="f-ink">Journal</text>
+                                <g transform="translate(40 134)">
+                                    <rect width="260" height="140" class="f-img"/>
+                                    <rect x="1" y="1" width="258" height="138" fill="none" stroke-width="2" class="s-img-edge"/>
+                                    <path d="M0 0L260 140M260 0L0 140" stroke-width="3" class="s-img-cross"/>
+                                </g>
+                                <rect x="328" y="142" width="420" height="18" class="f-mute"/>
+                                <rect x="328" y="174" width="620" height="10" class="f-line"/>
+                                <rect x="328" y="198" width="540" height="10" class="f-line"/>
+                                <g transform="translate(40 302)">
+                                    <rect width="260" height="140" class="f-img"/>
+                                    <rect x="1" y="1" width="258" height="138" fill="none" stroke-width="2" class="s-img-edge"/>
+                                    <path d="M0 0L260 140M260 0L0 140" stroke-width="3" class="s-img-cross"/>
+                                </g>
+                                <rect x="328" y="310" width="420" height="18" class="f-mute"/>
+                                <rect x="328" y="342" width="620" height="10" class="f-line"/>
+                                <rect x="328" y="366" width="540" height="10" class="f-line"/>
+                                <g transform="translate(40 470)">
+                                    <rect width="260" height="140" class="f-img"/>
+                                    <rect x="1" y="1" width="258" height="138" fill="none" stroke-width="2" class="s-img-edge"/>
+                                    <path d="M0 0L260 140M260 0L0 140" stroke-width="3" class="s-img-cross"/>
+                                </g>
+                                <rect x="328" y="478" width="420" height="18" class="f-mute"/>
+                                <rect x="328" y="510" width="620" height="10" class="f-line"/>
+                                <rect x="328" y="534" width="540" height="10" class="f-line"/>
+                            </g>
+                        </g>
+                    </g>
+                    <rect x="3.5" y="3.5" width="1113" height="833" fill="none" stroke-width="7" class="s-ink"/>
+                </g>
+            </g>
+            <g transform="translate(2640 1240)">
+                <g class="grow-kid2 o-kid">
+                    <rect width="1120" height="840" class="f-paper"/>
+                    <g transform="translate(7 7)">
+                        <circle cx="28" cy="31.0" r="7" stroke-width="2" class="f-paper s-mute"/>
+                        <circle cx="56" cy="31.0" r="7" stroke-width="2" class="f-paper s-mute"/>
+                        <circle cx="84" cy="31.0" r="7" stroke-width="2" class="f-paper s-mute"/>
+                        <rect x="109" y="14.399999999999999" width="976" height="33.2" fill="none" stroke-width="2" class="s-ink"/>
+                        <text x="124" y="31.0" dominant-baseline="central" text-anchor="start" font-size="22" font-weight="500" class="f-ink">yoursite.com/shop</text>
+                        <path d="M0 63H1106" stroke-width="2" fill="none" class="s-ink"/>
+                        <g transform="translate(0 64)">
+                            <text x="40" y="45" dominant-baseline="central" text-anchor="start" font-size="28" font-weight="800" letter-spacing="-0.03em" class="f-ink">studio.</text>
+                            <text x="1064" y="45" dominant-baseline="central" text-anchor="end" font-size="20" font-weight="500" class="f-text-mute">Shop</text>
+                            <text x="981" y="45" dominant-baseline="central" text-anchor="end" font-size="20" font-weight="500" class="f-text-mute">Contact</text>
+                            <text x="873" y="45" dominant-baseline="central" text-anchor="end" font-size="20" font-weight="500" class="f-text-mute">About</text>
+                            <text x="783" y="45" dominant-baseline="central" text-anchor="end" font-size="20" font-weight="500" class="f-text-mute">Work</text>
+                            <path d="M0 89H1104" stroke-width="2" fill="none" class="s-line"/>
+                            <g transform="translate(0 90)">
+                                <text x="40" y="73" dominant-baseline="central" text-anchor="start" font-size="48" font-weight="800" letter-spacing="-0.03em" class="f-ink">Shop</text>
+                                <g transform="translate(40.0 132)">
+                                    <rect width="328.0" height="170" class="f-img"/>
+                                    <rect x="1" y="1" width="326.0" height="168" fill="none" stroke-width="2" class="s-img-edge"/>
+                                    <path d="M0 0L328.0 170M328.0 0L0 170" stroke-width="3" class="s-img-cross"/>
+                                </g>
+                                <rect x="40.0" y="312" width="180" height="14" class="f-mute"/>
+                                <rect x="40.0" y="336" width="90" height="14" class="f-line"/>
+                                <g transform="translate(388.0 132)">
+                                    <rect width="328.0" height="170" class="f-img"/>
+                                    <rect x="1" y="1" width="326.0" height="168" fill="none" stroke-width="2" class="s-img-edge"/>
+                                    <path d="M0 0L328.0 170M328.0 0L0 170" stroke-width="3" class="s-img-cross"/>
+                                </g>
+                                <rect x="388.0" y="312" width="180" height="14" class="f-mute"/>
+                                <rect x="388.0" y="336" width="90" height="14" class="f-line"/>
+                                <g transform="translate(736.0 132)">
+                                    <rect width="328.0" height="170" class="f-img"/>
+                                    <rect x="1" y="1" width="326.0" height="168" fill="none" stroke-width="2" class="s-img-edge"/>
+                                    <path d="M0 0L328.0 170M328.0 0L0 170" stroke-width="3" class="s-img-cross"/>
+                                </g>
+                                <rect x="736.0" y="312" width="180" height="14" class="f-mute"/>
+                                <rect x="736.0" y="336" width="90" height="14" class="f-line"/>
+                                <g transform="translate(40.0 370)">
+                                    <rect width="328.0" height="170" class="f-img"/>
+                                    <rect x="1" y="1" width="326.0" height="168" fill="none" stroke-width="2" class="s-img-edge"/>
+                                    <path d="M0 0L328.0 170M328.0 0L0 170" stroke-width="3" class="s-img-cross"/>
+                                </g>
+                                <rect x="40.0" y="550" width="180" height="14" class="f-mute"/>
+                                <rect x="40.0" y="574" width="90" height="14" class="f-line"/>
+                                <g transform="translate(388.0 370)">
+                                    <rect width="328.0" height="170" class="f-img"/>
+                                    <rect x="1" y="1" width="326.0" height="168" fill="none" stroke-width="2" class="s-img-edge"/>
+                                    <path d="M0 0L328.0 170M328.0 0L0 170" stroke-width="3" class="s-img-cross"/>
+                                </g>
+                                <rect x="388.0" y="550" width="180" height="14" class="f-mute"/>
+                                <rect x="388.0" y="574" width="90" height="14" class="f-line"/>
+                                <g transform="translate(736.0 370)">
+                                    <rect width="328.0" height="170" class="f-img"/>
+                                    <rect x="1" y="1" width="326.0" height="168" fill="none" stroke-width="2" class="s-img-edge"/>
+                                    <path d="M0 0L328.0 170M328.0 0L0 170" stroke-width="3" class="s-img-cross"/>
+                                </g>
+                                <rect x="736.0" y="550" width="180" height="14" class="f-mute"/>
+                                <rect x="736.0" y="574" width="90" height="14" class="f-line"/>
+                            </g>
+                        </g>
+                    </g>
+                    <rect x="3.5" y="3.5" width="1113" height="833" fill="none" stroke-width="7" class="s-ink"/>
+                </g>
+            </g>
+            <g transform="translate(0 2480)">
+                <g class="grow-grand0 o-grand">
+                    <rect width="500" height="375" class="f-paper"/>
+                    <g transform="translate(7 7)">
+                        <circle cx="28" cy="24.0" r="7" stroke-width="2" class="f-paper s-mute"/>
+                        <circle cx="56" cy="24.0" r="7" stroke-width="2" class="f-paper s-mute"/>
+                        <circle cx="84" cy="24.0" r="7" stroke-width="2" class="f-paper s-mute"/>
+                        <rect x="109" y="11.249999999999998" width="356" height="25.500000000000004" fill="none" stroke-width="2" class="s-ink"/>
+                        <path d="M0 49H486" stroke-width="2" fill="none" class="s-ink"/>
+                        <g transform="translate(0 50)">
+                            <g transform="translate(40 40)">
+                                <rect width="404" height="170" class="f-img"/>
+                                <rect x="1" y="1" width="402" height="168" fill="none" stroke-width="2" class="s-img-edge"/>
+                                <path d="M0 0L404 170M404 0L0 170" stroke-width="3" class="s-img-cross"/>
+                            </g>
+                            <rect x="40" y="228" width="260" height="16" class="f-mute"/>
+                            <rect x="40" y="262" width="364" height="10" class="f-line"/>
+                            <rect x="40" y="290" width="284" height="10" class="f-line"/>
+                        </g>
+                    </g>
+                    <rect x="3.5" y="3.5" width="493" height="368" fill="none" stroke-width="7" class="s-ink"/>
+                </g>
+            </g>
+            <g transform="translate(620 2480)">
+                <g class="grow-grand1 o-grand">
+                    <rect width="500" height="375" class="f-paper"/>
+                    <g transform="translate(7 7)">
+                        <circle cx="28" cy="24.0" r="7" stroke-width="2" class="f-paper s-mute"/>
+                        <circle cx="56" cy="24.0" r="7" stroke-width="2" class="f-paper s-mute"/>
+                        <circle cx="84" cy="24.0" r="7" stroke-width="2" class="f-paper s-mute"/>
+                        <rect x="109" y="11.249999999999998" width="356" height="25.500000000000004" fill="none" stroke-width="2" class="s-ink"/>
+                        <path d="M0 49H486" stroke-width="2" fill="none" class="s-ink"/>
+                        <g transform="translate(0 50)">
+                            <g transform="translate(40 40)">
+                                <rect width="404" height="170" class="f-img"/>
+                                <rect x="1" y="1" width="402" height="168" fill="none" stroke-width="2" class="s-img-edge"/>
+                                <path d="M0 0L404 170M404 0L0 170" stroke-width="3" class="s-img-cross"/>
+                            </g>
+                            <rect x="40" y="228" width="260" height="16" class="f-mute"/>
+                            <rect x="40" y="262" width="364" height="10" class="f-line"/>
+                            <rect x="40" y="290" width="284" height="10" class="f-line"/>
+                        </g>
+                    </g>
+                    <rect x="3.5" y="3.5" width="493" height="368" fill="none" stroke-width="7" class="s-ink"/>
+                </g>
+            </g>
+            <g transform="translate(1320 2480)">
+                <g class="grow-grand2 o-grand">
+                    <rect width="500" height="375" class="f-paper"/>
+                    <g transform="translate(7 7)">
+                        <circle cx="28" cy="24.0" r="7" stroke-width="2" class="f-paper s-mute"/>
+                        <circle cx="56" cy="24.0" r="7" stroke-width="2" class="f-paper s-mute"/>
+                        <circle cx="84" cy="24.0" r="7" stroke-width="2" class="f-paper s-mute"/>
+                        <rect x="109" y="11.249999999999998" width="356" height="25.500000000000004" fill="none" stroke-width="2" class="s-ink"/>
+                        <path d="M0 49H486" stroke-width="2" fill="none" class="s-ink"/>
+                        <g transform="translate(0 50)">
+                            <g transform="translate(40 40)">
+                                <rect width="404" height="170" class="f-img"/>
+                                <rect x="1" y="1" width="402" height="168" fill="none" stroke-width="2" class="s-img-edge"/>
+                                <path d="M0 0L404 170M404 0L0 170" stroke-width="3" class="s-img-cross"/>
+                            </g>
+                            <rect x="40" y="228" width="260" height="16" class="f-mute"/>
+                            <rect x="40" y="262" width="364" height="10" class="f-line"/>
+                            <rect x="40" y="290" width="284" height="10" class="f-line"/>
+                        </g>
+                    </g>
+                    <rect x="3.5" y="3.5" width="493" height="368" fill="none" stroke-width="7" class="s-ink"/>
+                </g>
+            </g>
+            <g transform="translate(1940 2480)">
+                <g class="grow-grand3 o-grand">
+                    <rect width="500" height="375" class="f-paper"/>
+                    <g transform="translate(7 7)">
+                        <circle cx="28" cy="24.0" r="7" stroke-width="2" class="f-paper s-mute"/>
+                        <circle cx="56" cy="24.0" r="7" stroke-width="2" class="f-paper s-mute"/>
+                        <circle cx="84" cy="24.0" r="7" stroke-width="2" class="f-paper s-mute"/>
+                        <rect x="109" y="11.249999999999998" width="356" height="25.500000000000004" fill="none" stroke-width="2" class="s-ink"/>
+                        <path d="M0 49H486" stroke-width="2" fill="none" class="s-ink"/>
+                        <g transform="translate(0 50)">
+                            <g transform="translate(40 40)">
+                                <rect width="404" height="170" class="f-img"/>
+                                <rect x="1" y="1" width="402" height="168" fill="none" stroke-width="2" class="s-img-edge"/>
+                                <path d="M0 0L404 170M404 0L0 170" stroke-width="3" class="s-img-cross"/>
+                            </g>
+                            <rect x="40" y="228" width="260" height="16" class="f-mute"/>
+                            <rect x="40" y="262" width="364" height="10" class="f-line"/>
+                            <rect x="40" y="290" width="284" height="10" class="f-line"/>
+                        </g>
+                    </g>
+                    <rect x="3.5" y="3.5" width="493" height="368" fill="none" stroke-width="7" class="s-ink"/>
+                </g>
+            </g>
+            <g transform="translate(2640 2480)">
+                <g class="grow-grand4 o-grand">
+                    <rect width="500" height="375" class="f-paper"/>
+                    <g transform="translate(7 7)">
+                        <circle cx="28" cy="24.0" r="7" stroke-width="2" class="f-paper s-mute"/>
+                        <circle cx="56" cy="24.0" r="7" stroke-width="2" class="f-paper s-mute"/>
+                        <circle cx="84" cy="24.0" r="7" stroke-width="2" class="f-paper s-mute"/>
+                        <rect x="109" y="11.249999999999998" width="356" height="25.500000000000004" fill="none" stroke-width="2" class="s-ink"/>
+                        <path d="M0 49H486" stroke-width="2" fill="none" class="s-ink"/>
+                        <g transform="translate(0 50)">
+                            <g transform="translate(40 40)">
+                                <rect width="404" height="170" class="f-img"/>
+                                <rect x="1" y="1" width="402" height="168" fill="none" stroke-width="2" class="s-img-edge"/>
+                                <path d="M0 0L404 170M404 0L0 170" stroke-width="3" class="s-img-cross"/>
+                            </g>
+                            <rect x="40" y="228" width="260" height="16" class="f-mute"/>
+                            <rect x="40" y="262" width="364" height="10" class="f-line"/>
+                            <rect x="40" y="290" width="284" height="10" class="f-line"/>
+                        </g>
+                    </g>
+                    <rect x="3.5" y="3.5" width="493" height="368" fill="none" stroke-width="7" class="s-ink"/>
+                </g>
+            </g>
+            <g transform="translate(3260 2480)">
+                <g class="grow-grand5 o-grand">
+                    <rect width="500" height="375" class="f-paper"/>
+                    <g transform="translate(7 7)">
+                        <circle cx="28" cy="24.0" r="7" stroke-width="2" class="f-paper s-mute"/>
+                        <circle cx="56" cy="24.0" r="7" stroke-width="2" class="f-paper s-mute"/>
+                        <circle cx="84" cy="24.0" r="7" stroke-width="2" class="f-paper s-mute"/>
+                        <rect x="109" y="11.249999999999998" width="356" height="25.500000000000004" fill="none" stroke-width="2" class="s-ink"/>
+                        <path d="M0 49H486" stroke-width="2" fill="none" class="s-ink"/>
+                        <g transform="translate(0 50)">
+                            <g transform="translate(40 40)">
+                                <rect width="404" height="170" class="f-img"/>
+                                <rect x="1" y="1" width="402" height="168" fill="none" stroke-width="2" class="s-img-edge"/>
+                                <path d="M0 0L404 170M404 0L0 170" stroke-width="3" class="s-img-cross"/>
+                            </g>
+                            <rect x="40" y="228" width="260" height="16" class="f-mute"/>
+                            <rect x="40" y="262" width="364" height="10" class="f-line"/>
+                            <rect x="40" y="290" width="284" height="10" class="f-line"/>
+                        </g>
+                    </g>
+                    <rect x="3.5" y="3.5" width="493" height="368" fill="none" stroke-width="7" class="s-ink"/>
+                </g>
+            </g>
+            <g transform="translate(1320 0)">
+                <rect width="1120" height="840" class="f-paper"/>
+                <g transform="translate(2 2)">
+                    <circle cx="28" cy="31.0" r="7" stroke-width="2" class="f-paper s-mute"/>
+                    <circle cx="56" cy="31.0" r="7" stroke-width="2" class="f-paper s-mute"/>
+                    <circle cx="84" cy="31.0" r="7" stroke-width="2" class="f-paper s-mute"/>
+                    <rect x="109" y="14.399999999999999" width="986" height="33.2" fill="none" stroke-width="2" class="s-ink"/>
+                    <text x="124" y="31.0" dominant-baseline="central" text-anchor="start" font-size="22" font-weight="500" class="grow-url-admin f-ink">yoursite.com/admin/entries</text>
+                    <text x="124" y="31.0" dominant-baseline="central" text-anchor="start" font-size="22" font-weight="500" class="grow-url-site f-ink">yoursite.com</text>
+                    <path d="M0 63H1116" stroke-width="2" fill="none" class="s-ink"/>
+                    <g transform="translate(0 64)">
+                        <path d="M0 101H1116" stroke-width="2" fill="none" class="s-line"/>
+                        <text x="40" y="50" dominant-baseline="central" text-anchor="start" font-size="32" font-weight="800" letter-spacing="-0.03em" class="f-ink">studio.</text>
+                        <text x="420" y="48.5" dominant-baseline="central" text-anchor="start" font-size="24" font-weight="600" class="f-ink">Home</text>
+                        <text x="580" y="48.5" dominant-baseline="central" text-anchor="start" font-size="24" font-weight="600" class="f-text-mute">Services</text>
+                        <text x="740" y="48.5" dominant-baseline="central" text-anchor="start" font-size="24" font-weight="600" class="f-text-mute">Blog</text>
+                        <text x="900" y="48.5" dominant-baseline="central" text-anchor="start" font-size="24" font-weight="600" class="f-text-mute">Shop</text>
+                        <rect x="420" y="69" width="66" height="2" class="f-ink"/>
+                        <text x="40" y="224" dominant-baseline="central" text-anchor="start" font-size="18" font-weight="700" letter-spacing="0.14em" class="f-text-mute">STUDIO</text>
+                        <text x="40" y="297" dominant-baseline="central" text-anchor="start" font-size="76" font-weight="800" letter-spacing="-0.03em" class="f-ink">Built</text>
+                        <text x="40" y="373" dominant-baseline="central" text-anchor="start" font-size="76" font-weight="800" letter-spacing="-0.03em" class="f-ink">to last.</text>
+                        <rect x="40" y="433" width="340" height="12" class="f-line"/>
+                        <rect x="40" y="467" width="280" height="12" class="f-line"/>
+                        <rect x="41" y="512" width="176" height="60" fill="none" stroke-width="2" class="s-ink"/>
+                        <text x="66" y="542" dominant-baseline="central" text-anchor="start" font-size="22" font-weight="600" class="f-ink">Get in touch</text>
+                        <g transform="translate(520 142)">
+                            <rect width="552" height="600" class="f-img"/>
+                            <rect x="1" y="1" width="550" height="598" fill="none" stroke-width="2" class="s-img-edge"/>
+                            <path d="M0 0L552 600M552 0L0 600" stroke-width="3" class="s-img-cross"/>
+                        </g>
+                        <clipPath id="grow-admin-clip">
+                            <rect width="1116" height="772" class="grow-wipe"/>
+                        </clipPath>
+                        <g clip-path="url(#grow-admin-clip)">
+                            <rect width="1116" height="772" class="f-paper"/>
+                            <rect width="240" height="772" class="f-sidebar"/>
+                            <path d="M239 0V772" stroke-width="2" class="s-line"/>
+                            <text x="32" y="55" dominant-baseline="central" text-anchor="start" font-size="28" font-weight="800" letter-spacing="-0.03em" class="f-ink">studio.</text>
+                            <text x="32" y="129" dominant-baseline="central" text-anchor="start" font-size="22" font-weight="500" class="f-text-mute">Dashboard</text>
+                            <text x="32" y="185" dominant-baseline="central" text-anchor="start" font-size="22" font-weight="700" class="f-ink">Entries</text>
+                            <text x="32" y="241" dominant-baseline="central" text-anchor="start" font-size="22" font-weight="500" class="f-text-mute">Assets</text>
+                            <text x="32" y="297" dominant-baseline="central" text-anchor="start" font-size="22" font-weight="500" class="f-text-mute">Settings</text>
+                            <text x="280" y="67" dominant-baseline="central" text-anchor="start" font-size="40" font-weight="800" letter-spacing="-0.03em" class="f-ink">Pages</text>
+                            <rect x="860" y="40" width="200" height="60" class="f-ink grow-btn"/>
+                            <text x="882" y="70" dominant-baseline="central" text-anchor="start" font-size="22" font-weight="600" class="f-paper">New entry</text>
+                            <text x="280" y="150" dominant-baseline="central" text-anchor="start" font-size="15" font-weight="700" letter-spacing="0.12em" class="f-text-mute">TITLE</text>
+                            <text x="780" y="150" dominant-baseline="central" text-anchor="start" font-size="15" font-weight="700" letter-spacing="0.12em" class="f-text-mute">STATUS</text>
+                            <text x="920" y="150" dominant-baseline="central" text-anchor="start" font-size="15" font-weight="700" letter-spacing="0.12em" class="f-text-mute">URI</text>
+                            <path d="M280 175H1060" stroke-width="2" fill="none" class="s-ink"/>
+                            <path d="M280 255H1060" stroke-width="2" fill="none" class="s-line"/>
+                            <text x="284" y="217" dominant-baseline="central" text-anchor="start" font-size="24" font-weight="600" class="f-ink">Home</text>
+                            <circle cx="785" cy="217" r="5" class="f-ink"/>
+                            <text x="800" y="217" dominant-baseline="central" text-anchor="start" font-size="18" font-weight="500" class="f-text-mute">Live</text>
+                            <text x="920" y="217" dominant-baseline="central" text-anchor="start" font-size="18" font-weight="500" class="f-text-mute">/</text>
+                            <g class="grow-row1">
+                                <rect x="280" y="256" width="780" height="76" class="grow-flash1 f-flash"/>
+                                <path d="M280 331H1060" stroke-width="2" fill="none" class="s-line"/>
+                                <text x="284" y="293" dominant-baseline="central" text-anchor="start" font-size="24" font-weight="600" class="f-ink">Services</text>
+                                <circle cx="785" cy="293" r="5" class="f-ink"/>
+                                <text x="800" y="293" dominant-baseline="central" text-anchor="start" font-size="18" font-weight="500" class="f-text-mute">Live</text>
+                                <text x="920" y="293" dominant-baseline="central" text-anchor="start" font-size="18" font-weight="500" class="f-text-mute">/services</text>
+                            </g>
+                            <g class="grow-row2">
+                                <rect x="280" y="332" width="780" height="76" class="grow-flash2 f-flash"/>
+                                <path d="M280 407H1060" stroke-width="2" fill="none" class="s-line"/>
+                                <text x="284" y="369" dominant-baseline="central" text-anchor="start" font-size="24" font-weight="600" class="f-ink">Blog</text>
+                                <circle cx="785" cy="369" r="5" class="f-ink"/>
+                                <text x="800" y="369" dominant-baseline="central" text-anchor="start" font-size="18" font-weight="500" class="f-text-mute">Live</text>
+                                <text x="920" y="369" dominant-baseline="central" text-anchor="start" font-size="18" font-weight="500" class="f-text-mute">/blog</text>
+                            </g>
+                            <g class="grow-row3">
+                                <rect x="280" y="408" width="780" height="76" class="grow-flash3 f-flash"/>
+                                <path d="M280 483H1060" stroke-width="2" fill="none" class="s-line"/>
+                                <text x="284" y="445" dominant-baseline="central" text-anchor="start" font-size="24" font-weight="600" class="f-ink">Shop</text>
+                                <circle cx="785" cy="445" r="5" class="f-ink"/>
+                                <text x="800" y="445" dominant-baseline="central" text-anchor="start" font-size="18" font-weight="500" class="f-text-mute">Live</text>
+                                <text x="920" y="445" dominant-baseline="central" text-anchor="start" font-size="18" font-weight="500" class="f-text-mute">/shop</text>
+                            </g>
+                        </g>
+                        <rect width="2" height="772" class="f-ink grow-edge grow-wipe"/>
+                        <circle cx="960" cy="70" r="60" fill="none" opacity="0" class="s-ink grow-ripple0 o-c"/>
+                        <circle cx="960" cy="70" r="60" fill="none" opacity="0" class="s-ink grow-ripple1 o-c"/>
+                        <circle cx="960" cy="70" r="60" fill="none" opacity="0" class="s-ink grow-ripple2 o-c"/>
+                        <g class="grow-cursor o-0">
+                            <g class="grow-cursor-fade">
+                                <g class="grow-press o-0">
+                                    <path transform="translate(-12.5 -7.5) scale(2.5)" d="M5 3l14 8-6.2 1.7L10 19z" stroke-width="1.6" stroke-linejoin="round" class="f-ink s-paper"/>
+                                </g>
+                            </g>
+                        </g>
+                    </g>
+                </g>
+                <rect x="1" y="1" width="1118" height="838" fill="none" stroke-width="2" class="s-ink grow-home-stroke"/>
+            </g>
+        </g>
+    </g>
+</svg>

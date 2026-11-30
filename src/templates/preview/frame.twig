@@ -1,0 +1,62 @@
+{#-
+  The v2 CP preview frame shell (P3-CONTRACTS §5.1). It gives the component the page the site gives it,
+  so the preview matches production (fix N16):
+  - first, the site's cascade layer order (css\LayerOrder), so the forms plugin's stylesheets, which the preview
+    carries in the form's markup, rank below the utilities, as on the site, whatever order the frame loads things in;
+  - the site CSS and JS through Vite (the dev server when it runs, else the web/dist manifest entry), which
+    bring the body typography, the animation keyframes and the brand tokens;
+  - the brand CSS inline, after the site CSS, so the stored Brand wins over the one the site's last build
+    compiled in, and the brand font tags of Brand v2 (brandFonts, the tags the site layout prints); with
+    ?brand=figma both are the Brand's at its Figma file's values (PreviewController);
+  - the Tailwind browser runtime, only so that classes of unsaved editor settings render;
+  - the fields-library runtime (resources/runtime), started on the document; its carousels run on the Embla Carousel
+    the site's own build passes it (HOOKS.md §8), which the runtime keeps for the document;
+  - with editor=1, the editor's in-frame bridge (the editor build's 'frame' entry, P4-CONTRACTS §4.1), and no
+    scrollbar: the editor sizes the frame to its content (E67), and a classic scrollbar would take its width off
+    the component, whose height a width-bound image then shortens, so the frame could settle short of it.
+  The component markup comes rendered (preview mode, data-fl-* hooks); this shell adds no element
+  inside it. Rendered in CP mode by PreviewController.
+
+  Inputs: body (Markup), component, layerOrder (the @layer statement), brandCss, brandFonts (Markup), runtimeUrl, tailwindBrowser,
+  editorFrame (null, or {js, css: url|null}), transparent (bool: a transparent, padded page for
+  thumbnails, EI E75), specimen (bool: a style preset shown as a specimen, P7: a transparent page that
+  centres the markup, wrapping several items with a gap, so the editor canvas shows behind it and the
+  element is never cut by the page edge).
+-#}
+<!DOCTYPE html>
+<html lang="{{ craft.app.language|split('-')|first }}" class="min-h-full">
+	<head>
+		<meta charset="utf-8">
+		<style>{{ layerOrder }}</style>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>{{ component }} preview</title>
+		{{ brandFonts }}
+		{{ craft.vite.script('src/js/app.js') }}
+		<style>{{ brandCss|raw }}</style>
+		<script src="{{ tailwindBrowser }}"></script>
+		<script type="module">
+			import { init } from '{{ runtimeUrl|e('js') }}/index.js';
+			init(document);
+		</script>
+		{%- if editorFrame ?? null %}
+			{%- if editorFrame.css %}
+		<link rel="stylesheet" href="{{ editorFrame.css }}">
+			{%- endif %}
+		<script type="module" src="{{ editorFrame.js }}"></script>
+		<style>html { scrollbar-width: none; } ::-webkit-scrollbar { display: none; }</style>
+		{%- endif %}
+		{%- if (transparent ?? false) or (specimen ?? false) %}
+		{#- A button style has no markup of its own on the site: its specimen draws it as the site's buttons do, an inline
+		    flex row centred, which any value of the style itself overrides (no specificity). #}
+		<style>:where([data-fl-component="button-style"]) { display: inline-flex; align-items: center; }</style>
+		{%- endif %}
+		{%- if transparent ?? false %}
+		<style>html, body { background: transparent !important; } body { padding: 12px; }</style>
+		{%- elseif specimen ?? false %}
+		<style>html, body { background: transparent !important; } body { box-sizing: border-box; min-height: 100vh; margin: 0; padding: 48px 32px; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 24px; }</style>
+		{%- endif %}
+	</head>
+	<body class="min-h-full antialiased text-gray-900">
+		{{ body }}
+	</body>
+</html>

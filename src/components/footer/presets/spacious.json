@@ -1,0 +1,207 @@
+{
+    "component": "footer",
+    "handle": "spacious",
+    "name": "Spacious",
+    "variant": "default",
+    "uid": "74885068-be7b-4a79-91a9-014f0e7f2935",
+    "sortOrder": 0,
+    "isDefault": true,
+    "settings": {
+        "nodes": {
+            "footer": {
+                "style": {
+                    "ground": "page",
+                    "bgColor": "white"
+                }
+            },
+            "imagePanel": {
+                "style": {
+                    "position": "relative",
+                    "visibility": "hidden"
+                }
+            },
+            "image": {
+                "style": {
+                    "size": "full",
+                    "position": "absolute",
+                    "insetAll": "0",
+                    "objectFit": "cover"
+                }
+            },
+            "container": {
+                "style": {
+                    "paddingX": "section",
+                    "paddingTop": {
+                        "base": "xl",
+                        "md": "md",
+                        "lg": "md"
+                    },
+                    "maxWidth": "section",
+                    "centerX": "auto"
+                }
+            },
+            "grid": {
+                "style": {
+                    "paddingY": "lg",
+                    "containerDisplay": "flex",
+                    "flexDirection": {
+                        "base": "column",
+                        "md": "row"
+                    },
+                    "justifyContent": "between",
+                    "alignItems": "left",
+                    "gap": "lg",
+                    "borderWidthBottom": "thin",
+                    "borderColor": "neutral-200"
+                }
+            },
+            "logo": {
+                "style": {
+                    "imageWidth": "auto",
+                    "imageHeight": "12",
+                    "containerDisplay": "block"
+                }
+            },
+            "contact": {
+                "style": {
+                    "visibility": "hidden"
+                }
+            },
+            "address": {
+                "style": {
+                    "fontStyle": "normal"
+                }
+            },
+            "description": {
+                "style": {
+                    "textStyle": "body-md",
+                    "textSize": "text-sm",
+                    "lineHeight": "1.7143",
+                    "textColor": "neutral-600",
+                    "maxWidth": "384px"
+                }
+            },
+            "socialRow": {
+                "style": {
+                    "marginTop": "lg",
+                    "containerDisplay": "flex",
+                    "alignItems": "center",
+                    "gap": "md"
+                }
+            },
+            "socialIcon": {
+                "style": {
+                    "textColor": {
+                        "base": "ink-soft",
+                        "hover": "ink-accent"
+                    },
+                    "imageWidth": "6",
+                    "imageHeight": "6",
+                    "overflow": "hidden",
+                    "containerDisplay": "inline",
+                    "transition": "colors"
+                }
+            },
+            "socialLabel": {
+                "style": {
+                    "textStyle": "body-md",
+                    "cssVisibility": "screen-reader"
+                }
+            },
+            "socialImage": {
+                "style": {
+                    "size": "full",
+                    "containerDisplay": "block"
+                }
+            },
+            "columnsCol": {
+                "style": {
+                    "imageWidth": {
+                        "base": "full",
+                        "md": "1/2"
+                    },
+                    "containerDisplay": "grid",
+                    "gap": "lg",
+                    "gridCols": {
+                        "base": "2",
+                        "sm": "3"
+                    }
+                }
+            },
+            "columnHeader": {
+                "style": {
+                    "textStyle": "body-md",
+                    "fontWeight": "semibold",
+                    "textColor": "ink-strong",
+                    "marginBottom": "md",
+                    "containerDisplay": "block"
+                }
+            },
+            "columnList": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "spaceY": "2"
+                }
+            },
+            "columnList.link": {
+                "style": {
+                    "textColor": {
+                        "base": "ink-muted",
+                        "hover": "ink-strong"
+                    },
+                    "transition": "colors"
+                }
+            },
+            "footerBottom": {
+                "style": {
+                    "paddingY": "md",
+                    "containerDisplay": "flex",
+                    "flexDirection": {
+                        "base": "column",
+                        "md": "row"
+                    },
+                    "justifyContent": "between",
+                    "alignItems": "center",
+                    "gap": "sm"
+                }
+            },
+            "copyright": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "textColor": "ink-muted"
+                }
+            },
+            "privacyNav": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "alignItems": "center",
+                    "gap": "md"
+                }
+            },
+            "privacyNav.link": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "textColor": {
+                        "base": "ink-muted",
+                        "hover": "ink-strong"
+                    },
+                    "transition": "colors"
+                }
+            },
+            "socialRowBottom": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "alignItems": "center",
+                    "gap": "3"
+                }
+            }
+        },
+        "toggles": {
+            "social": true,
+            "socialBottom": false
+        },
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

@@ -1,0 +1,184 @@
+# Playwright E2E: the site it runs against
+
+**Never point this suite at craft-base, or any other product/marketing site, as its content fixture.** Playwright
+never runs in CI (`.github/workflows/ci.yml` only runs Pest and Vitest) — it is a host-only, local-dev suite —
+which made it easy, in practice, for specs to quietly start depending on whatever Ilumnia/Area demo content
+happened to live on craft-base at the time. When craft-base shed that content to become the plugin's promotional
+site (2026-11-06), 27 of the suite's specs broke at once, because they hardcoded Figma file keys, node ids and
+preset uuids from content that only ever existed there.
+
+Pest never had this problem: its fixtures (`tests/fixtures/figma/<handle>/`) are frozen inputs the plugin owns
+and versions, fed to the real import pipeline in-process, independent of any running site. The fix here extends
+that same discipline to Playwright.
+
+## The dedicated, rebuildable fixture site
+
+A second git worktree of craft-base (`git worktree add ../craft-base-e2e main`, and of this plugin's own repo at
+the matching commit, since `composer.json`'s path repository is relative), with its own DDEV project
+(`craft-base-e2e`) and database. It starts from `main` — the same clean, import-free site everyone else works
+on — then `scripts/seed-fixture-site.sh` layers back in, from frozen Figma fixtures, exactly the imports some
+specs need. Those imports come from bought design kits (Ilumnia, Area), whose licences forbid redistributing them, so
+their fixtures live in the makers' private repository, which the plugin's checkout clones at `docs/internal/`
+(`docs/internal/fixtures/figma/`, `docs/internal/fixtures/e2e/`); the seed stops without it. No `FIGMA_TOKEN`, no network: `figma/plan`/`figma/build`/`figma/demo` never call
+Figma's API (only `figma/pull`/`figma/import` do), so copying a frozen `snapshot.json` + `images/`/`fills/`/
+`icons/` into `storage/fields-library/figma/<handle>/` reproduces exactly what a live `figma/pull` would have
+left there.
+
+Run it (after `ddev start` in the `craft-base-e2e` worktree, with its `.env`/`composer install`/`craft install`
+done once per machine — see below):
+
+```
+FL_E2E_SITE_ROOT=/path/to/craft-base-e2e scripts/seed-fixture-site.sh
+```
+
+The seed runs its content script and reads its fixtures inside the site's container, from the site's own plugin
+worktree (`/var/www/html/plugins/fields-library`), so that worktree must be at the commit of the seed you run:
+an uncommitted change to the seed runs the worktree's older copy, silently. Commit it, then
+`git -C /path/to/craft-base-e2e/plugins/fields-library checkout --detach <your branch>`.
+
+Then point Playwright at it:
+
+```
+FL_E2E_BASE_URL=https://craft-base-e2e.ddev.site FL_E2E_SITE_ROOT=/path/to/craft-base-e2e npx playwright test ...
+```
+
+Rebuilding from the fixtures is repeatable (verified: `figma/build`'s uids are content-derived — the same
+fixture produces the same preset uid every time — so a spec resolving a preset by handle still doesn't need one,
+but never assume that's permanent for a new handle without checking). It never drifts from the plugin's current
+schema, unlike a frozen database dump or a long-lived branch would.
+
+## Rebuilding from clean
+
+A seed proves itself only from nothing: a file or row an earlier run left can make a spec pass for the wrong
+reason. `FL_E2E_SITE_ROOT=/path/to/craft-base-e2e scripts/reset-fixture-site.sh` takes the site back to a fresh
+install of its checkout (the seed's files, tracked and untracked, its uploads and its database gone; it refuses
+a DDEV project not named `<site>-e2e`), then seed it again. Take the site's checkout to the reference site's
+`main` first (`git -C /path/to/craft-base-e2e merge --ff-only origin/main`), so the suite runs against the site
+everyone works on, and run the read-only suite twice from clean before trusting a change to the seed.
+A new shipped preset reaches the fixture through the site's Project Config, not the plugin's files: the fresh
+install applies the site checkout's `config/project` and runs no `presets/install`. Before the reset, take the site
+checkout to the site commit that installed the preset (`git -C /path/to/craft-base-e2e checkout -- config
+fields-library src`, then `checkout --detach <that branch>`), or the seed fails where it asks for it (2026-11-26).
+
+## Setting up `craft-base-e2e` once
+
+1. `git worktree add ../craft-base-e2e main` (from craft-base), then `git worktree add --detach
+   ../craft-base-e2e/plugins/fields-library main` (from this plugin's own repo — its `main` is already checked
+   out in craft-base, so this one must be detached).
+2. A `.ddev/config.yaml` with a different `name:` (`craft-base-e2e`); `ddev start`.
+3. A `.env` (copy craft-base's, drop `FIGMA_TOKEN`, change `PRIMARY_SITE_URL`/`CRAFT_APP_ID`); `ddev craft
+   setup/security-key`.
+4. `ddev composer install`, `ddev craft install --username=… --password=… --email=… --site-url='$DEFAULT_SITE_URL'`
+   (project config already describes the whole content model; installing fresh does not need `FIGMA_TOKEN`
+   either). Give `.env`'s `PRIMARY_SITE_URL` and `DEFAULT_SITE_URL` the **same scheme Playwright visits the site
+   at** (`https://`, matching `FL_E2E_BASE_URL`) — not `http://`, craft-base's own default. A mismatch is
+   invisible on an ordinary page load, but Formie's completion redirect
+   (`SubmissionsController::_currentUrlWithoutParams()`, `UrlHelper::siteUrl()`) takes the SITE's configured
+   scheme over the request's, so an HTTPS visit silently downgrades to HTTP on that one redirect, dropping the
+   session with it: `H-write-forms`'s page-reload success test fails with no success message found, and no
+   error either, even though the submission really saved (`docs/specs/A11Y.md` §6).
+5. `ddev craft migrate/mark m261106_000004_fl_link_root_relative` (or whatever the newest content migration
+   is) — a fresh install already has every migration's end state via Project Config; replaying the site's full
+   migration history on an empty database does not work (several early migrations assume the incrementally-
+   evolved database they were really written against, not a from-scratch install).
+6. `ddev npm install && ddev npm run build`.
+7. `cd plugins/fields-library/tests/e2e && npm install` (its own `@playwright/test`/`@axe-core/playwright`, a
+   separate, host-level Node install from the site's own `ddev npm install`).
+
+## Extending the seed
+
+Add a `handle fileKey` line to `seed-fixture-site.sh`'s `HANDLES`, and a `fileKey export-file` line to
+`FOUNDATIONS` if that file isn't already bound. Four real gotchas found building the first 11 handles
+(Ilumnia's 8, Area's `area-comparison`/`-nav`/`-hero`), each with a mechanism already in the script:
+
+- **A button/link instance `figma/plan` flags (`contract.button`) with no frozen style-set fixture for it.**
+  Map it by hand in `fields-library/figma/map.json` instead of inventing network access —
+  `figma/plan`'s own error says exactly this ("map it to one") — only when the specs seeding that handle
+  don't exercise that node (`STYLE_SETS`'s own comment explains why building the real preset is usually the
+  wrong call anyway).
+- **A design system's real button/link style preset, once built, hard-fails `css/export`
+  ("Does not compile") the moment the active Brand switches to a different design system.** Unlike colours
+  (which just render as "Brand not active"), a custom textSize/textColor token only resolves against the
+  CURRENTLY active Brand's foundations — there is no tolerant fallback. Prefer the hand-mapped default
+  above; only build a real one (`STYLE_SETS`) while that same system stays the one left active afterward.
+- **Two design systems' (or the library's own) global component share a Figma root name** ("Header",
+  "Footer") — Craft refuses two GlobalSets with the same `name`. Add the handle to `RENAME_GLOBALS`.
+- **A component's declared name is its raw Figma root name** ("01", "Services"), never carrying whatever
+  identity the real historical import's did ("Ilumnia · Hero") — only rename it (`RENAME_COMPONENTS`) when
+  a spec's own assertion names it; don't invent names nothing checks.
+
+A fifth, non-obvious fact: **`craft up` must run once per `FOUNDATIONS` line, immediately after that
+fileKey's own `HANDLES`, not once at the very end.** `PresetManager::install()` silently leaves a package's
+presets out of Project Config entirely ("inactive", not just unstyled) when its migration runs under a
+*different* Brand than the one it was built under — exactly what deferring `craft up` to after the whole
+loop does the moment there is more than one `FOUNDATIONS` line.
+
+The import line's own station tracking (`fieldslibrary_import_items`, Ready-for-dev status, a fingerprint)
+needs a live Figma sync to move past "To check" — genuinely out of scope here. But `figma/check <handle>`
+itself needs none of that: it reads only this plugin's own plan/structure artifacts, already on disk from
+`figma/plan`, and creates the item (at "To check") with a real "checked" history event if none exists yet.
+Add the handle to `CHECK_HANDLES` when a spec's review page needs that history to be non-empty.
+
+## A component Structure mode made
+
+`S-structure` and `H-a11y-cp` open Structure mode without writing, so they need a component it made: the seed copies
+the writers' frozen golden package (`tests/fixtures/structure/list/expected/`, handle `pricing-cards`, a title and a
+list of plans) into `fields-library/components/pricing-cards/`, writes its migration with `components/migration` and
+runs `craft up`, as a hand-made package is installed, then checks it with `components/validate`.
+
+`S-write-structure` makes one of its own, `e2e-structure-<stamp>`, from the presets index. Run it only between
+`scripts/db.sh snapshot` and `restore`. Its teardown removes the package folder and migration files it wrote, so
+the restored database is never handed an orphan migration.
+
+## A template change on a deploy
+
+`S-write-template-changes` saves the fixture template from the Control Panel. A deploy reaches linked pages another
+way, by `craft up` applying Project Config path by path, which no spec can drive. `scripts/template-apply-check.sh`
+does: it copies the site's `config/` into the web container's `/tmp`, changes the fixture template there and runs
+`craft up` against the copy with admin changes off, as production would. It checks that a removed Section holding
+content stops the apply, that a removed empty slot leaves the linked page, and that removing a template pages follow
+stops the apply, printing PASS or FAIL per case. Run it only between `scripts/db.sh snapshot` and `restore`.
+
+## Front-end page content and forms
+
+A handful of specs (`S-site`, `H-a11y-site`, `S-tabs`, `H-a11y-forms`, `H-write-forms`, `P-performance`) read
+real rendered front-end content and Formie forms, not just imported components — `seed-fixture-site.sh`
+imports those two Formie forms (`tests/e2e/fixtures/formie-{contact,newsletter}.json`, exported once from
+craft-base with `ddev craft formie/forms/export contact,newsletter`) and then runs
+`scripts/seed-fixture-content.php`, which builds the fixture site's own menu/carousel/Tabs/forms kit on its
+fixture pages (idempotent: it saves its post again with the same content, and does nothing else once the kit page
+already holds a Tabs module). The gotchas found building it:
+
+- **Two different Formie forms on one page break the native (no-JS) page-reload flow.** Formie keys a
+  completion's flash state partly to the submitted form's render position on the page
+  (`Form::getSubmitStateKey()`); a page holding two different forms can answer the redirect with neither
+  showing anything. Keep a form `postNatively()` tests (`H-write-forms`) the only Formie form on its page — the
+  seed keeps Contact on its own page (`/fixture-contact`) and the newsletter alone in the footer.
+- **The Figma imports' own sample photos are multi-megabyte originals**, never meant to be reused as a
+  carousel's actual slide content: heavy enough on P-performance's slow-4G/CPU-throttled phone emulation to
+  push its weight and CLS budgets over. The seed generates small flat-coloured SVG placeholders instead
+  (`seed-fixture-content.php`) rather than querying `Asset::find()` for whatever images happen to exist.
+- **The kit lives on fixture pages, never on the reference site's home.** The reference site's home is its
+  product page, whose nav and footer are its own imports (the site's Fields Library › Settings choose them for every
+  page), so the menu/carousel/tabs kit and the library footer's newsletter are on `/fixture-kit`, the moving blocks
+  (Brands › Scroll, Testimonials › Scroll and Vertical, `S-marquee`) on `/fixture-motion` and Contact on
+  `/fixture-contact`, all with the library's nav and footer (their template, `fixtures/templates/library.twig`), and
+  Area's imported nav and footer on `/area` (`fixtures/templates/area.twig`), each copied into the site's
+  `templates/_fixture/`; the specs read those paths. `/fixture-post` is a post whose body holds every element the
+  rich text styles, drawn by the site's own `_post.twig`.
+- **The reference site's own Brand is set aside first** (`brand/save` into `fields-library/brands/site.json`):
+  once the fixtures' foundations replace it, its own imports and their button and link styles wait for it
+  («Brand not active») instead of failing `css/export` (`docs/specs/P4-BRAND.md` §9). Then the seed loads the
+  plugin's default Brand (`brand/save --defaults`, `brand/load`) before the first foundations: a load keeps the
+  tokens a Brand has, so without it the fixture kept craft-base's own (its neutral stops) under Ilumnia's and Area's,
+  and a change to craft-base's Brand changed what the specs measured here.
+- **An import's form field is its own instance of `fl_form`**, named after its prop's source (`form` for
+  area-footer), not `fl_form`: set it by that handle. `FORM_PLACES` marks the form's place after the import, as
+  `figma/form` does for a site builder.
+- **What a spec needs to know of the seeded site** that its fixtures cannot say (the sample image's element id)
+  the seed writes to the site's `storage/e2e-fixture-site.json`, which a spec reads through `FL_E2E_SITE_ROOT`.
+- **A nav or company global with no preset still renders** (a missing preset never hides content, P5-INSTALL),
+  but an image node with no preset-driven `imageWidth`/`imageHeight` style renders at its asset's own intrinsic
+  size — an SVG logo wide enough for a desktop nav overflows a 375 px one (`S-site`'s sideways-scroll check).
+  The seed gives `fl_global_nav` a real shipped preset (`links-left`) for this reason, not just `fl_company` a
+  logo.

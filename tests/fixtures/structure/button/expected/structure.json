@@ -1,0 +1,26 @@
+{
+    "schema": "fields-library-structure@1",
+    "handle": "button-block",
+    "name": "Button block",
+    "engine": "modules",
+    "root": {
+        "id": "root",
+        "kind": "box",
+        "tag": "div",
+        "label": "Section",
+        "children": [
+            {
+                "id": "intro",
+                "kind": "text",
+                "tag": "p",
+                "label": "Intro"
+            },
+            {
+                "id": "cta",
+                "kind": "button",
+                "label": "Call to action"
+            }
+        ]
+    },
+    "retired": []
+}

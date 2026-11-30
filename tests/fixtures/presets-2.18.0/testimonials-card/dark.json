@@ -1,0 +1,55 @@
+{
+    "component": "testimonials-card",
+    "handle": "dark",
+    "name": "Dark",
+    "variant": "dark",
+    "uid": "0d764f8d-9c3c-415a-a96c-44a56b32d1ea",
+    "sortOrder": 0,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "card": {
+                "style": {
+                    "textColor": "white",
+                    "bgColor": "neutral-800",
+                    "paddingY": "lg",
+                    "paddingX": "section",
+                    "imageWidth": "full",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "md",
+                    "borderRadius": "lg"
+                }
+            },
+            "role": {
+                "style": {
+                    "textStyle": "caption",
+                    "fontWeight": "semibold",
+                    "textTransform": "uppercase",
+                    "letterSpacing": "widest",
+                    "textColor": "neutral-300"
+                }
+            },
+            "text": {
+                "style": {
+                    "textStyle": "body-md",
+                    "lineHeight": "relaxed",
+                    "textColor": "neutral-200",
+                    "flexGrow": "fill"
+                }
+            },
+            "name": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "fontWeight": "semibold",
+                    "textColor": "neutral-300",
+                    "marginTop": "auto"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

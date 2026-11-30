@@ -1,0 +1,130 @@
+{
+    "component": "columns",
+    "handle": "feature-grid",
+    "name": "Feature Grid",
+    "variant": "default",
+    "uid": "7f1b9f48-3238-42e8-b7dc-0a70bc56b77d",
+    "sortOrder": 1,
+    "isDefault": true,
+    "settings": {
+        "nodes": {
+            "section": {
+                "style": {
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "xl",
+                    "maxWidth": "section",
+                    "paddingX": "section"
+                }
+            },
+            "heading": {
+                "style": {
+                    "textAlign": "center",
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "alignItems": "center",
+                    "gap": "xs"
+                }
+            },
+            "heading.chip": {
+                "style": {
+                    "textStyle": "caption",
+                    "fontWeight": "semibold",
+                    "textTransform": "uppercase",
+                    "letterSpacing": "widest",
+                    "textColor": "ink-accent",
+                    "containerDisplay": "inline",
+                    "alignItems": "center",
+                    "gap": "1.5"
+                }
+            },
+            "heading.chipIcon": {
+                "style": {
+                    "imageWidth": "3.5",
+                    "imageHeight": "3.5"
+                }
+            },
+            "heading.title": {
+                "style": {
+                    "textStyle": "h2",
+                    "textColor": "ink"
+                }
+            },
+            "heading.subtitle": {
+                "style": {
+                    "textStyle": "body-lg",
+                    "fontWeight": "medium",
+                    "textColor": "ink-soft"
+                }
+            },
+            "heading.description": {
+                "style": {
+                    "textStyle": "body-md",
+                    "lineHeight": "relaxed",
+                    "textColor": "ink-muted"
+                }
+            },
+            "grid": {
+                "style": {
+                    "centerX": "auto",
+                    "containerDisplay": "grid",
+                    "gap": "lg",
+                    "gridCols": {
+                        "base": "2",
+                        "sm": "3",
+                        "lg": "4"
+                    }
+                }
+            },
+            "item": {
+                "style": {
+                    "textAlign": "center",
+                    "paddingY": "md",
+                    "paddingX": "md",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "alignItems": "center"
+                }
+            },
+            "icon": {
+                "style": {
+                    "bgColor": "neutral-100",
+                    "marginBottom": "md",
+                    "centerX": "auto",
+                    "imageWidth": "20",
+                    "imageHeight": "20",
+                    "borderRadius": "full"
+                }
+            },
+            "title": {
+                "style": {
+                    "textStyle": "body-lg",
+                    "fontWeight": "semibold",
+                    "textColor": "ink",
+                    "marginTop": "sm"
+                }
+            },
+            "description": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "lineHeight": "relaxed",
+                    "textColor": "ink-muted",
+                    "marginTop": "sm"
+                }
+            },
+            "button": {
+                "style": {
+                    "marginTop": "6",
+                    "buttonWidth": "auto",
+                    "contentAlign": "start"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

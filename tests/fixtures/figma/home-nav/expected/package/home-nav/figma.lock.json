@@ -1,0 +1,80 @@
+{
+    "handle": "home-nav",
+    "lists": {
+        "links2": [
+            {
+                "lg": "342:684"
+            },
+            {
+                "lg": "342:686"
+            }
+        ],
+        "links3": [
+            {
+                "base": "342:712"
+            },
+            {
+                "base": "342:714"
+            }
+        ]
+    },
+    "nodes": {
+        "container": {
+            "base": "251:1255",
+            "lg": "251:1241"
+        },
+        "cta": {
+            "base": "188:190",
+            "lg": "188:186"
+        },
+        "links": {
+            "lg": "90:4"
+        },
+        "logo": {
+            "base": "141:108",
+            "lg": "90:3"
+        },
+        "menuCta": {
+            "base": "141:141"
+        },
+        "menuIcon": {
+            "base": "141:117"
+        },
+        "menuLinks": {
+            "base": "342:716"
+        },
+        "menuPanel": {
+            "base": "141:137"
+        },
+        "section": {
+            "base": "141:107",
+            "lg": "90:2"
+        },
+        "textLink": {
+            "lg": "342:684"
+        },
+        "textLink2": {
+            "base": "342:712"
+        }
+    },
+    "schema": "figma-lock@1",
+    "snapshot": "9a9549b53a31ffde36172dad0894e4924957701f",
+    "source": {
+        "fileKey": "8VW2gunA28l3ZGMtMl1Y9X",
+        "fileName": "Fields Library — Editor style guide",
+        "fingerprint": "192bb33d:b3d9d4823d4ed1aea92791d0ecdf5b6db05fe827",
+        "image": "images/90-2.png",
+        "images": {
+            "base": "images/141-107.png",
+            "lg": "images/90-2.png"
+        },
+        "lastModified": "2026-11-15T14:08:37Z",
+        "menuImages": {
+            "base": "images/141-129.png"
+        },
+        "nodeId": "90:13",
+        "rootName": "Navigation / Header #nav",
+        "variant": "Breakpoint=Desktop, Menu=Closed",
+        "version": "2422069080596362926"
+    }
+}

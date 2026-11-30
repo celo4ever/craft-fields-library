@@ -1,0 +1,137 @@
+{
+    "component": "form",
+    "handle": "stacked",
+    "name": "Stacked",
+    "variant": "default",
+    "uid": "340b9757-8cc5-4c56-bc45-c9517cf51dae",
+    "sortOrder": 1,
+    "isDefault": true,
+    "settings": {
+        "nodes": {
+            "section": {
+                "style": {
+                    "paddingX": "section",
+                    "maxWidth": "section",
+                    "centerX": "auto"
+                }
+            },
+            "layout": {
+                "style": {
+                    "maxWidth": "3xl",
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "lg"
+                }
+            },
+            "content": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "alignItems": "left"
+                }
+            },
+            "heading.title": {
+                "style": {
+                    "textStyle": {
+                        "base": "h2",
+                        "lg": "h1"
+                    },
+                    "textColor": "ink"
+                }
+            },
+            "heading.description": {
+                "style": {
+                    "textStyle": "body-md",
+                    "lineHeight": "relaxed",
+                    "textColor": "ink-muted",
+                    "marginTop": "md"
+                }
+            },
+            "form.sample": {
+                "style": {
+                    "imageWidth": "full",
+                    "imageHeight": "auto",
+                    "containerDisplay": "block"
+                }
+            },
+            "form.rows": {
+                "style": {
+                    "gapY": "md"
+                }
+            },
+            "form.row": {
+                "style": {
+                    "gap": "md"
+                }
+            },
+            "form.field": {
+                "style": {
+                    "gap": "sm"
+                }
+            },
+            "form.label": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "fontWeight": "medium"
+                }
+            },
+            "form.instructions": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "textColor": "ink-soft"
+                }
+            },
+            "form.input": {
+                "style": {
+                    "textStyle": "body-md",
+                    "textColor": "neutral-800",
+                    "placeholderColor": "neutral-500",
+                    "bgColor": "white",
+                    "paddingY": "sm",
+                    "paddingX": "3",
+                    "borderRadius": "md"
+                }
+            },
+            "form.textarea": {
+                "style": {
+                    "textStyle": "body-md",
+                    "textColor": "neutral-800",
+                    "placeholderColor": "neutral-500",
+                    "bgColor": "white",
+                    "paddingY": "sm",
+                    "paddingX": "3",
+                    "borderRadius": "md"
+                }
+            },
+            "form.select": {
+                "style": {
+                    "textStyle": "body-md",
+                    "textColor": "neutral-800",
+                    "bgColor": "white",
+                    "paddingY": "sm",
+                    "paddingX": "3",
+                    "borderRadius": "md"
+                }
+            },
+            "form.options": {
+                "style": {
+                    "gapX": "md",
+                    "gapY": "sm"
+                }
+            },
+            "form.option": {
+                "style": {
+                    "textStyle": "body-sm"
+                }
+            },
+            "form.submit": {
+                "ref": "427378fc-e682-4fdc-9d80-7f551f488c8e"
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

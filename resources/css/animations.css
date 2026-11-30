@@ -1,0 +1,31 @@
+/* The marquees the Brands and Testimonials presets play: a strip whose items are listed twice moves by half its length,
+   linear and endless, so its end meets its start. Tailwind makes each --animate-* variable an animate-* utility, and
+   emits a variable and its keyframes only when a preset uses it. A preset gives the loop its speed and way with Loop
+   duration and Direction ([animation-duration:…], [animation-direction:…]), longhands Tailwind emits after the
+   shorthand, so they win over the 30 s here. */
+@theme {
+  --animate-marquee-x: marquee-x 30s linear infinite;
+  --animate-marquee-y: marquee-y 30s linear infinite;
+
+  @keyframes marquee-x {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  @keyframes marquee-y {
+    from { transform: translateY(0); }
+    to { transform: translateY(-50%); }
+  }
+}
+
+/* A marquee (resources/runtime/HOOKS.md §14) moves only while the runtime marks it playing: it started it, and its
+   pause control is not pressed, no mouse is over it and no focus inside it (WCAG 2.2.2). The runtime tracks the
+   pointer and the focus: a :hover rule kept a strip running in Safari. Unlayered, so it beats the animate-*
+   utilities, whose animation shorthand sets the play state. */
+[data-fl-marquee] [data-fl-marquee-track] {
+  animation-play-state: paused;
+}
+
+[data-fl-marquee="playing"] [data-fl-marquee-track] {
+  animation-play-state: running;
+}

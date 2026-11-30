@@ -1,0 +1,2 @@
+502
+{"ok":false,"errors":[{"path":"channel","code":"figma_refused","message":"Figma refused the file aBO6tKTGKPyZFnKAWRG9Vn (403: Invalid scope): FIGMA_TOKEN needs the scope file_comments:write and an account that can open the file."}]}

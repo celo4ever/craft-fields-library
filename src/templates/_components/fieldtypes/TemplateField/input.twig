@@ -1,0 +1,45 @@
+{#-
+  TemplateField input (docs/specs/PAGE-TEMPLATES.md §4.6), rendered by TemplateField::inputHtml(). It posts nothing: the page's
+  template changes only through the page actions, each a POST of the CP that answers the API envelope
+  (controllers\PageLinksController), after which the page reloads.
+
+  Inputs: state ('free' or 'linked'), message (Markup), page (the canonical page's id, null for an unsaved page), actions
+  (whether the person may link pages), fitting ([{uid, name}], the templates Link offers), canMakeTemplate (whether a
+  template may be made here: admin changes allowed), title (the page's title), urls ({link, template, detach}).
+-#}
+<div class="fl-page-template" data-fl-page-template="{{ state }}">
+	<p class="fl-page-template__state">{{ message }}</p>
+	{% if actions and page %}
+		<div class="fl-page-template__actions" data-urls="{{ urls|json_encode|e('html_attr') }}">
+			{% if state == 'linked' %}
+				<button type="button" class="btn small" data-fl-page-action="detach"
+					data-confirm="{{ 'Detach this page? It keeps its look, and its Sections and presets become its own.'|t('fields-library')|e('html_attr') }}">
+					{{- 'Detach from the template'|t('fields-library') -}}
+				</button>
+			{% else %}
+				{% if fitting is not empty %}
+					<div class="flex">
+						<label class="visually-hidden" for="fl-page-template-{{ page }}">{{ 'Template to link'|t('fields-library') }}</label>
+						<div class="select small">
+							<select id="fl-page-template-{{ page }}" data-fl-page-template-choice>
+								{% for template in fitting %}
+									<option value="{{ template.uid }}">{{ template.name }}</option>
+								{% endfor %}
+							</select>
+						</div>
+						<button type="button" class="btn small" data-fl-page-action="link">{{ 'Link to this template'|t('fields-library') }}</button>
+					</div>
+				{% else %}
+					<p class="light">{{ 'No template has this page\'s Sections and blocks.'|t('fields-library') }}</p>
+				{% endif %}
+				{% if canMakeTemplate %}
+					<div class="flex">
+						<label class="visually-hidden" for="fl-page-template-name-{{ page }}">{{ 'New template name'|t('fields-library') }}</label>
+						<input type="text" class="text small" id="fl-page-template-name-{{ page }}" value="{{ title }}" data-fl-page-template-name>
+						<button type="button" class="btn small" data-fl-page-action="template">{{ 'Make a template from this page'|t('fields-library') }}</button>
+					</div>
+				{% endif %}
+			{% endif %}
+		</div>
+	{% endif %}
+</div>

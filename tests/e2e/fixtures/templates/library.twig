@@ -1,0 +1,6 @@
+{#- The E2E fixture site's /fixture-kit and /fixture-contact (tests/e2e/scripts/seed-fixture-content.php): pages whose
+    nav and footer are the library's, which their specs check (the newsletter in Library · Footer, the kit's menu),
+    whatever header and footer the site's settings choose for its other pages. -#}
+{% extends "_page.twig" %}
+
+{% set globalComponents = {nav: 'nav', footer: 'footer'} %}

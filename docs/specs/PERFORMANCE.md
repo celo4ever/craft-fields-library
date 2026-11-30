@@ -1,0 +1,166 @@
+# Performance
+
+Roadmap `hc-performance` (2026-10-29). The reference site's pages and the CP editor are measured against a budget, `tests/perf/budgets.json`, and the work that set it made the pages lighter, faster to draw and steadier. Every number here is from this site in DDEV, in dev mode, on the owner's host: production is faster, and the budget guards against regressions here.
+
+## 1. The budget
+
+| What | Measured by | Limit |
+|---|---|---|
+| A page's server time: the median of 5 warm requests, `responseStart − requestStart` | `tests/e2e/specs/P-performance.spec.ts` | measured ×1.5 (dev mode varies), never above 800 ms (web.dev's good TTFB) |
+| A page's database statements: MySQL's `Questions` counter around one request, less the counter's own reads | the same | measured +10 % |
+| A page's weight on load and scrolled to its end (lazy images), at 375 and 1280 px, cache off | the same | measured +10 % |
+| LCP at 375 px on Lighthouse's mobile network and CPU (slow 4G: 150 ms, 1.6 Mbps; CPU ×4) | the same | 2.5 s (Core Web Vitals' good) |
+| CLS at 375 px (the same emulation) and at 1280 px | the same | 0.1 (Core Web Vitals' good) |
+| The editor ready (its preview frame `is-ready`) and its preview's server render, for a library preset and an imported one | the same | measured ×1.5 |
+| What each CP page loads from the editor bundle: its entry, every chunk it imports and their CSS, gzipped | `resources/editor/tests/bundleBudget.test.ts` (Vitest, so the CI checks it on every push) | measured +10 % |
+
+- **Pages:** `/` on the dedicated E2E fixture site (`craft-base-e2e`, `tests/e2e/README.md`), since 2026-11-06 — craft-base itself carries no demo pages any more (`budgets.json`'s `e2eMigration` note). Its one page holds the menu/carousel/Tabs/forms kit the migrated specs need (`tests/e2e/scripts/seed-fixture-content.php`), not production content; §2's history below describes pages that existed on craft-base before that date and is kept as a record, not current state.
+- **When it runs.** `P-performance` is read-only and runs in the daily Chromium pass, from inside `craft-base-e2e`'s own nested plugin checkout (`FL_E2E_BASE_URL`/`FL_E2E_SITE_ROOT` set, `tests/e2e/README.md`). It is Chromium only: Firefox and WebKit have no CDP to emulate a phone. Every run writes `test-results/perf/report.json`, each value beside its limit.
+- **Changing a limit.** The limits are commitments, not a baseline: a limit changes by hand, in a commit that says why. `FL_PERF_MEASURE=1` runs the spec without its assertions, to measure from.
+
+## 2. Before and after
+
+| Page | Statements | Server | Weight at 375 px | Weight at 1280 px, on load | LCP at 375 px | CLS at 375 px |
+|---|---|---|---|---|---|---|
+| `/` | 91 → 81 | 89 → 96 ms | 74 → 72 KB | 73 → 71 KB | 0.52 → 0.55 s | 0.483 → 0 |
+| `/engine` (8 sections) | 266 → 230 | 207 → 169 ms | 331 → 201 KB | 331 → 301 KB | 2.03 → 1.45 s | 0.614 → 0.001 |
+| `/fl-showcase` (32 sections) | 1,464 → 664 | 868 → 416 ms | 3,236 → 287 KB | 3,236 → 1,057 KB | 17.0 → 1.36 s | 0.774 → 0.003 |
+| `/area` (9 sections) | 108 → 144 | 138 → 136 ms | 3,664 → 207 KB | 3,664 → 1,097 KB | 11.9 → 1.40 s | 1.003 → 0.003 |
+
+- **The editor:** ready in 370 ms (a library preset) and 405 ms (an import); its preview renders on the server in 89 and 119 ms. No change was needed.
+- **The editor bundle,** gzipped: the editor page 122 KB, the index 69 KB, Brand 57 KB, the picker 34 KB, the frame 9 KB.
+- **The site's own CSS and JS:** 12 KB and 16 KB gzipped.
+- **The pages look as they did.** `/area`, `/engine` and `/fl-showcase` at 375, 800 and 1280 px, before and after: the same height at every width (`/fl-showcase` 1 px at 375), no band shifted, and 0.003 % to 0.86 % of pixels differing, all inside photos, which are now WebP at the candidate the width needs.
+- **`/area` costs 36 more statements:** one per image, to load its transforms (§4). Every other page costs fewer.
+
+## 3. Database statements
+
+**The finding.** A library module cost 20 to 45 statements, an import about 2. `/fl-showcase`, 32 sections of library modules, made 1,421 in a console render.
+
+**The cause: Craft 5.11's batch read of ContentBlocks.** When an element of a query result reads a ContentBlock field, Craft reads that field for every element of the result in one statement (`fields\ContentBlock::normalizeValue()`, by owner id). It builds each block it reads that way before giving it its owner. A block's field layout is its owner's, so each block looks its owner up while it is built: six statements a block (the owner's type, an eager load of the primary owner, the owner itself). Read for one element alone, a block is built with its owner: one statement.
+
+**The fix.** `SiteReader` reads a ContentBlock field for its element alone: it sets the element's query result aside while it reads that field, then restores it (`SiteReader::contentBlock()`). Every other field keeps Craft's lazy eager loading. On this site's pages the HTML is byte-identical, and the statements dropped: `/fl-showcase` 1,421 → 609, `/engine` 223 → 184, `/` and `/section` 48 → 37 (console renders). `/area` rose by 5: its blocks gained less from the batch, since they nest fewer ContentBlocks.
+
+**Tried and measured, not kept.**
+- **`eagerly()` on every field read.** It loads a field for all the elements of a result in one statement, but the nested elements it builds lack their owners the same way: 223 → 369 on `/engine`.
+- **Giving each nested element the owner it was read from** (`setOwner()`): no change, since the elements that look up their owner are the ones Craft builds itself.
+
+**One statement an element, not one a field (2026-10-30).** ContentBlocks nest: a section's or a module's titles hold four, chip, title, subtitle and description, and read one by one each cost its own statement, even when it was empty.
+- **The finding.** Saving `/area`'s page created the blocks its sections lacked, and the page rose from 151 to 196 statements. The query log showed the blocks read one field at a time: 63 reads over 27 elements on `/area`, 103 over 50 on `/engine`.
+- **The fix.** Before it reads a ContentBlock field, `SiteReader` loads the blocks of all of that element's ContentBlock fields in one query.
+  - The query is built with the element as owner (`ContentBlock::find()->owner()`), so each block is built with it and none looks its owner up.
+  - Each block is handed to Craft as its field's loaded value, under the key Craft's field reads (`content-block:<handle>`). A field with no block gets none, and Craft gives it as an empty block without a query.
+  - Drafts, revisions, preview requests and unsaved elements keep Craft's own reading.
+  - The key is not a public API, so `tests/Render/ContentBlockPreloadTest.php` pins it against the installed Craft.
+- **The result.** The HTML is byte-identical, and the statements (warm requests, counted by hand) dropped:
+  - `/engine` 229 → 176;
+  - `/fl-showcase` 664 → 452;
+  - `/area` 189 → 153;
+  - `/` and `/section` stayed at 81.
+- **The limits.** Queries were measured again (`P-performance`): `/` 88, `/engine` 183, `/fl-showcase` 459, `/area` 160. The limits follow the rule (+10 %): 97, 202, 505 and 176. `/` rose by SEOmatic's 7 statements a page; `/area` now reads the blocks a CP save gives every section.
+
+**A forms plugin's form (2026-10-30).** The Form module renders a form of the site's forms plugin, and that form carries the plugin's own cost, which only the site's choice of fields changes (`docs/integrations/FORMIE-WITH-FIELDS-LIBRARY.md`).
+- **Measured on `/fl-showcase`,** which gained two Form blocks with Formie's Contact form (names, email, phone, message, consent):
+  - **statements:** 459 → 499, about 20 a form;
+  - **weight at 375 px:** 316 → 577 KB on load. Formie's script, the modules it loads and its theme are about 78 KB (measured on `/area` the same day). Its Phone Number field adds about 207 KB of country list and number validation, loaded only where a form has that field.
+- **The limits,** by the rule (+10 %): 549 statements; at 375 px 635 KB on load and 753 KB scrolled through; at 1280 px 1478 and 2049 KB.
+- **LCP at 375 px** stays about 1.6 s alone, as on `/engine`. Formie's stylesheets go in the `<head>` and its script, a module, at the end. Under the read-only suite's parallel load it went over 2.5 s once in three runs (4.1 s): watched, not fixed.
+- **A form inside an imported component** (`/area`'s footer with the Newsletter form, an email and Subscribe, placed with `figma/form`): measured with and without it in one sitting, 156 → 182 statements, +79 KB at every width and about +46 ms of server time. Its limits follow the rule: 201 statements; 316 and 358 KB at 375 px; 1,295 and 1,660 KB at 1280 px; and the server time takes the form's share ×1.5 (230 → 299 ms).
+- **Server times that day** ran 1.5 to 2 times those measured on 2026-10-29 on every page, those without a change included (`/` 130 to 270 ms, `/engine` 250 to 390 ms, `/area` without its form 273 ms against 136), on a host with a load average near 5. They are no base for a limit, so the server-time limits stay as they were but `/area`'s form share.
+- **Measured again on a calmer host (2026-11-02, load average 2 to 4, `FL_PERF_MEASURE=1`),** with the forms' presets styled (`docs/integrations/FORMS-PRESET-LOOK.md` §11): server time `/` 98 ms, `/engine` 165, `/fl-showcase` 422, `/area` 173; statements 89, 184, 499 and 191 (`/area`'s styled newsletter adds 9, its submit's button style among them); the editor ready in 406 ms (a library preset) and 448 ms (an import), its preview in 88 and 146 ms. Every value is within its limit, so the limits stay.
+- **The library footer's newsletter (2026-11-02).** The Footer global picks Formie's Newsletter on the reference site, so every page with the library footer loads Formie: `/` 89 → 110 statements and 79 → 152 KB, `/engine` 184 → 205 statements and 222 → 281 KB at 375 px (332 → 381 KB at 1280); `/fl-showcase`, which already loaded Formie, 499 → 502, within its limits. The counts and weights of `/` and `/engine` follow the rule over the new measures (121 and 226 statements; 167 and 166 KB, 310 and 420 KB). Server times (`/` 110 ms, `/engine` 183), LCP (`/` 0.72 s at 375 px) and CLS (0) stay within their limits (`tests/perf/budgets.json` `footerForm`).
+- **Pages without a form** pay one statement more with Formie installed (`/` 89, `/engine` 184 and `/area` 161, against 88, 183 and 160 measured the day before), and their weight is unchanged. Their limits stay as they are.
+
+**The Tabs module (2026-11-03).** `/fl-showcase` gained one Section block per Tabs preset (`docs/specs/TABS.md`). Each block shows its open panel's photo; the closed panels' photos load lazily, when a visitor opens them. Measured with `FL_PERF_MEASURE=1`: 539 statements, at 375 px 583 KB on load and 717 KB scrolled through, at 1280 px 1339 and 2081 KB. The limits follow the rule (+10 %): 593 statements, 642 and 789 KB, 1474 and 2290 KB.
+- **Not measured again: server time and LCP.** The host's load average was 7 to 8 (the editor's own windows), and every page's server time, unchanged ones included, read 50 to 65 % above its 2026-11-02 value; they are measured again on a calm host.
+
+**The Brand's text styles (2026-11-18).** Since plugin schema 2.16.0 the Brand holds its Figma file's foundations (`BRAND-TOKENS.md`): the fixture site's Brand, loaded from Ilumnia's and Area's files, writes a utility and its constants for each of its text styles at every breakpoint and loads the fonts they use, and its library blocks draw with them.
+- **Measured on `/fixture-kit`** (`FL_PERF_MEASURE=1`): 184.9 KB at 375 px and 183.7 KB at 1280 px, on load and scrolled through, about 6.9 KB over the limits of 178 and 177. Statements (135), server time (176 ms), LCP at 375 px (748 ms) and CLS (0) stay within theirs.
+- **The limits,** raised by the owner by the rule (+10 %): 204 KB at 375 px and 203 KB at 1280 px (`budgets.json` `brandTokens`).
+
+**The Imported grouping (2026-11-19).** The presets and imports pages' editor entry (`index`) lists what came from Figma apart: the index's Custom and Imported blocks, a style grid's «Imported · <file>» groups and a Figma file's Styles rows (`StyleRow`). It grew from 75.5 to 76.4 KB gzipped, over its limit of 76; the owner raised the limit by the rule (+10 %) to 84 KB (`budgets.json` `importedGroup`).
+
+**The plugin's select (2026-11-25).** Every select of the CP's Vue pages became the plugin's own (`SelectMenu`, `P7-EDITOR-UX.md` §6f): a listbox of the editor's look with headings, a detail column and a search box. It sits in the chunk the pages share, about 3 KB gzipped on each page that loads it, measured on main and on the branch the way `bundleBudget.test.ts` counts (an entry, its CSS and the chunks it imports):
+- the editor 132.5 → 135.2 KB, the Brand page 79.8 → 82.8 and the presets and imports pages (`index`) 80.8 → 84.0, over their limits of 135, 80 and 84; the preset picker 34.7 → 34.4 and the preview frame 12.5, unchanged;
+- **the limits,** raised by the owner by the rule (+10 %): 149, 88 and 92 KB (`budgets.json` `selectMenu`).
+
+**The Timeline on the kit page (2026-11-26).** `/fixture-kit` gained a Timeline block on its Alternating preset, four events (`TIMELINE.md`, S-timeline), and its database queries went from 153 to 158; the owner raised the page's budget to 158, since the page holds one more block (`budgets.json` `timeline`).
+
+**The sticky runtime (2026-11-25).** The runtime gained `sticky.js`, which marks a sticky element while it sticks, and the nav's header offset (`STICKY.md`). The preview frame's entry, which bundles the runtime, went from 12.5 to 13.2 KB gzipped, over its limit of 13; the owner raised it by the rule (+10 %, rounded up) to 15 KB (`budgets.json` `sticky`). The site's own build carries the same code, about 0.7 KB.
+
+**A prop read only where it shows (2026-11-23).** The 2.17.0 browser run measured `/fixture-kit` at 156 statements,
+over its limit of 153: the footer's contact drew the Company's address since 2.17.0, and that footer hides its
+contact, so the address was read and never drawn (one `SELECT`, and two `SHOW` statements in dev, without the schema
+cache). The owner kept the limit and asked for the cause to go: a prop now names the nodes that draw it, and the site
+does not read it while none of them shows (`P2-CONTRACTS.md` §1.2, `NodeClasses::shown()`).
+- **Measured** (one warm request, counted in the general log, the same day and host): `/fixture-kit` 146 → 141 and
+  no `addresses` statement; craft-base's Home 144 → 139; a post 65 and `/docs` 53, unchanged. `P-performance` passes
+  at the limit of 153.
+- **The pages look the same:** craft-base's Home, a post and `/docs` measure identical at 1280 and 390 px (every
+  rendered element's box and computed type). The markup loses only elements a preset hides on every breakpoint, such
+  as Footer › Split with image's logo `<img>`.
+
+**What a library module still costs:** one statement per element that holds ContentBlocks (a section, its titles, its background, a module and its titles). That is its content model's cost, not the renderer's (`P5-CONTENT.md`).
+
+**Also left:**
+- **Presets:** one indexed lookup per distinct preset a page uses (`CachedPresets`), 50 on `/fl-showcase`, a few milliseconds.
+- **Images:** one per image, its transform indexes (§4).
+
+## 4. Images
+
+The renderer delivers an image asset at the size and in the format its place in the page needs, and loads it when the page needs it. The decisions are PHP: `render/views/AssetView.php` (the widths and URLs), `RenderEngine::imageLoading()` (the place) and `CraftCollaborators::imageTransforms()` (Craft's transforms). The image fragment, `_fragments/image.twig`, only prints them.
+
+**Why.** An `<img>` printed the original file: no srcset, no lazy loading, no WebP. On the reference site's `/area` that was 3.5 MB of images, a 2.1 MB PNG hero among them, all fetched before the first paint.
+
+**The ladder.** An image Craft transforms takes a `srcset` of Craft transforms at 480, 768, 1024, 1440, 1920 and 2560 px (`AssetView::WIDTHS`). An image takes the steps narrower than itself, then its own width, capped at 2560 (`AssetView::widths()`): a 3000 px photo takes all six steps; a 1300 px one takes 480, 768, 1024 and 1300; a 300 px one takes only 300.
+- It is never delivered wider than it is, since Craft would upscale it.
+- Its widest entry is as wide as it is, up to 2560, so no screen gets less of it than the original gave.
+- Its `src` is the widest entry not above 1024 px (`AssetView::SRC_WIDTH`). A browser that reads no srcset loads it.
+- The `<img>` keeps the original's `width` and `height` where the template prints them, so its box and its ratio stay the same.
+
+**WebP.** Each transform is WebP when Craft's image driver writes WebP (`Images::getSupportsWebP()`), else in the image's own format. A transform gives only the width, so the height keeps the image's ratio, and Craft's default quality applies.
+
+**Where it sits.** `RenderEngine` knows where each image sits in the page, and every `<img>` decodes off the main thread (`decoding="async"`):
+
+| Place | Loading | `sizes` |
+|---|---|---|
+| The page's first content block: the first block of the outermost `renderBlocks()`, with its Section and every module inside it | eager; its first image `fetchpriority="high"`, the page's LCP candidate, once per request | `100vw` |
+| A global (`renderGlobal()`: nav, footer) | eager, never the priority: the logo is not the LCP | `100vw` |
+| A single component (`renderPreset()`, a `renderBlock()` outside a page, the CP preview frame, Verify's render) | as a first block, so the preview and Verify show every image at once | `100vw` |
+| Every later content block, and an image its design hides on some breakpoint (`NodeClasses::partlyHidden()`) | `loading="lazy"`, never the priority: a browser fetches a lazy image only where it shows, an eager one even under `display:none` | `100vw` |
+
+**`sizes` is `100vw`, never `auto`.** An image with a srcset takes its natural size from the candidate it loads, and `auto` makes that its laid-out width. A flex parent of fixed height may then shrink it below its own height: Area's hero image at 800 px drew 409 px high instead of 453, squashed, where Figma crops it. `100vw` keeps the layout as it was before srcsets, at the cost of a lazy image loading the candidate of the viewport's width rather than its slot's.
+
+**Backgrounds.** A CSS background reads no srcset. An entry's background image (`BackgroundView`) and a preset's own `bg.image` and `bg.hover` (`NodeClasses::bgStyle()`) each take one URL: the ladder's widest entry, as WebP (`AssetView::backgroundUrl()`).
+
+**Unchanged.** These keep their own URL and get no srcset:
+- an SVG, still inline;
+- a GIF, which may be animated;
+- a video;
+- a format Craft does not manipulate as an image (`Image::canManipulateAsImage()`);
+- an asset without a width;
+- a view with no Craft element: a placeholder, the neutral stand-in, Verify's sample files.
+
+When Craft gives no URL for one of an image's widths, the whole image is delivered as it is.
+
+**What a node must meet.** An `<img>` with a srcset takes its intrinsic width from `sizes`, not from its file. An image the template prints without `width` and `height` (`dims: false`) must therefore be sized by its classes, as every shipped preset sizes it.
+
+**What Craft does.** Craft generates each width on the first request for it, unless `generateTransformsBeforePageLoad` is set. Craft would look a transform's index up once per asset and width. So the first width asked of an asset loads the indexes of all its widths in one statement (`ImageTransforms::eagerLoadTransforms()`, in `CraftCollaborators::imageTransforms()`): `/fl-showcase` 990 → 624.
+
+**Carousels.** A carousel's or a scrolling strip's images in a lazy block stay lazy. Chrome loads the slides next to the one shown, so on slow 4G every slide that moved in had its image within 400 ms (16 of 16 on `/fl-showcase`, at 1280 and 375 px).
+
+## 5. The first paint
+
+**The site's CSS blocks the first paint.** `craft.vite.script()` loaded it asynchronously by default (`media="print" onload`). A page was therefore drawn unstyled, then shifted whole when the CSS arrived: CLS 0.48 to 1.0 at 375 px on a phone's network. The site layout now passes `asyncCss` false (`templates/_layout.twig`), and CLS is 0 to 0.003.
+
+**The Brand's fonts swap in onto a sized fallback.** They load from Google with `display=swap`, so a heading is drawn in a fallback font first.
+- **Before:** on `/area` at 1280 px, the large display heading moved the hero's card 136 px when its font arrived. CLS was 0.143 to 0.177, as the font arrived sooner or later, and 0 with the fonts blocked.
+- **The fix, as Google recommends:** each Brand font's fallback is a system font sized to its metrics (`P4-BRAND.md` §6). `/area`'s CLS at 1280 px is now 0, and every page is pixel-identical once its fonts have loaded.
+
+## 6. Not covered
+
+- **Production hosting:** a CDN, static caching and production mode.
+- **Firefox and WebKit:** their budgets, and their lazy-loading margins.
+- **AVIF:** slower to encode than WebP.
+- **A per-slot `sizes`:** it would need each image's laid-out width declared (§4).
+- **The priority of a CSS background that is the LCP:** a `background-image` takes no `fetchpriority`.

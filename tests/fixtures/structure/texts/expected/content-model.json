@@ -1,0 +1,51 @@
+{
+    "schema": "content-model@1",
+    "engine": "modules",
+    "group": "Custom",
+    "entryType": {
+        "handle": "textKinds",
+        "name": "Text kinds"
+    },
+    "presetField": {
+        "handle": "textKindsPreset",
+        "name": "Text kinds Style"
+    },
+    "fields": [
+        {
+            "kit": "headingTag",
+            "field": "fl_heading_tag",
+            "handle": "fl_heading_tag",
+            "label": "Title tag"
+        },
+        {
+            "kit": "inlineText",
+            "field": "fl_inline_text",
+            "handle": "headline",
+            "label": "Title"
+        },
+        {
+            "kit": "text",
+            "field": "fl_simpleLabel",
+            "handle": "intro",
+            "label": "Intro"
+        },
+        {
+            "kit": "longText",
+            "field": "fl_excerpt",
+            "handle": "summary",
+            "label": "Summary"
+        },
+        {
+            "kit": "richText",
+            "field": "fl_simple_rich_text",
+            "handle": "body",
+            "label": "Body"
+        },
+        {
+            "kit": "inlineText",
+            "field": "fl_inline_text",
+            "handle": "note",
+            "label": "Note"
+        }
+    ]
+}

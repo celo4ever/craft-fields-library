@@ -1,0 +1,40 @@
+{#-
+  testimonials-card · light.
+
+  One card per item of p.items: the single testimonial the testimonials component passes through the
+  renderer's 'item' option, or the placeholder testimonials in the card's own preview. The light card
+  shows the star rating, the text, and an author row with the avatar and the name.
+
+  Stars: the 'stars' node is the rating, a 'flex gap-1' row of one star svg per point drawn in
+  currentColor, so its text colour colours them. Its accessible name is the translatable
+  '{stars} out of 5 stars' (fl_star_rating runs from 1 to 5); the stars themselves are hidden from assistive
+  technology.
+
+  Context: c (node classes), p (props: items[text, name, role, stars, avatar, company]), t, o, r, s, fl,
+  meta.
+  Nodes: card > stars, text, authorRow > avatar, name.
+
+  The text and the name render only when they have text (N25).
+-#}
+{% for item in p.items %}
+	<div {{ fl.attrs(c, 'card') }}>
+		{% if item.stars %}
+			<div {{ fl.attrs(c, 'stars', {role: 'img', 'aria-label': '{stars} out of 5 stars'|t('fields-library', {stars: item.stars})}) }}>
+				{% for star in 1..item.stars %}
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" {{ fl.attrs(c, 'star', {'aria-hidden': 'true'}) }}>
+						<path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/>
+					</svg>
+				{% endfor %}
+			</div>
+		{% endif %}
+		{% if item.text is not null %}
+			<div {{ fl.attrs(c, 'text') }}>{{ item.text }}</div>
+		{% endif %}
+		<div {{ fl.attrs(c, 'authorRow') }}>
+			{% include '_fl/_fragments/image.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'avatar', asset: item.avatar, alt: item.name ?? '', dims: false} only %}
+			{% if item.name is not null %}
+				<{{ c.tag('name') }} {{ fl.attrs(c, 'name') }}>{{ item.name }}</{{ c.tag('name') }}>
+			{% endif %}
+		</div>
+	</div>
+{% endfor %}

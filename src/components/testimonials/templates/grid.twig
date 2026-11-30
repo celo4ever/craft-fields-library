@@ -1,0 +1,24 @@
+{#-
+  testimonials · grid.
+
+  An optional heading over a grid of the entry's testimonials, one card each. A card is the
+  testimonials-card preset r.card (the entry's override, else the preset's own card), rendered per item
+  through the renderer's 'item' option.
+
+  Context: c (node classes), p (props: heading.*, items), t, o, r (card), s, fl, meta.
+  Nodes: section > heading (chip, title, subtitle, description) and container.
+
+  Heading parts render only when they have text (N25), and the description in a div (N3). Without a card
+  preset (neither the override nor the preset's own), the cards render with the default card, so the
+  block still renders (N14).
+-#}
+<div {{ fl.attrs(c, 'section') }}>
+	{% block before %}{% endblock %}
+	{% include '_fl/_fragments/heading.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'heading'} only %}
+	<div {{ fl.attrs(c, 'container') }}>
+		{% for item in p.items %}
+			{% block item %}{{ fl.renderPreset('testimonials-card', r.card, {mode: meta.mode, item: item}) }}{% endblock %}
+		{% endfor %}
+	</div>
+	{% block after %}{% endblock %}
+</div>

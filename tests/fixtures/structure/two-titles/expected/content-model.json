@@ -1,0 +1,33 @@
+{
+    "schema": "content-model@1",
+    "engine": "modules",
+    "group": "Custom",
+    "entryType": {
+        "handle": "twoTitles",
+        "name": "Two titles"
+    },
+    "presetField": {
+        "handle": "twoTitlesPreset",
+        "name": "Two titles Style"
+    },
+    "fields": [
+        {
+            "kit": "headingTag",
+            "field": "fl_heading_tag",
+            "handle": "fl_heading_tag",
+            "label": "Title tag"
+        },
+        {
+            "kit": "inlineText",
+            "field": "fl_inline_text",
+            "handle": "headline",
+            "label": "Title"
+        },
+        {
+            "kit": "inlineText",
+            "field": "fl_inline_text",
+            "handle": "subhead",
+            "label": "Subtitle"
+        }
+    ]
+}

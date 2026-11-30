@@ -1,0 +1,29 @@
+{#-
+  toc · default.
+
+  An optional heading above a navigation of the page's anchored Sections (p.sections, the 'sections' resolver): an
+  ordered list of links to #anchor, each labelled with its Section's title as plain words, or its anchor without one.
+  The runtime marks the link to the section in view aria-current="true" (resources/runtime/HOOKS.md §17). An index on
+  a page with no anchored Section renders nothing.
+
+  Context: c (node classes), p (props: heading.*, sections, each with anchor and label), t, o, r, s, fl, meta.
+  Nodes: section > heading, nav > list > item > link.
+-#}
+{%- if p.sections|length > 0 -%}
+<div {{ fl.attrs(c, 'section') }}>
+	{% block before %}{% endblock %}
+	{% include '_fl/_fragments/heading.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'heading'} only %}
+	<nav {{ fl.attrs(c, 'nav', {'aria-label': 'On this page'|t('fields-library'), 'data-fl-toc': true}) }}>
+		<ol {{ fl.attrs(c, 'list') }}>
+			{% for item in p.sections %}
+				<li {{ fl.attrs(c, 'item') }}>
+					{% block item %}
+					<a {{ fl.attrs(c, 'link', {href: '#' ~ item.anchor, 'data-fl-toc-link': true}) }}>{{ fl.plain(item.label) ?: item.anchor }}</a>
+					{% endblock %}
+				</li>
+			{% endfor %}
+		</ol>
+	</nav>
+	{% block after %}{% endblock %}
+</div>
+{%- endif -%}

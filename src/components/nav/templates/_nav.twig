@@ -1,0 +1,21 @@
+{#-
+  nav · the root every variant embeds: the <nav>, inside it the container, which holds the variant's own hierarchy of
+  the logo, the links and the CTA (block 'content') and the mobile bar (_mobile.twig); then the mobile menu
+  (_menu.twig), a child of the <nav> so it opens as wide as the bar.
+
+  The <nav> spans the screen and paints the bar, the container holds the content at the Brand's gutter and content
+  width (docs/specs/LAYOUT.md, the inner rule), so a background, the scrolled one included, spans the bar on any screen.
+  Its position (sticky at the top), its Scrolled and its Hidden on scroll looks are the preset's: the runtime marks
+  every [data-fl-nav] as the page scrolls, and keeps a jump to a section's anchor below a nav that stays on screen
+  (HOOKS.md §1.1). There is no inline <script>: the runtime hooks drive the nav (H).
+
+  Inputs: c, p, t, o, s, fl, meta (the nav template's context).
+-#}
+{%- set menuId = 'fl-nav-' ~ meta.blockId ~ '-menu' -%}
+<nav {{ fl.attrs(c, 'nav', {'data-fl-nav': true, 'data-fl-nav-scrolled-after': o.scrolledAfter, 'data-fl-nav-hide-after': o.hideAfter}) }}>
+	<div {{ fl.attrs(c, 'container') }}>
+		{%- block content %}{% endblock %}
+		{% include '_fl/nav/templates/_mobile.twig' with {c: c, p: p, t: t, s: s, fl: fl, meta: meta, menuId: menuId} only %}
+	</div>
+	{% include '_fl/nav/templates/_menu.twig' with {c: c, p: p, t: t, o: o, s: s, fl: fl, meta: meta, menuId: menuId} only %}
+</nav>

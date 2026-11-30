@@ -1,0 +1,58 @@
+/**
+ * The form states (docs/integrations/FORMS-PRESET-LOOK.md), mirroring PHP `Registry::CONTROL_STATES`,
+ * `Registry::FIELD_STATES`, `ComponentDefinition::fieldOf()` and `NodeClasses::usesFieldState()`: a control's own
+ * focus, error and disabled looks, each for the node profiles that draw such a control, and the field states of the
+ * parts inside a form field (a node the manifest marks `field`), which then takes `registry.system.fieldGroup`.
+ */
+import { usesState } from './componentHover';
+import { markLookup, type ItemLookup, type ItemNode } from './itemHover';
+import type { Registry } from './types';
+import type { Settings } from '../types/settings';
+
+/**
+ * A control's own states, each with the profiles whose nodes may use it (`Registry::CONTROL_STATES`): the form
+ * states, a button's or a link's pressed look, and a carousel dot's current slide (docs/specs/CAROUSEL.md).
+ */
+export const CONTROL_STATES: Readonly<Record<string, ReadonlyArray<string>>> = Object.freeze({
+  focus: Object.freeze(['form:control', 'button', 'link', 'tag:a', 'tag:button']),
+  invalid: Object.freeze(['form:control']),
+  disabled: Object.freeze(['form:control', 'button', 'link', 'tag:a', 'tag:button']),
+  pressed: Object.freeze(['button', 'link', 'tag:a', 'tag:button', 'carousel:viewport']),
+  currentSlide: Object.freeze(['carousel:dot']),
+});
+
+/** The field states (`Registry::FIELD_STATES`): a part's look while a control of its field has the focus or is invalid. */
+export const FIELD_STATES: ReadonlyArray<string> = Object.freeze(['fieldFocus', 'fieldInvalid']);
+
+/**
+ * @pre none.
+ * @post Returns whether state is a form state: a control's own or a field state.
+ */
+export function isFormState(state: string): boolean {
+  return CONTROL_STATES[state] !== undefined || FIELD_STATES.includes(state);
+}
+
+/**
+ * @pre nodes are one variant's flattened nodes.
+ * @post Returns the lookup of the form field a node is in (`ComponentDefinition::fieldOf()`): null for a node in none.
+ */
+export function fieldLookup(nodes: ReadonlyArray<ItemNode>): ItemLookup {
+  return markLookup(nodes, 'field');
+}
+
+/**
+ * @pre registry is the registry the settings were made with; fieldOf comes from fieldLookup() over the variant.
+ * @post Returns whether a node of settings whose field is field uses a field state (`usesState()`;
+ *       `NodeClasses::usesFieldState()`): the condition for field's field group.
+ */
+export function usesFieldState(settings: Settings, field: string, fieldOf: ItemLookup, registry: Registry): boolean {
+  return Object.entries(settings.nodes).some(([id, node]) => fieldOf(id) === field && FIELD_STATES.some((state) => usesState(node, state, registry)));
+}
+
+/**
+ * @pre as usesFieldState.
+ * @post Returns the ids of the form fields of nodes that take the field group under settings, in nodes' order.
+ */
+export function groupedFields(nodes: ReadonlyArray<ItemNode>, settings: Settings, fieldOf: ItemLookup, registry: Registry): string[] {
+  return nodes.filter((node) => node.field === true && usesFieldState(settings, node.id, fieldOf, registry)).map((node) => node.id);
+}

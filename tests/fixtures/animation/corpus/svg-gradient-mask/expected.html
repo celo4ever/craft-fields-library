@@ -1,0 +1,40 @@
+<svg class="orbit" viewBox="0 0 320 180" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" class="stop-a"></stop>
+<stop offset="1" class="stop-b"></stop>
+</linearGradient>
+<mask id="reveal">
+<rect width="320" height="180" fill="#000"></rect>
+<rect class="reveal-bar" width="320" height="180" fill="#fff"></rect>
+</mask>
+<clipPath id="frame"><rect x="10" y="10" width="300" height="160" rx="16"></rect></clipPath>
+</defs>
+<g clip-path="url(#frame)">
+<rect width="320" height="180" fill="url(#sky)"></rect>
+<g mask="url(#reveal)">
+<circle class="ring" cx="160" cy="90" r="54" fill="none" stroke-width="10"></circle>
+</g>
+</g>
+<circle id="dot" class="dot" cx="214" cy="90" r="9"></circle>
+</svg>
+<style>
+.fl-scene { --sky-a: #1E3A8A; --sky-b: #0EA5E9; --ring: #F8FAFC; --dot: #FACC15; }
+.orbit { display: block; width: 100%; height: auto; }
+.stop-a { stop-color: var(--sky-a); }
+.stop-b { stop-color: var(--sky-b); }
+.ring { stroke: var(--ring); stroke-dasharray: 340; animation: draw 4s ease-in-out infinite; }
+.dot { fill: var(--dot); transform-box: view-box; transform-origin: 160px 90px; animation: spin 4s linear infinite; }
+.reveal-bar { transform: translateX(-100%); animation: wipe 4s ease-out infinite; }
+@keyframes draw {
+0% { stroke-dashoffset: 340; }
+60%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes spin {
+to { transform: rotate(360deg); }
+}
+@keyframes wipe {
+0% { transform: translateX(-100%); }
+50%, 100% { transform: translateX(0); }
+}
+</style>

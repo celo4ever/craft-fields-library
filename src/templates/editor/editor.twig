@@ -1,0 +1,33 @@
+{#-
+  The v2 preset editor page (P4-CONTRACTS §7.1), rendered by EditorController.
+
+  A CP page whose content area is the editor mount point. data-boot holds the editor bootstrap (API1) as
+  JSON, with the page's own section context (EditorController::pageBoot()), so the Vue app
+  (resources/editor/src/pages/editor) paints without a request; the controller registers the editor build's
+  'editor' entry. Crumbs point at the component's preset listing (Q31); an imported component's preset is
+  in the Imports section (fields-library/imports/<fileKey>/<component>/<uid>), with its crumbs and the
+  Imports subnav item.
+
+  Inputs: title (preset name), componentName, componentUrl (its grid), bootJson (the page boot JSON text),
+  buildMissing (true when the editor build has no 'editor' entry yet), importCrumbs (the Imports section's
+  crumbs, or null for a library component).
+-#}
+{% extends '_layouts/cp' %}
+{% set fullPageForm = false %}
+{% if importCrumbs %}
+	{% set selectedSubnavItem = 'imports' %}
+	{% set crumbs = importCrumbs %}
+{% else %}
+	{% set selectedSubnavItem = 'presets' %}
+	{% set crumbs = [
+		{label: 'Fields Library'|t('fields-library'), url: cpUrl('fields-library')},
+		{label: componentName|t('fields-library'), url: componentUrl},
+	] %}
+{% endif %}
+
+{% block content %}
+	{%- if buildMissing %}
+		<p class="warning">{{ 'The editor build is missing: run npm run build:editor in the plugin.'|t('fields-library') }}</p>
+	{%- endif %}
+	<div id="fl-editor" class="fl-editor-host" data-boot="{{ bootJson|e('html_attr') }}"></div>
+{% endblock %}

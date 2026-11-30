@@ -1,0 +1,7 @@
+{#-
+  Rich text style (component.php): a long rich text, each element of it given its node's classes by fl.richText()
+  (paragraph, heading2 to heading4, list, orderedList, item, nestedList, nestedOrderedList, quote, link).
+
+  Inputs: c, p (text), fl.
+-#}
+<div {{ fl.attrs(c, 'text') }}>{{ fl.richText(p.text, c) }}</div>

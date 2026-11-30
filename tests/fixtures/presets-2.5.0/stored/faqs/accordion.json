@@ -1,0 +1,136 @@
+{
+    "component": "faqs",
+    "handle": "accordion",
+    "variant": "columns",
+    "uid": "6ff95cf1-71a2-42f2-aad4-28650c8254f6",
+    "shippedHash": "b64c6cd94478c1ac7c5403151d4b4e58de58bc9e",
+    "settings": {
+        "nodes": {
+            "answer": {
+                "style": {
+                    "lineHeight": "relaxed",
+                    "textColor": "neutral-500",
+                    "textSize": "body-md"
+                }
+            },
+            "answerInner": {
+                "style": {
+                    "marginTop": "md"
+                }
+            },
+            "answerWrap": {
+                "extra": "invisible",
+                "style": {
+                    "transition": "all",
+                    "transitionDuration": "300"
+                }
+            },
+            "heading": {
+                "style": {
+                    "alignItems": "center",
+                    "centerX": "auto",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "gap": "xs",
+                    "textAlign": "center"
+                }
+            },
+            "heading.chip": {
+                "style": {
+                    "alignItems": "center",
+                    "containerDisplay": "inline",
+                    "fontWeight": "semibold",
+                    "letterSpacing": "widest",
+                    "textColor": "primary-500",
+                    "textSize": "caption",
+                    "textTransform": "uppercase"
+                }
+            },
+            "heading.description": {
+                "style": {
+                    "lineHeight": "relaxed",
+                    "textColor": "neutral-500",
+                    "textSize": "body-md"
+                }
+            },
+            "heading.subtitle": {
+                "style": {
+                    "fontWeight": "medium",
+                    "textColor": "neutral-600",
+                    "textSize": "body-lg"
+                }
+            },
+            "heading.title": {
+                "style": {
+                    "fontWeight": "bold",
+                    "lineHeight": "tight",
+                    "textColor": "primary-500",
+                    "textSize": {
+                        "base": "h2",
+                        "lg": "h2"
+                    }
+                }
+            },
+            "item": {
+                "extra": "faq-item",
+                "style": {
+                    "bgColor": {
+                        "hover": "neutral-50"
+                    },
+                    "borderRadius": "md",
+                    "paddingX": "md",
+                    "paddingY": "md",
+                    "transition": "all"
+                }
+            },
+            "list": {
+                "style": {
+                    "spaceY": "2"
+                }
+            },
+            "question": {
+                "extra": "outline-none focus-visible:ring-2 focus-visible:ring-[var(--fl-primary-500)]",
+                "style": {
+                    "alignItems": "center",
+                    "containerDisplay": "flex",
+                    "cursor": "pointer",
+                    "fontWeight": "semibold",
+                    "imageWidth": "full",
+                    "textAlign": "left",
+                    "textColor": "neutral-800",
+                    "textSize": "body-md"
+                }
+            },
+            "section": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "flexDirection": {
+                        "base": "column",
+                        "lg": "column"
+                    },
+                    "gap": {
+                        "base": "lg",
+                        "lg": "xl"
+                    },
+                    "imageWidth": {
+                        "lg": "full"
+                    },
+                    "paddingLeft": {
+                        "lg": "lg"
+                    },
+                    "paddingRight": {
+                        "lg": "lg"
+                    },
+                    "paddingX": {
+                        "base": "md",
+                        "md": "lg"
+                    }
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

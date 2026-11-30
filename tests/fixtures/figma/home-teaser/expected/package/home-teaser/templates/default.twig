@@ -1,0 +1,44 @@
+{#-
+  home-teaser · default. Imported from Figma (file 8VW2gunA28l3ZGMtMl1Y9X node 96:40) by the Fields Library
+  importer; `php craft fields-library/figma/build home-teaser` rewrites it.
+
+  Context: c (node classes), p (props), t, o, r, s, fl, meta. The root renders as a div: the section
+  engine wraps every module in its own section.
+-#}
+<div {{ fl.attrs(c, 'section') }}>
+	{% if c.visible('container') %}
+		<div {{ fl.attrs(c, 'container') }}>
+			{% if c.visible('headingColumn') %}
+				<div {{ fl.attrs(c, 'headingColumn') }}>
+					{% if c.visible('heading') and p.heading is not empty %}<{{ c.tag('heading') }} {{ fl.attrs(c, 'heading') }}>{{ fl.inline(p.heading) }}</{{ c.tag('heading') }}>{% endif %}
+					{% if c.visible('belowHeading') %}
+						<div {{ fl.attrs(c, 'belowHeading') }}>
+							{% if c.visible('paragraph') and p.paragraph is not empty %}<{{ c.tag('paragraph') }} {{ fl.attrs(c, 'paragraph') }}>{{ p.paragraph|nl2br }}</{{ c.tag('paragraph') }}>{% endif %}
+							{% if c.visible('meetPremium') and p.meetPremium %}{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'meetPremium', link: p.meetPremium} only %}{% endif %}
+						</div>
+					{% endif %}
+				</div>
+			{% endif %}
+			{% if c.visible('player') %}
+				<div {{ fl.attrs(c, 'player') }}>
+					{% if c.visible('video') %}
+						<div {{ fl.attrs(c, 'video') }}>
+							{% include '_fl/_fragments/video.twig' with {c: c, fl: fl, meta: meta, id: 'video.video', name: 'video-video', video: p.video, link: p.videoLink, poster: p.videoPoster, captions: p.videoCaptions, mode: p.videoMode ?: 'player', control: true, layer: true, dims: false} only %}
+						</div>
+					{% endif %}
+					{% if c.visible('playButton') and (p.videoMode ?: 'player') == 'player' and (meta.mode == 'preview' or (p.video and p.video.isVideo()) or p.videoLink) %}
+						<button type="button" {{ fl.attrs(c, 'playButton', {'data-fl-video-play': true, 'aria-controls': 'fl-' ~ meta.component ~ '-' ~ meta.blockId ~ '-video-video', 'aria-label': 'Play video'|t('fields-library')}) }}>
+							{% if c.visible('iconWrap') %}
+								<span {{ fl.attrs(c, 'iconWrap') }}>
+									{% if c.visible('play') %}<span {{ fl.attrs(c, 'play') }} aria-hidden="true"></span>{% endif %}
+									{% if c.visible('playTriangle') %}<span {{ fl.attrs(c, 'playTriangle') }} aria-hidden="true"><svg {{ fl.attrs(c, 'playTriangle.drawing', {'aria-hidden': 'true'}) }} viewBox="0 0 10 13" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 13V0L10 6.5L0 13Z" fill="currentColor"/></svg></span>{% endif %}
+								</span>
+							{% endif %}
+						</button>
+					{% endif %}
+				</div>
+			{% endif %}
+			{% if c.visible('figcaption') and p.figcaption is not empty %}<{{ c.tag('figcaption') }} {{ fl.attrs(c, 'figcaption') }}>{{ p.figcaption|nl2br }}</{{ c.tag('figcaption') }}>{% endif %}
+		</div>
+	{% endif %}
+</div>

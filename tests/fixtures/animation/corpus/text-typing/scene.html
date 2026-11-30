@@ -1,0 +1,22 @@
+<div class="type-scene" aria-hidden="true">
+  <p class="prompt"><span class="caret">Make the hero bolder</span></p>
+  <ul class="steps">
+    <li>Reads the preset</li>
+    <li>Changes the title's weight</li>
+    <li>Shows the preview</li>
+  </ul>
+</div>
+<style>
+:root { --ink: #111827; --muted: #6B7280; --accent: #7C3AED; --card: #F5F3FF; }
+.type-scene { padding: 24px; background: var(--card); border-radius: 12px; font: 15px/1.5 system-ui, sans-serif; color: var(--ink); }
+.prompt { margin: 0 0 12px; font-weight: 600; }
+.caret { display: inline-block; overflow: hidden; white-space: nowrap; border-right: 2px solid var(--accent); width: 0; animation: type 6s steps(20) infinite; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.steps li { position: relative; padding-left: 18px; color: var(--muted); opacity: 0; animation: step 6s infinite; }
+.steps li::before { content: ""; position: absolute; left: 0; top: .55em; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.steps li:nth-child(2) { animation-delay: .6s; }
+.steps li:nth-child(3) { animation-delay: 1.2s; }
+@keyframes type { 0% { width: 0; } 40%, 100% { width: 20ch; } }
+@keyframes step { 0%, 40% { opacity: 0; transform: translateY(4px); } 50%, 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .caret { width: 20ch; } .steps li { opacity: 1; } }
+</style>

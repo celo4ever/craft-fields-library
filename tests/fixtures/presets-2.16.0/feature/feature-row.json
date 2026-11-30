@@ -1,0 +1,114 @@
+{
+ "variant": "grid",
+ "settings": {
+  "nodes": {
+   "section": {
+    "style": {
+     "centerX": "auto",
+     "containerDisplay": "flex",
+     "flexDirection": "column",
+     "gap": "xl",
+     "maxWidth": "section",
+     "paddingX": "section"
+    }
+   },
+   "heading": {
+    "style": {
+     "textAlign": "center",
+     "centerX": "auto",
+     "containerDisplay": "flex",
+     "flexDirection": "column",
+     "alignItems": "center",
+     "gap": "xs"
+    }
+   },
+   "heading.chip": {
+    "style": {
+     "textStyle": "caption",
+     "fontWeight": "semibold",
+     "textTransform": "uppercase",
+     "letterSpacing": "widest",
+     "textColor": "ink-accent",
+     "containerDisplay": "inline",
+     "alignItems": "center"
+    }
+   },
+   "heading.title": {
+    "style": {
+     "textStyle": "h2",
+     "textColor": "ink"
+    }
+   },
+   "heading.subtitle": {
+    "style": {
+     "textStyle": "body-lg",
+     "fontWeight": "medium",
+     "textColor": "ink-soft"
+    }
+   },
+   "heading.description": {
+    "style": {
+     "textStyle": "body-md",
+     "lineHeight": "relaxed",
+     "textColor": "ink-muted"
+    }
+   },
+   "grid": {
+    "style": {
+     "centerX": "auto",
+     "containerDisplay": "flex",
+     "flexDirection": "row",
+     "justifyContent": "between",
+     "gap": "lg",
+     "flexWrap": "wrap"
+    }
+   },
+   "item": {
+    "style": {
+     "imageWidth": {
+      "base": "full",
+      "sm": "45%",
+      "lg": "22%"
+     },
+     "containerDisplay": "flex",
+     "flexDirection": "column",
+     "alignItems": "left"
+    }
+   },
+   "image": {
+    "style": {
+     "marginBottom": "md",
+     "imageWidth": "12",
+     "imageHeight": "12",
+     "objectFit": "contain"
+    }
+   },
+   "featureTitle": {
+    "style": {
+     "textStyle": "body-lg",
+     "fontWeight": "semibold",
+     "textColor": "ink",
+     "marginBottom": "sm"
+    }
+   },
+   "featureDescription": {
+    "style": {
+     "textStyle": "body-sm",
+     "lineHeight": "relaxed",
+     "textColor": "ink-muted"
+    }
+   },
+   "button": {
+    "style": {
+     "marginTop": "md",
+     "buttonWidth": "auto",
+     "contentAlign": "start"
+    }
+   }
+  },
+  "toggles": {},
+  "options": {},
+  "refs": {},
+  "samples": {}
+ }
+}

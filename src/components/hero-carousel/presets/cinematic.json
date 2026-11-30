@@ -1,0 +1,330 @@
+{
+    "component": "hero-carousel",
+    "handle": "cinematic",
+    "name": "Cinematic",
+    "variant": "default",
+    "uid": "a3f73bee-574b-4a9d-8754-9f3333a979da",
+    "sortOrder": 1,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "section": {
+                "style": {
+                    "imageHeight": "70vh",
+                    "overflow": "hidden",
+                    "position": "relative",
+                    "containerDisplay": "flex",
+                    "alignItems": "right"
+                }
+            },
+            "slides": {
+                "style": {
+                    "position": "absolute",
+                    "insetAll": "0"
+                }
+            },
+            "stage": {
+                "style": {
+                    "imageHeight": "full",
+                    "position": "relative"
+                }
+            },
+            "controls.rotation": {
+                "style": {
+                    "textColor": "neutral-900",
+                    "bgColor": {
+                        "base": "white/75",
+                        "hover": "white"
+                    },
+                    "imageWidth": "44px",
+                    "imageHeight": "44px",
+                    "position": "absolute",
+                    "bottom": "6",
+                    "left": "6",
+                    "zIndex": "20",
+                    "borderRadius": "full",
+                    "boxShadow": {
+                        "focus": "0px_0px_0px_5px_#1199ff"
+                    },
+                    "outlineStyle": {
+                        "focus": "none"
+                    },
+                    "opacity": {
+                        "disabled": "30",
+                        "pressed": "60"
+                    },
+                    "cursor": "pointer",
+                    "pointerEvents": {
+                        "disabled": "none"
+                    }
+                }
+            },
+            "controls.rotationPause": {
+                "style": {
+                    "size": "3/5",
+                    "position": "absolute",
+                    "top": "1/5",
+                    "left": "1/5",
+                    "containerDisplay": {
+                        "inPaused": "none"
+                    },
+                    "svgFill": "current"
+                }
+            },
+            "controls.rotationPlay": {
+                "style": {
+                    "size": "3/5",
+                    "position": "absolute",
+                    "top": "1/5",
+                    "left": "1/5",
+                    "containerDisplay": {
+                        "base": "none",
+                        "inPaused": "block"
+                    },
+                    "svgFill": "current"
+                }
+            },
+            "controls.prev": {
+                "style": {
+                    "textColor": "neutral-900",
+                    "bgColor": {
+                        "base": "white/75",
+                        "hover": "white"
+                    },
+                    "imageWidth": "44px",
+                    "imageHeight": "44px",
+                    "position": "absolute",
+                    "top": "1/2",
+                    "left": "2.5",
+                    "zIndex": "20",
+                    "borderRadius": "full",
+                    "boxShadow": {
+                        "focus": "0px_0px_0px_5px_#1199ff"
+                    },
+                    "outlineStyle": {
+                        "focus": "none"
+                    },
+                    "opacity": {
+                        "disabled": "30",
+                        "pressed": "60"
+                    },
+                    "translateY": "-1/2",
+                    "cursor": "pointer",
+                    "pointerEvents": {
+                        "disabled": "none"
+                    }
+                }
+            },
+            "controls.prevIcon": {
+                "style": {
+                    "size": "3/5",
+                    "position": "absolute",
+                    "top": "1/5",
+                    "left": "1/5",
+                    "svgFill": "current"
+                }
+            },
+            "controls.next": {
+                "style": {
+                    "textColor": "neutral-900",
+                    "bgColor": {
+                        "base": "white/75",
+                        "hover": "white"
+                    },
+                    "imageWidth": "44px",
+                    "imageHeight": "44px",
+                    "position": "absolute",
+                    "top": "1/2",
+                    "right": "2.5",
+                    "zIndex": "20",
+                    "borderRadius": "full",
+                    "boxShadow": {
+                        "focus": "0px_0px_0px_5px_#1199ff"
+                    },
+                    "outlineStyle": {
+                        "focus": "none"
+                    },
+                    "opacity": {
+                        "disabled": "30",
+                        "pressed": "60"
+                    },
+                    "translateY": "-1/2",
+                    "cursor": "pointer",
+                    "pointerEvents": {
+                        "disabled": "none"
+                    }
+                }
+            },
+            "controls.nextIcon": {
+                "style": {
+                    "size": "3/5",
+                    "position": "absolute",
+                    "top": "1/5",
+                    "left": "1/5",
+                    "svgFill": "current"
+                }
+            },
+            "controls.dots": {
+                "style": {
+                    "position": "absolute",
+                    "insetX": "0",
+                    "bottom": "6",
+                    "zIndex": "20",
+                    "containerDisplay": "flex",
+                    "justifyContent": "center",
+                    "gap": "0.5",
+                    "flexWrap": "wrap",
+                    "visibility": "hidden"
+                }
+            },
+            "controls.dotButton": {
+                "style": {
+                    "size": "6",
+                    "containerDisplay": "grid",
+                    "placeItems": "center",
+                    "borderRadius": "full",
+                    "boxShadow": {
+                        "focus": "0px_0px_0px_2px_#1199ff"
+                    },
+                    "outlineStyle": {
+                        "focus": "none"
+                    },
+                    "cursor": "pointer"
+                }
+            },
+            "controls.dot": {
+                "style": {
+                    "bgColor": "neutral-900",
+                    "imageWidth": "10px",
+                    "imageHeight": "10px",
+                    "borderRadius": "full",
+                    "opacity": {
+                        "base": "25",
+                        "currentSlide": "100"
+                    }
+                }
+            },
+            "viewport": {
+                "style": {
+                    "imageHeight": "full",
+                    "overflow": "hidden",
+                    "cursor": {
+                        "base": "grab",
+                        "pressed": "grabbing"
+                    }
+                }
+            },
+            "track": {
+                "style": {
+                    "imageHeight": "full",
+                    "containerDisplay": "flex",
+                    "touchAction": "pan-y-zoom"
+                }
+            },
+            "cell": {
+                "style": {
+                    "imageWidth": "screen",
+                    "imageHeight": "screen",
+                    "flexShrink": "shrink-0"
+                }
+            },
+            "slide": {
+                "style": {
+                    "imageWidth": "full",
+                    "imageHeight": "full",
+                    "objectFit": "cover",
+                    "objectPosition": "center"
+                }
+            },
+            "overlay": {
+                "style": {
+                    "bgColor": "linear-gradient(to_top_in_oklab,color-mix(in_oklab,var(--fl-black)_80%,transparent)_0%,color-mix(in_oklab,var(--fl-black)_20%,transparent)_50%,transparent_100%)",
+                    "position": "absolute",
+                    "insetAll": "0",
+                    "zIndex": "5"
+                }
+            },
+            "content": {
+                "style": {
+                    "textAlign": "left",
+                    "paddingX": "section",
+                    "paddingBottom": "xl",
+                    "maxWidth": "section",
+                    "centerX": "auto",
+                    "position": "relative",
+                    "zIndex": "10",
+                    "containerDisplay": "flex",
+                    "flexDirection": "column",
+                    "alignItems": "left"
+                }
+            },
+            "heading.chip": {
+                "style": {
+                    "textStyle": "caption",
+                    "fontWeight": "semibold",
+                    "textTransform": "uppercase",
+                    "letterSpacing": "widest",
+                    "textColor": "white",
+                    "marginBottom": "sm",
+                    "containerDisplay": "inline",
+                    "alignItems": "center",
+                    "gap": "1.5"
+                }
+            },
+            "heading.chipIcon": {
+                "style": {
+                    "imageWidth": "3.5",
+                    "imageHeight": "3.5"
+                }
+            },
+            "heading.title": {
+                "style": {
+                    "textStyle": {
+                        "base": "h2",
+                        "md": "display"
+                    },
+                    "textColor": "white",
+                    "marginBottom": "sm"
+                }
+            },
+            "heading.subtitle": {
+                "style": {
+                    "textStyle": "body-lg",
+                    "textColor": "white/80",
+                    "marginBottom": "sm"
+                }
+            },
+            "heading.description": {
+                "style": {
+                    "textStyle": "body-sm",
+                    "textColor": "white/60",
+                    "marginBottom": "lg"
+                }
+            },
+            "buttonsRow": {
+                "style": {
+                    "containerDisplay": "flex",
+                    "gap": "sm"
+                }
+            },
+            "button": {
+                "style": {
+                    "containerDisplay": "inline",
+                    "alignItems": "center",
+                    "buttonWidth": "auto",
+                    "contentAlign": "start"
+                }
+            }
+        },
+        "toggles": {
+            "wrapAround": true,
+            "autoPlay": false
+        },
+        "options": {
+            "slideAlign": "center",
+            "rotationDelay": "3000"
+        },
+        "refs": {},
+        "samples": {}
+    }
+}

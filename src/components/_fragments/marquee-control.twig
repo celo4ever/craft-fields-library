@@ -1,0 +1,19 @@
+{#-
+  Marquee control fragment (resources/runtime/HOOKS.md §14, WCAG 2.2.2): the pause control of a [data-fl-marquee]
+  strip, a toggle the runtime shows and drives; pressed, the strip stands still and the control carries
+  data-fl-paused. It renders hidden, since it works only with the runtime, and is left out where its node is hidden at
+  every width; the strip moves on without it.
+
+  Inputs: c (node classes), fl, id (the fragment's node id: its nodes id.pause, id.pauseIcon and id.playIcon), and for a
+  control of something else, hook (its runtime's name: data-fl-<hook>-control; a marquee's by default) and label (its
+  accessible name, already translated; «Pause animation» by default). A Countdown passes 'countdown' and «Pause countdown»
+  (HOOKS.md §16).
+
+  Its place, layer, look, focus ring and which icon shows are its nodes' values.
+-#}
+{%- if c.visible(id ~ '.pause') %}
+<button {{ fl.attrs(c, id ~ '.pause', {type: 'button', data: {('fl-' ~ (hook ?? 'marquee') ~ '-control'): true}, aria: {pressed: 'false', label: label ?? 'Pause animation'|t('fields-library')}, hidden: true}) }}>
+	<svg {{ fl.attrs(c, id ~ '.pauseIcon', {viewBox: '0 0 100 100', 'aria-hidden': 'true'}) }}><path d="M25 15h18v70H25zM57 15h18v70H57z"/></svg>
+	<svg {{ fl.attrs(c, id ~ '.playIcon', {viewBox: '0 0 100 100', 'aria-hidden': 'true'}) }}><path d="M25 12l60 38-60 38z"/></svg>
+</button>
+{%- endif %}

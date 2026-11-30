@@ -1,0 +1,294 @@
+<?php
+
+use celo4ever\fieldslibrary\render\views\AssetView;
+use celo4ever\fieldslibrary\render\views\BackgroundView;
+use celo4ever\fieldslibrary\render\views\EmbedView;
+use celo4ever\fieldslibrary\tests\Render\Support\FakeAsset;
+use celo4ever\fieldslibrary\tests\Render\Support\FakeQuery;
+use celo4ever\fieldslibrary\tests\Render\Support\RenderHarness;
+
+require_once __DIR__ . '/support.php';
+
+// Video assets: the image fragment plays a video asset, and an entry background that is a video renders as a
+// layer under the content, since a CSS background cannot play it. Both are loops of the video fragment, with the pause
+// control WCAG 2.2.2 asks for (resources/runtime/HOOKS.md §10).
+
+// Pre:  none
+// Post: returns a Craft-like video asset (kind 'video', video/mp4, 1920 × 1080)
+function fl_rd_video_asset(?string $alt = null): FakeAsset
+{
+    return new FakeAsset('/uploads/loop.mp4', $alt, null, 1920, 1080, 'video', 'video/mp4');
+}
+
+// Pre:  none
+// Post: returns [harness, helper, NodeClasses] of the hero 'split' preset in site mode
+function fl_rd_hero_vars(): array
+{
+    $h = RenderHarness::make();
+    $vars = $h->engine->context('hero', $h->presets->byHandle('hero', 'split'), ['mode' => 'site'])['vars'];
+
+    return [$h, $vars['fl'], $vars['c']];
+}
+
+describe('the image fragment', function () {
+    it('renders a video asset as a loop in the node\'s box: the box, the video, its pause control and the control\'s icons are the slot\'s nodes, the control waiting for the runtime', function () {
+        [$h, $fl, $c] = fl_rd_hero_vars();
+        $html = $h->templates->render('_fl/_fragments/image.twig', ['c' => $c, 'fl' => $fl, 'meta' => ['component' => 'hero', 'blockId' => '7', 'mode' => 'site'], 'id' => 'image', 'asset' => AssetView::fromElement(fl_rd_video_asset('Studio loop'))]);
+        $x = fl_rd_dom($html);
+        $box = $x->query('//div[video]')->item(0);
+        $video = $x->query('//video')->item(0);
+        $pause = $x->query('//div/button[@data-fl-video-pause]')->item(0);
+        $icons = $x->query('./svg', $pause);
+        $fit = array_values(array_filter(explode(' ', $fl->cls($c, 'image')), static fn (string $t): bool => preg_match('/(^|:)object-/', $t) === 1));
+
+        expect($x->query('//img')->length)->toBe(0)
+            ->and($box?->getAttribute('class'))->toBe($fl->cls($c, 'image'))
+            // The box places the control and takes no overflow (the node also draws the slot's image); the video
+            // clips its picture at the box's corners.
+            ->and(explode(' ', $box->getAttribute('class')))->toContain('relative')
+            ->and(explode(' ', $box->getAttribute('class')))->not->toContain('overflow-hidden')
+            ->and($video?->getAttribute('src'))->toBe('/uploads/loop.mp4')
+            ->and($video->getAttribute('data-fl-video'))->toBe('loop')
+            ->and($video->getAttribute('id'))->toBe('fl-hero-7-image')
+            ->and(array_map(static fn (string $name): bool => $video->hasAttribute($name), ['autoplay', 'muted', 'loop', 'playsinline']))->toBe([true, true, true, true])
+            ->and($video->getAttribute('preload'))->toBe('metadata')
+            ->and($video->getAttribute('aria-label'))->toBe('Studio loop')
+            ->and([$video->getAttribute('width'), $video->getAttribute('height')])->toBe(['1920', '1080'])
+            ->and($video->getAttribute('class'))->toBe($fl->cls($c, 'image.video'))
+            ->and(explode(' ', $video->getAttribute('class')))->toContain('block', 'size-full', 'rounded-[inherit]', ...$fit)
+            ->and($fit)->not->toBe([])
+            ->and($pause?->getAttribute('class'))->toBe($fl->cls($c, 'image.video.pause'))
+            ->and(explode(' ', $pause->getAttribute('class')))->toContain('absolute', 'bottom-3', 'right-3', 'z-10')
+            ->and($pause->getAttribute('aria-controls'))->toBe('fl-hero-7-image')
+            ->and($pause->getAttribute('aria-pressed'))->toBe('false')
+            ->and($pause->getAttribute('aria-label'))->toBe('Pause video')
+            ->and($pause->hasAttribute('hidden'))->toBeTrue()
+            ->and([$icons->item(0)->getAttribute('class'), $icons->item(1)->getAttribute('class')])->toBe([$fl->cls($c, 'image.video.pauseIcon'), $fl->cls($c, 'image.video.resumeIcon')])
+            ->and(explode(' ', $icons->item(0)->getAttribute('class')))->toContain('in-data-fl-paused:hidden')
+            ->and(explode(' ', $icons->item(1)->getAttribute('class')))->toContain('hidden', 'in-data-fl-paused:block');
+    });
+
+    it('plays a video of a node with no video nodes of its own as a player in the node\'s look, with no class of its own (P15)', function () {
+        [$h, $fl, $c] = fl_rd_hero_vars();
+        $x = fl_rd_dom($h->templates->render('_fl/_fragments/image.twig', ['c' => $c, 'fl' => $fl, 'meta' => ['component' => 'hero', 'blockId' => '7', 'mode' => 'site'], 'id' => 'heading.chipIcon', 'asset' => AssetView::fromElement(fl_rd_video_asset())]));
+        $video = $x->query('//video')->item(0);
+
+        expect($video?->getAttribute('data-fl-video'))->toBe('player')
+            ->and($video->hasAttribute('controls'))->toBeTrue()
+            ->and((string) $video->getAttribute('class'))->toBe($fl->cls($c, 'heading.chipIcon'))
+            ->and($x->query('//span | //button')->length)->toBe(0);
+    });
+
+    it('names each video of a repeated node apart by its item key', function () {
+        [$h, $fl, $c] = fl_rd_hero_vars();
+        $render = static fn (int $key): ?string => fl_rd_dom($h->templates->render('_fl/_fragments/image.twig', ['c' => $c, 'fl' => $fl, 'meta' => ['component' => 'tabs', 'blockId' => '3', 'mode' => 'site'], 'id' => 'image', 'key' => $key, 'asset' => AssetView::fromElement(fl_rd_video_asset())]))->query('//video')->item(0)?->getAttribute('id');
+
+        expect([$render(1), $render(2)])->toBe(['fl-tabs-3-image-1', 'fl-tabs-3-image-2']);
+    });
+
+    it('gives a video without alt no accessible name, and still renders an image as an <img>', function () {
+        [$h, $fl, $c] = fl_rd_hero_vars();
+        $video = fl_rd_dom($h->templates->render('_fl/_fragments/image.twig', ['c' => $c, 'fl' => $fl, 'id' => 'image', 'asset' => AssetView::fromElement(fl_rd_video_asset())]))->query('//video')->item(0);
+        $image = fl_rd_dom($h->templates->render('_fl/_fragments/image.twig', ['c' => $c, 'fl' => $fl, 'id' => 'image', 'asset' => new AssetView('/uploads/a.jpg', 'A', 800, 600)]));
+
+        expect($video->hasAttribute('aria-label'))->toBeFalse()
+            ->and($image->query('//video')->length)->toBe(0)
+            ->and($image->query('//img')->item(0)?->getAttribute('src'))->toBe('/uploads/a.jpg');
+    });
+});
+
+describe('a video background', function () {
+    it('is neither a CSS image nor its binding, the stacking context its layer needs being the container\'s own values', function () {
+        $video = new BackgroundView(AssetView::fromElement(fl_rd_video_asset()), 'bg-[image:var(--fl-bg)]');
+        $image = new BackgroundView(new AssetView('/uploads/a.jpg'), 'bg-[image:var(--fl-bg)]');
+        $off = new BackgroundView(null, 'bg-[image:var(--fl-bg)]');
+
+        expect([$video->hasVideo(), $video->hasImage(), $video->cssVars(), $video->binding()])->toBe([true, false, null, ''])
+            ->and([$image->hasVideo(), $image->hasImage(), $image->binding()])->toBe([false, true, 'bg-[image:var(--fl-bg)]'])
+            ->and([$off->hasVideo(), $off->binding()])->toBe([false, '']);
+    });
+
+    it('renders the layer fragment only for a video: a decorative loop with its pause control, both its nodes', function () {
+        [$h, $fl, $c] = fl_rd_hero_vars();
+        $render = static fn (?BackgroundView $bg): string => $h->templates->render('_fl/_fragments/background-video.twig', ['c' => $c, 'fl' => $fl, 'meta' => ['component' => 'section', 'blockId' => '5', 'mode' => 'site'], 'background' => $bg, 'id' => 'bgVideo']);
+        $x = fl_rd_dom($render(new BackgroundView(AssetView::fromElement(fl_rd_video_asset()))));
+        $video = $x->query('//video')->item(0);
+        $pause = $x->query('//button[@data-fl-video-pause]')->item(0);
+
+        expect($video->getAttribute('class'))->toBe($fl->cls($c, 'bgVideo'))
+            ->and(explode(' ', $video->getAttribute('class')))->toEqualCanonicalizing(['pointer-events-none', 'absolute', 'inset-0', '-z-10', 'size-full', 'object-cover'])
+            ->and($pause->getAttribute('class'))->toBe($fl->cls($c, 'bgVideo.pause'))
+            ->and($video->getAttribute('src'))->toBe('/uploads/loop.mp4')
+            ->and($video->getAttribute('aria-hidden'))->toBe('true')
+            ->and($video->hasAttribute('aria-label'))->toBeFalse()
+            ->and([$video->getAttribute('data-fl-video'), $video->getAttribute('id')])->toBe(['loop', 'fl-section-5-background'])
+            ->and($pause?->getAttribute('aria-controls'))->toBe('fl-section-5-background')
+            ->and($pause->hasAttribute('hidden'))->toBeTrue()
+            ->and($render(new BackgroundView(new AssetView('/uploads/a.jpg'))))->toBe('')
+            ->and($render(null))->toBe('');
+    });
+
+    it('plays under the hero content on the site, with no background-image', function () {
+        $block = fl_rd_hero_block(background: ['fl_image_video' => new FakeQuery([fl_rd_video_asset()])], fields: ['fl_hero_dropdown' => '88dd1d99-290b-4047-9a83-bd755bce7b5e']);
+        $x = fl_rd_dom((string) RenderHarness::make()->engine->renderBlock($block));
+        $root = $x->query('/html/body/div[@id="r"]/div')->item(0);
+        $first = $root->firstChild;
+
+        expect($root->hasAttribute('style'))->toBeFalse()
+            ->and(explode(' ', $root->getAttribute('class')))->toContain('relative', 'isolate')
+            ->and($first?->nodeName)->toBe('video')
+            ->and($first->getAttribute('src'))->toBe('/uploads/loop.mp4')
+            ->and($x->query('//h1')->item(0)->textContent)->toBe('Estudio Vela');
+    });
+});
+
+describe('a carousel of video slides (launch bug R7)', function () {
+    it('names each video slide apart by its place, in both carousels', function () {
+        $h = RenderHarness::make();
+        foreach (['carousel' => 'standard', 'hero-carousel' => 'cinematic'] as $component => $preset) {
+            $context = $h->engine->context($component, $h->presets->byHandle($component, $preset), ['mode' => 'site', 'blockId' => '9']);
+            $vars = $context['vars'];
+            $vars['p']['slides'] = [AssetView::fromElement(fl_rd_video_asset()), AssetView::fromElement(fl_rd_video_asset())];
+            $ids = [];
+            foreach (fl_rd_dom($h->templates->render($context['template'], $vars))->query('//video') as $video) {
+                $ids[] = $video->getAttribute('id');
+            }
+
+            expect($ids)->toHaveCount(2)
+                ->and(array_unique($ids))->toHaveCount(2);
+        }
+    });
+});
+
+describe('the video fragment (HOOKS.md §video)', function () {
+    // Pre:  $vars are video.twig's inputs but c, fl and meta
+    // Post: returns the fragment's DOM, rendered with the hero split preset's classes for block 7 of a teaser, the
+    //       node 'image' unless $vars give an id
+    $render = static function (array $vars): DOMXPath {
+        [$h, $fl, $c] = fl_rd_hero_vars();
+
+        return fl_rd_dom($h->templates->render('_fl/_fragments/video.twig', $vars + ['c' => $c, 'fl' => $fl, 'meta' => ['component' => 'teaser', 'blockId' => '7', 'mode' => 'site'], 'id' => 'image']));
+    };
+    $poster = static fn (): AssetView => AssetView::fromElement(new FakeAsset('/uploads/poster.jpg', null, null, 1600, 900));
+    $captions = static fn (): AssetView => AssetView::fromElement(new FakeAsset('/uploads/demo.vtt', null, null, null, null, 'captionsSubtitles', 'text/vtt'));
+
+    it('renders a player that loads nothing until played: native controls, its poster and its captions', function () use ($render, $poster, $captions) {
+        $x = $render(['video' => AssetView::fromElement(fl_rd_video_asset()), 'poster' => $poster(), 'captions' => $captions(), 'mode' => 'player']);
+        $video = $x->query('//video')->item(0);
+        $track = $x->query('//video/track')->item(0);
+
+        expect($video?->getAttribute('id'))->toBe('fl-teaser-7-image')
+            ->and($video->getAttribute('data-fl-video'))->toBe('player')
+            ->and($video->getAttribute('src'))->toBe('/uploads/loop.mp4')
+            ->and($video->getAttribute('poster'))->toBe('/uploads/poster.jpg')
+            ->and($video->getAttribute('preload'))->toBe('none')
+            ->and(array_map(static fn (string $name): bool => $video->hasAttribute($name), ['controls', 'playsinline', 'autoplay', 'muted', 'loop']))->toBe([true, true, false, false, false])
+            ->and([$track?->getAttribute('kind'), $track?->getAttribute('src'), $track?->getAttribute('label'), $track?->hasAttribute('default')])->toBe(['captions', '/uploads/demo.vtt', 'Captions', true])
+            ->and($x->query('//button')->length)->toBe(0);
+    });
+
+    it('renders a loop that plays by itself, with its pause control hidden until the runtime runs', function () use ($render, $poster) {
+        [, $fl, $c] = fl_rd_hero_vars();
+        $x = $render(['id' => 'image.video', 'name' => 'image', 'video' => AssetView::fromElement(fl_rd_video_asset()), 'poster' => $poster(), 'mode' => 'loop']);
+        $video = $x->query('//video')->item(0);
+        $pause = $x->query('//button')->item(0);
+
+        expect($video?->getAttribute('data-fl-video'))->toBe('loop')
+            ->and(array_map(static fn (string $name): bool => $video->hasAttribute($name), ['autoplay', 'muted', 'loop', 'playsinline', 'controls']))->toBe([true, true, true, true, false])
+            ->and($video->getAttribute('preload'))->toBe('metadata')
+            ->and($x->query('//video/track')->length)->toBe(0)
+            ->and([$pause?->getAttribute('type'), $pause?->hasAttribute('data-fl-video-pause'), $pause?->getAttribute('aria-controls'), $pause?->getAttribute('aria-pressed'), $pause?->getAttribute('aria-label'), $pause?->hasAttribute('hidden')])
+            ->toBe(['button', true, 'fl-teaser-7-image', 'false', 'Pause video', true])
+            ->and($x->query('//button/svg[@aria-hidden="true"]')->length)->toBe(2)
+            // Its look is its nodes' (P15).
+            ->and([$video->getAttribute('class'), $pause->getAttribute('class')])->toBe([$fl->cls($c, 'image.video'), $fl->cls($c, 'image.video.pause')]);
+    });
+
+    it('plays a video as a player where the slot has no pause control: a loop needs one (WCAG 2.2.2)', function () use ($render) {
+        $x = $render(['video' => AssetView::fromElement(fl_rd_video_asset()), 'mode' => 'loop']);
+
+        expect($x->query('//video')->item(0)?->getAttribute('data-fl-video'))->toBe('player')
+            ->and($x->query('//video')->item(0)?->hasAttribute('controls'))->toBeTrue()
+            ->and($x->query('//button')->length)->toBe(0);
+    });
+
+    it('shows the poster as an image while there is no video, as a preview or a block with none does, and nothing without either', function () use ($render, $poster) {
+        $still = $render(['video' => null, 'poster' => $poster(), 'mode' => 'player']);
+        $sample = $render(['video' => new AssetView('/samples/poster.png', '', 1600, 900), 'poster' => null, 'mode' => 'loop']);
+
+        expect($still->query('//video')->length)->toBe(0)
+            ->and($still->query('//img')->item(0)?->getAttribute('src'))->toBe('/uploads/poster.jpg')
+            ->and($sample->query('//img')->item(0)?->getAttribute('src'))->toBe('/samples/poster.png')
+            ->and($sample->query('//button')->length)->toBe(0)
+            ->and(trim($render(['video' => null, 'poster' => null, 'mode' => 'player'])->document->saveHTML() ?: ''))->not->toContain('<img');
+    });
+
+    it('names a slot\'s layer video by its slot, and marks a player layer, not a loop one, whose node lets clicks through', function () use ($render) {
+        $x = $render(['id' => 'image.video', 'name' => 'stage-video', 'layer' => true, 'video' => AssetView::fromElement(fl_rd_video_asset()), 'mode' => 'loop']);
+        $video = $x->query('//video')->item(0);
+        $pause = $x->query('//button')->item(0);
+
+        expect($video?->getAttribute('id'))->toBe('fl-teaser-7-stage-video')
+            ->and($pause?->getAttribute('aria-controls'))->toBe('fl-teaser-7-stage-video')
+            ->and($video->hasAttribute('data-fl-video-layer'))->toBeFalse();
+        $player = $render(['id' => 'image.video', 'name' => 'stage-video', 'layer' => true, 'video' => AssetView::fromElement(fl_rd_video_asset()), 'mode' => 'player'])->query('//video')->item(0);
+
+        expect($player?->hasAttribute('data-fl-video-layer'))->toBeTrue()
+            ->and($render(['video' => AssetView::fromElement(fl_rd_video_asset()), 'mode' => 'player'])->query('//video')->item(0)?->hasAttribute('data-fl-video-layer'))->toBeFalse();
+    });
+
+    it('renders a link as its poster and the provider\'s player as data, loading nothing of it, its own play button hidden until the runtime runs', function () use ($render, $poster) {
+        $x = $render(['link' => EmbedView::fromUrl('https://youtu.be/aqz-KE-bpKQ'), 'poster' => $poster(), 'mode' => 'player']);
+        $box = $x->query('//div[@data-fl-video]')->item(0);
+        $play = $x->query('//div[@data-fl-video]/button')->item(0);
+        $html = $x->document->saveHTML() ?: '';
+
+        expect($box?->getAttribute('id'))->toBe('fl-teaser-7-image')
+            ->and($box->getAttribute('data-fl-video'))->toBe('embed')
+            ->and($box->getAttribute('data-fl-video-src'))->toBe('https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ?autoplay=1&rel=0&playsinline=1')
+            ->and($box->getAttribute('data-fl-video-title'))->toBe('YouTube video')
+            ->and($box->hasAttribute('data-fl-video-layer'))->toBeFalse()
+            ->and([$x->query('//div[@data-fl-video]/img')->item(0)?->getAttribute('src'), $x->query('//div[@data-fl-video]/img')->item(0)?->getAttribute('alt')])->toBe(['/uploads/poster.jpg', ''])
+            ->and([$play?->getAttribute('type'), $play?->hasAttribute('data-fl-video-play'), $play?->getAttribute('aria-controls'), $play?->getAttribute('aria-label'), $play?->hasAttribute('hidden')])
+            ->toBe(['button', true, 'fl-teaser-7-image', 'Play video', true])
+            // The slot has no play node: the control takes no look of its own (P15; an import's slot has one).
+            ->and($play->hasAttribute('class'))->toBeFalse()
+            // The provider's player waits, inert, in its template until the runtime puts it in the slot.
+            ->and($x->query('//div[@data-fl-video]/template[@data-fl-video-frame]/iframe')->length)->toBe(1)
+            ->and($x->query('//iframe[not(ancestor::template)] | //video')->length)->toBe(0)
+            ->and(substr_count($html, 'youtube'))->toBe(1);
+    });
+
+    it('leaves an embed\'s play to the design\'s control while the slot plays as a player, and plays a link as a player under «Loop» too', function () use ($render) {
+        $link = EmbedView::fromUrl('https://vimeo.com/1084537');
+        $designed = $render(['link' => $link, 'mode' => 'player', 'control' => true, 'label' => 'Product demo']);
+        $loop = $render(['id' => null, 'name' => 'stage-video', 'layer' => true, 'link' => $link, 'mode' => 'loop', 'control' => true]);
+        $box = $loop->query('//div[@data-fl-video]')->item(0);
+
+        expect($designed->query('//button')->length)->toBe(0)
+            ->and($designed->query('//div[@data-fl-video]')->item(0)?->getAttribute('data-fl-video-title'))->toBe('Product demo')
+            ->and($designed->query('//div[@data-fl-video]/span')->length)->toBe(0)
+            ->and($box?->getAttribute('data-fl-video'))->toBe('embed')
+            ->and($box->getAttribute('id'))->toBe('fl-teaser-7-stage-video')
+            ->and($box->hasAttribute('class'))->toBeFalse()
+            ->and($box->hasAttribute('data-fl-video-layer'))->toBeTrue()
+            ->and($loop->query('//div[@data-fl-video]/span')->length)->toBe(0)
+            ->and($loop->query('//button[@data-fl-video-play]')->item(0)?->getAttribute('aria-controls'))->toBe('fl-teaser-7-stage-video')
+            ->and($loop->query('//button[@data-fl-video-pause] | //video')->length)->toBe(0);
+    });
+
+    it('plays the uploaded video before the link, and shows the poster without either', function () use ($render, $poster) {
+        $link = EmbedView::fromUrl('https://youtu.be/aqz-KE-bpKQ');
+        $file = $render(['video' => AssetView::fromElement(fl_rd_video_asset()), 'link' => $link, 'mode' => 'player']);
+        $still = $render(['video' => null, 'link' => null, 'poster' => $poster(), 'mode' => 'player']);
+
+        expect($file->query('//video')->item(0)?->getAttribute('src'))->toBe('/uploads/loop.mp4')
+            ->and($file->query('//div[@data-fl-video]')->length)->toBe(0)
+            ->and($still->query('//*[@data-fl-video]')->length)->toBe(0)
+            ->and($still->query('//img')->item(0)?->getAttribute('src'))->toBe('/uploads/poster.jpg');
+    });
+
+    it('takes the player for a mode it does not know', function () use ($render) {
+        expect($render(['video' => AssetView::fromElement(fl_rd_video_asset()), 'mode' => 'banner'])->query('//video')->item(0)?->getAttribute('data-fl-video'))->toBe('player');
+    });
+});

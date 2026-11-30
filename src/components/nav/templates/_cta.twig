@@ -1,0 +1,7 @@
+{#-
+  nav · a CTA: the button node `id` (the desktop and mobile-bar 'cta', the menu's 'mobileCta') linking to
+  p.cta. Its look, an icon after the label included, is its button style's (_label.twig) and its node's: content gives
+  the link and its label only.
+  Inputs: c, p, t, fl, meta (the nav template's context) and id.
+-#}
+{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: id, link: p.cta} only %}

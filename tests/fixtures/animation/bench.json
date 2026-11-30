@@ -1,0 +1,185 @@
+{
+ "blank-preset": {
+  "accepted": true,
+  "keptBytes": 6751,
+  "removed": [
+   "dark-theme",
+   "unused"
+  ],
+  "differing": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "total": 110080
+ },
+ "browser-presets": {
+  "accepted": true,
+  "keptBytes": 6192,
+  "removed": [
+   "dark-theme",
+   "unused"
+  ],
+  "differing": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "total": 110080
+ },
+ "css-shapes": {
+  "accepted": true,
+  "keptBytes": 973,
+  "removed": [],
+  "differing": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "total": 279040
+ },
+ "dialog": {
+  "accepted": true,
+  "keptBytes": 6010,
+  "removed": [
+   "dark-theme",
+   "unused"
+  ],
+  "differing": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "total": 110080
+ },
+ "grow": {
+  "accepted": true,
+  "keptBytes": 58643,
+  "removed": [],
+  "differing": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "total": 320000
+ },
+ "libraries": {
+  "accepted": true,
+  "keptBytes": 4907,
+  "removed": [
+   "dark-theme",
+   "unused"
+  ],
+  "differing": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "total": 110080
+ },
+ "module-tree": {
+  "accepted": true,
+  "keptBytes": 4517,
+  "removed": [
+   "dark-theme",
+   "unused"
+  ],
+  "differing": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "total": 110080
+ },
+ "palette": {
+  "accepted": true,
+  "keptBytes": 3795,
+  "removed": [
+   "dark-theme",
+   "unused"
+  ],
+  "differing": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "total": 110080
+ },
+ "pipeline": {
+  "accepted": true,
+  "keptBytes": 7692,
+  "removed": [
+   "dark-theme",
+   "unused"
+  ],
+  "differing": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "total": 110080
+ },
+ "svg-gradient-mask": {
+  "accepted": true,
+  "keptBytes": 1487,
+  "removed": [],
+  "differing": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "total": 230400
+ },
+ "text-typing": {
+  "accepted": true,
+  "keptBytes": 1373,
+  "removed": [],
+  "differing": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "total": 107520
+ },
+ "trash-row": {
+  "accepted": true,
+  "keptBytes": 5613,
+  "removed": [
+   "dark-theme",
+   "unused"
+  ],
+  "differing": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "total": 110080
+ },
+ "widget-tabs": {
+  "accepted": true,
+  "keptBytes": 6004,
+  "removed": [
+   "dark-theme",
+   "unused"
+  ],
+  "differing": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "total": 110080
+ }
+}

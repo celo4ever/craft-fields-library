@@ -1,0 +1,88 @@
+{
+    "component": "home-teaser",
+    "engine": "modules",
+    "entryType": {
+        "handle": "fl_home_teaser_module",
+        "name": "Home · Teaser",
+        "uid": "f4471928-91c7-49af-b5e9-1584ba858b7f"
+    },
+    "fields": [
+        {
+            "field": "fl_heading_tag",
+            "handle": "fl_heading_tag",
+            "kit": "headingTag",
+            "label": "Title tag",
+            "uid": "23c58539-7740-4398-8dcc-945709499e7b"
+        },
+        {
+            "field": "fl_inline_text",
+            "handle": "heading",
+            "kit": "inlineText",
+            "label": "Heading",
+            "uid": "1952127a-64b2-4c09-ab82-3ee6fbc5a3d4"
+        },
+        {
+            "field": "fl_excerpt",
+            "handle": "paragraph",
+            "kit": "longText",
+            "label": "Paragraph",
+            "uid": "c13985ef-c103-4f3d-9c4c-59ff788d0da1"
+        },
+        {
+            "field": "fl_link",
+            "handle": "meetPremium",
+            "kit": "link",
+            "label": "Meet Premium",
+            "uid": "8f56060a-a30f-48fe-ab4e-3996d696ac74"
+        },
+        {
+            "field": "fl_image_video",
+            "handle": "video",
+            "kit": "image",
+            "label": "Video",
+            "uid": "bccab7fe-b598-40b2-affc-738e0a1e18c9"
+        },
+        {
+            "field": "fl_image",
+            "handle": "videoPoster",
+            "kit": "poster",
+            "label": "Video poster",
+            "uid": "b98e03fc-1452-431b-81ad-3d15075b77bb"
+        },
+        {
+            "field": "fl_video_captions",
+            "handle": "videoCaptions",
+            "kit": "captions",
+            "label": "Video captions",
+            "uid": "9a9ef1fb-45f9-4b52-ac16-9057bf010511"
+        },
+        {
+            "field": "fl_video_mode",
+            "handle": "videoMode",
+            "kit": "videoMode",
+            "label": "Video plays as",
+            "uid": "93b9911d-d20b-4066-8866-b0d51d163388"
+        },
+        {
+            "field": "fl_video_link",
+            "handle": "videoLink",
+            "kit": "videoLink",
+            "label": "Video link",
+            "uid": "f0eb1a0a-52ec-439a-bd57-d5e364ad0060"
+        },
+        {
+            "field": "fl_excerpt",
+            "handle": "figcaption",
+            "kit": "longText",
+            "label": "Figcaption",
+            "uid": "e0741c7f-69be-4cc3-8173-c2fb1d201ac8"
+        }
+    ],
+    "presetField": {
+        "component": "home-teaser",
+        "handle": "fl_home_teaser_dropdown",
+        "name": "Home · Teaser Style",
+        "uid": "c9494203-aa0c-413e-919e-eac3d405f197"
+    },
+    "schema": "figma-content-model@1"
+}

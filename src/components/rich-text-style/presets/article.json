@@ -1,0 +1,127 @@
+{
+    "component": "rich-text-style",
+    "handle": "article",
+    "name": "Article",
+    "variant": "default",
+    "uid": "35bc159b-aa15-4c1b-a3fb-61416a58d1a3",
+    "sortOrder": 1,
+    "isDefault": true,
+    "settings": {
+        "nodes": {
+            "text": {
+                "style": {
+                    "textStyle": "body-md",
+                    "textColor": "ink-body"
+                }
+            },
+            "paragraph": {
+                "style": {
+                    "marginTop": {
+                        "base": "md",
+                        "first": "0"
+                    }
+                }
+            },
+            "heading2": {
+                "style": {
+                    "textStyle": "h2",
+                    "textColor": "ink-strong",
+                    "marginTop": {
+                        "base": "xl",
+                        "first": "0"
+                    }
+                }
+            },
+            "heading3": {
+                "style": {
+                    "textStyle": "h3",
+                    "textColor": "ink-strong",
+                    "marginTop": {
+                        "base": "xl",
+                        "first": "0"
+                    }
+                }
+            },
+            "heading4": {
+                "style": {
+                    "textStyle": "body-lg",
+                    "fontWeight": "bold",
+                    "textColor": "ink-strong",
+                    "marginTop": {
+                        "base": "xl",
+                        "first": "0"
+                    }
+                }
+            },
+            "list": {
+                "style": {
+                    "listStyleType": "disc",
+                    "indent": "1.5em",
+                    "marginTop": {
+                        "base": "md",
+                        "first": "0"
+                    }
+                }
+            },
+            "orderedList": {
+                "style": {
+                    "listStyleType": "decimal",
+                    "indent": "1.5em",
+                    "marginTop": {
+                        "base": "md",
+                        "first": "0"
+                    }
+                }
+            },
+            "item": {
+                "style": {
+                    "marginTop": {
+                        "base": "xs",
+                        "first": "0"
+                    }
+                }
+            },
+            "nestedList": {
+                "style": {
+                    "listStyleType": "disc",
+                    "indent": "1.5em",
+                    "marginTop": "xs"
+                }
+            },
+            "nestedOrderedList": {
+                "style": {
+                    "listStyleType": "decimal",
+                    "indent": "1.5em",
+                    "marginTop": "xs"
+                }
+            },
+            "quote": {
+                "style": {
+                    "textColor": "ink-soft",
+                    "indent": "1em",
+                    "marginTop": {
+                        "base": "md",
+                        "first": "0"
+                    },
+                    "borderWidthLeft": "thick",
+                    "borderStyle": "solid",
+                    "borderColor": "ink-accent"
+                }
+            },
+            "link": {
+                "style": {
+                    "textColor": {
+                        "base": "ink-accent",
+                        "hover": "ink-accent-strong"
+                    },
+                    "textDecoration": "always",
+                    "textUnderlineOffset": "0.2em"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

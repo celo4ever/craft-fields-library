@@ -1,0 +1,39 @@
+{
+    "schema": "content-model@1",
+    "engine": "modules",
+    "group": "Custom",
+    "entryType": {
+        "handle": "imageBlock",
+        "name": "Image block"
+    },
+    "presetField": {
+        "handle": "imageBlockPreset",
+        "name": "Image block Style"
+    },
+    "fields": [
+        {
+            "kit": "headingTag",
+            "field": "fl_heading_tag",
+            "handle": "fl_heading_tag",
+            "label": "Title tag"
+        },
+        {
+            "kit": "inlineText",
+            "field": "fl_inline_text",
+            "handle": "headline",
+            "label": "Title"
+        },
+        {
+            "kit": "image",
+            "field": "fl_image_video",
+            "handle": "visual",
+            "label": "Visual"
+        },
+        {
+            "kit": "animation",
+            "field": "fl_animation",
+            "handle": "visualAnimation",
+            "label": "Visual animation"
+        }
+    ]
+}

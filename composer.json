@@ -1,0 +1,63 @@
+{
+  "name": "celo4ever/craft-fields-library",
+  "description": "Build Craft CMS pages from ready-made blocks, and style every block visually.",
+  "type": "craft-plugin",
+  "license": "proprietary",
+  "support": {
+    "email": "fieldslibraryhelp@gmail.com"
+  },
+  "bin": [
+    "bin/figma-verify"
+  ],
+  "require": {
+    "php": "^8.4",
+    "craftcms/cms": "^5.11.0",
+    "enshrined/svg-sanitize": "^1.0.0"
+  },
+  "require-dev": {
+    "craftcms/ckeditor": "^5.6.1",
+    "craftcms/ecs": "dev-main",
+    "craftcms/phpstan": "dev-main",
+    "pestphp/pest": "^4.7.8",
+    "phpstan/phpstan": "^2.3",
+    "verbb/formie": "^4.0.5"
+  },
+  "suggest": {
+    "craftcms/ckeditor": "Formatting, links and the Brand's text marks in the rich text and inline text fields (^5.6.1); without it they are plain text",
+    "verbb/formie": "Forms in the Form module and its field (^4.0.5); Fields Library works without it"
+  },
+  "autoload": {
+    "psr-4": {
+      "celo4ever\\fieldslibrary\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "celo4ever\\fieldslibrary\\tests\\": "tests/"
+    }
+  },
+  "extra": {
+    "handle": "fields-library",
+    "name": "Fields Library",
+    "developer": "celo4ever",
+    "documentationUrl": "https://github.com/celo4ever/fields-library#readme",
+    "class": "celo4ever\\fieldslibrary\\BaseFields"
+  },
+  "scripts": {
+    "check-cs": "ecs check --ansi",
+    "fix-cs": "ecs check --ansi --fix",
+    "phpstan": "phpstan --memory-limit=1G",
+    "test": "pest"
+  },
+  "config": {
+    "sort-packages": true,
+    "platform": {
+      "php": "8.4"
+    },
+    "allow-plugins": {
+      "yiisoft/yii2-composer": true,
+      "craftcms/plugin-installer": true,
+      "pestphp/pest-plugin": true
+    }
+  }
+}

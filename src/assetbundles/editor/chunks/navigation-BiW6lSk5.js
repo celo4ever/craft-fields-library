@@ -1,0 +1,1 @@
+var e={assign(e){window.location.assign(e)},replace(e){window.history.replaceState(window.history.state,``,e)},reload(){window.location.reload()},href(){return window.location.href}};export{e as t};

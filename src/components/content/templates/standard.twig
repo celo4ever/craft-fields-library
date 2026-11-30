@@ -1,0 +1,37 @@
+{#-
+  content · standard.
+
+  An image column (an aspect box around the image) beside a text column: h2 title, optional
+  description, and one button per link, with no row wrapper. The entry's own background
+  (contentBackground) paints the root.
+
+  Context: c (node classes), p (props: heading.title|description, buttons, visual, background),
+  t, o, r, s, fl, meta.
+  Nodes: section > grid > imageCol > aspect > image, and col > heading.title|description, button.
+  The root renders as a div. Hiding the image column hides the aspect box and the image with it (K7).
+
+  The background: the entry's background binds to its node through fl.attrs (the --fl-bg variable: a background-image url class per
+  entry could never be compiled, N1), its cover and the stacking context a video plays in being the node's values.
+
+  The title renders only when it has text (N25). An SVG image renders inline with the image node classes
+  (K5). Button links keep their URL suffix and editor-set attributes (N5).
+-#}
+<div {{ fl.attrs(c, 'section', {background: p.background}) }}>{% include '_fl/_fragments/background-video.twig' with {c: c, fl: fl, meta: meta, background: p.background, id: 'bgVideo'} only %}
+	{% block before %}{% endblock %}
+	<div {{ fl.attrs(c, 'grid') }}>
+		{% if c.visible('imageCol') %}
+			<div {{ fl.attrs(c, 'imageCol') }}>
+				<div {{ fl.attrs(c, 'aspect') }}>
+					{% include '_fl/_fragments/image.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'image', asset: p.visual, animation: p.visualAnimation} only %}
+				</div>
+			</div>
+		{% endif %}
+		<div {{ fl.attrs(c, 'col') }}>
+			{% include '_fl/_fragments/heading.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'heading'} only %}
+			{% for link in p.buttons %}
+				{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'button', link: link} only %}
+			{% endfor %}
+		</div>
+	</div>
+	{% block after %}{% endblock %}
+</div>

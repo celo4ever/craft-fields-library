@@ -1,0 +1,2087 @@
+{
+    "read": "The public surface (docs/guide/reference/compatibility.md). In a diff, an addition is a minor version; a removed or changed entry is a major one, or needs a deprecation path; none is a patch.",
+    "classes": {
+        "celo4ever\\fieldslibrary\\BaseFields": {
+            "constants": {
+                "SENSITIVE_KEYWORDS": [
+                    "passcode"
+                ],
+                "SUBNAV_SETTINGS": "settings"
+            },
+            "properties": [
+                "bool $hasCpSection",
+                "bool $hasCpSettings",
+                "string $schemaVersion"
+            ],
+            "methods": [
+                "afterSaveSettings(): void",
+                "beforeSaveSettings(): bool",
+                "getCpNavItem(): ?array",
+                "init(): void",
+                "service(string $id, string $class): object",
+                "static componentsService(): celo4ever\\fieldslibrary\\services\\Components",
+                "static config(): array",
+                "static formsService(): celo4ever\\fieldslibrary\\services\\Forms",
+                "static globalChoices(): array",
+                "static importerQa(): bool",
+                "static instance(): celo4ever\\fieldslibrary\\BaseFields",
+                "static keepLocked(array $saved, array $locked): array",
+                "static presetsService(): celo4ever\\fieldslibrary\\services\\Presets",
+                "static siteGlobals(): array",
+                "static sitePopups(): bool",
+                "static subnav(): array",
+                "static templatesService(): celo4ever\\fieldslibrary\\services\\Templates"
+            ]
+        },
+        "celo4ever\\fieldslibrary\\fields\\AnchorField": {
+            "constants": {
+                "PATTERN": "/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\z/",
+                "RESERVED": "fl-"
+            },
+            "properties": [],
+            "methods": [
+                "getElementValidationRules(): array",
+                "static accepts(?string $anchor): bool",
+                "static displayName(): string",
+                "static icon(): string",
+                "static taken(string $anchor, array $otherAnchors): bool"
+            ]
+        },
+        "celo4ever\\fieldslibrary\\fields\\AnimationField": {
+            "constants": {
+                "INPUT_ENTRY": "animation",
+                "INPUT_TEMPLATE": "fields-library/_components/fieldtypes/AnimationField/input"
+            },
+            "properties": [],
+            "methods": [
+                "getContentGqlType(): GraphQL\\Type\\Definition\\Type|array",
+                "normalizeValue(mixed $value, ?craft\\base\\ElementInterface $element): mixed",
+                "serializeValue(mixed $value, ?craft\\base\\ElementInterface $element): mixed",
+                "static dbType(): string",
+                "static displayName(): string",
+                "static icon(): string",
+                "static inputData(?array $value, array $brandColors, string $parseUrl, ?string $csrfToken, array $labels): array",
+                "static pasteOf(?array $value): string",
+                "static phpType(): string"
+            ]
+        },
+        "celo4ever\\fieldslibrary\\fields\\EntriesSourceDropdownField": {
+            "constants": [],
+            "properties": [],
+            "methods": [
+                "normalizeValue(mixed $value, ?craft\\base\\ElementInterface $element): mixed",
+                "static dbType(): string",
+                "static displayName(): string",
+                "static icon(): string",
+                "static phpType(): string"
+            ]
+        },
+        "celo4ever\\fieldslibrary\\fields\\FormField": {
+            "constants": [],
+            "properties": [],
+            "methods": [
+                "normalizeValue(mixed $value, ?craft\\base\\ElementInterface $element): mixed",
+                "setFormProvider(?celo4ever\\fieldslibrary\\forms\\FormProvider $provider): void",
+                "static dbType(): string",
+                "static displayName(): string",
+                "static icon(): string",
+                "static options(array $forms, ?string $value, string $none, Closure $missing): array",
+                "static phpType(): string"
+            ]
+        },
+        "celo4ever\\fieldslibrary\\fields\\PresetField": {
+            "constants": {
+                "INPUT_TEMPLATE": "fields-library/_components/fieldtypes/PresetField/input",
+                "PICKER_ENTRY": "picker"
+            },
+            "properties": [
+                "?string $component"
+            ],
+            "methods": [
+                "beforeElementSave(craft\\base\\ElementInterface $element, bool $isNew): bool",
+                "getContentGqlType(): GraphQL\\Type\\Definition\\Type|array",
+                "getElementValidationRules(): array",
+                "getPresetLookup(): celo4ever\\fieldslibrary\\fields\\presetfield\\PresetLookup",
+                "getPreviewHtml(mixed $value, craft\\base\\ElementInterface $element): string",
+                "getSettingsHtml(): ?string",
+                "normalizeValue(mixed $value, ?craft\\base\\ElementInterface $element): mixed",
+                "serializeValue(mixed $value, ?craft\\base\\ElementInterface $element): mixed",
+                "setPresetLookup(celo4ever\\fieldslibrary\\fields\\presetfield\\PresetLookup $lookup): void",
+                "static dbType(): string",
+                "static displayName(): string",
+                "static editorBase(?string $import): string",
+                "static fallbackPreset(?string $component, celo4ever\\fieldslibrary\\fields\\presetfield\\PresetLookup $lookup): ?celo4ever\\fieldslibrary\\presets\\Preset",
+                "static icon(): string",
+                "static pageContext(?craft\\base\\ElementInterface $element): ?array",
+                "static phpType(): string",
+                "static pickerData(?string $component, ?string $value, celo4ever\\fieldslibrary\\fields\\presetfield\\PresetLookup $lookup, array $urls, array $labels, ?array $context = NULL): array"
+            ]
+        },
+        "celo4ever\\fieldslibrary\\fields\\TemplateField": {
+            "constants": {
+                "ELEMENT_UID": "adc0ce76-e912-4736-a326-dea2048de5af",
+                "HANDLE": "fl_page_template",
+                "LINKS_CSS": ".fl-page-template__state a, .fl-preset-linked a { text-decoration: underline; }",
+                "PERMISSION": "fields-library-linkPages",
+                "UID": "74f4ae4f-84de-4b9b-b51d-c406f961649b"
+            },
+            "properties": [],
+            "methods": [
+                "beforeElementSave(craft\\base\\ElementInterface $element, bool $isNew): bool",
+                "getContentGqlType(): GraphQL\\Type\\Definition\\Type|array",
+                "getStaticHtml(mixed $value, craft\\base\\ElementInterface $element): string",
+                "normalizeValue(mixed $value, ?craft\\base\\ElementInterface $element): mixed",
+                "static configItem(): array",
+                "static dbType(): string",
+                "static displayName(): string",
+                "static icon(): string",
+                "static lockedCss(array $fields): string",
+                "static phpType(): string"
+            ]
+        },
+        "celo4ever\\fieldslibrary\\fields\\VideoLinkField": {
+            "constants": [],
+            "properties": [],
+            "methods": [
+                "getElementValidationRules(): array",
+                "normalizeValue(mixed $value, ?craft\\base\\ElementInterface $element): mixed",
+                "static accepts(?string $link): bool",
+                "static dbType(): string",
+                "static displayName(): string",
+                "static icon(): string",
+                "static phpType(): string"
+            ]
+        },
+        "celo4ever\\fieldslibrary\\manifest\\events\\RegisterComponentsEvent": {
+            "constants": [],
+            "properties": [
+                "array $dirs",
+                "array $fragments"
+            ],
+            "methods": []
+        },
+        "celo4ever\\fieldslibrary\\models\\Settings": {
+            "constants": {
+                "GLOBALS": {
+                    "nav": "nav",
+                    "footer": "footer"
+                }
+            },
+            "properties": [
+                "bool $importerQa",
+                "bool $sitePopups",
+                "mixed $globals",
+                "string $componentsPath"
+            ],
+            "methods": [
+                "siteGlobals(): array",
+                "static choices(array $definitions, Closure $setName): array",
+                "static fromForm(mixed $globals): mixed",
+                "static unknownGlobals(mixed $globals, array $known): array",
+                "validateGlobals(string $attribute): void"
+            ]
+        },
+        "celo4ever\\fieldslibrary\\services\\Components": {
+            "constants": {
+                "EVENT_REGISTER_COMPONENTS": "registerComponents",
+                "SERVICE_ID": "components"
+            },
+            "properties": [
+                "string $siteComponentsPath"
+            ],
+            "methods": [
+                "canonicalizeSettings(string $component, string $variant, array $settings): array",
+                "get(string $handle): ?celo4ever\\fieldslibrary\\manifest\\ComponentDefinition",
+                "getAll(): array",
+                "getImports(): celo4ever\\fieldslibrary\\figma\\build\\ImportCatalog",
+                "getLibrary(): celo4ever\\fieldslibrary\\manifest\\ComponentLibrary",
+                "getRegistry(): celo4ever\\fieldslibrary\\controls\\Registry",
+                "isPluginComponent(string $handle): bool",
+                "libraryFor(array $model): celo4ever\\fieldslibrary\\manifest\\ComponentLibrary",
+                "pluginComponentsDir(): string",
+                "registryFor(array $model): celo4ever\\fieldslibrary\\controls\\Registry",
+                "reset(): void",
+                "validateSettings(string $component, string $variant, array $settings): celo4ever\\fieldslibrary\\manifest\\ValidationResult"
+            ]
+        },
+        "celo4ever\\fieldslibrary\\twig\\FlHelper": {
+            "constants": [],
+            "properties": [],
+            "methods": [
+                "__construct(Closure $engine)",
+                "attrs(?celo4ever\\fieldslibrary\\render\\NodeClasses $c, ?string $id, array $attrs = array ()): Twig\\Markup",
+                "brandFonts(): Twig\\Markup",
+                "cls(?celo4ever\\fieldslibrary\\render\\NodeClasses $c, ?string $id): string",
+                "favicon(): Twig\\Markup",
+                "formParts(?celo4ever\\fieldslibrary\\render\\NodeClasses $c, ?string $id): array",
+                "formSample(mixed $states, string $id): ?string",
+                "icon(mixed $name): Twig\\Markup",
+                "imageLoading(?celo4ever\\fieldslibrary\\render\\NodeClasses $classes = NULL, ?string $nodeId = NULL, bool $candidate = true): array",
+                "inline(mixed $html): Twig\\Markup",
+                "link(?string $url, ?string $label = NULL): ?celo4ever\\fieldslibrary\\render\\views\\LinkView",
+                "plain(mixed $value): string",
+                "pricingTable(mixed $plans): array",
+                "renderBlock(?object $block, array $options = array ()): Twig\\Markup",
+                "renderBlocks(mixed $blocks, array $options = array ()): Twig\\Markup",
+                "renderGlobal(string $component, array $options = array ()): Twig\\Markup",
+                "renderPreset(string $component, celo4ever\\fieldslibrary\\presets\\Preset|string|int|null $preset = NULL, array $options = array ()): Twig\\Markup",
+                "richText(mixed $value, ?celo4ever\\fieldslibrary\\render\\NodeClasses $c = NULL, ?string $node = NULL): Twig\\Markup",
+                "siteGlobals(): array",
+                "sitePopups(): Twig\\Markup",
+                "socialNetwork(mixed $slug): ?array",
+                "styleIcon(?celo4ever\\fieldslibrary\\render\\NodeClasses $c, ?string $id): ?array",
+                "svg(?celo4ever\\fieldslibrary\\render\\NodeClasses $c, ?string $id, celo4ever\\fieldslibrary\\render\\views\\AssetView|Stringable|string|null $asset, array $attrs = array ()): Twig\\Markup"
+            ]
+        }
+    },
+    "console": {
+        "fields-library/brand": {
+            "actions": [
+                "export",
+                "load",
+                "save"
+            ],
+            "default": "index",
+            "options": [
+                "defaults",
+                "dry-run",
+                "out"
+            ]
+        },
+        "fields-library/components": {
+            "actions": [
+                "check",
+                "create",
+                "eject",
+                "fork",
+                "migration",
+                "remove",
+                "upgrade",
+                "validate",
+                "wrap"
+            ],
+            "default": "index",
+            "options": [
+                "dry-run",
+                "engine",
+                "name"
+            ]
+        },
+        "fields-library/css": {
+            "actions": [
+                "export",
+                "verify"
+            ],
+            "default": "index",
+            "options": [
+                "css",
+                "dry-run",
+                "entry",
+                "layers-path",
+                "manifest-path",
+                "out",
+                "safelist-path",
+                "sources-path"
+            ]
+        },
+        "fields-library/figma": {
+            "actions": [
+                "build",
+                "check",
+                "demo",
+                "detach",
+                "doctor",
+                "explain",
+                "forget",
+                "form",
+                "foundations",
+                "import",
+                "list",
+                "plan",
+                "prepare",
+                "pull",
+                "remove",
+                "render",
+                "review",
+                "status",
+                "styles",
+                "sync",
+                "webhooks"
+            ],
+            "default": "list",
+            "options": [
+                "brand",
+                "changes",
+                "component",
+                "dismiss",
+                "drop",
+                "dry-run",
+                "file",
+                "handle",
+                "install",
+                "json",
+                "keep",
+                "map",
+                "move",
+                "name",
+                "node",
+                "note",
+                "ok",
+                "page",
+                "pause",
+                "place",
+                "presets",
+                "problem",
+                "remove",
+                "report",
+                "resend",
+                "resolve",
+                "send",
+                "system",
+                "take",
+                "target",
+                "url",
+                "workspace"
+            ]
+        },
+        "fields-library/install": {
+            "actions": [
+                "all",
+                "ckeditor",
+                "frontend",
+                "plan"
+            ],
+            "default": "all",
+            "options": [
+                "dry-run",
+                "presets"
+            ]
+        },
+        "fields-library/manifests": {
+            "actions": [
+                "export"
+            ],
+            "default": "export",
+            "options": [
+                "out"
+            ]
+        },
+        "fields-library/mcp": {
+            "actions": [
+                "index"
+            ],
+            "default": "index",
+            "options": []
+        },
+        "fields-library/presets": {
+            "actions": [
+                "delete",
+                "export",
+                "import",
+                "install",
+                "list",
+                "validate"
+            ],
+            "default": "list",
+            "options": [
+                "component",
+                "dry-run",
+                "json",
+                "uid"
+            ]
+        },
+        "fields-library/skills": {
+            "actions": [
+                "install"
+            ],
+            "default": "install",
+            "options": [
+                "dry-run",
+                "force"
+            ]
+        },
+        "fields-library/templates": {
+            "actions": [
+                "delete",
+                "export",
+                "import",
+                "list",
+                "validate"
+            ],
+            "default": "list",
+            "options": [
+                "dry-run",
+                "uid"
+            ]
+        }
+    },
+    "components": {
+        "brands": {
+            "category": "modules",
+            "props": [
+                "heading.chip",
+                "heading.chipIcon",
+                "heading.title",
+                "heading.subtitle",
+                "heading.description",
+                "logos"
+            ],
+            "toggles": [],
+            "options": [],
+            "variants": {
+                "scroll": {
+                    "nodes": [
+                        "section",
+                        "heading",
+                        "heading.chip",
+                        "heading.chipIcon",
+                        "heading.title",
+                        "heading.subtitle",
+                        "heading.description",
+                        "strip",
+                        "marquee.pause",
+                        "marquee.pauseIcon",
+                        "marquee.playIcon",
+                        "wrapper",
+                        "track",
+                        "item",
+                        "image"
+                    ],
+                    "blocks": [
+                        "before",
+                        "after",
+                        "item"
+                    ]
+                },
+                "row": {
+                    "nodes": [
+                        "section",
+                        "heading",
+                        "heading.chip",
+                        "heading.chipIcon",
+                        "heading.title",
+                        "heading.subtitle",
+                        "heading.description",
+                        "wrapper",
+                        "item",
+                        "image"
+                    ],
+                    "blocks": [
+                        "before",
+                        "after",
+                        "item"
+                    ]
+                },
+                "grid": {
+                    "nodes": [
+                        "section",
+                        "heading",
+                        "heading.chip",
+                        "heading.chipIcon",
+                        "heading.title",
+                        "heading.subtitle",
+                        "heading.description",
+                        "wrapper",
+                        "item",
+                        "image"
+                    ],
+                    "blocks": [
+                        "before",
+                        "after",
+                        "item"
+                    ]
+                }
+            }
+        },
+        "button-style": {
+            "category": "styles",
+            "props": [
+                "label"
+            ],
+            "toggles": [],
+            "options": [
+                "icon"
+            ],
+            "variants": {
+                "default": {
+                    "nodes": [
+                        "button",
+                        "icon"
+                    ],
+                    "blocks": []
+                }
+            }
+        },
+        "carousel": {
+            "category": "modules",
+            "props": [
+                "heading.chip",
+                "heading.chipIcon",
+                "heading.title",
+                "heading.subtitle",
+                "heading.description",
+                "slides"
+            ],
+            "toggles": [
+                "wrapAround",
+                "autoPlay"
+            ],
+            "options": [
+                "slideAlign",
+                "rotationDelay"
+            ],
+            "variants": {
+                "default": {
+                    "nodes": [
+                        "section",
+                        "heading",
+                        "heading.chip",
+                        "heading.chipIcon",
+                        "heading.title",
+                        "heading.subtitle",
+                        "heading.description",
+                        "wrapper",
+                        "stage",
+                        "controls.rotation",
+                        "controls.rotationPause",
+                        "controls.rotationPlay",
+                        "controls.prev",
+                        "controls.prevIcon",
+                        "controls.next",
+                        "controls.nextIcon",
+                        "controls.dots",
+                        "controls.dotButton",
+                        "controls.dot",
+                        "viewport",
+                        "track",
+                        "cell",
+                        "image"
+                    ],
+                    "blocks": [
+                        "before",
+                        "after",
+                        "item"
+                    ]
+                }
+            }
+        },
+        "columns": {
+            "category": "modules",
+            "props": [
+                "heading.chip",
+                "heading.chipIcon",
+                "heading.title",
+                "heading.subtitle",
+                "heading.description",
+                "items",
+                "items.title",
+                "items.description",
+                "items.button",
+                "items.icon"
+            ],
+            "toggles": [],
+            "options": [],
+            "variants": {
+                "default": {
+                    "nodes": [
+                        "section",
+                        "heading",
+                        "heading.chip",
+                        "heading.chipIcon",
+                        "heading.title",
+                        "heading.subtitle",
+                        "heading.description",
+                        "grid",
+                        "item",
+                        "icon",
+                        "title",
+                        "description",
+                        "button"
+                    ],
+                    "blocks": [
+                        "before",
+                        "after",
+                        "item"
+                    ]
+                }
+            }
+        },
+        "content": {
+            "category": "modules",
+            "props": [
+                "heading.chip",
+                "heading.chipIcon",
+                "heading.title",
+                "heading.subtitle",
+                "heading.description",
+                "buttons",
+                "visual",
+                "visualAnimation",
+                "background"
+            ],
+            "toggles": [],
+            "options": [],
+            "variants": {
+                "standard": {
+                    "nodes": [
+                        "section",
+                        "bgVideo",
+                        "bgVideo.pause",
+                        "bgVideo.pauseIcon",
+                        "bgVideo.resumeIcon",
+                        "grid",
+                        "imageCol",
+                        "aspect",
+                        "image",
+                        "image.video",
+                        "image.video.pause",
+                        "image.video.pauseIcon",
+                        "image.video.resumeIcon",
+                        "image.animation",
+                        "image.animation.pause",
+                        "image.animation.pauseIcon",
+                        "image.animation.playIcon",
+                        "col",
+                        "heading.chip",
+                        "heading.chipIcon",
+                        "heading.title",
+                        "heading.subtitle",
+                        "heading.description",
+                        "button"
+                    ],
+                    "blocks": [
+                        "before",
+                        "after"
+                    ]
+                }
+            }
+        },
+        "countdown": {
+            "category": "modules",
+            "props": [
+                "heading.chip",
+                "heading.chipIcon",
+                "heading.title",
+                "heading.subtitle",
+                "heading.description",
+                "ends",
+                "endedText",
+                "button"
+            ],
+            "toggles": [],
+            "options": [],
+            "variants": {
+                "default": {
+                    "nodes": [
+                        "section",
+                        "heading",
+                        "heading.chip",
+                        "heading.chipIcon",
+                        "heading.title",
+                        "heading.subtitle",
+                        "heading.description",
+                        "clock",
+                        "units",
+                        "daysUnit",
+                        "daysValue",
+                        "daysLabel",
+                        "hoursUnit",
+                        "hoursValue",
+                        "hoursLabel",
+                        "minutesUnit",
+                        "minutesValue",
+                        "minutesLabel",
+                        "secondsUnit",
+                        "secondsValue",
+                        "secondsLabel",
+                        "countdown.pause",
+                        "countdown.pauseIcon",
+                        "countdown.playIcon",
+                        "message",
+                        "button"
+                    ],
+                    "blocks": [
+                        "before",
+                        "after"
+                    ]
+                }
+            }
+        },
+        "cta": {
+            "category": "modules",
+            "props": [
+                "heading.chip",
+                "heading.chipIcon",
+                "heading.title",
+                "heading.description",
+                "buttons",
+                "visual",
+                "visualAnimation",
+                "background"
+            ],
+            "toggles": [],
+            "options": [],
+            "variants": {
+                "default": {
+                    "nodes": [
+                        "section",
+                        "card",
+                        "bgVideo",
+                        "bgVideo.pause",
+                        "bgVideo.pauseIcon",
+                        "bgVideo.resumeIcon",
+                        "layout",
+                        "imageCol",
+                        "image",
+                        "image.video",
+                        "image.video.pause",
+                        "image.video.pauseIcon",
+                        "image.video.resumeIcon",
+                        "image.animation",
+                        "image.animation.pause",
+                        "image.animation.pauseIcon",
+                        "image.animation.playIcon",
+                        "content",
+                        "heading",
+                        "heading.chip",
+                        "heading.chipIcon",
+                        "heading.title",
+                        "heading.description",
+                        "buttonsRow",
+                        "button"
+                    ],
+                    "blocks": [
+                        "before",
+                        "after"
+                    ]
+                }
+            }
+        },
+        "entries": {
+            "category": "modules",
+            "props": [
+                "heading.chip",
+                "heading.chipIcon",
+                "heading.title",
+                "heading.subtitle",
+                "heading.description",
+                "items",
+                "items.title",
+                "items.url",
+                "items.date",
+                "items.image",
+                "items.description",
+                "items.category",
+                "items.sectionName",
+                "sectionCta"
+            ],
+            "toggles": [],
+            "options": [],
+            "variants": {
+                "cards": {
+                    "nodes": [
+                        "section",
+                        "heading",
+                        "heading.chip",
+                        "heading.chipIcon",
+                        "heading.title",
+                        "heading.subtitle",
+                        "heading.description",
+                        "grid",
+                        "item",
+                        "image",
+                        "body",
+                        "meta",
+                        "date",
+                        "title",
+                        "description",
+                        "button",
+                        "loadMoreRow",
+                        "loadMore"
+                    ],
+                    "blocks": [
+                        "before",
+                        "after",
+                        "item"
+                    ]
+                },
+                "portfolio": {
+                    "nodes": [
+                        "section",
+                        "heading",
+                        "heading.chip",
+                        "heading.chipIcon",
+                        "heading.title",
+                        "heading.subtitle",
+                        "heading.description",
+                        "grid",
+                        "item",
+                        "image",
+                        "body",
+                        "meta",
+                        "title",
+                        "button",
+                        "loadMoreRow",
+                        "loadMore"
+                    ],
+                    "blocks": [
+                        "before",
+                        "after",
+                        "item"
+                    ]
+                },
+                "featured": {
+                    "nodes": [
+                        "section",
+                        "heading",
+                        "heading.chip",
+                        "heading.chipIcon",
+                        "heading.title",
+                        "heading.subtitle",
+                        "heading.description",
+                        "featuredWrapper",
+                        "featuredContent",
+                        "featuredLabel",
+                        "featuredTitle",
+                        "featuredDescription",
+                        "featuredButton",
+                        "featuredImageCol",
+                        "featuredImage",
+                        "grid",
+                        "item",
+                        "image",
+                        "body",
+                        "meta",
+                        "date",
+                        "title",
+                        "button",
+                        "sectionCta",
+                        "sectionCtaButton"
+                    ],
+                    "blocks": [
+                        "before",
+                        "after",
+                        "item"
+                    ]
+                }
+            }
+        },
+        "faqs": {
+            "category": "modules",
+            "props": [
+                "heading.chip",
+                "heading.chipIcon",
+                "heading.title",
+                "heading.subtitle",
+                "heading.description",
+                "items",
+                "items.question",
+                "items.answer"
+            ],
+            "toggles": [],
+            "options": [],
+            "variants": {
+                "columns": {
+                    "nodes": [
+                        "section",
+                        "heading",
+                        "heading.chip",
+                        "heading.chipIcon",
+                        "heading.title",
+                        "heading.subtitle",
+                        "heading.description",
+                        "list",
+                        "item",
+                        "questionHeading",
+                        "question",
+                        "questionText",
+                        "questionIcon",
+                        "questionIconBar",
+                        "answerWrap",
+                        "answerClip",
+                        "answerInner",
+                        "answer"
+                    ],
+                    "blocks": [
+                        "before",
+                        "after",
+                        "item"
+                    ]
+                },
+                "two-columns": {
+                    "nodes": [
+                        "section",
+                        "heading",
+                        "heading.chip",
+                        "heading.chipIcon",
+                        "heading.title",
+                        "heading.subtitle",
+                        "heading.description",
+                        "wrapper",
+                        "grid",
+                        "col",
+                        "card",
+                        "questionHeading",
+                        "question",
+                        "questionText",
+                        "questionIcon",
+                        "questionIconBar",
+                        "answerWrap",
+                        "answerClip",
+                        "answerInner",
+                        "answer"
+                    ],
+                    "blocks": [
+                        "before",
+                        "after",
+                        "item"
+                    ]
+                }
+            }
+        },
+        "feature": {
+            "category": "modules",
+            "props": [
+                "heading.chip",
+                "heading.chipIcon",
+                "heading.title",
+                "heading.subtitle",
+                "heading.description",
+                "items",
+                "items.title",
+                "items.description",
+                "items.link",
+                "items.image",
+                "items.animation",
+                "showcase",
+                "showcaseAnimation"
+            ],
+            "toggles": [],
+            "options": [],
+            "variants": {
+                "grid": {
+                    "nodes": [
+                        "section",
+                        "heading",
+                        "heading.chip",
+                        "heading.chipIcon",
+                        "heading.title",
+                        "heading.subtitle",
+                        "heading.description",
+                        "grid",
+                        "item",
+                        "image",
+                        "image.animation",
+                        "image.animation.pause",
+                        "image.animation.pauseIcon",
+                        "image.animation.playIcon",
+                        "featureTitle",
+                        "featureDescription",
+                        "button"
+                    ],
+                    "blocks": [
+                        "before",
+                        "after",
+                        "item"
+                    ]
+                },
+                "list": {
+                    "nodes": [
+                        "section",
+                        "heading",
+                        "heading.chip",
+                        "heading.chipIcon",
+                        "heading.title",
+                        "heading.subtitle",
+                        "heading.description",
+                        "list",
+                        "item",
+                        "number",
+                        "text",
+                        "featureTitle",
+                        "featureDescription",
+                        "link"
+                    ],
+                    "blocks": [
+                        "before",
+                        "after",
+                        "item"
+                    ]
+                },
+                "split": {
+                    "nodes": [
+                        "section",
+                        "heading",
+                        "heading.chip",
+                        "heading.chipIcon",
+                        "heading.title",
+                        "heading.subtitle",
+                        "heading.description",
+                        "row",
+                        "contentCol",
+                        "item",
+                        "check",
+                        "checkIcon",
+                        "text",
+                        "featureTitle",
+                        "featureDescription",
+                        "imageCol",
+                        "image",
+                        "image.video",
+                        "image.video.pause",
+                        "image.video.pauseIcon",
+                        "image.video.resumeIcon",
+                        "image.animation",
+                        "image.animation.pause",
+                        "image.animation.pauseIcon",
+                        "image.animation.playIcon"
+                    ],
+                    "blocks": [
+                        "before",
+                        "after",
+                        "item"
+                    ]
+                }
+            }
+        },
+        "footer": {
+            "category": "globals",
+            "props": [
+                "logo",
+                "description",
+                "social",
+                "social.network",
+                "social.url",
+                "social.icon",
+                "columns",
+                "columns.header",
+                "columns.headerHasLink",
+                "columns.headerLink",
+                "columns.links",
+                "privacyLinks",
+                "copyright",
+                "form",
+                "formTitle",
+                "formText",
+                "image",
+                "phone",
+                "email",
+                "address"
+            ],
+            "toggles": [
+                "social",
+                "socialBottom"
+            ],
+            "options": [],
+            "variants": {
+                "default": {
+                    "nodes": [
+                        "footer",
+                        "imagePanel",
+                        "image",
+                        "container",
+                        "grid",
+                        "logoCol",
+                        "logo",
+                        "contact",
+                        "contactLabel",
+                        "phone",
+                        "phoneLink",
+                        "email",
+                        "emailLink",
+                        "address",
+                        "description",
+                        "socialRow",
+                        "socialIcon",
+                        "socialLabel",
+                        "socialImage",
+                        "columnsCol",
+                        "columnItem",
+                        "columnHeader",
+                        "columnList",
+                        "columnList.link",
+                        "footerHr",
+                        "footerBottom",
+                        "copyright",
+                        "privacyNav",
+                        "privacyNav.link",
+                        "socialRowBottom"
+                    ],
+                    "blocks": [
+                        "before",
+                        "after",
+                        "item"
+                    ]
+                },
+                "form": {
+                    "nodes": [
+                        "footer",
+                        "container",
+                        "grid",
+                        "logoCol",
+                        "logo",
+                        "description",
+                        "socialRow",
+                        "socialIcon",
+                        "socialLabel",
+                        "socialImage",
+                        "columnsCol",
+                        "columnItem",
+                        "columnHeader",
+                        "columnList",
+                        "columnList.link",
+                        "formBox",
+                        "formIntro",
+                        "formTitle",
+                        "formText",
+                        "form",
+                        "form.sample",
+                        "form.success",
+                        "form.failure",
+                        "form.rows",
+                        "form.row",
+                        "form.field",
+                        "form.label",
+                        "form.required",
+                        "form.instructions",
+                        "form.input",
+                        "form.textarea",
+                        "form.select",
+                        "form.options",
+                        "form.option",
+                        "form.error",
+                        "form.rowButtons",
+                        "form.buttons",
+                        "form.submit",
+                        "footerHr",
+                        "footerBottom",
+                        "copyright",
+                        "privacyNav",
+                        "privacyNav.link",
+                        "socialRowBottom"
+                    ],
+                    "blocks": [
+                        "before",
+                        "after",
+                        "item"
+                    ]
+                }
+            }
+        },
+        "form": {
+            "category": "modules",
+            "props": [
+                "heading.title",
+                "heading.description",
+                "form"
+            ],
+            "toggles": [],
+            "options": [],
+            "variants": {
+                "default": {
+                    "nodes": [
+                        "section",
+                        "layout",
+                        "content",
+                        "heading",
+                        "heading.title",
+                        "heading.description",
+                        "form",
+                        "form.sample",
+                        "form.success",
+                        "form.failure",
+                        "form.rows",
+                        "form.row",
+                        "form.field",
+                        "form.label",
+                        "form.required",
+                        "form.instructions",
+                        "form.input",
+                        "form.textarea",
+                        "form.select",
+                        "form.options",
+                        "form.option",
+                        "form.error",
+                        "form.rowButtons",
+                        "form.buttons",
+                        "form.submit"
+                    ],
+                    "blocks": [
+                        "before",
+                        "after"
+                    ]
+                }
+            }
+        },
+        "hero": {
+            "category": "modules",
+            "props": [
+                "heading.chip",
+                "heading.chipIcon",
+                "heading.title",
+                "heading.subtitle",
+                "heading.description",
+                "buttons",
+                "visual",
+                "visualAnimation",
+                "background"
+            ],
+            "toggles": [],
+            "options": [],
+            "variants": {
+                "default": {
+                    "nodes": [
+                        "section",
+                        "bgVideo",
+                        "bgVideo.pause",
+                        "bgVideo.pauseIcon",
+                        "bgVideo.resumeIcon",
+                        "content",
+                        "titlesCol",
+                        "heading.chip",
+                        "heading.chipIcon",
+                        "heading.title",
+                        "heading.subtitle",
+                        "heading.description",
+                        "buttonsRow",
+                        "button",
+                        "imageCol",
+                        "image",
+                        "image.video",
+                        "image.video.pause",
+                        "image.video.pauseIcon",
+                        "image.video.resumeIcon",
+                        "image.animation",
+                        "image.animation.pause",
+                        "image.animation.pauseIcon",
+                        "image.animation.playIcon"
+                    ],
+                    "blocks": [
+                        "before",
+                        "after"
+                    ]
+                }
+            }
+        },
+        "hero-carousel": {
+            "category": "modules",
+            "props": [
+                "heading.chip",
+                "heading.chipIcon",
+                "heading.title",
+                "heading.subtitle",
+                "heading.description",
+                "buttons",
+                "slides"
+            ],
+            "toggles": [
+                "wrapAround",
+                "autoPlay"
+            ],
+            "options": [
+                "slideAlign",
+                "rotationDelay"
+            ],
+            "variants": {
+                "default": {
+                    "nodes": [
+                        "section",
+                        "slides",
+                        "stage",
+                        "controls.rotation",
+                        "controls.rotationPause",
+                        "controls.rotationPlay",
+                        "controls.prev",
+                        "controls.prevIcon",
+                        "controls.next",
+                        "controls.nextIcon",
+                        "controls.dots",
+                        "controls.dotButton",
+                        "controls.dot",
+                        "viewport",
+                        "track",
+                        "cell",
+                        "slide",
+                        "overlay",
+                        "content",
+                        "titlesCol",
+                        "heading.chip",
+                        "heading.chipIcon",
+                        "heading.title",
+                        "heading.subtitle",
+                        "heading.description",
+                        "buttonsRow",
+                        "button"
+                    ],
+                    "blocks": [
+                        "before",
+                        "after"
+                    ]
+                }
+            }
+        },
+        "link-style": {
+            "category": "styles",
+            "props": [
+                "label"
+            ],
+            "toggles": [],
+            "options": [
+                "icon"
+            ],
+            "variants": {
+                "default": {
+                    "nodes": [
+                        "link",
+                        "icon"
+                    ],
+                    "blocks": []
+                }
+            }
+        },
+        "nav": {
+            "category": "globals",
+            "props": [
+                "logo",
+                "items",
+                "items.type",
+                "items.link",
+                "items.label",
+                "items.hasLink",
+                "items.headerLink",
+                "items.children",
+                "cta"
+            ],
+            "toggles": [
+                "ctaMobile"
+            ],
+            "options": [
+                "openMode",
+                "mobileDropdowns",
+                "scrolledAfter",
+                "hideAfter"
+            ],
+            "variants": {
+                "start": {
+                    "nodes": [
+                        "nav",
+                        "container",
+                        "logoGroup",
+                        "logoLink",
+                        "logo",
+                        "links",
+                        "linkList",
+                        "linkItem",
+                        "link",
+                        "dropdownItem",
+                        "dropdownHeader",
+                        "dropdownHeaderLink",
+                        "dropdownToggle",
+                        "dropdown",
+                        "dropdownChevron",
+                        "dropdownPanel",
+                        "dropdownLink",
+                        "ctaWrap",
+                        "cta",
+                        "mobileBar",
+                        "mobileCtaWrap",
+                        "mobileToggle",
+                        "barTop",
+                        "barMiddle",
+                        "barBottom",
+                        "mobileMenu",
+                        "mobileLink",
+                        "mobileDropdown",
+                        "mobileDropdownChevron",
+                        "mobileDropdownList",
+                        "mobileDropdownLink",
+                        "mobileCta"
+                    ],
+                    "blocks": []
+                },
+                "center": {
+                    "nodes": [
+                        "nav",
+                        "container",
+                        "logoLink",
+                        "logo",
+                        "links",
+                        "linkList",
+                        "linkItem",
+                        "link",
+                        "dropdownItem",
+                        "dropdownHeader",
+                        "dropdownHeaderLink",
+                        "dropdownToggle",
+                        "dropdown",
+                        "dropdownChevron",
+                        "dropdownPanel",
+                        "dropdownLink",
+                        "ctaWrap",
+                        "cta",
+                        "mobileBar",
+                        "mobileCtaWrap",
+                        "mobileToggle",
+                        "barTop",
+                        "barMiddle",
+                        "barBottom",
+                        "mobileMenu",
+                        "mobileLink",
+                        "mobileDropdown",
+                        "mobileDropdownChevron",
+                        "mobileDropdownList",
+                        "mobileDropdownLink",
+                        "mobileCta"
+                    ],
+                    "blocks": []
+                },
+                "end": {
+                    "nodes": [
+                        "nav",
+                        "container",
+                        "logoLink",
+                        "logo",
+                        "links",
+                        "linkList",
+                        "linkItem",
+                        "link",
+                        "dropdownItem",
+                        "dropdownHeader",
+                        "dropdownHeaderLink",
+                        "dropdownToggle",
+                        "dropdown",
+                        "dropdownChevron",
+                        "dropdownPanel",
+                        "dropdownLink",
+                        "ctaWrap",
+                        "cta",
+                        "mobileBar",
+                        "mobileCtaWrap",
+                        "mobileToggle",
+                        "barTop",
+                        "barMiddle",
+                        "barBottom",
+                        "mobileMenu",
+                        "mobileLink",
+                        "mobileDropdown",
+                        "mobileDropdownChevron",
+                        "mobileDropdownList",
+                        "mobileDropdownLink",
+                        "mobileCta"
+                    ],
+                    "blocks": []
+                }
+            }
+        },
+        "pricing": {
+            "category": "modules",
+            "props": [
+                "heading.chip",
+                "heading.chipIcon",
+                "heading.title",
+                "heading.subtitle",
+                "heading.description",
+                "monthlyLabel",
+                "yearlyLabel",
+                "yearlyNote",
+                "plans",
+                "plans.name",
+                "plans.badge",
+                "plans.featured",
+                "plans.description",
+                "plans.price",
+                "plans.period",
+                "plans.yearlyPrice",
+                "plans.yearlyPeriod",
+                "plans.features",
+                "plans.features.label",
+                "plans.features.value",
+                "plans.features.excluded",
+                "plans.features.group",
+                "plans.button"
+            ],
+            "toggles": [],
+            "options": [],
+            "variants": {
+                "cards": {
+                    "nodes": [
+                        "section",
+                        "heading",
+                        "heading.chip",
+                        "heading.chipIcon",
+                        "heading.title",
+                        "heading.subtitle",
+                        "heading.description",
+                        "switch",
+                        "switchButton",
+                        "switchNote",
+                        "plans",
+                        "card",
+                        "badge",
+                        "name",
+                        "description",
+                        "pricing",
+                        "price",
+                        "period",
+                        "yearlyPricing",
+                        "yearlyPrice",
+                        "yearlyPeriod",
+                        "button",
+                        "features",
+                        "feature",
+                        "featureIcon",
+                        "featureLabel",
+                        "featureValue",
+                        "excludedFeature",
+                        "excludedIcon",
+                        "excludedLabel",
+                        "excludedNote",
+                        "featuredCard",
+                        "featuredBadge",
+                        "featuredName",
+                        "featuredDescription",
+                        "featuredPricing",
+                        "featuredPrice",
+                        "featuredPeriod",
+                        "featuredYearlyPricing",
+                        "featuredYearlyPrice",
+                        "featuredYearlyPeriod",
+                        "featuredButton",
+                        "featuredFeatures",
+                        "featuredFeature",
+                        "featuredFeatureIcon",
+                        "featuredFeatureLabel",
+                        "featuredFeatureValue",
+                        "featuredExcludedFeature",
+                        "featuredExcludedIcon",
+                        "featuredExcludedLabel"
+                    ],
+                    "blocks": [
+                        "before",
+                        "after",
+                        "item"
+                    ]
+                },
+                "table": {
+                    "nodes": [
+                        "section",
+                        "heading",
+                        "heading.chip",
+                        "heading.chipIcon",
+                        "heading.title",
+                        "heading.subtitle",
+                        "heading.description",
+                        "scroller",
+                        "table",
+                        "caption",
+                        "tableHead",
+                        "planRow",
+                        "corner",
+                        "planHead",
+                        "planBadge",
+                        "planName",
+                        "featuredPlanHead",
+                        "featuredPlanBadge",
+                        "featuredPlanName",
+                        "priceRow",
+                        "planCell",
+                        "planPrice",
+                        "planPeriod",
+                        "planButton",
+                        "featuredPlanCell",
+                        "featuredPlanPrice",
+                        "featuredPlanPeriod",
+                        "featuredPlanButton",
+                        "rowGroup",
+                        "groupRow",
+                        "groupLabel",
+                        "row",
+                        "rowLabel",
+                        "cell",
+                        "cellValue",
+                        "cellNote",
+                        "cellCheck",
+                        "cellDash",
+                        "featuredCell",
+                        "featuredCellValue",
+                        "featuredCellCheck",
+                        "featuredCellDash"
+                    ],
+                    "blocks": [
+                        "before",
+                        "after"
+                    ]
+                }
+            }
+        },
+        "rich-text-style": {
+            "category": "styles",
+            "props": [
+                "text"
+            ],
+            "toggles": [],
+            "options": [],
+            "variants": {
+                "default": {
+                    "nodes": [
+                        "text",
+                        "paragraph",
+                        "heading2",
+                        "heading3",
+                        "heading4",
+                        "list",
+                        "orderedList",
+                        "item",
+                        "nestedList",
+                        "nestedOrderedList",
+                        "quote",
+                        "link"
+                    ],
+                    "blocks": []
+                }
+            }
+        },
+        "section": {
+            "category": "sections",
+            "props": [
+                "heading.chip",
+                "heading.chipIcon",
+                "heading.title",
+                "heading.subtitle",
+                "heading.description",
+                "modules",
+                "background",
+                "anchor"
+            ],
+            "toggles": [],
+            "options": [
+                "opens",
+                "delay",
+                "depth",
+                "shows",
+                "days"
+            ],
+            "variants": {
+                "default": {
+                    "nodes": [
+                        "section",
+                        "bgVideo",
+                        "bgVideo.pause",
+                        "bgVideo.pauseIcon",
+                        "bgVideo.resumeIcon",
+                        "dividerTop",
+                        "content",
+                        "heading",
+                        "heading.chip",
+                        "heading.chipIcon",
+                        "heading.title",
+                        "heading.subtitle",
+                        "heading.description",
+                        "modules",
+                        "dividerBottom"
+                    ],
+                    "blocks": [
+                        "before",
+                        "after"
+                    ]
+                },
+                "popup": {
+                    "nodes": [
+                        "popup",
+                        "panel",
+                        "close",
+                        "closeIcon",
+                        "bgVideo",
+                        "bgVideo.pause",
+                        "bgVideo.pauseIcon",
+                        "bgVideo.resumeIcon",
+                        "heading",
+                        "heading.chip",
+                        "heading.chipIcon",
+                        "heading.title",
+                        "heading.subtitle",
+                        "heading.description",
+                        "modules"
+                    ],
+                    "blocks": [
+                        "before",
+                        "after"
+                    ]
+                }
+            }
+        },
+        "tabs": {
+            "category": "modules",
+            "props": [
+                "heading.chip",
+                "heading.chipIcon",
+                "heading.title",
+                "heading.subtitle",
+                "heading.description",
+                "tabs",
+                "tabs.label",
+                "tabs.headline",
+                "tabs.text",
+                "tabs.image",
+                "tabs.animation",
+                "tabs.button"
+            ],
+            "toggles": [],
+            "options": [],
+            "variants": {
+                "default": {
+                    "nodes": [
+                        "section",
+                        "heading",
+                        "heading.chip",
+                        "heading.chipIcon",
+                        "heading.title",
+                        "heading.subtitle",
+                        "heading.description",
+                        "tabs",
+                        "tabList",
+                        "tab",
+                        "panels",
+                        "tabItem",
+                        "header",
+                        "headerButton",
+                        "headerLabel",
+                        "headerIcon",
+                        "panel",
+                        "media",
+                        "media.video",
+                        "media.video.pause",
+                        "media.video.pauseIcon",
+                        "media.video.resumeIcon",
+                        "media.animation",
+                        "media.animation.pause",
+                        "media.animation.pauseIcon",
+                        "media.animation.playIcon",
+                        "body",
+                        "title",
+                        "text",
+                        "button"
+                    ],
+                    "blocks": [
+                        "before",
+                        "after",
+                        "item"
+                    ]
+                }
+            }
+        },
+        "testimonials": {
+            "category": "modules",
+            "props": [
+                "heading.chip",
+                "heading.chipIcon",
+                "heading.title",
+                "heading.subtitle",
+                "heading.description",
+                "items",
+                "items.avatar",
+                "card"
+            ],
+            "toggles": [],
+            "options": [],
+            "variants": {
+                "grid": {
+                    "nodes": [
+                        "section",
+                        "heading",
+                        "heading.chip",
+                        "heading.chipIcon",
+                        "heading.title",
+                        "heading.subtitle",
+                        "heading.description",
+                        "container"
+                    ],
+                    "blocks": [
+                        "before",
+                        "after",
+                        "item"
+                    ]
+                },
+                "scroll": {
+                    "nodes": [
+                        "section",
+                        "heading",
+                        "heading.chip",
+                        "heading.chipIcon",
+                        "heading.title",
+                        "heading.subtitle",
+                        "heading.description",
+                        "rowWrapper",
+                        "track",
+                        "cardSlot",
+                        "marquee.pause",
+                        "marquee.pauseIcon",
+                        "marquee.playIcon",
+                        "trackReverse"
+                    ],
+                    "blocks": [
+                        "before",
+                        "after"
+                    ]
+                },
+                "vertical": {
+                    "nodes": [
+                        "section",
+                        "heading",
+                        "heading.chip",
+                        "heading.chipIcon",
+                        "heading.title",
+                        "heading.subtitle",
+                        "heading.description",
+                        "grid",
+                        "marquee.pause",
+                        "marquee.pauseIcon",
+                        "marquee.playIcon",
+                        "col1",
+                        "col2",
+                        "col3"
+                    ],
+                    "blocks": [
+                        "before",
+                        "after",
+                        "item"
+                    ]
+                }
+            }
+        },
+        "testimonials-card": {
+            "category": "styles",
+            "props": [
+                "items",
+                "items.text",
+                "items.name",
+                "items.role",
+                "items.stars",
+                "items.avatar",
+                "items.company"
+            ],
+            "toggles": [],
+            "options": [],
+            "variants": {
+                "dark": {
+                    "nodes": [
+                        "card",
+                        "role",
+                        "text",
+                        "name"
+                    ],
+                    "blocks": []
+                },
+                "light": {
+                    "nodes": [
+                        "card",
+                        "stars",
+                        "star",
+                        "text",
+                        "authorRow",
+                        "avatar",
+                        "name"
+                    ],
+                    "blocks": []
+                },
+                "gradient": {
+                    "nodes": [
+                        "card",
+                        "quote",
+                        "quoteIcon",
+                        "text",
+                        "authorRow",
+                        "avatar",
+                        "author",
+                        "name",
+                        "company"
+                    ],
+                    "blocks": []
+                }
+            }
+        },
+        "timeline": {
+            "category": "modules",
+            "props": [
+                "heading.chip",
+                "heading.chipIcon",
+                "heading.title",
+                "heading.subtitle",
+                "heading.description",
+                "events",
+                "events.when",
+                "events.headline",
+                "events.text",
+                "events.image",
+                "events.animation",
+                "events.button"
+            ],
+            "toggles": [],
+            "options": [],
+            "variants": {
+                "default": {
+                    "nodes": [
+                        "section",
+                        "heading",
+                        "heading.chip",
+                        "heading.chipIcon",
+                        "heading.title",
+                        "heading.subtitle",
+                        "heading.description",
+                        "events",
+                        "track",
+                        "list",
+                        "event",
+                        "marker",
+                        "when",
+                        "card",
+                        "title",
+                        "text",
+                        "media",
+                        "media.video",
+                        "media.video.pause",
+                        "media.video.pauseIcon",
+                        "media.video.resumeIcon",
+                        "media.animation",
+                        "media.animation.pause",
+                        "media.animation.pauseIcon",
+                        "media.animation.playIcon",
+                        "button"
+                    ],
+                    "blocks": [
+                        "before",
+                        "after",
+                        "item"
+                    ]
+                }
+            }
+        },
+        "toc": {
+            "category": "modules",
+            "props": [
+                "heading.chip",
+                "heading.chipIcon",
+                "heading.title",
+                "heading.subtitle",
+                "heading.description",
+                "sections",
+                "sections.anchor",
+                "sections.label"
+            ],
+            "toggles": [],
+            "options": [],
+            "variants": {
+                "default": {
+                    "nodes": [
+                        "section",
+                        "heading",
+                        "heading.chip",
+                        "heading.chipIcon",
+                        "heading.title",
+                        "heading.subtitle",
+                        "heading.description",
+                        "nav",
+                        "list",
+                        "item",
+                        "link"
+                    ],
+                    "blocks": [
+                        "before",
+                        "after",
+                        "item"
+                    ]
+                }
+            }
+        }
+    },
+    "formats": [
+        "content-model@1",
+        "fields-library-brand@1",
+        "fields-library-brand@2",
+        "fields-library-original@1",
+        "fields-library-presets@1",
+        "fields-library-structure@1",
+        "fields-library-templates@1",
+        "figma-origin@1"
+    ],
+    "runtime": {
+        "exports": [
+            "init"
+        ],
+        "hooks": [
+            "data-fl-animation",
+            "data-fl-animation-control",
+            "data-fl-animation-item",
+            "data-fl-animation-trigger",
+            "data-fl-bar",
+            "data-fl-carousel",
+            "data-fl-carousel-align",
+            "data-fl-carousel-control",
+            "data-fl-carousel-delay",
+            "data-fl-carousel-track",
+            "data-fl-carousel-viewport",
+            "data-fl-chevron",
+            "data-fl-component",
+            "data-fl-countdown",
+            "data-fl-countdown-control",
+            "data-fl-countdown-end",
+            "data-fl-countdown-unit",
+            "data-fl-dropdown",
+            "data-fl-dropdown-panel",
+            "data-fl-dropdown-toggle",
+            "data-fl-ended",
+            "data-fl-faq-toggle",
+            "data-fl-form-inline",
+            "data-fl-fx-layer",
+            "data-fl-in-view",
+            "data-fl-label-start",
+            "data-fl-label-stop",
+            "data-fl-marquee",
+            "data-fl-marquee-control",
+            "data-fl-marquee-track",
+            "data-fl-motion",
+            "data-fl-motion-ready",
+            "data-fl-nav",
+            "data-fl-nav-hide-after",
+            "data-fl-nav-scrolled-after",
+            "data-fl-node",
+            "data-fl-open",
+            "data-fl-paused",
+            "data-fl-pinned",
+            "data-fl-popup",
+            "data-fl-popup-close",
+            "data-fl-popup-days",
+            "data-fl-popup-delay",
+            "data-fl-popup-depth",
+            "data-fl-popup-opens",
+            "data-fl-popup-shows",
+            "data-fl-preset",
+            "data-fl-pricing",
+            "data-fl-pricing-period",
+            "data-fl-pricing-price",
+            "data-fl-pricing-switch",
+            "data-fl-scroll-hidden",
+            "data-fl-scrolled",
+            "data-fl-server",
+            "data-fl-static",
+            "data-fl-sticky",
+            "data-fl-stuck",
+            "data-fl-tab",
+            "data-fl-tab-header",
+            "data-fl-tab-panel",
+            "data-fl-tabs",
+            "data-fl-tabs-activate",
+            "data-fl-tabs-default",
+            "data-fl-toc",
+            "data-fl-toc-link",
+            "data-fl-toggle",
+            "data-fl-video",
+            "data-fl-video-frame",
+            "data-fl-video-layer",
+            "data-fl-video-pause",
+            "data-fl-video-play",
+            "data-fl-video-src",
+            "data-fl-video-title"
+        ]
+    }
+}

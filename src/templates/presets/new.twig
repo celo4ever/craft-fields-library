@@ -1,0 +1,97 @@
+{#-
+  The create-preset form (P4-CONTRACTS §7.1, §7.2 N2), rendered by PresetsCpController for
+  fields-library/presets/<component>/new?variant=&from=, or, for an imported component, for
+  fields-library/imports/<fileKey>/<component>/new in the Imports section (its crumbs, the Imports subnav
+  item). It POSTs to the same URL, which creates the preset and redirects to the editor. Creating from a
+  preset copies its variant and settings; otherwise the new preset starts from the variant's empty canonical
+  settings. Read-only environments show Craft's notice and no form controls that write.
+
+  Inputs: title, component {handle, name, url (its grid)}, variants [{label, value}], values {name, handle,
+  variant, from}, from (the start-from Preset or null), errors (field => messages; '' for the rest),
+  canEdit, contentNotice (HTML or null), action (the form's CP path), importCrumbs (the Imports section's
+  crumbs, or null for a library component).
+-#}
+{% extends '_layouts/cp' %}
+{% import '_includes/forms' as forms %}
+{% set fullPageForm = false %}
+{% if importCrumbs %}
+	{% set selectedSubnavItem = 'imports' %}
+	{% set crumbs = importCrumbs %}
+{% else %}
+	{% set selectedSubnavItem = 'presets' %}
+	{% set crumbs = [
+		{label: 'Fields Library'|t('fields-library'), url: cpUrl('fields-library/presets')},
+		{label: component.name|t('fields-library'), url: component.url},
+	] %}
+{% endif %}
+
+{% block content %}
+	{%- if errors[''] ?? false %}
+		<ul class="errors" role="alert">
+			{%- for message in errors[''] %}
+				<li>{{ message }}</li>
+			{%- endfor %}
+		</ul>
+	{%- endif %}
+
+	<form method="post" action="{{ cpUrl(action) }}" accept-charset="UTF-8" class="fl-preset-new" data-fl-preset-new>
+		{{ csrfInput() }}
+		{%- if from %}
+			{{ hiddenInput('from', from.uid) }}
+			<p>{{ 'Starts as a copy of “{name}” ({handle}).'|t('fields-library', {name: from.name, handle: from.handle}) }}</p>
+		{%- endif %}
+
+		{{ forms.textField({
+			label: 'Name'|t('fields-library'),
+			id: 'name',
+			name: 'name',
+			value: values.name ?? '',
+			errors: errors.name ?? null,
+			required: true,
+			disabled: not canEdit,
+			autofocus: canEdit,
+			maxlength: 255,
+		}) }}
+
+		{{ forms.textField({
+			label: 'Handle'|t('fields-library'),
+			instructions: 'Lower-case letters, digits and hyphens, starting with a letter. Unique within {component}.'|t('fields-library', {component: component.name}),
+			id: 'handle',
+			name: 'handle',
+			value: values.handle ?? '',
+			errors: errors.handle ?? null,
+			required: true,
+			disabled: not canEdit,
+			class: 'code',
+			maxlength: 64,
+			autocapitalize: false,
+			autocorrect: false,
+			inputAttributes: {pattern: '[a-z][a-z0-9\\-]*', spellcheck: 'false'},
+		}) }}
+
+		{%- if from %}
+			{{ hiddenInput('variant', from.variant) }}
+		{%- else %}
+			{{ forms.selectField({
+				label: 'Variant'|t('fields-library'),
+				instructions: 'The variant is fixed once the preset exists.'|t('fields-library'),
+				id: 'variant',
+				name: 'variant',
+				value: values.variant ?? '',
+				options: variants,
+				errors: errors.variant ?? null,
+				disabled: not canEdit or variants|length < 2,
+			}) }}
+			{%- if variants|length < 2 %}
+				{{ hiddenInput('variant', values.variant ?? '') }}
+			{%- endif %}
+		{%- endif %}
+
+		<div class="buttons">
+			{%- if canEdit %}
+				<button type="submit" class="btn submit">{{ 'Create preset'|t('fields-library') }}</button>
+			{%- endif %}
+			<a class="btn" href="{{ component.url }}">{{ 'Cancel'|t('fields-library') }}</a>
+		</div>
+	</form>
+{% endblock %}

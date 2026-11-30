@@ -1,0 +1,66 @@
+{#-
+  tabs · default.
+
+  An optional heading above a tab list and one panel per tab, each with an image or video, a title, a text and
+  a button; resources/runtime/tabs.js shows one tab at a time and wires the ARIA tabs pattern (HOOKS.md §9).
+
+  Context: c (node classes), p (props: heading.*, tabs with item.label|headline|text|image|button), t, o, r, s,
+  fl, meta.
+  Nodes: section > heading (chip, title, subtitle, description) and tabs > tabList > tab, and panels > tabItem >
+  header > headerButton > headerIcon, and panel > media, body > title, text, button. The root renders as a div:
+  the Section block wraps every module in its <section>. The header and the title take their preset's level
+  (c.tag(), P12).
+
+  The template renders the start state, the first tab active and the other panels hidden, so nothing moves before
+  the runtime runs; the group's id (fl-tabs-<blockId>) is the base of the ids the runtime gives its parts. Each
+  panel's header turns the group into an accordion where the preset shows it and hides the tab list, so only the
+  header is guarded with c.visible() (HOOKS.md §9). A panel fades in on its preset's opacity transition, and at
+  once for a visitor who asks for reduced motion (motion-safe:). The text is rich text, so it renders as a div
+  although its node tag is 'p' (N3); each part renders only when it has content (N25).
+-#}
+<div {{ fl.attrs(c, 'section') }}>
+	{% block before %}{% endblock %}
+	{% include '_fl/_fragments/heading.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'heading'} only %}
+	{% if p.tabs|length > 0 %}
+		<div {{ fl.attrs(c, 'tabs', {id: 'fl-tabs-' ~ meta.blockId, 'data-fl-tabs': true}) }}>
+			<div {{ fl.attrs(c, 'tabList') }}>
+				{% for item in p.tabs %}
+					<button {{ fl.attrs(c, 'tab', {type: 'button', 'data-fl-tab': loop.index, 'data-active': loop.first}) }}>{{ item.label }}</button>
+				{% endfor %}
+			</div>
+			<div {{ fl.attrs(c, 'panels') }}>
+				{% for item in p.tabs %}
+					<div {{ fl.attrs(c, 'tabItem') }}>
+						{% block item %}
+						{% if c.visible('header') %}
+							<{{ c.tag('header') }} {{ fl.attrs(c, 'header') }}>
+								<button {{ fl.attrs(c, 'headerButton', {type: 'button', 'data-fl-tab-header': loop.index, 'data-active': loop.first, 'aria-expanded': loop.first ? 'true' : 'false'}) }}>
+									<span {{ fl.attrs(c, 'headerLabel') }}>{{ item.label }}</span>
+									<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" {{ fl.attrs(c, 'headerIcon', {'aria-hidden': 'true'}) }}><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+								</button>
+							</{{ c.tag('header') }}>
+						{% endif %}
+						<div {{ fl.attrs(c, 'panel', {'data-fl-tab-panel': loop.index, 'data-active': loop.first, hidden: not loop.first}) }}>
+							{% if c.visible('media') %}
+								{% include '_fl/_fragments/image.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'media', key: loop.index, asset: item.image, animation: item.animation, alt: item.image.ownAlt ?? '', dims: false} only %}
+							{% endif %}
+							<div {{ fl.attrs(c, 'body') }}>
+								{% if item.headline is not null %}
+									<{{ c.tag('title') }} {{ fl.attrs(c, 'title') }}>{{ item.headline }}</{{ c.tag('title') }}>
+								{% endif %}
+								{% if item.text is not null %}
+									<div {{ fl.attrs(c, 'text') }}>{{ item.text }}</div>
+								{% endif %}
+								{% if c.visible('button') %}
+									{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'button', link: item.button} only %}
+								{% endif %}
+							</div>
+						</div>
+						{% endblock %}
+					</div>
+				{% endfor %}
+			</div>
+		</div>
+	{% endif %}
+	{% block after %}{% endblock %}
+</div>

@@ -1,0 +1,21 @@
+/* The _fl-* files are written by the build (fields-library/brand/export and css/export): the forms plugin's layer
+   order, the Brand's variables, and what the plugin brings: its animations and the templates Tailwind reads. With
+   automatic detection off, Tailwind reads only the sources listed here. */
+@import "./_fl-layers.css";
+@import "tailwindcss" source(none);
+@import "./_fl-brand.css";
+@import "./_fl-sources.css";
+@source "../../templates";
+@source "../js";
+@source "./_fl-safelist.txt";
+
+/* Running text in the Brand's body-md text style. */
+body {
+  font-family: var(--fl-text-body-md-family);
+  letter-spacing: var(--fl-text-body-md-tracking);
+  font-size: var(--fl-text-body-md);
+  font-weight: var(--fl-text-body-md-weight);
+  line-height: var(--fl-text-body-md-leading);
+  /* The running text's ink is the Brand's, which a Background tone sets for all it holds. */
+  color: var(--fl-ink-body);
+}

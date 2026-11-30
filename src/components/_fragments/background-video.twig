@@ -1,0 +1,15 @@
+{#-
+  Background video fragment: the entry background's video (BackgroundView::hasVideo()), as a layer under the
+  content. The container's own values place it and give it a stacking context (position relative, isolation
+  isolate), so the layer fills it and stays behind its children. It is a loop of the video fragment, muted and inline, which browsers allow
+  without a gesture, with the pause control WCAG 2.2.2 asks for at the container's bottom-right corner
+  (resources/runtime/HOOKS.md §10); the layer is decorative, so it is hidden from assistive technology. Its id is
+  fl-<component>-<blockId>-background. The layer fills its container behind its children and lets clicks through, and
+  the control sits at its bottom-right corner, by their nodes' values.
+
+  Inputs: c (node classes), fl, meta, background (BackgroundView), id (the backgroundVideo fragment's node id: the
+  layer, its pause control and the control's icons are its nodes). Nothing renders without a video.
+-#}
+{%- if background and background.hasVideo() -%}
+{%- include '_fl/_fragments/video.twig' with {c: c, fl: fl, meta: meta ?? null, id: id, name: 'background', video: background.image, mode: 'loop', layer: true, decorative: true, dims: false} only -%}
+{%- endif -%}
