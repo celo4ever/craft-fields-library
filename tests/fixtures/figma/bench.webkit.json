@@ -15,13 +15,13 @@
       "looksWithin": 639,
       "rangeProblems": 0,
       "issues": {
-        "info": 25,
+        "info": 26,
         "warning": 0,
         "error": 0
       },
       "byModule": {
         "interpret": 4,
-        "translate": 19,
+        "translate": 20,
         "model": 2,
         "contract": 0
       },
@@ -69,13 +69,13 @@
       "looksWithin": 267,
       "rangeProblems": 0,
       "issues": {
-        "info": 4,
+        "info": 5,
         "warning": 0,
         "error": 0
       },
       "byModule": {
         "interpret": 1,
-        "translate": 1,
+        "translate": 2,
         "model": 2,
         "contract": 0
       },
@@ -96,13 +96,13 @@
       "looksWithin": 129,
       "rangeProblems": 0,
       "issues": {
-        "info": 6,
+        "info": 7,
         "warning": 0,
         "error": 0
       },
       "byModule": {
         "interpret": 2,
-        "translate": 3,
+        "translate": 4,
         "model": 1,
         "contract": 0
       },
@@ -123,13 +123,13 @@
       "looksWithin": 51,
       "rangeProblems": 0,
       "issues": {
-        "info": 8,
+        "info": 10,
         "warning": 0,
         "error": 0
       },
       "byModule": {
         "interpret": 3,
-        "translate": 3,
+        "translate": 5,
         "model": 2,
         "contract": 0
       },
@@ -150,13 +150,13 @@
       "looksWithin": 255,
       "rangeProblems": 0,
       "issues": {
-        "info": 7,
+        "info": 9,
         "warning": 0,
         "error": 0
       },
       "byModule": {
         "interpret": 1,
-        "translate": 5,
+        "translate": 7,
         "model": 1,
         "contract": 0
       },
@@ -165,7 +165,7 @@
     "area-how-it-works": {
       "nodes": 63,
       "withinTolerance": 63,
-      "pixelsDiffering": 1.24,
+      "pixelsDiffering": 1.26,
       "hoverPixelsDiffering": null,
       "tabPixelsDiffering": null,
       "itemPixelsDiffering": null,
@@ -177,13 +177,13 @@
       "looksWithin": 246,
       "rangeProblems": 0,
       "issues": {
-        "info": 1,
+        "info": 3,
         "warning": 0,
         "error": 0
       },
       "byModule": {
         "interpret": 1,
-        "translate": 0,
+        "translate": 2,
         "model": 0,
         "contract": 0
       },
@@ -327,7 +327,7 @@
     "home-entries": {
       "nodes": 34,
       "withinTolerance": 30,
-      "pixelsDiffering": 4.22,
+      "pixelsDiffering": 4.24,
       "hoverPixelsDiffering": null,
       "tabPixelsDiffering": null,
       "itemPixelsDiffering": null,
@@ -406,26 +406,26 @@
       "engine": "webkit"
     },
     "home-nav": {
-      "nodes": 40,
-      "withinTolerance": 40,
-      "pixelsDiffering": 2.1,
+      "nodes": 26,
+      "withinTolerance": 26,
+      "pixelsDiffering": 2,
       "hoverPixelsDiffering": null,
       "tabPixelsDiffering": null,
       "itemPixelsDiffering": null,
       "presetPixelsDiffering": null,
-      "menuPixelsDiffering": 1.29,
-      "menuNodes": 8,
-      "menuWithinTolerance": 8,
-      "looks": 45,
-      "looksWithin": 45,
+      "menuPixelsDiffering": 1.49,
+      "menuNodes": 5,
+      "menuWithinTolerance": 5,
+      "looks": 36,
+      "looksWithin": 36,
       "rangeProblems": 0,
       "issues": {
         "info": 8,
-        "warning": 1,
+        "warning": 0,
         "error": 0
       },
       "byModule": {
-        "interpret": 7,
+        "interpret": 6,
         "translate": 2,
         "model": 0,
         "contract": 0
@@ -679,7 +679,7 @@
       "nodes": 10,
       "withinTolerance": 10,
       "pixelsDiffering": 0.97,
-      "hoverPixelsDiffering": 0.59,
+      "hoverPixelsDiffering": 0.58,
       "tabPixelsDiffering": null,
       "itemPixelsDiffering": null,
       "presetPixelsDiffering": null,
