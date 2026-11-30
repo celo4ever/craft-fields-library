@@ -33,14 +33,14 @@ final class PackageInstaller
     // Pre:  the package $handle exists
     // Post: where Project Config is writable: held to ContentModelApplier::guard() first, changing nothing when a field
     //       it takes off holds content, then its content model applied, its retired lists deleted
-    //       (ContentModelApplier::retire()), its sample images and presets installed. Where it is read-only (production:
-    //       `craft up` has applied the YAML before this runs): installed(). Returns false (after logging why) when a step
-    //       fails
+    //       (ContentModelApplier::retire()), its sample images and presets installed. Where it is read-only (readOnlyFor():
+    //       production, where `craft up` has applied the YAML before this runs): installed(). Returns false (after
+    //       logging why) when a step fails
     public static function install(string $handle, \Closure $log): bool
     {
         $model = PackageModel::read(self::dir($handle));
         $applier = new ContentModelApplier($log);
-        if (Craft::$app->getProjectConfig()->readOnly) {
+        if (self::readOnlyFor((bool) Craft::$app->getConfig()->getGeneral()->allowAdminChanges, Craft::$app->getProjectConfig()->readOnly)) {
             return self::installed($handle, $applier->missing($model), $log);
         }
         if (!$applier->guard($model) || !$applier->apply($model) || !$applier->retire($model) || !SampleAssets::install($handle, $log)) {
@@ -56,6 +56,15 @@ final class PackageInstaller
         $log('presets: ' . json_encode($report->counts()));
 
         return true;
+    }
+
+    // Pre:  $allowAdminChanges is the general config's; $projectConfigReadOnly is ProjectConfig::$readOnly
+    // Post: returns whether a package migration must write no Project Config: admin changes off (production), or Project
+    //       Config read-only. Craft's migrate command lifts readOnly while YAML changes are pending and never restores
+    //       it, so during craft up's content migrations the flag alone reads false on production.
+    public static function readOnlyFor(bool $allowAdminChanges, bool $projectConfigReadOnly): bool
+    {
+        return !$allowAdminChanges || $projectConfigReadOnly;
     }
 
     // Pre:  the package $handle exists; Project Config is read-only and applied; $missing are the objects of its content
