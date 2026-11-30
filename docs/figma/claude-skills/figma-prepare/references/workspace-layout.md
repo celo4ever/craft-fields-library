@@ -13,7 +13,7 @@ A design file has one fixed set of working pages, named and ordered the same way
 | 5 | `<Context> / Sections` | Section-level component sets, ready to import. Instances of `Items` and `Base` live inside these. | Always |
 | 6 | `<Context> / QA` | Range-check instances, one row per section, one column per width (`verification.md`'s range-check table: 360/390/767/1023 for Mobile, 768/1023 for Tablet, 1024/1279 for Laptop, 1024/1440 for Desktop). | Always |
 
-Optional, **never by default**: `<Context> / Pages` — only when the file truly composes several full-page layouts out of the sections above (a multi-page site with more than one distinct page template). A single landing page, a style guide, a component library file: no `Pages` page. Adding it "just in case" is exactly the drift this layout exists to stop; create it only once a second real page composition is needed.
+Optional, **never by default**: `<Context> / Pages` — only when the file truly composes several full-page layouts out of the sections above (a multi-page site with more than one distinct page template). A single landing page, a style guide, a component library file: no `Pages` page. Adding it "just in case" is exactly the drift this layout exists to stop; create it only once a second real page composition is needed, or when the job asks for a site's live page drawn in Figma (`live-page.md`).
 
 ## Why these six and not something else
 

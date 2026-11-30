@@ -18,6 +18,7 @@ This skill is how Claude does the work. The knowledge it rests on is in `referen
 | `references/plugin-api.md` | the Plugin API behaviours that cost hours: before writing any script |
 | `references/verification.md` | the per-component match-check, and how to prove a Desktop unchanged and a version holding its range |
 | `references/snippets.js` | tested code blocks for use_figma scripts |
+| `references/live-page.md` | drawing a site's live page into the file as a page composition, and the pipeline that does it (`scripts/live-page-*`) |
 | `scripts/*.py` | REST renders and pixel diffs (pure Python) |
 
 ## Hard rules
