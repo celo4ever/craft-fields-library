@@ -201,3 +201,11 @@ it('keeps every page title and lead free of braces, which SEOmatic would read as
             ->and(str_contains($lead, '{'), "{$section}/{$slug}: its lead")->toBeFalse();
     }
 });
+
+it('says how many fields and entry types the install creates, as its bundle holds them', function () {
+    $bundle = json_decode((string) file_get_contents(dirname(__DIR__, 2) . '/src/install/content-model.json'), true, flags: JSON_THROW_ON_ERROR);
+    $line = sprintf("the page builder's %d fields and %d entry types", count($bundle['fields']), count($bundle['entryTypes']));
+
+    expect((string) file_get_contents(FL_GUIDE . '/getting-started/installation.md'))->toContain($line)
+        ->and((string) file_get_contents(dirname(__DIR__, 2) . '/README.md'))->toContain($line);
+});

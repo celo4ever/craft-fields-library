@@ -92,7 +92,7 @@ If you want formatted text, install [CKEditor for Craft](https://plugins.craftcm
 Installing Fields Library sets up everything a page builder needs:
 
 - an assets volume;
-- the page builder's 73 fields and 32 entry types;
+- the page builder's 74 fields and 32 entry types;
 - the Header, Footer, Company and Popups globals, for the nav, the footer, your logo and the popups every page holds;
 - a **Home** page, a **Pages** section for the site's other pages (About, Services, Contact, nested as you like) and a **Posts** channel;
 - the 90 presets.
