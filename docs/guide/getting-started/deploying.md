@@ -11,14 +11,15 @@ Presets, page templates and the Brand are stored in Craft's [Project Config](htt
 1. In development, design your presets and Brand.
 2. Build the site's CSS with `npm run build`. Besides the built files, the build writes four files into `src/css/`, named `_fl-brand.css`, `_fl-safelist.txt`, `_fl-layers.css` and `_fl-sources.css`. They hold the Brand's values and the classes your presets use.
 3. Commit `config/project/` and those four files. A site with components of its own or imports also commits `fields-library/` and the migrations in `migrations/` that install them.
-4. On the server, apply the changes and build again:
+4. On the server, back up the database, apply the changes and build again:
 
 ```bash
+php craft db/backup
 php craft up
 npm run build
 ```
 
-The `craft up` command runs pending migrations, the plugin's included, and applies Project Config, so the server ends up with exactly the presets and Brand you committed.
+The `db/backup` command saves the database to `storage/backups/`, so you can go back to it if the deploy goes wrong. The `craft up` command runs pending migrations, the plugin's included, and applies Project Config, so the server ends up with exactly the presets and Brand you committed.
 
 A component of your own or an import that lost an element, or a list, keeps the content production holds in it. Development only checks its own content, so `craft up` checks production's as it applies the change. When an element taken off holds content there, `craft up` stops before it changes anything and names the pages:
 
@@ -49,6 +50,21 @@ Fields Library: «About» follows the template «Landing», which changed: its d
 ```
 
 When the draft is applied, Craft brings the page's new Sections and blocks into it, so the page still has the template's structure.
+
+## If a deploy goes wrong
+
+The plugin's migrations bring your stored presets, Brand and page templates up to the version you deploy, and they don't run backwards. So to undo a deploy, go back to the backup you took before it, together with the code it matches:
+
+1. Deploy the previous commit again, with its `composer.lock`, `config/project/`, `fields-library/` and `migrations/`, and run `composer install`.
+2. Restore the backup:
+
+   ```bash
+   php craft db/restore storage/backups/<the backup>.sql
+   ```
+
+3. Run `php craft up`, which then finds nothing to apply, and `npm run build`.
+
+Build last. The build writes the four files in `src/css/` from the database, so they match your commit only once the database does.
 
 ## Production is read-only
 
