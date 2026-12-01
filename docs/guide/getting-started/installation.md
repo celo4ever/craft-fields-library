@@ -14,14 +14,11 @@ To run Fields Library, a Craft CMS site needs the plugin, a front end that loads
 
 ## 1. Install the plugins
 
-Fields Library isn't in the Plugin Store yet, so you add its GitHub repository to your project and require it from there. Require the [Vite plugin for Craft](https://plugins.craftcms.com/vite) with it, because it loads your site's build into its pages:
+Require Fields Library and the [Vite plugin for Craft](https://plugins.craftcms.com/vite), which loads your site's build into its pages:
 
 ```bash
-composer config repositories.fields-library vcs https://github.com/celo4ever/craft-fields-library
-composer require celo4ever/craft-fields-library:dev-main nystudio107/craft-vite
+composer require celo4ever/craft-fields-library nystudio107/craft-vite -w
 ```
-
-The first time, Composer asks for a GitHub token from an account that can read the repository.
 
 The plugin creates an assets volume for images, so tell it in `.env` where uploads go:
 
@@ -36,6 +33,8 @@ Then install the plugins:
 php craft plugin/install vite
 php craft plugin/install fields-library
 ```
+
+You can install both from the Control Panel's **Plugin Store** instead, once the `.env` lines are in place: **Install** on Vite, then **Try** on Fields Library, which is free in development.
 
 If you want formatted text, install [CKEditor for Craft](https://plugins.craftcms.com/ckeditor) first, with `composer require craftcms/ckeditor` and then `php craft plugin/install ckeditor`. The rich text and the titles then take bold, italic, links and the Brand's text marks. Without it, they're plain text, and their paragraphs and line breaks show on the site. If you add CKEditor later, the `fields-library/install/ckeditor` command writes the migration that gives those fields CKEditor and keeps what editors wrote. Run `php craft up` after it, here and on every other environment.
 
