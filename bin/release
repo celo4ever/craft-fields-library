@@ -1,0 +1,280 @@
+#!/usr/bin/env python3
+"""Publishing a version of Fields Library (docs/internal/records/UPGRADES.md §7, MAINTENANCE.md §4).
+
+--check holds the candidate, HEAD of main (or of an x.y branch for a hotfix), to every step of the release checklist:
+the branch, CI, the version the public surface and the minimums call for, a beta before a version with a migration,
+both changelogs, the guide review, and the evidence the tools wrote at that commit (the test sites, the upgrade
+replays, the browser suite). It prints a line per step, writes release-<version>-<sha>.json beside the test sites and
+exits 1 when a step fails. --publish runs the same checks, then tags the candidate, pushes the tag and checks what
+follows: the GitHub release the Plugin Store makes, Packagist; for a final version also the site's tag and the
+version's database dump. A step that fails is fixed and checked again: there is no flag that skips one.
+
+Usage: plugins/fields-library/bin/release <version> --check | --publish        (on the host)
+"""
+
+import datetime
+import glob
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import urllib.request
+
+PLUGIN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = os.path.dirname(os.path.dirname(PLUGIN))
+NOTES = os.path.join(PLUGIN, 'docs', 'internal')
+SITES = os.environ.get('FL_TEST_SITES_ROOT') or os.path.join(os.path.dirname(SITE), 'test-sites')
+REPO = 'celo4ever/craft-fields-library'
+VERSION = re.compile(r'^(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?$')
+BUMPS = ['patch', 'minor', 'major']
+
+
+def run(args, cwd=PLUGIN, check=False):
+    """Pre:  a command. Post: its stdout, stripped; '' when it fails and check is false."""
+    result = subprocess.run(args, cwd=cwd, capture_output=True, text=True)
+    if check and result.returncode != 0:
+        raise RuntimeError(f"{' '.join(args)}: {result.stderr.strip()}")
+    return result.stdout.strip() if result.returncode == 0 else ''
+
+
+def git(*args, cwd=PLUGIN):
+    return run(['git', *args], cwd=cwd)
+
+
+def succeeds(args, cwd=PLUGIN):
+    """Pre:  a command. Post: whether it exits 0."""
+    return subprocess.run(args, cwd=cwd, capture_output=True).returncode == 0
+
+
+def key(version):
+    """Pre:  a version string. Post: its sort key, a final version above its betas; None when it is no version."""
+    match = VERSION.match(version)
+    if not match:
+        return None
+    major, minor, patch, beta = match.groups()
+    return (int(major), int(minor), int(patch), 0 if beta else 1, int(beta or 0))
+
+
+def tags(sha):
+    """Pre:  a commit. Post: the version tags it holds, highest first."""
+    found = [t for t in git('tag', '--merged', sha).splitlines() if key(t)]
+    return sorted(found, key=key, reverse=True)
+
+
+def bump(base, version):
+    """Pre:  two versions. Post: 'major', 'minor', 'patch', or None when version's number is not above base's."""
+    a, b = key(base)[:3], key(version)[:3]
+    for index, name in enumerate(['major', 'minor', 'patch']):
+        if b[index] != a[index]:
+            return name if b[index] > a[index] else None
+    return None
+
+
+def leaves(value, path=''):
+    """Pre:  a JSON value. Post: every leaf as 'path=value', so two surfaces compare entry by entry."""
+    if isinstance(value, dict):
+        return {leaf for k, v in value.items() for leaf in leaves(v, f'{path}/{k}')}
+    if isinstance(value, list):
+        return {leaf for v in value for leaf in leaves(v, path)}
+    return {f'{path}={json.dumps(value)}'}
+
+
+def surface(ref):
+    text = git('show', f'{ref}:tests/golden/public-api.json')
+    data = json.loads(text) if text else {}
+    data.pop('read', None)
+    return leaves(data)
+
+
+def minimum(ref, package):
+    """Pre:  a commit, a package composer.json requires. Post: the lowest version its constraint allows, as a tuple."""
+    text = git('show', f'{ref}:composer.json')
+    constraint = json.loads(text).get('require', {}).get(package, '') if text else ''
+    match = re.search(r'(\d+)\.(\d+)(?:\.(\d+))?', constraint)
+    return tuple(int(n or 0) for n in match.groups()) if match else None
+
+
+class Checks:
+    def __init__(self):
+        self.rows = []
+
+    def add(self, name, ok, detail):
+        self.rows.append({'step': name, 'ok': bool(ok), 'detail': detail})
+        print(f"{'PASS' if ok else 'FAIL'}  {name}: {detail}")
+
+    @property
+    def ok(self):
+        return all(row['ok'] for row in self.rows)
+
+
+def check(version):
+    """Pre:  a version string. Post: every step of the checklist added to the result, and the candidate's commit."""
+    checks = Checks()
+    sha = git('rev-parse', 'HEAD')
+    branch = git('rev-parse', '--abbrev-ref', 'HEAD')
+    beta = VERSION.match(version).group(4) is not None
+    print(f'Fields Library {version}, candidate {sha[:7]} on {branch}')
+
+    git('fetch', '--quiet', '--tags', 'origin')
+    clean = git('status', '--porcelain', '--untracked-files=no') == ''
+    synced = git('rev-parse', f'origin/{branch}') == sha
+    taken = bool(git('tag', '--list', version)) or bool(run(['git', 'ls-remote', '--tags', 'origin', f'refs/tags/{version}']))
+    checks.add('branch', re.match(r'^(main|\d+\.\d+)$', branch) and clean and synced and not taken,
+               f"{branch}{'' if clean else ', uncommitted changes'}{'' if synced else ', not origin/' + branch}"
+               f"{', tag ' + version + ' exists' if taken else ''}")
+
+    runs = run(['gh', 'run', 'list', '-R', REPO, '--commit', sha, '--workflow', 'CI', '--json', 'conclusion,status'])
+    conclusions = [r.get('conclusion') for r in json.loads(runs or '[]')]
+    checks.add('CI', 'success' in conclusions, f"runs at {sha[:7]}: {', '.join(c or 'running' for c in conclusions) or 'none'}")
+
+    found = tags(sha)
+    stable = next((t for t in found if key(t)[3] == 1), None)
+    if stable is None:
+        checks.add('version', False, 'no published version to compare with')
+        return checks, sha
+    above = key(version) > key(found[0])
+    removed, added = surface(stable) - surface(sha), surface(sha) - surface(stable)
+    needed = 'major' if removed else 'minor' if added else 'patch'
+    made = bump(stable, version)
+    checks.add('version', above and made is not None and BUMPS.index(made) >= BUMPS.index(needed),
+               f"{stable} → {version} is a {made or 'no'} bump{'' if above else ', not above ' + found[0]}; the public surface "
+               f"since {stable} calls for {needed} ({len(removed)} entries removed or changed, {len(added)} added)")
+
+    raised = [p for p in ('php', 'craftcms/cms') if (minimum(sha, p) or ()) > (minimum(stable, p) or ())]
+    checks.add('minimums', not (raised and made == 'patch'),
+               f"raised: {', '.join(raised)}" + (' in a patch' if raised and made == 'patch' else '') if raised else 'unchanged')
+
+    migrations = [m for m in git('diff', '--name-only', '--diff-filter=A', stable, sha, '--', 'src/migrations').splitlines()
+                  if re.search(r'/m\d{6}_\d{6}_[^/]*\.php$', m)]
+    betas = [t for t in git('tag', '--list', f'{version}-beta.*').splitlines() if key(t)]
+    checks.add('beta', beta or not migrations or betas,
+               f"{len(migrations)} new migrations since {stable}" + (
+                   '' if not migrations else ('; this is the beta' if beta else f"; beta {betas[0] if betas else 'missing: publish ' + version + '-beta.1 first'}")))
+
+    changelog = git('show', f'{sha}:CHANGELOG.md')
+    first = next((line for line in changelog.splitlines() if line.startswith('## ')), '')
+    heading = re.match(rf'^## {re.escape(version)} - \d{{4}}-\d{{2}}-\d{{2}}( \[CRITICAL\])?$', first)
+    guide = re.search(rf'^## {re.escape(version)}\b', git('show', f'{sha}:docs/guide/reference/changelog.md'), re.M)
+    checks.add('changelog', heading and '## Unreleased' not in changelog and guide,
+               f"CHANGELOG.md opens with «{first}»; the guide's changelog {'has' if guide else 'lacks'} {version}")
+
+    reviews = open(os.path.join(NOTES, 'records', 'DEVELOPMENT-CHANGELOG.md')).read() if os.path.isdir(NOTES) else ''
+    reviewed = re.search(r'^> - \*\*\d{4}-\d{2}-\d{2}, up to `([0-9a-f]{7,40})`', reviews, re.M)
+    commit = reviewed.group(1) if reviewed else ''
+    known = bool(commit) and git('cat-file', '-t', commit) == 'commit' and succeeds(['git', 'merge-base', '--is-ancestor', commit, sha])
+    changed = git('diff', '--name-only', commit, sha, '--', 'docs/guide') if known else ''
+    checks.add('guide review', known and changed == '',
+               f"newest review up to {commit or 'none'}" + ('' if known else ', not a commit of the candidate')
+               + (f", {len(changed.splitlines())} guide files changed since" if changed else ''))
+
+    sites = json.load(open(os.path.join(PLUGIN, 'bin', 'test-sites.json')))
+    report = os.path.join(SITES, f'report-{sha}.json')
+    data = json.load(open(report)) if os.path.exists(report) else {}
+    passed = [s for s, e in data.get('sites', {}).items() if e.get('ok')]
+    checks.add('test sites', data.get('ok') and set(sites) <= set(passed),
+               f"{os.path.basename(report)}: {', '.join(passed) or 'missing'}")
+
+    dumps = sorted(glob.glob(os.path.join(SITE, 'storage', 'upgrade-replay', 'v*.sql.gz')))
+    replays = []
+    for dump in dumps:
+        path = dump[:-len('.sql.gz')] + '.json'
+        replay = json.load(open(path)) if os.path.exists(path) else {}
+        replays.append((os.path.basename(path), replay.get('ok') and replay.get('plugin') == sha and replay.get('pluginDirty') is False))
+    checks.add('upgrade replays', dumps and all(ok for _, ok in replays),
+               ', '.join(f"{name} {'ok' if ok else 'missing, failed or of another commit'}" for name, ok in replays) or 'no dump')
+
+    path = os.path.join(SITES, f'browser-{sha}.json')
+    browser = json.load(open(path)) if os.path.exists(path) else {}
+    checks.add('browser suite', browser.get('ok'), f"{os.path.basename(path)}: " + (
+        ', '.join(f"{e} {r.get('expected', 0)} passed, {r.get('unexpected', 0)} failed" for e, r in browser.get('engines', {}).items()) or 'missing'))
+    return checks, sha
+
+
+def wait(what, probe, minutes=15):
+    """Pre:  a probe returning a truthy result when done. Post: its result, or None after the minutes."""
+    print(f'…waiting for {what}', flush=True)
+    end = time.time() + minutes * 60
+    while time.time() < end:
+        result = probe()
+        if result:
+            return result
+        time.sleep(20)
+    return None
+
+
+def publish(version, sha):
+    """Pre:  every check passed. Post: the tag pushed and each following step reported; False when one failed."""
+    final = VERSION.match(version).group(4) is None
+    run(['git', 'tag', '-a', version, '-m', f'Fields Library {version}', sha], check=True)
+    run(['git', 'push', 'origin', version], check=True)
+    print(f'PASS  tag: {version} at {sha[:7]}, pushed')
+
+    def release_run():
+        runs = json.loads(run(['gh', 'run', 'list', '-R', REPO, '--workflow', 'Create Release', '--json', 'displayTitle,status,conclusion']) or '[]')
+        done = [r for r in runs if r['displayTitle'] == f'Create release for {version}' and r['status'] == 'completed']
+        return done[0] if done else None
+
+    made = wait('the Plugin Store to make the GitHub release', release_run)
+    release = json.loads(run(['gh', 'release', 'view', version, '-R', REPO, '--json', 'tagName,isPrerelease']) or '{}')
+    ok = bool(made) and made['conclusion'] == 'success' and release.get('tagName') == version
+    print(f"{'PASS' if ok else 'FAIL'}  GitHub release: {release or 'none'}")
+
+    def packagist():
+        url = f'https://repo.packagist.org/p2/{REPO}.json?{int(time.time())}'
+        try:
+            data = json.load(urllib.request.urlopen(url, timeout=20))
+        except (OSError, ValueError):
+            return None
+        return version in [v['version'] for v in data['packages'].get(REPO, [])] or None
+
+    listed = wait('Packagist to list it', packagist)
+    print(f"{'PASS' if listed else 'FAIL'}  Packagist: {'lists ' + version if listed else 'not listed yet'}")
+    ok = ok and bool(listed)
+    try:
+        store = json.load(urllib.request.urlopen('https://api.craftcms.com/v1/plugin-store/plugin/fields-library', timeout=20))
+        print(f"INFO  Plugin Store: {'listed' if 'error' not in store else store['error']}")
+    except (OSError, ValueError) as error:
+        print(f'INFO  Plugin Store: {error}')
+    if not final:
+        return ok
+
+    site_sha = git('rev-parse', 'HEAD', cwd=SITE)
+    site_ready = git('status', '--porcelain', '--untracked-files=no', cwd=SITE) == '' and git('rev-parse', 'origin/main', cwd=SITE) == site_sha
+    if site_ready:
+        run(['git', 'tag', '-a', version, '-m', f'Fields Library {version}: the site at the plugin\'s release', site_sha], cwd=SITE, check=True)
+        run(['git', 'push', 'origin', version], cwd=SITE, check=True)
+    print(f"{'PASS' if site_ready else 'FAIL'}  site tag: " + (f'{version} at {site_sha[:7]}' if site_ready else 'the site has uncommitted or unpushed changes'))
+
+    clean = 'No pending project config YAML changes' in run(['ddev', 'craft', 'project-config/diff'], cwd=SITE)
+    dump = os.path.join('storage', 'upgrade-replay', f'v{version}.sql.gz')
+    dumped = clean and run(['ddev', 'export-db', f'--file={dump}'], cwd=SITE) != '' and os.path.exists(os.path.join(SITE, dump))
+    print(f"{'PASS' if dumped else 'FAIL'}  dump: " + (dump if dumped else 'Project Config differs from the database; export it once they agree'))
+    schema = re.search(r"schemaVersion = '([0-9.]+)'", git('show', f'{sha}:src/BaseFields.php'))
+    craft = re.search(r'versions : \* (\S+)', run(['ddev', 'composer', 'show', 'craftcms/cms'], cwd=SITE))
+    print(f"INFO  UPGRADES.md §2 row: | `v{version}` | {schema.group(1) if schema else '?'} | {craft.group(1) if craft else '?'} | "
+          f"{datetime.datetime.now():%Y-%m-%d %H:%M} | `{site_sha[:7]}` |")
+    return ok and site_ready and dumped
+
+
+def main(argv):
+    if len(argv) != 3 or argv[2] not in ('--check', '--publish') or not VERSION.match(argv[1]):
+        print(__doc__.strip().splitlines()[-1], file=sys.stderr)
+        return 64
+    version, mode = argv[1], argv[2]
+    checks, sha = check(version)
+    os.makedirs(SITES, exist_ok=True)
+    record = os.path.join(SITES, f'release-{version}-{sha}.json')
+    json.dump({'version': version, 'sha': sha, 'date': datetime.datetime.now().isoformat(timespec='seconds'),
+               'ok': checks.ok, 'checks': checks.rows}, open(record, 'w'), indent=1)
+    print(record)
+    if not checks.ok:
+        return 1
+    if mode == '--check':
+        return 0
+    return 0 if publish(version, sha) else 70
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))
