@@ -16,7 +16,9 @@
 /tests/ export-ignore
 # The makers' tools no running code and no product skill reads: docs/specs/ and schemas/controls.json stay, since the
 # product skills read their contracts.
+/.githooks/ export-ignore
 /CONTEXT.md export-ignore
+/SECURITY.md export-ignore
 /bin/figma-bench export-ignore
 /bin/upgrade-replay export-ignore
 /phpunit.xml export-ignore

@@ -1,0 +1,11 @@
+#!/bin/sh
+# The history is public, so every commit is the plugin's identity, never a person's: the global git config names one,
+# and only the repository's own config keeps it out. CI's Commits job checks the same on every pull request.
+expected='celo4ever <fieldslibraryhelp@gmail.com>'
+for ident in GIT_AUTHOR_IDENT GIT_COMMITTER_IDENT; do
+  who="$(git var "$ident" | sed 's/ [0-9]* [-+][0-9]*$//')"
+  if [ "$who" != "$expected" ]; then
+    echo "pre-commit: $ident is $who, not $expected; set this repository's user.name and user.email." >&2
+    exit 1
+  fi
+done

@@ -1,0 +1,7 @@
+#!/bin/sh
+# The history is public and carries no attribution trailer, whatever a tool's default (the owner's rule); CI's
+# Commits job checks the same on every pull request.
+if grep -v '^#' "$1" | grep -qiE '^co-authored-by:|generated with \[?claude'; then
+  echo "commit-msg: the message carries an attribution trailer; take it out." >&2
+  exit 1
+fi
