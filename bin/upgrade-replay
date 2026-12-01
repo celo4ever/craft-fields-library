@@ -97,7 +97,10 @@ for path in "${paths[@]}"; do
   if [ "$code" = 200 ] && ! grep -qE 'Twig\\Error|An error occurred|Internal Server Error' <<<"$body"; then pages="$pages $path=ok"; else pages="$pages $path=$code"; fi
 done
 
-export declared html name="$(basename "$dump" .sql.gz)" commit from to craft_from craft_to up_exit seconds missing diff_out css_exit css_out plan_exit plan_out presets_exit presets_out pages up_out
+# The plugin the replay ran, which bin/release holds to the candidate.
+plugin_sha="$(git -C "$plugin" rev-parse HEAD)"
+plugin_dirty="$(git -C "$plugin" status --porcelain --untracked-files=no)"
+export plugin_sha plugin_dirty declared html name="$(basename "$dump" .sql.gz)" commit from to craft_from craft_to up_exit seconds missing diff_out css_exit css_out plan_exit plan_out presets_exit presets_out pages up_out
 python3 - "$report" <<'PY'
 import glob, json, os, re, sys
 e = os.environ
@@ -121,7 +124,7 @@ checks = {
     'every link points somewhere': bad_links == {},
 }
 report = {
-    'dump': e['name'], 'site': e['commit'] or None, 'from': e['from'], 'to': e['to'], 'craft': [e['craft_from'], e['craft_to']], 'upSeconds': int(e['seconds']),
+    'dump': e['name'], 'site': e['commit'] or None, 'plugin': e['plugin_sha'], 'pluginDirty': e['plugin_dirty'] != '', 'from': e['from'], 'to': e['to'], 'craft': [e['craft_from'], e['craft_to']], 'upSeconds': int(e['seconds']),
     'checks': checks, 'ok': all(checks.values()),
     'missingMigrations': e['missing'].split(), 'pages': dict(part.split('=', 1) for part in e['pages'].split()), 'badLinks': bad_links,
     'up': tail(e['up_out']), 'diff': tail(e['diff_out'], 4), 'css': tail(e['css_out'], 4), 'plan': tail(e['plan_out'], 4), 'presets': tail(e['presets_out'], 6),
