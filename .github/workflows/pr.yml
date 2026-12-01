@@ -1,5 +1,5 @@
-# What a pull request must hold besides passing CI. The history is public, so every commit is the plugin's own identity
-# and carries no attribution trailer (a bot's, Dependabot's, is its own). A change to the code tells customers in the
+# What a pull request must hold besides passing CI. The history is public, so every commit is the owner's GitHub
+# account by its noreply address, never a personal one, and carries no attribution trailer (a bot's commit is its own). A change to the code tells customers in the
 # changelog, unless the pull request is labelled no-changelog. The rulesets require Commits before a merge.
 
 name: Pull request
@@ -19,18 +19,18 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - name: Every commit is the plugin's identity, with no attribution trailer
+      - name: Every commit is the owner's account, with no attribution trailer
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
-          IDENTITY: celo4ever <fieldslibraryhelp@gmail.com>
+          ADDRESS: 38758762+celo4ever@users.noreply.github.com
         run: |
           failed=0
           for commit in $(git rev-list "$BASE..$HEAD"); do
-            for who in "$(git log -1 --format='%an <%ae>' "$commit")" "$(git log -1 --format='%cn <%ce>' "$commit")"; do
-              case "$who" in
-                "$IDENTITY" | *'[bot] <'*'[bot]@users.noreply.github.com>') ;;
-                *) echo "::error::$commit is by $who, not $IDENTITY"; failed=1 ;;
+            for address in "$(git log -1 --format=%ae "$commit")" "$(git log -1 --format=%ce "$commit")"; do
+              case "$address" in
+                "$ADDRESS" | *'[bot]@users.noreply.github.com') ;;
+                *) echo "::error::$commit is by $address, not the owner's account ($ADDRESS)"; failed=1 ;;
               esac
             done
             if git log -1 --format=%B "$commit" | grep -qiE '^co-authored-by:|generated with \[?claude'; then

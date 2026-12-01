@@ -1,12 +1,13 @@
 <?php
 
 // The repository is public: no tracked file holds a path of a maker's machine, a link to a private Claude artifact, or
-// an email address but an example one and the plugin's support address.
+// an email address but an example one, the plugin's support address and the owner's GitHub noreply address.
 
 require_once __DIR__ . '/Support/tracked.php';
 
-// The addresses a tracked file may hold: the plugin's support address and example domains (RFC 2606)
-const FL_PUBLIC_EMAILS = '~^(fieldslibraryhelp@gmail\.com|[^@]+@([\w-]+\.)*(example\.(com|org|net)|example|test|invalid))$~i';
+// The addresses a tracked file may hold: the plugin's support address, the owner's GitHub noreply address (the
+// commits' author, which the git hook and the Commits check name) and example domains (RFC 2606)
+const FL_PUBLIC_EMAILS = '~^(fieldslibraryhelp@gmail\.com|38758762\+celo4ever@users\.noreply\.github\.com|[^@]+@([\w-]+\.)*(example\.(com|org|net)|example|test|invalid))$~i';
 
 // Pre:  $pattern is a regular expression
 // Post: returns 'path: match' for each tracked file whose text matches it
