@@ -58,19 +58,10 @@ Fields Library 1.0 is in English. The messages Craft translates (the `fields-lib
 
 ### 1. Install the plugins
 
-Fields Library isn't in the Plugin Store yet, so you add its GitHub repository to your project and require it from there. Require the [Vite plugin for Craft](https://plugins.craftcms.com/vite) with it, because it loads your site's build into its pages:
+Require Fields Library and the [Vite plugin for Craft](https://plugins.craftcms.com/vite), which loads your site's build into its pages:
 
 ```bash
-composer config repositories.fields-library vcs https://github.com/celo4ever/craft-fields-library
-composer require celo4ever/craft-fields-library:dev-main nystudio107/craft-vite
-```
-
-The first time, Composer asks for a GitHub token from an account that can read the repository.
-
-If you want to work on the plugin itself, clone it into `plugins/fields-library` and add it as a path repository instead:
-
-```bash
-composer config repositories.fields-library path plugins/fields-library
+composer require celo4ever/craft-fields-library nystudio107/craft-vite -w
 ```
 
 The plugin creates an assets volume for images, so tell it in `.env` where uploads go:
@@ -86,6 +77,8 @@ Then install the plugins:
 php craft plugin/install vite
 php craft plugin/install fields-library
 ```
+
+You can install both from the Control Panel's **Plugin Store** instead, once the `.env` lines are in place: **Install** on Vite, then **Try** on Fields Library, which is free in development.
 
 If you want formatted text, install [CKEditor for Craft](https://plugins.craftcms.com/ckeditor) first, with `composer require craftcms/ckeditor` and then `php craft plugin/install ckeditor`. The rich text and the titles then take bold, italic, links and the Brand's text marks. Without it, they're plain text, and their paragraphs and line breaks show on the site. If you add CKEditor later, the `fields-library/install/ckeditor` command writes the migration that gives those fields CKEditor and keeps what editors wrote. Run `php craft up` after it, here and on every other environment.
 
@@ -180,7 +173,13 @@ Run any of them with `--help` for its options. [Commands](docs/guide/reference/c
 
 ## Code conventions
 
-The code follows [Craft's coding guidelines](https://craftcms.com/docs/5.x/extend/coding-guidelines.html), with three conventions of its own:
+To work on the plugin itself, clone it into `plugins/fields-library` in a Craft project, and add it as a path repository before you require it:
+
+```bash
+composer config repositories.fields-library path plugins/fields-library
+```
+
+The code follows [Craft's coding guidelines](https://craftcms.com/docs/5.x/extend/coding-guidelines.html), with four conventions of its own:
 - **Contracts in place of PHPDoc.** A `// Pre:` and `// Post:` contract sits above every PHP method, and TSDoc `@pre` and `@post` on every exported TypeScript function, saying what the code expects and what it guarantees.
 - **No `_` prefix.** Private members don't take one.
 - **No `empty()`.** An empty array is tested with `=== []`.
@@ -190,6 +189,6 @@ Each release follows the makers' release checklist, and the public surface's dif
 
 ## License
 
-Fields Library is commercial software, under the terms of [LICENSE.md](LICENSE.md). For help, open an issue in this repository. It is free to try in development; on a production domain without a valid licence its design tools (the preset editor, the Brand, page templates and imports) are read-only, while the site and its content keep working.
+Fields Library is commercial software, under the terms of [LICENSE.md](LICENSE.md). For help, open an issue in this repository. Buy a licence in the Plugin Store, from the Control Panel or at [plugins.craftcms.com/fields-library](https://plugins.craftcms.com/fields-library). It is free to try in development; on a production domain without a valid licence its design tools (the preset editor, the Brand, page templates and imports) are read-only, while the site and its content keep working.
 
 It carries a few open-source packages, such as Vue, Pinia and axe-core. [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) lists them with their licences, and what the plugin loads from the internet.
