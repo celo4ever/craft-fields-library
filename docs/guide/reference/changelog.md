@@ -2,7 +2,7 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
-## 1.0.0 — unreleased
+## 1.0.0 — 2026-12-01
 
 The first public version.
 

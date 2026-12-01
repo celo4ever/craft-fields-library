@@ -2,7 +2,7 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
-## 1.0.0 - Unreleased
+## 1.0.0 - 2026-12-01
 
 The first public version.
 
