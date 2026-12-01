@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # The browser suite at a release candidate (docs/internal/records/UPGRADES.md §7, step 5): the E2E fixture site rebuilt
-# from clean at the candidate, then the read-only specs and the write specs (between db.sh snapshot and restore) in
-# Chromium, Firefox and WebKit, each run reported by Playwright's JSON reporter. A spec file that fails is run again
-# once, alone: a timing spec can miss its budget under the load of the whole suite, and a failure
-# that holds alone is a real one. The result is browser-<sha>.json beside the test sites, which bin/release reads;
-# the exit code is 1 when a spec still fails.
+# from clean at the candidate, then the read-only specs in Chromium, Firefox and WebKit at once (one Playwright run,
+# FL_E2E_WORKERS workers, 3 by default) and the write specs one engine at a time between db.sh snapshot and restore,
+# each run reported by Playwright's JSON reporter. A spec file that fails is run again once, alone, on its engine: the
+# load of the whole suite can make a spec miss a timeout, and a failure that holds alone is a real one. The
+# performance budgets (P-performance, Chromium) are measured last and reported apart: a time on this machine, loaded by
+# the other DDEV projects, says nothing about the release, so they never fail it. The result is browser-<sha>.json
+# beside the test sites, which bin/release reads; the exit code is 1 when a spec still fails.
 #
 # Usage: FL_E2E_SITE_ROOT=/path/to/craft-base-e2e tests/e2e/scripts/release-suite.sh      (on the host, at the candidate)
 set -uo pipefail
@@ -13,6 +15,7 @@ plugin="$(cd "$e2e/../.." && pwd)"
 site_root="${FL_E2E_SITE_ROOT:?set FL_E2E_SITE_ROOT to the E2E fixture site checkout}"
 fixture="$site_root/plugins/fields-library"
 sites="${FL_TEST_SITES_ROOT:-$(cd "$plugin/../../.." && pwd)/test-sites}"
+workers="${FL_E2E_WORKERS:-3}"
 sha="$(git -C "$plugin" rev-parse HEAD)"
 
 # The specs run from this checkout against the fixture site, so both must be the candidate, committed.
@@ -35,21 +38,24 @@ echo "== the fixture site from clean at ${sha:0:7} =="
 FL_E2E_SITE_ROOT="$site_root" "$fixture/tests/e2e/scripts/reset-fixture-site.sh" >"$out/reset.log" 2>&1 || { echo "The reset failed: $out/reset.log" >&2; exit 70; }
 FL_E2E_SITE_ROOT="$site_root" "$fixture/tests/e2e/scripts/seed-fixture-site.sh" >"$out/seed.log" 2>&1 || { echo "The seed failed: $out/seed.log" >&2; exit 70; }
 
-read_only="$(ls "$e2e/specs" | grep -v -- -write- | sed 's|^|specs/|' | tr '\n' ' ')"
-writing="$(ls "$e2e/specs" | grep -- -write- | sed 's|^|specs/|' | tr '\n' ' ')"
+specs() { ls "$e2e/specs" | grep "$@" | sed 's|^|specs/|' | tr '\n' ' '; }
+read_only="$(specs -v -e -write- -e P-performance)"
+writing="$(specs -e -write-)"
+db() { "$fixture/tests/e2e/scripts/db.sh" "$1" >/dev/null 2>&1; }
 
-# One run: the spec files on one engine, with the config's workers, its JSON in $out/<label>.json.
+# One Playwright run, its JSON in $out/<label>.json: the label, the projects and workers as options, then spec files.
 suite() {
-  local label="$1" engine="$2"; shift 2
+  local label="$1"; shift
   (cd "$e2e" && PLAYWRIGHT_JSON_OUTPUT_NAME="$out/$label.json" FL_E2E_BASE_URL="$base" FL_E2E_SITE_ROOT="$site_root" \
-    npx playwright test "$@" --project="$engine" --reporter=json >"$out/$label.log" 2>&1)
+    npx playwright test "$@" --reporter=json >"$out/$label.log" 2>&1)
 }
-failed_files() {
-  python3 - "$1" <<'PY'
+# The spec files of one engine that failed in a run's JSON.
+failed() {
+  python3 - "$out/$1.json" "$2" <<'PY'
 import json, sys
 def walk(suite):
     for spec in suite.get('specs', []):
-        if any(test.get('status') == 'unexpected' for test in spec.get('tests', [])):
+        if any(t.get('status') == 'unexpected' and t.get('projectName') == sys.argv[2] for t in spec.get('tests', [])):
             yield 'specs/' + spec['file'].split('specs/')[-1]
     for child in suite.get('suites', []):
         yield from walk(child)
@@ -60,27 +66,34 @@ except (OSError, ValueError):
 print(' '.join(sorted({f for s in data.get('suites', []) for f in walk(s)})))
 PY
 }
-# Runs a set of specs, then once more, alone, the files that failed; the write specs restore the database around each.
-run_set() {
-  local kind="$1" engine="$2" specs="$3" again
-  [ "$kind" = write ] && "$fixture/tests/e2e/scripts/db.sh" snapshot >/dev/null 2>&1
-  # shellcheck disable=SC2086
-  suite "$engine-$kind" "$engine" $specs
-  [ "$kind" = write ] && "$fixture/tests/e2e/scripts/db.sh" restore >/dev/null 2>&1
-  again="$(failed_files "$out/$engine-$kind.json")"
-  if [ -n "$again" ]; then
-    [ "$kind" = write ] && "$fixture/tests/e2e/scripts/db.sh" snapshot >/dev/null 2>&1
-    # shellcheck disable=SC2086
-    suite "$engine-$kind-again" "$engine" $again
-    [ "$kind" = write ] && "$fixture/tests/e2e/scripts/db.sh" restore >/dev/null 2>&1
-  fi
-  echo "  $engine $kind: done${again:+, run again: $again}"
-}
+
+echo "== read-only, the three engines, $workers workers =="
+# shellcheck disable=SC2086
+suite read --project=chromium --project=firefox --project=webkit --workers="$workers" $read_only
 for engine in chromium firefox webkit; do
-  echo "== $engine =="
-  run_set read "$engine" "$read_only"
-  run_set write "$engine" "$writing"
+  again="$(failed read "$engine")"
+  # shellcheck disable=SC2086
+  [ -z "$again" ] || { suite "read-again-$engine" --project="$engine" --workers=1 $again; echo "  $engine run again: $again"; }
 done
+
+for engine in chromium firefox webkit; do
+  echo "== write, $engine =="
+  db snapshot
+  # shellcheck disable=SC2086
+  suite "write-$engine" --project="$engine" --workers=1 $writing
+  db restore
+  again="$(failed "write-$engine" "$engine")"
+  if [ -n "$again" ]; then
+    db snapshot
+    # shellcheck disable=SC2086
+    suite "write-again-$engine" --project="$engine" --workers=1 $again
+    db restore
+    echo "  $engine run again: $again"
+  fi
+done
+
+echo "== performance budgets, measured apart =="
+suite performance --project=chromium --workers=1 specs/P-performance.spec.ts
 
 python3 - "$out" "$sites/browser-$sha.json" "$sha" <<'PY'
 import datetime, json, os, sys
@@ -90,30 +103,47 @@ def load(name):
         return json.load(open(os.path.join(out, name + '.json')))
     except (OSError, ValueError):
         return None
+def tests(data, engine):
+    def walk(suite):
+        for spec in suite.get('specs', []):
+            for test in spec.get('tests', []):
+                if test.get('projectName') == engine:
+                    yield spec, test
+        for child in suite.get('suites', []):
+            yield from walk(child)
+    return [pair for s in (data or {}).get('suites', []) for pair in walk(s)]
+def count(data, engine, status):
+    return sum(1 for _, test in tests(data, engine) if test.get('status') == status)
 engines = {}
 for engine in ('chromium', 'firefox', 'webkit'):
     row = {'expected': 0, 'unexpected': 0, 'flaky': 0, 'skipped': 0, 'passedAgain': 0, 'missing': []}
-    for kind in ('read', 'write'):
-        first, again = load(f'{engine}-{kind}'), load(f'{engine}-{kind}-again')
+    for first_name, again_name in (('read', f'read-again-{engine}'), (f'write-{engine}', f'write-again-{engine}')):
+        first, again = load(first_name), load(again_name)
         if first is None:
-            row['missing'].append(kind)
+            row['missing'].append(first_name)
             continue
-        stats = first['stats']
-        for field in ('expected', 'flaky', 'skipped'):
-            row[field] += stats.get(field, 0)
-        failed = stats.get('unexpected', 0)
+        for status in ('expected', 'flaky', 'skipped'):
+            row[status] += count(first, engine, status)
+        failed = count(first, engine, 'unexpected')
         if again is not None:
-            still = again['stats'].get('unexpected', 0)
+            still = count(again, engine, 'unexpected')
             row['passedAgain'] += failed - still
             row['expected'] += failed - still
             failed = still
         row['unexpected'] += failed
     engines[engine] = row
+performance = load('performance')
+budgets = {'passed': count(performance, 'chromium', 'expected'), 'overBudget': [
+    {'test': spec['title'], 'error': ((test['results'][-1].get('error') or {}).get('message') or '').splitlines()[0][:200]}
+    for spec, test in tests(performance, 'chromium') if test.get('status') == 'unexpected']} if performance else None
 ok = all(r['unexpected'] == 0 and not r['missing'] for r in engines.values())
-json.dump({'sha': sha, 'date': datetime.datetime.now().isoformat(timespec='seconds'), 'ok': ok, 'engines': engines}, open(target, 'w'), indent=1)
+json.dump({'sha': sha, 'date': datetime.datetime.now().isoformat(timespec='seconds'), 'ok': ok, 'engines': engines,
+           'performance': budgets}, open(target, 'w'), indent=1)
 for engine, r in engines.items():
     print(f"{engine}: {r['expected']} passed ({r['passedAgain']} on their second run), {r['unexpected']} failed, {r['flaky']} flaky, {r['skipped']} skipped"
           + (f", no report for {', '.join(r['missing'])}" if r['missing'] else ''))
+print('performance budgets: ' + ('not measured' if budgets is None else f"{budgets['passed']} within, " + (
+    '; '.join(o['error'] for o in budgets['overBudget']) or 'none over')))
 print(target)
 sys.exit(0 if ok else 1)
 PY
