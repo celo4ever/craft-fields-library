@@ -20,6 +20,9 @@
 /CONTEXT.md export-ignore
 /SECURITY.md export-ignore
 /bin/figma-bench export-ignore
+/bin/test-sites export-ignore
+/bin/test-sites-content.php export-ignore
+/bin/test-sites.json export-ignore
 /bin/upgrade-replay export-ignore
 /phpunit.xml export-ignore
 /schemas/manifests.json export-ignore
