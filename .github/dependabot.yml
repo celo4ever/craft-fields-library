@@ -1,0 +1,8 @@
+# Version updates for the workflows' actions only. Composer and npm get security alerts instead: an npm update
+# rebuilds the committed editor bundle, which a person reviews.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

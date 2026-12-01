@@ -1,12 +1,17 @@
-# The plugin's checks on every push: phpstan and Pest (its goldens and generated-file checks included) on each PHP the
-# plugin supports, with the newest dependencies and with the oldest its constraints allow (Craft 5.11.0), and the
-# editor's Vitest, typecheck and committed bundle. composer.lock is not committed, so every run resolves its
-# dependencies.
+# The plugin's checks on every pull request, on main and the release branches once merged, and every Monday, so a new
+# Craft or dependency release that breaks the plugin shows before a customer meets it: phpstan and Pest (its goldens
+# and generated-file checks included) on each PHP the plugin supports, with the newest dependencies and with the
+# oldest its constraints allow (Craft 5.11.0), and the editor's Vitest, typecheck and committed bundle. composer.lock
+# is not committed, so every run resolves its dependencies. The rulesets require these jobs before a merge.
 
 name: CI
 
 on:
   push:
+    branches: [main, '[0-9]*.[0-9]*']
+  pull_request:
+  schedule:
+    - cron: '0 6 * * 1'
   workflow_dispatch:
 
 concurrency:
