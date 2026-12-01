@@ -1,0 +1,195 @@
+#!/usr/bin/env bash
+# The test sites (docs/internal/records/MAINTENANCE.md §7): customer sites built from nothing on DDEV, each installing
+# the candidate's Composer archive (git archive of <ref>, less what .gitattributes marks export-ignore) the way the
+# guide's installation does, seeded with a block of every module (bin/test-sites-content.php), then checked: every
+# step, Project Config, the pages, the logs and a browser smoke (tests/e2e/smoke-site.mjs). fl-upgrade installs the
+# last version published on Packagist first, then updates to the candidate as a customer does. The sites are
+# bin/test-sites.json. Each run recreates them, deleting only a project this script made (its marker in .made/ and
+# its DDEV name), one at a time, each stopped when done. Each step's output is in .logs/<site>/; the result is
+# report-<sha>.json beside them; the exit code is 1 when a site failed. Bash 3.2 (macOS): no associative arrays.
+#
+# Usage: plugins/fields-library/bin/test-sites [<site>…] [--ref=<commit>]     (on the host, with Docker and DDEV)
+set -uo pipefail
+plugin="$(cd "$(dirname "$0")/.." && pwd)"
+root="${FL_TEST_SITES_ROOT:-$(cd "$plugin/../../.." && pwd)/test-sites}"
+matrix="$plugin/bin/test-sites.json"
+ref=HEAD
+sites=()
+for arg in "$@"; do
+  case "$arg" in --ref=*) ref="${arg#--ref=}" ;; -*) echo "usage: test-sites [<site>…] [--ref=<commit>]" >&2; exit 64 ;; *) sites+=("$arg") ;; esac
+done
+sha="$(git -C "$plugin" rev-parse --verify -q "$ref^{commit}")" || { echo "No plugin commit $ref." >&2; exit 64; }
+# The archive is the commit: a change not committed would be tested nowhere.
+if [ "$ref" = HEAD ] && [ -n "$(git -C "$plugin" status --porcelain --untracked-files=no)" ]; then
+  echo "The plugin has uncommitted changes: the sites install the commit, so commit them first." >&2
+  exit 65
+fi
+known="$(python3 -c 'import json,sys; print(" ".join(json.load(open(sys.argv[1]))))' "$matrix")"
+[ ${#sites[@]} -gt 0 ] || read -ra sites <<<"$known"
+for site in "${sites[@]}"; do
+  case " $known " in *" $site "*) ;; *) echo "No test site $site in bin/test-sites.json." >&2; exit 64 ;; esac
+done
+last_tag="$(git -C "$plugin" describe --tags --abbrev=0 "$sha" 2>/dev/null)"
+[ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh" >/dev/null && nvm use 26 >/dev/null 2>&1
+mkdir -p "$root"
+results="$root/report-$sha.tsv"
+: >"$results"
+
+conf() { python3 -c 'import json,sys; v=json.load(open(sys.argv[1]))[sys.argv[2]].get(sys.argv[3]); print(" ".join(p for pair in v for p in pair) if isinstance(v, list) else ("" if v is None else v))' "$matrix" "$1" "$2"; }
+
+# One step of a site: its output in .logs/<site>/<n>-<name>.log, its line in the results; false when it failed.
+n=0
+step() {
+  local name="$1"; shift
+  n=$((n + 1))
+  local log="$logs/$(printf %02d "$n")-$name.log" started=$SECONDS status=ok detail=""
+  "$@" >"$log" 2>&1 || { status=fail; detail="$(tail -5 "$log" | tr '\t\n' '  ' | cut -c1-400)"; }
+  printf '%s\t%s\t%s\t%s\t%s\n' "$site" "$name" "$status" "$((SECONDS - started))" "$detail" >>"$results"
+  printf '  %-10s %-22s %s (%ss)\n' "$site" "$name" "$status" "$((SECONDS - started))"
+  [ "$status" = ok ]
+}
+
+# It deletes a DDEV project and its folder: only one this script made, by the marker it wrote in .made/ and its DDEV
+# name, never another. The project folder stays empty for Composer's create-project, so the marker lives outside it.
+recreate() {
+  local approot marker="$root/.made/$site"
+  approot="$(ddev describe -j "$site" 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin)["raw"]["approot"])' 2>/dev/null)"
+  if [ -e "$dir" ] || [ -n "$approot" ]; then
+    if [ "$(cat "$marker" 2>/dev/null)" != "$dir" ] || { [ -n "$approot" ] && [ "$approot" != "$dir" ]; }; then
+      echo "Refusing: $dir (DDEV project ${approot:-none}) is not a test site this script made; no marker $marker names it."
+      return 1
+    fi
+    if [ -n "$approot" ]; then ddev delete -Oy "$site" || return 1; fi
+    rm -rf "$dir" || return 1
+  fi
+  mkdir -p "$root/.made" "$dir" && echo "$dir" >"$marker"
+}
+
+# Composer's create-project without the project's scripts: its post-create `craft install` asks for an account, which
+# craft_install gives; its other script only copies .env.example.dev, which env-file does.
+ddev_config() { ddev config --project-name="$site" --project-type=craftcms --docroot=web --php-version="$1" --database="$2" --nodejs-version=26; }
+env_lines() { printf '\nLOCAL_ASSETS_URL="@web/uploads"\nLOCAL_ASSETS_PATH="@webroot/uploads"\n' >>.env; }
+craft_install() {
+  local password
+  password="$(openssl rand -base64 18)"
+  ddev craft install --interactive=0 --username=admin --password="$password" --email=admin@example.test \
+    --site-name="$site" --site-url='$PRIMARY_SITE_URL' --language=en-US
+}
+# The candidate as a customer's Composer sees a package: its archive, copied (not linked) into vendor.
+archive() {
+  rm -rf .fl-archive && mkdir .fl-archive && git -C "$plugin" archive "$sha" | tar -x -C .fl-archive &&
+    ddev composer config repositories.fields-library \
+      '{"type": "path", "url": ".fl-archive", "options": {"symlink": false, "versions": {"celo4ever/craft-fields-library": "dev-candidate"}}}'
+}
+# The lowest Craft a customer's Composer installs within the plugin's own constraint, as CI's lowest dependencies job.
+craft_lowest() {
+  local constraint
+  constraint="$(git -C "$plugin" show "$sha:composer.json" | python3 -c 'import json,sys; print(json.load(sys.stdin)["require"]["craftcms/cms"])')" &&
+    ddev composer require "craftcms/cms:$constraint" -W --no-interaction &&
+    ddev composer update craftcms/cms -W --prefer-lowest --no-interaction
+}
+install_plugins() {
+  local handle
+  for handle in "$@" fields-library; do ddev craft plugin/install "$handle" --interactive=0 || return 1; done
+}
+config_clean() { ddev craft project-config/diff | tee /dev/stderr | grep -q 'No pending project config YAML changes'; }
+pages() {
+  local path code body failed=0
+  for path in / "/$page_uri" "/$post_uri"; do
+    body="$logs/page$(echo "$path" | tr '/' '_').html"
+    code="$(curl -sk -o "$body" -w '%{http_code}' "https://$site.ddev.site$path")"
+    if [ "$code" != 200 ] || grep -qE 'Twig\\Error|An error occurred|Internal Server Error' "$body"; then
+      echo "$path: $code"; failed=1
+    fi
+  done
+  return "$failed"
+}
+logs_clean() { ! grep -hE '\.(ERROR|CRITICAL)\]' storage/logs/*.log 2>/dev/null | head -5 | grep .; }
+smoke() {
+  local expect
+  expect="$(python3 -c 'import json,sys; t=json.load(open(sys.argv[1])); print(json.dumps([{"path": "/"}, {"path": "/" + t["page"], "expect": list(t["titles"].values())}, {"path": "/" + t["post"], "expect": ["Test post"]}]))' "$logs/content.json")"
+  node "$plugin/tests/e2e/smoke-site.mjs" "https://$site.ddev.site/" "$logs/shots-$1" "$expect" | tee "$logs/smoke-$1.json"
+}
+content() {
+  local status
+  cp "$plugin/bin/test-sites-content.php" .fl-test-content.php &&
+    ddev exec php .fl-test-content.php >"$logs/content.json"; status=$?
+  cat "$logs/content.json"
+  [ "$status" = 0 ] &&
+    page_uri="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["page"])' "$logs/content.json")" &&
+    post_uri="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["post"])' "$logs/content.json")"
+}
+checks() {
+  step "config-$1" config_clean && step "pages-$1" pages && step "logs-$1" logs_clean && step "smoke-$1" smoke "$1"
+}
+
+build() {
+  local php database craft plugins upgrade packages=() handles=() i
+  php="$(conf "$site" php)" database="$(conf "$site" database)" craft="$(conf "$site" craft)"
+  read -ra plugins <<<"$(conf "$site" plugins)"
+  upgrade="$(conf "$site" upgrade)"
+  for ((i = 0; i < ${#plugins[@]}; i += 2)); do packages+=("${plugins[i]}"); handles+=("${plugins[i + 1]}"); done
+  dir="$root/$site" logs="$root/.logs/$site"
+  rm -rf "$logs" && mkdir -p "$logs"
+  step recreate recreate || return 1
+  cd "$dir" || return 1
+  step ddev-config ddev_config "$php" "$database" && step ddev-start ddev start -y &&
+    step craft-project ddev composer create-project craftcms/craft --no-interaction --no-scripts && step env-file cp -n .env.example.dev .env &&
+    { [ "$craft" != lowest ] || step craft-lowest craft_lowest; } && step craft-version ddev composer show craftcms/cms &&
+    step craft-keys ddev craft setup/keys --interactive=0 && step env env_lines && step craft-install craft_install || return 1
+  if [ "$upgrade" = True ]; then
+    [ -n "$last_tag" ] || { printf '%s\t%s\tfail\t0\tno published version before %s\n' "$site" previous "$sha" >>"$results"; return 1; }
+    step require-previous ddev composer require "celo4ever/craft-fields-library:$last_tag" "${packages[@]}" -w --no-interaction || return 1
+  else
+    step archive archive && step require ddev composer require "celo4ever/craft-fields-library:dev-candidate" "${packages[@]}" -w --no-interaction || return 1
+  fi
+  step plugins install_plugins "${handles[@]}" && step fl-install ddev craft fields-library/install --interactive=0 &&
+    step install-plan ddev craft fields-library/install/plan &&
+    step frontend ddev craft fields-library/install/frontend --interactive=0 && step npm-install ddev npm install &&
+    step build ddev npm run build && step css-verify ddev craft fields-library/css/verify &&
+    step content content && checks installed || return 1
+  if [ "$upgrade" = True ]; then
+    step archive archive && step require-candidate ddev composer require "celo4ever/craft-fields-library:dev-candidate" -W --no-interaction &&
+      step craft-up ddev craft up --interactive=0 && step presets-install ddev craft fields-library/presets/install --interactive=0 &&
+      step frontend-check ddev craft fields-library/install/frontend --dry-run && step build-candidate ddev npm run build &&
+      step css-verify-candidate ddev craft fields-library/css/verify && checks updated || return 1
+  fi
+}
+
+failed=0
+for site in "${sites[@]}"; do
+  echo "$site: $(conf "$site" about)"
+  n=0
+  build || failed=1
+  [ -f "$root/$site/.ddev/config.yaml" ] && (cd "$root/$site" && ddev stop >/dev/null 2>&1)
+  cd "$root" || exit 70
+done
+
+python3 - "$results" "$root" "$sha" "$ref" <<'PY'
+import datetime, json, os, sys
+tsv, root, sha, ref = sys.argv[1:]
+sites = {}
+for line in open(tsv):
+    site, step, status, seconds, detail = line.rstrip('\n').split('\t')
+    entry = sites.setdefault(site, {'ok': True, 'steps': []})
+    entry['steps'].append({'step': step, 'ok': status == 'ok', 'seconds': int(seconds), 'detail': detail})
+    entry['ok'] = entry['ok'] and status == 'ok'
+for site, entry in sites.items():
+    smoke = {}
+    for phase in ('installed', 'updated'):
+        path = os.path.join(root, '.logs', site, f'smoke-{phase}.json')
+        if os.path.exists(path):
+            try:
+                smoke[phase] = json.load(open(path))
+            except ValueError:
+                pass
+    entry['smoke'] = smoke
+report = {'sha': sha, 'ref': ref, 'date': datetime.datetime.now().isoformat(timespec='seconds'), 'ok': all(e['ok'] for e in sites.values()), 'sites': sites}
+json.dump(report, open(os.path.join(root, f'report-{sha}.json'), 'w'), indent=1)
+for site, entry in sites.items():
+    first = next((s for s in entry['steps'] if not s['ok']), None)
+    print(f"{'PASS' if entry['ok'] else 'FAIL'} {site}" + (f": {first['step']} — {first['detail']}" if first else ''))
+print(os.path.join(root, f'report-{sha}.json'))
+PY
+rm -f "$results"
+exit "$failed"
