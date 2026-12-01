@@ -1,8 +1,7 @@
 # Third-party notices
 
 Fields Library is commercial software under the Craft License ([LICENSE.md](LICENSE.md)). It carries a few open-source
-packages, needs others that Composer installs beside it, and loads some files from the internet. This file lists them
-with their licences.
+packages and loads some files from the internet. This file lists them with their licences.
 
 ## Carried in the plugin
 
@@ -72,23 +71,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## Required, or used when the site installs it
-
-| Package | Licence | Why |
-|---|---|---|
-| Craft CMS (`craftcms/cms`) | Craft License | the platform, required |
-| CKEditor for Craft (`craftcms/ckeditor`), optional | GPL-3.0-or-later | formatting and the Brand's text marks in the rich text and inline text fields, which are plain text without it |
-| Formie (`verbb/formie`), optional | Craft License | the Form module and the footer's newsletter |
-
 ## Loaded from the internet
 
 | What | Licence | Where |
 |---|---|---|
 | Tailwind CSS's browser build (`@tailwindcss/browser` 4.3.5), from cdn.jsdelivr.net | MIT | the preset editor's preview, which styles a preset's classes before the site's build has them |
 | The Brand's Google fonts, from fonts.googleapis.com | each font's own (SIL Open Font License for most) | the site's pages and the control panel, when the Brand uses a Google font |
-
-## Installed in the site by `fields-library/install/frontend`
-
-The starter's front end (`resources/starter/`) asks the site for Vite, Tailwind CSS and its Vite plugin, Embla Carousel
-and its Autoplay plugin (all MIT), and the Vite plugin for Craft (`nystudio107/craft-vite`, MIT). They are the site's
-own dependencies: the plugin carries none of them.

@@ -192,6 +192,4 @@ Each release follows the makers' release checklist, and the public surface's dif
 
 Fields Library is commercial software, under the terms of [LICENSE.md](LICENSE.md). For help, open an issue in this repository. It is free to try in development; on a production domain without a valid licence its design tools (the preset editor, the Brand, page templates and imports) are read-only, while the site and its content keep working.
 
-Its control panel carries Vue and Pinia (MIT) and axe-core (MPL-2.0), and its components use a few icons from bootstrap-icons (MIT). It needs Craft CMS, and integrates with CKEditor for
-Craft (GPL-3.0-or-later) when your site installs it. [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) lists every
-package it carries, needs or loads, with its licence.
+It carries a few open-source packages, such as Vue, Pinia and axe-core. [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) lists them with their licences, and what the plugin loads from the internet.
