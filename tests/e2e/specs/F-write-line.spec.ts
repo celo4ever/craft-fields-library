@@ -185,7 +185,7 @@ test('a problem added on an element at a breakpoint shows under its target, then
   const problem = page.locator('[data-fl-problems] [data-problem]', { hasText: MESSAGE });
   await expect(problem).toHaveCount(1);
   await expect(problem.locator('xpath=ancestor::*[@data-target][1]')).toHaveAttribute('data-target', 'preset');
-  await expect(problem.locator('.fl-ln-problem__where')).toHaveText('Element: Title (title) · Breakpoint: lg · Source: manual');
+  await expect(problem.locator('.fl-ln-problem__where')).toHaveText('Where: Title · lg');
   await expect(problem.locator('[data-link="editor"]')).toHaveAttribute('href', /\?node=title&breakpoint=lg$/);
 
   await pick(problem.locator('[data-field="target"]'), 'figma');
@@ -263,7 +263,7 @@ test('a problem reported in the editor\'s Review tab is on the selected element 
   await expect(tab.locator('[data-fl-review-status]')).toHaveText(/^Problem #\d+ added, to fix in the preset editor\.$/);
   const problem = tab.locator('[data-fl-problems] [data-problem]', { hasText: message });
   await expect(problem).toHaveCount(1);
-  await expect(problem.locator('.fl-ln-problem__where')).toHaveText('Element: Title (title) · Breakpoint: md · Source: manual');
+  await expect(problem.locator('.fl-ln-problem__where')).toHaveText('Where: Title · md');
   await expect(mark).toHaveText(new RegExp(`^\\s*${before + 1} to fix\\s*$`));
 
   await problem.locator('[data-action="dismiss"]').click();

@@ -24,7 +24,7 @@ After the severity and the code comes the element it's about, in brackets, as th
 You'll meet the same messages in other places too:
 
 - **`prepare.md`**, the checklist an import writes when its plan has errors, lists the design's missing steps in the method's order. An item marked **Check** is a warning.
-- **The review board** turns the plan's errors and warnings, and what measuring finds, into problems when you run **Check automatically** or the `figma/check` command. Notes never become problems.
+- **The review board** turns the plan's errors and warnings, and what measuring finds, into problems when you run **Check automatically** or the `figma/check` command. Notes never become problems. Each problem leads with its code's explanation from this page, what's wrong and what to do, and keeps the message itself under **Details**. So do the report it copies and the comment it sends to Figma.
 - **`figma/styles`** prints its own messages for a button or link set.
 - **Check Figma** and the `figma/sync` command warn about sets they can't read.
 

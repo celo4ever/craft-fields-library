@@ -139,14 +139,25 @@ final class FigmaCommentChannel implements Channel
     }
 
     // Pre:  $problem is a problem payload; $n its number in the comment
-    // Post: returns its block: «<n>. <first line>», its other lines indented, a «Fix:» line per line of its fix,
+    // Post: returns its block: for a code the guide explains, «<n>. <what is wrong>», «What to do: <fix>» and its message
+    //       after «Details:», in the guide's words with no code marks; else «<n>. <first line>»; its other lines
+    //       indented, a «Fix:» line per line of its fix,
     //       a reviewer's problem's author («Written by user #<id> in the CMS.»), and «Layer “<name>”: <link>» (or
     //       «Layer: <link>», «Layer “<name>”») when its layer is known. Every kind of line break splits a line, and the
     //       layer's name cannot close its quotes (Naming::quote())
     private static function block(int $n, array $problem, Links $links, ?\Closure $layerName): string
     {
         $message = self::lines($problem['message']);
-        $lines = ["{$n}. " . array_shift($message)];
+        $plain = $problem['plain'] ?? null;
+        if ($plain !== null) {
+            $lines = ["{$n}. " . str_replace('`', '', $plain['what'])];
+            if ($plain['fix'] !== null) {
+                $lines[] = '   What to do: ' . str_replace('`', '', $plain['fix']);
+            }
+            $lines[] = '   Details: ' . array_shift($message);
+        } else {
+            $lines = ["{$n}. " . array_shift($message)];
+        }
         foreach ($message as $line) {
             $lines[] = "   {$line}";
         }

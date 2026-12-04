@@ -346,7 +346,7 @@ describe('figma/review --send', function () {
         $line = new Line((new MemoryTables())->store());
         $ref = fl_cm_checked($line);
         [$figma] = fl_cm_rest([new Response(200, [], '{"id":"77"}')]);
-        $sent = FigmaController::sendFigma($line, new FigmaCommentChannel($figma, false, null, 833), $ref, fl_cm_links(), FL_LN_HANDLE, fl_cm_t());
+        $sent = FigmaController::sendFigma($line, new FigmaCommentChannel($figma, false, null, 1300), $ref, fl_cm_links(), FL_LN_HANDLE, fl_cm_t());
 
         expect($sent['lines'][0])->toBe(['home-entries: Figma comment 77 posted on “Entries showcase” with 2 problem(s), now sent.', false])
             ->and($sent['lines'][3])->toBe(['  2 problem(s) did not fit in the comment and stay open: send again to post them.', false])

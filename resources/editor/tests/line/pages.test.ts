@@ -415,12 +415,17 @@ describe('an item\'s review page', () => {
       ['importer', 'In the importer (10)', 10],
     ]);
     expect(text($(title, '.fl-ln-problem__code'))).toBe('fidelity.box.off');
-    expect(text($(title, '.fl-ln-problem__where'))).toBe('Element: Title (title) · Breakpoint: lg · Source: fidelity');
-    expect(text($(page, '[data-problem="1"] .fl-ln-problem__where'))).toBe('Element: the whole component · Source: contract');
+    expect(text($(title, '.fl-ln-problem__where'))).toBe('Where: Title · lg');
+    expect(text($(title, '.fl-ln-problem__technical'))).toBe('fidelity.box.off · Source: fidelity · Element: title');
+    expect(text($(page, '[data-problem="1"] .fl-ln-problem__where'))).toBe('Where: the whole component');
     expect($(title, '[data-link="editor"]').getAttribute('href')).toBe(ITEM.problems[9]!.editorUrl);
     expect(ITEM.problems[9]!.editorUrl).toContain('?node=title');
     expect($(title, '[data-link="figma-layer"]').getAttribute('href')).toBe(ITEM.problems[9]!.figmaUrl);
-    expect(text($(page, '[data-problem="1"] .fl-ln-problem__fix'))).toBe('Fix: Add “Thumbnail” to Mobile, hidden there.');
+    // The guide's words lead; the importer's message and fix wait under Details, closed.
+    expect(text($(page, '[data-problem="1"] [data-fl-problem-what]'))).toBe("A version's layers differ from the widest version's. A layer is missing, added, renamed, moved into another parent or of another kind. All the versions become one HTML tree, so they need the same layers.");
+    expect(text($(page, '[data-problem="1"] .fl-ln-problem__fix'))).toBe("What to do: Make every version the same tree, and hide in a version what it doesn't show instead of deleting it (steps S9 and S10).");
+    expect($(page, '[data-problem="1"] [data-fl-problem-details]').hasAttribute('open')).toBe(false);
+    expect(text($(page, '[data-problem="1"] [data-fl-problem-details]'))).toContain('Fix: Add “Thumbnail” to Mobile, hidden there.');
     expect(text($(page, '[data-fl-history] li'))).toContain('Checked: 14 added, 0 found again, 0 reopened, 0 resolved.');
     expect(text($(page, '[data-fl-history] li'))).toContain('the console');
   });
