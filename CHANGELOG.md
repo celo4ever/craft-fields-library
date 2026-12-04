@@ -5,6 +5,7 @@
 ## Unreleased
 
 ### Added
+- **A group in Figma can be a link.** A frame with the prototype **On click → Open link**, such as a logo made of a mark and a name or a card, imports as one link around its content, with a link field of its own that each list item fills apart. The design contract's rule C20 and the error `contract.link` (a link around a button or another link) describe it. A button's **Open link** URL becomes its preview.
 - **Figma's Glass imports as its lit edge.** A layer with Glass draws a thin white inner edge, brightest at the top left, the look measured nearest to Glass's own render, with the note `translate.effect.glass`; its frost and refraction, which Figma's REST API does not give, are not drawn. Until now the import left Glass out.
 - **A search box in the preset editor's panel.** Type a setting's name, such as `padding` or `colour`, and the panel shows only the settings that match, each in its section and open.
 - **Imported headers that react to scroll.** A Figma header with a `Scroll` property (`Top`, `Scrolled`) imports as a header that stays at the top of the page and takes its Scrolled look once the page has scrolled; the line `CMS: hide-on-scroll` also hides it while the page scrolls down. Both distances are options of each preset, as on the library's Nav. The design contract's rule C19 and step S12 say how to declare it.

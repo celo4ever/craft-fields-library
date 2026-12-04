@@ -6,6 +6,7 @@ use celo4ever\fieldslibrary\figma\extract\SetFingerprint;
 use celo4ever\fieldslibrary\figma\toolkit\Box;
 use celo4ever\fieldslibrary\figma\toolkit\CmsDeclaration;
 use celo4ever\fieldslibrary\figma\toolkit\Issues;
+use celo4ever\fieldslibrary\figma\toolkit\Links;
 use celo4ever\fieldslibrary\figma\toolkit\Naming;
 use celo4ever\fieldslibrary\figma\toolkit\TagMark;
 use celo4ever\fieldslibrary\figma\translate\Mapping;
@@ -157,6 +158,7 @@ final class Interpreter
         $nodes = Menu::mirror($nodes, $issues);
         $this->unmappedButtons($nodes, $snapshot, $nodeOverrides, $issues);
         $nodes = self::videoSlots($nodes, $issues);
+        $nodes = self::linkBoxes($nodes, $issues);
         self::undeclaredMedia($nodes, $issues);
         // A panel list's item k shows only in tab k: in the default version (tab 1) the others are hidden, so
         // they have no box to verify there.
@@ -323,6 +325,14 @@ final class Interpreter
             }
             if ($plays !== []) {
                 $entry['playTargets'] = array_keys($plays);
+            }
+            // A layer whose click opens a link (C20), in any version; linkBoxes() checks it once every node has its id.
+            foreach ($present as $layer) {
+                $href = self::opensLink($layer['node']);
+                if ($href !== null) {
+                    $entry['href'] = $href;
+                    break;
+                }
             }
             // The component properties a layer is connected to (C3): the same in every version, so the first
             // version that has them gives them.
@@ -561,6 +571,72 @@ final class Interpreter
                 continue;
             }
             $nodes[$id]['video'] ??= ['mode' => 'loop'];
+        }
+
+        return $nodes;
+    }
+
+    // Pre:  $node is a REST node
+    // Post: returns the URL its prototype opens on a click («On click → Open link», C20), made safe ('#' for one
+    //       Links::safe() refuses), or null when its click opens none
+    private static function opensLink(array $node): ?string
+    {
+        foreach ((array) ($node['interactions'] ?? []) as $interaction) {
+            if (!is_array($interaction) || ($interaction['trigger']['type'] ?? null) !== 'ON_CLICK') {
+                continue;
+            }
+            foreach ((array) ($interaction['actions'] ?? []) as $action) {
+                if (is_array($action) && ($action['type'] ?? null) === 'URL' && is_string($action['url'] ?? null)) {
+                    return Links::safe($action['url']) ?? '#';
+                }
+            }
+        }
+
+        return null;
+    }
+
+    // Pre:  $nodes is id => structure node, its video slots resolved (videoSlots()), a layer whose click opens a link
+    //       with its 'href' (nodes()); $issues the structure's issues
+    // Post: returns $nodes where a container with an 'href' is a link box (C20), drawn as one link around its
+    //       content; on the root, or on a box that is a play control or holds a button, a link, a play control or
+    //       another link box (a link inside a link), it is the error contract.link; a button's (C5) is its link's
+    //       preview URL, 'link', where it has none; on any other layer it is the warning interpret.link.role (a text
+    //       links through its hyperlink); none of them keeps its 'href'
+    private static function linkBoxes(array $nodes, Issues $issues): array
+    {
+        $interactive = static function (string $id) use (&$interactive, $nodes): bool {
+            foreach ($nodes[$id]['children'] ?? [] as $child) {
+                $node = $nodes[$child];
+                if ($node['role'] === 'button' || isset($node['link']) || isset($node['href']) || isset($node['play']) || $interactive($child)) {
+                    return true;
+                }
+            }
+
+            return false;
+        };
+        foreach ($nodes as $id => $node) {
+            if (!isset($node['href'])) {
+                continue;
+            }
+            if ($node['role'] === 'button') {
+                $nodes[$id]['link'] ??= $node['href'];
+                unset($nodes[$id]['href']);
+            } elseif ($node['role'] !== 'container') {
+                unset($nodes[$id]['href']);
+                $issues->add('interpret.link.role', Issues::WARNING, (string) $id,
+                    "“{$node['label']}”'s prototype opens a link, but only a frame or a button opens one: it is imported as the {$node['role']} it is (C20 · S6).",
+                    ['rule' => 'C20', 'step' => 'S6', 'fix' => $node['role'] === 'text'
+                        ? 'Give the text a hyperlink instead (select it, then Link in Figma), or put it in a frame with the «On click → Open link» prototype.'
+                        : 'Put the layer in a frame and give the frame the «On click → Open link» prototype.']);
+            } elseif ($node['parent'] === null || isset($node['play']) || $interactive((string) $id)) {
+                unset($nodes[$id]['href']);
+                $issues->add('contract.link', Issues::ERROR, (string) $id, $node['parent'] === null
+                    ? "“{$node['label']}” is the component's root, and its prototype opens a link: a section is no link (C20 · S6)."
+                    : "“{$node['label']}”'s prototype opens a link, and it is or holds a button, a link or a play control: a link cannot hold another (C20 · S6).",
+                    ['rule' => 'C20', 'step' => 'S6', 'fix' => $node['parent'] === null
+                        ? 'Give the «On click → Open link» prototype to a frame inside the component instead.'
+                        : 'Take the prototype off the frame, or move the buttons, links and play controls out of it.']);
+            }
         }
 
         return $nodes;
