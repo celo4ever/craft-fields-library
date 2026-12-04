@@ -114,7 +114,7 @@ describe('the import catalogue', function () {
             ->and($warnings[8])->toEndWith('its source has no Figma file key.');
     });
 
-    it('reads the installed Home imports as one file of four modules and two globals', function () {
+    it('reads the installed Home imports as one file of four modules and three globals', function () {
         $packages = [];
         foreach (glob(fl_fg_fixture('home-*/expected/package/*'), GLOB_ONLYDIR) ?: [] as $dir) {
             $manifest = require "{$dir}/component.php";
@@ -127,9 +127,9 @@ describe('the import catalogue', function () {
         expect($catalog->imports())->toHaveCount(1)
             ->and($catalog->warnings())->toBe([])
             ->and($import['name'])->toBe('Fields Library — Editor style guide')
-            ->and($import['lastModified'])->toBe('2026-11-15T14:08:37Z')
-            ->and(array_column($import['components'], 'handle'))->toBe(['home-closing-cta', 'home-entries', 'home-footer', 'home-hero', 'home-nav', 'home-teaser'])
-            ->and($categories)->toBe(['modules' => 4, 'globals' => 2])
+            ->and($import['lastModified'])->toBe('2026-12-04T13:21:13Z')
+            ->and(array_column($import['components'], 'handle'))->toBe(['home-closing-cta', 'home-entries', 'home-footer', 'home-header', 'home-hero', 'home-nav', 'home-teaser'])
+            ->and($categories)->toBe(['modules' => 4, 'globals' => 3])
             ->and(array_column($import['components'], 'nodeId', 'handle')['home-hero'])->toBe('92:30');
     });
 });
