@@ -218,6 +218,21 @@ describe('brand fonts', function () {
             ->and(BrandFonts::list($upload))->toBe([['slug' => 'principal', 'family' => 'Manrope', 'source' => 'upload', 'href' => null]]);
     });
 
+    it('asks for a weight outside 400-700 that a style or a mark draws at in a request of its own, which Google may refuse alone', function () {
+        $model = fl_brand_model(static function (array $m): array {
+            $m = BrandEdits::set($m, 'fonts', 'principal', ['source' => 'google', 'family' => 'Open Sans']);
+            $style = $m['textStyles'][0]['slug'];
+
+            return BrandEdits::set($m, 'textStyles', $style, ['weight' => 200]);
+        });
+        $tags = explode("\n", BrandFonts::tags($model));
+
+        expect(BrandFonts::extraWeights($model))->toBe(['Open Sans' => [200]])
+            ->and($tags[2])->toBe('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&amp;display=swap">')
+            ->and($tags[3])->toBe('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@200&amp;display=swap">')
+            ->and(BrandFonts::extraWeights(fl_brand_model(static fn (array $m): array => BrandEdits::set($m, 'fonts', 'principal', ['source' => 'google', 'family' => 'Open Sans']))))->toBe([]);
+    });
+
     it('asks for the optical size axis of a family that has one, its whole range with each weight (font-axes.json)', function () {
         $google = static fn (string $family): ?string => BrandFonts::list(fl_brand_model(static fn (array $m): array => BrandEdits::set($m, 'fonts', 'principal', ['family' => $family, 'source' => 'google'])))[0]['href'];
 
