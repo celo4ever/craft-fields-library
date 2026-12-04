@@ -150,6 +150,26 @@ it('saves a free page as a template body: one slot per Section and block, each o
     ]);
 });
 
+it('leaves a page\'s disabled Sections and blocks out of a template made from it, and counts them', function () {
+    $page = [
+        ['value' => FL_LCK_PRESET, 'enabled' => true, 'modules' => [
+            ['component' => 'hero', 'value' => null, 'enabled' => true],
+            ['component' => 'faqs', 'value' => null, 'enabled' => false],
+        ]],
+        ['value' => FL_LCK_PRESET, 'enabled' => false, 'modules' => [['component' => 'pricing', 'value' => null, 'enabled' => true]]],
+        ['value' => '', 'enabled' => true, 'modules' => [['component' => 'cta', 'value' => null, 'enabled' => true]]],
+    ];
+    $defaults = ['section' => '33333333-3333-4333-8333-333333333333', 'hero' => '44444444-4444-4444-8444-444444444444', 'cta' => '55555555-5555-4555-8555-555555555555'];
+    $body = \celo4ever\fieldslibrary\templates\TemplateFromPage::body('Home page', $page, static fn (string $component): ?string => $defaults[$component] ?? null, []);
+
+    expect($body['sections'])->toBe([
+        ['preset' => FL_LCK_PRESET, 'modules' => [['component' => 'hero', 'preset' => '44444444-4444-4444-8444-444444444444']]],
+        ['preset' => '33333333-3333-4333-8333-333333333333', 'modules' => [['component' => 'cta', 'preset' => '55555555-5555-4555-8555-555555555555']]],
+    ])
+        ->and(\celo4ever\fieldslibrary\templates\TemplateFromPage::hidden($page))->toBe(2)
+        ->and(\celo4ever\fieldslibrary\templates\TemplateFromPage::hidden(fl_lck_page()))->toBe(0);
+});
+
 it('writes each template at its own path, where its Project Config handler listens, and removes it there', function () {
     [$manager, $store] = fl_tpl_manager();
     $first = $manager->save(fl_tpl_body())->data;

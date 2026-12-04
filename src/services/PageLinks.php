@@ -119,7 +119,8 @@ final class PageLinks
     }
 
     // Pre:  Craft is bootstrapped; $page is a page entry (the canonical page, or a draft of it)
-    // Post: returns its Sections as LinkCheck reads them, disabled ones included: [{value, modules: [{component, value}]}]
+    // Post: returns its Sections as LinkCheck reads them, disabled ones included, each Section and block saying whether
+    //       it shows (enabled, and enabled on the page's site): [{value, enabled, modules: [{component, value, enabled}]}]
     public static function structure(Entry $page): array
     {
         $engine = BaseFields::instance()->service(Renderer::SERVICE_ID, Renderer::class)->getEngine();
@@ -135,12 +136,19 @@ final class PageLinks
             foreach (self::blocks($block, $modulesField) as $module) {
                 $definition = $engine->componentForEntryType((string) $module->getType()->handle);
                 $field = $definition?->craft()['presetField'];
-                $modules[] = ['component' => $definition?->handle() ?? '', 'value' => $field === null ? null : $module->getFieldValue($field)];
+                $modules[] = ['component' => $definition?->handle() ?? '', 'value' => $field === null ? null : $module->getFieldValue($field), 'enabled' => self::shows($module)];
             }
-            $sections[] = ['value' => $block->getFieldValue($sectionField), 'modules' => $modules];
+            $sections[] = ['value' => $block->getFieldValue($sectionField), 'enabled' => self::shows($block), 'modules' => $modules];
         }
 
         return $sections;
+    }
+
+    // Pre:  $block is a Section or a block of a page
+    // Post: returns whether it shows: enabled, and enabled on its site
+    private static function shows(Entry $block): bool
+    {
+        return $block->enabled && $block->getEnabledForSite() !== false;
     }
 
     // Pre:  $owner is an entry whose layout may hold the Matrix field $field
@@ -324,8 +332,10 @@ final class PageLinks
     }
 
     // Pre:  Craft is bootstrapped; $page is a canonical page
-    // Post: saves the free page's Sections and blocks as a new template named $name (TemplateFromPage), then links the
-    //       page to it, and returns the template; fails as link() and TemplateManager::save() do
+    // Post: saves the free page's Sections and blocks that show as a new template named $name (TemplateFromPage) and
+    //       returns it; links the page to it when nothing of it is hidden, and otherwise leaves it free, with a warning
+    //       that says so, since a linked page holds its template's slots hidden ones included (LinkCheck); fails as link()
+    //       and TemplateManager::save() do
     public static function templateFromPage(Entry $page, string $name): Outcome
     {
         $refusal = self::refusal($page, false);
@@ -334,10 +344,15 @@ final class PageLinks
         }
         $templates = BaseFields::templatesService();
         $presets = BaseFields::presetsService();
-        $body = TemplateFromPage::body(trim($name) === '' ? (string) $page->title : trim($name), self::structure($page), static fn (string $component): ?string => $presets->defaultFor($component)?->uid, array_map(static fn (Template $t): string => $t->handle, $templates->all()));
+        $structure = self::structure($page);
+        $body = TemplateFromPage::body(trim($name) === '' ? (string) $page->title : trim($name), $structure, static fn (string $component): ?string => $presets->defaultFor($component)?->uid, array_map(static fn (Template $t): string => $t->handle, $templates->all()));
         $saved = $templates->getManager()->save($body);
         if (!$saved->ok || !$saved->data instanceof Template) {
             return $saved;
+        }
+        $hidden = TemplateFromPage::hidden($structure);
+        if ($hidden > 0) {
+            return Outcome::success($saved->data, [ValidationOutcome::warning('template', 'not_linked', Craft::t('fields-library', 'The template {template} was made from the enabled Sections and blocks. This page was not linked to it, since it has {count, plural, =1{one disabled Section or block: delete or enable it} other{# disabled Sections or blocks: delete or enable them}}, then link the page with «Link to this template».', ['template' => $saved->data->name, 'count' => $hidden]))]);
         }
         $linked = self::link($page, $saved->data);
 

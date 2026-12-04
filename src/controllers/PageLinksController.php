@@ -121,7 +121,8 @@ class PageLinksController extends Controller
     }
 
     // Pre:  $outcome is a page action's
-    // Post: answers it: the page's {id, cpEditUrl} (or the template's {uid, name}) on success, else its errors
+    // Post: answers it: the page's {id, cpEditUrl} (or the template's {uid, name}) on success, with its warnings, else its
+    //       errors
     private function answer(Outcome $outcome): Response
     {
         if (!$outcome->ok) {
@@ -131,7 +132,7 @@ class PageLinksController extends Controller
             ? ['id' => (int) $outcome->data->id, 'cpEditUrl' => $outcome->data->getCpEditUrl()]
             : ['uid' => $outcome->data->uid ?? null, 'name' => $outcome->data->name ?? null];
 
-        return $this->envelope(['status' => 200, 'body' => ApiEnvelope::success($data)]);
+        return $this->envelope(['status' => 200, 'body' => ApiEnvelope::success($data, $outcome->warnings)]);
     }
 
     // Pre:  $result is ['status', 'body']

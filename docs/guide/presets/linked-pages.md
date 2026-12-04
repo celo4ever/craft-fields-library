@@ -12,7 +12,7 @@ There are three ways to link a page:
 
 - **New page from template.** On a saved template's page, this makes a page that follows the template, with an empty Section and block for each of the template's. It opens in the entry editor, where you write its title and content, then enable and save it.
 - **Link.** A page's **Template** field, right under its title, lists the templates with the same Sections and blocks in the same order. Choose one and click **Link to this template**.
-- **Make a template from this page.** In the same field, this saves the page's Sections and presets as a new template and links the page to it. It's the way to make an existing page, such as your home page, follow a template.
+- **Make a template from this page.** In the same field, this saves the page's Sections and presets as a new template and links the page to it. It's the way to make an existing page, such as your home page, follow a template. Disabled Sections and blocks stay out of the template, and a page that has some stays free, with a notice: delete or enable them, then link it with **Link to this template**.
 
 A page with a draft can't be linked, detached or made into a template. Save or discard the draft first.
 
