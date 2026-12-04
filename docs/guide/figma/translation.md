@@ -119,6 +119,14 @@ That's also why an instance must keep its set's look. In a component, you can ch
 
 An instance of a set that isn't declared a button or a link isn't a button, whatever its name. A set whose name reads like one but isn't, such as a card called "CTA card", says so with the line `CMS: container`, so it stays a card, built from its own layers. Without any of those lines, the import stops until the set says which it is.
 
+## A frame that opens a link becomes one link
+
+Some links are a group of layers rather than a button: a logo made of a mark and a name that links to the home page, or a card that links to its article. Give that frame the prototype **On click → Open link**, with the URL it should open. The import draws the frame as one link around everything inside it, and gives the component a link field of its own, named after the frame, such as **Brand link**. In a list of cards, each card gets its own link field, and each starts with the URL its own prototype opens.
+
+The URL in Figma is only the preview: an editor sets the real one in the entry. While the field is empty, the frame shows as it is, without a link.
+
+A link can't hold another link or a button, so a frame with the prototype must not hold a button, a linked text or a video's play button, and the component's own root can't have it either. For a text, use a hyperlink instead (select the text, then **Link**). A button with an **Open link** prototype stays the button it is, and its URL becomes the button's preview.
+
 ## Repeated instances become lists
 
 When a frame holds two or more instances of one component side by side, such as three cards in a `Cards` frame, they become a list. The list is a field named after the frame, and each item gets the fields of the item component's own properties. Editors add items with the list's **New …** button, named after the item component, such as **New card**, then remove and reorder them, and the template renders each one the same way.

@@ -177,6 +177,18 @@ Nothing of the scroll is imported until it's fixed.
 
 **Fix it in Figma:** give every version a `Scrolled` variant with the same layers as its `Top` one, changing only how the header looks once the page has scrolled (its fill, its shadow), as step S12 describes.
 
+### `contract.link`
+
+A layer's **On click → Open link** prototype can't become a link where it is. That happens when any of these is true:
+
+- the layer is the component's root: a section isn't a link;
+- the frame holds a button, a linked text or a video's play button, or another frame that opens a link, since a link can't hold another;
+- the frame is itself a video's play button.
+
+No link is made until it's fixed.
+
+**Fix it in Figma:** give the prototype to a frame inside the component that holds only texts, images and icons, or move the buttons and links out of the frame.
+
 ### `model.handle.long`
 
 A handle the import makes in Craft, such as a list's field or its item type, would be longer than the 64 characters Craft stores. The import makes it from the component's handle and the names of its list frames and item components, so a long name gives a long handle.
@@ -247,6 +259,7 @@ These come from the same check as the errors above, but the import goes on. The 
 | `interpret.layout.none` | A note that a container has no auto layout in a version. `contract.layout` asks for it. | Give it auto layout. |
 | `interpret.heading.none` | A note that no text is marked as a heading, so every text is a paragraph. | Mark the heading's layer, such as `Title #h2`, if the section has one. |
 | `interpret.media.undeclared` | A layer is named like an image or a video, such as `Video placeholder`, but it's a drawing, with no image or video fill, so it imports as that drawing and an editor can't put media there. | If an editor should change it, give the layer an image fill, either the poster or a sample. It then imports as a media field that takes an image or a video. If it's only a drawing, leave it. |
+| `interpret.link.role` | A text, an image, an icon or a shape has an **Open link** prototype, but only a frame or a button opens a link, so it imports as it is, without the link. | For a text, add a hyperlink instead. For anything else, put it in a frame and give the frame the prototype. |
 | `interpret.video.target` | A layer's **Play video** prototype points at a layer that isn't in this component or has no image or video fill, so no video is made and the control imports as a drawing. | Point the prototype at the video's layer, or give that layer an image fill, its poster. |
 | `interpret.video.no_fill` | A layer is marked `#video` but has no image or video fill, so no video is made. | Give the layer an image fill (its poster) or a video fill, or take the mark out. |
 

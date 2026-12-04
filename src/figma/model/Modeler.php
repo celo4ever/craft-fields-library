@@ -134,6 +134,26 @@ final class Modeler
                     $draft->lists[$listId]['fields'][] = $field;
                 }
             }
+            if (is_string($node['href'] ?? null)) {
+                // A box whose click opens a link (C20): a link field beside its content, its preview the URL Figma
+                // opens.
+                $label = "{$node['label']} link";
+                $used = $listId === null ? $draft->taken : array_column($draft->lists[$listId]['fields'], 'handle');
+                $handle = Naming::unique(self::handleOf($label), $used, true);
+                $key = Naming::unique($handle, $keys);
+                $keys[] = $key;
+                $box = ['kind' => 'link', 'label' => $label, 'handle' => $handle, 'node' => $node['id'], 'box' => true, 'placeholder' => ['label' => (string) $node['label'], 'url' => $node['href']]];
+                $field = ['handle' => $handle, 'label' => $label, 'kit' => 'link', 'field' => PackageModel::KIT['link']];
+                if ($listId === null) {
+                    $draft->taken[] = $handle;
+                    $draft->props[$key] = $box;
+                    $draft->fields[] = $field;
+                } else {
+                    $draft->listProps[$listId]['items'][$key] = $box;
+                    $draft->itemKeys[$listId][] = $key;
+                    $draft->lists[$listId]['fields'][] = $field;
+                }
+            }
             $kind = match ($node['role']) {
                 'text' => 'text',
                 'button' => 'link',
@@ -540,6 +560,11 @@ final class Modeler
                 if ($sub['kind'] === 'switch') {
                     // Each item's own switch: whether its layer shows in that item (a row's check or cross).
                     $object[$key] = $item['shown'][$sub['node']] ?? $sub['placeholder'];
+                    continue;
+                }
+                if ($sub['box'] ?? false) {
+                    // Each item's box opens its own link (C20).
+                    $object[$key] = ['url' => $item['links'][$sub['node']] ?? $sub['placeholder']['url']] + $sub['placeholder'];
                     continue;
                 }
                 $placeholder = self::placeholder($sub['kind'], $item['content'][$key] ?? null, $sub['label'], ['text' => $item['texts'][$key] ?? [], 'link' => $item['links'][$key] ?? null] + $byId[$key]);

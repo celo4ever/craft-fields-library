@@ -485,6 +485,9 @@ final class PackageBuilder
                 } elseif (in_array($prop['kind'], ['poster', 'captions', 'videoMode', 'videoLink'], true)) {
                     // A video slot's other parts: its media prop names them (Modeler::videoParts()).
                     continue;
+                } elseif ($prop['box'] ?? false) {
+                    // A link box (C20): its container is the link around its content (container()).
+                    $byId[$prop['node']]['href'] = (string) $key;
                 } elseif (isset($prop['background'])) {
                     $byId[$prop['node']]['background'] = ['key' => (string) $key, 'fit' => $prop['background']];
                 } else {
@@ -625,6 +628,11 @@ final class PackageBuilder
             $hash = [...$hash, "'data-fl-video-play': true", "'aria-controls': 'fl-' ~ meta.component ~ '-' ~ meta.blockId ~ '-" . self::videoKey($byId[$node['play']]) . "'", "'aria-label': 'Play video'|t('fields-library')"];
         }
         $attrs = $hash === [] ? "fl.attrs(c, '{$id}')" : "fl.attrs(c, '{$id}', {" . implode(', ', $hash) . '})';
+        if (isset($node['href'])) {
+            // A link box (C20) takes its link's href, target and rel besides its own hooks.
+            $link = "{$scope}.{$node['href']}.attrs()";
+            $node['linkAttrs'] = "fl.attrs(c, '{$id}', " . ($hash === [] ? $link : '{' . implode(', ', $hash) . "}|merge({$link})") . ')';
+        }
         $plays = isset($node['play']) ? [self::playCondition($byId[$node['play']], $scope)] : [];
         $when = static function (string ...$conditions) use ($guard, $id, $switch): string {
             $all = array_merge($guard ? ["c.visible('{$id}')"] : [], $switch, $conditions);
@@ -778,7 +786,8 @@ final class PackageBuilder
         };
     }
 
-    // Pre:  $node is a container; $scope as markup(); $attrs its fl.attrs() call
+    // Pre:  $node is a container, a link box with its 'href' prop key and 'linkAttrs' (element()); $scope as markup();
+    //       $attrs its fl.attrs() call
     // Post: returns its element with its children's markup
     private static function container(array $node, array $byId, int $depth, string $scope, string $attrs): string
     {
@@ -806,7 +815,16 @@ final class PackageBuilder
             }
         }
 
-        return "{$pad}<{$open} {{ {$attrs} }}>" . ($inner === [] ? '' : "\n" . implode("\n", $inner) . "\n{$pad}") . "</{$tag}>";
+        $start = "<{$open} {{ {$attrs} }}>";
+        $end = "</{$tag}>";
+        if (isset($node['href'])) {
+            // A link box (C20) is one link around its content while its link has a URL, else the box it is.
+            $linked = "{$scope}.{$node['href']} and {$scope}.{$node['href']}.url";
+            $start = "{% if {$linked} %}<a {{ {$node['linkAttrs']} }}>{% else %}{$start}{% endif %}";
+            $end = "{% if {$linked} %}</a>{% else %}{$end}{% endif %}";
+        }
+
+        return $pad . $start . ($inner === [] ? '' : "\n" . implode("\n", $inner) . "\n{$pad}") . $end;
     }
 
     // Pre:  $slot is a video slot node, its 'video' set by build()
