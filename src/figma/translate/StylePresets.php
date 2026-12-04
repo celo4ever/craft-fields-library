@@ -34,7 +34,9 @@ final class StylePresets
         }
         $nodes = [];
         $tree = array_column($default['nodes'], null, 'id');
-        foreach (array_keys($defaultStyles['nodes']) as $id) {
+        foreach (array_keys($defaultStyles['nodes']) as $key) {
+            // A node id of digits only is an integer key once in an array.
+            $id = (string) $key;
             if (isset($styles['nodes'][$id])) {
                 $nodes[$id] = $styles['nodes'][$id];
                 continue;
