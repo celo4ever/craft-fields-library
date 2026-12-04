@@ -33,6 +33,24 @@ final class PackageBuilder
 
     public const PRESET = 'default';
 
+    // A header that scrolls (DESIGN-CONTRACT C19): how far the page scrolls before it takes its Scrolled look and,
+    // scrolling down, its Hidden on scroll look, as the library's nav offers them (its scrolledAfter and hideAfter); the
+    // runtime reads them from the root's hooks (resources/runtime/HOOKS.md §1.1).
+    private const SCROLL_OPTIONS = [
+        'scrolledAfter' => [
+            'label' => 'Scrolled after',
+            'values' => [['value' => '0', 'label' => '0 px'], ['value' => '20', 'label' => '20 px'], ['value' => '50', 'label' => '50 px'], ['value' => '100', 'label' => '100 px'], ['value' => '200', 'label' => '200 px']],
+            'default' => '20',
+            'section' => 'interactions',
+        ],
+        'hideAfter' => [
+            'label' => 'Hide on scroll after',
+            'values' => [['value' => '80', 'label' => '80 px'], ['value' => '160', 'label' => '160 px'], ['value' => '320', 'label' => '320 px'], ['value' => '640', 'label' => '640 px']],
+            'default' => '80',
+            'section' => 'interactions',
+        ],
+    ];
+
     // The import's corrections (docs/figma/CONTRACTS.md §7): they live in the package beside what Build writes,
     // and only a person writes them.
     public const OVERRIDES = 'overrides.json';
@@ -107,13 +125,13 @@ final class PackageBuilder
         $sortOrder = 2;
         foreach ($styles['presets'] ?? [] as $preset => $spec) {
             $lock['presets'][$preset] = $spec['versions'];
-            $presets["presets/{$preset}.json"] = self::preset($structure['handle'], $preset, $spec['name'], $spec['nodes'], $sortOrder++, false, $sampleUids);
+            $presets["presets/{$preset}.json"] = self::preset($structure['handle'], $preset, $spec['name'], $spec['nodes'], $sortOrder++, false, $sampleUids, self::optionDefaults($structure));
         }
 
         return [
             'component.php' => self::manifest($structure, $styles, $content, $samples),
             'templates/' . self::VARIANT . '.twig' => self::template($structure, $content, $styles),
-            'presets/' . self::PRESET . '.json' => self::preset($structure['handle'], self::PRESET, $structure['style']['name'] ?? 'Default', $styles['nodes'], 1, true, $sampleUids),
+            'presets/' . self::PRESET . '.json' => self::preset($structure['handle'], self::PRESET, $structure['style']['name'] ?? 'Default', $styles['nodes'], 1, true, $sampleUids, self::optionDefaults($structure)),
             ...$presets,
             ...$sampleFiles,
             'content-model.json' => Artifact::encode(self::contentModel($content)),
@@ -243,6 +261,7 @@ final class PackageBuilder
             ],
             'props' => $props,
             'samples' => $samples,
+        ] + (isset($structure['scroll']) ? ['options' => array_map(static fn (array $option): array => $option + ['node' => $structure['root']], self::SCROLL_OPTIONS)] : []) + [
             'variants' => [
                 self::VARIANT => ['label' => 'Default', 'nodes' => [self::manifestNode($byId[$structure['root']], $byId, $styles, $content['form'] ?? null)]],
             ],
@@ -436,6 +455,9 @@ final class PackageBuilder
     private static function template(array $structure, array $content, array $styles = []): string
     {
         $byId = array_column($structure['nodes'], null, 'id');
+        if (isset($structure['scroll'])) {
+            $byId[$structure['root']]['scrollHooks'] = true;
+        }
         // A text whose lists Translate styles prints its elements through their nodes (Translator::lists()), and an
         // icon draws each drawing Translate gives a node of its own (Translator::drawings()).
         foreach ($styles['nodes'] ?? [] as $id => $part) {
@@ -592,6 +614,11 @@ final class PackageBuilder
             // The panel is open while the runtime marks it (data-fl-open), or the editor previews it open; closed, it
             // takes its preset's Closed look (Translate's menuPanel()).
             $hash = ['id: menuId', "'data-fl-open': menuOpen ?: null", "'data-fl-pinned': menuOpen ? 'menuOpen' : false"];
+        }
+        if ($node['scrollHooks'] ?? false) {
+            // A header that scrolls (C19) carries the nav's hooks (resources/runtime/HOOKS.md §1.1): the runtime marks
+            // it Scrolled and Hidden on scroll past its preset's distances.
+            $hash = [...$hash, "'data-fl-nav': true", "'data-fl-nav-scrolled-after': o.scrolledAfter", "'data-fl-nav-hide-after': o.hideAfter"];
         }
         if (isset($node['play'])) {
             // A video slot's play control (C17, resources/runtime/HOOKS.md §video): it starts its video.
@@ -810,10 +837,18 @@ final class PackageBuilder
 
 
 
-    // Pre:  $nodes are styles nodes ({style, ref, stateRefs?}) of component $component; $samples is node => sample uid
+    // Pre:  $structure is a figma-structure@1 document
+    // Post: returns its presets' options: a header that scrolls takes the defaults of SCROLL_OPTIONS (C19); [] otherwise
+    private static function optionDefaults(array $structure): array
+    {
+        return isset($structure['scroll']) ? array_map(static fn (array $option): string => $option['default'], self::SCROLL_OPTIONS) : [];
+    }
+
+    // Pre:  $nodes are styles nodes ({style, ref, stateRefs?}) of component $component; $samples is node => sample uid;
+    //       $options option => value
     // Post: returns the preset file $handle (ShippedPresets' shape): the default one is 'default' and the
     //       default preset; a style variant's is named after its options (I4i)
-    private static function preset(string $component, string $handle, string $name, array $nodes, int $sortOrder, bool $isDefault, array $samples = []): string
+    private static function preset(string $component, string $handle, string $name, array $nodes, int $sortOrder, bool $isDefault, array $samples = [], array $options = []): string
     {
         $settingsNodes = [];
         foreach ($nodes as $id => $node) {
@@ -837,7 +872,7 @@ final class PackageBuilder
             'uid' => StableUid::forComponentPreset($component, $handle),
             'sortOrder' => $sortOrder,
             'isDefault' => $isDefault,
-            'settings' => ['nodes' => $settingsNodes ?: new \stdClass(), 'toggles' => new \stdClass(), 'options' => new \stdClass(), 'refs' => new \stdClass(), 'samples' => $samples ?: new \stdClass()],
+            'settings' => ['nodes' => $settingsNodes ?: new \stdClass(), 'toggles' => new \stdClass(), 'options' => $options ?: new \stdClass(), 'refs' => new \stdClass(), 'samples' => $samples ?: new \stdClass()],
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) . "\n";
     }
 }

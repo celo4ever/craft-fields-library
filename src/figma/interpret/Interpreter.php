@@ -72,6 +72,8 @@ final class Interpreter
 
     private readonly Menu $menu;
 
+    private readonly Scroll $scroll;
+
     // Pre:  $versions maps a design system's version option names to registry breakpoints (map.json's
     //       'versions', D7), or [] for Versions::VERSION_BREAKPOINTS alone; $mapping is map.json (none by default)
     // Post: the interpreter reads versions through them (Versions), and takes as buttons the instances $mapping
@@ -84,6 +86,7 @@ final class Interpreter
         $this->itemHovers = new ItemHovers($this->layers);
         $this->tabs = new Tabs($this->versions, $this->layers);
         $this->menu = new Menu($this->versions, $this->layers, $this->tabs);
+        $this->scroll = new Scroll($this->versions, $this->layers);
     }
 
     // Pre:  $snapshot is a figma-snapshot@1 document; $handle is the component handle and $name its display
@@ -91,7 +94,7 @@ final class Interpreter
     //       $style is a style combination of styleVariants() ({<property>: option}), or [] for the default
     // Post: returns the figma-structure@1 document: {schema, handle, name, source, versions {<bp>: nodeId},
     //       root, nodes (pre-order), issues}: source.fingerprint is the snapshot's, or SetFingerprint::of() it
-    //       when it has none; with 'style' {name, properties} when the component has style properties (I4i); a node that changes in the component's hover variant has 'hover', and the
+    //       when it has none; with 'style' {name, properties} when the component has style properties (I4i); a header that scrolls (C19) has 'scroll' {property, options, hide} and its root 'scrolled' (Scroll); a node that changes in the component's hover variant has 'hover', and the
     //       document 'hover' {transition {type, ms, easing}} when the version's prototype animates into it; a set
     //       with no variant (no component in it) has no version and no node, and the error interpret.versions.none
     public function interpret(array $snapshot, string $handle, string $name, array $overrides = [], array $style = []): array
@@ -123,6 +126,7 @@ final class Interpreter
         $layers = $tabs['layers'] ?? $layers;
         $menu = $this->menu->read($snapshot, $style, $nodeOverrides, $layers, $issues);
         $layers = $menu['layers'] ?? $layers;
+        $scroll = $this->scroll->read($snapshot, $style, $nodeOverrides, $layers, $issues);
         $reference = (string) array_key_last($versions);
         // The widest version's whole tree, hidden layers included, orders the union as Figma does: a layer only a
         // narrower version shows (a phone's menu) keeps its place among its siblings.
@@ -143,6 +147,9 @@ final class Interpreter
         }
         if ($menu !== null) {
             $nodes = Menu::mark($nodes, $tree, $menu, $snapshot);
+        }
+        if ($scroll !== null) {
+            $nodes = Scroll::mark($nodes, $tree, $scroll, $snapshot, $issues);
         }
         $nodes = Lists::collapse($nodes, $issues);
         $nodes = Menu::mirror($nodes, $issues);
@@ -182,6 +189,7 @@ final class Interpreter
             'versions' => array_map(static fn (array $variant): string => $variant['nodeId'], $versions),
         ] + self::styleOf($snapshot, $style) + self::properties($snapshot) + ($tabs === null ? [] : ['tabs' => ['property' => $tabs['property'], 'options' => $tabs['options'], 'activation' => $tabs['activation']] + ($tabs['transition'] === null ? [] : ['transition' => $tabs['transition']])])
             + ($menu === null ? [] : ['menu' => ['property' => $menu['property'], 'options' => $menu['options']] + array_filter(['transition' => $menu['transition'], 'closing' => $menu['closing']], static fn (?array $animation): bool => $animation !== null)])
+            + ($scroll === null ? [] : ['scroll' => ['property' => $scroll['property'], 'options' => $scroll['options'], 'hide' => $scroll['hide']]])
             + ($hoverTransition === null ? [] : ['hover' => ['transition' => $hoverTransition]])
             + (self::isGlobal($snapshot) ? ['global' => true] : []) + [
             'root' => self::ROOT_ID,
