@@ -13,8 +13,10 @@
 //
 // A fresh install can create only the field types the plugin requires: Craft's own (CKEditor's included) and its
 // own. A field of another plugin the reference site added to the model's layouts (SEOmatic's SEO Settings, which a
-// site builder puts on the page types) stays the site's: its element leaves the layout. A tab with no element left
-// leaves too, so a fresh install never shows an empty tab.
+// site builder puts on the page types) stays the site's: its element leaves the layout. So does a field of the site's
+// own, which the kit's naming tells apart: every kit field's handle starts with KIT_FIELD_PREFIX (the reference site's
+// Header field on its pages, headerPreset, is its own). A tab with no element left leaves too, so a fresh install
+// never shows an empty tab.
 
 use celo4ever\fieldslibrary\install\ContentModel;
 use celo4ever\fieldslibrary\packages\PackageModel;
@@ -30,6 +32,7 @@ const EXCLUDED_FIELDS = ['fl_brands_versions', 'fl_date', 'fl_footer_versions', 
 const EXCLUDED_ENTRY_TYPES = ['fl_brands_one_column', 'fl_brands_two_column', 'fl_brands_three_column', 'fl_feature_1', 'home'];
 const EXCLUDED_ELEMENTS = ['fl_footer' => ['fl_show_social', 'fl_show_column', 'fl_show_social_privacy']];
 const BUNDLED_TYPE_PREFIXES = ['craft\\', 'celo4ever\\fieldslibrary\\'];
+const KIT_FIELD_PREFIX = 'fl_';
 
 // Pre:  $message describes why the build stops
 // Post: prints it to stderr and exits with status 1
@@ -71,6 +74,9 @@ foreach ($fields as $uid => $field) {
     $type = (string) ($field['type'] ?? '');
     if (array_filter(BUNDLED_TYPE_PREFIXES, static fn (string $prefix): bool => str_starts_with($type, $prefix)) === []) {
         fwrite(STDOUT, sprintf("  leave %s: another plugin's field (%s)\n", $field['handle'], $type));
+        unset($fields[$uid]);
+    } elseif (!str_starts_with((string) $field['handle'], KIT_FIELD_PREFIX)) {
+        fwrite(STDOUT, sprintf("  leave %s: the site's own field\n", $field['handle']));
         unset($fields[$uid]);
     }
 }
