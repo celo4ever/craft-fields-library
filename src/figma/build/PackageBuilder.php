@@ -647,8 +647,11 @@ final class PackageBuilder
                 ? $pad . $wrap($when($value), "{% include '_fl/_fragments/link.twig' with {c: c, fl: fl, meta: meta, id: '{$id}', link: {$value}} only %}")
                 : $pad . $wrap($when("{$value} is not empty"), '<' . self::tagOf($node) . " {{ {$attrs} }}>{{ " . self::print($node, $value) . ' }}</' . self::tagOf($node) . '>'),
             'button' => $pad . $wrap($when($value), "{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: '{$id}', link: {$value}} only %}"),
+            // A video slot on an image layer is its box, holding the video and its pause control as the nodes
+            // Translator::imageVideo() writes (<id>.video, .video.pause), as the image fragment draws a video asset:
+            // given the box's own id, the fragment finds no pause control and plays a loop as a player.
             'image' => $pad . $wrap($when(), isset($node['video'])
-                ? self::videoInclude($node, $scope, "id: '{$id}'")
+                ? "<div {{ {$attrs} }}>" . self::videoInclude($node, $scope, "id: '{$id}.video', name: '" . self::videoKey($node) . "'") . '</div>'
                 : "{% include '_fl/_fragments/image.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: '{$id}', asset: {$value}} only %}"),
             'shape' => $pad . $wrap($when(), ($node['inPlay'] ?? false) ? "<span {{ {$attrs} }} aria-hidden=\"true\"></span>" : "<div {{ {$attrs} }} aria-hidden=\"true\"></div>"),
             // An icon is the design's own drawing (C15): inline, the same in every entry, in the element's colour.

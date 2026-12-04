@@ -3944,7 +3944,10 @@ describe('video slots (C17)', function () use ($text) {
         expect($nodes['media']['video'])->toBe(['mode' => 'loop'])
             ->and($nodes['media']['label'])->toBe('Media')
             ->and(array_keys($content['props']))->toContain('media', 'mediaPoster', 'mediaCaptions', 'mediaMode', 'mediaLink')
-            ->and($files['templates/default.twig'])->toContain("{% include '_fl/_fragments/video.twig' with {c: c, fl: fl, meta: meta, id: 'media', video: p.media, link: p.mediaLink, poster: p.mediaPoster, captions: p.mediaCaptions, mode: p.mediaMode ?: 'loop'} only %}");
+            // The layer is the video's box; the video and its pause control are the nodes Translate writes for it,
+            // so the fragment finds the control a loop needs (a player otherwise).
+            ->and($files['templates/default.twig'])->toContain("<div {{ fl.attrs(c, 'media') }}>{% include '_fl/_fragments/video.twig' with {c: c, fl: fl, meta: meta, id: 'media.video', name: 'media', video: p.media, link: p.mediaLink, poster: p.mediaPoster, captions: p.mediaCaptions, mode: p.mediaMode ?: 'loop'} only %}</div>")
+            ->and(array_keys(json_decode($files['presets/default.json'], true, 512, JSON_THROW_ON_ERROR)['settings']['nodes']))->toContain('media', 'media.video', 'media.video.pause');
         $library = new ComponentLibrary(fl_fg_figma_registry(), [fl_fg_write_package('teaser', $files)]);
 
         expect($library->validate('teaser', 'default', json_decode($files['presets/default.json'], true, 512, JSON_THROW_ON_ERROR)['settings'])->errors())->toBe([]);
