@@ -248,6 +248,7 @@ return [
             'starting' => ['menuPanel'],
             'inExpanded' => ['menuIcon.drawing', 'menuIcon.openDrawing'],
             'scrolled' => ['section'],
+            'scrollHidden' => ['section'],
         ],
     ],
 ];

@@ -59,6 +59,60 @@ return [
         ],
     ],
     'samples' => [],
+    'options' => [
+        'scrolledAfter' => [
+            'label' => 'Scrolled after',
+            'values' => [
+                [
+                    'value' => '0',
+                    'label' => '0 px',
+                ],
+                [
+                    'value' => '20',
+                    'label' => '20 px',
+                ],
+                [
+                    'value' => '50',
+                    'label' => '50 px',
+                ],
+                [
+                    'value' => '100',
+                    'label' => '100 px',
+                ],
+                [
+                    'value' => '200',
+                    'label' => '200 px',
+                ],
+            ],
+            'default' => '20',
+            'section' => 'interactions',
+            'node' => 'section',
+        ],
+        'hideAfter' => [
+            'label' => 'Hide on scroll after',
+            'values' => [
+                [
+                    'value' => '80',
+                    'label' => '80 px',
+                ],
+                [
+                    'value' => '160',
+                    'label' => '160 px',
+                ],
+                [
+                    'value' => '320',
+                    'label' => '320 px',
+                ],
+                [
+                    'value' => '640',
+                    'label' => '640 px',
+                ],
+            ],
+            'default' => '80',
+            'section' => 'interactions',
+            'node' => 'section',
+        ],
+    ],
     'variants' => [
         'default' => [
             'label' => 'Default',
@@ -164,6 +218,8 @@ return [
             'closed' => ['menuPanel'],
             'starting' => ['menuPanel'],
             'inExpanded' => ['menuIcon.drawing', 'menuIcon.openDrawing'],
+            'scrolled' => ['section'],
+            'scrollHidden' => ['section'],
         ],
     ],
 ];

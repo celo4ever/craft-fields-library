@@ -181,7 +181,10 @@
             }
         },
         "toggles": {},
-        "options": {},
+        "options": {
+            "scrolledAfter": "20",
+            "hideAfter": "80"
+        },
         "refs": {},
         "samples": {}
     }
