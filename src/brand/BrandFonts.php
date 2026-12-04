@@ -59,9 +59,44 @@ final class BrandFonts
     }
 
     // Pre:  $model is a Brand model
+    // Post: returns family => the weights its text styles and marks draw a Google family at that GOOGLE_WEIGHTS lacks
+    //       (a 200 lead, a 900 display), ascending, for the families that have any
+    public static function extraWeights(array $model): array
+    {
+        $base = array_map('intval', explode(';', self::GOOGLE_WEIGHTS));
+        $google = [];
+        foreach ($model['fonts'] as $font) {
+            if (($font['source'] ?? 'google') === 'google' && trim($font['family']) !== '') {
+                $google[$font['slug']] = trim($font['family']);
+            }
+        }
+        $extra = [];
+        $add = static function (?string $slug, mixed $weight) use ($google, $base, &$extra): void {
+            if ($slug !== null && isset($google[$slug]) && is_numeric($weight) && !in_array((int) $weight, $base, true)) {
+                $extra[$google[$slug]][(int) $weight] = true;
+            }
+        };
+        foreach ($model['textStyles'] as $style) {
+            $add(BrandModel::styleFont($model, $style)['slug'] ?? null, $style['weight'] ?? null);
+        }
+        foreach ($model['marks'] ?? [] as $mark) {
+            $add(is_string($mark['font'] ?? null) ? $mark['font'] : null, $mark['weight'] ?? null);
+        }
+
+        return array_map(static function (array $weights): array {
+            $list = array_keys($weights);
+            sort($list);
+
+            return $list;
+        }, $extra);
+    }
+
+    // Pre:  $model is a Brand model
     // Post: returns the HTML of the tags of the fonts the Brand draws with (used()), one per line: a stylesheet <link>
-    //       per 'link' font with a URL, in order, then, when any loads from Google, the two preconnects and one
-    //       stylesheet for every distinct Google family; '' when nothing loads; attribute values are HTML-escaped
+    //       per 'link' font with a URL, in order, then, when any loads from Google, the two preconnects, one stylesheet
+    //       for every distinct Google family at GOOGLE_WEIGHTS, and one more per family its styles draw at another
+    //       weight (extraWeights()), on its own, since Google refuses a whole request that asks a family for a weight
+    //       it lacks; '' when nothing loads; attribute values are HTML-escaped
     public static function tags(array $model): string
     {
         $tags = [];
@@ -78,25 +113,30 @@ final class BrandFonts
             $tags[] = '<link rel="preconnect" href="https://fonts.googleapis.com">';
             $tags[] = '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>';
             $tags[] = '<link rel="stylesheet" href="' . self::attr(self::GOOGLE_FONTS . '?' . $query . '&display=swap') . '">';
+            foreach (self::extraWeights($model) as $family => $weights) {
+                if (in_array($family, $google, true)) {
+                    $tags[] = '<link rel="stylesheet" href="' . self::attr(self::GOOGLE_FONTS . '?' . self::googleFamily($family, implode(';', $weights)) . '&display=swap') . '">';
+                }
+            }
         }
 
         return implode("\n", $tags);
     }
 
-    // Pre:  $family is a font family name
-    // Post: returns its css2 'family=' query part with GOOGLE_WEIGHTS, spaces as '+'; a family with an optical size
+    // Pre:  $family is a font family name; $weights ';'-separated ascending weights
+    // Post: returns its css2 'family=' query part with $weights, spaces as '+'; a family with an optical size
     //       axis (font-axes.json) asks for its whole range with each weight, so the browser sizes it optically as
     //       Figma draws it, where Google would serve the static instance at the axis's default
-    private static function googleFamily(string $family): string
+    private static function googleFamily(string $family, string $weights = self::GOOGLE_WEIGHTS): string
     {
         $name = 'family=' . str_replace(' ', '+', $family);
         $opsz = self::axes()[$family] ?? null;
         if (!is_array($opsz) || count($opsz) !== 2) {
-            return "{$name}:wght@" . self::GOOGLE_WEIGHTS;
+            return "{$name}:wght@" . $weights;
         }
         $range = self::number($opsz[0]) . '..' . self::number($opsz[1]);
 
-        return "{$name}:opsz,wght@" . implode(';', array_map(static fn (string $weight): string => "{$range},{$weight}", explode(';', self::GOOGLE_WEIGHTS)));
+        return "{$name}:opsz,wght@" . implode(';', array_map(static fn (string $weight): string => "{$range},{$weight}", explode(';', $weights)));
     }
 
     // Pre:  none

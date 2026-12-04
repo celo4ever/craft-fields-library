@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { auditColors, auditSpacing, auditTypography, recalculateSpacing } from '../../src/brand/audits';
-import { brandMarksCss, cssSections, cssText, cssVars, fontFaces, fontLoads, googleFamily, markEditorCss, markNumber, markSpecimens, mediaText, rootCss, textStyleMedia } from '../../src/brand/css';
+import { brandMarksCss, cssSections, cssText, cssVars, extraWeights, fontFaces, fontLoads, googleFamily, markEditorCss, markNumber, markSpecimens, mediaText, rootCss, textStyleMedia } from '../../src/brand/css';
 import { GROUND_DEFAULTS, activeColors, groupSlug, slugify, uniqueSlug } from '../../src/brand/model';
 import { LIBRARY_MOTIONS, motionsFromCss, parseKeyframes, validEasing, writeKeyframes } from '../../src/brand/motions';
 import { colorScale, hsl, inkOn, normalizeHex } from '../../src/brand/scale';
@@ -148,6 +148,15 @@ describe('CSS declarations', () => {
     expect(googleFamily('DM Sans')).toBe('family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700');
     expect(googleFamily('Inter')).toBe('family=Inter:wght@400;500;600;700');
     expect(googleFamily('Open Sans')).toBe('family=Open+Sans:wght@400;500;600;700');
+  });
+
+  it('loads a weight outside 400-700 that a style or a mark draws a Google family at on its own, as BrandFonts::tags() does', () => {
+    const model = siteModel('rich');
+    const playfair = model.fonts.find((font) => font.family === 'Playfair Display')!;
+    model.textStyles[0] = { ...model.textStyles[0]!, font: playfair.slug, weight: 900 };
+    expect(extraWeights(model)).toEqual({ 'Playfair Display': [900] });
+    expect(fontLoads(model, {}).at(-1)).toEqual({ slug: `${playfair.slug}-weights`, family: 'Playfair Display', href: 'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@900&display=swap', fileUrl: null });
+    expect(extraWeights(siteModel('rich'))).toEqual({});
   });
 
   it('loads every font with a family, Google, link or uploaded, the pending pick first', () => {
