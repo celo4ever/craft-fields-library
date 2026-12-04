@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The browser suite at a release candidate (docs/internal/records/UPGRADES.md §7, step 5): the E2E fixture site rebuilt
-# from clean at the candidate, then the read-only specs in Chromium, Firefox and WebKit (one Playwright run,
+# from clean at the candidate, then the read-only specs in Chromium, Firefox and WebKit (a Playwright run per engine,
 # FL_E2E_WORKERS workers, 1 by default: the three engines at once saturate the fixture site and take as long) and the
 # write specs one engine at a time between db.sh snapshot and restore, each run reported by Playwright's JSON reporter.
 # A spec file that fails is run again once, alone, on its engine: the load of the whole suite can make a spec miss a
@@ -34,6 +34,13 @@ if [ "$(cd "$site_root/vendor/celo4ever/craft-fields-library" 2>/dev/null && pwd
 fi
 if [ -n "$(git -C "$fixture/docs/internal" status --porcelain 2>/dev/null)" ]; then
   echo "The fixture site's notes have uncommitted changes: the seed reads their fixtures." >&2; exit 65
+fi
+# Through Mutagen, the burst of writes the suite causes (Craft's caches, compiled templates and logs) jams its staging,
+# and Twig then fails to write a compiled template: those paths stay out of the sync (README, «Setting up
+# craft-base-e2e once»).
+mutagen="$site_root/.ddev/mutagen/mutagen.yml"
+if [ -f "$mutagen" ] && ! grep -q '"/storage/runtime"' "$mutagen"; then
+  echo "The fixture site syncs storage/runtime through Mutagen: add the ignores $e2e/README.md lists («Setting up craft-base-e2e once»), then ddev mutagen reset && ddev restart." >&2; exit 65
 fi
 name="$(awk '/^name:/ { print $2; exit }' "$site_root/.ddev/config.yaml")"
 base="https://$name.ddev.site"
@@ -74,11 +81,13 @@ print(' '.join(sorted({f for s in data.get('suites', []) for f in walk(s)})))
 PY
 }
 
-echo "== read-only, the three engines, $workers workers =="
-# shellcheck disable=SC2086
-suite read --project=chromium --project=firefox --project=webkit --workers="$workers" $read_only
+# A run per engine, since global setup signs every engine of a run in at its start and Craft ends a session idle for
+# its userSessionDuration (an hour): an engine waiting behind the others would start signed out.
 for engine in chromium firefox webkit; do
-  again="$(failed read "$engine")"
+  echo "== read-only, $engine, $workers workers =="
+  # shellcheck disable=SC2086
+  suite "read-$engine" --project="$engine" --workers="$workers" $read_only
+  again="$(failed "read-$engine" "$engine")"
   # shellcheck disable=SC2086
   [ -z "$again" ] || { suite "read-again-$engine" --project="$engine" --workers=1 $again; echo "  $engine run again: $again"; }
 done
@@ -124,7 +133,7 @@ def count(data, engine, status):
 engines = {}
 for engine in ('chromium', 'firefox', 'webkit'):
     row = {'expected': 0, 'unexpected': 0, 'flaky': 0, 'skipped': 0, 'passedAgain': 0, 'missing': []}
-    for first_name, again_name in (('read', f'read-again-{engine}'), (f'write-{engine}', f'write-again-{engine}')):
+    for first_name, again_name in ((f'read-{engine}', f'read-again-{engine}'), (f'write-{engine}', f'write-again-{engine}')):
         first, again = load(first_name), load(again_name)
         if first is None:
             row['missing'].append(first_name)
@@ -146,7 +155,7 @@ budgets = {'passed': count(performance, 'chromium', 'expected'), 'overBudget': [
 # The times the specs recorded (timing.ts), from every run of every engine, each test's once.
 measured = {}
 for engine in ('chromium', 'firefox', 'webkit'):
-    for name in ('read', f'read-again-{engine}', f'write-{engine}', f'write-again-{engine}'):
+    for name in (f'read-{engine}', f'read-again-{engine}', f'write-{engine}', f'write-again-{engine}'):
         for spec, test in tests(load(name), engine):
             notes = list(test.get('annotations', [])) + [a for r in test.get('results', []) for a in r.get('annotations', [])]
             for note in notes:
