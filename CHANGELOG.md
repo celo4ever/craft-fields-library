@@ -2,6 +2,11 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Fixed
+- «Make a template from this page» leaves the page's disabled Sections and blocks out of the template. A page that has some is left free, with a notice, since a page that follows a template holds exactly its Sections and blocks.
+
 ## 1.0.0 - 2026-12-01
 
 The first public version.

@@ -212,7 +212,7 @@ and the install bundle carries it.
     template, with an empty Section and block per slot, and opens it.
   - **Link** (the Template field) makes a free page follow a template of the same shape: as many Sections, each with its
     slot's blocks on their components, in order.
-  - **Make a template from this page** saves a free page's Sections and presets as a new template, then links the page.
+  - **Make a template from this page** saves a free page's Sections and presets as a new template, then links the page. Its disabled Sections and blocks (disabled, or disabled on its site) stay out of the template, and a page that has some stays free with a warning, since a linked page holds its template's slots hidden ones included (owner, 2026-12-04).
     This is how an existing page, such as the Home, comes to follow a template.
   - **Detach** gives each block its slot's preset at that moment and empties the Template field, so the page looks the
     same and is free. A free copy of a page is that page duplicated, then detached.
