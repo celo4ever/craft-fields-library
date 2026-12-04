@@ -41,13 +41,13 @@ final class Scroll
             return null;
         }
         if (!Interpreter::isGlobal($snapshot)) {
-            self::error($issues, "C19: the Scroll property “{$property}” makes a header scroll, and this set is no global.", 'Declare the set a header (a line CMS: global in its description, C11), or remove its Scroll property.');
+            self::error($issues, "C19 · S12: the Scroll property “{$property}” makes a header scroll, and this set is no global.", 'Declare the set a header (a line CMS: global in its description, C11), or remove its Scroll property.');
 
             return null;
         }
         $options = array_values($snapshot['root']['properties'][$property]);
         if (count($options) !== 2 || preg_match(self::TOP, (string) $options[0]) !== 1 || preg_match(self::SCROLLED, (string) $options[1]) !== 1) {
-            self::error($issues, "C19: the scroll property “{$property}” takes two options, Top then Scrolled (it has " . implode(', ', $options) . ').', "Give the property “{$property}” the options Top (first) and Scrolled.");
+            self::error($issues, "C19 · S12: the scroll property “{$property}” takes two options, Top then Scrolled (it has " . implode(', ', $options) . ').', "Give the property “{$property}” the options Top (first) and Scrolled.");
 
             return null;
         }
@@ -56,7 +56,7 @@ final class Scroll
         foreach ($layers as $bp => $top) {
             $variant = $scrolledVersions[$bp] ?? null;
             if ($variant === null || ($variant['properties'][$property] ?? null) !== $options[1]) {
-                self::error($issues, "C19: the {$bp} version has no Scrolled variant: every version draws how the header looks once the page has scrolled.", "Add the {$options[1]} variant of every version.");
+                self::error($issues, "C19 · S12: the {$bp} version has no Scrolled variant: every version draws how the header looks once the page has scrolled.", "Add the {$options[1]} variant of every version.");
 
                 return null;
             }
@@ -65,7 +65,7 @@ final class Scroll
             $missing = array_diff_key($top, $scrolled[$bp]);
             if ($added !== [] || $missing !== []) {
                 $names = static fn (array $some): string => implode(', ', array_map(static fn (array $layer): string => '“' . LayerPaths::clean((string) ($layer['node']['name'] ?? '')) . '”', $some));
-                self::error($issues, "C19: the {$bp} Scrolled variant does not hold its Top variant's layers" . ($added === [] ? '' : ', it adds ' . $names($added)) . ($missing === [] ? '' : ', it lacks ' . $names($missing)) . ': it changes only how they look.', 'Give the Scrolled variant the same layers as the Top one, each changing only its look (its fill, a text\'s colour).');
+                self::error($issues, "C19 · S12: the {$bp} Scrolled variant does not hold its Top variant's layers" . ($added === [] ? '' : ', it adds ' . $names($added)) . ($missing === [] ? '' : ', it lacks ' . $names($missing)) . ': it changes only how they look.', 'Give the Scrolled variant the same layers as the Top one, each changing only its look (its fill, a text\'s colour).');
 
                 return null;
             }
@@ -122,6 +122,6 @@ final class Scroll
     // Post: the error contract.scroll is added
     private static function error(Issues $issues, string $message, string $fix): void
     {
-        $issues->add('contract.scroll', Issues::ERROR, null, $message, ['rule' => 'C19', 'fix' => $fix]);
+        $issues->add('contract.scroll', Issues::ERROR, null, $message, ['rule' => 'C19', 'step' => 'S12', 'fix' => $fix]);
     }
 }

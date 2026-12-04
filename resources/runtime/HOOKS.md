@@ -43,7 +43,8 @@ like is its node's values in that state, which the editor's state tabs edit:
 | `data-fl-nav-hide-after` | px, a whole number | always: the preset's option **Hide on scroll after** |
 
 A nav that stays at the top is the root's **Position** (sticky, its top and its stack order), and its scroll looks are its
-values; a nav that sets none stays as it is.
+values; a nav that sets none stays as it is. A header imported from Figma with a `Scroll` property (DESIGN-CONTRACT C19)
+carries the same three hooks on its root, from its presets' two options, and its import makes it sticky.
 
 **Runtime behaviour** (on window scroll, passive): every `[data-fl-nav]` carries `data-fl-scrolled` past its
 `data-fl-nav-scrolled-after` and `data-fl-scroll-hidden` while the page scrolls down past its `data-fl-nav-hide-after`

@@ -2826,7 +2826,7 @@ describe('a header that scrolls (C19)', function () use ($text) {
 
         expect($errors($interpret($header(description: 'A header.')), 'contract.scroll'))->toHaveCount(1)
             ->and($errors($interpret($header(['Up', 'Down'])), 'contract.scroll'))->toHaveCount(1)
-            ->and($errors($interpret($header(scrolledExtra: $extra)), 'contract.scroll')[0] ?? '')->toContain('adds “Shadow”')
+            ->and($errors($interpret($header(scrolledExtra: $extra)), 'contract.scroll')[0] ?? '')->toStartWith('C19 · S12: ')->toContain('adds “Shadow”')
             ->and(isset($interpret($header(description: 'A header.'))['scroll']))->toBeFalse()
             ->and($errors($interpret($header(linksFill: $blue)), 'interpret.scroll.look'))->toHaveCount(1);
     });
