@@ -188,9 +188,11 @@ def check(version):
     path = os.path.join(SITES, f'browser-{sha}.json')
     browser = json.load(open(path)) if os.path.exists(path) else {}
     budgets = browser.get('performance') or {}
+    timings = browser.get('timings') or {}
     checks.add('browser suite', browser.get('ok'), f"{os.path.basename(path)}: " + (
         ', '.join(f"{e} {r.get('expected', 0)} passed, {r.get('unexpected', 0)} failed" for e, r in browser.get('engines', {}).items()) or 'missing')
-        + (f"; performance budgets, not a gate: {budgets.get('passed', 0)} within, {len(budgets.get('overBudget', []))} over" if budgets else ''))
+        + (f"; performance budgets, not a gate: {budgets.get('passed', 0)} within, {len(budgets.get('overBudget', []))} over" if budgets else '')
+        + (f"; timings, not a gate: {timings.get('measured', 0)} measured, {len(timings.get('over', []))} over" if timings else ''))
     return checks, sha
 
 

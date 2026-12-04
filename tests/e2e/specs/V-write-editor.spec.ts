@@ -1,4 +1,5 @@
 import { expect, test, type ConsoleMessage, type Page } from '@playwright/test';
+import { expectTiming } from '../timing';
 
 // Verifier P4, the per-component editor write spec of P4-CONTRACTS §9. WRITES presets (Project Config and
 // the DB): the orchestrator runs it around a DB snapshot (tests/e2e/scripts/db.sh snapshot | restore).
@@ -334,7 +335,7 @@ VARIANTS.forEach(([component, variant], index) => {
     const e = edit!;
     const render = page.waitForResponse((r) => r.url().includes('/fields-library/preview') && r.url().includes('format=json') && r.request().method() === 'POST', { timeout: 15_000 });
     const patchMs = await clickAndTimePatch(page, e, button);
-    expect(patchMs, 'patched before the 250 ms server debounce').toBeLessThan(250);
+    expectTiming(patchMs, 250, 'patched before the 250 ms server debounce');
     expect((await render).status()).toBe(200);
     await settled(page);
     for (const classes of await nodeClasses(page, e.nodeId)) {
