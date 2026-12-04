@@ -1501,6 +1501,26 @@ describe('paint (I4c)', function () use ($text) {
             ->and($codes($translation, 'glass'))->toBe([]);
     });
 
+    it('draws Figma\'s Glass as its lit rim over the layer\'s own shadows, and leaves it out on a text', function () use ($translate, $codes, $rgba, $shadow, $text) {
+        // The REST API gives a Glass only its type: none of its frost, refraction or light.
+        $glass = ['type' => 'GLASS', 'visible' => true];
+        $translation = $translate(
+            fl_fg_node('FRAME', 'Pill', ['effects' => [$glass]]),
+            fl_fg_node('FRAME', 'Raised', ['effects' => [$shadow('DROP_SHADOW', 0, 10, 15, $rgba(0, 0, 0, 0.1)), $glass, $glass]]),
+            $text('Frosted', 'x', 16, ['effects' => [$glass]]),
+        );
+        $nodes = $translation['nodes'];
+        $messages = static fn (string $code, string $node): array => array_values(array_column(array_filter($translation['issues'], static fn (array $i): bool => $i['code'] === $code && $i['node'] === $node), 'message'));
+
+        expect($nodes['pill']['style'])->toBe(['boxShadow' => 'inset_-1px_-1px_0px_0px_#ffffff33,inset_1px_1px_0px_0px_#ffffff4d'])
+            ->and($nodes['pill']['decisions'][0])->toMatchArray(['rule' => 'paint.shadow', 'delta' => 0.0])
+            ->and($messages('translate.effect.glass', 'pill'))->toBe(['“Pill” has Figma\'s Glass: drawn as its lit 1 px rim, without its frost or refraction.'])
+            ->and($nodes['raised']['style'])->toBe(['boxShadow' => 'inset_-1px_-1px_0px_0px_#ffffff33,inset_1px_1px_0px_0px_#ffffff4d,0px_10px_15px_0px_#0000001a'])
+            ->and($codes($translation, 'raised'))->toBe(['translate.effect.glass'])
+            ->and($nodes['frosted']['style'])->not->toHaveKey('boxShadow')
+            ->and($messages('translate.effect.unsupported', 'frosted'))->toBe(['“Frosted” has a glass effect in Figma, which no group draws: left out.']);
+    });
+
     // Pre:  $color is a REST colour; $variable a colour variable id of fl_fg_foundations(), or null for none
     // Post: returns a REST gradient stop at $position, its colour bound to $variable
     $stop = static fn (array $color, float $position, ?string $variable = null): array => ['color' => $color, 'position' => $position] + ($variable === null ? [] : ['boundVariables' => ['color' => ['type' => 'VARIABLE_ALIAS', 'id' => $variable]]]);

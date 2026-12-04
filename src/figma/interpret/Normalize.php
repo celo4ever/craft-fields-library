@@ -540,7 +540,8 @@ final class Normalize
     // Pre:  $effects is a REST effects list
     // Post: returns the visible effects in order: {type: shadow|innerShadow, x, y, blur, spread, hex,
     //       opacity, variable} (variable: the colour variable its colour is bound to, or null) | {type:
-    //       blur|backgroundBlur, radius}
+    //       blur|backgroundBlur, radius} | {type: glass} (Figma's REST API gives none of a Glass's settings) |
+    //       {type: other, kind}
     private static function effects(mixed $effects): array
     {
         $out = [];
@@ -559,8 +560,10 @@ final class Normalize
                 ] + (self::blend($effect['blendMode'] ?? null) === null ? [] : ['blend' => self::blend($effect['blendMode'])]);
             } elseif ($type === 'LAYER_BLUR' || $type === 'BACKGROUND_BLUR') {
                 $out[] = ['type' => $type === 'LAYER_BLUR' ? 'blur' : 'backgroundBlur', 'radius' => self::px($effect['radius'] ?? 0) ?? 0.0] + (($effect['blurType'] ?? 'NORMAL') === 'PROGRESSIVE' ? ['progressive' => true] : []);
+            } elseif ($type === 'GLASS') {
+                $out[] = ['type' => 'glass'];
             } elseif ($type !== '') {
-                // An effect the CMS has no kind of (noise, texture, glass) stays, so Translate reports it.
+                // An effect the CMS has no kind of (noise, texture) stays, so Translate reports it.
                 $out[] = ['type' => 'other', 'kind' => strtolower($type)];
             }
         }

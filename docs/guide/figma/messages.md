@@ -300,7 +300,8 @@ These come from the same check as the errors above, but the import goes on. The 
 |---|---|---|
 | `translate.blend.unsupported` | A layer, fill, stroke or shadow uses a blend mode, which the site renders as normal. | Bake the blend into an image, or drop it. |
 | `translate.color.mode` | Figma shows a colour other than its variable's value in the foundations, because the layer is in another mode of the colour collection, or the foundations are older than the file. The site renders the Brand's value. | Use the collection's default mode, or export the foundations again. |
-| `translate.effect.unsupported` | A progressive blur, which the site renders uniform, a second blur of one kind, or an effect such as noise, texture or glass. | Use one uniform blur. |
+| `translate.effect.glass` | A note that a layer has Figma's Glass. The site draws its lit edge, a thin white line brightest at the top left, but not its frost or the way it bends what is behind it. | Nothing, or bake the look into an image where the frost matters. |
+| `translate.effect.unsupported` | A progressive blur, which the site renders uniform, a second blur of one kind, an effect such as noise or texture, or Glass on a text. | Use one uniform blur. |
 | `translate.fill.gradient` | A gradient the site can't render, such as a diamond gradient or a turned radial one, is left out. | Use a linear, radial or angular gradient. |
 | `translate.fill.over_image` | A colour or gradient is painted over an image layer's image, in the same layer. | Draw the overlay as a layer of its own over the image. |
 | `translate.fill.over_media` | A colour or gradient is painted over a frame's background image, in the same frame. | Draw the overlay as a layer of its own over the image. |

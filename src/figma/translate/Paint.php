@@ -34,6 +34,14 @@ final class Paint
     // registry's black shadows: a shadow is a faint, blurred colour, so its tint is told only beyond this.
     private const SHADOW_BLACK = 5.0;
 
+    // Figma's Glass as the rim it paints, since the REST API gives none of its settings: a 1 px white inner edge
+    // lit from the top left and a fainter far edge, with no blur, the nearest of the looks measured against Glass's
+    // own render (a background blur never brought them closer). Figma's order: the last is on top.
+    private const GLASS_RIM = [
+        ['type' => 'innerShadow', 'x' => 1.0, 'y' => 1.0, 'blur' => 0.0, 'spread' => 0.0, 'hex' => '#ffffff', 'opacity' => 0.3, 'variable' => null],
+        ['type' => 'innerShadow', 'x' => -1.0, 'y' => -1.0, 'blur' => 0.0, 'spread' => 0.0, 'hex' => '#ffffff', 'opacity' => 0.2, 'variable' => null],
+    ];
+
     // Pre:  $vocabulary measures the registry the values come from, $lengths decides its numbers, $declarations are
     //       the file's foundations; $issues are the translation's
     // Post: the paint is decided against them, its issues recorded in $issues
@@ -601,14 +609,21 @@ final class Paint
 
     // Pre:  $node has a paint at $bp
     // Post: the shadows are decided as boxShadow through $set, exactly (shadows()), or, on a registry whose
-    //       boxShadow takes no exact shadow, the first as the nearest one (shadow()), a further one reported; the
-    //       first layer blur as blur and the first background blur as backdropBlur; a text's shadow, which boxShadow
-    //       would draw around its box instead of its glyphs, is reported
+    //       boxShadow takes no exact shadow, the first as the nearest one (shadow()), a further one reported; a
+    //       Glass as its rim (GLASS_RIM) over them, on a registry that takes exact shadows and a layer that is no
+    //       text, with the info translate.effect.glass, else reported; the first layer blur as blur and the first
+    //       background blur as backdropBlur; a text's shadow, which boxShadow would draw around its box instead of
+    //       its glyphs, is reported
     private function effects(array $node, string $bp, \Closure $set): void
     {
         $id = $node['id'];
         $effects = $node['paint'][$bp]['effects'];
         $shadows = array_values(array_filter($effects, static fn (array $e): bool => $e['type'] === 'shadow' || $e['type'] === 'innerShadow'));
+        $glass = in_array('glass', array_column($effects, 'type'), true) && $node['role'] !== 'text' && $this->vocabulary->registry()->customKind('boxShadow') === 'shadow';
+        if ($glass) {
+            $shadows = [...$shadows, ...self::GLASS_RIM];
+            $this->issues->add('translate.effect.glass', Issues::INFO, $id, sprintf('“%s” has Figma\'s Glass: drawn as its lit 1 px rim, without its frost or refraction.', $node['label']), ['breakpoint' => $bp]);
+        }
         if ($shadows !== [] && $node['role'] === 'text') {
             $this->issues->add('translate.shadow.text', Issues::WARNING, $id, 'A text shadow follows the glyphs, which boxShadow does not: it is left out.', ['breakpoint' => $bp]);
         } elseif ($shadows !== [] && $this->vocabulary->registry()->customKind('boxShadow') === 'shadow') {
@@ -625,8 +640,9 @@ final class Paint
         $seen = [];
         $left = [];
         foreach ($effects as $effect) {
-            if ($effect['type'] === 'other') {
-                $left[] = "a {$effect['kind']} effect";
+            if ($effect['type'] === 'other' || ($effect['type'] === 'glass' && !$glass)) {
+                $left[] = 'a ' . ($effect['kind'] ?? 'glass') . ' effect';
+                $glass = $glass || $effect['type'] === 'glass';
                 continue;
             }
             if (!isset($blurs[$effect['type']]) || $effect['radius'] <= 0) {
