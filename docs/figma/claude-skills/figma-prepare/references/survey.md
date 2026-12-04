@@ -10,6 +10,8 @@ Two passes, written down, not just thought through.
 
 A few lines, from looking at the whole file (renders, not yet component internals):
 
+- **Read the whole page that holds the frame you were given**, not only the frame's own tree. A layer that belongs to the section can be drawn beside it or over it on the page: the Editor style guide's new landing drew its glass nav pill over the hero card, outside the frame the job named, and a survey of the frame alone missed it. List every such layer with the section it belongs to.
+
 - What it is: a landing page, a dashboard, a marketing site, a style guide…
 - Its overall rhythm: dense or airy, how sections alternate light/dark, image-heavy or text-heavy.
 - The section list, in reading order, each with a one-line description.
