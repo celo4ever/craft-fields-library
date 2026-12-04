@@ -544,6 +544,11 @@
         "fix": "Crop the image itself, or with a clipping frame, and bake filters into it.",
         "warning": null
     },
+    "translate.image.stretch": {
+        "what": "An image is stretched between insets, such as 10 px from each side of its card. An image keeps its own size between insets, so the site draws it over its parent's whole width or height, without the insets.",
+        "fix": "Make the image its frame's own image fill, the frame's background, and let the frame's padding keep the content inset.",
+        "warning": null
+    },
     "translate.layout.align_content": {
         "what": "A wrapping layout spreads its lines across its height, which the site stacks at the start.",
         "fix": "Pack the lines at the start.",
