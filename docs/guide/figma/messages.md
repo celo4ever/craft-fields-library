@@ -376,6 +376,7 @@ The `figma/styles` command gives these when it turns a Button or Text link set i
 | `styles.layout.unsupported` | The set aligns its content differently per version, or stacks its label and icon in a column. A button renders as one row with one alignment. | Align the content one way, in a row. |
 | `styles.icon.hover` | The icon changes on hover in some other way than a Smart animate move of its layers, so it keeps its resting look. | Make the hover a Smart animate move, or set the icon's hover in the preset editor. |
 | `styles.icon.missing` | The set's icon has no drawing in its working folder, because it was pulled before icons were kept, so the style hides it. | Pull the set again. |
+| `styles.label.hidden` | A note that the style is an icon only, such as a GitHub link: its `Label` is hidden in Figma. The style draws the label at size 0 with no gap, so the link keeps its name for screen readers. | Nothing. |
 | `styles.group.dropped` | A note that the label or the underline uses a setting a style has no place for, so it's left out. | Nothing. |
 | `styles.set.duplicate` | An error: another set with the same name in this Figma file was imported already. The import keys a set's styles by its name, so this set would replace that one's styles. | Rename one of the two sets in Figma, then pull and import it again. |
 

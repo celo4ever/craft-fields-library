@@ -384,6 +384,23 @@ describe('the declared anatomy of a link (A4, DESIGN-CONTRACT F2)', function () 
     $style = static fn (array $result): array => $result['presets'][0]['settings']['nodes']['link']['style'];
     $issues = static fn (array $result, string $code): array => array_values(array_filter($result['issues'], static fn (array $i): bool => $i['code'] === $code));
 
+    it('draws a «Label» hidden in Figma at size 0 with no gap, the link keeping its name for screen readers (an icon-only style)', function () use ($label, $style, $issues) {
+        // GitHub's mark: the label hidden by its BOOLEAN, kept as the link's name.
+        $hidden = fl_fgs_link_snapshot([[['Style' => 'Default'], fl_fgs_link_variant('7:1', 'Style=Default', [$label('7:11') + ['visible' => false, 'componentPropertyReferences' => ['visible' => 'Show label#1:0']]])]]);
+        $hidden['root']['definitions'] = ['Show label#1:0' => ['type' => 'BOOLEAN', 'default' => false]];
+        [$result, $library] = fl_fgs_link_build($hidden);
+        [$shown] = fl_fgs_link_build(fl_fgs_link_snapshot([[['Style' => 'Default'], fl_fgs_link_variant('7:1', 'Style=Default', [$label('7:11')])]]));
+        $note = $issues($result, 'styles.label.hidden');
+
+        expect($style($result))->toMatchArray(['textSize' => '0px', 'gap' => '0'])
+            ->and(count($note))->toBe(1)
+            ->and($note[0])->toMatchArray(['severity' => 'info', 'node' => 'label'])
+            ->and($style($shown))->not->toHaveKey('gap')
+            ->and($style($shown)['textSize'] ?? null)->not->toBe('0px')
+            ->and($issues($shown, 'styles.label.hidden'))->toBe([])
+            ->and($library->validate('link-style', 'default', $result['presets'][0]['settings'])->errors())->toBe([]);
+    });
+
     it('finds the underline by its name, a decoy shape before it reported and not drawn', function () use ($label, $bar, $ink, $grey, $style, $issues) {
         // A dot out of the flow, between the label and the underline in layer order: the first shape under the label.
         $decoy = ['layoutPositioning' => 'ABSOLUTE', 'constraints' => ['horizontal' => 'RIGHT', 'vertical' => 'TOP'], 'layoutSizingHorizontal' => 'FIXED', 'absoluteBoundingBox' => ['x' => 110, 'y' => 0, 'width' => 5, 'height' => 5]] + $bar('7:12', 'Decoy', 5, $grey);
