@@ -29,6 +29,9 @@ final class CmsDeclaration
 
     // A header that scrolls (C19) hides while the page scrolls down, and shows again as it scrolls up.
     public const HIDE_ON_SCROLL = 'hide-on-scroll';
+    // A global laid over the page's first section (C21), a transparent header over a hero: in the set's description
+    // for every style, in a variant's for that variant's style.
+    public const OVERLAY = 'overlay';
 
     private const LINE = '/^[ \t]*cms[ \t]*:[ \t]*([a-z][a-z0-9-]*)[ \t]*\r?$/mi';
 
