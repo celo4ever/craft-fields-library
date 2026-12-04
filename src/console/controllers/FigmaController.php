@@ -630,7 +630,8 @@ class FigmaController extends Controller
         if (!is_dir(dirname($file))) {
             mkdir(dirname($file), 0775, true);
         }
-        file_put_contents($file, json_encode(['presets' => $result['presets']], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
+        // keepEdited: importing it again keeps a style the site changed in the editor (PresetManager::import()).
+        file_put_contents($file, json_encode(['keepEdited' => true, 'presets' => $result['presets']], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
         [$map, $dropped] = Mapping::withStyles(is_file(Rebuild::mapPath()) ? Artifact::read(Rebuild::mapPath(), Mapping::SCHEMA) : [], $result['set'], $result['map'], $fileKey);
         foreach ($dropped as $key) {
             $this->stdout("  map.json: dropped {$key}\n");

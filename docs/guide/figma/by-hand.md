@@ -115,7 +115,7 @@ npm run build
 
 - **`figma/pull`** reads the set from Figma into its working folder. The URL is the set's own, so select the component set in Figma and copy its link. `<set>` is a short name you choose, such as `button`.
 - **`figma/styles`** makes one style preset for each option of the set's `Style` property, named after the set and the option. A preset holds the button's padding, radius, colours, text style and hover, its icon if it has one, and the icon's move on hover. It writes the presets to `fields-library/figma/styles/<set>.json` and records, in `fields-library/figma/map.json`, which preset each option maps to.
-- **`presets/import`** installs those presets, and the build adds their classes to your site's CSS. It writes the list of classes your presets use before Vite runs, so it picks up the new ones.
+- **`presets/import`** installs those presets, and the build adds their classes to your site's CSS. Imported again after a change in Figma, it keeps a style you changed in the editor (its warning `edited_kept`), unless you add `--overwrite`. It writes the list of classes your presets use before Vite runs, so it picks up the new ones.
 
 For this website's Button set, which has two styles, the `figma/pull` command printed:
 

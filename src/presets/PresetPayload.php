@@ -23,14 +23,17 @@ final class PresetPayload
 
     // Pre:  $data is the decoded JSON payload
     // Post: returns ['entries' => list of ['path' => 'presets[<n>]', 'data' => array, 'errors' => list],
-    //       'errors' => payload-level errors, 'schemaVersion' => the plugin schema a {"presets": [...]} payload
+    //       'errors' => payload-level errors, 'keepEdited' => whether a {"presets": [...]} payload asks to keep the
+    //       presets the site edited since their import (a figma/styles file), 'schemaVersion' => the plugin schema a {"presets": [...]} payload
     //       says it was exported at (PresetExport), else null]; an entry with errors must not be saved, and a
     //       schemaVersion that is no version is a payload-level error
     public static function parse(mixed $data): array
     {
         $schema = null;
+        $keepEdited = false;
         if (is_array($data) && !array_is_list($data) && array_key_exists('presets', $data)) {
             $schema = $data['schemaVersion'] ?? null;
+            $keepEdited = ($data['keepEdited'] ?? false) === true;
             if ($schema !== null && (!is_string($schema) || preg_match('/^\d+\.\d+\.\d+$/D', $schema) !== 1)) {
                 return ['entries' => [], 'errors' => [ValidationOutcome::error('schemaVersion', PresetManager::E_INVALID_TYPE, "'schemaVersion' must be a plugin schema version, such as \"2.18.0\".")], 'schemaVersion' => null];
             }
@@ -52,7 +55,7 @@ final class PresetPayload
             $entries[] = ['path' => "presets[{$n}]", 'data' => $parsed['data'], 'errors' => $parsed['errors']];
         }
 
-        return ['entries' => $entries, 'errors' => [], 'schemaVersion' => $schema];
+        return ['entries' => $entries, 'errors' => [], 'schemaVersion' => $schema, 'keepEdited' => $keepEdited];
     }
 
     // Pre:  $required lists the REQUIRED_STRINGS keys that must be present; $requireSettings says whether
