@@ -209,8 +209,9 @@ final class Lists
                 if (in_array($node['role'], ['text', 'button', 'image'], true)) {
                     $content[$templateId] = $node['content'] ?? null;
                 }
-                if (is_string($node['link'] ?? null)) {
-                    $links[$templateId] = $node['link'];
+                // A text's own link, or the link a box opens (C20): each item's.
+                if (is_string($node['link'] ?? $node['href'] ?? null)) {
+                    $links[$templateId] = $node['link'] ?? $node['href'];
                 }
                 if ($node['role'] === 'button' && is_array($node['instance'] ?? null)) {
                     $own[$templateId][$rank]['style'] = Mapping::styleKeyOf($node['instance']) ?? Mapping::componentKey($node['instance']);

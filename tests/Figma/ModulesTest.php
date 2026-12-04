@@ -3908,6 +3908,71 @@ describe('media a design draws but does not declare (C3, interpret.media.undecla
     });
 });
 
+describe('link boxes (C20)', function () use ($text) {
+    // Pre:  $url is a URL
+    // Post: returns a layer's REST props for a prototype that opens $url on a click («On click → Open link»)
+    $opens = static fn (string $url): array => ['interactions' => [['trigger' => ['type' => 'ON_CLICK'], 'actions' => [['type' => 'URL', 'url' => $url]]]]];
+    $components = ['c:card' => ['name' => 'Card', 'set' => null]];
+    // Pre:  $children are REST nodes; $root the root's own REST props
+    // Post: returns [structure nodes by id, content, package files, issues] of a Header holding $children
+    $plan = static function (array $children, array $root = []) use ($components): array {
+        $structure = (new Interpreter())->interpret(fl_fg_snap(fl_fg_node('COMPONENT', 'Header', ['layoutMode' => 'HORIZONTAL'] + $root, $children, [0, 0, 1440, 80]), $components), 'header', 'Header');
+        $content = (new Modeler())->model($structure);
+
+        return [array_column($structure['nodes'], null, 'id'), $content, PackageBuilder::build($structure, fl_fg_translator()->translate($structure), $content, 'x'), $structure['issues']];
+    };
+    $codes = static fn (array $issues, string $node): array => array_values(array_column(array_filter($issues, static fn (array $i): bool => $i['node'] === $node), 'code'));
+
+    it('makes a frame whose click opens a link one link around its content, with a link field of its own', function () use ($opens, $plan, $text) {
+        [$nodes, $content, $files, $issues] = $plan([
+            fl_fg_node('FRAME', 'Brand', ['layoutMode' => 'HORIZONTAL'] + $opens('https://example.com/'), [
+                fl_fg_node('RECTANGLE', 'Logo mark', ['fills' => [['type' => 'IMAGE', 'imageRef' => 'r1', 'scaleMode' => 'FILL']]], [], [0, 0, 32, 32]),
+                $text('Name', 'Fields Library', 20),
+            ], [0, 0, 240, 32]),
+        ]);
+        $template = $files['templates/default.twig'];
+
+        expect($nodes['brand']['href'])->toBe('https://example.com/')
+            ->and($content['props']['brandLink'])->toMatchArray(['kind' => 'link', 'label' => 'Brand link', 'node' => 'brand', 'box' => true, 'placeholder' => ['label' => 'Brand', 'url' => 'https://example.com/']])
+            ->and($content['contentModel']['fields'])->toContain(['handle' => 'brandLink', 'label' => 'Brand link', 'kit' => 'link', 'field' => 'fl_link'])
+            ->and($template)->toContain("{% if p.brandLink and p.brandLink.url %}<a {{ fl.attrs(c, 'brand', p.brandLink.attrs()) }}>{% else %}<div {{ fl.attrs(c, 'brand') }}>{% endif %}")
+            ->and($template)->toContain('{% if p.brandLink and p.brandLink.url %}</a>{% else %}</div>{% endif %}')
+            ->and(array_filter($issues, static fn (array $i): bool => str_contains($i['code'], 'link')))->toBe([]);
+        $library = new ComponentLibrary(fl_fg_figma_registry(), [fl_fg_write_package('header', $files)]);
+        $html = fl_fg_preview('header', $files);
+
+        expect($library->validate('header', 'default', json_decode($files['presets/default.json'], true, 512, JSON_THROW_ON_ERROR)['settings'])->errors())->toBe([])
+            ->and($html)->toMatch('~<a href="https://example\.com/"[^>]*data-fl-node="brand"[^>]*>\s*<img [^>]*data-fl-node="logoMark"~')
+            ->and($html)->toMatch('~Fields Library</p>\s*</a>~');
+    });
+
+    it('gives each card of a list the link its own prototype opens', function () use ($opens, $plan, $text) {
+        $card = static fn (string $title, string $url): array => fl_fg_node('INSTANCE', $title, ['componentId' => 'c:card', 'layoutMode' => 'VERTICAL'] + $opens($url), [$text('Title', $title, 20)]);
+        [, $content] = $plan([fl_fg_node('FRAME', 'Cards', ['layoutMode' => 'HORIZONTAL'], [$card('Docs', 'https://example.com/docs'), $card('Blog', 'https://example.com/blog')])]);
+        $list = array_values(array_filter($content['props'], static fn (array $prop): bool => $prop['kind'] === 'list'))[0];
+
+        expect($list['items']['cardLink'])->toMatchArray(['kind' => 'link', 'box' => true])
+            ->and(array_column(array_column($list['placeholder'], 'cardLink'), 'url'))->toBe(['https://example.com/docs', 'https://example.com/blog']);
+    });
+
+    it('refuses a link on the root or around a link, and imports a layer that is no frame as it is', function () use ($opens, $plan, $text, $codes) {
+        $hyperlink = $text('Read more', 'Read more', 16, ['characterStyleOverrides' => [], 'style' => ['hyperlink' => ['type' => 'URL', 'url' => 'https://example.com/more']]]);
+        [, $rootContent, , $rootIssues] = $plan([$text('Title', 'Hello', 20)], $opens('https://example.com/'));
+        [$nodes, , $files, $issues] = $plan([
+            fl_fg_node('FRAME', 'Card', ['layoutMode' => 'VERTICAL'] + $opens('https://example.com/card'), [$hyperlink]),
+            $text('Tagline', 'Linked text', 16, $opens('https://example.com/text')),
+        ]);
+
+        expect(array_column(array_filter($rootIssues, static fn (array $i): bool => $i['code'] === 'contract.link'), 'severity'))->toBe([Issues::ERROR])
+            ->and(array_column($rootContent['props'], 'kind'))->not->toContain('link')
+            ->and($codes($issues, 'card'))->toContain('contract.link')
+            ->and($files['templates/default.twig'])->not->toContain('<a ')
+            ->and($nodes['card'])->not->toHaveKey('href')
+            ->and($codes($issues, 'tagline'))->toContain('interpret.link.role')
+            ->and($nodes['tagline'])->not->toHaveKey('href');
+    });
+});
+
 describe('video slots (C17)', function () use ($text) {
     $image = ['type' => 'IMAGE', 'imageRef' => 'r1', 'scaleMode' => 'FILL'];
     // Pre:  $target is a REST node id

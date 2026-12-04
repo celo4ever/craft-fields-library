@@ -44,6 +44,11 @@
         "fix": "Give the frame auto layout, turn groups into frames, remove the wrapper, and let a column fill instead of capping it (steps S2 and S3).",
         "warning": "It's a warning in two other cases. One is a frame that only wraps one text and paints nothing, which the text can do without. The other is a frame or text with a maximum width, which leaves the layout fixed at some widths and the rest of a wide screen empty."
     },
+    "contract.link": {
+        "what": "A layer's On click → Open link prototype can't become a link where it is. That happens when any of these is true: the layer is the component's root: a section isn't a link; the frame holds a button, a linked text or a video's play button, or another frame that opens a link, since a link can't hold another; the frame is itself a video's play button.",
+        "fix": "Give the prototype to a frame inside the component that holds only texts, images and icons, or move the buttons and links out of the frame.",
+        "warning": null
+    },
     "contract.list": {
         "what": "Something looks like a list but can't be one. Either two or more siblings with the same name, such as `Card 1` and `Card 2`, aren't instances of one component, or a list's items are instances of one set on different style options, as in the example above. A list has one template, so its items share one look.",
         "fix": "Make the items instances of one item component, and give them one style. If the items are plain texts that are links or buttons, such as a menu's, make each one an instance of your Text link or Button set instead, all on one style, because only those become links. If each card is a fixed element with a look of its own, make each one an instance of a component of its own (step S6).",
@@ -212,6 +217,11 @@
     "interpret.layout.none": {
         "what": "A note that a container has no auto layout in a version. `contract.layout` asks for it.",
         "fix": "Give it auto layout.",
+        "warning": null
+    },
+    "interpret.link.role": {
+        "what": "A text, an image, an icon or a shape has an Open link prototype, but only a frame or a button opens a link, so it imports as it is, without the link.",
+        "fix": "For a text, add a hyperlink instead. For anything else, put it in a frame and give the frame the prototype.",
         "warning": null
     },
     "interpret.list.differs": {
