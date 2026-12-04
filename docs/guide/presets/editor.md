@@ -86,6 +86,17 @@ Any element can stay in view while the page scrolls. Under **Position**, choose 
 
 While it sticks it can look different, such as a shadow or another background. Select it and open the **Stuck** tab. The values you set there apply while it sticks. An element inside it gets the same tab, set to **Its sticky container**, for its own look while its container sticks. The preview shows the stuck look while the tab is open.
 
+## Make a nav stick, change and hide
+
+A nav, the library's or an imported header, can stay at the top of the page, change once the page has scrolled and slide away while the page scrolls down. Select its root, the first element in the tree:
+
+1. Under **Position**, choose **Sticky**, with a **Top** of 0 and a **Stack order** such as 50, so it stays above the page.
+2. Open the **Scrolled** tab and set how it looks once the page has scrolled, such as a solid **Background** or a **Shadow** under **Effects**.
+3. Open the **Hidden on scroll** tab and, under **Transform**, set **Move Y** to **−100%**. In the same tab, under **Transition**, choose **Transform** with a **Duration** such as 300 ms, so it slides instead of jumping.
+4. Under **Interactions**, **Scrolled after** and **Hide on scroll after** set how far the page scrolls before each look starts, 20 px and 80 px by default.
+
+The preview shows each look while its tab is open.
+
 ## Add a shape divider
 
 A Section can end in a wave, a slant, a curve or another of twelve shapes instead of a straight edge. Select **Divider top** or **Divider bottom** in the tree and, under **Visibility**, turn on every chip of **Visible on**. It starts as a white wave. Under **Shape**, pick the shape, and in **Repeat** how many times it repeats across. Then set its colour under **Background**, usually the colour of the section next to it, and its height under **Layout**.

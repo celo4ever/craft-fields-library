@@ -34,7 +34,7 @@ like is its node's values in that state, which the editor's state tabs edit:
 | `data-fl-scrolled` | every nav past its **Scrolled after** (20 px by default) | the root's **Scrolled** look (`data-fl-scrolled:`) |
 | `data-fl-scroll-hidden` | every nav while the page scrolls down past its **Hide on scroll after** (80 px by default) | the root's **Hidden on scroll** look (`data-fl-scroll-hidden:`) |
 
-### 1.1 Scrolling (node `nav`)
+### 1.1 Scrolling (node `nav`, or an imported nav's root)
 
 | Attribute | Value | Emitted when |
 |---|---|---|

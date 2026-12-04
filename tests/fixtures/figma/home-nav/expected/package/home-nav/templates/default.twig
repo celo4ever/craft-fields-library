@@ -7,7 +7,7 @@
 -#}
 {%- set menuId = 'fl-home-nav-' ~ meta.blockId ~ '-menu' -%}
 {%- set menuOpen = 'menuOpen' in s -%}
-<nav {{ fl.attrs(c, 'section') }}>
+<nav {{ fl.attrs(c, 'section', {'data-fl-nav': true, 'data-fl-nav-scrolled-after': o.scrolledAfter, 'data-fl-nav-hide-after': o.hideAfter}) }}>
 	{% if c.visible('container') %}
 		<div {{ fl.attrs(c, 'container') }}>
 			{% if c.visible('logo') and p.logo is not empty %}<{{ c.tag('logo') }} {{ fl.attrs(c, 'logo') }}>{{ fl.inline(p.logo) }}</{{ c.tag('logo') }}>{% endif %}

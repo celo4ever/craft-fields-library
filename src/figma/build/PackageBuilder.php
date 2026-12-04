@@ -33,9 +33,9 @@ final class PackageBuilder
 
     public const PRESET = 'default';
 
-    // A header that scrolls (DESIGN-CONTRACT C19): how far the page scrolls before it takes its Scrolled look and,
-    // scrolling down, its Hidden on scroll look, as the library's nav offers them (its scrolledAfter and hideAfter); the
-    // runtime reads them from the root's hooks (resources/runtime/HOOKS.md §1.1).
+    // A nav (isNav()): how far the page scrolls before it takes its Scrolled look and, scrolling down, its Hidden on
+    // scroll look, as the library's nav offers them (its scrolledAfter and hideAfter); the runtime reads them from the
+    // root's hooks (resources/runtime/HOOKS.md §1.1).
     private const SCROLL_OPTIONS = [
         'scrolledAfter' => [
             'label' => 'Scrolled after',
@@ -163,7 +163,8 @@ final class PackageBuilder
 
     // Pre:  $structure is a figma-structure@1 document
     // Post: returns the manifest's editor.states: a menu's panel takes its Closed and Appearing looks (the runtime marks
-    //       it open, resources/runtime/HOOKS.md §1.3); none without a menu
+    //       it open, resources/runtime/HOOKS.md §1.3), and a nav's root (isNav()) its Scrolled and Hidden on scroll looks
+    //       (§1.1), as the library nav's; none without them
     private static function runtimeStates(array $structure, array $styles = []): array
     {
         $panel = self::menuPanel($structure);
@@ -177,6 +178,14 @@ final class PackageBuilder
                     if (in_array($state, Registry::RUNTIME_STATES, true) && !in_array((string) $id, $states[$state] ?? [], true)) {
                         $states[$state][] = (string) $id;
                     }
+                }
+            }
+        }
+
+        if (self::isNav($structure)) {
+            foreach (['scrolled', 'scrollHidden'] as $state) {
+                if (!in_array($structure['root'], $states[$state] ?? [], true)) {
+                    $states[$state][] = $structure['root'];
                 }
             }
         }
@@ -261,7 +270,7 @@ final class PackageBuilder
             ],
             'props' => $props,
             'samples' => $samples,
-        ] + (isset($structure['scroll']) ? ['options' => array_map(static fn (array $option): array => $option + ['node' => $structure['root']], self::SCROLL_OPTIONS)] : []) + [
+        ] + (self::isNav($structure) ? ['options' => array_map(static fn (array $option): array => $option + ['node' => $structure['root']], self::SCROLL_OPTIONS)] : []) + [
             'variants' => [
                 self::VARIANT => ['label' => 'Default', 'nodes' => [self::manifestNode($byId[$structure['root']], $byId, $styles, $content['form'] ?? null)]],
             ],
@@ -455,7 +464,7 @@ final class PackageBuilder
     private static function template(array $structure, array $content, array $styles = []): string
     {
         $byId = array_column($structure['nodes'], null, 'id');
-        if (isset($structure['scroll'])) {
+        if (self::isNav($structure)) {
             $byId[$structure['root']]['scrollHooks'] = true;
         }
         // A text whose lists Translate styles prints its elements through their nodes (Translator::lists()), and an
@@ -859,10 +868,25 @@ final class PackageBuilder
 
 
     // Pre:  $structure is a figma-structure@1 document
-    // Post: returns its presets' options: a header that scrolls takes the defaults of SCROLL_OPTIONS (C19); [] otherwise
+    // Post: returns its presets' options: a nav (isNav()) takes the defaults of SCROLL_OPTIONS; [] otherwise
     private static function optionDefaults(array $structure): array
     {
-        return isset($structure['scroll']) ? array_map(static fn (array $option): string => $option['default'], self::SCROLL_OPTIONS) : [];
+        return self::isNav($structure) ? array_map(static fn (array $option): string => $option['default'], self::SCROLL_OPTIONS) : [];
+    }
+
+    // Pre:  $structure is a figma-structure@1 document
+    // Post: returns whether it is a nav: a global whose root is a nav or a header landmark (C11), or a header that scrolls
+    //       (C19). A nav has the library nav's scroll behaviours wherever it comes from: its root carries the runtime's
+    //       hooks, its presets the Scrolled after and Hide on scroll after options, and the editor its Scrolled and
+    //       Hidden on scroll looks, which the design gives (C19) or the editor sets
+    private static function isNav(array $structure): bool
+    {
+        if (isset($structure['scroll'])) {
+            return true;
+        }
+        $root = array_column($structure['nodes'], null, 'id')[$structure['root']] ?? null;
+
+        return ($structure['global'] ?? false) === true && in_array($root['tag'] ?? null, ['nav', 'header'], true);
     }
 
     // Pre:  $nodes are styles nodes ({style, ref, stateRefs?}) of component $component; $samples is node => sample uid;

@@ -2802,6 +2802,34 @@ describe('a global laid over the first section (C21)', function () use ($text) {
             ->and($root($plain))->not->toHaveKey('position');
     });
 
+    it('gives every imported nav the nav\'s scroll behaviours, declared or not: a footer and a module take none', function () use ($snapshot) {
+        // Pre:  $name is the set's name, $description its description
+        // Post: returns [manifest, template, default preset] of the set built
+        $build = static function (string $name, string $description) use ($snapshot): array {
+            $set = $snapshot($description);
+            $set['root']['name'] = $name;
+            $structure = (new Interpreter())->interpret($set, 'bar', 'Bar');
+            $files = PackageBuilder::build($structure, fl_fg_translator()->translate($structure), (new Modeler())->model($structure), 'x');
+            $manifest = require fl_fg_write_package('bar-' . md5($name . $description), $files) . '/component.php';
+
+            return [$manifest, $files['templates/default.twig'], json_decode($files['presets/default.json'], true, 512, JSON_THROW_ON_ERROR)];
+        };
+        [$nav, $navTemplate, $navPreset] = $build('Header #nav', 'CMS: global');
+        [$footer, $footerTemplate] = $build('Footer #footer', 'CMS: global');
+        [$module, $moduleTemplate] = $build('Promo', '');
+
+        expect(array_keys($nav['options']))->toBe(['scrolledAfter', 'hideAfter'])
+            ->and($nav['options']['hideAfter'])->toMatchArray(['default' => '80', 'section' => 'interactions', 'node' => 'section'])
+            ->and($nav['editor']['states'])->toMatchArray(['scrolled' => ['section'], 'scrollHidden' => ['section']])
+            ->and($navTemplate)->toContain("'data-fl-nav': true, 'data-fl-nav-scrolled-after': o.scrolledAfter, 'data-fl-nav-hide-after': o.hideAfter")
+            ->and($navPreset['settings']['options'])->toBe(['scrolledAfter' => '20', 'hideAfter' => '80'])
+            ->and($footer)->not->toHaveKey('options')
+            ->and($footer['editor'])->not->toHaveKey('states')
+            ->and($footerTemplate)->not->toContain('data-fl-nav')
+            ->and($module)->not->toHaveKey('options')
+            ->and($moduleTemplate)->not->toContain('data-fl-nav');
+    });
+
     it('refuses CMS: overlay on a set that is no global', function () use ($snapshot) {
         $module = $snapshot('CMS: overlay');
         $module['root']['name'] = 'Hero';

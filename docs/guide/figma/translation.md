@@ -186,6 +186,8 @@ A bar whose links don't fit on a phone, such as a header, declares a menu with a
 
 A header, a global with the line `CMS: global`, that changes as the page scrolls declares it with a `Scroll` property, with the options `Top` and `Scrolled`. Each version's `Scrolled` variant has the same layers as its `Top` one and draws the header as it looks once the page has scrolled, such as a solid bar under a transparent header over a hero. The importer keeps the header at the top of the page and gives it that look once the page has scrolled past **Scrolled after**, 20 px by default. With the line `CMS: hide-on-scroll` in its description, it also slides out of view while the page scrolls down past **Hide on scroll after**, 80 px by default, and comes back as the page scrolls up. Both distances are options of each preset, under **Interactions** in the preset editor.
 
+Every imported header has those options, even when its design declares no `Scroll` property: a nav is a nav, wherever it comes from. Its presets then start with no Scrolled or Hidden on scroll look, and you give it one in the preset editor, as [Make a nav stick, change and hide](../presets/editor.md#make-a-nav-stick-change-and-hide) shows.
+
 ## `CMS: overlay` lays a header over the first section
 
 A header that sits on top of the page's first section, such as a transparent bar over a dark hero, adds the line `CMS: overlay` to its set's description, next to `CMS: global`. The import takes the header out of the page's flow: it lies at the top of the page, across its width and above it, and the first section starts under it. If the header also has a `Scroll` property, it stays at the top as the page scrolls.
