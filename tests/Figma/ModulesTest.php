@@ -1876,7 +1876,8 @@ describe('background media (J6)', function () use ($text) {
             ->and($styles['nodes']['background']['style']['bgColor'])->toBe('black')
             // The layer is a node of its own (P15), its look its values.
             ->and($files['templates/default.twig'])->toContain("{% include '_fl/_fragments/image.twig' with {c: c, fl: fl, meta: meta, id: 'background.background', asset: p.background, alt: '', dims: false} only %}")
-            ->and($styles['nodes']['background.background']['style'])->toBe(['position' => 'absolute', 'insetAll' => '0', 'zIndex' => '-10', 'imageWidth' => 'full', 'imageHeight' => 'full', 'objectFit' => 'contain', 'pointerEvents' => 'none'])
+            // It follows its box's corners, as Figma paints a frame's own fill inside its radius, clip or not.
+            ->and($styles['nodes']['background.background']['style'])->toBe(['position' => 'absolute', 'insetAll' => '0', 'zIndex' => '-10', 'imageWidth' => 'full', 'imageHeight' => 'full', 'borderRadius' => 'inherit', 'objectFit' => 'contain', 'pointerEvents' => 'none'])
             ->and($styles['nodes']['background']['style'])->toMatchArray(['position' => 'relative', 'isolation' => 'isolate'])
             ->and(array_keys(SampleImages::of($structure, $snapshot, static fn (string $path): ?string => $path === 'fills/r1.png' ? (string) base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=') : null)))->toBe(['background']);
     });

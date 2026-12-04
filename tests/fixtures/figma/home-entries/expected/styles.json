@@ -909,6 +909,7 @@
             "profile": "tag:img",
             "ref": null,
             "style": {
+                "borderRadius": "inherit",
                 "imageHeight": "full",
                 "imageWidth": "full",
                 "insetAll": "0",

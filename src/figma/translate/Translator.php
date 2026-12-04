@@ -276,15 +276,16 @@ final class Translator
     // Pre:  $node is a structure node
     // Post: returns, for a box with a background image and no video (J6), the node of its image's layer (P15),
     //       '<id>.background': it covers the box behind its content at the image's fit, inside the box's own stacking
-    //       context, lets clicks through, and takes the image fill's opacity in its widest version that has one, as
-    //       Figma paints the image over the box's other fills. [] for any other node
+    //       context, follows the box's corners (Figma paints a frame's own fill inside its radius, clip or not), lets
+    //       clicks through, and takes the image fill's opacity in its widest version that has one, as Figma paints the
+    //       image over the box's other fills. [] for any other node
     private static function background(array $node): array
     {
         if (isset($node['video']) || !Placement::hasMedia($node)) {
             return [];
         }
         [$fit, $opacity, $alpha] = self::imageFill($node);
-        $style = ['position' => 'absolute', 'insetAll' => '0', 'zIndex' => '-10', 'imageWidth' => 'full', 'imageHeight' => 'full', 'objectFit' => $fit, 'pointerEvents' => 'none'] + ($opacity === null ? [] : ['opacity' => $opacity]);
+        $style = ['position' => 'absolute', 'insetAll' => '0', 'zIndex' => '-10', 'imageWidth' => 'full', 'imageHeight' => 'full', 'borderRadius' => 'inherit', 'objectFit' => $fit, 'pointerEvents' => 'none'] + ($opacity === null ? [] : ['opacity' => $opacity]);
 
         return ["{$node['id']}.background" => [
             'parent' => $node['id'], 'tag' => 'img', 'label' => 'Background image', 'profile' => 'tag:img', 'style' => $style, 'ref' => null, 'controls' => [],

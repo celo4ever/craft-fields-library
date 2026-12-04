@@ -13,6 +13,7 @@
 - **Review problems read in plain words.** Each problem of an import's review leads with what's wrong and what to do, in the user guide's words for its code, then where it is. Its code and the importer's own message wait under **Details**. The copied report, Claude Code's review and the comment sent to Figma lead with the same words.
 
 ### Fixed
+- **An imported box with a background image keeps its rounded corners.** The image now follows the box's radius, as Figma draws it, instead of covering the corners square.
 - **The phone menu closes on Escape.** The Nav's phone menu and its dropdowns, and an imported header's menu, close on Escape and give the focus back to their button, as a disclosure should.
 - «Make a template from this page» leaves the page's disabled Sections and blocks out of the template. A page that has some is left free, with a notice, since a page that follows a template holds exactly its Sections and blocks.
 
