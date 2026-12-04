@@ -65,7 +65,12 @@ fields-library src`, then `checkout --detach <that branch>`), or the seed fails 
 1. `git worktree add ../craft-base-e2e main` (from craft-base), then `git worktree add --detach
    ../craft-base-e2e/plugins/fields-library main` (from this plugin's own repo — its `main` is already checked
    out in craft-base, so this one must be detached).
-2. A `.ddev/config.yaml` with a different `name:` (`craft-base-e2e`); `ddev start`.
+2. A `.ddev/config.yaml` with a different `name:` (`craft-base-e2e`); `ddev start`. With Mutagen (DDEV's default on
+   macOS), take `.ddev/mutagen/mutagen.yml` over (delete its `#ddev-generated` line) and add to its ignored paths
+   `/storage/runtime`, `/storage/logs`, `/web/cpresources`, `/plugins/fields-library/tests/e2e/test-results` and
+   `/plugins/fields-library/tests/e2e/playwright-report`, then `ddev mutagen reset && ddev restart`: the suite's burst
+   of writes jams Mutagen's staging otherwise, and Twig fails to write its compiled templates (2026-12-04, the first
+   full run with the engines one after another). `release-suite.sh` refuses a site that still syncs `storage/runtime`.
 3. A `.env` (copy craft-base's, drop `FIGMA_TOKEN`, change `PRIMARY_SITE_URL`/`CRAFT_APP_ID`); `ddev craft
    setup/security-key`.
 4. `FL_E2E_SITE_ROOT=/path/to/craft-base-e2e scripts/fixture-composer.sh`: the fixture site's own Composer file,
