@@ -52,6 +52,9 @@ class PresetsController extends Controller
     /** @var bool Print the result as the API's JSON envelope instead of text. */
     public bool $json = false;
 
+    /** @var bool Replace the presets a figma/styles file would keep because the site changed them in the editor. */
+    public bool $overwrite = false;
+
     // Pre:  $actionID is one of this controller's action ids
     // Post: returns the console options accepted by that action
     public function options($actionID): array
@@ -65,6 +68,9 @@ class PresetsController extends Controller
         }
         if (in_array($actionID, ['import', 'install'], true)) {
             $options[] = 'dryRun';
+        }
+        if ($actionID === 'import') {
+            $options[] = 'overwrite';
         }
         if (in_array($actionID, ['list', 'validate', 'import', 'install'], true)) {
             $options[] = 'json';
@@ -122,8 +128,9 @@ class PresetsController extends Controller
 
     // Pre:  $file is a path (aliases allowed) to an import payload JSON file
     // Post: imports the file (only when every entry is valid, and not with --dry-run) and prints the
-    //       report; returns ExitCode::OK, DATAERR for invalid entries, NOPERM when read-only, NOINPUT when
-    //       the file cannot be read
+    //       report; a figma/styles file keeps the styles the site changed in the editor unless --overwrite;
+    //       returns ExitCode::OK, DATAERR for invalid entries, NOPERM when read-only, NOINPUT when the file cannot
+    //       be read
     public function actionImport(string $file): int
     {
         [$exit, $payload] = $this->readJson($file);
@@ -131,7 +138,7 @@ class PresetsController extends Controller
             return $exit;
         }
 
-        return $this->report($this->presets()->import($payload, $this->dryRun));
+        return $this->report($this->presets()->import($payload, $this->dryRun, $this->overwrite));
     }
 
     // Pre:  Project Config is loaded; $file is a writable path (alias allowed)

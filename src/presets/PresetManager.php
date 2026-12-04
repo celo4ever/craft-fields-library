@@ -65,6 +65,9 @@ final class PresetManager
 
     public const W_INNER_CONTAINER_UPGRADED = 'inner_container_upgraded';
 
+    // An entry of a payload that keeps edits (a figma/styles file) whose stored preset the site changed since its import.
+    public const W_EDITED_KEPT = 'edited_kept';
+
     public const W_CAROUSEL_CONTROLS_UPGRADED = 'carousel_controls_upgraded';
 
     public const W_NODES_REMOVED = 'nodes_removed';
@@ -475,8 +478,11 @@ final class PresetManager
     //       and shippedHash), any other entry a 'create' with source 'import'. Items carry their warnings;
     //       a ref to another entry of the payload resolves to that entry, so it is never dangling. Nothing
     //       is written when $dryRun, when any entry is invalid, or when read-only (a batch error
-    //       'read_only')
-    public function import(mixed $payload, bool $dryRun = false): BatchReport
+    //       'read_only'). A payload marked keepEdited (a figma/styles file) records each preset it writes as imported
+    //       (its shippedHash, the hash of the settings written) and, unless $overwrite, skips a stored preset whose
+    //       settings are no longer the ones it recorded, or were never recorded: the action 'skip' with the warning
+    //       'edited_kept', so a style the site changed in the editor keeps its changes
+    public function import(mixed $payload, bool $dryRun = false, bool $overwrite = false): BatchReport
     {
         $report = new BatchReport('import', $dryRun);
         if (!$dryRun && !$this->canEdit()) {
@@ -485,7 +491,7 @@ final class PresetManager
             return $report;
         }
 
-        $planned = $this->planImport($payload, $report);
+        $planned = $this->planImport($payload, $report, $overwrite);
         if ($dryRun || !$report->ok()) {
             return $report;
         }
@@ -497,8 +503,12 @@ final class PresetManager
 
         $items = $report->items();
         $final = new BatchReport('import', false);
-        foreach ($planned as $n => $preset) {
-            $item = $items[$n];
+        foreach ($items as $n => $item) {
+            if (!isset($planned[$n])) {
+                $final->add($item);
+                continue;
+            }
+            $preset = $planned[$n];
             $result = $this->write($preset, "Import the “{$preset->name}” {$preset->component} preset", $batch, false);
             if ($result->ok) {
                 $item = self::withWarnings($item, $result->warnings);
@@ -817,9 +827,10 @@ final class PresetManager
     //       payload's entries that give a uid before the stored presets: only those uids are known before
     //       saving, and an import that writes anything writes every entry. An entry that removes isDefault from its component's
     //       default while content or presets rely on it is invalid (defaultRefusals())
-    private function planImport(mixed $payload, BatchReport $report): array
+    private function planImport(mixed $payload, BatchReport $report, bool $overwrite = false): array
     {
         $parsed = PresetPayload::parse($payload);
+        $keepEdited = ($parsed['keepEdited'] ?? false) === true;
         foreach ($parsed['errors'] as $error) {
             $report->addError($error);
         }
@@ -866,7 +877,18 @@ final class PresetManager
                 $existing = isset($data['uid'])
                     ? $this->repository->findByUid($data['uid'])
                     : $this->repository->findByHandle($data['component'], $data['handle']);
+                if ($keepEdited && !$overwrite && $existing !== null && ($existing->shippedHash === null || $existing->settingsHash() !== $existing->shippedHash)) {
+                    $item['action'] = 'skip';
+                    $item['uid'] = $existing->uid;
+                    $item = self::withWarnings($item, [ValidationOutcome::warning('settings', self::W_EDITED_KEPT, "“{$existing->name}” was changed in the editor since it was imported, or was imported before imports were recorded: kept as it is. Import again with --overwrite to replace it with the file's.")]);
+                    $items[$n] = $item;
+                    continue;
+                }
                 $prepared = $this->prepare($this->presetFromPayload($data, $existing), $batch);
+                if ($keepEdited && $prepared->preset !== null) {
+                    // Recorded as imported, so a later import of the same file can tell the site's edits.
+                    $prepared = new WriteResult($prepared->ok, $prepared->preset->with(['shippedHash' => $prepared->preset->settingsHash()]), $prepared->errors, $prepared->warnings, $prepared->usage);
+                }
                 $errors = $prepared->errors;
                 $item['action'] = $existing === null ? 'create' : 'update';
                 $item = self::withWarnings($item, $prepared->warnings);

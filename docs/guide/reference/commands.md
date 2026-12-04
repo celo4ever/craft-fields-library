@@ -173,6 +173,8 @@ php craft fields-library/presets/import presets.json
 
 The `--dry-run` option shows what it would add and update without writing anything, and `--json` prints the result as JSON.
 
+A file the `figma/styles` command wrote keeps your changes: importing it again updates only the button and link styles you haven't changed in the editor since their import, and skips the others with the warning `edited_kept`. Add `--overwrite` to replace them with the file's anyway.
+
 A preset exported from an older version is upgraded to today's on the way in, and a warning names each upgrade, such as `variant_folded` when its variant became another one. A file the `presets/export` command wrote says the plugin version it came from, so the upgrades that version predates are applied too. A file from a newer version than yours is refused with `newer_schema`, and you update Fields Library before you import it. If you want to see what it would do without writing, add the `--dry-run` option.
 
 ### `presets/export`

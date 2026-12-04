@@ -182,9 +182,9 @@ class Presets extends Component
 
     // Pre:  $payload is a decoded import payload
     // Post: returns the import report; writes only when every entry is valid, not $dryRun and not read-only
-    public function import(mixed $payload, bool $dryRun = false): BatchReport
+    public function import(mixed $payload, bool $dryRun = false, bool $overwrite = false): BatchReport
     {
-        return $this->getManager()->import($payload, $dryRun);
+        return $this->getManager()->import($payload, $dryRun, $overwrite);
     }
 
     // Pre:  Craft is booted

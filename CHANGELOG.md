@@ -13,6 +13,7 @@
 - **Review problems read in plain words.** Each problem of an import's review leads with what's wrong and what to do, in the user guide's words for its code, then where it is. Its code and the importer's own message wait under **Details**. The copied report, Claude Code's review and the comment sent to Figma lead with the same words.
 
 ### Fixed
+- **Importing a Figma set's button or link styles again keeps your changes.** A style you changed in the editor since its import is skipped, with a warning, instead of being reset; `presets/import --overwrite` replaces it anyway.
 - **An imported component's other styles keep their icons' drawings.** A header's second style (such as a solid bar) drew both its menu icons at once, since its preset lacked the drawings' elements.
 - **An imported video marked `#video` on a shape plays as a loop,** with its pause control, as one on a frame does; it played as a player with native controls.
 - **An imported image stretched across its frame no longer draws at its own size.** It spans its parent, so the page no longer scrolls sideways; insets the design gave it are reported (`translate.image.stretch`), with the fix in Figma.

@@ -387,6 +387,7 @@
                 "component",
                 "dry-run",
                 "json",
+                "overwrite",
                 "uid"
             ]
         },
