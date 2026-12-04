@@ -18,8 +18,9 @@ final class Stdio
     //       response gets no line; a line that is no JSON gets a parse error with a null id; a request the server
     //       fails on (or fails to be made for) gets an internal error with its id, and the next line is read as
     //       usual; blank lines are skipped. The server is made on the first message, and made again once for the
-    //       first client named after it
-    public static function serve(mixed $in, mixed $out, \Closure $server): void
+    //       first client named after it. $before, when given, runs before each message is handled (the console's
+    //       database check), its failure that message's internal error
+    public static function serve(mixed $in, mixed $out, \Closure $server, ?\Closure $before = null): void
     {
         $handler = null;
         $client = null;
@@ -36,6 +37,9 @@ final class Stdio
             }
             $named = self::clientOf($message);
             try {
+                if ($before !== null) {
+                    $before();
+                }
                 if ($handler === null || ($client === null && $named !== null)) {
                     $handler = $server($named);
                     $client = $named;

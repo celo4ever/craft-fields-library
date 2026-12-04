@@ -72,6 +72,26 @@ it('answers a request its server fails on with an internal error, and goes on', 
         ->and($answers[1])->toBe(['jsonrpc' => '2.0', 'id' => 2, 'result' => []]);
 });
 
+it('runs its check before each message, the database\'s in the console, a failed check answering that message alone', function () {
+    fl_fg_fixture(FL_LN_HANDLE);
+    $in = fopen('php://memory', 'r+');
+    fwrite($in, '{"jsonrpc":"2.0","id":1,"method":"ping"}' . "\n\n" . '{"jsonrpc":"2.0","id":2,"method":"ping"}' . "\n");
+    rewind($in);
+    $out = fopen('php://memory', 'r+');
+    $checks = 0;
+    Stdio::serve($in, $out, static fn (?string $client): McpServer => new McpServer(fl_mcp_tools(fl_mcp_harness())[0], '2.8.0', 'Craft Base'), static function () use (&$checks): void {
+        if (++$checks === 1) {
+            throw new RuntimeException('MySQL server has gone away');
+        }
+    });
+    rewind($out);
+    $answers = array_map(static fn (string $line): array => json_decode($line, true, 512, JSON_THROW_ON_ERROR), array_values(array_filter(explode("\n", (string) stream_get_contents($out)))));
+
+    expect($checks)->toBe(2)
+        ->and($answers[0]['error']['code'])->toBe(McpServer::INTERNAL_ERROR)
+        ->and($answers[1])->toBe(['jsonrpc' => '2.0', 'id' => 2, 'result' => []]);
+});
+
 it('makes the server for the client named first, in server/discover\'s _meta as Claude Code sends it, or in a later initialize', function () {
     $discover = '{"jsonrpc":"2.0","id":"server-discover-probe-1","method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"claude-code","title":"Claude Code","version":"2.1.310"}}}}';
     $initialize = '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","clientInfo":{"name":"claude-code","title":"Claude Code"}}}';
