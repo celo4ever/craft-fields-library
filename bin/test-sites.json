@@ -1,6 +1,6 @@
 {
   "fl-min": {
-    "about": "The lowest Craft 5 Composer installs within the plugin's constraint (Craft 5.11.0's Twig 3.28 is blocked by its security advisories) and PHP 8.4, without CKEditor, so the kit's rich text is plain text",
+    "about": "The lowest Craft 5 within the plugin's constraint, Craft 5.12.3 (Craft 5.11.0's Twig 3.28 is blocked by its security advisories), and PHP 8.4, without CKEditor, so the kit's rich text is plain text",
     "php": "8.4",
     "database": "mysql:8.0",
     "craft": "lowest",

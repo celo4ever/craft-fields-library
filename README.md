@@ -44,7 +44,7 @@ It builds a new block with its fields, templates and presets, measures it agains
 
 ## Requirements
 
-- Craft CMS 5.11 or later
+- Craft CMS 5.12.3 or later
 - PHP 8.4 or later
 - Node.js 20.19 or 22.12 or later, for the front-end build with Vite, Tailwind CSS 4 and the [Vite plugin for Craft](https://plugins.craftcms.com/vite)
 - Optional: [CKEditor](https://plugins.craftcms.com/ckeditor) 5 for formatted text and the Brand's text marks, [Formie](https://plugins.craftcms.com/formie) 4 for forms, [SEOmatic](https://plugins.craftcms.com/seomatic) 5 for SEO
