@@ -133,7 +133,7 @@ describe('the imports table', () => {
     expect([...root.querySelectorAll('thead th')].map((th) => text(th))).toEqual(['File', 'Components', 'Stations', 'Changed in Figma', 'Figma']);
     expect(rows.map((row) => row.dataset.import)).toEqual([HOME, 'Other9']);
     expect($(home, '[data-fl-station-counts]').getAttribute('aria-label')).toBe('Stations');
-    expect([...home.querySelectorAll('[data-fl-station-counts] [data-station]')].map((chip) => [chip.getAttribute('data-station'), text(chip)])).toEqual([['check', '6 To check']]);
+    expect([...home.querySelectorAll('[data-fl-station-counts] [data-station]')].map((chip) => [chip.getAttribute('data-station'), text(chip)])).toEqual([['check', '7 To check']]);
     expect($(other, 'th a').textContent).toBe('Figma file Other9');
     expect($(other, 'th a').getAttribute('href')).toBe(`${URLS.imports}/Other9`);
     expect(text($(other, '[data-fl-counts]'))).toBe('1 component set on the line');
@@ -162,10 +162,10 @@ describe('the imports table', () => {
     expect(visibleText(button)).toBe('Check Figma');
     expect(button.hasAttribute('aria-disabled')).toBe(false);
     expect(document.activeElement).toBe(button);
-    expect([...root.querySelectorAll(`tbody tr[data-import="${HOME}"] [data-station]`)].map((chip) => text(chip))).toEqual(['5 In design', '3 Ready to import', '1 To check']);
+    expect([...root.querySelectorAll(`tbody tr[data-import="${HOME}"] [data-station]`)].map((chip) => text(chip))).toEqual(['6 In design', '3 Ready to import', '1 To check']);
     const notice = $(root, '[data-fl-notice]');
     expect(notice.closest('[aria-live="polite"]')).not.toBeNull();
-    expect(text($(notice, '.fl-pl__notice-text'))).toBe('Checked “Fields Library — Editor style guide” in Figma: 11 component sets read; on the line, 5 in design · 3 ready to import · 1 to check.');
+    expect(text($(notice, '.fl-pl__notice-text'))).toBe('Checked “Fields Library — Editor style guide” in Figma: 12 component sets read; on the line, 6 in design · 3 ready to import · 1 to check.');
     expect(text($(notice, 'li'))).toBe('Hero: The file has no node 92:30: it was deleted, or moved to another file.');
   });
 
@@ -177,7 +177,7 @@ describe('the imports table', () => {
 
     expect(text($(root, '[data-fl-notice] .fl-pl__notice-text'))).toBe('Figma could not be checked.');
     expect(text($(root, '[data-fl-notice] li'))).toContain('FIGMA_TOKEN is not set');
-    expect(text($(root, 'tbody [data-station]'))).toBe('6 To check');
+    expect(text($(root, 'tbody [data-station]'))).toBe('7 To check');
   });
 
   it('keeps the table it had when the page has no line', async () => {
@@ -200,7 +200,7 @@ describe('a Figma file\'s page', () => {
     const sets = (): string[] => [...root.querySelectorAll<HTMLElement>('[data-fl-unimported]')].map((el) => el.dataset.node ?? '');
 
     expect(text($(filter, 'legend'))).toBe('Station');
-    expect([...filter.querySelectorAll('label')].map((label) => text(label))).toEqual(['All 9', 'In design 5', 'Ready to import 3', 'To check 1', 'Review 0', 'Ok 0']);
+    expect([...filter.querySelectorAll('label')].map((label) => text(label))).toEqual(['All 10', 'In design 6', 'Ready to import 3', 'To check 1', 'Review 0', 'Ok 0']);
     expect([...filter.querySelectorAll<HTMLInputElement>('input[type="radio"]')].every((input) => input.name === filter.querySelector('input')!.name)).toBe(true);
     expect($(filter, 'input[data-station="all"]').matches(':checked')).toBe(true);
     expect(cards()).toHaveLength(6);
