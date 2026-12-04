@@ -19,7 +19,9 @@ final class StylePresets
     //       a style variant {handle, name, properties} of Interpreter::styleVariants(); $structure and $styles
     //       are that variant's structure and its translation
     // Post: returns {preset {name, properties, versions, nodes}, issues}: the variant's styles of every node of
-    //       the default tree, a node it lacks hidden at every breakpoint ('preset.missing', with an info); a
+    //       the default translation, the parts Translate adds included (an icon's drawings, a video's nodes, a
+    //       background image), in its order; a node it lacks hidden at every breakpoint ('preset.missing', with an
+    //       info for a node of the tree; a part it draws none of is hidden quietly); a
     //       node only the variant has is reported, since a preset styles the component's nodes and adds none;
     //       the variant's issues the default translation does not have, named after it (their message, and the
     //       instruction a contract issue's data holds for prepare.md), and the error translate.preset.handle when the
@@ -31,8 +33,8 @@ final class StylePresets
             $issues->add('translate.preset.handle', Issues::ERROR, null, "The preset of the style variant “{$variant['name']}” would be the handle “{$variant['handle']}”, " . strlen($variant['handle']) . ' characters, more than the ' . Naming::HANDLE_MAX . ' a preset handle takes: give its options shorter names in Figma.', ['preset' => $variant['handle']]);
         }
         $nodes = [];
-        foreach ($default['nodes'] as $node) {
-            $id = $node['id'];
+        $tree = array_column($default['nodes'], null, 'id');
+        foreach (array_keys($defaultStyles['nodes']) as $id) {
             if (isset($styles['nodes'][$id])) {
                 $nodes[$id] = $styles['nodes'][$id];
                 continue;
@@ -40,7 +42,9 @@ final class StylePresets
             $nodes[$id] = ['profile' => null, 'style' => ['visibility' => 'hidden'], 'ref' => null, 'controls' => [], 'decisions' => [
                 ['breakpoint' => null, 'group' => 'visibility', 'value' => 'hidden', 'rule' => 'preset.missing', 'figma' => null, 'measure' => null, 'delta' => null],
             ]];
-            $issues->add('translate.preset.missing', Issues::INFO, $id, "“{$node['label']}” is not in {$variant['name']}: the {$variant['name']} preset hides it.", ['preset' => $variant['handle']]);
+            if (isset($tree[$id])) {
+                $issues->add('translate.preset.missing', Issues::INFO, $id, "“{$tree[$id]['label']}” is not in {$variant['name']}: the {$variant['name']} preset hides it.", ['preset' => $variant['handle']]);
+            }
         }
         $known = array_flip(array_column($default['nodes'], 'id'));
         foreach ($structure['nodes'] as $node) {
