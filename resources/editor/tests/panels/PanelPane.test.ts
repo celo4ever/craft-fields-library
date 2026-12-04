@@ -884,3 +884,95 @@ describe('PanelPane: Motion (docs/specs/MOTION.md)', () => {
   });
 });
 
+
+describe('PanelPane: the search box (roadmap #245)', () => {
+  /**
+   * @pre the panel is mounted with an element selected.
+   * @post The search box holds text.
+   */
+  async function search(text: string): Promise<void> {
+    await wrapper!.find('[data-fl-panel-search] input').setValue(text);
+  }
+
+  /**
+   * @pre the panel is mounted.
+   * @post Returns the ids of the sections shown, in order.
+   */
+  function sectionIds(): string[] {
+    return wrapper!.findAll('[data-section]').map((item) => item.attributes('data-section')!);
+  }
+
+  /**
+   * @pre the panel is mounted.
+   * @post Returns the labels of the group rows shown.
+   */
+  function rowLabels(): string[] {
+    return wrapper!.findAllComponents(GroupRow).map((item) => item.props('row').label as string);
+  }
+
+  it('narrows the sections to the properties its words find, open, and gives the panel back as it was once Escape clears it', async () => {
+    await mountPanel('hero', 'split', 'heading.title', true, ['typography']);
+    const before = sectionIds();
+    expect(before).toEqual(expect.arrayContaining(['tag', 'typography', `advanced`]));
+    await search('colour');
+    expect(sectionIds().length).toBeGreaterThan(0);
+    expect(sectionIds()).not.toEqual(expect.arrayContaining(['tag']));
+    expect(sectionIds()).not.toContain('advanced');
+    expect(wrapper!.findAll('.fl-psec__head').every((head) => head.attributes('aria-expanded') === 'true')).toBe(true);
+    expect(rowLabels()).toContain('Text color');
+    expect(rowLabels().every((label) => /colou?r/i.test(label))).toBe(true);
+    expect(wrapper!.find('[data-fl-panel-search] [role="status"]').text()).toBe(`${rowLabels().length} properties`);
+
+    await wrapper!.find('[data-fl-panel-search] input').trigger('keydown', { key: 'Escape' });
+    expect((wrapper!.find('[data-fl-panel-search] input').element as HTMLInputElement).value).toBe('');
+    expect(sectionIds()).toEqual(before);
+    expect(section('typography').find('button[aria-expanded]').attributes('aria-expanded')).toBe('true');
+    expect(sectionIds().filter((id) => id !== 'typography').every((id) => section(id).find('button[aria-expanded]').attributes('aria-expanded') === 'false')).toBe(true);
+  });
+
+  it('finds the padding of a container as its box row, keeps a section collapsed by hand for that search only, and keeps the words across elements', async () => {
+    const { editor } = await mountPanel('hero', 'split', 'content');
+    await search('padding');
+    expect(sectionIds()).toEqual(['spacing']);
+    expect(wrapper!.findAllComponents(BoxModel).map((box) => box.props('domain').domain)).toEqual(['padding']);
+    expect(rowLabels().every((label) => /padding/i.test(label))).toBe(true);
+    await section('spacing').find('button[aria-expanded]').trigger('click');
+    expect(section('spacing').find('button[aria-expanded]').attributes('aria-expanded')).toBe('false');
+    await search('paddin');
+    expect(section('spacing').find('button[aria-expanded]').attributes('aria-expanded')).toBe('true');
+    editor.select('heading.title');
+    await nextTick();
+    expect((wrapper!.find('[data-fl-panel-search] input').element as HTMLInputElement).value).toBe('paddin');
+    await search('');
+    expect(sectionIds().every((id) => section(id).find('button[aria-expanded]').attributes('aria-expanded') === 'false')).toBe(true);
+  });
+
+  it('unfolds a developer’s property it finds, with no More', async () => {
+    await mountPanel('hero', 'split', 'content');
+    await search('will change');
+    expect(rowLabels()).toEqual(['Will change']);
+    expect(wrapper!.find('[data-section-more]').exists()).toBe(false);
+  });
+
+  it('says when no property matches, and which ones the element’s style preset sets', async () => {
+    await mountPanel('hero', 'split', 'heading.title');
+    await search('zebra');
+    expect(sectionIds()).toEqual([]);
+    expect(wrapper!.find('[data-fl-empty="search"]').text()).toBe('No property matches “zebra”.');
+    expect(wrapper!.find('[data-fl-panel-search] [role="status"]').text()).toBe('0 properties');
+
+    wrapper!.unmount();
+    await mountPanel('hero', 'split', 'button');
+    await search('background color');
+    expect(wrapper!.find('[data-fl-search-preset]').text()).toBe('Set by its style preset: Background color.');
+    expect(rowLabels()).not.toContain('Background color');
+  });
+
+  it('searches in read-only mode too, where the controls it finds stay disabled', async () => {
+    await mountPanel('hero', 'split', 'heading.title', false);
+    expect(wrapper!.find('[data-fl-panel-search] input').attributes('disabled')).toBeUndefined();
+    await search('text color');
+    expect(rowLabels()).toEqual(['Text color']);
+    expect(row('textColor').props('disabled')).toBe(true);
+  });
+});
