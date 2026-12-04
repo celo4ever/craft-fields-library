@@ -98,7 +98,7 @@ describe('Check Figma reading the comments back', function () {
 
         expect($gone['data']['sync']['comments'])->toMatchArray(['read' => true, 'resolved' => [], 'gone' => ['c1'], 'error' => null])
             ->and($status)->toBe(200)
-            ->and($forbidden['data']['sync']['sets'])->toBe(11)
+            ->and($forbidden['data']['sync']['sets'])->toBe(12)
             ->and($forbidden['data']['sync']['comments'])->toBe(['read' => false, 'resolved' => [], 'gone' => [], 'error' => ['forbidden' => true, 'message' => $figma->refusal->getMessage()]]);
     });
 

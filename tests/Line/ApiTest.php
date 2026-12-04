@@ -81,8 +81,8 @@ describe('the board', function () {
 
         expect($files)->toHaveCount(1)
             ->and(array_slice($file, 0, 3))->toBe(['fileKey' => FL_LN_FILE, 'name' => 'Fields Library — Editor style guide', 'imported' => true])
-            ->and($file['counts'])->toBe(['design' => 0, 'ready' => 0, 'check' => 6, 'review' => 0, 'ok' => 0])
-            ->and(array_column($file['items'], 'handle'))->toBe(['home-closing-cta', 'home-entries', 'home-footer', 'home-hero', 'home-nav', 'home-teaser'])
+            ->and($file['counts'])->toBe(['design' => 0, 'ready' => 0, 'check' => 7, 'review' => 0, 'ok' => 0])
+            ->and(array_column($file['items'], 'handle'))->toBe(['home-closing-cta', 'home-entries', 'home-footer', 'home-header', 'home-hero', 'home-nav', 'home-teaser'])
             ->and($entries)->toBe([
                 'fileKey' => FL_LN_FILE,
                 'nodeId' => FL_LN_NODE,
@@ -104,7 +104,7 @@ describe('the board', function () {
         [$missingStatus, $missing] = fl_la_sent($api->file('NoSuchFile0'));
 
         expect($status)->toBe(200)
-            ->and($body['data']['items'])->toHaveCount(6)
+            ->and($body['data']['items'])->toHaveCount(7)
             ->and($missingStatus)->toBe(404)
             ->and($missing['errors'][0])->toMatchArray(['path' => 'fileKey', 'code' => 'not_found']);
     });
@@ -439,9 +439,9 @@ describe('a sync', function () {
         expect($status)->toBe(200)
             ->and(array_column($source->calls, 0))->toBe(['file', 'nodes', 'nodes'])
             ->and(max(array_map('count', array_column(array_slice($source->calls, 1), 2))))->toBeLessThanOrEqual(FigmaSync::CHUNK)
-            ->and($sync)->toMatchArray(['fileKey' => FL_LN_FILE, 'fileName' => 'Fields Library — Editor style guide', 'version' => '2413', 'lastModified' => '2026-10-23T09:00:00Z', 'sets' => 11, 'calls' => 3])
+            ->and($sync)->toMatchArray(['fileKey' => FL_LN_FILE, 'fileName' => 'Fields Library — Editor style guide', 'version' => '2413', 'lastModified' => '2026-10-23T09:00:00Z', 'sets' => 12, 'calls' => 3])
             ->and($sync['warnings'])->toBe([['nodeId' => '92:30', 'name' => 'Hero', 'code' => 'sync.set.missing', 'message' => 'The file has no node 92:30: it was deleted, or moved to another file.']])
-            ->and($file['counts'])->toBe(['design' => 5, 'ready' => 3, 'check' => 1, 'review' => 0, 'ok' => 0])
+            ->and($file['counts'])->toBe(['design' => 6, 'ready' => 3, 'check' => 1, 'review' => 0, 'ok' => 0])
             ->and(array_keys($rows))->not->toContain('3000:2', '3000:3')
             ->and($rows['3000:1'])->toMatchArray(['name' => 'Testimonials', 'imported' => false, 'station' => 'ready', 'figmaStatus' => 'ready'])
             ->and($rows[FL_LN_NODE])->toMatchArray(['station' => 'design', 'figmaStatus' => 'none'])
@@ -508,7 +508,7 @@ describe('without the line\'s tables', function () {
         expect(array_map(static fn ($o): int => fl_la_sent($o)[0], $answers))->toBe([503, 503, 503, 503, 503, 503])
             ->and(array_unique(array_map(static fn ($o): string => $o->errors[0]['code'], $answers)))->toBe([LineApi::E_UNAVAILABLE])
             ->and($tables->of(LineStore::ITEMS))->toBe([])
-            ->and($api->files()[0]['counts']['check'])->toBe(6);
+            ->and($api->files()[0]['counts']['check'])->toBe(7);
     });
 });
 
