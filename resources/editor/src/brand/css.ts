@@ -33,43 +33,19 @@ export const GOOGLE_WEIGHTS = '400;500;600;700';
 const OPTICAL_SIZES: Readonly<Record<string, readonly number[]>> = fontAxes.fonts;
 
 /**
- * @pre family is a validated family name; weights ';'-separated ascending weights.
- * @post Returns its css2 'family=' query part as PHP's BrandFonts::googleFamily(): the weights, spaces as '+', and
+ * @pre family is a validated family name.
+ * @post Returns its css2 'family=' query part as PHP's BrandFonts::googleFamily(): GOOGLE_WEIGHTS, spaces as '+', and
  *       for a family with an optical size axis its whole range with each weight, so the browser sizes it optically as
  *       Figma draws it.
  */
-export function googleFamily(family: string, weights: string = GOOGLE_WEIGHTS): string {
+export function googleFamily(family: string): string {
   const name = `family=${family.replace(/ /g, '+')}`;
   const opsz = OPTICAL_SIZES[family];
   if (opsz?.length !== 2) {
-    return `${name}:wght@${weights}`;
+    return `${name}:wght@${GOOGLE_WEIGHTS}`;
   }
   const range = `${opsz[0]}..${opsz[1]}`;
-  return `${name}:opsz,wght@${weights.split(';').map((weight) => `${range},${weight}`).join(';')}`;
-}
-
-/**
- * @pre model is a Brand model.
- * @post Returns, as PHP's BrandFonts::extraWeights(), family => the weights its text styles and marks draw a Google
- *       family at that GOOGLE_WEIGHTS lacks, ascending, for the families that have any.
- */
-export function extraWeights(model: BrandModel): Record<string, number[]> {
-  const base = GOOGLE_WEIGHTS.split(';').map(Number);
-  const google = new Map(model.fonts.filter((font) => font.source === 'google' && font.family.trim() !== '').map((font) => [font.slug, font.family.trim()]));
-  const extra: Record<string, Set<number>> = {};
-  const add = (slug: string | null | undefined, weight: number | null): void => {
-    const family = slug == null ? undefined : google.get(slug);
-    if (family !== undefined && weight !== null && !base.includes(weight)) {
-      (extra[family] ??= new Set()).add(weight);
-    }
-  };
-  for (const style of model.textStyles) {
-    add(styleFont(model, style)?.slug, style.weight);
-  }
-  for (const mark of model.marks ?? []) {
-    add(mark.font, mark.weight);
-  }
-  return Object.fromEntries(Object.entries(extra).map(([family, weights]) => [family, [...weights].sort((a, b) => a - b)]));
+  return `${name}:opsz,wght@${GOOGLE_WEIGHTS.split(';').map((weight) => `${range},${weight}`).join(';')}`;
 }
 
 /** One CSS section: its comment title, the page tab its values are edited on, and its declarations in order. */
@@ -529,9 +505,7 @@ export interface FontLoad {
 /**
  * @pre assets maps asset uids to their info; pendingUrls maps a font slug to the URL of a file picked but not saved.
  * @post Returns what each font with a family loads, as PHP BrandFonts::list(): its own Google css2 URL, its
- *       stylesheet URL ('link'; null when empty) or, for 'upload', the file URL (pending pick, else the stored asset's);
- *       then, for a Google family its styles or marks draw at a weight outside GOOGLE_WEIGHTS, one more load of
- *       those weights alone ('<slug>-weights'), as BrandFonts::tags() prints it.
+ *       stylesheet URL ('link'; null when empty) or, for 'upload', the file URL (pending pick, else the stored asset's).
  */
 export function fontLoads(model: BrandModel, assets: Readonly<Record<string, BrandAsset>>, pendingUrls: Readonly<Record<string, string | null>> = {}): FontLoad[] {
   const loads: FontLoad[] = [];
@@ -549,14 +523,6 @@ export function fontLoads(model: BrandModel, assets: Readonly<Record<string, Bra
       loads.push({ slug, family, href: null, fileUrl });
     } else {
       loads.push({ slug, family, href: `https://fonts.googleapis.com/css2?${googleFamily(family)}&display=swap`, fileUrl: null });
-    }
-  }
-  // A weight outside GOOGLE_WEIGHTS loads on its own, as the site's layout loads it: Google refuses a whole request
-  // that asks a family for a weight it lacks.
-  for (const [family, weights] of Object.entries(extraWeights(model))) {
-    const font = model.fonts.find((candidate) => candidate.source === 'google' && candidate.family.trim() === family);
-    if (font !== undefined) {
-      loads.push({ slug: `${font.slug}-weights`, family, href: `https://fonts.googleapis.com/css2?${googleFamily(family, weights.join(';'))}&display=swap`, fileUrl: null });
     }
   }
   return loads;

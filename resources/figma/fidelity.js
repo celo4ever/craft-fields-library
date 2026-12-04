@@ -590,15 +590,14 @@ export async function settleIn(doc = document) {
   // Two frames, so the state change has been styled and its transitions exist before they are collected.
   await new Promise((resolve) => view.requestAnimationFrame(() => view.requestAnimationFrame(resolve)));
   await doc.fonts.ready;
-  await Promise.all([...doc.images].map((image) => {
-    if (image.loading === 'lazy') {
-      image.loading = 'eager';
+  await Promise.all([...doc.images].map(async (image) => {
+    image.loading = 'eager';
+    if (!image.complete) {
+      await new Promise((resolve) => ['load', 'error'].map((type) => image.addEventListener(type, resolve, { once: true })));
     }
-    const loaded = image.complete ? Promise.resolve() : new Promise((resolve) => {
-      image.addEventListener('load', resolve, { once: true });
-      image.addEventListener('error', resolve, { once: true });
-    });
-    return loaded.then(() => (image.complete && image.naturalWidth > 0 ? image.decode().catch(() => null) : null));
+    if (image.naturalWidth > 0) {
+      await image.decode().catch(() => null);
+    }
   }));
   await Promise.all(doc.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => null)));
 }
