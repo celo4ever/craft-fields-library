@@ -578,8 +578,10 @@ export function rangeProblems(byId, design, at, width, bp) {
 
 /**
  * @pre doc has loaded a render, and may just have changed its state or its width.
- * @post Resolves once that change is drawn, the fonts are loaded and every finite animation and transition is
- *       over, however long it runs; an endless one (a marquee) is not waited for. Self-contained.
+ * @post Resolves once that change is drawn, the fonts are loaded, every image is loaded and decoded (a lazy one loaded
+ *       at once, wherever it lies: a shot of a tall component can be taken before an image below the first screen
+ *       paints) and every finite animation and transition is over, however long it runs; an endless one (a marquee)
+ *       is not waited for. An image that fails to load is not waited for again. Self-contained.
  * @param {Document} [doc]
  * @returns {Promise<void>}
  */
@@ -588,6 +590,16 @@ export async function settleIn(doc = document) {
   // Two frames, so the state change has been styled and its transitions exist before they are collected.
   await new Promise((resolve) => view.requestAnimationFrame(() => view.requestAnimationFrame(resolve)));
   await doc.fonts.ready;
+  await Promise.all([...doc.images].map((image) => {
+    if (image.loading === 'lazy') {
+      image.loading = 'eager';
+    }
+    const loaded = image.complete ? Promise.resolve() : new Promise((resolve) => {
+      image.addEventListener('load', resolve, { once: true });
+      image.addEventListener('error', resolve, { once: true });
+    });
+    return loaded.then(() => (image.complete && image.naturalWidth > 0 ? image.decode().catch(() => null) : null));
+  }));
   await Promise.all(doc.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => null)));
 }
 

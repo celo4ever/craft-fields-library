@@ -13,6 +13,7 @@
 - **Review problems read in plain words.** Each problem of an import's review leads with what's wrong and what to do, in the user guide's words for its code, then where it is. Its code and the importer's own message wait under **Details**. The copied report, Claude Code's review and the comment sent to Figma lead with the same words.
 
 ### Fixed
+- **An import's check no longer reads a false difference from an image still loading.** `figma-verify` and «Check automatically» wait until every image, a lazy one included, is loaded and decoded before they shoot.
 - **A text style at a weight outside 400–700 loads its weight.** A Google font drawn at 200 or 900 by a text style or a text mark now loads that weight, in a request of its own, instead of drawing at the nearest one.
 - **An icon-only link or button style from Figma, such as a GitHub link, no longer draws its hidden label.** A «Label» the set hides is drawn at size 0 with no gap, so the link keeps its name for screen readers.
 - **Importing a Figma set's button or link styles again keeps your changes.** A style you changed in the editor since its import is skipped, with a warning, instead of being reset; `presets/import --overwrite` replaces it anyway.
