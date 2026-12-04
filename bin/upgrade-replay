@@ -8,8 +8,9 @@
 # is 1 when a check failed.
 #
 # It runs on the site around this checkout, which must load this checkout: the E2E fixture site's plugin worktree
-# (tests/e2e/README.md), reset first, since a site that installs a published version (craft-base since 2026-12-02)
-# would replay that version and record this commit.
+# (tests/e2e/README.md), since a site that installs a published version (craft-base since 2026-12-02) would replay
+# that version and record this commit. It leaves the fixture site to be rebuilt (reset-fixture-site.sh and
+# seed-fixture-site.sh, which the release suite runs first).
 #
 # Usage: <fixture site>/plugins/fields-library/bin/upgrade-replay <dump.sql.gz> [--site=<commit>]   (DDEV running; on the host)
 set -uo pipefail
@@ -30,13 +31,17 @@ if [ "$(cd vendor/celo4ever/craft-fields-library 2>/dev/null && pwd -P)" != "$(c
   echo "$site does not load this checkout of the plugin: run the replay from the E2E fixture site's plugin worktree (tests/e2e/README.md)." >&2
   exit 65
 fi
-base="https://$(awk '/^name:/ { print $2; exit }' .ddev/config.yaml).ddev.site"
+name="$(awk '/^name:/ { print $2; exit }' .ddev/config.yaml)"
+base="https://$name.ddev.site"
 
 if [ -n "$commit" ] && ! git rev-parse --verify -q "$commit^{commit}" >/dev/null; then
   echo "No site commit $commit." >&2
   exit 64
 fi
-if [ -n "$(git status --porcelain --ignored -- config/project "${own[@]}")" ]; then
+# The replay puts the site's files back from HEAD, so a real site's uncommitted work would be lost. The E2E fixture
+# site (<site>-e2e, as reset-fixture-site.sh tells it) holds none: a fresh install rewrites its Project Config, and
+# it is rebuilt after (the release suite's reset and seed).
+if [[ "$name" != *-e2e ]] && [ -n "$(git status --porcelain --ignored -- config/project "${own[@]}")" ]; then
   echo "config/project or the site's own files have uncommitted changes: commit or stash them first." >&2
   exit 65
 fi
