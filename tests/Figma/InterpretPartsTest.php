@@ -39,7 +39,7 @@ describe('versions and roles (Versions)', function () {
     it('takes a variant property for a role by its name alone: a State with no Hover option names states, never a style', function () {
         $properties = ['Theme' => ['Light', 'Dark'], 'Breakpoint' => ['Mobile', 'Desktop'], 'State' => ['Default', 'Disabled'], 'Active' => ['One'], 'Device' => ['Phone']];
 
-        expect(Versions::roles($properties))->toBe(['breakpoint' => 'Breakpoint', 'state' => 'State', 'tabs' => 'Active', 'menu' => null])
+        expect(Versions::roles($properties))->toBe(['breakpoint' => 'Breakpoint', 'state' => 'State', 'tabs' => 'Active', 'menu' => null, 'scroll' => null])
             ->and(Versions::roles(['Menu' => ['Closed', 'Open']])['menu'])->toBe('Menu')
             ->and(Versions::isRole('Menu'))->toBeTrue()
             ->and(Versions::styleProperties($properties))->toBe(['Theme' => ['Light', 'Dark']])

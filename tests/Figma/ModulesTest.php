@@ -2746,6 +2746,92 @@ describe('a menu on phones (C16)', function () use ($text) {
     });
 });
 
+describe('a header that scrolls (C19)', function () use ($text) {
+    // A header set «Header #nav» (CMS: global): Breakpoint Desktop | Mobile × Scroll Top | Scrolled. The bar holds a
+    // logo and a «Links» frame; its Scrolled variants paint the bar white. $options are the Scroll property's;
+    // $description the set's; $scrolledExtra a layer only the Scrolled variants add; $linksFill a fill the Scrolled
+    // variants give «Links».
+    $header = static function (array $options = ['Top', 'Scrolled'], string $description = 'CMS: global', ?array $scrolledExtra = null, ?array $linksFill = null) use ($text): array {
+        $white = [['type' => 'SOLID', 'color' => ['r' => 1, 'g' => 1, 'b' => 1, 'a' => 1], 'boundVariables' => ['color' => ['type' => 'VARIABLE_ALIAS', 'id' => 'V:white']]]];
+        $variant = static function (string $id, string $breakpoint, string $scroll, int $width) use ($text, $options, $white, $scrolledExtra, $linksFill): array {
+            $scrolled = $scroll === $options[1];
+            $links = fl_fg_node('FRAME', 'Links', ['layoutMode' => 'HORIZONTAL', 'itemSpacing' => 24] + ($scrolled && $linksFill !== null ? ['fills' => $linksFill] : []), [$text('About', 'About', 14)], [0, 0, 120, 20]);
+            $children = [$text('Logo', 'Brand', 24), $links, ...($scrolled && $scrolledExtra !== null ? [$scrolledExtra] : [])];
+            $tree = fl_fg_node('COMPONENT', "Breakpoint={$breakpoint}, Scroll={$scroll}", ['layoutMode' => 'HORIZONTAL', 'primaryAxisAlignItems' => 'SPACE_BETWEEN', 'counterAxisAlignItems' => 'CENTER'] + ($scrolled ? ['fills' => $white] : []), $children, [0, 0, $width, 72]);
+            $tree['id'] = $id;
+
+            return ['nodeId' => $id, 'name' => $tree['name'], 'properties' => ['Breakpoint' => $breakpoint, 'Scroll' => $scroll], 'image' => 'images/' . str_replace(':', '-', $id) . '.png', 'tree' => SnapshotBuilder::trim(fl_fg_declare($tree))];
+        };
+
+        return [
+            'schema' => SnapshotBuilder::SCHEMA,
+            'source' => ['fileKey' => 'k', 'fileName' => 'Test', 'nodeId' => '8:0', 'version' => '1', 'lastModified' => ''],
+            'root' => ['id' => '8:0', 'name' => 'Header #nav', 'type' => 'COMPONENT_SET', 'description' => $description, 'properties' => ['Breakpoint' => ['Desktop', 'Mobile'], 'Scroll' => $options]],
+            'variants' => [
+                $variant('8:1', 'Desktop', $options[0], 1280),
+                $variant('8:2', 'Desktop', $options[1], 1280),
+                $variant('8:3', 'Mobile', $options[0], 375),
+                $variant('8:4', 'Mobile', $options[1], 375),
+            ],
+            'styles' => fl_fg_style_map(),
+            'components' => [],
+            'componentSets' => [],
+        ];
+    };
+    $errors = static fn (array $structure, string $code): array => array_column(array_filter($structure['issues'], static fn (array $i): bool => $i['code'] === $code), 'message');
+
+    it('reads the Scrolled variant of each version as the header\'s Scrolled look, and the hide line', function () use ($header, $errors) {
+        $structure = (new Interpreter())->interpret($header(), 'header', 'Header');
+        $hidden = (new Interpreter())->interpret($header(description: "CMS: global\nCMS: hide-on-scroll"), 'header', 'Header');
+        $root = array_column($structure['nodes'], null, 'id')['section'];
+
+        expect($structure['scroll'])->toBe(['property' => 'Scroll', 'options' => ['Top', 'Scrolled'], 'hide' => false])
+            ->and($hidden['scroll']['hide'])->toBeTrue()
+            ->and($structure['versions'])->toBe(['base' => '8:3', 'lg' => '8:1'])
+            ->and(array_keys($root['scrolled']))->toBe(['base', 'lg'])
+            ->and($root['scrolled']['lg']['figmaId'])->toBe('8:2')
+            ->and($root['scrolled']['lg'])->toHaveKey('paint')
+            ->and(array_filter($structure['issues'], static fn (array $i): bool => $i['severity'] === 'error'))->toBe([])
+            ->and($errors($structure, 'interpret.scroll.look'))->toBe([]);
+    });
+
+    it('keeps the header at the top and gives it its Scrolled look; with the hide line it slides up as the page scrolls down', function () use ($header) {
+        $root = fl_fg_styles((new Interpreter())->interpret($header(), 'header', 'Header'))['section'];
+        $hiding = fl_fg_styles((new Interpreter())->interpret($header(description: "CMS: global\nCMS: hide-on-scroll"), 'header', 'Header'))['section'];
+
+        expect($root)->toMatchArray(['position' => 'sticky', 'top' => '0', 'zIndex' => '50', 'transition' => 'all', 'transitionDuration' => '200'])
+            ->and($root['bgColor'])->toMatchArray(['scrolled' => 'white', 'lg:scrolled' => 'white'])
+            ->and($root)->not->toHaveKey('translateY')
+            ->and($hiding['translateY'])->toBe(['scrollHidden' => '-full'])
+            ->and($hiding)->toMatchArray(['transition' => 'all', 'transitionDuration' => '300']);
+    });
+
+    it('builds the nav\'s hooks on the root, its two distances as options of its presets, and its states', function () use ($header) {
+        $structure = (new Interpreter())->interpret($header(), 'header', 'Header');
+        $files = PackageBuilder::build($structure, fl_fg_translator()->translate($structure), (new Modeler())->model($structure), 'x');
+        $definition = (new ComponentLibrary(fl_fg_figma_registry(), [fl_fg_write_package('header', $files)]))->get('header');
+        $preset = json_decode($files['presets/default.json'], true);
+
+        expect($files['templates/default.twig'])->toContain("'data-fl-nav': true, 'data-fl-nav-scrolled-after': o.scrolledAfter, 'data-fl-nav-hide-after': o.hideAfter")
+            ->and(array_keys($definition->options()))->toBe(['scrolledAfter', 'hideAfter'])
+            ->and($definition->options()['scrolledAfter']['node'])->toBe(['section'])
+            ->and($preset['settings']['options'])->toBe(['scrolledAfter' => '20', 'hideAfter' => '80'])
+            ->and($definition->takesRuntimeState('scrolled', 'section'))->toBeTrue();
+    });
+
+    it('stops at contract.scroll when the header does not declare itself as C19 says, and warns of a change inside it', function () use ($header, $errors) {
+        $interpret = static fn (array $snapshot): array => (new Interpreter())->interpret($snapshot, 'header', 'Header');
+        $extra = fl_fg_node('FRAME', 'Shadow', ['layoutMode' => 'HORIZONTAL'], [], [0, 0, 10, 10]);
+        $blue = [['type' => 'SOLID', 'color' => ['r' => 0, 'g' => 0, 'b' => 1, 'a' => 1], 'boundVariables' => ['color' => ['type' => 'VARIABLE_ALIAS', 'id' => 'V:white']]]];
+
+        expect($errors($interpret($header(description: 'A header.')), 'contract.scroll'))->toHaveCount(1)
+            ->and($errors($interpret($header(['Up', 'Down'])), 'contract.scroll'))->toHaveCount(1)
+            ->and($errors($interpret($header(scrolledExtra: $extra)), 'contract.scroll')[0] ?? '')->toContain('adds “Shadow”')
+            ->and(isset($interpret($header(description: 'A header.'))['scroll']))->toBeFalse()
+            ->and($errors($interpret($header(linksFill: $blue)), 'interpret.scroll.look'))->toHaveCount(1);
+    });
+});
+
 describe('item hover (P10)', function () use ($text) {
     $white = ['r' => 1, 'g' => 1, 'b' => 1, 'a' => 1];
     $image = ['type' => 'IMAGE', 'imageRef' => 'bg', 'scaleMode' => 'FILL'];

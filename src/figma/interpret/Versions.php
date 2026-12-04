@@ -30,6 +30,9 @@ final class Versions
     // The variant property of a menu on phones (DESIGN-CONTRACT C16): Closed, then Open.
     public const MENU_PROPERTY = '/^menu$/i';
 
+    // The variant property of a header that scrolls (DESIGN-CONTRACT C19): Top, then Scrolled.
+    public const SCROLL_PROPERTY = '/^scroll$/i';
+
     // Version option (lower case) => registry breakpoint.
     public const VERSION_BREAKPOINTS = [
         'mobile' => 'base', 'phone' => 'base', 'tablet' => 'md', 'ipad' => 'md',
@@ -84,13 +87,13 @@ final class Versions
     }
 
     // Pre:  $properties are a snapshot root's variant properties (property => options)
-    // Post: returns {breakpoint, state, tabs, menu}: the first property named as BREAKPOINT_PROPERTY, STATE_PROPERTY,
-    //       TABS_PROPERTY and MENU_PROPERTY, each null when there is none. A role is its name: a State without a
+    // Post: returns {breakpoint, state, tabs, menu, scroll}: the first property named as BREAKPOINT_PROPERTY,
+    //       STATE_PROPERTY, TABS_PROPERTY, MENU_PROPERTY and SCROLL_PROPERTY, each null when there is none. A role is its name: a State without a
     //       Hover option still names states (the hover is hoverOption()'s), and an Active of one option still names
     //       tabs
     public static function roles(array $properties): array
     {
-        $roles = ['breakpoint' => null, 'state' => null, 'tabs' => null, 'menu' => null];
+        $roles = ['breakpoint' => null, 'state' => null, 'tabs' => null, 'menu' => null, 'scroll' => null];
         foreach (array_keys($properties) as $property) {
             $role = self::roleOf((string) $property);
             if ($role !== null && $roles[$role] === null) {
@@ -264,6 +267,7 @@ final class Versions
             preg_match(self::STATE_PROPERTY, $name) === 1 => 'state',
             preg_match(self::TABS_PROPERTY, $name) === 1 => 'tabs',
             preg_match(self::MENU_PROPERTY, $name) === 1 => 'menu',
+            preg_match(self::SCROLL_PROPERTY, $name) === 1 => 'scroll',
             default => null,
         };
     }

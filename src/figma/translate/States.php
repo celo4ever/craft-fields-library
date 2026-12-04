@@ -94,6 +94,28 @@ final class States
         }
     }
 
+    // Pre:  $out is a scrolling header's root (Interpret's 'scroll', C19); $hide whether the set declares CMS:
+    //       hide-on-scroll
+    // Post: the root stays at the top of the page as the library's nav does (sticky, top 0, above the page at z 50);
+    //       with $hide it also slides up out of view under Hidden on scroll (translateY -full) and its looks change
+    //       in 300 ms, the library nav's
+    public function scrolling(NodeStyle $out, bool $hide): void
+    {
+        foreach (['position' => 'sticky', 'top' => '0', 'zIndex' => '50'] as $group => $value) {
+            $out->style[$group] = $value;
+            $out->decide(null, $group, $value, 'scroll.sticky');
+        }
+        if (!$hide) {
+            return;
+        }
+        $out->style['translateY'] = self::withState($out->style['translateY'] ?? null, 'scrollHidden', '-full');
+        $out->decide('scrollHidden', 'translateY', '-full', 'scroll.hide');
+        foreach (['transition' => 'all', 'transitionDuration' => '300'] as $group => $value) {
+            $out->style[$group] = $value;
+            $out->decide(null, $group, $value, 'scroll.hide');
+        }
+    }
+
     // Pre:  $node shows only on the component's hover (Interpret's hoverOnly, P9); $timing is the component's hover
     //       prototype, or null
     // Post: the node is transparent until its component is hovered: opacity 0, and its own opacity (else 100) under

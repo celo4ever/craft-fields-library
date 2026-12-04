@@ -25,7 +25,7 @@ final class Artifact
         'figma-snapshot@1' => ['root/(properties|definitions)', 'variants/\d+/properties', '(styles|components|componentSets|fills|itemHovers)'],
         'figma-structure@1' => [
             'source/(images|hoverImages|tabImages(/[^/]+)?|itemHoverImages(/[^/]+)?)', 'versions', 'properties', 'style/properties',
-            'nodes/\d+/(figmaId|size|layout|text|paint|position|modes(/[^/]+)?|flip|references|order|rotation|icons|look)',
+            'nodes/\d+/(figmaId|size|layout|text|paint|position|modes(/[^/]+)?|flip|references|order|rotation|icons|look|scrolled)',
             // A list's items, and the items of the lists inside them, keyed by the template's node ids.
             'nodes/\d+/list/items/\d+(/lists/[^/]+/\d+)*/(figmaId|content|boxes(/[^/]+)?|texts(/[^/]+)?|looks(/[^/]+)?|lists|links)',
             'issues/\d+/data',

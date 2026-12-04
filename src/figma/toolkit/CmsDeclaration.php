@@ -27,6 +27,9 @@ final class CmsDeclaration
     // An icon component (C15): its instances draw it as an inline SVG of the template, in their colour.
     public const ICON = 'icon';
 
+    // A header that scrolls (C19) hides while the page scrolls down, and shows again as it scrolls up.
+    public const HIDE_ON_SCROLL = 'hide-on-scroll';
+
     private const LINE = '/^[ \t]*cms[ \t]*:[ \t]*([a-z][a-z0-9-]*)[ \t]*\r?$/mi';
 
     // Pre:  $description is a Figma description, or null

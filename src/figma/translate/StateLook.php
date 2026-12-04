@@ -48,6 +48,14 @@ final class StateLook
         return new self('itemHover', self::at($node['itemHover']['breakpoint'], isset($node['item']) ? 'hover' : Registry::ITEM_HOVER), $item['item']['transition'] ?? null);
     }
 
+    // Pre:  $bp is a breakpoint key at which a header's Scrolled variant changes its root (Interpret's 'scrolled', C19)
+    // Post: returns its look there: the root's Scrolled state, which the runtime marks past «Scrolled after»; the
+    //       node takes the entry under 'scrolledAt'
+    public static function scrolled(string $bp): self
+    {
+        return new self('scrolledAt', self::at($bp, 'scrolled'), null);
+    }
+
     // Pre:  $bp is a breakpoint key; $state a registry state
     // Post: returns the style key of $state at $bp: the state alone at base, else '<bp>:<state>'
     public static function at(string $bp, string $state): string
@@ -78,6 +86,7 @@ final class StateLook
         return match (true) {
             $this->key === 'active' => 'in the active tab',
             $this->key === 'itemHover' => 'on the item\'s hover',
+            $this->key === 'scrolledAt' => 'once the page has scrolled',
             $this->bare() === Registry::COMPONENT_HOVER => 'on the component\'s hover',
             default => 'on hover',
         };

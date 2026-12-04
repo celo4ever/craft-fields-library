@@ -109,6 +109,9 @@ final class Translator
     // The prototype animation of the component's own hover (Interpret's 'hover.transition', C9), or null.
     private ?array $hoverTransition = null;
 
+    // A header that scrolls (Interpret's 'scroll', C19): {property, options, hide}, or null.
+    private ?array $scroll = null;
+
     // The scaled texts already reported for their reference (contract.scale), once per node.
     private array $scaleReported = [];
 
@@ -197,6 +200,7 @@ final class Translator
         $this->tabsTransition = $structure['tabs']['transition'] ?? null;
         $this->menu = $structure['menu'] ?? null;
         $this->hoverTransition = $structure['hover']['transition'] ?? null;
+        $this->scroll = $structure['scroll'] ?? null;
         $this->scaleReported = [];
         $this->block = $block;
         $out = [];
@@ -497,6 +501,15 @@ final class Translator
         if (count($present) < count($breakpoints)) {
             $out->style['visibility'] = Responsive::visibility($breakpoints, $present);
             $out->decisions[] = ['breakpoint' => null, 'group' => 'visibility', 'value' => $out->style['visibility'], 'rule' => 'versions.missing', 'figma' => $present, 'measure' => null, 'delta' => null];
+        }
+        if ($node['parent'] === null && $this->scroll !== null) {
+            $this->states->scrolling($out, (bool) ($this->scroll['hide'] ?? false));
+        }
+        // Each version's Scrolled look at its own breakpoint, so it holds there over the values at rest.
+        foreach (Versions::BREAKPOINT_ORDER as $bp) {
+            if (is_array($node['scrolled'][$bp] ?? null)) {
+                $this->look(['scrolledAt' => $node['scrolled'][$bp]] + $node, $values, $out, StateLook::scrolled($bp));
+            }
         }
         if (is_array($node['hover'] ?? null)) {
             $this->look($node, $values, $out, StateLook::componentHover($node, $this->hoverTransition));
