@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type ConsoleMessage, type Page } from '@playwright/test';
+import { expectTiming } from '../timing';
 
 // Verifier P4 (P4-CONTRACTS §10, P8), READ-ONLY: for one preset of every variant of every component, the
 // editor opens with its frame, offers every manifest toggle and option on a node it belongs to and on no
@@ -283,7 +284,7 @@ test.describe('V · every variant in the editor (read-only, nothing saved)', () 
       const before = await nodeClasses(page, e.nodeId);
       const render = page.waitForResponse((r) => r.url().includes('/fields-library/preview') && r.url().includes('format=json') && r.request().method() === 'POST', { timeout: 15_000 });
       const patchMs = await clickAndTimePatch(page, e, button);
-      expect(patchMs, `${e.nodeId}.${e.group}=${e.value} patched before the 250 ms server debounce`).toBeLessThan(250);
+      expectTiming(patchMs, 250, `${e.nodeId}.${e.group}=${e.value} patched before the 250 ms server debounce`);
       console.log(`[V] ${component}/${variant} ${uid}: ${e.nodeId}.${e.group}=${e.value} (${e.tokens.join(' ')}) patched in ${patchMs} ms`);
       expect((await render).status()).toBe(200);
       await settled(page);

@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # The browser suite at a release candidate (docs/internal/records/UPGRADES.md §7, step 5): the E2E fixture site rebuilt
-# from clean at the candidate, then the read-only specs in Chromium, Firefox and WebKit at once (one Playwright run,
-# FL_E2E_WORKERS workers, 3 by default) and the write specs one engine at a time between db.sh snapshot and restore,
-# each run reported by Playwright's JSON reporter. A spec file that fails is run again once, alone, on its engine: the
-# load of the whole suite can make a spec miss a timeout, and a failure that holds alone is a real one. The
-# performance budgets (P-performance, Chromium) are measured last and reported apart: a time on this machine, loaded by
-# the other DDEV projects, says nothing about the release, so they never fail it. The result is browser-<sha>.json
-# beside the test sites, which bin/release reads; the exit code is 1 when a spec still fails.
+# from clean at the candidate, then the read-only specs in Chromium, Firefox and WebKit (one Playwright run,
+# FL_E2E_WORKERS workers, 1 by default: the three engines at once saturate the fixture site and take as long) and the
+# write specs one engine at a time between db.sh snapshot and restore, each run reported by Playwright's JSON reporter.
+# A spec file that fails is run again once, alone, on its engine: the load of the whole suite can make a spec miss a
+# timeout, and a failure that holds alone is a real one. A time on this machine, loaded by the other DDEV projects,
+# says nothing about the release, so none fails it: the performance budgets (P-performance, Chromium) are measured last
+# and reported apart, and the times the specs hold the editor to (timing.ts) are recorded (FL_E2E_TIMINGS=report) and
+# reported with them. The whole run takes about four hours, so it waits for the owner's go. The result is
+# browser-<sha>.json beside the test sites, which bin/release reads; the exit code is 1 when a spec still fails.
 #
 # Usage: FL_E2E_SITE_ROOT=/path/to/craft-base-e2e tests/e2e/scripts/release-suite.sh      (on the host, at the candidate)
 set -uo pipefail
@@ -15,7 +17,7 @@ plugin="$(cd "$e2e/../.." && pwd)"
 site_root="${FL_E2E_SITE_ROOT:?set FL_E2E_SITE_ROOT to the E2E fixture site checkout}"
 fixture="$site_root/plugins/fields-library"
 sites="${FL_TEST_SITES_ROOT:-$(cd "$plugin/../../.." && pwd)/test-sites}"
-workers="${FL_E2E_WORKERS:-3}"
+workers="${FL_E2E_WORKERS:-1}"
 sha="$(git -C "$plugin" rev-parse HEAD)"
 
 # The specs run from this checkout against the fixture site, so both must be the candidate, committed.
@@ -47,7 +49,7 @@ db() { "$fixture/tests/e2e/scripts/db.sh" "$1" >/dev/null 2>&1; }
 suite() {
   local label="$1"; shift
   (cd "$e2e" && PLAYWRIGHT_JSON_OUTPUT_NAME="$out/$label.json" FL_E2E_BASE_URL="$base" FL_E2E_SITE_ROOT="$site_root" \
-    npx playwright test "$@" --reporter=json >"$out/$label.log" 2>&1)
+    FL_E2E_TIMINGS=report npx playwright test "$@" --reporter=json >"$out/$label.log" 2>&1)
 }
 # The spec files of one engine that failed in a run's JSON.
 failed() {
@@ -136,14 +138,32 @@ performance = load('performance')
 budgets = {'passed': count(performance, 'chromium', 'expected'), 'overBudget': [
     {'test': spec['title'], 'error': ((test['results'][-1].get('error') or {}).get('message') or '').splitlines()[0][:200]}
     for spec, test in tests(performance, 'chromium') if test.get('status') == 'unexpected']} if performance else None
+# The times the specs recorded (timing.ts), from every run of every engine, each test's once.
+measured = {}
+for engine in ('chromium', 'firefox', 'webkit'):
+    for name in ('read', f'read-again-{engine}', f'write-{engine}', f'write-again-{engine}'):
+        for spec, test in tests(load(name), engine):
+            notes = list(test.get('annotations', [])) + [a for r in test.get('results', []) for a in r.get('annotations', [])]
+            for note in notes:
+                if note.get('type') != 'timing':
+                    continue
+                try:
+                    t = json.loads(note.get('description') or '')
+                except ValueError:
+                    continue
+                measured[(engine, spec['file'], spec['title'], t.get('what'))] = {'engine': engine, 'test': spec['title'], **t}
+over = sorted((t for t in measured.values() if t.get('ms', 0) >= t.get('limit', 0)), key=lambda t: -t.get('ms', 0))
+timings = {'measured': len(measured), 'over': over}
 ok = all(r['unexpected'] == 0 and not r['missing'] for r in engines.values())
 json.dump({'sha': sha, 'date': datetime.datetime.now().isoformat(timespec='seconds'), 'ok': ok, 'engines': engines,
-           'performance': budgets}, open(target, 'w'), indent=1)
+           'performance': budgets, 'timings': timings}, open(target, 'w'), indent=1)
 for engine, r in engines.items():
     print(f"{engine}: {r['expected']} passed ({r['passedAgain']} on their second run), {r['unexpected']} failed, {r['flaky']} flaky, {r['skipped']} skipped"
           + (f", no report for {', '.join(r['missing'])}" if r['missing'] else ''))
 print('performance budgets: ' + ('not measured' if budgets is None else f"{budgets['passed']} within, " + (
     '; '.join(o['error'] for o in budgets['overBudget']) or 'none over')))
+print(f"timings, not a gate: {timings['measured']} measured, {len(over)} over" + (
+    f" (the worst: {over[0]['what']}, {over[0]['ms']} ms against {over[0]['limit']} ms in {over[0]['engine']})" if over else ''))
 print(target)
 sys.exit(0 if ok else 1)
 PY
