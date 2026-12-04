@@ -479,8 +479,13 @@
         "fix": "Use the collection's default mode, or export the foundations again.",
         "warning": null
     },
+    "translate.effect.glass": {
+        "what": "A note that a layer has Figma's Glass. The site draws its lit edge, a thin white line brightest at the top left, but not its frost or the way it bends what is behind it.",
+        "fix": "Nothing, or bake the look into an image where the frost matters.",
+        "warning": null
+    },
     "translate.effect.unsupported": {
-        "what": "A progressive blur, which the site renders uniform, a second blur of one kind, or an effect such as noise, texture or glass.",
+        "what": "A progressive blur, which the site renders uniform, a second blur of one kind, an effect such as noise or texture, or Glass on a text.",
         "fix": "Use one uniform blur.",
         "warning": null
     },

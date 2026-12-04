@@ -843,7 +843,8 @@ Every code a module emits (§1), its severity and what to do about it. An info i
 | `translate.fill.over_image` | Translate (`Paint`) | warning | A fill above an image layer's image is left out: the element draws the image over its own background. | Draw the overlay as a layer of its own over the image (C8). |
 | `translate.fill.over_media` | Translate (`Paint`) | warning | A fill above a frame's background image is left out: the CMS draws the image over the frame's own background. | Draw the overlay as a layer of its own over the image (C8). |
 | `translate.image.crop` | Translate (`Paint`) | warning | An image fill's crop, tile scale, rotation or filters: no group draws them, so the image covers its box, centred. | Crop the image itself, or with a clipping frame; bake the filters into it. |
-| `translate.effect.unsupported` | Translate (`Paint`) | warning | A progressive blur (drawn uniform), a second blur of one kind, or an effect of another kind (noise, texture, glass): left out. | Use one layer and one background blur, uniform. |
+| `translate.effect.unsupported` | Translate (`Paint`) | warning | A progressive blur (drawn uniform), a second blur of one kind, an effect of another kind (noise, texture), or a Glass on a text or on a registry whose boxShadow takes no exact shadow: left out. | Use one layer and one background blur, uniform. |
+| `translate.effect.glass` | Translate (`Paint`) | info | A Glass draws as its rim (`Paint::GLASS_RIM`): a 1 px white inner edge lit from the top left at 30 % and the far edge at 20 %, over the layer's own shadows, with no blur, the nearest look measured against Glass's render. Its frost, refraction, depth, dispersion and light are not drawn: the REST API gives none of them. | None; where the frost or the refraction matters, bake the look into an image. |
 | `translate.fill.gradient` | Translate (`Paint`) | warning | A gradient CSS cannot draw: a diamond, a turned radial ellipse, one without handles or with fewer than two stops: left out. | Use a linear, radial or angular gradient. |
 | `translate.fill.gradient_stretched` | Translate (`Paint`) | info | An angular gradient in a stretched box: its stops keep their angles, and CSS blends between them by angle. | None. |
 | `translate.color.mode` | Translate (`Paint`) | warning | A colour Figma paints other than its variable's value in the foundations: the layer is in another mode of its collection, or the foundations are older than the file. The CMS draws the Brand's value. | Use the collection's default mode, or bind a variable of its own; export the foundations again if they are old. |
@@ -929,7 +930,7 @@ Every place Interpret, Translate, Model or `figma/styles` drops or fuses somethi
 | L-I-44 | Interpret · Normalize | An image fill's crop transform, tile scale, rotation and filters: a crop draws as cover, centred; a tile as none. | A cropped, tiled or filtered image. | `translate.image.crop` |
 | L-I-45 | Interpret · Normalize | A shadow's blend mode. | Such shadows. | `translate.blend.unsupported` |
 | L-I-46 | Interpret · Normalize | A progressive blur, read as a uniform one. | A progressive blur. | `translate.effect.unsupported` |
-| L-I-47 | Interpret · Normalize | An effect of another type (noise, texture, glass). | Newer effects. | `translate.effect.unsupported` |
+| L-I-47 | Interpret · Normalize | An effect of another type (noise, texture). | Newer effects. | `translate.effect.unsupported` |
 | L-I-48 | Interpret · Normalize | Variable bindings but colour, padding, gap and radius (opacity, stroke weight, sizes); their values are kept. | Bound values. | design §4 |
 | L-I-49 | Interpret · Normalize | A mask, drawn as a shape. | A mask layer. | `contract.mask` |
 | L-I-50 | Interpret · ComponentHover | The narrower versions' hover and its timing. | Hovers differ per version. | design §3 |
@@ -1033,6 +1034,7 @@ Every place Interpret, Translate, Model or `figma/styles` drops or fuses somethi
 | L-T-73 | Translate · Paint | A corner bound to a radius variable larger than half the box: the length Figma draws, not the Brand radius. | Such a corner on its own (equal ones are a pill). | `translate.radius.clamped` |
 | L-T-74 | Translate · Placement | A Center constraint's offset from the centre: the layer renders exactly centred. | A layer Figma draws off its parent's centre. | `translate.place.center` |
 | L-T-75 | Translate · Placement | A stretched image's insets: it spans its parent along that axis. | An image layer stretched between insets other than 0. | `translate.image.stretch` |
+| L-T-76 | Translate · Paint | A Glass's frost, refraction, depth, dispersion and light, which the REST API does not give: it draws as its rim. | A Glass effect. | `translate.effect.glass` |
 | L-M-01 | Model · Modeler | An instance swap connection: no field, so the editor cannot swap the icon or logo. | A swap property. | `model.field.swap` |
 | L-M-02 | Model · Modeler | An image that differs per version: one field, the widest version's sample. | Art direction. | `model.image.versions` |
 | L-M-05 | Model · Modeler | Layers that share a TEXT property take the first one's kind. | Mixed kinds on one property. | design §5 |
