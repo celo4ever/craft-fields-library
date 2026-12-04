@@ -1,0 +1,2145 @@
+{
+    "global": true,
+    "handle": "home-header",
+    "issues": [
+        {
+            "code": "interpret.layer.hidden",
+            "data": {
+                "figmaId": "490:342"
+            },
+            "message": "Hidden layer “Links” (base) left out.",
+            "node": null,
+            "severity": "info"
+        },
+        {
+            "code": "interpret.layer.hidden",
+            "data": {
+                "figmaId": "490:301"
+            },
+            "message": "Hidden layer “Menu icon” (lg) left out.",
+            "node": null,
+            "severity": "info"
+        },
+        {
+            "code": "interpret.layer.hidden",
+            "data": {
+                "figmaId": "490:303"
+            },
+            "message": "Hidden layer “Menu panel” (lg) left out.",
+            "node": null,
+            "severity": "info"
+        },
+        {
+            "code": "interpret.list.found",
+            "data": {
+                "count": 2
+            },
+            "message": "2 items “Text link” become the list “Links”: a Matrix field with one entry per item, the first item its template.",
+            "node": "textLink",
+            "severity": "info"
+        },
+        {
+            "code": "interpret.list.found",
+            "data": {
+                "count": 2
+            },
+            "message": "2 items “Text link” become the list “Links”: a Matrix field with one entry per item, the first item its template.",
+            "node": "textLink2",
+            "severity": "info"
+        },
+        {
+            "code": "interpret.heading.none",
+            "data": {},
+            "message": "No text declares a heading (C7: a mark in its layer name, “Title #h2”): every text is a paragraph. Its tag can still be chosen in the editor.",
+            "node": null,
+            "severity": "info"
+        }
+    ],
+    "menu": {
+        "closing": {
+            "easing": "EASE_OUT",
+            "fade": true,
+            "ms": 200,
+            "type": "DISSOLVE"
+        },
+        "options": [
+            "Closed",
+            "Open"
+        ],
+        "property": "Menu",
+        "transition": {
+            "easing": "EASE_OUT",
+            "fade": true,
+            "ms": 200,
+            "type": "DISSOLVE"
+        }
+    },
+    "name": "Home · Header",
+    "nodes": [
+        {
+            "children": [
+                "container",
+                "menuPanel"
+            ],
+            "figmaId": {
+                "base": "490:337",
+                "lg": "490:281"
+            },
+            "id": "section",
+            "label": "Home · Header",
+            "layout": {
+                "base": {
+                    "align": "center",
+                    "clips": false,
+                    "crossGap": null,
+                    "direction": "column",
+                    "gap": 0.0,
+                    "justify": "start",
+                    "mode": "flex",
+                    "padding": [
+                        10.0,
+                        0.0,
+                        10.0,
+                        0.0
+                    ],
+                    "variables": {
+                        "crossGap": null,
+                        "gap": null,
+                        "padding": [
+                            "VariableID:38:37",
+                            null,
+                            "VariableID:38:37",
+                            null
+                        ]
+                    },
+                    "wrap": false
+                },
+                "lg": {
+                    "align": "center",
+                    "clips": false,
+                    "crossGap": null,
+                    "direction": "column",
+                    "gap": 0.0,
+                    "justify": "start",
+                    "mode": "flex",
+                    "padding": [
+                        12.0,
+                        0.0,
+                        12.0,
+                        0.0
+                    ],
+                    "variables": {
+                        "crossGap": null,
+                        "gap": null,
+                        "padding": [
+                            "VariableID:38:38",
+                            null,
+                            "VariableID:38:38",
+                            null
+                        ]
+                    },
+                    "wrap": false
+                }
+            },
+            "modes": {
+                "base": {
+                    "VariableCollectionId:38:59": "38:4"
+                },
+                "lg": {
+                    "VariableCollectionId:38:59": "38:3"
+                }
+            },
+            "paint": {
+                "base": {
+                    "effects": [],
+                    "fills": [],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": true
+                },
+                "lg": {
+                    "effects": [],
+                    "fills": [],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": true
+                }
+            },
+            "parent": null,
+            "role": "container",
+            "scrolled": {
+                "base": {
+                    "breakpoint": "base",
+                    "figmaId": "524:34",
+                    "paint": {
+                        "effects": [],
+                        "fills": [
+                            {
+                                "hex": "#10162b",
+                                "opacity": 1.0,
+                                "type": "solid",
+                                "variable": "VariableID:38:25"
+                            }
+                        ],
+                        "opacity": 1.0,
+                        "radius": [
+                            0.0,
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "strokeAlign": "inside",
+                        "strokeWidths": [
+                            1.0,
+                            1.0,
+                            1.0,
+                            1.0
+                        ],
+                        "strokes": [],
+                        "strokesInLayout": true
+                    }
+                },
+                "lg": {
+                    "breakpoint": "lg",
+                    "figmaId": "524:2",
+                    "paint": {
+                        "effects": [],
+                        "fills": [
+                            {
+                                "hex": "#10162b",
+                                "opacity": 1.0,
+                                "type": "solid",
+                                "variable": "VariableID:38:25"
+                            }
+                        ],
+                        "opacity": 1.0,
+                        "radius": [
+                            0.0,
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "strokeAlign": "inside",
+                        "strokeWidths": [
+                            1.0,
+                            1.0,
+                            1.0,
+                            1.0
+                        ],
+                        "strokes": [],
+                        "strokesInLayout": true
+                    }
+                }
+            },
+            "size": {
+                "base": {
+                    "absolute": false,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 78.0,
+                        "w": 390.0,
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 390.0,
+                        "sizing": "fixed"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 78.0,
+                        "sizing": "hug"
+                    }
+                },
+                "lg": {
+                    "absolute": false,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 86.0,
+                        "w": 1440.0,
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 1440.0,
+                        "sizing": "fixed"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 86.0,
+                        "sizing": "hug"
+                    }
+                }
+            },
+            "tag": "nav"
+        },
+        {
+            "children": [
+                "pill"
+            ],
+            "figmaId": {
+                "base": "490:338",
+                "lg": "490:282"
+            },
+            "id": "container",
+            "label": "Container",
+            "layout": {
+                "base": {
+                    "align": "center",
+                    "clips": false,
+                    "crossGap": null,
+                    "direction": "row",
+                    "gap": 0.0,
+                    "justify": "start",
+                    "mode": "flex",
+                    "padding": [
+                        0.0,
+                        20.0,
+                        0.0,
+                        20.0
+                    ],
+                    "variables": {
+                        "crossGap": null,
+                        "gap": null,
+                        "padding": [
+                            null,
+                            "VariableID:38:39",
+                            null,
+                            "VariableID:38:39"
+                        ]
+                    },
+                    "wrap": false
+                },
+                "lg": {
+                    "align": "center",
+                    "clips": false,
+                    "crossGap": null,
+                    "direction": "row",
+                    "gap": 0.0,
+                    "justify": "start",
+                    "mode": "flex",
+                    "padding": [
+                        0.0,
+                        53.0,
+                        0.0,
+                        53.0
+                    ],
+                    "variables": {
+                        "crossGap": null,
+                        "gap": null,
+                        "padding": [
+                            null,
+                            "VariableID:157:367",
+                            null,
+                            "VariableID:157:367"
+                        ]
+                    },
+                    "wrap": false
+                }
+            },
+            "paint": {
+                "base": {
+                    "effects": [],
+                    "fills": [],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": true
+                },
+                "lg": {
+                    "effects": [],
+                    "fills": [],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": true
+                }
+            },
+            "parent": "section",
+            "role": "container",
+            "size": {
+                "base": {
+                    "absolute": false,
+                    "alignSelf": "stretch",
+                    "box": {
+                        "h": 58.0,
+                        "w": 390.0,
+                        "x": 0.0,
+                        "y": 10.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 390.0,
+                        "sizing": "fill"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": 1440.0,
+                    "maxWidthVariable": "VariableID:246:2",
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 58.0,
+                        "sizing": "hug"
+                    }
+                },
+                "lg": {
+                    "absolute": false,
+                    "alignSelf": "stretch",
+                    "box": {
+                        "h": 62.0,
+                        "w": 1440.0,
+                        "x": 0.0,
+                        "y": 12.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 1440.0,
+                        "sizing": "fill"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": 1440.0,
+                    "maxWidthVariable": "VariableID:246:2",
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 62.0,
+                        "sizing": "hug"
+                    }
+                }
+            },
+            "tag": "div"
+        },
+        {
+            "children": [
+                "brand",
+                "links",
+                "actions"
+            ],
+            "figmaId": {
+                "base": "506:2989",
+                "lg": "506:2980"
+            },
+            "id": "pill",
+            "label": "Pill",
+            "layout": {
+                "base": {
+                    "align": "center",
+                    "clips": false,
+                    "crossGap": null,
+                    "direction": "row",
+                    "gap": 0.0,
+                    "justify": "between",
+                    "mode": "flex",
+                    "padding": [
+                        12.0,
+                        14.0,
+                        12.0,
+                        14.0
+                    ],
+                    "variables": {
+                        "crossGap": null,
+                        "gap": null,
+                        "padding": [
+                            "VariableID:38:38",
+                            "VariableID:476:288",
+                            "VariableID:38:38",
+                            "VariableID:476:288"
+                        ]
+                    },
+                    "wrap": false
+                },
+                "lg": {
+                    "align": "center",
+                    "clips": false,
+                    "crossGap": null,
+                    "direction": "row",
+                    "gap": 0.0,
+                    "justify": "start",
+                    "mode": "flex",
+                    "padding": [
+                        12.0,
+                        27.0,
+                        12.0,
+                        27.0
+                    ],
+                    "variables": {
+                        "crossGap": null,
+                        "gap": null,
+                        "padding": [
+                            "VariableID:38:38",
+                            "VariableID:506:2981",
+                            "VariableID:38:38",
+                            "VariableID:506:2981"
+                        ]
+                    },
+                    "wrap": false
+                }
+            },
+            "paint": {
+                "base": {
+                    "effects": [
+                        {
+                            "blur": 0.0,
+                            "hex": "#ffffff",
+                            "opacity": 0.3,
+                            "spread": 0.0,
+                            "type": "innerShadow",
+                            "variable": null,
+                            "x": 1.0,
+                            "y": 1.0
+                        },
+                        {
+                            "blur": 0.0,
+                            "hex": "#ffffff",
+                            "opacity": 0.2,
+                            "spread": 0.0,
+                            "type": "innerShadow",
+                            "variable": null,
+                            "x": -1.0,
+                            "y": -1.0
+                        }
+                    ],
+                    "fills": [
+                        {
+                            "hex": "#ffffff",
+                            "opacity": 0.01,
+                            "type": "solid",
+                            "variable": null
+                        }
+                    ],
+                    "opacity": 1.0,
+                    "radius": [
+                        12.0,
+                        12.0,
+                        12.0,
+                        12.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": false,
+                    "variables": {
+                        "radius": [
+                            "VariableID:38:56",
+                            "VariableID:38:56",
+                            "VariableID:38:56",
+                            "VariableID:38:56"
+                        ]
+                    }
+                },
+                "lg": {
+                    "effects": [
+                        {
+                            "blur": 0.0,
+                            "hex": "#ffffff",
+                            "opacity": 0.3,
+                            "spread": 0.0,
+                            "type": "innerShadow",
+                            "variable": null,
+                            "x": 1.0,
+                            "y": 1.0
+                        },
+                        {
+                            "blur": 0.0,
+                            "hex": "#ffffff",
+                            "opacity": 0.2,
+                            "spread": 0.0,
+                            "type": "innerShadow",
+                            "variable": null,
+                            "x": -1.0,
+                            "y": -1.0
+                        }
+                    ],
+                    "fills": [
+                        {
+                            "hex": "#ffffff",
+                            "opacity": 0.01,
+                            "type": "solid",
+                            "variable": null
+                        }
+                    ],
+                    "opacity": 1.0,
+                    "radius": [
+                        12.0,
+                        12.0,
+                        12.0,
+                        12.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": false,
+                    "variables": {
+                        "radius": [
+                            "VariableID:38:56",
+                            "VariableID:38:56",
+                            "VariableID:38:56",
+                            "VariableID:38:56"
+                        ]
+                    }
+                }
+            },
+            "parent": "container",
+            "role": "container",
+            "size": {
+                "base": {
+                    "absolute": false,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 58.0,
+                        "w": 350.0,
+                        "x": 20.0,
+                        "y": 10.0
+                    },
+                    "grow": true,
+                    "h": {
+                        "px": 350.0,
+                        "sizing": "fill"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 58.0,
+                        "sizing": "hug"
+                    }
+                },
+                "lg": {
+                    "absolute": false,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 62.0,
+                        "w": 1334.0,
+                        "x": 53.0,
+                        "y": 12.0
+                    },
+                    "grow": true,
+                    "h": {
+                        "px": 1334.0,
+                        "sizing": "fill"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 62.0,
+                        "sizing": "hug"
+                    }
+                }
+            },
+            "tag": "div"
+        },
+        {
+            "children": [
+                "logoMark",
+                "logo"
+            ],
+            "figmaId": {
+                "base": "490:339",
+                "lg": "490:283"
+            },
+            "id": "brand",
+            "label": "Brand",
+            "layout": {
+                "base": {
+                    "align": "center",
+                    "clips": true,
+                    "crossGap": null,
+                    "direction": "row",
+                    "gap": 12.0,
+                    "justify": "start",
+                    "mode": "flex",
+                    "padding": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "variables": {
+                        "crossGap": null,
+                        "gap": "VariableID:38:38",
+                        "padding": [
+                            null,
+                            null,
+                            null,
+                            null
+                        ]
+                    },
+                    "wrap": false
+                },
+                "lg": {
+                    "align": "center",
+                    "clips": true,
+                    "crossGap": null,
+                    "direction": "row",
+                    "gap": 12.0,
+                    "justify": "start",
+                    "mode": "flex",
+                    "padding": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "variables": {
+                        "crossGap": null,
+                        "gap": "VariableID:38:38",
+                        "padding": [
+                            null,
+                            null,
+                            null,
+                            null
+                        ]
+                    },
+                    "wrap": false
+                }
+            },
+            "paint": {
+                "base": {
+                    "effects": [],
+                    "fills": [],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": true
+                },
+                "lg": {
+                    "effects": [],
+                    "fills": [],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": true
+                }
+            },
+            "parent": "pill",
+            "role": "container",
+            "size": {
+                "base": {
+                    "absolute": false,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 34.0,
+                        "w": 181.0,
+                        "x": 34.0,
+                        "y": 22.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 181.0,
+                        "sizing": "hug"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 34.0,
+                        "sizing": "hug"
+                    }
+                },
+                "lg": {
+                    "absolute": false,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 38.0,
+                        "w": 526.5,
+                        "x": 80.0,
+                        "y": 24.0
+                    },
+                    "grow": true,
+                    "h": {
+                        "px": 526.5,
+                        "sizing": "fill"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 38.0,
+                        "sizing": "hug"
+                    }
+                }
+            },
+            "tag": "div"
+        },
+        {
+            "children": [],
+            "figmaId": {
+                "base": "490:340",
+                "lg": "490:284"
+            },
+            "icon": "489:11",
+            "id": "logoMark",
+            "label": "Logo mark",
+            "paint": {
+                "base": {
+                    "effects": [],
+                    "fills": [
+                        {
+                            "hex": "#c3c4fc",
+                            "opacity": 1.0,
+                            "type": "solid",
+                            "variable": "VariableID:38:5"
+                        }
+                    ],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        0.38,
+                        0.38,
+                        0.38,
+                        0.38
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": false
+                },
+                "lg": {
+                    "effects": [],
+                    "fills": [
+                        {
+                            "hex": "#c3c4fc",
+                            "opacity": 1.0,
+                            "type": "solid",
+                            "variable": "VariableID:38:5"
+                        }
+                    ],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        0.38,
+                        0.38,
+                        0.38,
+                        0.38
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": false
+                }
+            },
+            "parent": "brand",
+            "role": "icon",
+            "size": {
+                "base": {
+                    "absolute": false,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 24.0,
+                        "w": 24.0,
+                        "x": 34.0,
+                        "y": 27.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 24.0,
+                        "sizing": "fixed"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 24.0,
+                        "sizing": "fixed"
+                    }
+                },
+                "lg": {
+                    "absolute": false,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 24.0,
+                        "w": 24.0,
+                        "x": 80.0,
+                        "y": 31.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 24.0,
+                        "sizing": "fixed"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 24.0,
+                        "sizing": "fixed"
+                    }
+                }
+            },
+            "tag": "span"
+        },
+        {
+            "children": [],
+            "content": "Fields Library.",
+            "figmaId": {
+                "base": "490:341",
+                "lg": "490:289"
+            },
+            "id": "logo",
+            "label": "Logo",
+            "paint": {
+                "base": {
+                    "effects": [],
+                    "fills": [
+                        {
+                            "hex": "#e6ebfb",
+                            "opacity": 1.0,
+                            "type": "solid",
+                            "variable": "VariableID:182:180"
+                        }
+                    ],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "outside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": false
+                },
+                "lg": {
+                    "effects": [],
+                    "fills": [
+                        {
+                            "hex": "#e6ebfb",
+                            "opacity": 1.0,
+                            "type": "solid",
+                            "variable": "VariableID:182:180"
+                        }
+                    ],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "outside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": false
+                }
+            },
+            "parent": "brand",
+            "references": {
+                "characters": "Logo#490:0"
+            },
+            "rich": true,
+            "role": "text",
+            "size": {
+                "base": {
+                    "absolute": false,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 34.0,
+                        "w": 145.0,
+                        "x": 70.0,
+                        "y": 22.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 145.0,
+                        "sizing": "hug"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 34.0,
+                        "sizing": "hug"
+                    }
+                },
+                "lg": {
+                    "absolute": false,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 38.0,
+                        "w": 163.0,
+                        "x": 116.0,
+                        "y": 24.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 163.0,
+                        "sizing": "hug"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 38.0,
+                        "sizing": "hug"
+                    }
+                }
+            },
+            "tag": "p",
+            "text": {
+                "base": {
+                    "align": "left",
+                    "alignV": "top",
+                    "autoResize": "widthAndHeight",
+                    "case": "none",
+                    "color": {
+                        "hex": "#e6ebfb",
+                        "opacity": 1.0,
+                        "type": "solid",
+                        "variable": "VariableID:182:180"
+                    },
+                    "decoration": "none",
+                    "family": "Geist",
+                    "letterSpacingPx": -0.48,
+                    "lineHeight": {
+                        "unit": "percent",
+                        "value": 140.0
+                    },
+                    "mixed": true,
+                    "runs": [
+                        {
+                            "bold": false,
+                            "italic": false,
+                            "link": null,
+                            "mark": null,
+                            "other": [],
+                            "text": "Fields "
+                        },
+                        {
+                            "bold": false,
+                            "italic": false,
+                            "link": null,
+                            "mark": "Logo light",
+                            "other": [],
+                            "text": "Library"
+                        },
+                        {
+                            "bold": false,
+                            "italic": false,
+                            "link": null,
+                            "mark": "Accent",
+                            "other": [],
+                            "text": "."
+                        }
+                    ],
+                    "sizePx": 24.0,
+                    "style": "logo",
+                    "weight": 700
+                },
+                "lg": {
+                    "align": "left",
+                    "alignV": "top",
+                    "autoResize": "widthAndHeight",
+                    "case": "none",
+                    "color": {
+                        "hex": "#e6ebfb",
+                        "opacity": 1.0,
+                        "type": "solid",
+                        "variable": "VariableID:182:180"
+                    },
+                    "decoration": "none",
+                    "family": "Geist",
+                    "letterSpacingPx": -0.54,
+                    "lineHeight": {
+                        "unit": "percent",
+                        "value": 140.0
+                    },
+                    "mixed": true,
+                    "runs": [
+                        {
+                            "bold": false,
+                            "italic": false,
+                            "link": null,
+                            "mark": null,
+                            "other": [],
+                            "text": "Fields "
+                        },
+                        {
+                            "bold": false,
+                            "italic": false,
+                            "link": null,
+                            "mark": "Logo light",
+                            "other": [],
+                            "text": "Library"
+                        },
+                        {
+                            "bold": false,
+                            "italic": false,
+                            "link": null,
+                            "mark": "Accent",
+                            "other": [],
+                            "text": "."
+                        }
+                    ],
+                    "sizePx": 27.0,
+                    "style": "logo",
+                    "weight": 700
+                }
+            }
+        },
+        {
+            "children": [
+                "textLink"
+            ],
+            "figmaId": {
+                "lg": "490:290"
+            },
+            "id": "links",
+            "label": "Links",
+            "layout": {
+                "lg": {
+                    "align": "center",
+                    "clips": true,
+                    "crossGap": null,
+                    "direction": "row",
+                    "gap": 40.0,
+                    "justify": "start",
+                    "mode": "flex",
+                    "padding": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "variables": {
+                        "crossGap": null,
+                        "gap": "VariableID:38:41",
+                        "padding": [
+                            null,
+                            null,
+                            null,
+                            null
+                        ]
+                    },
+                    "wrap": false
+                }
+            },
+            "paint": {
+                "lg": {
+                    "effects": [],
+                    "fills": [],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": true
+                }
+            },
+            "parent": "pill",
+            "role": "container",
+            "size": {
+                "lg": {
+                    "absolute": false,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 24.0,
+                        "w": 227.0,
+                        "x": 606.5,
+                        "y": 31.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 227.0,
+                        "sizing": "hug"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 24.0,
+                        "sizing": "hug"
+                    }
+                }
+            },
+            "tag": "div"
+        },
+        {
+            "children": [],
+            "content": "The library",
+            "figmaId": {
+                "lg": "490:291"
+            },
+            "id": "textLink",
+            "instance": {
+                "cms": "link",
+                "component": "Style=Nav light",
+                "componentId": "489:17",
+                "fill": null,
+                "set": "Text link"
+            },
+            "label": "Text link",
+            "list": {
+                "id": "links2",
+                "items": [
+                    {
+                        "boxes": {
+                            "textLink": {
+                                "lg": {
+                                    "h": 24.0,
+                                    "w": 79.0,
+                                    "x": 606.5,
+                                    "y": 31.0
+                                }
+                            }
+                        },
+                        "content": {
+                            "textLink": "The library"
+                        },
+                        "figmaId": {
+                            "lg": "490:291"
+                        }
+                    },
+                    {
+                        "boxes": {
+                            "textLink": {
+                                "lg": {
+                                    "h": 24.0,
+                                    "w": 108.0,
+                                    "x": 725.5,
+                                    "y": 31.0
+                                }
+                            }
+                        },
+                        "content": {
+                            "textLink": "Figma to Craft"
+                        },
+                        "figmaId": {
+                            "lg": "490:293"
+                        }
+                    }
+                ],
+                "label": "Links"
+            },
+            "look": {
+                "lg": {
+                    "paint": {
+                        "effects": [],
+                        "fills": [],
+                        "opacity": 1.0,
+                        "radius": [
+                            0.0,
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "strokeAlign": "inside",
+                        "strokeWidths": [
+                            1.0,
+                            1.0,
+                            1.0,
+                            1.0
+                        ],
+                        "strokes": [],
+                        "strokesInLayout": true
+                    },
+                    "text": {
+                        "align": "left",
+                        "alignV": "top",
+                        "autoResize": "widthAndHeight",
+                        "case": "none",
+                        "color": {
+                            "hex": "#e6ebfb",
+                            "opacity": 1.0,
+                            "type": "solid",
+                            "variable": "VariableID:182:180"
+                        },
+                        "decoration": "none",
+                        "family": "Geist",
+                        "letterSpacingPx": 0.0,
+                        "lineHeight": {
+                            "unit": "percent",
+                            "value": 150.0
+                        },
+                        "mixed": false,
+                        "sizePx": 16.0,
+                        "style": "body-md/medium",
+                        "weight": 500
+                    }
+                }
+            },
+            "parent": "links",
+            "role": "button",
+            "size": {
+                "lg": {
+                    "absolute": false,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 24.0,
+                        "w": 79.0,
+                        "x": 606.5,
+                        "y": 31.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 79.0,
+                        "sizing": "hug"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 24.0,
+                        "sizing": "hug"
+                    }
+                }
+            },
+            "tag": "a"
+        },
+        {
+            "children": [
+                "gitHub",
+                "menuIcon"
+            ],
+            "figmaId": {
+                "base": "490:345",
+                "lg": "490:295"
+            },
+            "id": "actions",
+            "label": "Actions",
+            "layout": {
+                "base": {
+                    "align": "center",
+                    "clips": true,
+                    "crossGap": null,
+                    "direction": "row",
+                    "gap": 16.0,
+                    "justify": "start",
+                    "mode": "flex",
+                    "padding": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "variables": {
+                        "crossGap": null,
+                        "gap": "VariableID:459:56",
+                        "padding": [
+                            null,
+                            null,
+                            null,
+                            null
+                        ]
+                    },
+                    "wrap": false
+                },
+                "lg": {
+                    "align": "center",
+                    "clips": true,
+                    "crossGap": null,
+                    "direction": "row",
+                    "gap": 16.0,
+                    "justify": "end",
+                    "mode": "flex",
+                    "padding": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "variables": {
+                        "crossGap": null,
+                        "gap": "VariableID:459:56",
+                        "padding": [
+                            null,
+                            null,
+                            null,
+                            null
+                        ]
+                    },
+                    "wrap": false
+                }
+            },
+            "paint": {
+                "base": {
+                    "effects": [],
+                    "fills": [],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": true
+                },
+                "lg": {
+                    "effects": [],
+                    "fills": [],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": true
+                }
+            },
+            "parent": "pill",
+            "role": "container",
+            "size": {
+                "base": {
+                    "absolute": false,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 24.0,
+                        "w": 64.0,
+                        "x": 292.0,
+                        "y": 27.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 64.0,
+                        "sizing": "hug"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 24.0,
+                        "sizing": "hug"
+                    }
+                },
+                "lg": {
+                    "absolute": false,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 24.0,
+                        "w": 526.5,
+                        "x": 833.5,
+                        "y": 31.0
+                    },
+                    "grow": true,
+                    "h": {
+                        "px": 526.5,
+                        "sizing": "fill"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 24.0,
+                        "sizing": "hug"
+                    }
+                }
+            },
+            "tag": "div"
+        },
+        {
+            "children": [],
+            "content": "GitHub",
+            "figmaId": {
+                "base": "490:346",
+                "lg": "490:296"
+            },
+            "id": "gitHub",
+            "instance": {
+                "cms": "link",
+                "component": "Style=GitHub",
+                "componentId": "489:19",
+                "fill": "#e6ebfb",
+                "set": "Text link"
+            },
+            "label": "GitHub",
+            "look": {
+                "base": {
+                    "paint": {
+                        "effects": [],
+                        "fills": [],
+                        "opacity": 1.0,
+                        "radius": [
+                            0.0,
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "strokeAlign": "inside",
+                        "strokeWidths": [
+                            1.0,
+                            1.0,
+                            1.0,
+                            1.0
+                        ],
+                        "strokes": [],
+                        "strokesInLayout": true
+                    }
+                },
+                "lg": {
+                    "paint": {
+                        "effects": [],
+                        "fills": [],
+                        "opacity": 1.0,
+                        "radius": [
+                            0.0,
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "strokeAlign": "inside",
+                        "strokeWidths": [
+                            1.0,
+                            1.0,
+                            1.0,
+                            1.0
+                        ],
+                        "strokes": [],
+                        "strokesInLayout": true
+                    }
+                }
+            },
+            "parent": "actions",
+            "role": "button",
+            "size": {
+                "base": {
+                    "absolute": false,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 24.0,
+                        "w": 24.0,
+                        "x": 292.0,
+                        "y": 27.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 24.0,
+                        "sizing": "hug"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 24.0,
+                        "sizing": "hug"
+                    }
+                },
+                "lg": {
+                    "absolute": false,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 24.0,
+                        "w": 24.0,
+                        "x": 1336.0,
+                        "y": 31.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 24.0,
+                        "sizing": "hug"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 24.0,
+                        "sizing": "hug"
+                    }
+                }
+            },
+            "tag": "a"
+        },
+        {
+            "children": [],
+            "figmaId": {
+                "base": "490:347"
+            },
+            "icon": "140:6",
+            "id": "menuIcon",
+            "label": "Menu icon",
+            "menu": {
+                "open": {
+                    "figmaId": "490:374",
+                    "icon": "140:8"
+                },
+                "toggle": true
+            },
+            "paint": {
+                "base": {
+                    "effects": [],
+                    "fills": [],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "center",
+                    "strokeWidths": [
+                        1.6,
+                        1.6,
+                        1.6,
+                        1.6
+                    ],
+                    "strokes": [
+                        {
+                            "hex": "#e6ebfb",
+                            "opacity": 1.0,
+                            "type": "solid",
+                            "variable": "VariableID:182:180"
+                        }
+                    ],
+                    "strokesInLayout": false
+                }
+            },
+            "parent": "actions",
+            "role": "icon",
+            "size": {
+                "base": {
+                    "absolute": false,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 24.0,
+                        "w": 24.0,
+                        "x": 332.0,
+                        "y": 27.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 24.0,
+                        "sizing": "fixed"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 24.0,
+                        "sizing": "fixed"
+                    }
+                }
+            },
+            "tag": "span"
+        },
+        {
+            "children": [
+                "menuLinks"
+            ],
+            "figmaId": {
+                "base": "490:375"
+            },
+            "id": "menuPanel",
+            "label": "Menu panel",
+            "layout": {
+                "base": {
+                    "align": "start",
+                    "clips": false,
+                    "crossGap": null,
+                    "direction": "column",
+                    "gap": 20.0,
+                    "justify": "start",
+                    "mode": "flex",
+                    "padding": [
+                        20.0,
+                        24.0,
+                        24.0,
+                        24.0
+                    ],
+                    "variables": {
+                        "crossGap": null,
+                        "gap": "VariableID:38:39",
+                        "padding": [
+                            "VariableID:38:39",
+                            "VariableID:38:40",
+                            "VariableID:38:40",
+                            "VariableID:38:40"
+                        ]
+                    },
+                    "wrap": false
+                }
+            },
+            "menu": {
+                "panel": true
+            },
+            "paint": {
+                "base": {
+                    "effects": [],
+                    "fills": [
+                        {
+                            "hex": "#10162b",
+                            "opacity": 1.0,
+                            "type": "solid",
+                            "variable": "VariableID:38:25"
+                        }
+                    ],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": true
+                }
+            },
+            "parent": "section",
+            "position": {
+                "base": {
+                    "fill": false,
+                    "h": "stretch",
+                    "inset": [
+                        78.0,
+                        0.0,
+                        -112.0,
+                        0.0
+                    ],
+                    "v": "start"
+                }
+            },
+            "role": "container",
+            "size": {
+                "base": {
+                    "absolute": true,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 112.0,
+                        "w": 390.0,
+                        "x": 0.0,
+                        "y": 78.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 390.0,
+                        "sizing": "fixed"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 112.0,
+                        "sizing": "hug"
+                    }
+                }
+            },
+            "tag": "div"
+        },
+        {
+            "children": [
+                "textLink2"
+            ],
+            "figmaId": {
+                "base": "490:376"
+            },
+            "id": "menuLinks",
+            "label": "Links",
+            "layout": {
+                "base": {
+                    "align": "start",
+                    "clips": true,
+                    "crossGap": null,
+                    "direction": "column",
+                    "gap": 20.0,
+                    "justify": "start",
+                    "mode": "flex",
+                    "padding": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "variables": {
+                        "crossGap": null,
+                        "gap": "VariableID:38:39",
+                        "padding": [
+                            null,
+                            null,
+                            null,
+                            null
+                        ]
+                    },
+                    "wrap": false
+                }
+            },
+            "paint": {
+                "base": {
+                    "effects": [],
+                    "fills": [],
+                    "opacity": 1.0,
+                    "radius": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "strokeAlign": "inside",
+                    "strokeWidths": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "strokes": [],
+                    "strokesInLayout": true
+                }
+            },
+            "parent": "menuPanel",
+            "role": "container",
+            "size": {
+                "base": {
+                    "absolute": false,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 68.0,
+                        "w": 108.0,
+                        "x": 24.0,
+                        "y": 98.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 108.0,
+                        "sizing": "hug"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 68.0,
+                        "sizing": "hug"
+                    }
+                }
+            },
+            "tag": "div"
+        },
+        {
+            "children": [],
+            "content": "The library",
+            "figmaId": {
+                "base": "490:377"
+            },
+            "id": "textLink2",
+            "instance": {
+                "cms": "link",
+                "component": "Style=Nav light",
+                "componentId": "489:17",
+                "fill": null,
+                "set": "Text link"
+            },
+            "label": "Text link",
+            "list": {
+                "id": "links3",
+                "items": [
+                    {
+                        "boxes": {
+                            "textLink2": {
+                                "base": {
+                                    "h": 24.0,
+                                    "w": 79.0,
+                                    "x": 24.0,
+                                    "y": 98.0
+                                }
+                            }
+                        },
+                        "content": {
+                            "textLink2": "The library"
+                        },
+                        "figmaId": {
+                            "base": "490:377"
+                        }
+                    },
+                    {
+                        "boxes": {
+                            "textLink2": {
+                                "base": {
+                                    "h": 24.0,
+                                    "w": 108.0,
+                                    "x": 24.0,
+                                    "y": 142.0
+                                }
+                            }
+                        },
+                        "content": {
+                            "textLink2": "Figma to Craft"
+                        },
+                        "figmaId": {
+                            "base": "490:378"
+                        }
+                    }
+                ],
+                "label": "Links"
+            },
+            "look": {
+                "base": {
+                    "paint": {
+                        "effects": [],
+                        "fills": [],
+                        "opacity": 1.0,
+                        "radius": [
+                            0.0,
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "strokeAlign": "inside",
+                        "strokeWidths": [
+                            1.0,
+                            1.0,
+                            1.0,
+                            1.0
+                        ],
+                        "strokes": [],
+                        "strokesInLayout": true
+                    },
+                    "text": {
+                        "align": "left",
+                        "alignV": "top",
+                        "autoResize": "widthAndHeight",
+                        "case": "none",
+                        "color": {
+                            "hex": "#e6ebfb",
+                            "opacity": 1.0,
+                            "type": "solid",
+                            "variable": "VariableID:182:180"
+                        },
+                        "decoration": "none",
+                        "family": "Geist",
+                        "letterSpacingPx": 0.0,
+                        "lineHeight": {
+                            "unit": "percent",
+                            "value": 150.0
+                        },
+                        "mixed": false,
+                        "sizePx": 16.0,
+                        "style": "body-md/medium",
+                        "weight": 500
+                    }
+                }
+            },
+            "mirror": "textLink",
+            "parent": "menuLinks",
+            "role": "button",
+            "size": {
+                "base": {
+                    "absolute": false,
+                    "alignSelf": "auto",
+                    "box": {
+                        "h": 24.0,
+                        "w": 79.0,
+                        "x": 24.0,
+                        "y": 98.0
+                    },
+                    "grow": false,
+                    "h": {
+                        "px": 79.0,
+                        "sizing": "hug"
+                    },
+                    "maxHeight": null,
+                    "maxWidth": null,
+                    "minHeight": null,
+                    "minWidth": null,
+                    "v": {
+                        "px": 24.0,
+                        "sizing": "hug"
+                    }
+                }
+            },
+            "tag": "a"
+        }
+    ],
+    "properties": {
+        "Logo#490:0": {
+            "default": "Fields Library.",
+            "label": "Logo",
+            "type": "TEXT"
+        }
+    },
+    "root": "section",
+    "schema": "figma-structure@1",
+    "scroll": {
+        "hide": false,
+        "options": [
+            "Top",
+            "Scrolled"
+        ],
+        "property": "Scroll"
+    },
+    "source": {
+        "fileKey": "8VW2gunA28l3ZGMtMl1Y9X",
+        "fileName": "Fields Library — Editor style guide",
+        "fingerprint": "192bb33d:a635ed1f86fbddd52f7282b3177fa16f9f487b5d",
+        "image": "images/490-281.png",
+        "images": {
+            "base": "images/490-337.png",
+            "lg": "images/490-281.png"
+        },
+        "lastModified": "2026-12-04T13:21:13Z",
+        "menuImages": {
+            "base": "images/490-364.png"
+        },
+        "nodeId": "490:309",
+        "rootName": "Home · Header #nav",
+        "variant": "Breakpoint=Desktop, Menu=Closed, Style=On hero, Scroll=Top",
+        "version": "2429131862235784009"
+    },
+    "style": {
+        "name": "On hero",
+        "properties": {
+            "Style": "On hero"
+        }
+    },
+    "versions": {
+        "base": "490:337",
+        "lg": "490:281"
+    }
+}

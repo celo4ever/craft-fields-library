@@ -1,0 +1,99 @@
+{
+    "handle": "home-header",
+    "lists": {
+        "links2": [
+            {
+                "lg": "490:291"
+            },
+            {
+                "lg": "490:293"
+            }
+        ],
+        "links3": [
+            {
+                "base": "490:377"
+            },
+            {
+                "base": "490:378"
+            }
+        ]
+    },
+    "nodes": {
+        "actions": {
+            "base": "490:345",
+            "lg": "490:295"
+        },
+        "brand": {
+            "base": "490:339",
+            "lg": "490:283"
+        },
+        "container": {
+            "base": "490:338",
+            "lg": "490:282"
+        },
+        "gitHub": {
+            "base": "490:346",
+            "lg": "490:296"
+        },
+        "links": {
+            "lg": "490:290"
+        },
+        "logo": {
+            "base": "490:341",
+            "lg": "490:289"
+        },
+        "logoMark": {
+            "base": "490:340",
+            "lg": "490:284"
+        },
+        "menuIcon": {
+            "base": "490:347"
+        },
+        "menuLinks": {
+            "base": "490:376"
+        },
+        "menuPanel": {
+            "base": "490:375"
+        },
+        "pill": {
+            "base": "506:2989",
+            "lg": "506:2980"
+        },
+        "section": {
+            "base": "490:337",
+            "lg": "490:281"
+        },
+        "textLink": {
+            "lg": "490:291"
+        },
+        "textLink2": {
+            "base": "490:377"
+        }
+    },
+    "presets": {
+        "bar": {
+            "base": "490:392",
+            "lg": "490:310"
+        }
+    },
+    "schema": "figma-lock@1",
+    "snapshot": "6914574502887a19701c2666aa68497f944869d3",
+    "source": {
+        "fileKey": "8VW2gunA28l3ZGMtMl1Y9X",
+        "fileName": "Fields Library — Editor style guide",
+        "fingerprint": "192bb33d:a635ed1f86fbddd52f7282b3177fa16f9f487b5d",
+        "image": "images/490-281.png",
+        "images": {
+            "base": "images/490-337.png",
+            "lg": "images/490-281.png"
+        },
+        "lastModified": "2026-12-04T13:21:13Z",
+        "menuImages": {
+            "base": "images/490-364.png"
+        },
+        "nodeId": "490:309",
+        "rootName": "Home · Header #nav",
+        "variant": "Breakpoint=Desktop, Menu=Closed, Style=On hero, Scroll=Top",
+        "version": "2429131862235784009"
+    }
+}
