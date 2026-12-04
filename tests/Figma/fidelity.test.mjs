@@ -4,7 +4,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LOOK, TOLERANCE, compare, compareLooks, deltaE2000, nodesById, parseColor, parseShadows, rangeProblems, rangeWidths, targetsOf, widthsOf } from '../../resources/figma/fidelity.js';
+import { LOOK, TOLERANCE, compare, compareLooks, deltaE2000, nodesById, parseColor, parseShadows, rangeProblems, rangeWidths, settleIn, targetsOf, widthsOf } from '../../resources/figma/fidelity.js';
 
 // The real plans read here are the design kits' fixtures, which only the makers' private repository holds, cloned at
 // docs/internal/ (tests/Figma/support.php, FL_FG_PRIVATE); their tests are skipped where it is not.
@@ -409,5 +409,36 @@ describe('the comparison of looks (compareLooks)', () => {
     expect(check(looks.faded, 'visibility')).toMatchObject({ render: 'hidden', ok: false });
     expect(looks.absent).toBeUndefined();
     expect(looks.notInFigma).toBeUndefined();
+  });
+});
+
+describe('settling a render before a shot (settleIn)', () => {
+  /**
+   * @pre none.
+   * @post Returns a stand-in image: lazy, not loaded until load() runs, counting its decodes.
+   */
+  const image = () => {
+    const listeners = {};
+    const img = { loading: 'lazy', complete: false, naturalWidth: 0, decoded: 0, addEventListener: (type, fn) => { listeners[type] = fn; }, decode: async () => { img.decoded += 1; } };
+    img.load = () => { img.complete = true; img.naturalWidth = 10; listeners.load?.(); };
+    img.fail = () => { img.complete = true; listeners.error?.(); };
+    return img;
+  };
+  const doc = (images) => ({ defaultView: { requestAnimationFrame: (callback) => callback() }, fonts: { ready: Promise.resolve() }, images, getAnimations: () => [] });
+
+  it('loads a lazy image at once and waits until every image is loaded and decoded, not for one that fails', async () => {
+    const below = image();
+    const broken = image();
+    let settled = false;
+    const done = settleIn(doc([below, broken])).then(() => { settled = true; });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(below.loading).toBe('eager');
+    expect(settled).toBe(false);
+    below.load();
+    broken.fail();
+    await done;
+    expect(settled).toBe(true);
+    expect(below.decoded).toBe(1);
+    expect(broken.decoded).toBe(0);
   });
 });
