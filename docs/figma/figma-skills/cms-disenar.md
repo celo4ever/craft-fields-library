@@ -3,7 +3,7 @@ name: cms-disenar
 description: Diseña desde cero un componente, una sección o una página que se va a importar al CMS (Fields Library), siguiendo sus reglas de estructura. Úsala siempre que pidan crear un componente, una sección o una página nueva en un archivo que se importará al CMS.
 ---
 
-# Diseñar para el CMS · v1.15 (21-11-2026)
+# Diseñar para el CMS · v1.16 (04-12-2026)
 
 Fuente: el contrato del importador, `docs/figma/DESIGN-CONTRACT.md` (plugin Fields Library). Su gemela para diseños que ya existen es /cms-preparar.
 
@@ -65,6 +65,7 @@ Cada versión es fluida y aguanta todo su rango.
    - El hover de una tarjeta va en el set de la tarjeta, no en el de la sección, con su propio prototipo. Así cada tarjeta reacciona sola.
    - Pestañas: una propiedad Active con una opción por pestaña. Cada disparador lleva su prototipo, Mouse enter u On click → Change to la variante de su pestaña, con su animación: así se decide si se activan al pasar por encima o al hacer clic.
    - Menú del móvil: si en el móvil los enlaces de una barra no caben, la barra lleva una propiedad Menu con las opciones Closed y Open. En la versión Mobile se ocultan los enlaces y el botón y se ve un icono de menú (un set «Icon / Menu» con «CMS: icon»: las tres rayas y la X). La última capa de la barra es «Menu panel»: un frame en Absolute position debajo de la barra, con restricciones izquierda y derecha y alto Hug, que lleva los mismos enlaces y botón (instancias con los mismos nombres que en la barra) y está oculto en todas las variantes menos en Mobile, Menu=Open. En esa variante el icono pasa a la X. El icono de Closed lleva el prototipo On click → Change to la variante Open, y la X el de vuelta. El CMS no crea campos nuevos para el menú: enseña los mismos enlaces y el mismo botón de la barra.
+   - Cabecera que cambia al hacer scroll: si la cabecera cambia cuando la página baja (una barra transparente sobre el hero que pasa a sólida), su set lleva una propiedad Scroll con las opciones Top y Scrolled. Cada versión (con el menú en Closed) tiene su variante Scrolled, un duplicado de la Top con las mismas capas, donde solo cambia la cabecera en sí: su relleno o su sombra. El CMS la deja fija arriba y le pone ese aspecto al bajar 20 px (cada preset lo puede cambiar). Para que además se esconda al bajar y vuelva al subir, añade la línea «CMS: hide-on-scroll» a la descripción del set.
    - Otra propiedad (Style, Theme) da un preset por opción.
    - Una variante que solo cambia el contenido no es una variante.
    - La cabecera y el pie, y cualquier sección que salga en todas las páginas, llevan la línea «CMS: global» en la descripción de su set y marcan su región en el nombre del set, como un título marca su nivel: «Navegación / Cabecera #nav» (el layout del sitio la envuelve en la cabecera de la página), «Pie #footer», o #header para una cabecera entera que el layout no envuelve. La marca no forma parte del nombre en el CMS. Una sección que no es global no lleva marca en el nombre de su set, y ninguna capa lleva #nav, #header ni #footer.
@@ -144,6 +145,7 @@ A11. **Repasa «Hecho cuando»** y marca el set «Ready for dev».
 - [ ] Los sets de botón y de enlace llevan «CMS: button» o «CMS: link» en su descripción.
 - [ ] Cada icono es una instancia de un componente con «CMS: icon», de un solo color enlazado a una variable, hecho solo de vectores (sin máscaras, imágenes ni textos).
 - [ ] Si la barra esconde sus enlaces en el móvil, tiene su menú: propiedad Menu (Closed, Open), «Menu panel» como última capa y el prototipo del icono en las dos variantes.
+- [ ] Si la cabecera cambia al hacer scroll, tiene la propiedad Scroll (Top, Scrolled), una variante Scrolled por versión con las mismas capas que la Top, y solo cambia la cabecera en sí.
 - [ ] El marco de cada set contiene todas sus variantes y lo que dibujan (un menú abierto, una sombra): Figma no dibuja una variante que queda fuera.
 - [ ] Cada global lleva «CMS: global» en su descripción y su región (#nav, #header o #footer) en el nombre de su set; ninguna otra sección ni capa lleva esas marcas.
 - [ ] El set va suelto en su página o en una sección de Figma, y está marcado «Ready for dev» cuando está terminado.

@@ -37,6 +37,7 @@ final class PrepareReport
         'S9' => 'Mobile and the other versions',
         'S10' => 'Tablet',
         'S11' => 'A menu on phones',
+        'S12' => 'A header that scrolls',
         'F5' => 'Check early',
         'F6' => 'Pages',
     ];

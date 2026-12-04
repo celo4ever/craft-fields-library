@@ -4,6 +4,9 @@
 
 ## Unreleased
 
+### Added
+- **Imported headers that react to scroll.** A Figma header with a `Scroll` property (`Top`, `Scrolled`) imports as a header that stays at the top of the page and takes its Scrolled look once the page has scrolled; the line `CMS: hide-on-scroll` also hides it while the page scrolls down. Both distances are options of each preset, as on the library's Nav. The design contract's rule C19 and step S12 say how to declare it.
+
 ### Fixed
 - «Make a template from this page» leaves the page's disabled Sections and blocks out of the template. A page that has some is left free, with a notice, since a page that follows a template holds exactly its Sections and blocks.
 

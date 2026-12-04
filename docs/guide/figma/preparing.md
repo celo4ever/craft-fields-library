@@ -132,6 +132,11 @@ Build each section in this order. The importer's messages call step 5 `S5`, and 
     3. Duplicate the phone version as `Menu=Open`, show the panel there and swap the icon to the close.
     4. Give each icon an `On click → Change to` prototype to the other variant.
     5. Grow the set's frame around the open panel, because Figma shows nothing outside a set.
+12. **A header that scrolls** (only if the header changes as the page scrolls, such as a transparent bar over a hero that turns solid).
+    1. Add the property `Scroll` with the options `Top`, then `Scrolled`.
+    2. Duplicate each version's `Top` variant (with the menu `Closed`) as `Scroll=Scrolled`, and change only the header itself there: its fill or its shadow. Don't add, remove or rename layers.
+    3. To hide the header while the page scrolls down, add the line `CMS: hide-on-scroll` to the set's description.
+    4. Grow the set's frame around the new variants.
 
 **Tabs.** A section with an `Active` property becomes tabs. Each option is a tab, and its variants change only which panel shows and how the selected tab looks. Each trigger's prototype changes the set to its own tab's variant. With `Mouse enter`, a tab opens on hover, and with `On click`, it opens on a click.
 
@@ -187,4 +192,5 @@ The `prepare.md` file and the importer's messages name these steps:
 | S1 | The component set | S9 | Mobile and the other versions |
 | S2 | Structure | S10 | Tablet |
 | S3 | Fluid sizes | S11 | A menu on phones |
-| S4 | Layer names | F5, F6 | Check early, Pages |
+| S4 | Layer names | S12 | A header that scrolls |
+| | | F5, F6 | Check early, Pages |

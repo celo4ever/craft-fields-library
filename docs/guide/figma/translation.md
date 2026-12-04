@@ -174,6 +174,10 @@ A component set with an `Active` property becomes tabs. Each option is a tab, an
 
 A bar whose links don't fit on a phone, such as a header, declares a menu with a `Menu` property, with the options `Closed` and `Open`. In the phone version the links hide and a menu icon shows. The `Open` variant shows one more layer, `Menu panel`, with the same links. The importer makes the icon a real menu button that opens and closes the panel, fades the panel as the icon's prototype says, and keeps one set of fields for the links in the bar and in the panel.
 
+## A `Scroll` property becomes a header that scrolls
+
+A header, a global with the line `CMS: global`, that changes as the page scrolls declares it with a `Scroll` property, with the options `Top` and `Scrolled`. Each version's `Scrolled` variant has the same layers as its `Top` one and draws the header as it looks once the page has scrolled, such as a solid bar under a transparent header over a hero. The importer keeps the header at the top of the page and gives it that look once the page has scrolled past **Scrolled after**, 20 px by default. With the line `CMS: hide-on-scroll` in its description, it also slides out of view while the page scrolls down past **Hide on scroll after**, 80 px by default, and comes back as the page scrolls up. Both distances are options of each preset, under **Interactions** in the preset editor.
+
 ## Other variant properties become presets
 
 Any other variant property, such as `Theme` with `Light` and `Dark`, gives one preset per option, each named after its option. Editors then pick the look per block. A variant that changes only content isn't a variant. Its content belongs in properties.
