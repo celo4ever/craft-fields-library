@@ -164,6 +164,19 @@ It's a warning when a header has no `Menu` property but its phone version hides 
 
 **Fix it in Figma:** declare the menu as step S11 describes.
 
+### `contract.scroll`
+
+A header with a `Scroll` property doesn't declare its scroll looks the way the importer reads them. That happens when any of these is true:
+
+- the component isn't a header: its description has no `CMS: global` line;
+- the options aren't `Top` then `Scrolled`;
+- a version has no `Scrolled` variant;
+- a `Scrolled` variant adds or lacks a layer of its `Top` variant.
+
+Nothing of the scroll is imported until it's fixed.
+
+**Fix it in Figma:** give every version a `Scrolled` variant with the same layers as its `Top` one, changing only how the header looks once the page has scrolled (its fill, its shadow), as step S12 describes.
+
 ### `model.handle.long`
 
 A handle the import makes in Craft, such as a list's field or its item type, would be longer than the 64 characters Craft stores. The import makes it from the component's handle and the names of its list frames and item components, so a long name gives a long handle.
@@ -267,6 +280,7 @@ These come from the same check as the errors above, but the import goes on. The 
 | `interpret.tabs.shared` | A layer every tab shows changes between tabs, so every tab shows the first tab's. | Put what changes per tab in each tab's own panel. |
 | `interpret.tabs.trigger` | An instance changes variant in some tabs, but not only in its own tab's, so it isn't a trigger. | Give each trigger its selected look in its own tab only. |
 | `interpret.menu.look` | The menu's `Open` variant changes the bar besides the panel and the icon. The site renders the bar as it is closed. | Change only the panel and the icon in the `Open` variant. |
+| `interpret.scroll.look` | The header's `Scrolled` variant changes a layer inside it, such as a link's colour. The site changes the header itself once the page scrolls, and those layers stay as at the top. | Change only the header itself in the `Scrolled` variant: its fill or its shadow. |
 | `interpret.menu.transition` | The menu icon's prototype opens and closes the menu with different animations. The panel fades both ways with the opening's. | Give both prototype changes the same animation. |
 
 ### Fields

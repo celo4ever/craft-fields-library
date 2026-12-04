@@ -183,8 +183,8 @@ describe('the boot payload of the two sections', function () {
             ->and($boot['section'])->toBe('presets')
             ->and($boot['import'])->toBeNull()
             ->and($boot['urls']['imports'])->toBe('/admin/fields-library/imports')
-            ->and(count($boot['components']))->toBe(30)
-            ->and(array_column($imported, 'handle'))->toBe(['home-closing-cta', 'home-entries', 'home-footer', 'home-hero', 'home-nav', 'home-teaser'])
+            ->and(count($boot['components']))->toBe(31)
+            ->and(array_column($imported, 'handle'))->toBe(['home-closing-cta', 'home-entries', 'home-footer', 'home-header', 'home-hero', 'home-nav', 'home-teaser'])
             ->and(array_unique(array_column($imported, 'import')))->toBe([FL_IP_KEY])
             ->and(count($library))->toBe(24)
             ->and(array_filter(array_column($library, 'handle'), static fn (string $h): bool => str_starts_with($h, 'home-')))->toBe([])
@@ -192,9 +192,9 @@ describe('the boot payload of the two sections', function () {
             ->and($boot['imports'])->toHaveCount(1)
             ->and($boot['imports'][0]['fileKey'])->toBe(FL_IP_KEY)
             ->and($boot['imports'][0]['name'])->toBe('Fields Library — Editor style guide')
-            ->and($boot['imports'][0]['lastModified'])->toBe('2026-11-15T14:08:37Z')
+            ->and($boot['imports'][0]['lastModified'])->toBe('2026-12-04T13:21:13Z')
             ->and($boot['imports'][0]['openReviews'])->toBe(2)
-            ->and(array_count_values(array_column($boot['imports'][0]['components'], 'category')))->toBe(['modules' => 4, 'globals' => 2])
+            ->and(array_count_values(array_column($boot['imports'][0]['components'], 'category')))->toBe(['modules' => 4, 'globals' => 3])
             ->and(array_column($boot['reviews'], 'presetUid'))->toBe(['a', 'b', 'd']);
     });
 
@@ -302,7 +302,7 @@ describe('the boot payload of the two sections', function () {
 
         expect(array_keys($components['home-hero']))->toBe(['handle', 'nodeId', 'category', 'station', 'openProblems'])
             ->and(array_map(static fn (array $c): string => "{$c['station']} {$c['openProblems']}", $components))->toBe([
-                'home-closing-cta' => 'check 0', 'home-entries' => 'check 0', 'home-footer' => 'check 0', 'home-hero' => 'ok 0',
+                'home-closing-cta' => 'check 0', 'home-entries' => 'check 0', 'home-footer' => 'check 0', 'home-header' => 'check 0', 'home-hero' => 'ok 0',
                 'home-nav' => 'review 1', 'home-teaser' => 'check 0',
             ])
             ->and(array_diff_key($components['home-hero'], ['station' => 1, 'openProblems' => 1]))->toBe(['handle' => 'home-hero', 'nodeId' => '92:30', 'category' => 'modules'])
@@ -331,7 +331,7 @@ describe('the imports pages\' URLs', function () {
     it('looks only at the site\'s packages, a library component never being an import', function () {
         $packages = fl_ip_stack()[3];
 
-        expect(array_column($packages, 'handle'))->toBe(['home-closing-cta', 'home-entries', 'home-footer', 'home-hero', 'home-nav', 'home-teaser'])
+        expect(array_column($packages, 'handle'))->toBe(['home-closing-cta', 'home-entries', 'home-footer', 'home-header', 'home-hero', 'home-nav', 'home-teaser'])
             ->and($packages[0]['category'])->toBe('modules')
             ->and($packages[0]['dir'])->toEndWith('/expected/package/home-closing-cta');
     });
@@ -431,7 +431,7 @@ describe('the editor page of an imported preset', function () {
         $json = json_decode(json_encode($page), true);
 
         expect($page['urls'])->toBe(['api' => '/a', 'preview' => '/p', 'cp' => '/admin/fields-library', 'assetsModal' => '/m', 'imports' => '/admin/fields-library/imports'])
-            ->and(array_keys($json['importedFrom']))->toBe(['home-closing-cta', 'home-entries', 'home-footer', 'home-hero', 'home-nav', 'home-teaser'])
+            ->and(array_keys($json['importedFrom']))->toBe(['home-closing-cta', 'home-entries', 'home-footer', 'home-header', 'home-hero', 'home-nav', 'home-teaser'])
             ->and(array_unique(array_values($json['importedFrom'])))->toBe([FL_IP_KEY])
             ->and(json_encode(EditorController::pageBoot($boot, '/i', [])['importedFrom']))->toBe('{}')
             ->and(array_diff_key($page, $boot))->toBe(['importedFrom' => $page['importedFrom'], 'line' => null, 'brandNotice' => null, 'formPlacement' => null, 'customNotice' => null, 'structure' => null, 'styleOrigins' => $page['styleOrigins'], 'context' => null, 'contextNotice' => null])
@@ -501,7 +501,7 @@ describe('the import line\'s pages (ASSEMBLY-LINE §7)', function () {
         $boot = static fn (string $page, ?string $component = null, ?string $fileKey = null): array => PresetsCpController::boot($page, $component, fl_ip_stack()[0], [], [], true, PresetsCpController::CATEGORIES, [], [], fl_ip_stack()[1], $fileKey, [], $files);
 
         expect($boot('imports')['line'])->toBe(['files' => $files])
-            ->and($boot('import', null, FL_IP_KEY)['line']['files'][0]['counts']['check'])->toBe(6)
+            ->and($boot('import', null, FL_IP_KEY)['line']['files'][0]['counts']['check'])->toBe(7)
             ->and($boot('component', 'home-entries')['line'])->toBe(['files' => $files])
             ->and($boot('component', 'hero')['line'])->toBeNull()
             ->and($boot('index')['line'])->toBeNull()

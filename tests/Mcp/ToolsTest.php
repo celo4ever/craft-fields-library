@@ -30,7 +30,7 @@ describe('the reviews', function () {
         $services = array_values(array_filter($files[0]['items'], static fn (array $item): bool => $item['handle'] === FL_LN_HANDLE))[0];
 
         expect(array_column($files, 'fileKey'))->toBe([FL_LN_FILE])
-            ->and(count($files[0]['items']))->toBe(6)
+            ->and(count($files[0]['items']))->toBe(7)
             ->and($services)->toBe(['handle' => FL_LN_HANDLE, 'name' => 'Entries showcase', 'nodeId' => FL_LN_NODE, 'station' => 'check', 'openProblems' => 14, 'review' => '/admin/fields-library/imports/' . FL_LN_FILE . '/home-entries/review'])
             ->and(fl_mcp_call($tools, 'list_reviews', ['fileKey' => 'KrkP1G5sLn8BNfmwEgMTyo'])['data'][0]['items'])->toBe([]);
     });
