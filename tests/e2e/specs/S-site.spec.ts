@@ -44,6 +44,12 @@ for (const path of PAGES) {
         await expect(page.locator(`#${await toggle.getAttribute('aria-controls')}`)).toBeVisible();
         await toggle.click();
         await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        // Escape closes it as a disclosure does, the focus back on its button (WAI-ARIA).
+        await toggle.click();
+        await page.locator(`#${await toggle.getAttribute('aria-controls')} a`).first().focus();
+        await page.keyboard.press('Escape');
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await expect(toggle).toBeFocused();
       }
 
       const faq = page.locator('[data-fl-faq-toggle]').first();

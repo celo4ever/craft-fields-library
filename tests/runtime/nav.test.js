@@ -414,6 +414,63 @@ describe('mobile menu and mobile dropdowns', () => {
   });
 });
 
+describe('the phone menu on Escape, a disclosure (WAI-ARIA)', () => {
+  it('closes the open menu and gives the focus back to its button', () => {
+    mount(navHtml());
+    init();
+    const hamburger = $('[data-fl-toggle="fl-nav-7-menu"]');
+    keyActivate(hamburger);
+    $('#fl-nav-7-menu a').focus();
+    press('Escape');
+    expect($('#fl-nav-7-menu').hasAttribute('data-fl-open')).toBe(false);
+    expect(hamburger.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(hamburger);
+  });
+
+  it('closes a sub-list that holds the focus first, then the menu on the next Escape', () => {
+    mount(navHtml());
+    init();
+    const hamburger = $('[data-fl-toggle="fl-nav-7-menu"]');
+    const services = $('[data-fl-toggle="fl-nav-7-sub-2"]');
+    mouseClick(hamburger);
+    mouseClick(services);
+    $('#fl-nav-7-sub-2 a').focus();
+    press('Escape');
+    expect($('#fl-nav-7-sub-2').hasAttribute('data-fl-open')).toBe(false);
+    expect(services.getAttribute('aria-expanded')).toBe('false');
+    expect($('#fl-nav-7-menu').hasAttribute('data-fl-open')).toBe(true);
+    expect(document.activeElement).toBe(services);
+
+    press('Escape');
+    expect($('#fl-nav-7-menu').hasAttribute('data-fl-open')).toBe(false);
+    expect(document.activeElement).toBe(hamburger);
+  });
+
+  it('closes what is open without moving a focus that is elsewhere', () => {
+    mount(OUTSIDE + navHtml());
+    init();
+    mouseClick($('[data-fl-toggle="fl-nav-7-menu"]'));
+    $('#outside').focus();
+    press('Escape');
+    expect($('#fl-nav-7-menu').hasAttribute('data-fl-open')).toBe(false);
+    expect($('[data-fl-toggle="fl-nav-7-menu"]').getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe($('#outside'));
+  });
+
+  it('leaves a pinned menu open, and any other key changes nothing', () => {
+    const host = mount(navHtml({ menuOpen: true }));
+    $('#fl-nav-7-menu', host).setAttribute('data-fl-pinned', '');
+    init();
+    $('[data-fl-toggle="fl-nav-7-menu"]').focus();
+    press('Escape');
+    expect($('#fl-nav-7-menu').hasAttribute('data-fl-open')).toBe(true);
+
+    $('#fl-nav-7-menu').removeAttribute('data-fl-pinned');
+    press('Tab');
+    expect($('#fl-nav-7-menu').hasAttribute('data-fl-open')).toBe(true);
+  });
+});
+
 describe('scroll marks (HOOKS.md §1.1)', () => {
   it('marks every nav hidden while the page scrolls down past 80px, and not while it scrolls up', () => {
     mount(navHtml());

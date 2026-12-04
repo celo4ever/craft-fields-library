@@ -408,7 +408,10 @@ export function showToggleTarget(target, open) {
  * @pre Runs once per document (bindOnce).
  * @post A delegated click on any [data-fl-toggle] flips its target's open mark and the button's aria-expanded; a pinned
  *       target never changes. A link to an anchor of the page followed from an open target (the phone menu) closes it,
- *       or the page scrolls to what it names under the menu.
+ *       or the page scrolls to what it names under the menu. Escape closes, as a disclosure does (WAI-ARIA): the
+ *       innermost open target that holds the focus, or whose button has it, with the focus back on its button (a
+ *       sub-list inside the menu first, the menu on the next Escape); with the focus elsewhere, every open target,
+ *       the focus left where it is.
  * @param {Document} doc
  * @returns {void}
  */
@@ -436,6 +439,28 @@ function bindToggles(doc) {
     const open = !isOpen(target);
     showToggleTarget(target, open);
     decorateToggle(button, open);
+  });
+
+  doc.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') {
+      return;
+    }
+    const open = [];
+    for (const button of queryAll(doc, TOGGLE)) {
+      const target = toggleTarget(doc, button);
+      if (target !== null && isOpen(target) && !isPinned(target)) {
+        open.push({ button, target });
+      }
+    }
+    const focused = open.filter(({ button, target }) => button === doc.activeElement || holds(target, doc.activeElement));
+    const innermost = focused.find(({ target }) => focused.every((other) => other.target === target || !target.contains(other.target)));
+    for (const { button, target } of innermost === undefined ? open : [innermost]) {
+      showToggleTarget(target, false);
+      decorateToggle(button, false);
+    }
+    if (innermost !== undefined) {
+      /** @type {HTMLElement} */ (innermost.button).focus();
+    }
   });
 }
 
