@@ -27,6 +27,11 @@ fi
 if [ "$(git -C "$fixture" rev-parse HEAD 2>/dev/null)" != "$sha" ]; then
   echo "The fixture site's plugin is not at the candidate: git -C $fixture checkout --detach $sha" >&2; exit 65
 fi
+# Its worktree at the candidate is not enough: the site must load it, which its checkout's composer.json no longer
+# says once the site installs a published version.
+if [ "$(cd "$site_root/vendor/celo4ever/craft-fields-library" 2>/dev/null && pwd -P)" != "$(cd "$fixture" && pwd -P)" ]; then
+  echo "The fixture site does not run its plugin worktree (vendor/celo4ever/craft-fields-library): FL_E2E_SITE_ROOT=$site_root $fixture/tests/e2e/scripts/fixture-composer.sh" >&2; exit 65
+fi
 if [ -n "$(git -C "$fixture/docs/internal" status --porcelain 2>/dev/null)" ]; then
   echo "The fixture site's notes have uncommitted changes: the seed reads their fixtures." >&2; exit 65
 fi
