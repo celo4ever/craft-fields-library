@@ -3153,6 +3153,28 @@ describe('absolute layers (I4d)', function () use ($text) {
             ->and($outside['section']['overflow'])->toBe('hidden');
     });
 
+    it('spans a stretched image across its parent, its insets lost with a warning (an image keeps its own size between them)', function () use ($text) {
+        $image = ['type' => 'IMAGE', 'imageRef' => 'r1', 'scaleMode' => 'FILL'];
+        $styles = static function (array $constraints, array $box) use ($text): array {
+            $background = fl_fg_node('RECTANGLE', 'Background', ['fills' => [['type' => 'IMAGE', 'imageRef' => 'r1', 'scaleMode' => 'FILL']], 'layoutPositioning' => 'ABSOLUTE', 'constraints' => $constraints], [], $box);
+            $snapshot = fl_fg_snap(fl_fg_node('COMPONENT', 'Hero', ['layoutMode' => 'VERTICAL'], [$text('Title', 'Hello', 40), $background], [0, 0, 400, 300]));
+            $snapshot['fills'] = ['r1' => 'fills/r1.png'];
+            $styles = fl_fg_translator()->translate((new Interpreter())->interpret($snapshot, 'hero', 'Hero'));
+
+            return [$styles['nodes']['background']['style'], array_values(array_filter($styles['issues'], static fn (array $issue): bool => $issue['code'] === 'translate.image.stretch'))];
+        };
+        // Stretched both ways, 10 px in from the top and the sides: it covers the hero, and each axis says what it lost.
+        [$inset, $issues] = $styles(['horizontal' => 'LEFT_RIGHT', 'vertical' => 'TOP_BOTTOM'], [10, 10, 380, 290]);
+        // Stretched sideways only, flush with both sides, at its own height from the top: no inset is lost.
+        [$flush, $none] = $styles(['horizontal' => 'LEFT_RIGHT', 'vertical' => 'TOP'], [0, 20, 400, 100]);
+
+        expect($inset)->toMatchArray(['position' => 'absolute', 'insetAll' => '0', 'imageWidth' => 'full', 'imageHeight' => 'full'])
+            ->and(array_column($issues, 'severity'))->toBe(['warning', 'warning'])
+            ->and($issues[0]['message'])->toBe('“Background” is an image stretched between insets of 10px and 10px at base: an image keeps its own size between insets, so it spans its parent\'s whole width and the insets are lost.')
+            ->and($flush)->toMatchArray(['position' => 'absolute', 'left' => '0', 'right' => '0', 'top' => '20px', 'imageWidth' => 'full'])
+            ->and($none)->toBe([]);
+    });
+
     it('lets an absolute layer that hugs its content along an axis take its content\'s size there (an open menu\'s panel)', function () use ($text) {
         $panel = fl_fg_node('FRAME', 'Panel', ['layoutMode' => 'VERTICAL', 'layoutPositioning' => 'ABSOLUTE', 'layoutSizingHorizontal' => 'FIXED', 'layoutSizingVertical' => 'HUG', 'primaryAxisSizingMode' => 'AUTO', 'constraints' => ['horizontal' => 'LEFT', 'vertical' => 'TOP']], [$text('Link', 'Benefits')], [0, 78, 300, 284]);
         $styles = fl_fg_styles(fl_fg_structure(fl_fg_node('FRAME', 'Bar', ['layoutMode' => 'HORIZONTAL'], [$text('Logo', 'Area'), $panel], [0, 0, 400, 78])));

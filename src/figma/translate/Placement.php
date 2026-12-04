@@ -26,7 +26,10 @@ final class Placement
     //       breakpoint's own placement in full (Responsive::merge() keeps the changes): position, the insets Figma's
     //       constraints give it, the centring moves, the isolation and a covering image's size; decisions
     //       {breakpoint, group, value, rule, figma, measure, delta} in the same order. A Center constraint Figma
-    //       draws off its parent's centre is the warning translate.place.center (offCentre())
+    //       draws off its parent's centre is the warning translate.place.center (offCentre()). An image stretched
+    //       between insets (Stretch or Scale) spans its whole parent along that axis, since an image keeps its own
+    //       size between insets and no exact length can subtract them; insets other than 0 are the warning
+    //       translate.image.stretch (stretchedImage())
     public static function of(array $node, array $byId, ?Issues $issues = null): array
     {
         $issues ??= new Issues();
@@ -56,6 +59,7 @@ final class Placement
                 if (is_array($place)) {
                     self::offCentre($node, $bp, $place, $issues);
                 }
+                $spans = $node['role'] === 'image' && is_array($place) ? self::stretchedImage($node, $bp, $place, $sides, $issues) : [];
                 if (array_intersect_key($sides, array_flip(['top', 'right', 'bottom', 'left'])) === ['top' => '0', 'right' => '0', 'bottom' => '0', 'left' => '0']) {
                     // It covers its parent: one inset, and an image keeps its own size between its insets.
                     $set($bp, 'insetAll', '0', 'layout.covers', $place);
@@ -64,6 +68,10 @@ final class Placement
                         $set($bp, 'imageHeight', 'full', 'layout.covers');
                     }
                     $sides = array_diff_key($sides, array_flip(['top', 'right', 'bottom', 'left']));
+                } else {
+                    foreach ($spans as $group) {
+                        $set($bp, $group, 'full', 'layout.image_stretch', $place);
+                    }
                 }
                 foreach ($sides as $group => $value) {
                     if ($value !== self::NONE[$group]) {
@@ -166,6 +174,27 @@ final class Placement
                 $issues->add('translate.place.center', Issues::WARNING, $node['id'], "“{$label}” is centred {$way} by its constraint, yet Figma draws it " . Numbers::format(abs($offset)) . " px off its parent's centre at {$bp}: it renders exactly centred.", ['breakpoint' => $bp, 'axis' => $axis, 'offset' => $offset]);
             }
         }
+    }
+
+    // Pre:  $node is an image node placed by $place at $bp; $sides its insets as sides() gives them
+    // Post: returns the size groups of the axes it is stretched along ('imageWidth', 'imageHeight'), their insets in
+    //       $sides set to 0; a stretched axis whose insets are not both 0 adds the warning translate.image.stretch
+    private static function stretchedImage(array $node, string $bp, array $place, array &$sides, Issues $issues): array
+    {
+        $spans = [];
+        foreach (['h' => ['left', 'right', 'imageWidth', 'width'], 'v' => ['top', 'bottom', 'imageHeight', 'height']] as $axis => [$start, $end, $group, $word]) {
+            if ($place['fill'] || !in_array($place[$axis], ['stretch', 'scale'], true)) {
+                continue;
+            }
+            if ($sides[$start] !== '0' || $sides[$end] !== '0') {
+                $label = $node['label'] ?? $node['id'];
+                $issues->add('translate.image.stretch', Issues::WARNING, $node['id'], "“{$label}” is an image stretched between insets of {$sides[$start]} and {$sides[$end]} at {$bp}: an image keeps its own size between insets, so it spans its parent's whole {$word} and the insets are lost.", ['breakpoint' => $bp, 'axis' => $axis, 'fix' => 'Make the image its frame\'s own image fill (the frame\'s background), where the frame\'s padding keeps the content inset.']);
+            }
+            [$sides[$start], $sides[$end]] = ['0', '0'];
+            $spans[] = $group;
+        }
+
+        return $spans;
     }
 
     // Pre:  $position is a structure position {h, v, inset [t, r, b, l], fill}; $box the node's box
