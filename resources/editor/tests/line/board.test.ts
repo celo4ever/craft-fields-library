@@ -68,13 +68,13 @@ describe('the station filter', () => {
 describe('the counts', () => {
   it('sum, list the stations that hold an item and read as one line', () => {
     const counts = SYNC.file.counts;
-    expect(totalOf(counts)).toBe(9);
+    expect(totalOf(counts)).toBe(10);
     expect(heldStations(counts)).toEqual([
-      { key: 'design', label: 'In design', count: 5 },
+      { key: 'design', label: 'In design', count: 6 },
       { key: 'ready', label: 'Ready to import', count: 3 },
       { key: 'check', label: 'To check', count: 1 },
     ]);
-    expect(countsText(counts)).toBe('5 in design · 3 ready to import · 1 to check');
+    expect(countsText(counts)).toBe('6 in design · 3 ready to import · 1 to check');
     expect(countsText({ ...ZERO, ok: 2 })).toBe('2 Ok');
     expect(countsText(ZERO)).toBe('');
   });
@@ -104,7 +104,7 @@ describe('the files', () => {
 describe('the sync notice', () => {
   it('says what was read and the stations now, with the warning of each set on the line', () => {
     expect(syncNotice(SYNC)).toEqual({
-      text: 'Checked “Fields Library — Editor style guide” in Figma: 11 component sets read; on the line, 5 in design · 3 ready to import · 1 to check.',
+      text: 'Checked “Fields Library — Editor style guide” in Figma: 12 component sets read; on the line, 6 in design · 3 ready to import · 1 to check.',
       messages: [{ path: '92:30', code: 'sync.set.missing', message: 'Hero: The file has no node 92:30: it was deleted, or moved to another file.' }],
     });
     expect(syncNotice({ ...SYNC, sync: { ...SYNC.sync, sets: 1, warnings: [] }, file: { ...SYNC.file, counts: ZERO } }).text).toBe(
@@ -115,7 +115,7 @@ describe('the sync notice', () => {
   it('says how many comments the designer resolved, and which sent ones are gone or could not be read', () => {
     expect(SYNC_COMMENTS.sync.comments.resolved).toHaveLength(1);
     expect(syncNotice(SYNC_COMMENTS).text).toBe(
-      'Checked “Fields Library — Editor style guide” in Figma: 11 component sets read; on the line, 5 in design · 3 ready to import · 1 to check. 1 Figma comment was resolved by the designer: 4 problems resolved; import it again to check the fixes.',
+      'Checked “Fields Library — Editor style guide” in Figma: 12 component sets read; on the line, 6 in design · 3 ready to import · 1 to check. 1 Figma comment was resolved by the designer: 4 problems resolved; import it again to check the fixes.',
     );
     const gone = { ...SYNC_COMMENTS, sync: { ...SYNC_COMMENTS.sync, warnings: [], comments: { read: true, resolved: [], gone: ['c1'], error: null } } };
     expect(syncNotice(gone).messages).toEqual([
