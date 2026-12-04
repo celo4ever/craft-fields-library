@@ -7,7 +7,11 @@
 # from HEAD. The result is <dump>.json beside the dump, with the pages it rendered in <dump>.pages/; the exit code
 # is 1 when a check failed.
 #
-# Usage: plugins/fields-library/bin/upgrade-replay <dump.sql.gz> [--site=<commit>]      (DDEV running; on the host)
+# It runs on the site around this checkout, which must load this checkout: the E2E fixture site's plugin worktree
+# (tests/e2e/README.md), reset first, since a site that installs a published version (craft-base since 2026-12-02)
+# would replay that version and record this commit.
+#
+# Usage: <fixture site>/plugins/fields-library/bin/upgrade-replay <dump.sql.gz> [--site=<commit>]   (DDEV running; on the host)
 set -uo pipefail
 dump="" commit=""
 for arg in "$@"; do
@@ -21,6 +25,12 @@ site="$(cd "$plugin/../.." && pwd)"
 report="${dump%.sql.gz}.json"
 own=(fields-library templates migrations src/css/_fl-brand.css src/css/_fl-safelist.txt)
 cd "$site"
+
+if [ "$(cd vendor/celo4ever/craft-fields-library 2>/dev/null && pwd -P)" != "$(cd "$plugin" && pwd -P)" ]; then
+  echo "$site does not load this checkout of the plugin: run the replay from the E2E fixture site's plugin worktree (tests/e2e/README.md)." >&2
+  exit 65
+fi
+base="https://$(awk '/^name:/ { print $2; exit }' .ddev/config.yaml).ddev.site"
 
 if [ -n "$commit" ] && ! git rev-parse --verify -q "$commit^{commit}" >/dev/null; then
   echo "No site commit $commit." >&2
@@ -90,7 +100,7 @@ while IFS= read -r uri; do
   [ "$uri" = "__home__" ] && paths+=("/") || paths+=("/$uri")
 done < <(sql "select es.uri from elements_sites es join elements e on e.id = es.elementId where es.uri is not null and es.enabled = 1 and e.enabled = 1 and e.dateDeleted is null and e.draftId is null and e.revisionId is null and e.type like '%Entry' order by es.uri")
 for path in "${paths[@]}"; do
-  body="$(curl -sk -w '\n%{http_code}' "https://craft-base.ddev.site$path")"
+  body="$(curl -sk -w '\n%{http_code}' "$base$path")"
   code="${body##*$'\n'}"
   name="${path#/}"; name="${name//\//-}"
   printf '%s\n' "${body%$'\n'*}" > "$html/${name:-home}.html"
