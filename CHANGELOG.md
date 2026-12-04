@@ -2,7 +2,7 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
-## Unreleased
+## 1.1.0 - 2026-12-05
 
 ### Added
 - **A Figma header can lie over the first section.** The line `CMS: overlay` in a header's set description, or in one variant's for that style alone, imports the header out of the page's flow, at the top of the page and above it, as a transparent header over a hero needs. With a `Scroll` property it stays at the top as the page scrolls. The design contract's rule C21 describes it.

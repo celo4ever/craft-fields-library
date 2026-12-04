@@ -2,7 +2,7 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
-## 1.1.0 — 2026-12-04
+## 1.1.0 — 2026-12-05
 
 Imports from Figma read more of a design, the editor finds a setting by its name, and reviews speak plainly. It requires Craft CMS 5.12.3 or later.
 
