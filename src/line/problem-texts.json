@@ -419,6 +419,11 @@
         "fix": "Pull the set again.",
         "warning": null
     },
+    "styles.label.hidden": {
+        "what": "A note that the style is an icon only, such as a GitHub link: its `Label` is hidden in Figma. The style draws the label at size 0 with no gap, so the link keeps its name for screen readers.",
+        "fix": "Nothing.",
+        "warning": null
+    },
     "styles.layer.dropped": {
         "what": "A layer of the set isn't part of a button's anatomy, which is the `Label`, a link's `Underline` and an icon, so it's left out.",
         "fix": "Keep the set to those layers.",

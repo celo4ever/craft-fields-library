@@ -237,7 +237,8 @@ final class StylePresetBuilder
     // Post: returns {style, label, icon, dropped}: the style node's style: the root's groups but the ones the
     //       fragments draw (a row as an inline flex row with its alignments, the main one as contentAlign, space
     //       between included), the «Label»'s text groups (its component hover as hover, its text style's sizes per mode
-    //       without versions), and a link's «Underline» (underline()); the «Label» node and the icon node (anatomy(),
+    //       without versions; a «Label» hidden in Figma drawn at size 0 with no gap, the info styles.label.hidden), and
+    //       a link's «Underline» (underline()); the «Label» node and the icon node (anatomy(),
     //       null without one); dropped, [layer, group] of what the «Label» or the «Underline» paints with that the
     //       style takes no place for. The anatomy's issues are added to $issues, and a root the fragment cannot draw
     //       (a column, an alignment that changes per breakpoint) is the warning styles.layout.unsupported
@@ -279,6 +280,13 @@ final class StylePresetBuilder
             }
             // The label's text values in the Brand's tokens, as Translate writes a text's (TextTokens).
             $style = TextTokens::convert($style, TextTokens::sectionModel($foundations))['style'] ?? $style;
+            if (($label['shown'] ?? true) === false) {
+                // An icon-only style (GitHub's mark): the label stays the link's name for screen readers, drawn at
+                // size 0 with no space beside the icon, since a style has no label element to hide on its own.
+                $style['textSize'] = '0px';
+                $style['gap'] = '0';
+                $issues->add('styles.label.hidden', Issues::INFO, $label['id'], "{$name}: its «Label» is hidden in Figma, so the style draws it at size 0, with no gap: the link keeps its name for screen readers.", ['layer' => $label['label']]);
+            }
         }
         if ($underline !== null) {
             $own = $styles['nodes'][$underline['id']]['style'] ?? [];
