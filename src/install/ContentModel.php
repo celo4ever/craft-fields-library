@@ -262,6 +262,7 @@ final class ContentModel
         }
 
         $order = [];
+        /** @var array<string, 'open'|'done'> $state */
         $state = [];
         $visit = function (string $key, array $path) use (&$visit, &$order, &$state, $deps): void {
             if (($state[$key] ?? null) === 'done') {
