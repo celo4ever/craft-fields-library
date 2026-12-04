@@ -1,0 +1,165 @@
+{
+    "presets": [
+        {
+            "component": "link-style",
+            "variant": "default",
+            "handle": "text-link-explore",
+            "name": "Text link · Explore",
+            "uid": "048904d9-5bda-4ecc-9631-cd48f4c6582e",
+            "sortOrder": 101,
+            "isDefault": false,
+            "settings": {
+                "nodes": {
+                    "link": {
+                        "style": {
+                            "textStyle": "body-sm",
+                            "textSize": "body-lg--base",
+                            "textWrap": "nowrap",
+                            "textColor": {
+                                "base": "neutral-900",
+                                "hover": "primary-500"
+                            },
+                            "containerDisplay": "inline",
+                            "alignItems": "center",
+                            "gap": "space-12",
+                            "transition": "all",
+                            "transitionDuration": "200"
+                        }
+                    },
+                    "icon": {
+                        "style": {
+                            "textColor": {
+                                "base": "neutral-900",
+                                "styleHover": "primary-500"
+                            },
+                            "imageWidth": "18px",
+                            "imageHeight": "18px",
+                            "flexShrink": "shrink-0",
+                            "transition": "all",
+                            "transitionDuration": "200",
+                            "translateX": {
+                                "styleHover": "1"
+                            }
+                        }
+                    }
+                },
+                "toggles": {},
+                "options": {
+                    "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M3.75 14.25L14.25 3.75M14.25 14.25V3.75H3.75\" stroke-width=\"1.2\" stroke=\"currentColor\"/></svg>"
+                },
+                "refs": {},
+                "samples": {}
+            }
+        },
+        {
+            "component": "link-style",
+            "variant": "default",
+            "handle": "text-link-nav-light",
+            "name": "Text link · Nav light",
+            "uid": "1ca40799-b6fc-4c1b-bdb8-b6fc0bd26f49",
+            "sortOrder": 105,
+            "isDefault": false,
+            "settings": {
+                "nodes": {
+                    "link": {
+                        "style": {
+                            "textStyle": "body-md-medium",
+                            "textWrap": "nowrap",
+                            "textColor": "neutral-card-start",
+                            "containerDisplay": "inline",
+                            "alignItems": "center"
+                        }
+                    },
+                    "icon": {
+                        "style": {
+                            "visibility": "hidden"
+                        }
+                    }
+                },
+                "toggles": {},
+                "options": {
+                    "icon": "arrow-right"
+                },
+                "refs": {},
+                "samples": {}
+            }
+        },
+        {
+            "component": "link-style",
+            "variant": "default",
+            "handle": "text-link-github",
+            "name": "Text link · GitHub",
+            "uid": "2a61e723-c5ed-444d-a713-9b9e96428b91",
+            "sortOrder": 106,
+            "isDefault": false,
+            "settings": {
+                "nodes": {
+                    "link": {
+                        "style": {
+                            "textStyle": "body-md-medium",
+                            "textSize": "0px",
+                            "textWrap": "nowrap",
+                            "textColor": "neutral-card-start",
+                            "containerDisplay": "inline",
+                            "alignItems": "center",
+                            "gap": "0"
+                        }
+                    },
+                    "icon": {
+                        "style": {
+                            "textColor": "neutral-card-start",
+                            "imageWidth": "full",
+                            "imageHeight": "6",
+                            "order": "first",
+                            "flexShrink": "shrink-0"
+                        }
+                    }
+                },
+                "toggles": {},
+                "options": {
+                    "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12 0C5.37 0 0 5.37 0 12C0 17.31 3.435 21.795 8.205 23.385C8.805 23.49 9.03 23.13 9.03 22.815C9.03 22.53 9.015 21.585 9.015 20.58C6 21.135 5.22 19.845 4.98 19.17C4.845 18.825 4.26 17.76 3.75 17.475C3.33 17.25 2.73 16.695 3.735 16.68C4.68 16.665 5.355 17.55 5.58 17.91C6.66 19.725 8.385 19.215 9.075 18.9C9.18 18.12 9.495 17.595 9.84 17.295C7.17 16.995 4.38 15.96 4.38 11.37C4.38 10.065 4.845 8.985 5.61 8.145C5.49 7.845 5.07 6.615 5.73 4.965C5.73 4.965 6.735 4.65 9.03 6.195C9.99 5.925 11.01 5.79 12.03 5.79C13.05 5.79 14.07 5.925 15.03 6.195C17.325 4.635 18.33 4.965 18.33 4.965C18.99 6.615 18.57 7.845 18.45 8.145C19.215 8.985 19.68 10.05 19.68 11.37C19.68 15.975 16.875 16.995 14.205 17.295C14.64 17.67 15.015 18.39 15.015 19.515C15.015 21.12 15 22.41 15 22.815C15 23.13 15.225 23.505 15.825 23.385C18.2076 22.5814 20.278 21.0505 21.7446 19.008C23.2112 16.9656 24 14.5145 24 12C24 5.37 18.63 0 12 0Z\" fill=\"currentColor\"/></svg>"
+                },
+                "refs": {},
+                "samples": {}
+            }
+        },
+        {
+            "component": "button-style",
+            "variant": "default",
+            "handle": "button-pill-light",
+            "name": "Button / Pill · Light",
+            "uid": "9bbea2e0-98c8-4b74-a057-408a9fa146d6",
+            "sortOrder": 100,
+            "isDefault": false,
+            "settings": {
+                "nodes": {
+                    "button": {
+                        "style": {
+                            "textStyle": "semibold",
+                            "textWrap": "nowrap",
+                            "textColor": "primary-700",
+                            "bgColor": "white",
+                            "paddingY": "space-10",
+                            "paddingX": "space-20",
+                            "containerDisplay": "inline",
+                            "alignItems": "center",
+                            "borderRadius": "full",
+                            "contentAlign": "center"
+                        }
+                    },
+                    "icon": {
+                        "style": {
+                            "visibility": "hidden"
+                        }
+                    }
+                },
+                "toggles": {},
+                "options": {
+                    "icon": "arrow-right"
+                },
+                "refs": {},
+                "samples": {}
+            }
+        }
+    ]
+}

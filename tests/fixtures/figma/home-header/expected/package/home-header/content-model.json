@@ -1,0 +1,63 @@
+{
+    "component": "home-header",
+    "engine": "globals",
+    "fields": [
+        {
+            "field": "fl_inline_text",
+            "handle": "logo",
+            "kit": "inlineText",
+            "label": "Logo",
+            "uid": "3dfce931-d667-49de-8000-a5bb8595a6c2"
+        },
+        {
+            "field": "fl_home_header_links",
+            "handle": "fl_home_header_links",
+            "kit": "list",
+            "label": "Links",
+            "uid": "c87805de-ed94-44a5-98ce-9ebcea8051a7"
+        },
+        {
+            "field": "fl_link",
+            "handle": "gitHub",
+            "kit": "link",
+            "label": "GitHub",
+            "uid": "f97c781d-cbfd-4f14-892a-01da36f68f4d"
+        }
+    ],
+    "globalSet": {
+        "handle": "fl_home_header",
+        "name": "Home · Header",
+        "uid": "85c99753-bd64-435e-bcec-300e30d4628d"
+    },
+    "lists": [
+        {
+            "entryType": {
+                "handle": "fl_home_header_text_link_item",
+                "name": "Home · Header · Text link",
+                "uid": "e843f65a-392b-4e05-83ee-6dfd645d4f43"
+            },
+            "field": {
+                "handle": "fl_home_header_links",
+                "name": "Home · Header · Links",
+                "uid": "35c464ab-b289-4585-897a-e76c3622111f"
+            },
+            "fields": [
+                {
+                    "field": "fl_link",
+                    "handle": "textLink",
+                    "kit": "link",
+                    "label": "Text link",
+                    "uid": "1a9b9a52-ef33-47e0-a568-02df7a95df06"
+                }
+            ],
+            "prop": "links2"
+        }
+    ],
+    "presetField": {
+        "component": "home-header",
+        "handle": "fl_home_header_dropdown",
+        "name": "Home · Header Style",
+        "uid": "181444f6-0c75-4e88-93a6-b08d73248f21"
+    },
+    "schema": "figma-content-model@1"
+}

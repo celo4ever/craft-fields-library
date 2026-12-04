@@ -122,11 +122,13 @@ final class Interpreter
         }
         $hoverLayers = array_map(fn (array $variant): array => $this->layers->of($variant, $snapshot, $nodeOverrides, 'hover', false, null), $hovers);
         [$layers, $hoverOnly] = ComponentHover::reveal($layers, $hoverLayers);
+        // A Scrolled variant compares with its version as Figma draws both, before a menu's panel joins the version.
+        $drawn = $layers;
         $tabs = $this->tabs->read($snapshot, $style, $nodeOverrides, $layers, $issues);
         $layers = $tabs['layers'] ?? $layers;
         $menu = $this->menu->read($snapshot, $style, $nodeOverrides, $layers, $issues);
         $layers = $menu['layers'] ?? $layers;
-        $scroll = $this->scroll->read($snapshot, $style, $nodeOverrides, $layers, $issues);
+        $scroll = $this->scroll->read($snapshot, $style, $nodeOverrides, $drawn, $issues);
         $reference = (string) array_key_last($versions);
         // The widest version's whole tree, hidden layers included, orders the union as Figma does: a layer only a
         // narrower version shows (a phone's menu) keeps its place among its siblings.

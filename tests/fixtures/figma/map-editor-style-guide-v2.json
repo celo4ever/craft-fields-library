@@ -1,0 +1,33 @@
+{
+    "components": {
+        "8VW2gunA28l3ZGMtMl1Y9X/Button / Pill|Style=Light": {
+            "component": "button-style",
+            "name": "Button / Pill · Light",
+            "node": "456:10",
+            "preset": "9bbea2e0-98c8-4b74-a057-408a9fa146d6",
+            "status": "proposed"
+        },
+        "8VW2gunA28l3ZGMtMl1Y9X/Text link|Style=Explore": {
+            "component": "link-style",
+            "name": "Text link · Explore",
+            "node": "88:12",
+            "preset": "048904d9-5bda-4ecc-9631-cd48f4c6582e",
+            "status": "proposed"
+        },
+        "8VW2gunA28l3ZGMtMl1Y9X/Text link|Style=GitHub": {
+            "component": "link-style",
+            "name": "Text link · GitHub",
+            "node": "88:12",
+            "preset": "2a61e723-c5ed-444d-a713-9b9e96428b91",
+            "status": "proposed"
+        },
+        "8VW2gunA28l3ZGMtMl1Y9X/Text link|Style=Nav light": {
+            "component": "link-style",
+            "name": "Text link · Nav light",
+            "node": "88:12",
+            "preset": "1ca40799-b6fc-4c1b-bdb8-b6fc0bd26f49",
+            "status": "proposed"
+        }
+    },
+    "schema": "figma-map@1"
+}

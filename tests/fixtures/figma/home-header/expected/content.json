@@ -1,0 +1,115 @@
+{
+    "contentModel": {
+        "engine": "globals",
+        "fields": [
+            {
+                "field": "fl_inline_text",
+                "handle": "logo",
+                "kit": "inlineText",
+                "label": "Logo"
+            },
+            {
+                "field": "fl_home_header_links",
+                "handle": "fl_home_header_links",
+                "kit": "list",
+                "label": "Links"
+            },
+            {
+                "field": "fl_link",
+                "handle": "gitHub",
+                "kit": "link",
+                "label": "GitHub"
+            }
+        ],
+        "globalSet": {
+            "handle": "fl_home_header",
+            "name": "Home · Header"
+        },
+        "lists": [
+            {
+                "entryType": {
+                    "handle": "fl_home_header_text_link_item",
+                    "name": "Home · Header · Text link"
+                },
+                "field": {
+                    "handle": "fl_home_header_links",
+                    "name": "Home · Header · Links"
+                },
+                "fields": [
+                    {
+                        "field": "fl_link",
+                        "handle": "textLink",
+                        "kit": "link",
+                        "label": "Text link"
+                    }
+                ],
+                "prop": "links2"
+            }
+        ],
+        "presetField": {
+            "handle": "fl_home_header_dropdown",
+            "name": "Home · Header Style"
+        }
+    },
+    "handle": "home-header",
+    "issues": [],
+    "name": "Home · Header",
+    "props": {
+        "gitHub": {
+            "handle": "gitHub",
+            "kind": "link",
+            "label": "GitHub",
+            "node": "gitHub",
+            "placeholder": {
+                "label": "GitHub",
+                "url": "#"
+            }
+        },
+        "links2": {
+            "handle": "fl_home_header_links",
+            "items": {
+                "textLink": {
+                    "handle": "textLink",
+                    "kind": "link",
+                    "label": "Text link",
+                    "node": "textLink",
+                    "placeholder": {
+                        "label": "The library",
+                        "url": "#"
+                    }
+                }
+            },
+            "kind": "list",
+            "label": "Links",
+            "node": "textLink",
+            "placeholder": [
+                {
+                    "textLink": {
+                        "label": "The library",
+                        "url": "#"
+                    }
+                },
+                {
+                    "textLink": {
+                        "label": "Figma to Craft",
+                        "url": "#"
+                    }
+                }
+            ]
+        },
+        "logo": {
+            "handle": "logo",
+            "kind": "inlineText",
+            "label": "Logo",
+            "node": "logo",
+            "nodes": [
+                "logo"
+            ],
+            "placeholder": {
+                "html": "Fields <span class=\"fl-mark-logo-light\">Library</span><span class=\"fl-mark-accent\">.</span>"
+            },
+            "property": "Logo#490:0"
+        }
+    },
+    "schema": "figma-content@1"
+}

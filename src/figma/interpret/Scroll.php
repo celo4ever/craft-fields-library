@@ -28,7 +28,7 @@ final class Scroll
     }
 
     // Pre:  $snapshot is the set's; $style the style combination; $overrides the nodes' overrides; $layers each
-    //       version's layers (path => layer, Layers::of())
+    //       version's layers as Figma draws it (path => layer, Layers::of()), before a menu's panel joins it
     // Post: returns null for a component without a Scroll property; else {property, options, hide (whether the set
     //       declares CMS: hide-on-scroll), layers {<bp>: the Scrolled variant's layers}}; and, each the error
     //       contract.scroll (C19) with nothing read: a Scroll property on a set that is no global, options other than
