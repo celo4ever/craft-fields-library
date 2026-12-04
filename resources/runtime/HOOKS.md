@@ -117,6 +117,9 @@ toggle's `aria-expanded="true"`; closing removes the mark and sets them to `fals
   A pinned target never changes.
 - A link to an anchor of the page (`a[href^="#"]`) followed from inside an open target closes it, its toggle's
   `aria-expanded` with it, so the page scrolls to what the link names with the phone menu out of the way.
+- Escape closes, as a disclosure does (WAI-ARIA): the innermost open target that holds the focus, or whose toggle has
+  it, with the focus back on its toggle (a mobile dropdown's sub-list first, the menu on the next Escape); with the
+  focus elsewhere, every open target, the focus left where it is. A pinned target never changes.
 - At `init`, every `data-fl-toggle` whose target exists gets `aria-expanded` from the target's `data-fl-open`, and
   `aria-controls` when a site's own template left it out (§1.4 too).
 
