@@ -21,7 +21,7 @@ it('lists every row once, each with what reports it', function () {
     $numbers = array_column(fl_checklist(), 0);
     sort($numbers);
 
-    expect($numbers)->toBe(range(1, 56));
+    expect($numbers)->toBe(range(1, 58));
 });
 
 it('names only codes the catalogue holds and the importer emits, and gives a judgement its reason', function () {
