@@ -39,6 +39,8 @@ Click the label to see the value at every breakpoint, reset it, or copy its clas
 
 The panel groups the settings into sections, and shows only the ones that make sense for the selected element. For example, a text gets **Typography**, an image gets **Image**, and a button gets **Button**.
 
+To find a setting without knowing its section, type its name in **Search properties**, under the element's name. Type `padding` and only the padding shows. Type `colour` or `color` and you get every colour the element takes, from its text to its border, each in its section and already open. Two words narrow it down: `border color`. The search stays as you select other elements, so you can compare one setting across them. **Escape** clears it and gives the panel back as it was. When the element's style preset sets what you looked for, as a button's background, the panel says so.
+
 - **Typography**: text style, text size, weight, italic, colour, alignment, line height, letter spacing and case, then **Underline**, **Text flow** (wrapping, line balance, truncation, the number of lines shown and word breaks) and, on a list, **Lists**.
 - **Spacing**: padding and margin.
 - **Flex / Grid** and **Layout**: how an element lays out its children (flex or grid, its columns, rows, flow and alignment), its width, height and size, and how its overflow scrolls or clips.

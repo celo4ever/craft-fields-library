@@ -5,6 +5,7 @@
 ## Unreleased
 
 ### Added
+- **A search box in the preset editor's panel.** Type a setting's name, such as `padding` or `colour`, and the panel shows only the settings that match, each in its section and open.
 - **Imported headers that react to scroll.** A Figma header with a `Scroll` property (`Top`, `Scrolled`) imports as a header that stays at the top of the page and takes its Scrolled look once the page has scrolled; the line `CMS: hide-on-scroll` also hides it while the page scrolls down. Both distances are options of each preset, as on the library's Nav. The design contract's rule C19 and step S12 say how to declare it.
 
 ### Fixed

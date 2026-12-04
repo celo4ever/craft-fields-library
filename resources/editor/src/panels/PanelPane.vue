@@ -13,7 +13,10 @@
  * transition and, for a styled node, the style preset it takes while hovered. Each tab has its Advanced box
  * for its classes. A node hidden at the previewed breakpoint, by itself or by an ancestor, gets a notice
  * (PanelNotices). Which sections are open is shared by every node (openSections.ts). Every change is a
- * command; read-only disables every control. An imported preset's panel has two tabs (docs/figma/ASSEMBLY-LINE.md
+ * command; read-only disables every control. A search box under the element's name narrows the registry sections to
+ * the properties, toggles, options and background slots its words find (search.ts, roadmap #245): each section holding
+ * one shows open with only those, its developer properties unfolded, and the panel's own sections step aside until
+ * the search is cleared (Escape); the query stays as another element, breakpoint or state is chosen. An imported preset's panel has two tabs (docs/figma/ASSEMBLY-LINE.md
  * §9.27): Design, all of the above, and Review (ReviewTab), the import's problems on the line, with the
  * breakpoint tabs marked where the selected element has some to fix.
  */
@@ -36,6 +39,7 @@ import TagSection from './TagSection.vue';
 import ToggleField from './ToggleField.vue';
 import { buildPanel, type SectionModel } from './model';
 import { provideOpenSections } from './openSections';
+import { replacedMatches, searchPanel } from './search';
 import { tabTokenCount } from './stateExtra';
 import { effectiveTag } from './tags';
 import { setBg, setOption, setToggle } from '../commands';
@@ -143,6 +147,63 @@ const model = computed(() => {
   const context = view.editContext;
   return context === null ? null : buildPanel({ ...context, state: view.state === BASE_TAB ? null : view.state });
 });
+/** The search box's text, kept across elements, breakpoints and states. */
+const query = ref('');
+/** The search box shows on an element that has style controls. */
+const searchable = computed(() => node.value !== null && model.value !== null && !model.value.noGroups);
+/** A search is on: the box shows and its text holds a word. */
+const searching = computed(() => searchable.value && query.value.trim() !== '');
+const labels = computed(() => ({ registry: boot.registry, display: boot.display }));
+const found = computed(() => (model.value === null ? null : searchPanel(model.value.sections, searching.value ? query.value : '', labels.value)));
+/** The panel's registry sections: every one, or a search's matches. */
+const shownSections = computed(() => found.value?.sections ?? []);
+/** The properties the node's style preset sets that the search's words find, which no row offers. */
+const presetMatches = computed(() => (searching.value && model.value !== null ? replacedMatches(model.value.replacedByStyle, query.value, labels.value) : []));
+/** The sections collapsed by hand during the current search; a new query opens every match again. */
+const searchClosed = ref<ReadonlySet<string>>(new Set());
+watch(query, () => {
+  searchClosed.value = new Set();
+});
+
+/**
+ * @pre id is a section of the panel.
+ * @post Returns whether it is expanded: during a search unless collapsed by hand in it, else as the panel keeps it.
+ */
+function sectionOpen(id: string): boolean {
+  return searching.value ? !searchClosed.value.has(id) : sections.isOpen(id);
+}
+
+/**
+ * @pre id is a section of the panel.
+ * @post It is collapsed if it was expanded and expanded if it was collapsed: during a search for that search only,
+ *       leaving the sections the panel keeps open as they were.
+ */
+function toggleSection(id: string): void {
+  if (!searching.value) {
+    sections.toggle(id);
+    return;
+  }
+  const next = new Set(searchClosed.value);
+  if (next.has(id)) {
+    next.delete(id);
+  } else {
+    next.add(id);
+  }
+  searchClosed.value = next;
+}
+
+/**
+ * @pre event is a keydown on the search box.
+ * @post Escape clears a search and goes no further; else nothing.
+ */
+function onSearchKey(event: KeyboardEvent): void {
+  if (event.key === 'Escape' && query.value !== '') {
+    event.preventDefault();
+    event.stopPropagation();
+    query.value = '';
+  }
+}
+
 const stateLabel = computed(() => (view.states.find((st) => st.key === view.state)?.label ?? view.state).toLowerCase());
 const advancedId = computed(() => (model.value?.tab == null ? 'advanced' : `advanced-${model.value.tab}`));
 const advancedCount = computed(() => tabTokenCount(nodeSettings.value?.extra ?? '', model.value?.state ?? null, boot.registry));
@@ -243,26 +304,46 @@ watch(
           </header>
           <PanelNotices :node="node" :disabled="disabled" />
           <p v-if="model.noGroups" class="fl-panel__empty" data-fl-empty="groups">No style controls for &lt;{{ node.tag }}&gt;.</p>
-          <TagSection v-if="model.state === null" :node="node" :node-settings="nodeSettings" :disabled="disabled" />
-          <StyleSections :node="node" :node-settings="nodeSettings" :effective="effective" :replaced-by-style="model.replacedByStyle" :state="model.state" :disabled="disabled" />
+          <div v-if="searchable" class="fl-panel__search" data-fl-panel-search>
+            <input
+              v-model="query"
+              class="fl-panel__search-input"
+              type="search"
+              placeholder="Search properties"
+              aria-label="Search properties"
+              autocomplete="off"
+              spellcheck="false"
+              data-field="search"
+              @keydown="onSearchKey"
+            />
+            <p class="fl-ed-visually-hidden" role="status">{{ searching ? `${found?.count ?? 0} ${found?.count === 1 ? 'property' : 'properties'}` : '' }}</p>
+          </div>
+          <template v-if="!searching">
+            <TagSection v-if="model.state === null" :node="node" :node-settings="nodeSettings" :disabled="disabled" />
+            <StyleSections :node="node" :node-settings="nodeSettings" :effective="effective" :replaced-by-style="model.replacedByStyle" :state="model.state" :disabled="disabled" />
+          </template>
+          <template v-else>
+            <p v-if="found?.count === 0" class="fl-panel__empty" data-fl-empty="search">No property matches “{{ query.trim() }}”.</p>
+            <p v-if="presetMatches.length > 0" class="fl-panel__preset-note" data-fl-search-preset>Set by its style preset: {{ presetMatches.join(', ') }}.</p>
+          </template>
         </template>
         <p v-else class="fl-panel__empty" data-fl-empty="selection">Select an element from the tree.</p>
 
         <PanelSection
-          v-for="section in model.sections"
+          v-for="section in shownSections"
           :id="section.id"
           :key="section.id"
           :label="section.label"
           :icon="section.icon"
           :badge="section.badge"
-          :open="sections.isOpen(section.id)"
-          @toggle="sections.toggle(section.id)"
+          :open="sectionOpen(section.id)"
+          @toggle="toggleSection(section.id)"
         >
           <button v-if="section.id === 'motion' && playsMotion" type="button" class="fl-panel__play" data-fl-play-motion @click="view.replayMotion(node!.id)">Play the motion</button>
           <p v-if="sectionWide(section) && view.breakpoint !== 'base'" class="fl-panel__wide" data-section-all-sizes>All sizes: these settings apply at every breakpoint.</p>
           <template v-for="(row, index) in section.rows" :key="row.kind === 'group' ? row.group : `box-${row.domain}`">
             <button
-              v-if="row.advanced && !section.rows[index - 1]?.advanced"
+              v-if="row.advanced && !searching && !section.rows[index - 1]?.advanced"
               type="button"
               class="fl-panel__more"
               :aria-expanded="moreShown(section) ? 'true' : 'false'"
@@ -271,7 +352,7 @@ watch(
             >
               More ({{ section.rows.length - index }})
             </button>
-            <template v-if="!row.advanced || moreShown(section)">
+            <template v-if="!row.advanced || searching || moreShown(section)">
               <h4 v-if="row.heading && row.heading !== section.rows[index - 1]?.heading" class="fl-panel__run" :data-run="row.heading">{{ row.heading }}</h4>
               <GroupRow v-if="row.kind === 'group'" :node-id="node!.id" :row="row" :disabled="disabled" :section-wide="sectionWide(section)" />
               <BoxRow v-else :node-id="node!.id" :row="row" :node-style="nodeStyle" :disabled="disabled" />
@@ -314,7 +395,7 @@ watch(
         </PanelSection>
 
         <PanelSection
-          v-if="node !== null"
+          v-if="node !== null && !searching"
           :id="advancedId"
           :label="model.state === null ? 'Advanced' : `Advanced (${stateLabel})`"
           :badge="advancedCount"
@@ -325,7 +406,7 @@ watch(
           <AdvancedBox :node-id="node.id" :state="model.state" :disabled="disabled" />
         </PanelSection>
 
-        <template v-if="model.state === null">
+        <template v-if="model.state === null && !searching">
           <template v-if="node !== null">
             <RefSections :node-id="node.id" :disabled="disabled" />
             <InactiveSection :node-id="node.id" :items="model.inactive" :disabled="disabled" />
@@ -444,6 +525,38 @@ watch(
   margin: 0;
   padding: 1rem 0.875rem;
   color: var(--fl-ed-fg-muted);
+}
+
+.fl-panel__search {
+  padding: 0.5rem 0.875rem 0.625rem;
+  border-bottom: 1px solid var(--fl-ed-border);
+}
+
+.fl-panel__search-input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2rem;
+  padding: 0.3125rem 0.625rem;
+  border: 1px solid var(--fl-ed-border-strong);
+  border-radius: var(--fl-ed-radius-sm);
+  background: var(--fl-ed-bg);
+  color: var(--fl-ed-fg);
+  font: inherit;
+}
+
+.fl-panel__search-input:focus-visible {
+  outline: none;
+  box-shadow: var(--fl-ed-focus-ring);
+}
+
+/* What a search finds that the element's style preset sets, which no row of its own offers. */
+.fl-panel__preset-note {
+  margin: 0;
+  padding: 0.75rem 0.875rem;
+  border-bottom: 1px solid var(--fl-ed-border);
+  color: var(--fl-ed-fg-muted);
+  font-size: 0.75rem;
 }
 
 .fl-panel__link {

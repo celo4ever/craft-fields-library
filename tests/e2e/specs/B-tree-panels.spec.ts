@@ -188,4 +188,32 @@ test.describe('tree and panels (read-only)', () => {
     await expect(page.locator('#fl-ed-panel [data-section="tag"]'), 'a rich text keeps its div').toHaveCount(0);
     expect(errors).toEqual([]);
   });
+
+  test('the search box narrows the panel to the properties its words find, and Escape gives it back (roadmap #245)', async ({ page }) => {
+    await open(page, HERO_SPLIT, errors);
+    await row(page, 'heading.title').click();
+    const panel = page.locator('#fl-ed-panel');
+    await expand(page, 'typography');
+    const before = await panel.locator('[data-section]').evaluateAll((sections) => sections.map((section) => section.getAttribute('data-section')));
+    const box = panel.locator('[data-fl-panel-search] input');
+    await box.fill('colour');
+    await expect(panel.locator('[data-section="tag"]')).toHaveCount(0);
+    await expect(panel.locator('[data-section="typography"] .fl-grow[data-group="textColor"]')).toBeVisible();
+    const heads = panel.locator('.fl-psec__head');
+    expect(await heads.count()).toBeGreaterThan(0);
+    for (const expanded of await heads.evaluateAll((items) => items.map((item) => item.getAttribute('aria-expanded')))) {
+      expect(expanded).toBe('true');
+    }
+    const groups = await panel.locator('.fl-grow[data-group]').evaluateAll((rows) => rows.map((item) => item.getAttribute('data-group') ?? ''));
+    expect(groups.length).toBeGreaterThan(0);
+    expect(groups.filter((group) => !/color/i.test(group))).toEqual([]);
+
+    await box.fill('zebra');
+    await expect(panel.locator('[data-fl-empty="search"]')).toHaveText('No property matches “zebra”.');
+
+    await box.press('Escape');
+    await expect(box).toHaveValue('');
+    await expect.poll(() => panel.locator('[data-section]').evaluateAll((sections) => sections.map((section) => section.getAttribute('data-section')))).toEqual(before);
+    await expect(panel.locator('button[aria-controls="fl-panel-section-typography"]')).toHaveAttribute('aria-expanded', 'true');
+  });
 });
