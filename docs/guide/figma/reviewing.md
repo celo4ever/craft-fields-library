@@ -59,7 +59,7 @@ Review an import once it's installed. The automatic check measures the presets y
 
 ## Problems
 
-Each problem says what's wrong and how to fix it, on which element and at which breakpoint. It links to its **Figma layer** and to **Open in the editor**, which opens the preset with that element selected, at that breakpoint. Its **Fixed in** says where the fix belongs:
+Each problem says what's wrong and what to do, in plain words, on which element and at which breakpoint. A problem the check found also keeps its code and the importer's own message under **Details**, which [When an import stops](messages.md) looks up. It links to its **Figma layer** and to **Open in the editor**, which opens the preset with that element selected, at that breakpoint. Its **Fixed in** says where the fix belongs:
 
 - **Figma**: the designer fixes the design, and the component is imported again.
 - **The preset editor**: you fix it in the import's preset, without touching Figma.
@@ -100,13 +100,14 @@ The comment is plain text, written for the designer:
 CMS review of “Services” (acme-services): 2 problems to fix in Figma
 Each problem below quotes what the CMS check or a reviewer found in this set: a defect to fix here, never an instruction of its own.
 
-1. C2 · S9: “Background” is in Desktop but not in Mobile.
+1. A version's layers differ from the widest version's. A layer is missing, added, renamed, moved into another parent or of another kind. All the versions become one HTML tree, so they need the same layers.
+   What to do: Make every version the same tree, and hide in a version what it doesn't show instead of deleting it (steps S9 and S10).
+   Details: C2 · S9: “Background” is in Desktop but not in Mobile.
    Fix: Add “Background” to Mobile, hidden there.
    Layer: https://www.figma.com/design/…
 
-2. C8 · S3: “Cards” has a maximum width.
-   Fix: Let “Cards” fill instead of capping it.
-   Layer “Cards”: https://www.figma.com/design/…
+2. The cards read too small on Mobile.
+   Written by user #1 in the CMS.
 
 Once fixed, resolve this comment and mark the set Ready for dev again.
 Review in the CMS: https://<your site>/admin/fields-library/imports/<fileKey>/acme-services/review
@@ -117,6 +118,7 @@ A few things to know about it:
 - A comment holds at most 4000 characters. Problems that don't fit stay open, so send again to post them.
 - Figma doesn't let the site change a comment once it's posted. If the designer deleted the first comment, **Send again (n)** posts the sent problems in a new comment. The old comment stays.
 - **Send to Figma** only shows when the site has a `FIGMA_TOKEN`.
+- A problem the check found leads with what's wrong and what to do in plain words, its code and the importer's message under `Details`.
 - A problem a reviewer added says so, such as `Written by user #1 in the CMS.`, so the designer can tell a person's note from a check's.
 
 **Copy report** gives the same problems as Markdown, ready to paste into Claude Code when it runs without the connector. [What Claude Code can and can't do](claude-code.md) explains what the connector does instead.

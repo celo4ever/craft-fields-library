@@ -2,6 +2,30 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
+## 1.1.0 — 2026-12-04
+
+Imports from Figma read more of a design, the editor finds a setting by its name, and reviews speak plainly. It requires Craft CMS 5.12.3 or later.
+
+- **Search in the editor.** Type a setting's name, such as `padding` or `colour`, in **Search properties**, and the panel shows only the settings that match. [The editor](../presets/editor.md) explains it.
+- **Headers from Figma that react to the page.** A header with a `Scroll` property stays at the top of the page and takes its Scrolled look once the page scrolls, and the line `CMS: hide-on-scroll` also hides it while the page scrolls down. The line `CMS: overlay` lays a header over the page's first section, such as a transparent bar over a hero. [How a design becomes a component](../figma/translation.md) explains both.
+- **A group in Figma can be a link.** A frame with the prototype **On click → Open link**, such as a logo with its name or a card, becomes one link around its content, with a link field of its own.
+- **Figma's Glass imports as its lit edge,** the thin white line it draws around a frosted surface. Its frost isn't drawn, since Figma doesn't give its settings.
+- **Review problems in plain words.** Each problem of a review says what's wrong and what to do, with its code under **Details**, on the review page, in the copied report, for Claude Code and in the comment sent to Figma. [Review an import](../figma/reviewing.md) shows it.
+- **Importing a set's buttons and links again keeps your edits.** A style you changed in the editor since its import is kept, with a warning, and the `--overwrite` option of `presets/import` replaces it anyway.
+- **Craft CMS 5.12.3 or later.** Craft 5.11 couldn't be installed with the plugin anyway, since Composer blocks its Twig version for security advisories.
+- **Fixes.**
+  - The phone menu closes on Escape and gives the focus back to its button.
+  - From Figma:
+    - a video marked `#video` on a shape plays as a loop;
+    - an image stretched across its frame spans it instead of overflowing the page;
+    - a box keeps its rounded corners over its background image;
+    - a header's second style draws only its own icons;
+    - an icon-only link, such as GitHub's, no longer draws its hidden label.
+  - A text style or a text mark at a weight outside 400–700, such as 200, loads that weight.
+  - **Check automatically** waits for every image before it measures.
+  - Claude Code's connector keeps working after the database restarts.
+  - **Make a template from this page** leaves the page's disabled Sections and blocks out.
+
 ## 1.0.0 — 2026-12-01
 
 The first public version.

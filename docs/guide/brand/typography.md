@@ -16,6 +16,8 @@ For each font, **Load from** says where it comes from:
 | **Custom link** | the **Font family name** and the **Stylesheet URL** of a font service |
 | **Upload file** | the **Font family name** and the **Font file** |
 
+The site loads a Google font in the weights 400 to 700, and in any other weight a text style or a text mark uses, such as a light 200 for a large heading.
+
 ![The Typography tab, with the principal font from Google Fonts, the type scale with Heading 2 open, and the Text marks card](../images/brand-typography.png)
 
 ## No jump when the font loads
