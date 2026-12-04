@@ -21,13 +21,28 @@ use yii\console\ExitCode;
 class McpController extends Controller
 {
     // Pre:  started by an MCP client, which writes JSON-RPC lines to the standard input
-    // Post: answers them on the standard output until the input ends; returns 0
+    // Post: answers them on the standard output until the input ends, the database connection checked before each
+    //       one (reconnect()); returns 0
     public function actionIndex(): int
     {
         $version = BaseFields::instance()->getVersion();
         $site = (string) Craft::$app->getSites()->getPrimarySite()->getName();
-        Stdio::serve(STDIN, STDOUT, static fn (?string $client): McpServer => new McpServer(Tools::craft($client), $version, $site));
+        Stdio::serve(STDIN, STDOUT, static fn (?string $client): McpServer => new McpServer(Tools::craft($client), $version, $site), self::reconnect(...));
 
         return ExitCode::OK;
+    }
+
+    // Pre:  Craft is bootstrapped
+    // Post: the database connection answers: a connection the database dropped (a snapshot restore restarts it, and
+    //       every query then failed with «MySQL server has gone away») is closed and opened again
+    private static function reconnect(): void
+    {
+        $db = Craft::$app->getDb();
+        try {
+            $db->createCommand('SELECT 1')->queryScalar();
+        } catch (\yii\db\Exception) {
+            $db->close();
+            $db->open();
+        }
     }
 }
