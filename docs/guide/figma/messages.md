@@ -189,6 +189,12 @@ No link is made until it's fixed.
 
 **Fix it in Figma:** give the prototype to a frame inside the component that holds only texts, images and icons, or move the buttons and links out of the frame.
 
+### `contract.overlay`
+
+A set declares `CMS: overlay`, but it isn't a header or footer: its description has no `CMS: global` line. Only a global can lie over the page, so it stays in the page's flow.
+
+**Fix it in Figma:** take the line `CMS: overlay` out, or add `CMS: global` if the section is the site's header.
+
 ### `model.handle.long`
 
 A handle the import makes in Craft, such as a list's field or its item type, would be longer than the 64 characters Craft stores. The import makes it from the component's handle and the names of its list frames and item components, so a long name gives a long handle.

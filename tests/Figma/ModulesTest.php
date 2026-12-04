@@ -2767,6 +2767,51 @@ describe('a menu on phones (C16)', function () use ($text) {
     });
 });
 
+describe('a global laid over the first section (C21)', function () use ($text) {
+    // Pre:  $description is the set's; $variantDescription the Desktop variant's own, or null
+    // Post: returns a figma-snapshot@1 of a set «Header #nav» with a Breakpoint Desktop | Mobile, its bar a logo
+    $snapshot = static function (string $description, ?string $variantDescription = null) use ($text): array {
+        $variant = static function (string $id, string $breakpoint, int $width) use ($text): array {
+            $tree = fl_fg_node('COMPONENT', "Breakpoint={$breakpoint}", ['layoutMode' => 'HORIZONTAL'], [$text('Logo', 'Brand', 24)], [0, 0, $width, 72]);
+            $tree['id'] = $id;
+
+            return ['nodeId' => $id, 'name' => $tree['name'], 'properties' => ['Breakpoint' => $breakpoint], 'image' => 'images/x.png', 'tree' => SnapshotBuilder::trim(fl_fg_declare($tree))];
+        };
+
+        return [
+            'schema' => SnapshotBuilder::SCHEMA,
+            'source' => ['fileKey' => 'k', 'fileName' => 'Test', 'nodeId' => '7:0', 'version' => '1', 'lastModified' => ''],
+            'root' => ['id' => '7:0', 'name' => 'Header #nav', 'type' => 'COMPONENT_SET', 'description' => $description, 'properties' => ['Breakpoint' => ['Desktop', 'Mobile']]],
+            'variants' => [$variant('7:1', 'Desktop', 1280), $variant('7:2', 'Mobile', 375)],
+            'styles' => fl_fg_style_map(),
+            'components' => ['7:1' => ['name' => 'Breakpoint=Desktop', 'set' => '7:0'] + ($variantDescription === null ? [] : ['description' => $variantDescription]), '7:2' => ['name' => 'Breakpoint=Mobile', 'set' => '7:0']],
+            'componentSets' => [],
+        ];
+    };
+    $root = static fn (array $structure): array => fl_fg_translator()->translate($structure)['nodes']['section']['style'];
+
+    it('lays a global that declares CMS: overlay over the top of the page, across it and above it, in the set or in a variant', function () use ($snapshot, $root) {
+        $set = (new Interpreter())->interpret($snapshot("CMS: global\nCMS: overlay"), 'header', 'Header');
+        $variant = (new Interpreter())->interpret($snapshot('CMS: global', 'CMS: overlay'), 'header', 'Header');
+        $plain = (new Interpreter())->interpret($snapshot('CMS: global'), 'header', 'Header');
+
+        expect($set['overlay'])->toBeTrue()
+            ->and($variant['overlay'])->toBeTrue()
+            ->and($plain)->not->toHaveKey('overlay')
+            ->and(array_intersect_key($root($set), array_flip(['position', 'top', 'insetX', 'zIndex'])))->toBe(['position' => 'absolute', 'top' => '0', 'insetX' => '0', 'zIndex' => '50'])
+            ->and($root($plain))->not->toHaveKey('position');
+    });
+
+    it('refuses CMS: overlay on a set that is no global', function () use ($snapshot) {
+        $module = $snapshot('CMS: overlay');
+        $module['root']['name'] = 'Hero';
+        $structure = (new Interpreter())->interpret($module, 'hero', 'Hero');
+
+        expect($structure)->not->toHaveKey('overlay')
+            ->and(array_column(array_filter($structure['issues'], static fn (array $i): bool => $i['code'] === 'contract.overlay'), 'severity'))->toBe([Issues::ERROR]);
+    });
+});
+
 describe('a header that scrolls (C19)', function () use ($text) {
     // A header set «Header #nav» (CMS: global): Breakpoint Desktop | Mobile × Scroll Top | Scrolled. The bar holds a
     // logo and a «Links» frame; its Scrolled variants paint the bar white. $options are the Scroll property's;
@@ -2800,6 +2845,13 @@ describe('a header that scrolls (C19)', function () use ($text) {
         ];
     };
     $errors = static fn (array $structure, string $code): array => array_column(array_filter($structure['issues'], static fn (array $i): bool => $i['code'] === $code), 'message');
+
+    it('keeps an overlaid header that scrolls at the top of the page, fixed instead of sticky (C21)', function () use ($header) {
+        $structure = (new Interpreter())->interpret($header(description: "CMS: global\nCMS: overlay"), 'header', 'Header');
+        $style = fl_fg_translator()->translate($structure)['nodes']['section']['style'];
+
+        expect(array_intersect_key($style, array_flip(['position', 'top', 'insetX', 'zIndex'])))->toEqual(['position' => 'fixed', 'top' => '0', 'insetX' => '0', 'zIndex' => '50']);
+    });
 
     it('reads the Scrolled variant of each version as the header\'s Scrolled look, and the hide line', function () use ($header, $errors) {
         $structure = (new Interpreter())->interpret($header(), 'header', 'Header');

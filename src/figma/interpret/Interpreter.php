@@ -95,7 +95,7 @@ final class Interpreter
     //       $style is a style combination of styleVariants() ({<property>: option}), or [] for the default
     // Post: returns the figma-structure@1 document: {schema, handle, name, source, versions {<bp>: nodeId},
     //       root, nodes (pre-order), issues}: source.fingerprint is the snapshot's, or SetFingerprint::of() it
-    //       when it has none; with 'style' {name, properties} when the component has style properties (I4i); a header that scrolls (C19) has 'scroll' {property, options, hide} and its root 'scrolled' (Scroll); a node that changes in the component's hover variant has 'hover', and the
+    //       when it has none; with 'style' {name, properties} when the component has style properties (I4i); a header that scrolls (C19) has 'scroll' {property, options, hide} and its root 'scrolled' (Scroll); a global laid over the first section (C21) 'overlay' true (overlay()); a node that changes in the component's hover variant has 'hover', and the
     //       document 'hover' {transition {type, ms, easing}} when the version's prototype animates into it; a set
     //       with no variant (no component in it) has no version and no node, and the error interpret.versions.none
     public function interpret(array $snapshot, string $handle, string $name, array $overrides = [], array $style = []): array
@@ -130,6 +130,7 @@ final class Interpreter
         $menu = $this->menu->read($snapshot, $style, $nodeOverrides, $layers, $issues);
         $layers = $menu['layers'] ?? $layers;
         $scroll = $this->scroll->read($snapshot, $style, $nodeOverrides, $drawn, $issues);
+        $overlay = self::overlay($snapshot, $versions, $issues);
         $reference = (string) array_key_last($versions);
         // The widest version's whole tree, hidden layers included, orders the union as Figma does: a layer only a
         // narrower version shows (a phone's menu) keeps its place among its siblings.
@@ -194,6 +195,7 @@ final class Interpreter
         ] + self::styleOf($snapshot, $style) + self::properties($snapshot) + ($tabs === null ? [] : ['tabs' => ['property' => $tabs['property'], 'options' => $tabs['options'], 'activation' => $tabs['activation']] + ($tabs['transition'] === null ? [] : ['transition' => $tabs['transition']])])
             + ($menu === null ? [] : ['menu' => ['property' => $menu['property'], 'options' => $menu['options']] + array_filter(['transition' => $menu['transition'], 'closing' => $menu['closing']], static fn (?array $animation): bool => $animation !== null)])
             + ($scroll === null ? [] : ['scroll' => ['property' => $scroll['property'], 'options' => $scroll['options'], 'hide' => $scroll['hide']]])
+            + ($overlay ? ['overlay' => true] : [])
             + ($hoverTransition === null ? [] : ['hover' => ['transition' => $hoverTransition]])
             + (self::isGlobal($snapshot) ? ['global' => true] : []) + [
             'root' => self::ROOT_ID,
@@ -251,6 +253,24 @@ final class Interpreter
     // Pre:  as interpret()
     // Post: returns ['style' => {name, properties}] for the style combination interpreted (the default when
     //       $style is []), or [] when the component has no style properties
+    // Pre:  $snapshot is a figma-snapshot@1 document; $versions this style's variants, breakpoint => variant
+    // Post: returns whether this style lays over the page's first section (C21): the set's description, or the own
+    //       description of one of its variants, declares CMS: overlay; on a set that is no global (C11) the
+    //       declaration is the error contract.overlay and false
+    private static function overlay(array $snapshot, array $versions, Issues $issues): bool
+    {
+        $declared = CmsDeclaration::declares($snapshot['root']['description'] ?? null, CmsDeclaration::OVERLAY)
+            || array_filter($versions, static fn (array $variant): bool => CmsDeclaration::declares($snapshot['components'][$variant['nodeId']]['description'] ?? null, CmsDeclaration::OVERLAY)) !== [];
+        if ($declared && !self::isGlobal($snapshot)) {
+            $issues->add('contract.overlay', Issues::ERROR, null, 'The component declares CMS: overlay, but only a global (CMS: global, C11) lays over the page: it stays in the flow (C21 · S1).',
+                ['rule' => 'C21', 'step' => 'S1', 'fix' => 'Take the line CMS: overlay out, or declare the set a global with the line CMS: global.']);
+
+            return false;
+        }
+
+        return $declared;
+    }
+
     private static function styleOf(array $snapshot, array $style): array
     {
         $properties = Versions::styleProperties($snapshot['root']['properties']);

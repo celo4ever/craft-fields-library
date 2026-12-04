@@ -64,6 +64,11 @@
         "fix": "Declare the menu as step S11 describes.",
         "warning": "It's a warning when a header has no `Menu` property but its phone version hides its links and shows another layer. That's a menu drawn without declaring it, which the import leaves out."
     },
+    "contract.overlay": {
+        "what": "A set declares `CMS: overlay`, but it isn't a header or footer: its description has no `CMS: global` line. Only a global can lie over the page, so it stays in the page's flow.",
+        "fix": "Take the line `CMS: overlay` out, or add `CMS: global` if the section is the site's header.",
+        "warning": null
+    },
     "contract.scale": {
         "what": "A text that scales with its parent sits in a parent with side padding or without a locked ratio, so it drifts off the content between the design widths.",
         "fix": "Put the text alone in a frame without padding, its ratio locked (step S7).",
