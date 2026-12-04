@@ -7,7 +7,8 @@ import { expect, test, type Page } from '@playwright/test';
 // cache and an entry: run only between the fixture checkout's db.sh snapshot and db.sh restore. It simulates an
 // unlicensed production as Craft keeps it, the plugin's licence info at trial and the domain not one Craft lets plugins
 // be tried on, then checks that the design tools are read-only with the notice, a design write answers 403 unlicensed,
-// and the site and content editing keep working. Both cache values are written back after it.
+// and the site and content editing keep working. Both cache values are written back after it, or deleted again where
+// Craft had none.
 const here = dirname(fileURLToPath(import.meta.url));
 const siteRoot = process.env.FL_E2E_SITE_ROOT ?? resolve(here, '../../../../..');
 const SITE_URL = process.env.FL_E2E_BASE_URL ?? 'https://craft-base.ddev.site';
@@ -26,13 +27,14 @@ function craftPhp(code: string): string {
 let saved = '';
 
 test.beforeAll(() => {
-  saved = craftPhp(`$c = Craft::$app->getCache(); echo json_encode(['info' => $c->get('licenseInfo'), 'testable' => $c->get('editionTestableDomain@${HOST}')]);`);
+  // A key Craft has not cached stays absent: a testable domain absent is allowed, written as false it is not.
+  saved = craftPhp(`$c = Craft::$app->getCache(); $k = 'editionTestableDomain@${HOST}'; echo json_encode(['info' => $c->exists('licenseInfo') ? $c->get('licenseInfo') : null, 'testable' => $c->exists($k) ? $c->get($k) : null]);`);
   craftPhp(`$c = Craft::$app->getCache(); $i = $c->get('licenseInfo') ?: []; $i['plugin-fields-library'] = ['id' => null, 'edition' => 'standard', 'status' => 'trial']; $c->set('licenseInfo', $i, 31536000); $c->set('editionTestableDomain@${HOST}', 0, 31536000);`);
 });
 
 test.afterAll(() => {
   if (saved !== '') {
-    craftPhp(`$w = json_decode(${JSON.stringify(saved)}, true); $c = Craft::$app->getCache(); $c->set('licenseInfo', $w['info'] ?: [], 31536000); $c->set('editionTestableDomain@${HOST}', $w['testable'], 31536000);`);
+    craftPhp(`$w = json_decode(${JSON.stringify(saved)}, true); $c = Craft::$app->getCache(); $k = 'editionTestableDomain@${HOST}'; $w['info'] === null ? $c->delete('licenseInfo') : $c->set('licenseInfo', $w['info'], 31536000); $w['testable'] === null ? $c->delete($k) : $c->set($k, $w['testable'], 31536000);`);
   }
 });
 

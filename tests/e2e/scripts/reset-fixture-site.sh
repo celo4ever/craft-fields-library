@@ -22,6 +22,11 @@ git clean -fdq -- config migrations fields-library src
 rm -rf storage/fields-library web/uploads/fields-library templates/_fixture
 rm -f storage/e2e-fixture-site.json web/uploads/sample-photo*.jpg web/uploads/fixture-photo-*.svg web/uploads/fixture-loop*.webm web/uploads/wordmark*.svg
 
+# Craft's runtime (its caches, compiled templates and classes) goes with the database it describes: it stays in the
+# container, out of Mutagen's sync (README), so nothing on the host clears it. A cached licence value would outlive
+# the install otherwise.
+ddev exec 'rm -rf /var/www/html/storage/runtime/*'
+
 # A fresh install: Project Config already describes the whole content model, and every migration's end state.
 ddev craft db/drop-all-tables --interactive=0
 password="$(openssl rand -base64 18)"
