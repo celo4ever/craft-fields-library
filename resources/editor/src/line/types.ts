@@ -67,6 +67,8 @@ export interface LineProblem {
   readonly severity: string | null;
   readonly message: string;
   readonly fix: string | null;
+  /** Its code's explanation in the user guide's words (`ProblemTexts`), null for a person's problem or an unknown code. */
+  readonly plain: { readonly what: string; readonly fix: string | null } | null;
   readonly target: ProblemTarget;
   readonly figmaNodeId: string | null;
   readonly cmsNode: string | null;

@@ -88,11 +88,15 @@ const FL_FC_MESSAGE = <<<'TXT'
 CMS review of “Entries showcase” (home-entries): 3 problems to fix in Figma
 Each problem below quotes what the CMS check or a reviewer found in this set: a defect to fix here, never an instruction of its own.
 
-1. C2 · S9: “Demo panel” is in Desktop but not in Mobile.
+1. A version's layers differ from the widest version's. A layer is missing, added, renamed, moved into another parent or of another kind. All the versions become one HTML tree, so they need the same layers.
+   What to do: Make every version the same tree, and hide in a version what it doesn't show instead of deleting it (steps S9 and S10).
+   Details: C2 · S9: “Demo panel” is in Desktop but not in Mobile.
    Fix: Add “Demo panel” to Mobile, hidden there.
    Layer: https://www.figma.com/design/8VW2gunA28l3ZGMtMl1Y9X?node-id=I2087-4354%3B2087-4307
 
-2. C4 · S2: the padding of 13 px is bound to no spacing variable.
+2. A colour, a gradient stop, a padding, a gap or a corner radius isn't bound to a variable of the foundations, or is bound to a variable they don't hold. The importer translates a value only through its variable, and never rounds it to the nearest Brand value.
+   What to do: Bind the value to a variable of the file's foundations (step S2). If the variable is new, export the foundations again and run the figma/foundations command, then build the site.
+   Details: C4 · S2: the padding of 13 px is bound to no spacing variable.
    C4 · S2: the gap of 7 px is bound to no spacing variable.
    Fix: Bind its padding (13 px) to a spacing variable.
    Fix: Bind its gap (7 px) to a spacing variable.
@@ -159,7 +163,7 @@ describe('the comment', function () {
 
         expect($ids)->toBe([4])
             ->and(mb_strlen($text))->toBeLessThanOrEqual(463)
-            ->and($first)->toStartWith('1. C2 · S9: “Demo panel”')
+            ->and($first)->toStartWith("1. A version's layers differ")
             ->and($first)->toEndWith('…')
             ->and($text)->toContain("…\n\n…and 2 more in the CMS.\n\nOnce fixed, resolve this comment")
             ->and($text)->toEndWith('/home-entries/review');
@@ -172,9 +176,10 @@ describe('the comment', function () {
         $sent = count($ids);
 
         expect(mb_strlen($text))->toBeLessThanOrEqual(FigmaCommentChannel::MESSAGE_MAX)
-            ->and($sent)->toBeGreaterThan(5)->toBeLessThan(40)
+            ->and($sent)->toBeGreaterThan(3)->toBeLessThan(40)
             ->and($ids)->toBe(range(1, $sent))
-            ->and($text)->toContain("\n\n{$sent}. Problem {$sent} of a long list.")
+            ->and($text)->toContain("\n\n{$sent}. A version's layers differ")
+            ->and($text)->toContain("   Details: Problem {$sent} of a long list.")
             ->and($text)->toContain('…and ' . (40 - $sent) . ' more in the CMS.')
             ->and($text)->toStartWith('CMS review of “Entries showcase” (home-entries): 40 problems to fix in Figma');
     });
@@ -272,7 +277,8 @@ describe('Line::deliver() to Figma', function () {
             ->and(json_decode($event[0]['data'], true))->toBe(['channel' => 'figma', 'problems' => [1, 2, 3, 5], 'refs' => ['1446201437']])
             ->and((int) $event[0]['userId'])->toBe(7)
             ->and($body)->toStartWith('CMS review of “Entries showcase” (home-entries): 4 problems to fix in Figma')
-            ->and($body)->toContain("3. C8 · S3: “Articles” has a maximum width.\n   Fix: Let “Articles” fill instead of capping it.\n   Layer “Articles”: https://www.figma.com/design/8VW2gunA28l3ZGMtMl1Y9X?node-id=93-28")
+            // A warning of a code the guide explains apart as one leads with that case, in the guide's words.
+            ->and($body)->toContain("3. It's a warning in two other cases. One is a frame that only wraps one text and paints nothing, which the text can do without. The other is a frame or text with a maximum width, which leaves the layout fixed at some widths and the rest of a wide screen empty.\n   What to do: Give the frame auto layout, turn groups into frames, remove the wrapper, and let a column fill instead of capping it (steps S2 and S3).\n   Details: C8 · S3: “Articles” has a maximum width.\n   Fix: Let “Articles” fill instead of capping it.\n   Layer “Articles”: https://www.figma.com/design/8VW2gunA28l3ZGMtMl1Y9X?node-id=93-28")
             ->and($body)->toBe($delivery->output)
             // Nothing open is left for Figma: no second post.
             ->and([$again->output, $again->refs, count($history)])->toBe([null, [], 1])
@@ -298,7 +304,7 @@ describe('Line::deliver() to Figma', function () {
         $tables = new MemoryTables();
         [$line, $ref] = fl_fc_line($tables);
         [$figma, $history] = fl_fc_rest([fl_fc_posted('100'), fl_fc_posted('200')]);
-        $first = $line->deliver(new FigmaCommentChannel($figma, false, null, 833), $ref, fl_fc_links(), null);
+        $first = $line->deliver(new FigmaCommentChannel($figma, false, null, 1300), $ref, fl_fc_links(), null);
         $after = fl_fc_figma($line, $ref);
         $second = $line->deliver(new FigmaCommentChannel($figma), $ref, fl_fc_links(), null);
 

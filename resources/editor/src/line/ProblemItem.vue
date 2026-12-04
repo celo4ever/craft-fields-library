@@ -8,9 +8,11 @@ import type { LineProblem, ProblemTarget } from './types';
 import SelectMenu from '../presets/ui/SelectMenu.vue';
 
 /**
- * One problem of an import (docs/figma/ASSEMBLY-LINE.md §2, §7): its code or source, severity, status and id, its
- * message and fix (a paragraph per line, as the importer joins the findings of one problem), where it is (the
- * element, the breakpoint, its source), the links to its Figma layer and to the preset editor on its element, and,
+ * One problem of an import (docs/figma/ASSEMBLY-LINE.md §2, §7), in plain words first: its severity, status and id;
+ * what is wrong and what to do, in the user guide's words for its code (`plain`), else its message and fix as written
+ * (a person's); where it is (the element and the breakpoint); then, folded under Details for the plugin's makers, its
+ * code, its source, its element's id and the importer's own message and fix (a paragraph per line, as the importer
+ * joins the findings of one problem). Then the links to its Figma layer and to the preset editor on its element, and,
  * while it is to fix, the actions: move it to another target, resolve it, dismiss it. Every control carries a
  * `data-focus` key, so the page can keep the focus after an action re-renders the list.
  */
@@ -37,6 +39,16 @@ const open = computed(() => isUnresolved(props.problem));
 const choices = computed(() => TARGETS.filter((entry) => props.targets.includes(entry.key) || entry.key === props.problem.target));
 const lines = computed(() => props.problem.message.split('\n').filter((line) => line.trim() !== ''));
 const fixes = computed(() => (props.problem.fix ?? '').split('\n').filter((line) => line.trim() !== ''));
+/** What to do: the guide's, else the problem's own fix. */
+const toDo = computed(() => (props.problem.plain?.fix != null ? [props.problem.plain.fix] : fixes.value));
+
+/**
+ * @pre text is a guide text, whose code spans are between backticks.
+ * @post Returns its runs in order, each marked code or not, so the template draws a code span with no HTML of its own.
+ */
+function runs(text: string): Array<{ code: boolean; text: string }> {
+  return text.split('`').map((part, index) => ({ code: index % 2 === 1, text: part })).filter((run) => run.text !== '');
+}
 const closedText = computed(() => {
   const when = formatWhen(props.problem.resolvedAt);
   return `${props.problem.status === 'resolved' ? 'Resolved' : 'Dismissed'}${when === '' ? '' : ` on ${when}`}.`;
@@ -44,26 +56,44 @@ const closedText = computed(() => {
 const key = (action: string): string => `problem-${props.problem.id}-${action}`;
 const where = computed(() => {
   const problem = props.problem;
-  const element = problem.cmsNode === null ? 'the whole component' : problem.nodeLabel === null ? problem.cmsNode : `${problem.nodeLabel} (${problem.cmsNode})`;
-  return [`Element: ${element}`, ...(problem.breakpoint === null ? [] : [`Breakpoint: ${problem.breakpoint}`]), `Source: ${problem.source}`].join(' · ');
+  const element = problem.cmsNode === null ? 'the whole component' : (problem.nodeLabel ?? problem.cmsNode);
+  return `Where: ${[element, ...(problem.breakpoint === null ? [] : [problem.breakpoint])].join(' · ')}`;
+});
+const technical = computed(() => {
+  const problem = props.problem;
+  return [`Source: ${problem.source}`, ...(problem.cmsNode === null ? [] : [`Element: ${problem.cmsNode}`])].join(' · ');
 });
 </script>
 
 <template>
   <li class="fl-ln-problem" :class="{ 'is-closed': !open }" :data-problem="problem.id" :data-status="problem.status" :aria-labelledby="`${id}-title`">
     <p :id="`${id}-title`" class="fl-ln-problem__title">
-      <span class="fl-ln-problem__code">{{ problem.code ?? problem.source }}</span>
       <span v-if="problem.severity" class="fl-pl-badge" :class="problem.severity === 'error' ? 'fl-ln-problem__severity--error' : ''">{{ problem.severity }}</span>
       <span class="fl-pl-badge" :class="open ? 'fl-pl-badge--open' : 'fl-pl-badge--resolved'">{{ problem.status }}</span>
       <span class="fl-ln-problem__id">#{{ problem.id }}</span>
     </p>
-    <div class="fl-ln-problem__message">
-      <p v-for="(line, i) in lines" :key="i">{{ line }}</p>
-    </div>
-    <div v-if="fixes.length > 0" class="fl-ln-problem__fix">
-      <p v-for="(line, i) in fixes" :key="i"><strong>Fix:</strong> {{ line }}</p>
+    <div class="fl-ln-problem__message" data-fl-problem-what>
+      <p v-if="problem.plain !== null">
+        <template v-for="(run, i) in runs(problem.plain.what)" :key="i"><code v-if="run.code">{{ run.text }}</code><template v-else>{{ run.text }}</template></template>
+      </p>
+      <template v-else>
+        <p v-for="(line, i) in lines" :key="i">{{ line }}</p>
+      </template>
     </div>
     <p class="fl-ln-problem__where">{{ where }}</p>
+    <div v-if="toDo.length > 0" class="fl-ln-problem__fix" data-fl-problem-todo>
+      <p v-for="(line, i) in toDo" :key="i">
+        <strong>What to do:</strong> <template v-for="(run, j) in runs(line)" :key="j"><code v-if="run.code">{{ run.text }}</code><template v-else>{{ run.text }}</template></template>
+      </p>
+    </div>
+    <details v-if="problem.plain !== null || problem.code !== null" class="fl-ln-problem__details" data-fl-problem-details>
+      <summary>Details<span class="fl-pl-visually-hidden"> of problem #{{ problem.id }}</span></summary>
+      <p class="fl-ln-problem__technical"><code class="fl-ln-problem__code">{{ problem.code ?? problem.source }}</code> · {{ technical }}</p>
+      <template v-if="problem.plain !== null">
+        <p v-for="(line, i) in lines" :key="`m${i}`">{{ line }}</p>
+        <p v-for="(line, i) in fixes" :key="`f${i}`"><strong>Fix:</strong> {{ line }}</p>
+      </template>
+    </details>
     <p v-if="problem.figmaUrl || (editorLink && problem.editorUrl)" class="fl-ln-problem__links">
       <a v-if="problem.figmaUrl" class="fl-pl-link" :href="problem.figmaUrl" target="_blank" rel="noopener" data-link="figma-layer">
         Figma layer<span aria-hidden="true"> ↗</span><span class="fl-pl-visually-hidden"> of problem #{{ problem.id }}, opens Figma in a new tab</span>
@@ -165,6 +195,26 @@ const where = computed(() => {
 .fl-ln-problem__where {
   color: var(--fl-ed-fg-muted);
   font-size: 0.8125rem;
+}
+
+.fl-ln-problem code {
+  font-family: var(--fl-ed-font-mono);
+  font-size: 0.75rem;
+}
+
+/* The makers' view of a problem: its code, its source and element id, and the importer's own words. */
+.fl-ln-problem__details {
+  color: var(--fl-ed-fg-muted);
+  font-size: 0.8125rem;
+}
+
+.fl-ln-problem__details > summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.fl-ln-problem__details > p {
+  margin-top: 0.25rem;
 }
 
 .fl-ln-problem__links {

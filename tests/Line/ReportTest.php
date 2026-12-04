@@ -67,6 +67,12 @@ describe('the report', function () {
 
             ### #3 · contract.token · error · open
 
+            What's wrong: A colour, a gradient stop, a padding, a gap or a corner radius isn't bound to a variable of the foundations, or is bound to a variable they don't hold. The importer translates a value only through its variable, and never rounds it to the nearest Brand value.
+
+            What to do: Bind the value to a variable of the file's foundations (step S2). If the variable is new, export the foundations again and run the `figma/foundations` command, then build the site.
+
+            Details:
+
             ```text
             C4 · S2: the padding of 13 px is unbound.
             C4 · S2: the gap of 7 px is unbound.
@@ -100,6 +106,10 @@ describe('the report', function () {
             Fix the importer's rules (the figma-import skill), then run the chain below.
 
             ### #4 · fidelity.box.off · warning · sent
+
+            What's wrong: An element's box is more than the tolerance away from its Figma box at a breakpoint. The message gives how far, and which side moved.
+
+            Details:
 
             ```text
             “Title” is 12 px off its Figma box at lg.

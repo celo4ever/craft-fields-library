@@ -107,9 +107,10 @@ final class Problem
     }
 
     // Pre:  $row is a stored problem row
-    // Post: returns the problem as the line reads it: {id, itemId, source, code, severity, message, fix, target,
+    // Post: returns the problem as the line reads it: {id, itemId, source, code, severity, message, fix, plain, target,
     //       figmaNodeId, cmsNode, presetUid, breakpoint, key, status, channelRef, createdBy, resolvedBy,
-    //       resolvedAt, dateCreated, dateUpdated}, ids as integers, dates as ISO 8601 UTC strings (Dates::iso())
+    //       resolvedAt, dateCreated, dateUpdated}, ids as integers, dates as ISO 8601 UTC strings (Dates::iso()),
+    //       plain its code's explanation in the guide's words ({what, fix}, ProblemTexts::of(), null without one)
     //       and every other value a string or null
     public static function payload(array $row): array
     {
@@ -124,6 +125,7 @@ final class Problem
             'severity' => $string('severity'),
             'message' => (string) $row['message'],
             'fix' => $string('fix'),
+            'plain' => ProblemTexts::of($string('code'), $string('severity')),
             'target' => (string) $row['target'],
             'figmaNodeId' => $string('figmaNodeId'),
             'cmsNode' => $string('cmsNode'),

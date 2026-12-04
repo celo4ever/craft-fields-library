@@ -110,13 +110,20 @@ final class ReportChannel implements Channel
     }
 
     // Pre:  $problem is a problem payload
-    // Post: returns its lines: a heading (id, code or source, severity, status), its message, its fix and its place
+    // Post: returns its lines: a heading (id, code or source, severity, status); for a code the guide explains, its
+    //       «What's wrong» and «What to do» in the guide's words, then «Details:»; its message, its fix and its place
     private static function problem(array $problem, Links $links): array
     {
         $title = implode(' · ', array_filter(["#{$problem['id']}", $problem['code'] ?? $problem['source'], $problem['severity'], $problem['status']]));
         // The message and the fix are fenced: a block of text holds no heading, list or link, so nothing a person
         // or a Figma name wrote can pass for the report's own lines.
-        $lines = ['', "### {$title}", '', ...self::fenced($problem['message'])];
+        $lines = ['', "### {$title}", ''];
+        // The plain lines are the plugin's own (the guide's, ProblemTexts), so they are not fenced.
+        $plain = $problem['plain'] ?? null;
+        if ($plain !== null) {
+            array_push($lines, "What's wrong: {$plain['what']}", '', ...($plain['fix'] === null ? [] : ["What to do: {$plain['fix']}", '']), ...['Details:', '']);
+        }
+        array_push($lines, ...self::fenced($problem['message']));
         if ($problem['fix'] !== null) {
             array_push($lines, '', 'Fix:', '', ...self::fenced($problem['fix']));
         }

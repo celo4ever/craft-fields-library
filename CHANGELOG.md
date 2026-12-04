@@ -8,6 +8,9 @@
 - **A search box in the preset editor's panel.** Type a setting's name, such as `padding` or `colour`, and the panel shows only the settings that match, each in its section and open.
 - **Imported headers that react to scroll.** A Figma header with a `Scroll` property (`Top`, `Scrolled`) imports as a header that stays at the top of the page and takes its Scrolled look once the page has scrolled; the line `CMS: hide-on-scroll` also hides it while the page scrolls down. Both distances are options of each preset, as on the library's Nav. The design contract's rule C19 and step S12 say how to declare it.
 
+### Changed
+- **Review problems read in plain words.** Each problem of an import's review leads with what's wrong and what to do, in the user guide's words for its code, then where it is. Its code and the importer's own message wait under **Details**. The copied report, Claude Code's review and the comment sent to Figma lead with the same words.
+
 ### Fixed
 - «Make a template from this page» leaves the page's disabled Sections and blocks out of the template. A page that has some is left free, with a notice, since a page that follows a template holds exactly its Sections and blocks.
 

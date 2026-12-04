@@ -174,6 +174,11 @@ or a person touched it.
   disk still imports from the file or a lock cannot be read).
 - An item's review page: the station and its actions (Ok, Needs changes), the problems by target with their
   Figma and editor links, adding a problem, «Send to Figma», «Copy report», the history.
+- A problem reads in plain words first (2026-12-04): what is wrong and what to do in the user guide's words for its
+  code (`plain`, `line\ProblemTexts`, from `src/line/problem-texts.json`, which `scripts/build-problem-texts.php`
+  generates from `docs/guide/figma/messages.md`; a warning of a code the guide explains apart as one takes that case),
+  where it is, then its code and the importer's message and fix under Details. The report (and so `get_review`) and the
+  Figma comment lead with the same words.
 - The preset editor opens on a node with `?node=<id>`.
 
 Built in phase 3 (`line\LineApi`, `controllers\ApiController`'s `line-*` actions, `controllers\PresetsCpController`,
