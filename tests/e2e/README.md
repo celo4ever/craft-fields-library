@@ -68,7 +68,13 @@ fields-library src`, then `checkout --detach <that branch>`), or the seed fails 
 2. A `.ddev/config.yaml` with a different `name:` (`craft-base-e2e`); `ddev start`.
 3. A `.env` (copy craft-base's, drop `FIGMA_TOKEN`, change `PRIMARY_SITE_URL`/`CRAFT_APP_ID`); `ddev craft
    setup/security-key`.
-4. `ddev composer install`, `ddev craft install --username=… --password=… --email=… --site-url='$DEFAULT_SITE_URL'`
+4. `FL_E2E_SITE_ROOT=/path/to/craft-base-e2e scripts/fixture-composer.sh`: the fixture site's own Composer file,
+   `composer.e2e.json`, which takes this plugin from the site's plugin worktree whatever the checkout's
+   `composer.json` asks for (craft-base installs the published plugin from Packagist since 2026-12-02), with its lock
+   and `.ddev/config.e2e.yaml` (`COMPOSER=composer.e2e.json`), all three local to the fixture site; it restarts DDEV,
+   updates the plugin's package and checks that `vendor/celo4ever/craft-fields-library` is the worktree.
+   `scripts/release-suite.sh` and `bin/upgrade-replay` refuse a site that does not load it. Then
+   `ddev craft install --username=… --password=… --email=… --site-url='$DEFAULT_SITE_URL'`
    (project config already describes the whole content model; installing fresh does not need `FIGMA_TOKEN`
    either). Give `.env`'s `PRIMARY_SITE_URL` and `DEFAULT_SITE_URL` the **same scheme Playwright visits the site
    at** (`https://`, matching `FL_E2E_BASE_URL`) — not `http://`, craft-base's own default. A mismatch is
