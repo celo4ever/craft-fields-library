@@ -137,6 +137,7 @@
             },
             "productDemo.background": {
                 "style": {
+                    "borderRadius": "inherit",
                     "imageHeight": "full",
                     "imageWidth": "full",
                     "insetAll": "0",
