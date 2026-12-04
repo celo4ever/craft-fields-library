@@ -112,6 +112,9 @@ final class Translator
     // A header that scrolls (Interpret's 'scroll', C19): {property, options, hide}, or null.
     private ?array $scroll = null;
 
+    // Whether the component is a global laid over the page's first section (Interpret's 'overlay', C21).
+    private bool $overlay = false;
+
     // The scaled texts already reported for their reference (contract.scale), once per node.
     private array $scaleReported = [];
 
@@ -201,6 +204,7 @@ final class Translator
         $this->menu = $structure['menu'] ?? null;
         $this->hoverTransition = $structure['hover']['transition'] ?? null;
         $this->scroll = $structure['scroll'] ?? null;
+        $this->overlay = ($structure['overlay'] ?? false) === true;
         $this->scaleReported = [];
         $this->block = $block;
         $out = [];
@@ -505,6 +509,14 @@ final class Translator
         }
         if ($node['parent'] === null && $this->scroll !== null) {
             $this->states->scrolling($out, (bool) ($this->scroll['hide'] ?? false));
+        }
+        if ($node['parent'] === null && $this->overlay) {
+            // A global laid over the first section (C21) leaves the flow at the top of the page, across its width and
+            // above it; fixed where it scrolls (C19), so it stays at the top as a sticky header does.
+            foreach (['position' => $this->scroll === null ? 'absolute' : 'fixed', 'top' => '0', 'insetX' => '0', 'zIndex' => '50'] as $group => $value) {
+                $out->style[$group] = $value;
+                $out->decide(null, $group, $value, 'overlay.position');
+            }
         }
         // Each version's Scrolled look at its own breakpoint, so it holds there over the values at rest.
         foreach (Versions::BREAKPOINT_ORDER as $bp) {

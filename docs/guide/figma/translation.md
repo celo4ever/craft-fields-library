@@ -186,6 +186,14 @@ A bar whose links don't fit on a phone, such as a header, declares a menu with a
 
 A header, a global with the line `CMS: global`, that changes as the page scrolls declares it with a `Scroll` property, with the options `Top` and `Scrolled`. Each version's `Scrolled` variant has the same layers as its `Top` one and draws the header as it looks once the page has scrolled, such as a solid bar under a transparent header over a hero. The importer keeps the header at the top of the page and gives it that look once the page has scrolled past **Scrolled after**, 20 px by default. With the line `CMS: hide-on-scroll` in its description, it also slides out of view while the page scrolls down past **Hide on scroll after**, 80 px by default, and comes back as the page scrolls up. Both distances are options of each preset, under **Interactions** in the preset editor.
 
+## `CMS: overlay` lays a header over the first section
+
+A header that sits on top of the page's first section, such as a transparent bar over a dark hero, adds the line `CMS: overlay` to its set's description, next to `CMS: global`. The import takes the header out of the page's flow: it lies at the top of the page, across its width and above it, and the first section starts under it. If the header also has a `Scroll` property, it stays at the top as the page scrolls.
+
+When only one style of the header lies over the page, such as an **On hero** style for the home page next to a **Bar** style for the other pages, put the line in the description of one of that style's variants instead. The other styles stay in the flow.
+
+The header's top edge is the page's top edge. If the design shows a gap between the top of the page and the bar, draw it as the header's top padding. The first section leaves room for the header in its own design, with its own top padding.
+
 ## Other variant properties become presets
 
 Any other variant property, such as `Theme` with `Light` and `Dark`, gives one preset per option, each named after its option. Editors then pick the look per block. A variant that changes only content isn't a variant. Its content belongs in properties.

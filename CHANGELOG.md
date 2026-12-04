@@ -5,6 +5,7 @@
 ## Unreleased
 
 ### Added
+- **A Figma header can lie over the first section.** The line `CMS: overlay` in a header's set description, or in one variant's for that style alone, imports the header out of the page's flow, at the top of the page and above it, as a transparent header over a hero needs. With a `Scroll` property it stays at the top as the page scrolls. The design contract's rule C21 describes it.
 - **A group in Figma can be a link.** A frame with the prototype **On click → Open link**, such as a logo made of a mark and a name or a card, imports as one link around its content, with a link field of its own that each list item fills apart. The design contract's rule C20 and the error `contract.link` (a link around a button or another link) describe it. A button's **Open link** URL becomes its preview.
 - **Figma's Glass imports as its lit edge.** A layer with Glass draws a thin white inner edge, brightest at the top left, the look measured nearest to Glass's own render, with the note `translate.effect.glass`; its frost and refraction, which Figma's REST API does not give, are not drawn. Until now the import left Glass out.
 - **A search box in the preset editor's panel.** Type a setting's name, such as `padding` or `colour`, and the panel shows only the settings that match, each in its section and open.
