@@ -332,4 +332,20 @@ describe('style variants\' presets (StylePresets)', function () {
             ->and($long[0]['message'])->toBe('The preset of the style variant “Long” would be the handle “' . str_repeat('a', 65) . '”, 65 characters, more than the 64 a preset handle takes: give its options shorter names in Figma.')
             ->and(StylePresets::preset($empty, $empty, $variant(str_repeat('a', 64)), $empty, $empty)['issues'])->toBe([]);
     });
+
+    it('styles every node of the default translation, the parts Translate adds included, and hides what the variant lacks', function () {
+        $styled = static fn (array $style): array => ['profile' => 'p', 'style' => $style, 'ref' => null, 'controls' => [], 'decisions' => []];
+        $default = ['nodes' => [['id' => 'menu', 'label' => 'Menu'], ['id' => 'badge', 'label' => 'Badge']], 'versions' => []];
+        $defaultStyles = ['nodes' => ['menu' => $styled([]), 'menu.drawing' => $styled(['containerDisplay' => 'block']), 'menu.openDrawing' => $styled(['containerDisplay' => 'none']), 'badge' => $styled([]), 'badge.background' => $styled([])], 'issues' => []];
+        $variant = ['nodes' => [['id' => 'menu', 'label' => 'Menu']], 'versions' => []];
+        $variantStyles = ['nodes' => ['menu' => $styled(['textColor' => 'white']), 'menu.drawing' => $styled(['containerDisplay' => 'block']), 'menu.openDrawing' => $styled(['containerDisplay' => 'none'])], 'issues' => []];
+        $preset = StylePresets::preset($default, $defaultStyles, ['handle' => 'bar', 'name' => 'Bar', 'properties' => []], $variant, $variantStyles);
+
+        // A menu toggle's open drawing stays hidden until it opens: without its node, a variant's toggle drew both.
+        expect(array_keys($preset['preset']['nodes']))->toBe(['menu', 'menu.drawing', 'menu.openDrawing', 'badge', 'badge.background'])
+            ->and($preset['preset']['nodes']['menu.openDrawing']['style'])->toBe(['containerDisplay' => 'none'])
+            ->and($preset['preset']['nodes']['badge']['style'])->toBe(['visibility' => 'hidden'])
+            ->and($preset['preset']['nodes']['badge.background']['style'])->toBe(['visibility' => 'hidden'])
+            ->and(array_column($preset['issues'], 'node'))->toBe(['badge']);
+    });
 });

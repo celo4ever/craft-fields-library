@@ -2330,6 +2330,38 @@
                         "textColor": "primary-200"
                     }
                 },
+                "logoMark.drawing": {
+                    "controls": [],
+                    "decisions": [
+                        {
+                            "breakpoint": null,
+                            "delta": null,
+                            "figma": null,
+                            "group": "size",
+                            "measure": null,
+                            "rule": "icon.drawing",
+                            "value": "full"
+                        },
+                        {
+                            "breakpoint": null,
+                            "delta": null,
+                            "figma": null,
+                            "group": "containerDisplay",
+                            "measure": null,
+                            "rule": "icon.drawing",
+                            "value": "block"
+                        }
+                    ],
+                    "label": "Drawing",
+                    "parent": "logoMark",
+                    "profile": "tag:span",
+                    "ref": null,
+                    "style": {
+                        "containerDisplay": "block",
+                        "size": "full"
+                    },
+                    "tag": "svg"
+                },
                 "menuIcon": {
                     "controls": [],
                     "decisions": [
@@ -2404,6 +2436,77 @@
                             "lg": "hidden"
                         }
                     }
+                },
+                "menuIcon.drawing": {
+                    "controls": [],
+                    "decisions": [
+                        {
+                            "breakpoint": null,
+                            "delta": null,
+                            "figma": null,
+                            "group": "size",
+                            "measure": null,
+                            "rule": "icon.drawing",
+                            "value": "full"
+                        },
+                        {
+                            "breakpoint": null,
+                            "delta": null,
+                            "figma": null,
+                            "group": "containerDisplay",
+                            "measure": null,
+                            "rule": "icon.drawing",
+                            "value": "{\"base\":\"block\",\"inExpanded\":\"none\"}"
+                        }
+                    ],
+                    "label": "Drawing",
+                    "parent": "menuIcon",
+                    "profile": "tag:span",
+                    "ref": null,
+                    "style": {
+                        "containerDisplay": {
+                            "base": "block",
+                            "inExpanded": "none"
+                        },
+                        "size": "full"
+                    },
+                    "tag": "svg"
+                },
+                "menuIcon.openDrawing": {
+                    "controls": [],
+                    "decisions": [
+                        {
+                            "breakpoint": null,
+                            "delta": null,
+                            "figma": null,
+                            "group": "size",
+                            "measure": null,
+                            "rule": "icon.drawing",
+                            "value": "full"
+                        },
+                        {
+                            "breakpoint": null,
+                            "delta": null,
+                            "figma": null,
+                            "group": "containerDisplay",
+                            "measure": null,
+                            "rule": "icon.drawing",
+                            "value": "{\"base\":\"none\",\"inExpanded\":\"block\"}"
+                        }
+                    ],
+                    "label": "Open drawing",
+                    "open": true,
+                    "parent": "menuIcon",
+                    "profile": "tag:span",
+                    "ref": null,
+                    "style": {
+                        "containerDisplay": {
+                            "base": "none",
+                            "inExpanded": "block"
+                        },
+                        "size": "full"
+                    },
+                    "tag": "svg"
                 },
                 "menuLinks": {
                     "controls": [],

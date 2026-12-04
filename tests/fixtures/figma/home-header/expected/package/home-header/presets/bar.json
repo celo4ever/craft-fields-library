@@ -93,6 +93,12 @@
                     "textColor": "primary-200"
                 }
             },
+            "logoMark.drawing": {
+                "style": {
+                    "containerDisplay": "block",
+                    "size": "full"
+                }
+            },
             "menuIcon": {
                 "style": {
                     "cursor": "pointer",
@@ -103,6 +109,24 @@
                     "visibility": {
                         "lg": "hidden"
                     }
+                }
+            },
+            "menuIcon.drawing": {
+                "style": {
+                    "containerDisplay": {
+                        "base": "block",
+                        "inExpanded": "none"
+                    },
+                    "size": "full"
+                }
+            },
+            "menuIcon.openDrawing": {
+                "style": {
+                    "containerDisplay": {
+                        "base": "none",
+                        "inExpanded": "block"
+                    },
+                    "size": "full"
                 }
             },
             "menuLinks": {

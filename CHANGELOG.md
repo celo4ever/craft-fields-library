@@ -13,6 +13,7 @@
 - **Review problems read in plain words.** Each problem of an import's review leads with what's wrong and what to do, in the user guide's words for its code, then where it is. Its code and the importer's own message wait under **Details**. The copied report, Claude Code's review and the comment sent to Figma lead with the same words.
 
 ### Fixed
+- **An imported component's other styles keep their icons' drawings.** A header's second style (such as a solid bar) drew both its menu icons at once, since its preset lacked the drawings' elements.
 - **An imported video marked `#video` on a shape plays as a loop,** with its pause control, as one on a frame does; it played as a player with native controls.
 - **An imported image stretched across its frame no longer draws at its own size.** It spans its parent, so the page no longer scrolls sideways; insets the design gave it are reported (`translate.image.stretch`), with the fix in Figma.
 - **An imported box with a background image keeps its rounded corners.** The image now follows the box's radius, as Figma draws it, instead of covering the corners square.
