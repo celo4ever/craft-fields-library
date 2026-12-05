@@ -111,9 +111,9 @@ done
 echo "== performance budgets, measured apart =="
 suite performance --project=chromium --workers=1 specs/P-performance.spec.ts
 
-python3 - "$out" "$sites/browser-$sha.json" "$sha" <<'PY'
+python3 - "$out" "$sites/browser-$sha.json" "$sha" "$e2e/known-failures.json" <<'PY'
 import datetime, json, os, sys
-out, target, sha = sys.argv[1:]
+out, target, sha, known_file = sys.argv[1:]
 def load(name):
     try:
         return json.load(open(os.path.join(out, name + '.json')))
@@ -130,9 +130,16 @@ def tests(data, engine):
     return [pair for s in (data or {}).get('suites', []) for pair in walk(s)]
 def count(data, engine, status):
     return sum(1 for _, test in tests(data, engine) if test.get('status') == status)
+def by_status(data, engine, status):
+    return {(os.path.basename(spec['file']), spec['title']) for spec, test in tests(data, engine) if test.get('status') == status}
+# A failure tests/e2e/known-failures.json names, its engine, spec file and title with its cause, is reported as known and
+# fails nothing; one that passes again is reported so its entry is removed.
+known = json.load(open(known_file)).get('known', []) if os.path.exists(known_file) else []
 engines = {}
 for engine in ('chromium', 'firefox', 'webkit'):
-    row = {'expected': 0, 'unexpected': 0, 'flaky': 0, 'skipped': 0, 'passedAgain': 0, 'missing': []}
+    row = {'expected': 0, 'unexpected': 0, 'flaky': 0, 'skipped': 0, 'passedAgain': 0, 'missing': [], 'known': [], 'knownPassed': []}
+    causes = {(k['file'], k['title']): k['cause'] for k in known if k.get('engine') == engine}
+    passed = set()
     for first_name, again_name in ((f'read-{engine}', f'read-again-{engine}'), (f'write-{engine}', f'write-again-{engine}')):
         first, again = load(first_name), load(again_name)
         if first is None:
@@ -140,13 +147,17 @@ for engine in ('chromium', 'firefox', 'webkit'):
             continue
         for status in ('expected', 'flaky', 'skipped'):
             row[status] += count(first, engine, status)
-        failed = count(first, engine, 'unexpected')
+        failed = by_status(first, engine, 'unexpected')
+        passed |= by_status(first, engine, 'expected')
         if again is not None:
-            still = count(again, engine, 'unexpected')
-            row['passedAgain'] += failed - still
-            row['expected'] += failed - still
+            still = by_status(again, engine, 'unexpected')
+            row['passedAgain'] += len(failed - still)
+            row['expected'] += len(failed - still)
+            passed |= failed - still
             failed = still
-        row['unexpected'] += failed
+        row['known'] += [{'file': f, 'test': title, 'cause': causes[(f, title)]} for f, title in sorted(failed) if (f, title) in causes]
+        row['unexpected'] += sum(1 for key in failed if key not in causes)
+    row['knownPassed'] = [{'file': f, 'test': title} for f, title in sorted(causes) if (f, title) in passed]
     engines[engine] = row
 performance = load('performance')
 budgets = {'passed': count(performance, 'chromium', 'expected'), 'overBudget': [
@@ -172,8 +183,12 @@ ok = all(r['unexpected'] == 0 and not r['missing'] for r in engines.values())
 json.dump({'sha': sha, 'date': datetime.datetime.now().isoformat(timespec='seconds'), 'ok': ok, 'engines': engines,
            'performance': budgets, 'timings': timings}, open(target, 'w'), indent=1)
 for engine, r in engines.items():
-    print(f"{engine}: {r['expected']} passed ({r['passedAgain']} on their second run), {r['unexpected']} failed, {r['flaky']} flaky, {r['skipped']} skipped"
+    print(f"{engine}: {r['expected']} passed ({r['passedAgain']} on their second run), {r['unexpected']} failed, {len(r['known'])} known, {r['flaky']} flaky, {r['skipped']} skipped"
           + (f", no report for {', '.join(r['missing'])}" if r['missing'] else ''))
+    for k in r['known']:
+        print(f"  known: {k['file']} › {k['test']}: {k['cause']}")
+    for k in r['knownPassed']:
+        print(f"  known failure now passes, remove its entry: {k['file']} › {k['test']}")
 print('performance budgets: ' + ('not measured' if budgets is None else f"{budgets['passed']} within, " + (
     '; '.join(o['error'] for o in budgets['overBudget']) or 'none over')))
 print(f"timings, not a gate: {timings['measured']} measured, {len(over)} over" + (

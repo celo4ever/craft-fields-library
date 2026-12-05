@@ -67,10 +67,13 @@ fields-library src`, then `checkout --detach <that branch>`), or the seed fails 
    out in craft-base, so this one must be detached).
 2. A `.ddev/config.yaml` with a different `name:` (`craft-base-e2e`); `ddev start`. With Mutagen (DDEV's default on
    macOS), take `.ddev/mutagen/mutagen.yml` over (delete its `#ddev-generated` line) and add to its ignored paths
-   `/storage/runtime`, `/storage/logs`, `/web/cpresources`, `/plugins/fields-library/tests/e2e/test-results` and
-   `/plugins/fields-library/tests/e2e/playwright-report`, then `ddev mutagen reset && ddev restart`: the suite's burst
-   of writes jams Mutagen's staging otherwise, and Twig fails to write its compiled templates (2026-12-04, the first
-   full run with the engines one after another). `release-suite.sh` refuses a site that still syncs `storage/runtime`.
+   `/storage/runtime`, `/storage/logs`, `/storage/config-deltas`, `/storage/backups`, `/web/cpresources`,
+   `/plugins/fields-library/tests/e2e/test-results` and `/plugins/fields-library/tests/e2e/playwright-report`, then
+   `ddev mutagen reset && ddev restart`: the suite's burst of writes jams Mutagen's staging otherwise, and Twig fails to
+   write its compiled templates (2026-12-04, the first full run with the engines one after another).
+   `release-suite.sh` refuses a site that still syncs `storage/runtime`. And `ddev hostname craft-base-e2e.ddev.site
+   127.0.0.1` (it asks for your password) puts the site in `/etc/hosts`: `*.ddev.site` otherwise resolves through the
+   internet's DNS, so a dropped connection fails a spec with `ERR_INTERNET_DISCONNECTED`.
 3. A `.env` (copy craft-base's, drop `FIGMA_TOKEN`, change `PRIMARY_SITE_URL`/`CRAFT_APP_ID`); `ddev craft
    setup/security-key`.
 4. `FL_E2E_SITE_ROOT=/path/to/craft-base-e2e scripts/fixture-composer.sh`: the fixture site's own Composer file,
