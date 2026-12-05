@@ -14,7 +14,7 @@ To download the whole Brand, click **Export** on the Brand page. The JSON file i
 1. Click **Import…** and choose a Brand file.
 2. Read the list of what loading it changes, one line per part of the Brand, such as `Colours changed: Primary (primary)`, `Text styles: Heading 1, Body` or `Spacing`.
 3. Click **Load Brand**.
-4. To see the new Brand on the site, build its CSS with `npm run build`.
+4. To see the new Brand on the site, build its CSS with `npm run build`, or reload the page while the [dev server](../getting-started/installation.md#develop-with-the-dev-server) runs.
 
 ![Loading a Brand file, with the list of what it changes and the Load Brand button](../images/brand-files-import.png)
 

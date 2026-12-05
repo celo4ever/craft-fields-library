@@ -30,7 +30,7 @@ The importer reads the design again and rebuilds the package from scratch. What 
   php craft fields-library/presets/install
   ```
 
-  It updates the import's stored presets with the new design. Then run `npm run build`, so the site's CSS has any new class.
+  It updates the import's stored presets with the new design. Then run `npm run build`, so the site's CSS has any new class; while the [dev server](../getting-started/installation.md#develop-with-the-dev-server) runs, it does that for you.
 - **Nothing changed.** Every file is `unchanged`, and the output ends with `nothing to install`:
 
   ```text

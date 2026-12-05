@@ -154,4 +154,4 @@ Click **Save**, or press ⌘S (Ctrl+S). **Undo** and **Redo** (⌘Z and ⇧⌘Z)
 Once you save, every block that uses the preset follows it.
 
 > [!NOTE]
-> A change that only uses classes your site's CSS already has shows on the site at once. A value no preset used before shows after your next `npm run build`, because the build adds its class to the CSS.
+> A change that only uses classes your site's CSS already has shows on the site at once. A value no preset used before shows after your next `npm run build`, because the build adds its class to the CSS. While the [dev server](../getting-started/installation.md#develop-with-the-dev-server) runs, it does that for you: save, and the page reloads with the new value.

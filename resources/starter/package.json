@@ -2,6 +2,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "vite",
     "build": "php craft fields-library/brand/export && php craft fields-library/css/export && vite build"
   },
   "devDependencies": {
