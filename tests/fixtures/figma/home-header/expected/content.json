@@ -3,6 +3,12 @@
         "engine": "globals",
         "fields": [
             {
+                "field": "fl_link",
+                "handle": "brandLink",
+                "kit": "link",
+                "label": "Brand link"
+            },
+            {
                 "field": "fl_inline_text",
                 "handle": "logo",
                 "kit": "inlineText",
@@ -55,6 +61,17 @@
     "issues": [],
     "name": "Home · Header",
     "props": {
+        "brandLink": {
+            "box": true,
+            "handle": "brandLink",
+            "kind": "link",
+            "label": "Brand link",
+            "node": "brand",
+            "placeholder": {
+                "label": "Brand",
+                "url": "/"
+            }
+        },
         "gitHub": {
             "handle": "gitHub",
             "kind": "link",

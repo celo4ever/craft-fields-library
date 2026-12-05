@@ -214,9 +214,24 @@ async function shootMenu(bp, width) {
   return { pixels, score: { nodes: Object.keys(nodes).length, withinTolerance: within }, nodes };
 }
 
+// Pre:  id is the render's wrapper (meta.root), at the page's top left
+// Post: the wrapper holds a root that leaves the flow (a header over the first section, C21: fixed, or absolute) at the
+//       root's height, so a shot of the wrapper covers it instead of finding no box; a root in the flow leaves the
+//       wrapper its own height
+const holdRoot = (id) => {
+  const wrapper = document.getElementById(id);
+  const root = wrapper?.firstElementChild;
+  const out = root !== null && root !== undefined && ['fixed', 'absolute'].includes(getComputedStyle(root).position);
+  wrapper.style.position = out ? 'relative' : '';
+  wrapper.style.height = out ? `${root.getBoundingClientRect().height}px` : '';
+};
+
 // Pre:  page has loaded a render, and may just have changed its state (a hover, a tab)
-// Post: resolves once it is drawn and settled (settleIn())
-const settle = (page) => page.evaluate(settleIn);
+// Post: resolves once it is drawn and settled (settleIn()) and its wrapper holds its root (holdRoot())
+const settle = async (page) => {
+  await page.evaluate(settleIn);
+  await page.evaluate(holdRoot, meta.root);
+};
 
 // Pre:  page shows the render at one width
 // Post: returns layoutIn() of it

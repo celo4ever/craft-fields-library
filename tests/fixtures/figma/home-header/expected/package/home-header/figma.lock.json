@@ -77,23 +77,23 @@
         }
     },
     "schema": "figma-lock@1",
-    "snapshot": "6914574502887a19701c2666aa68497f944869d3",
+    "snapshot": "4da6287f29a1059efce651449b2fd66ec841daae",
     "source": {
         "fileKey": "8VW2gunA28l3ZGMtMl1Y9X",
         "fileName": "Fields Library — Editor style guide",
-        "fingerprint": "192bb33d:a635ed1f86fbddd52f7282b3177fa16f9f487b5d",
+        "fingerprint": "192bb33d:e6c76e3d709e52a082e6e0be6f7d2030f1ae84ad",
         "image": "images/490-281.png",
         "images": {
             "base": "images/490-337.png",
             "lg": "images/490-281.png"
         },
-        "lastModified": "2026-12-04T13:21:13Z",
+        "lastModified": "2026-12-05T13:05:31Z",
         "menuImages": {
             "base": "images/490-364.png"
         },
         "nodeId": "490:309",
         "rootName": "Home · Header #nav",
         "variant": "Breakpoint=Desktop, Menu=Closed, Style=On hero, Scroll=Top",
-        "version": "2429131862235784009"
+        "version": "2429470185918727222"
     }
 }

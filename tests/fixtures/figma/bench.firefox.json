@@ -3,7 +3,7 @@
     "area-comparison": {
       "nodes": 273,
       "withinTolerance": 273,
-      "pixelsDiffering": 0.87,
+      "pixelsDiffering": 0.83,
       "hoverPixelsDiffering": null,
       "tabPixelsDiffering": null,
       "itemPixelsDiffering": null,
@@ -57,7 +57,7 @@
     "area-features": {
       "nodes": 84,
       "withinTolerance": 84,
-      "pixelsDiffering": 1.21,
+      "pixelsDiffering": 1.19,
       "hoverPixelsDiffering": null,
       "tabPixelsDiffering": null,
       "itemPixelsDiffering": null,
@@ -378,6 +378,33 @@
       },
       "engine": "firefox"
     },
+    "home-header": {
+      "nodes": 32,
+      "withinTolerance": 32,
+      "pixelsDiffering": 0,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": 0.46,
+      "menuPixelsDiffering": 0.27,
+      "menuNodes": 4,
+      "menuWithinTolerance": 4,
+      "looks": 38,
+      "looksWithin": 38,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 9,
+        "warning": 2,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 7,
+        "translate": 4,
+        "model": 0,
+        "contract": 0
+      },
+      "engine": "firefox"
+    },
     "home-hero": {
       "nodes": 24,
       "withinTolerance": 24,
@@ -462,7 +489,7 @@
     "ilumnia-about": {
       "nodes": 10,
       "withinTolerance": 10,
-      "pixelsDiffering": 0.5,
+      "pixelsDiffering": 0.49,
       "hoverPixelsDiffering": null,
       "tabPixelsDiffering": null,
       "itemPixelsDiffering": null,
@@ -489,7 +516,7 @@
     "ilumnia-footer": {
       "nodes": 57,
       "withinTolerance": 57,
-      "pixelsDiffering": 0.91,
+      "pixelsDiffering": 0.9,
       "hoverPixelsDiffering": null,
       "tabPixelsDiffering": null,
       "itemPixelsDiffering": null,
@@ -520,7 +547,7 @@
       "hoverPixelsDiffering": null,
       "tabPixelsDiffering": null,
       "itemPixelsDiffering": null,
-      "presetPixelsDiffering": 0.8,
+      "presetPixelsDiffering": 0.79,
       "menuPixelsDiffering": null,
       "menuNodes": 0,
       "menuWithinTolerance": 0,
