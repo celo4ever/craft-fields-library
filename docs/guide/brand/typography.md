@@ -50,7 +50,7 @@ A preset can still set a weight, a line height or a letter spacing of its own on
 
 **Typography audit**, at the end of the tab, points out anything worth a second look, such as running text smaller than 16 px.
 
-To see the change on the site, save, then build the site's CSS with `npm run build`.
+To see the change on the site, save, then build the site's CSS with `npm run build`, or reload the page while the [dev server](../getting-started/installation.md#develop-with-the-dev-server) runs.
 
 ## Text marks
 
@@ -74,4 +74,4 @@ The **Styles** menu is CKEditor's. On a site without [CKEditor for Craft](https:
 
 When the Brand was loaded from a Figma file, **From Figma** lists that file's marks too, from its styles named `Marks/…`. You edit them here like your own, and the next load of the file asks whether to keep your change. They can't be removed here, because the file owns them. A mark's **Colour** can also be one of your named colours, white or black.
 
-To see a new mark on the site, save, then build the site's CSS with `npm run build`.
+To see a new mark on the site, save, then build the site's CSS with `npm run build`, or reload the page while the [dev server](../getting-started/installation.md#develop-with-the-dev-server) runs.

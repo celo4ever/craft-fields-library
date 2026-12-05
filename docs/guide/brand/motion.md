@@ -41,4 +41,4 @@ A design tool such as Claude Design exports an animation as CSS. Paste it under 
 
 A message under the button says how many motions were added, and names any rule it left out because its keyframes animate something a motion can't.
 
-To see a change on the site, save, then build the site's CSS with `npm run build`.
+To see a change on the site, save, then build the site's CSS with `npm run build`, or reload the page while the [dev server](../getting-started/installation.md#develop-with-the-dev-server) runs.

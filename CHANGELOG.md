@@ -4,6 +4,9 @@
 
 ## Unreleased
 
+### Added
+- **A saved value shows on the site without a build while you develop.** The Vite helper `fieldsLibraryDev()`, which the front-end starter adds to `vite.config.js`, exports the presets, the Brand and the page templates again whenever they change, so with the dev server running (`npm run dev`) a value saved in the editor reaches the site's CSS and the page reloads by itself. The installation guide's «Develop with the dev server» sets it up, DDEV's included; production still builds with `npm run build`.
+
 ### Changed
 - **The `figma-prepare` skill learns how to move a header over the first section.** The space above the bar goes into the header's top padding, the page composition's header to the page's top, a menu panel under the bar to the header's new bottom, and a Scrolled variant that keeps the bar without that space is drawn on the site by a Move Y in its Scrolled look.
 

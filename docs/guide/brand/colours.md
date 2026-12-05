@@ -62,7 +62,7 @@ Each one is one of your colours, white or black, at an opacity. Page is the page
 
 ## See them on the site
 
-When you save, the Brand's CSS variables are written to your site. To see them on the site, build its CSS:
+When you save, the Brand's CSS variables are written to your site. To see them on the site, build its CSS, or reload the page while the [dev server](../getting-started/installation.md#develop-with-the-dev-server) runs:
 
 ```bash
 npm run build

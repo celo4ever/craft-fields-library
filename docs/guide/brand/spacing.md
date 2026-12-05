@@ -37,4 +37,4 @@ A Figma file's own radii are listed here too (`radius-10` for `radius/10`), and 
 
 Every value is `0` or a number with `px`, `rem`, `em` or `%`. **Spacing audit**, at the bottom, checks that the scale grows step by step and that every value is valid.
 
-To see the change on the site, save, then build the site's CSS with `npm run build`.
+To see the change on the site, save, then build the site's CSS with `npm run build`, or reload the page while the [dev server](../getting-started/installation.md#develop-with-the-dev-server) runs.

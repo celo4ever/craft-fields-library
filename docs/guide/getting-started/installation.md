@@ -70,7 +70,58 @@ The command writes these files:
 > [!TIP]
 > The command never changes a file your site already has. It checks that file instead, and tells you what the plugin needs from it, such as a line to add or an npm command to run. Add the `--dry-run` option to see that list without writing anything.
 
-These files build for production. If you'd rather work with Vite's dev server, the [Vite plugin's documentation](https://nystudio107.com/docs/vite/) explains how.
+These files build for production. While you build the site, work with the dev server instead, as below.
+
+### Develop with the dev server
+
+With Vite's dev server running (`npm run dev`), the site loads its CSS and JavaScript from it, and you never need `npm run build` while you work. The starter's `vite.config.js` adds the plugin's `fieldsLibraryDev()`: whenever you save a preset, the Brand or a page template, or an import changes, it exports them again for the site's CSS and reloads the page. Save, and the new value shows.
+
+To set it up on a site:
+
+1. In `config/vite.php`, use the dev server in development. `checkDevServer` falls back to the built files whenever the dev server isn't running:
+
+   ```php
+   <?php
+   use craft\helpers\App;
+
+   return [
+       'useDevServer' => App::env('CRAFT_ENVIRONMENT') === 'dev',
+       'manifestPath' => '@webroot/dist/manifest.json',
+       'devServerPublic' => App::env('PRIMARY_SITE_URL') . ':3001',
+       'serverPublic' => '@web/dist',
+       'devServerInternal' => 'http://localhost:3000',
+       'checkDevServer' => true,
+   ];
+   ```
+
+2. In `vite.config.js`, serve from the root and on the port the site reaches:
+
+   ```js
+   export default defineConfig(({ command }) => ({
+     base: command === 'serve' ? '' : '/dist/',
+     plugins: [tailwindcss(), publishedAssets(), fieldsLibraryDev()],
+     server: { host: '0.0.0.0', port: 3000, strictPort: true, origin: `${process.env.DDEV_PRIMARY_URL}:3000` },
+     // build: as the starter has it
+   }));
+   ```
+
+3. With DDEV, open the port and start the dev server with the project, in `.ddev/config.vite.yaml`, then run `ddev restart`:
+
+   ```yaml
+   web_extra_exposed_ports:
+     - name: vite
+       container_port: 3000
+       http_port: 3000
+       https_port: 3001
+   web_extra_daemons:
+     - name: vite
+       command: npm run dev
+       directory: /var/www/html
+   ```
+
+   The dev server then runs in DDEV's web container, where `php craft` reaches your site, as the exports need.
+
+Production doesn't change: your deploy runs `npm run build`, and `fieldsLibraryDev()` takes no part in it.
 
 ## 3. Build
 
