@@ -255,8 +255,10 @@ def publish(version, sha):
 
     clean = 'No pending project config YAML changes' in run(['ddev', 'craft', 'project-config/diff'], cwd=SITE)
     dump = os.path.join('storage', 'upgrade-replay', f'v{version}.sql.gz')
-    dumped = clean and run(['ddev', 'export-db', f'--file={dump}'], cwd=SITE) != '' and os.path.exists(os.path.join(SITE, dump))
-    print(f"{'PASS' if dumped else 'FAIL'}  dump: " + (dump if dumped else 'Project Config differs from the database; export it once they agree'))
+    # ddev export-db prints nothing on success, so its exit code and the file it wrote are the evidence.
+    dumped = clean and succeeds(['ddev', 'export-db', f'--file={dump}'], cwd=SITE) and os.path.exists(os.path.join(SITE, dump))
+    print(f"{'PASS' if dumped else 'FAIL'}  dump: " + (dump if dumped else f'ddev export-db failed to write {dump}' if clean
+                                                       else 'Project Config differs from the database; export it once they agree'))
     schema = re.search(r"schemaVersion = '([0-9.]+)'", git('show', f'{sha}:src/BaseFields.php'))
     craft = re.search(r'versions : \* (\S+)', run(['ddev', 'composer', 'show', 'craftcms/cms'], cwd=SITE))
     print(f"INFO  UPGRADES.md §2 row: | `v{version}` | {schema.group(1) if schema else '?'} | {craft.group(1) if craft else '?'} | "
