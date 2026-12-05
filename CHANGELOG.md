@@ -2,6 +2,12 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Fixed
+- **No flash of unstyled page while the dev server runs.** The front-end starter's layout loads the stylesheet from the dev server before its script, whose CSS arrives only once it runs; the installation guide shows the line for an existing layout.
+- **Presets from git reach the site's CSS while the dev server runs.** `fieldsLibraryDev()` also exports once `craft up` applies a change that came through git (a pull, a checkout), which it used to export before the change reached the database.
+
 ## 1.2.0 - 2026-12-05
 
 ### Added

@@ -6,6 +6,8 @@
     <title>{% block title %}{{ siteName }}{% endblock %}</title>
     {{ fl.brandFonts() }}
     {{ fl.favicon() }}
+    {# The dev server's JS injects the CSS once it runs, so the page would first be drawn bare: the stylesheet itself first. #}
+    {% if craft.vite.devServerRunning() %}<link rel="stylesheet" href="{{ craft.vite.asset('src/css/app.css') }}">{% endif %}
     {# false: the CSS loads before the first paint, so the page never shifts when it arrives. #}
     {{ craft.vite.script('src/js/app.js', false) }}
   </head>
