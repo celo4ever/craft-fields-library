@@ -176,7 +176,9 @@ def check(version):
     checks.add('test sites', data.get('ok') and set(sites) <= set(passed),
                f"{os.path.basename(report)}: {', '.join(passed) or 'missing'}")
 
-    dumps = sorted(glob.glob(os.path.join(SITE, 'storage', 'upgrade-replay', 'v*.sql.gz')))
+    # A published version's dump is named after it (v1.0.0.sql.gz, v1.1.0-beta.1.sql.gz); a development one is not.
+    dumps = sorted(d for d in glob.glob(os.path.join(SITE, 'storage', 'upgrade-replay', 'v*.sql.gz'))
+                   if re.fullmatch(r'v\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?\.sql\.gz', os.path.basename(d)))
     replays = []
     for dump in dumps:
         path = dump[:-len('.sql.gz')] + '.json'
@@ -190,7 +192,7 @@ def check(version):
     budgets = browser.get('performance') or {}
     timings = browser.get('timings') or {}
     checks.add('browser suite', browser.get('ok'), f"{os.path.basename(path)}: " + (
-        ', '.join(f"{e} {r.get('expected', 0)} passed, {r.get('unexpected', 0)} failed" for e, r in browser.get('engines', {}).items()) or 'missing')
+        ', '.join(f"{e} {r.get('expected', 0)} passed, {r.get('unexpected', 0)} failed" + (f", {len(r['known'])} known" if r.get('known') else '') for e, r in browser.get('engines', {}).items()) or 'missing')
         + (f"; performance budgets, not a gate: {budgets.get('passed', 0)} within, {len(budgets.get('overBudget', []))} over" if budgets else '')
         + (f"; timings, not a gate: {timings.get('measured', 0)} measured, {len(timings.get('over', []))} over" if timings else ''))
     return checks, sha
