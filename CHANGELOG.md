@@ -2,6 +2,14 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Changed
+- **The `figma-prepare` skill learns how to move a header over the first section.** The space above the bar goes into the header's top padding, the page composition's header to the page's top, a menu panel under the bar to the header's new bottom, and a Scrolled variant that keeps the bar without that space is drawn on the site by a Move Y in its Scrolled look.
+
+### Fixed
+- **`figma-verify` measures a header laid over the first section.** A header that leaves the page's flow (`CMS: overlay`, fixed or absolute) rendered in a box of no height, so Verify found nothing to shoot and stopped; it now shoots and measures the header as it does any component.
+
 ## 1.1.0 - 2026-12-05
 
 ### Added

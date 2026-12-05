@@ -161,7 +161,7 @@
                     "paddingTop": "space-20",
                     "position": "absolute",
                     "right": "0",
-                    "top": "78px",
+                    "top": "88px",
                     "transition": "opacity",
                     "transitionBehavior": "discrete",
                     "transitionDuration": "200",
@@ -200,11 +200,16 @@
                     },
                     "containerDisplay": "flex",
                     "flexDirection": "column",
-                    "paddingY": {
+                    "insetX": "0",
+                    "paddingBottom": {
                         "base": "space-10",
                         "lg": "space-12"
                     },
-                    "position": "sticky",
+                    "paddingTop": {
+                        "base": "space-20",
+                        "lg": "space-38"
+                    },
+                    "position": "fixed",
                     "top": "0",
                     "transition": "all",
                     "transitionDuration": "200",

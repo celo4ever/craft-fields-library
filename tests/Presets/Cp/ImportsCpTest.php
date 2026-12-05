@@ -192,7 +192,7 @@ describe('the boot payload of the two sections', function () {
             ->and($boot['imports'])->toHaveCount(1)
             ->and($boot['imports'][0]['fileKey'])->toBe(FL_IP_KEY)
             ->and($boot['imports'][0]['name'])->toBe('Fields Library — Editor style guide')
-            ->and($boot['imports'][0]['lastModified'])->toBe('2026-12-04T13:21:13Z')
+            ->and($boot['imports'][0]['lastModified'])->toBe('2026-12-05T13:05:31Z')
             ->and($boot['imports'][0]['openReviews'])->toBe(2)
             ->and(array_count_values(array_column($boot['imports'][0]['components'], 'category')))->toBe(['modules' => 4, 'globals' => 3])
             ->and(array_column($boot['reviews'], 'presetUid'))->toBe(['a', 'b', 'd']);

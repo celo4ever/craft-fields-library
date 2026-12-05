@@ -30,7 +30,7 @@
     "area-cta": {
       "nodes": 15,
       "withinTolerance": 15,
-      "pixelsDiffering": 0.98,
+      "pixelsDiffering": 0.97,
       "hoverPixelsDiffering": null,
       "tabPixelsDiffering": null,
       "itemPixelsDiffering": null,
@@ -84,7 +84,7 @@
     "area-footer": {
       "nodes": 36,
       "withinTolerance": 36,
-      "pixelsDiffering": 0.66,
+      "pixelsDiffering": 0.63,
       "hoverPixelsDiffering": null,
       "tabPixelsDiffering": null,
       "itemPixelsDiffering": null,
@@ -192,7 +192,7 @@
     "area-logos": {
       "nodes": 45,
       "withinTolerance": 45,
-      "pixelsDiffering": 0.12,
+      "pixelsDiffering": 0.09,
       "hoverPixelsDiffering": null,
       "tabPixelsDiffering": null,
       "itemPixelsDiffering": null,
@@ -327,7 +327,7 @@
     "home-entries": {
       "nodes": 34,
       "withinTolerance": 30,
-      "pixelsDiffering": 4.24,
+      "pixelsDiffering": 4.22,
       "hoverPixelsDiffering": null,
       "tabPixelsDiffering": null,
       "itemPixelsDiffering": null,
@@ -378,10 +378,37 @@
       },
       "engine": "webkit"
     },
+    "home-header": {
+      "nodes": 32,
+      "withinTolerance": 32,
+      "pixelsDiffering": 0.01,
+      "hoverPixelsDiffering": null,
+      "tabPixelsDiffering": null,
+      "itemPixelsDiffering": null,
+      "presetPixelsDiffering": 0.86,
+      "menuPixelsDiffering": 0.34,
+      "menuNodes": 4,
+      "menuWithinTolerance": 4,
+      "looks": 38,
+      "looksWithin": 38,
+      "rangeProblems": 0,
+      "issues": {
+        "info": 9,
+        "warning": 2,
+        "error": 0
+      },
+      "byModule": {
+        "interpret": 7,
+        "translate": 4,
+        "model": 0,
+        "contract": 0
+      },
+      "engine": "webkit"
+    },
     "home-hero": {
       "nodes": 24,
       "withinTolerance": 24,
-      "pixelsDiffering": 1.02,
+      "pixelsDiffering": 0.98,
       "hoverPixelsDiffering": null,
       "tabPixelsDiffering": null,
       "itemPixelsDiffering": null,
@@ -408,7 +435,7 @@
     "home-nav": {
       "nodes": 26,
       "withinTolerance": 26,
-      "pixelsDiffering": 2,
+      "pixelsDiffering": 2.05,
       "hoverPixelsDiffering": null,
       "tabPixelsDiffering": null,
       "itemPixelsDiffering": null,
@@ -462,7 +489,7 @@
     "ilumnia-about": {
       "nodes": 10,
       "withinTolerance": 10,
-      "pixelsDiffering": 1.09,
+      "pixelsDiffering": 0.99,
       "hoverPixelsDiffering": null,
       "tabPixelsDiffering": null,
       "itemPixelsDiffering": null,
@@ -520,7 +547,7 @@
       "hoverPixelsDiffering": null,
       "tabPixelsDiffering": null,
       "itemPixelsDiffering": null,
-      "presetPixelsDiffering": 1.83,
+      "presetPixelsDiffering": 1.82,
       "menuPixelsDiffering": null,
       "menuNodes": 0,
       "menuWithinTolerance": 0,
@@ -651,9 +678,9 @@
     "ilumnia-steps": {
       "nodes": 158,
       "withinTolerance": 158,
-      "pixelsDiffering": 1.2,
+      "pixelsDiffering": 1.21,
       "hoverPixelsDiffering": null,
-      "tabPixelsDiffering": 1.2,
+      "tabPixelsDiffering": 1.21,
       "itemPixelsDiffering": null,
       "presetPixelsDiffering": null,
       "menuPixelsDiffering": null,
@@ -732,7 +759,7 @@
     "kit-overlay": {
       "nodes": 14,
       "withinTolerance": 14,
-      "pixelsDiffering": 2.94,
+      "pixelsDiffering": 2.93,
       "hoverPixelsDiffering": null,
       "tabPixelsDiffering": null,
       "itemPixelsDiffering": null,

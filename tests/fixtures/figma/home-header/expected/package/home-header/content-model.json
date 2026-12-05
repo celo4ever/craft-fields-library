@@ -3,6 +3,13 @@
     "engine": "globals",
     "fields": [
         {
+            "field": "fl_link",
+            "handle": "brandLink",
+            "kit": "link",
+            "label": "Brand link",
+            "uid": "0ea65acd-25a1-4eaf-8cd7-065b3e873b91"
+        },
+        {
             "field": "fl_inline_text",
             "handle": "logo",
             "kit": "inlineText",

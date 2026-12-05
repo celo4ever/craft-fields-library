@@ -16,6 +16,15 @@ return [
         'global' => 'fl_home_header.fl_home_header_dropdown',
     ],
     'props' => [
+        'brandLink' => [
+            'type' => 'link',
+            'label' => 'Brand link',
+            'source' => 'brandLink',
+            'placeholder' => [
+                'label' => 'Brand',
+                'url' => '/',
+            ],
+        ],
         'gitHub' => [
             'use' => 'button',
             'source' => 'gitHub',
