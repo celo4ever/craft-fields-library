@@ -4,6 +4,9 @@
 
 ## Unreleased
 
+### Added
+- **A Figma header that sheds the space above its bar once scrolled imports as it scrolls.** When a header's Scrolled variant has a smaller top padding than its Top one, as a header laid over the first section draws the space above its bar, the import moves the header up by the difference once the page has scrolled, so the bar shows at its Scrolled height. Until now the padding stayed as at the top, with a warning. Any other padding change once scrolled is the warning `translate.scroll.padding`.
+
 ### Fixed
 - **No flash of unstyled page while the dev server runs.** The front-end starter's layout loads the stylesheet from the dev server before its script, whose CSS arrives only once it runs; the installation guide shows the line for an existing layout.
 - **Presets from git reach the site's CSS while the dev server runs.** `fieldsLibraryDev()` also exports once `craft up` applies a change that came through git (a pull, a checkout), which it used to export before the change reached the database.

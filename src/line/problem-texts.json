@@ -644,6 +644,11 @@
         "fix": "Remove the turn, or bake it into an image or icon.",
         "warning": null
     },
+    "translate.scroll.padding": {
+        "what": "The header's `Scrolled` variant changes its padding other than a smaller top, such as its bottom or its sides. The site only moves the header up by the space it sheds above the bar, so the rest stays as at the top.",
+        "fix": "Change only the top padding in the `Scrolled` variant, to shed the space above the bar.",
+        "warning": null
+    },
     "translate.shadow.color": {
         "what": "A note that the registry's shadows are black, and this one isn't.",
         "fix": null,

@@ -213,6 +213,10 @@
                     "top": "0",
                     "transition": "all",
                     "transitionDuration": "200",
+                    "translateY": {
+                        "lg:scrolled": "-26px",
+                        "scrolled": "-10px"
+                    },
                     "zIndex": "50"
                 }
             },

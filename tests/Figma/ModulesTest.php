@@ -2844,14 +2844,15 @@ describe('a header that scrolls (C19)', function () use ($text) {
     // A header set «Header #nav» (CMS: global): Breakpoint Desktop | Mobile × Scroll Top | Scrolled. The bar holds a
     // logo and a «Links» frame; its Scrolled variants paint the bar white. $options are the Scroll property's;
     // $description the set's; $scrolledExtra a layer only the Scrolled variants add; $linksFill a fill the Scrolled
-    // variants give «Links».
-    $header = static function (array $options = ['Top', 'Scrolled'], string $description = 'CMS: global', ?array $scrolledExtra = null, ?array $linksFill = null) use ($text): array {
+    // variants give «Links»; $padding the bar's [top, bottom] padding {Top, Scrolled} by Breakpoint, none by default.
+    $header = static function (array $options = ['Top', 'Scrolled'], string $description = 'CMS: global', ?array $scrolledExtra = null, ?array $linksFill = null, array $padding = []) use ($text): array {
         $white = [['type' => 'SOLID', 'color' => ['r' => 1, 'g' => 1, 'b' => 1, 'a' => 1], 'boundVariables' => ['color' => ['type' => 'VARIABLE_ALIAS', 'id' => 'V:white']]]];
-        $variant = static function (string $id, string $breakpoint, string $scroll, int $width) use ($text, $options, $white, $scrolledExtra, $linksFill): array {
+        $variant = static function (string $id, string $breakpoint, string $scroll, int $width) use ($text, $options, $white, $scrolledExtra, $linksFill, $padding): array {
             $scrolled = $scroll === $options[1];
             $links = fl_fg_node('FRAME', 'Links', ['layoutMode' => 'HORIZONTAL', 'itemSpacing' => 24] + ($scrolled && $linksFill !== null ? ['fills' => $linksFill] : []), [$text('About', 'About', 14)], [0, 0, 120, 20]);
             $children = [$text('Logo', 'Brand', 24), $links, ...($scrolled && $scrolledExtra !== null ? [$scrolledExtra] : [])];
-            $tree = fl_fg_node('COMPONENT', "Breakpoint={$breakpoint}, Scroll={$scroll}", ['layoutMode' => 'HORIZONTAL', 'primaryAxisAlignItems' => 'SPACE_BETWEEN', 'counterAxisAlignItems' => 'CENTER'] + ($scrolled ? ['fills' => $white] : []), $children, [0, 0, $width, 72]);
+            [$top, $bottom] = $padding[$breakpoint][$scrolled ? 'Scrolled' : 'Top'] ?? [0, 0];
+            $tree = fl_fg_node('COMPONENT', "Breakpoint={$breakpoint}, Scroll={$scroll}", ['layoutMode' => 'HORIZONTAL', 'primaryAxisAlignItems' => 'SPACE_BETWEEN', 'counterAxisAlignItems' => 'CENTER', 'paddingTop' => $top, 'paddingBottom' => $bottom] + ($scrolled ? ['fills' => $white] : []), $children, [0, 0, $width, 72 + $top + $bottom]);
             $tree['id'] = $id;
 
             return ['nodeId' => $id, 'name' => $tree['name'], 'properties' => ['Breakpoint' => $breakpoint, 'Scroll' => $scroll], 'image' => 'images/' . str_replace(':', '-', $id) . '.png', 'tree' => SnapshotBuilder::trim(fl_fg_declare($tree))];
@@ -2905,6 +2906,26 @@ describe('a header that scrolls (C19)', function () use ($text) {
             ->and($root)->not->toHaveKey('translateY')
             ->and($hiding['translateY'])->toBe(['scrollHidden' => '-full'])
             ->and($hiding)->toMatchArray(['transition' => 'all', 'transitionDuration' => '300']);
+    });
+
+    it('moves a header that sheds the space above its bar once scrolled up by it, at each version (C21)', function () use ($header, $errors) {
+        $structure = (new Interpreter())->interpret($header(padding: ['Desktop' => ['Top' => [40, 12], 'Scrolled' => [12, 12]], 'Mobile' => ['Top' => [24, 8], 'Scrolled' => [8, 8]]]), 'header', 'Header');
+        $root = fl_fg_styles($structure)['section'];
+        $geometry = array_filter($structure['issues'], static fn (array $i): bool => $i['code'] === 'interpret.look.geometry');
+
+        expect($root['translateY'])->toBe(['scrolled' => '-16px', 'lg:scrolled' => '-28px'])
+            ->and($root['paddingTop'])->toBe(['base' => 'space-24', 'lg' => 'space-40'])
+            ->and($geometry)->toBe([]);
+    });
+
+    it('warns of any other padding a header changes once scrolled, which stays as at the top', function () use ($header) {
+        $structure = (new Interpreter())->interpret($header(padding: ['Desktop' => ['Top' => [12, 12], 'Scrolled' => [12, 4]], 'Mobile' => ['Top' => [10, 10], 'Scrolled' => [10, 10]]]), 'header', 'Header');
+        $translator = fl_fg_translator();
+        $styles = $translator->translate($structure);
+        $codes = array_column($styles['issues'] ?? [], 'code');
+
+        expect($styles['nodes']['section']['style'])->not->toHaveKey('translateY')
+            ->and($codes)->toContain('translate.scroll.padding');
     });
 
     it('builds the nav\'s hooks on the root, its two distances as options of its presets, and its states', function () use ($header) {
