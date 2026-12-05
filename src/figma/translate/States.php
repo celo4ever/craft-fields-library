@@ -116,6 +116,28 @@ final class States
         }
     }
 
+    // Pre:  $padding is a header's own padding {from, to} at the top and once scrolled at $bp, each [top, right, bottom,
+    //       left] in px (Interpret's scrolled padding, C19)
+    // Post: a header that sheds only space above it once scrolled (a lower top padding, C21's space above the bar)
+    //       moves up by the difference in its Scrolled look at $bp (translateY, scroll.shed), the bar keeping its height
+    //       on screen as the Scrolled variant draws it, since padding takes no Scrolled state; any other change of its
+    //       padding is the warning translate.scroll.padding, and stays as at the top
+    public function shed(string $id, NodeStyle $out, string $bp, array $padding): void
+    {
+        [$from, $to] = [$padding['from'], $padding['to']];
+        $lower = $from[0] - $to[0];
+        $kept = abs($from[1] - $to[1]) < 0.5 && abs($from[2] - $to[2]) < 0.5 && abs($from[3] - $to[3]) < 0.5;
+        if ($lower >= 0.5 && $kept) {
+            $key = StateLook::at($bp, 'scrolled');
+            $value = '-' . rtrim(rtrim(number_format($lower, 2, '.', ''), '0'), '.') . 'px';
+            $out->style['translateY'] = self::withState($out->style['translateY'] ?? null, $key, $value);
+            $out->decide($key, 'translateY', $value, 'scroll.shed', $padding, $lower);
+
+            return;
+        }
+        $this->issues->add('translate.scroll.padding', Issues::WARNING, $id, 'Once the page has scrolled, the header\'s padding changes other than a smaller top: only space shed above the bar is drawn (a move up), so the rest stays as at the top.', ['breakpoint' => $bp, 'from' => $from, 'to' => $to]);
+    }
+
     // Pre:  $node shows only on the component's hover (Interpret's hoverOnly, P9); $timing is the component's hover
     //       prototype, or null
     // Post: the node is transparent until its component is hovered: opacity 0, and its own opacity (else 100) under

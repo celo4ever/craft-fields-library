@@ -1621,6 +1621,28 @@
                     "value": "200"
                 },
                 {
+                    "breakpoint": "scrolled",
+                    "delta": null,
+                    "figma": {
+                        "from": [
+                            20.0,
+                            0.0,
+                            10.0,
+                            0.0
+                        ],
+                        "to": [
+                            10.0,
+                            0.0,
+                            10.0,
+                            0.0
+                        ]
+                    },
+                    "group": "translateY",
+                    "measure": 10.0,
+                    "rule": "scroll.shed",
+                    "value": "-10px"
+                },
+                {
                     "breakpoint": "lg:scrolled",
                     "delta": 0.0,
                     "figma": "#10162b",
@@ -1628,6 +1650,28 @@
                     "measure": "#10162b",
                     "rule": "figma.variable",
                     "value": "navy-bg"
+                },
+                {
+                    "breakpoint": "lg:scrolled",
+                    "delta": null,
+                    "figma": {
+                        "from": [
+                            38.0,
+                            0.0,
+                            12.0,
+                            0.0
+                        ],
+                        "to": [
+                            12.0,
+                            0.0,
+                            12.0,
+                            0.0
+                        ]
+                    },
+                    "group": "translateY",
+                    "measure": 26.0,
+                    "rule": "scroll.shed",
+                    "value": "-26px"
                 }
             ],
             "profile": "tag:div",
@@ -1653,6 +1697,10 @@
                 "top": "0",
                 "transition": "all",
                 "transitionDuration": "200",
+                "translateY": {
+                    "lg:scrolled": "-26px",
+                    "scrolled": "-10px"
+                },
                 "zIndex": "50"
             }
         },

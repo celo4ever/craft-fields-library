@@ -81,9 +81,10 @@ final class Scroll
 
     // Pre:  $nodes are the structure's nodes by id over $tree; $scroll is read()'s result, whose layers $tree holds;
     //       $snapshot their snapshot
-    // Post: returns $nodes where the root has 'scrolled' {<bp>: {breakpoint, figmaId, …Looks::diff()}} at each version
-    //       its Scrolled variant changes it; what a Scrolled variant changes on another layer is the warning
-    //       interpret.scroll.look (the runtime marks the header only), and a change no look draws (a size, a padding)
+    // Post: returns $nodes where the root has 'scrolled' {<bp>: {breakpoint, figmaId, …Looks::diff(), padding?}} at each
+    //       version its Scrolled variant changes it, padding {from, to} its padding [top, right, bottom, left] at the top
+    //       and once scrolled when they differ; what a Scrolled variant changes on another layer is the warning
+    //       interpret.scroll.look (the runtime marks the header only), and a change no look draws (a size, a layout)
     //       interpret.look.geometry
     public static function mark(array $nodes, LayerTree $tree, array $scroll, array $snapshot, Issues $issues): array
     {
@@ -99,10 +100,17 @@ final class Scroll
                 }
                 $diff = Looks::diff($nodes[$id], $default, $changed, $snapshot);
                 if ($nodes[$id]['parent'] === null) {
+                    $what = Looks::geometry($default, $changed);
+                    // The header's own padding once scrolled is recorded as Figma draws it (a bar that sheds the space
+                    // above it, C21): Translate decides what of it the Scrolled look can draw.
+                    if (in_array('padding', $what, true)) {
+                        $diff['padding'] = ['from' => Normalize::layout($default['node'])['padding'], 'to' => Normalize::layout($changed['node'])['padding']];
+                        $what = array_values(array_diff($what, ['padding']));
+                    }
                     if ($diff !== []) {
                         $nodes[$id]['scrolled'][(string) $bp] = ['breakpoint' => (string) $bp, 'figmaId' => $changed['figmaId']] + $diff;
                     }
-                    if (($what = Looks::geometry($default, $changed)) !== []) {
+                    if ($what !== []) {
                         $geometry[$id] = ['label' => $nodes[$id]['label'], 'what' => $what];
                     }
                 } elseif ($diff !== [] || Looks::geometry($default, $changed) !== []) {

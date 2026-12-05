@@ -522,6 +522,9 @@ final class Translator
         foreach (Versions::BREAKPOINT_ORDER as $bp) {
             if (is_array($node['scrolled'][$bp] ?? null)) {
                 $this->look(['scrolledAt' => $node['scrolled'][$bp]] + $node, $values, $out, StateLook::scrolled($bp));
+                if (isset($node['scrolled'][$bp]['padding'])) {
+                    $this->states->shed($node['id'], $out, $bp, $node['scrolled'][$bp]['padding']);
+                }
             }
         }
         if (is_array($node['hover'] ?? null)) {
