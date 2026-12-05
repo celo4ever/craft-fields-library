@@ -2,7 +2,7 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
-## Unreleased
+## 1.2.0 - 2026-12-05
 
 ### Added
 - **A saved value shows on the site without a build while you develop.** The Vite helper `fieldsLibraryDev()`, which the front-end starter adds to `vite.config.js`, exports the presets, the Brand and the page templates again whenever they change, so with the dev server running (`npm run dev`) a value saved in the editor reaches the site's CSS and the page reloads by itself. The installation guide's «Develop with the dev server» sets it up, DDEV's included; production still builds with `npm run build`.

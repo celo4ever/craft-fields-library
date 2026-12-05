@@ -2,6 +2,14 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
+## 1.2.0 — 2026-12-05
+
+While you build a site, a value you save shows on it without a build.
+
+- **No build while you develop.** With Vite's dev server running, saving a preset, the Brand or a page template exports them again for the site's CSS and reloads the page, so a value no preset used before shows at once. The front-end starter adds the plugin's `fieldsLibraryDev()` to `vite.config.js` and a `dev` script. [Develop with the dev server](../getting-started/installation.md#develop-with-the-dev-server) sets it up, DDEV's included. Production still builds with `npm run build`.
+- **The `figma-verify` tool measures a header laid over the first section.** A header with `CMS: overlay` left the page's flow, so the tool found nothing to shoot and stopped; it now measures it as any component.
+- **The `figma-prepare` skill learns how to move a header over the first section:** where the space above the bar goes, and what a Scrolled variant that sheds it needs on the site.
+
 ## 1.1.0 — 2026-12-05
 
 Imports from Figma read more of a design, the editor finds a setting by its name, and reviews speak plainly. It requires Craft CMS 5.12.3 or later.

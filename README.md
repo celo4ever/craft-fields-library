@@ -113,7 +113,7 @@ The command writes these files:
 
 The command never changes a file your site already has. It checks that file instead, and tells you what the plugin needs from it, such as a line to add or an npm command to run. Add the `--dry-run` option to see that list without writing anything. The files themselves are in [`resources/starter/`](resources/starter/), if you'd like to read them first.
 
-These files build for production. If you'd rather work with Vite's dev server, the [Vite plugin's documentation](https://nystudio107.com/docs/vite/) explains how.
+These files build for production. While you build the site, run Vite's dev server instead: a value you save in the editor then shows without a build. The guide's [Develop with the dev server](docs/guide/getting-started/installation.md#develop-with-the-dev-server) sets it up.
 
 ### 3. Build
 
