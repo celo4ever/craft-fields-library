@@ -121,6 +121,15 @@ To set it up on a site:
 
    The dev server then runs in DDEV's web container, where `php craft` reaches your site, as the exports need.
 
+4. In your layout, load the stylesheet before the script while the dev server runs, as the starter's `_layout.twig` does. The dev server's JavaScript adds the CSS only once it runs, so without this line the page shows unstyled for a moment on every load:
+
+   ```twig
+   {% if craft.vite.devServerRunning() %}<link rel="stylesheet" href="{{ craft.vite.asset('src/css/app.css') }}">{% endif %}
+   {{ craft.vite.script('src/js/app.js', false) }}
+   ```
+
+Presets that reach you through git, after a `git pull`, show once you run `php craft up`: the dev server exports them as soon as Craft applies them.
+
 Production doesn't change: your deploy runs `npm run build`, and `fieldsLibraryDev()` takes no part in it.
 
 ## 3. Build

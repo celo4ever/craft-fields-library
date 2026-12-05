@@ -48,7 +48,7 @@ describe('the dev server exports the site CSS\'s sources as they change (dev-pre
     const { plugin, watcher } = serve();
 
     expect(plugin.apply).toBe('serve');
-    expect(watcher.added).toEqual(['/site/config/project/fieldsLibrary', '/site/fields-library/components']);
+    expect(watcher.added).toEqual(['/site/config/project/fieldsLibrary', '/site/fields-library/components', '/site/storage/config-deltas']);
   });
 
   it('runs the Brand and CSS exports once for a burst of saves, in the build\'s order, then reloads the page', async () => {
@@ -62,6 +62,15 @@ describe('the dev server exports the site CSS\'s sources as they change (dev-pre
       { command: 'php craft fields-library/brand/export', cwd: '/site' },
       { command: 'php craft fields-library/css/export', cwd: '/site' },
     ]);
+    expect(sent).toEqual([{ type: 'full-reload' }]);
+  });
+
+  it('exports once craft up applies a change from git: Craft records it in storage/config-deltas', async () => {
+    const { watcher, runs, sent } = serve();
+    watcher.emit('change', '/site/storage/config-deltas/delta.yaml');
+    await settled();
+
+    expect(runs.map((r) => r.command)).toEqual(['php craft fields-library/brand/export', 'php craft fields-library/css/export']);
     expect(sent).toEqual([{ type: 'full-reload' }]);
   });
 

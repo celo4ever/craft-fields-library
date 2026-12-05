@@ -7,8 +7,9 @@
 import { execFile } from 'node:child_process';
 import { join, sep } from 'node:path';
 
-// What the exports read, relative to the project root.
-const SOURCES = ['config/project/fieldsLibrary', 'fields-library/components'];
+// What the exports read, relative to the project root, and Craft's record of each Project Config change that reached
+// the database (storage/config-deltas): a change from git (a pull, a checkout) reaches it only once craft up applies it.
+const SOURCES = ['config/project/fieldsLibrary', 'fields-library/components', 'storage/config-deltas'];
 // The exports the site's `npm run build` runs before Vite, in its order.
 const EXPORTS = [['fields-library/brand/export'], ['fields-library/css/export']];
 // A save writes several files at once (an import writes dozens): the exports run once they settle.
@@ -32,8 +33,8 @@ function exec(args, cwd) {
 /**
  * @pre Used as a plugin of the site's Vite config; the dev server runs where `craft` reaches the site (with DDEV, in
  *      its web container).
- * @post Under `vite` (serve) only: once a change under config/project/fieldsLibrary/ or fields-library/components/
- *       settles, runs the Brand and CSS exports in order, then reloads the pages the dev server serves; a failed export
+ * @post Under `vite` (serve) only: once a change under config/project/fieldsLibrary/, fields-library/components/ or
+ *       storage/config-deltas/ settles, runs the Brand and CSS exports in order, then reloads the pages the dev server serves; a failed export
  *       is logged with its command and output, the next ones skipped, and the server keeps running. A change while the
  *       exports run makes them run once more after.
  * @param {{craft?: string[], root?: string, run?: (args: string[], cwd: string) => Promise<{ok: boolean, output: string}>}} [options]
