@@ -14,10 +14,10 @@ function serve(outcomes = [], options = {}) {
   watcher.added = [];
   watcher.add = (paths) => watcher.added.push(...paths);
   const runs = [];
-  const log = { info: [], error: [] };
+  const log = { info: [], warn: [], error: [] };
   const sent = [];
   const server = {
-    config: { root: '/site', logger: { info: (m) => log.info.push(m), error: (m) => log.error.push(m) } },
+    config: { root: '/site', logger: { info: (m) => log.info.push(m), warn: (m) => log.warn.push(m), error: (m) => log.error.push(m) } },
     watcher,
     ws: { send: (payload) => sent.push(payload) },
   };
@@ -99,6 +99,20 @@ describe('the dev server exports the site CSS\'s sources as they change (dev-pre
     await settled();
 
     expect(runs).toHaveLength(3);
+    expect(sent).toEqual([{ type: 'full-reload' }]);
+  });
+
+  it('reloads, with a warning naming them, when the CSS export wrote its files though some presets do not compile', async () => {
+    const { watcher, runs, log, sent } = serve([
+      { ok: true, output: '' },
+      { ok: false, output: 'Presets 3, nodes 9, tokens 7\nWrote /site/src/css/_fl-safelist.txt\nDoes not compile: abc button: style.textStyle: Unknown value "h4"' },
+    ]);
+    watcher.emit('change', '/site/config/project/fieldsLibrary/componentPresets/nav/a.yaml');
+    await settled();
+
+    expect(runs).toHaveLength(2);
+    expect(log.error).toEqual([]);
+    expect(log.warn[0]).toContain('Does not compile: abc button');
     expect(sent).toEqual([{ type: 'full-reload' }]);
   });
 

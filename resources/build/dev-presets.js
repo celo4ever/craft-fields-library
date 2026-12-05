@@ -34,9 +34,10 @@ function exec(args, cwd) {
  * @pre Used as a plugin of the site's Vite config; the dev server runs where `craft` reaches the site (with DDEV, in
  *      its web container).
  * @post Under `vite` (serve) only: once a change under config/project/fieldsLibrary/, fields-library/components/ or
- *       storage/config-deltas/ settles, runs the Brand and CSS exports in order, then reloads the pages the dev server serves; a failed export
- *       is logged with its command and output, the next ones skipped, and the server keeps running. A change while the
- *       exports run makes them run once more after.
+ *       storage/config-deltas/ settles, runs the Brand and CSS exports in order, then reloads the pages the dev server
+ *       serves; an export that wrote its files though some presets do not compile is a warning naming them; a failed
+ *       export is logged with its command and output, the next ones skipped, and the server keeps running. A change
+ *       while the exports run makes them run once more after.
  * @param {{craft?: string[], root?: string, run?: (args: string[], cwd: string) => Promise<{ok: boolean, output: string}>}} [options]
  *        craft: the command that runs Craft's console; root: the project root, Vite's by default; run: how a command
  *        runs (the tests pass their own).
@@ -58,6 +59,13 @@ export function fieldsLibraryDev({ craft = ['php', 'craft'], root, run = exec } 
         for (const command of EXPORTS) {
           const args = [...craft, ...command];
           const { ok, output } = await run(args, base);
+          // css/export writes its files and still exits 1 when a preset does not compile (a token the Brand lacks):
+          // the site's CSS follows, and those presets are named.
+          if (!ok && /^Wrote /m.test(output)) {
+            const problems = output.split('\n').filter((line) => line.startsWith('Does not compile')).join('\n');
+            logger.warn(`[fields-library] ${args.join(' ')} wrote the site's CSS sources, but some presets do not compile:\n${problems}`, { timestamp: true });
+            continue;
+          }
           if (!ok) {
             logger.error(`[fields-library] ${args.join(' ')} failed, so the site's CSS keeps its last export:\n${output}`, { timestamp: true });
 
