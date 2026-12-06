@@ -2,6 +2,15 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
+## 1.3.0 — 2026-12-06
+
+Imported presets keep their place when a design changes, and the dev server keeps up with your work.
+
+- **Standard names for imported presets.** An option of a component's `Style` property becomes its preset's name, so the design contract now lists the usual names, each the look it gives: Transparent or Solid, Light, Dark or Brand, Default or Featured, Compact or Spacious, Left, Centered or Right. The plan notes an option that is none of them, and the import goes on.
+- **Renaming a style option in Figma keeps its preset.** The preset keeps its place and takes the new name, the default one included, so what uses it keeps it and no old preset is left behind. A name you gave a preset in the Control Panel stays.
+- **A header laid over the first section imports as it scrolls.** When its `Scrolled` variant drops the space above the bar, the site moves the header up by that space once the page scrolls, so the bar shows at its scrolled height. Before, you had to set that move by hand.
+- **The dev server, steadier:** no flash of unstyled page while it runs, presets that reach the site through git show once `craft up` applies them, and a preset that doesn't compile is named in a warning while the page still reloads.
+
 ## 1.2.0 — 2026-12-05
 
 While you build a site, a value you save shows on it without a build.

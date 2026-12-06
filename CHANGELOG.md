@@ -2,7 +2,7 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
-## Unreleased
+## 1.3.0 - 2026-12-06
 
 ### Added
 - **Standard names for an imported component's style options.** The design contract lists the usual names for a style option, each the look its preset gives (Transparent and Solid, Light, Dark and Brand, Default and Featured, Compact and Spacious, Left, Centered and Right). The plan notes an option that is none of them (`contract.style_name`, a note that does not stop the import), since the option becomes its preset's name in the Control Panel.
@@ -11,6 +11,7 @@
 ### Fixed
 - **Renaming a style option in Figma keeps its preset.** A re-import used to build a new preset for the renamed option and leave the old one stored, so presets piled up and what used the old one stopped following Figma. Now the preset keeps its uid and takes the new name, and the default preset's new name reaches the Control Panel too. A name the site gave the preset in the Control Panel stays.
 - **No flash of unstyled page while the dev server runs.** The front-end starter's layout loads the stylesheet from the dev server before its script, whose CSS arrives only once it runs; the installation guide shows the line for an existing layout.
+- **The dev server reloads when some presets do not compile.** `css/export` writes the site's CSS sources and exits with an error when a preset does not compile, such as one using a token the Brand lacks. `fieldsLibraryDev()` reported the whole export as failed and kept the old CSS; it now reloads the page and names those presets in a warning.
 - **Presets from git reach the site's CSS while the dev server runs.** `fieldsLibraryDev()` also exports once `craft up` applies a change that came through git (a pull, a checkout), which it used to export before the change reached the database.
 
 ## 1.2.0 - 2026-12-05
