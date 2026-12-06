@@ -3,6 +3,7 @@
 namespace celo4ever\fieldslibrary\figma;
 
 use celo4ever\fieldslibrary\figma\build\Icons;
+use celo4ever\fieldslibrary\figma\build\ImportCatalog;
 use celo4ever\fieldslibrary\figma\build\PackageBuilder;
 use celo4ever\fieldslibrary\figma\build\SampleImages;
 use celo4ever\fieldslibrary\figma\extract\SnapshotBuilder;
@@ -40,11 +41,12 @@ final class Pipeline
     // Pre:  the workspace holds snapshot.json; $overridesPath is the package's overrides.json (it may not
     //       exist yet)
     // Post: the workspace holds structure.json, styles.json and content.json from Interpret, Translate and
-    //       Model, styles.json with the 'presets' of the style variants (StylePresets, I4i); returns them keyed
-    //       'structure', 'styles', 'content'
+    //       Model, styles.json with the 'presets' of the style variants (StylePresets, I4i), each keeping the handle
+    //       the package's figma.lock.json beside overrides.json gives its variants (Interpreter::styleVariants());
+    //       returns them keyed 'structure', 'styles', 'content'
     public function plan(Workspace $workspace, string $handle, string $name, string $overridesPath): array
     {
-        $plan = $this->run(Artifact::read($workspace->path(Workspace::SNAPSHOT), SnapshotBuilder::SCHEMA), $handle, $name, self::overrides($overridesPath));
+        $plan = $this->run(Artifact::read($workspace->path(Workspace::SNAPSHOT), SnapshotBuilder::SCHEMA), $handle, $name, self::overrides($overridesPath), self::lockedPresets(dirname($overridesPath) . '/' . ImportCatalog::LOCK));
         Artifact::write($workspace->path(Workspace::STRUCTURE), $plan['structure']);
         Artifact::write($workspace->path(Workspace::STYLES), $plan['styles']);
         Artifact::write($workspace->path(Workspace::CONTENT), $plan['content']);
@@ -52,14 +54,25 @@ final class Pipeline
         return $plan;
     }
 
-    // Pre:  $snapshot is a figma-snapshot@1 document; $overrides a figma-overrides@1 document or []
+    // Pre:  none
+    // Post: returns the presets of the figma.lock.json at $path (handle => {<breakpoint>: variant node id}), the handles
+    //       an import's presets already have, or [] when there is none or it does not read
+    public static function lockedPresets(string $path): array
+    {
+        $lock = is_file($path) ? json_decode((string) file_get_contents($path), true) : null;
+
+        return is_array($lock) && is_array($lock['presets'] ?? null) ? $lock['presets'] : [];
+    }
+
+    // Pre:  $snapshot is a figma-snapshot@1 document; $overrides a figma-overrides@1 document or []; $kept the handles
+    //       its presets already have (lockedPresets())
     // Post: returns Interpret's, Translate's and Model's documents keyed 'structure', 'styles', 'content': the
     //       snapshot read by its declarations (D11), the design contract's issues (ContractValidator, J7) first
     //       among the structure's, the styles with the 'presets' of the style variants (StylePresets, I4i). When
     //       the Brand's Figma foundations are not the snapshot's file's (FoundationsCheck::reads()), the structure's
     //       first issue is the error contract.foundations and Translate does not run: the styles have no nodes.
     //       Writes nothing
-    public function run(array $snapshot, string $handle, string $name, array $overrides = []): array
+    public function run(array $snapshot, string $handle, string $name, array $overrides = [], array $kept = []): array
     {
         $mapping = $this->mapping?->forFile($snapshot['source']['fileKey'] ?? null);
         $versions = $mapping?->versions() ?? [];
@@ -74,7 +87,7 @@ final class Pipeline
         }
         $translator = new Translator($this->vocabulary, $foundations, $mapping);
         $styles = $translator->translate($structure);
-        foreach (Interpreter::styleVariants($snapshot) as $variant) {
+        foreach (Interpreter::styleVariants($snapshot, $kept) as $variant) {
             $variantStructure = $interpreter->interpret($snapshot, $handle, $name, $overrides['interpret'] ?? [], $variant['properties']);
             $preset = StylePresets::preset($structure, $styles, $variant, $variantStructure, $translator->translate($variantStructure));
             $styles['presets'][$variant['handle']] = $preset['preset'];
@@ -106,8 +119,8 @@ final class Pipeline
     // Post: returns relative path => contents of the component package (PackageBuilder), with the sample
     //       image of every image node whose fill Extract kept (SampleImages) and every icon's drawing (Icons); throws \InvalidArgumentException when
     //       a document is missing, or when the plan was not translated (contract.foundations), since a package needs
-    //       every node's style
-    public static function package(Workspace $workspace): array
+    //       every node's style. $earlier are the names the package's presets had before (PackageBuilder::build())
+    public static function package(Workspace $workspace, array $earlier = []): array
     {
         $structure = Artifact::read($workspace->path(Workspace::STRUCTURE), Interpreter::SCHEMA);
         $snapshot = Artifact::read($workspace->path(Workspace::SNAPSHOT), SnapshotBuilder::SCHEMA);
@@ -126,6 +139,7 @@ final class Pipeline
             Artifact::hash($snapshot),
             SampleImages::of($structure, $snapshot, $read),
             Icons::of($structure, $snapshot, $read),
+            $earlier,
         );
     }
 

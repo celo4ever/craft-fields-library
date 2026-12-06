@@ -224,27 +224,47 @@ final class Interpreter
         return CmsDeclaration::declares($snapshot['root']['description'] ?? null, CmsDeclaration::GLOBAL);
     }
 
-    // Pre:  $snapshot is a figma-snapshot@1 document
+    // Pre:  $snapshot is a figma-snapshot@1 document; $kept are the handles its presets already have, the presets of the
+    //       import's figma.lock.json (handle => {<breakpoint>: the variant's node id})
     // Post: returns every combination of its style properties (the variant properties that name neither the
     //       versions nor a state, I4i) that a variant has, but the default one (each at its first option), in
     //       variant order: [{handle, name, properties {<property>: option}}]; the name joins the options with
-    //       ' · ', the handle is its kebab-case, unique and never 'default'
-    public static function styleVariants(array $snapshot): array
+    //       ' · '. A combination whose variants include every variant of a kept handle keeps that handle, since a
+    //       variant keeps its node id when its option is renamed in Figma (so its preset keeps its uid); any other
+    //       takes the name's kebab case, unique among the handles taken and never 'default'
+    public static function styleVariants(array $snapshot, array $kept = []): array
     {
-        $properties = $snapshot['root']['properties'];
-        $style = Versions::styleProperties($properties);
+        $style = Versions::styleProperties($snapshot['root']['properties']);
         $default = array_map(static fn (array $options): ?string => $options[0] ?? null, $style);
-        $out = [];
-        $taken = ['default'];
+        $combinations = [];
         foreach ($snapshot['variants'] as $variant) {
             $combination = array_map(static fn (string $property): ?string => $variant['properties'][$property] ?? null, array_combine(array_keys($style), array_keys($style)));
-            if ($style === [] || in_array(null, $combination, true) || $combination === $default || in_array($combination, array_column($out, 'properties'), true)) {
+            if ($style === [] || in_array(null, $combination, true) || $combination === $default) {
                 continue;
             }
-            $name = implode(' · ', $combination);
-            $handle = Naming::unique(Naming::kebab($name, (string) $variant['nodeId']), $taken);
-            $taken[] = $handle;
-            $out[] = ['handle' => $handle, 'name' => $name, 'properties' => $combination];
+            $key = json_encode($combination, JSON_THROW_ON_ERROR);
+            $combinations[$key] ??= ['properties' => $combination, 'nodeId' => (string) $variant['nodeId'], 'variants' => []];
+            $combinations[$key]['variants'][] = (string) $variant['nodeId'];
+        }
+        $handles = [];
+        foreach ($combinations as $key => $combination) {
+            foreach ($kept as $handle => $versions) {
+                $ids = is_array($versions) ? array_map('strval', array_values($versions)) : [];
+                if ($handle !== 'default' && $ids !== [] && !in_array((string) $handle, $handles, true) && array_diff($ids, $combination['variants']) === []) {
+                    $handles[$key] = (string) $handle;
+                    break;
+                }
+            }
+        }
+        $taken = ['default', ...array_values($handles)];
+        $out = [];
+        foreach ($combinations as $key => $combination) {
+            $name = implode(' · ', $combination['properties']);
+            if (!isset($handles[$key])) {
+                $handles[$key] = Naming::unique(Naming::kebab($name, $combination['nodeId']), $taken);
+                $taken[] = $handles[$key];
+            }
+            $out[] = ['handle' => $handles[$key], 'name' => $name, 'properties' => $combination['properties']];
         }
 
         return $out;

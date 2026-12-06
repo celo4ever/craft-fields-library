@@ -85,6 +85,24 @@ describe('versions and roles (Versions)', function () {
             ->and($dark['hovers'])->toBe([]);
     });
 
+    it('keeps the handle the lock gives a style combination\'s variants when its option is renamed, and names a new one by its kebab case', function () {
+        $snapshot = fl_fgi_set(['Breakpoint' => ['Mobile', 'Desktop'], 'Style' => ['Transparent', 'Solid', 'Bar']], [
+            ['Breakpoint' => 'Mobile', 'Style' => 'Transparent'],
+            ['Breakpoint' => 'Desktop', 'Style' => 'Transparent'],
+            ['Breakpoint' => 'Mobile', 'Style' => 'Solid'],
+            ['Breakpoint' => 'Desktop', 'Style' => 'Solid'],
+            ['Breakpoint' => 'Mobile', 'Style' => 'Bar'],
+            ['Breakpoint' => 'Desktop', 'Style' => 'Bar'],
+        ]);
+        // 1:2 and 1:3 were «Bar», renamed «Solid» since; 1:4 and 1:5 are a new option named «Bar»; «gone» lost its variants.
+        $kept = ['bar' => ['base' => '1:2', 'lg' => '1:3'], 'gone' => ['base' => '9:9'], 'default' => ['base' => '1:0']];
+
+        expect(Interpreter::styleVariants($snapshot, $kept))->toBe([
+            ['handle' => 'bar', 'name' => 'Solid', 'properties' => ['Style' => 'Solid']],
+            ['handle' => 'bar2', 'name' => 'Bar', 'properties' => ['Style' => 'Bar']],
+        ])->and(array_column(Interpreter::styleVariants($snapshot), 'handle'))->toBe(['solid', 'bar']);
+    });
+
     it('reads a set whose State has no Hover option as states: no preset per state, and the other states left out with an info', function () {
         $snapshot = fl_fgi_set(['Breakpoint' => ['Mobile'], 'State' => ['Default', 'Disabled']], [
             ['Breakpoint' => 'Mobile', 'State' => 'Default'],

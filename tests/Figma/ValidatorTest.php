@@ -172,6 +172,20 @@ describe('C16 menu', function () {
     });
 });
 
+describe('C10 style names', function () use ($heading, $fields) {
+    it('notes each style option none of the usual names says, passes the usual ones in any case, and leaves a button\'s options alone (C10 · S1)', function () use ($heading, $fields) {
+        $snapshot = fl_fgv_set(['Desktop' => $heading(), 'Mobile' => $heading()], $fields);
+        $snapshot['root']['properties']['Style'] = ['On hero', 'Bar', 'Solid', 'transparent', 'Property 1'];
+        $issues = array_values(array_filter((new ContractValidator())->validate($snapshot), static fn (array $i): bool => $i['code'] === 'contract.style_name'));
+
+        expect(array_column(array_column($issues, 'data'), 'option'))->toBe(['On hero', 'Bar'])
+            ->and(array_values(array_unique(array_column($issues, 'severity'))))->toBe([Issues::INFO])
+            ->and($issues[1]['message'])->toStartWith('C10 · S1: The option “Bar” of “Style” names its preset in the CP');
+        $snapshot['root']['description'] = 'CMS: button';
+        expect(fl_fgv_messages($snapshot, 'contract.style_name'))->toBe([]);
+    });
+});
+
 describe('C2 one tree', function () use ($heading, $fields) {
     it('passes versions with the same layers, a layer hidden in one of them included', function () use ($fields) {
         $hidden = [fl_fgv_layer('FRAME', 'Heading', [], [fl_fgv_text('Title', 'Title#1:0'), fl_fgv_text('Subtitle', 'Subtitle#1:1', ['visible' => false])])];

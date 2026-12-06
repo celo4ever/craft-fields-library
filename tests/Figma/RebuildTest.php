@@ -221,6 +221,57 @@ it('counts a new preset file as a preset to install, as it counts a changed one,
         ->and([...ImportSteps::installable(), ...ImportSteps::frontEnd()])->toBe(ImportSteps::install());
 });
 
+it('keeps a preset whose style option is renamed in Figma: its file and uid, its new name, and the names it had in the lock', function () {
+    $root = fl_fg_temp();
+    $workspace = "{$root}/workspaces/home-header";
+    mkdir($workspace, 0775, true);
+    mkdir("{$root}/migrations", 0775, true);
+    foreach (['snapshot.json', 'images', 'icons'] as $entry) {
+        $from = fl_fg_fixture('home-header') . "/{$entry}";
+        is_dir($from) ? fl_rb_copy($from, "{$workspace}/{$entry}") : copy($from, "{$workspace}/{$entry}");
+    }
+    $context = fl_fg_system(fl_fg_fixture_case('home-header')[2]);
+    $rebuild = new Rebuild(new Pipeline($context['vocabulary'], $context['mapping'], $context['figma']), "{$root}/packages", "{$root}/migrations", "{$root}/workspaces", static fn (array $model): array => [], static fn (string $handle): bool => false);
+    $preset = static fn (string $file): array => json_decode((string) file_get_contents("{$root}/packages/home-header/presets/{$file}"), true);
+    $lock = static fn (): array => json_decode((string) file_get_contents("{$root}/packages/home-header/figma.lock.json"), true);
+    // The designer renames the Style options in Figma: each variant keeps its node id.
+    $rename = static function (array $names) use ($workspace): void {
+        $snapshot = json_decode((string) file_get_contents("{$workspace}/snapshot.json"), true);
+        $snapshot['root']['properties']['Style'] = array_map(static fn (string $o): string => $names[$o] ?? $o, $snapshot['root']['properties']['Style']);
+        foreach ($snapshot['variants'] as $i => $variant) {
+            $option = $variant['properties']['Style'];
+            $snapshot['variants'][$i]['properties']['Style'] = $names[$option] ?? $option;
+            $snapshot['variants'][$i]['name'] = $snapshot['variants'][$i]['tree']['name'] = str_replace("Style={$option}", 'Style=' . ($names[$option] ?? $option), $variant['name']);
+        }
+        file_put_contents("{$workspace}/snapshot.json", json_encode($snapshot, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+    };
+
+    expect($rebuild->plan('home-header', null, 'Home · Header')['failed'])->toBeFalse()
+        ->and($rebuild->build('home-header')['refused'])->toBeNull();
+    $bar = $preset('bar.json');
+    expect($lock())->not->toHaveKey('names');
+
+    $rename(['Bar' => 'Solid', 'On hero' => 'Transparent']);
+    $rebuild->plan('home-header', null, 'Home · Header');
+    $renamed = $rebuild->build('home-header');
+
+    expect($renamed['files'])->not->toHaveKey('presets/solid.json')
+        ->and($renamed['files']['presets/bar.json'])->toBe('changed')
+        ->and($renamed['dropped'])->toBe([])
+        ->and($preset('bar.json')['uid'])->toBe($bar['uid'])
+        ->and($preset('bar.json')['name'])->toBe('Solid')
+        ->and($preset('default.json')['name'])->toBe('Transparent')
+        ->and($lock()['names'])->toBe(['bar' => ['Bar'], 'default' => ['On hero']]);
+
+    // A second build before the site installs it keeps where each name came from.
+    $rename(['Solid' => 'Dark']);
+    $rebuild->plan('home-header', null, 'Home · Header');
+    $rebuild->build('home-header');
+
+    expect($preset('bar.json')['name'])->toBe('Dark')
+        ->and($lock()['names'])->toBe(['bar' => ['Bar', 'Solid'], 'default' => ['On hero']]);
+});
+
 describe('a handle another Figma set was imported under', function () {
     it('refuses to build another set under it, so the import it names stays as it is', function () {
         [$rebuild, $root] = fl_rb_site();
