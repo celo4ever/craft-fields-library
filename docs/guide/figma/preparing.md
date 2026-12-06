@@ -135,12 +135,13 @@ Build each section in this order. The importer's messages call step 5 `S5`, and 
 12. **A header that scrolls** (only if the header changes as the page scrolls, such as a transparent bar over a hero that turns solid).
     1. Add the property `Scroll` with the options `Top`, then `Scrolled`.
     2. Duplicate each version's `Top` variant (with the menu `Closed`) as `Scroll=Scrolled`, and change only the header itself there: its fill or its shadow. Don't add, remove or rename layers.
+       A header laid over the first section (`CMS: overlay`) may also drop the space above its bar there, as a smaller top padding: the site moves the header up by that space once the page scrolls. Change no other padding.
     3. To hide the header while the page scrolls down, add the line `CMS: hide-on-scroll` to the set's description.
     4. Grow the set's frame around the new variants.
 
 **Tabs.** A section with an `Active` property becomes tabs. Each option is a tab, and its variants change only which panel shows and how the selected tab looks. Each trigger's prototype changes the set to its own tab's variant. With `Mouse enter`, a tab opens on hover, and with `On click`, it opens on a click.
 
-**Other variants.** Any other variant property, such as `Style` or `Theme`, gives one preset per option. A variant that changes only content isn't a variant, so put the content in properties.
+**Other variants.** Any other variant property, such as `Style` or `Theme`, gives one preset per option, named after the option. Name each option after the look it gives, with a usual name when one fits: Transparent or Solid, Light, Dark or Brand, Default or Featured, Compact or Spacious, Left, Centered or Right. You can rename an option later: its preset keeps its place and takes the new name. A variant that changes only content isn't a variant, so put the content in properties.
 
 ## What the site can't render
 

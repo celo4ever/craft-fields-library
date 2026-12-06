@@ -50,6 +50,7 @@ If the plan finds a problem this time, nothing is rebuilt, exactly as on the fir
 ### What a new import keeps
 
 - **The content stays.** Entries keep what editors wrote, because the fields keep their handles and uids from one import to the next.
+- **A renamed style option keeps its preset.** If you rename an option of the component's `Style` property in Figma, its preset keeps its place and takes the new name, so what uses it keeps it. A name you gave the preset in the Control Panel stays.
 - **A preset someone edited stays as they left it.** The `presets/install` command updates only the presets nobody has changed since they were installed. If you edited an import's preset in the editor, the new design doesn't reach it, so your edit is never overwritten. The grid marks such a preset **Modified**, and the command lists it as skipped:
 
   ```text
