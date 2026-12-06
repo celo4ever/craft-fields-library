@@ -42,10 +42,14 @@ use celo4ever\fieldslibrary\figma\translate\Mapping;
  */
 final class ContractValidator
 {
-    public const CODES = ['contract.versions', 'contract.tree', 'contract.field', 'contract.button', 'contract.list', 'contract.landmark', 'contract.layout', 'contract.box', 'contract.mask', 'contract.icon', 'contract.hover', 'contract.menu', 'contract.content_width', 'contract.text_run'];
+    public const CODES = ['contract.versions', 'contract.style_name', 'contract.tree', 'contract.field', 'contract.button', 'contract.list', 'contract.landmark', 'contract.layout', 'contract.box', 'contract.mask', 'contract.icon', 'contract.hover', 'contract.menu', 'contract.content_width', 'contract.text_run'];
 
     // The rules in their order: issues are reported in it.
-    private const RULES = ['C1', 'C2', 'C3', 'C5', 'C6', 'C7', 'C8', 'C9', 'C11', 'C15', 'C16', 'C18'];
+    private const RULES = ['C1', 'C2', 'C3', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'C11', 'C15', 'C16', 'C18'];
+
+    // The style option names DESIGN-CONTRACT §7 recommends (C10), each the look its preset gives: over the page, the
+    // surface, the emphasis, the density and the alignment. A preset takes its option's name in the CP's list.
+    private const STYLE_NAMES = ['Transparent', 'Solid', 'Light', 'Dark', 'Brand', 'Default', 'Featured', 'Compact', 'Spacious', 'Left', 'Centered', 'Right'];
 
     // A run's change ('other', Normalize::runs()) => how a designer reads it.
     private const RUN_CHANGES = ['size' => 'its size', 'family' => 'its family', 'color' => 'its colour', 'decoration' => 'its decoration', 'letter spacing' => 'its letter spacing', 'line height' => 'its line height', 'case' => 'its case', 'lighter' => 'a lighter weight', 'weight' => 'its weight'];
@@ -168,6 +172,7 @@ final class ContractValidator
         }
         $this->fields($snapshot, $versions, $items);
         $this->rootLandmark($snapshot);
+        $this->styleNames($snapshot);
         $this->hovers($snapshot);
         $this->menus($snapshot, $versions);
         $this->wrappers();
@@ -248,6 +253,30 @@ final class ContractValidator
                 $this->add('versions', 'C1', 'S1', Issues::WARNING, null,
                     "“{$snapshot['root']['name']}” has a variant property or option Figma named itself (" . implode(', ', array_map(Naming::quote(...), $unnamed)) . "): the versions, the states and the presets are read by name, so it names nothing.",
                     'Rename the property “' . Naming::quote((string) $property) . "” and its options of “{$snapshot['root']['name']}” after what they choose (Breakpoint, State, Style; Desktop, Hover, Primary).");
+            }
+        }
+    }
+
+    // Pre:  $snapshot is a component set's snapshot
+    // Post: records contract.style_name, a note, for each option of a style property (C10, the presets) that is none of
+    //       STYLE_NAMES, case aside, on a set that is no button or link (their options are style presets of their own,
+    //       mapped by figma/styles); an option Figma named itself is unnamed()'s
+    private function styleNames(array $snapshot): void
+    {
+        $description = $snapshot['root']['description'] ?? null;
+        if (CmsDeclaration::buttonRole($description) !== null) {
+            return;
+        }
+        $names = array_map('strtolower', self::STYLE_NAMES);
+        foreach (Versions::styleProperties($snapshot['root']['properties']) as $property => $options) {
+            foreach (array_map('strval', $options) as $option) {
+                if (in_array(strtolower(trim($option)), $names, true) || preg_match(self::UNNAMED, $option) === 1) {
+                    continue;
+                }
+                $this->add('style_name', 'C10', 'S1', Issues::INFO, null,
+                    "the option “{$option}” of “{$property}” names its preset in the CP, and none of the usual names says the look it gives: " . implode(', ', self::STYLE_NAMES) . '.',
+                    "Rename the option “{$option}” of “{$property}” after the look it gives, with one of the usual names (" . implode(', ', self::STYLE_NAMES) . ") when one fits; renaming it keeps its preset (the import's lock), so a site keeps what uses it.",
+                    ['option' => $option, 'property' => (string) $property]);
             }
         }
     }

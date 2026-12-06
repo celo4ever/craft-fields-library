@@ -3,6 +3,34 @@
     "handle": "home-header",
     "issues": [
         {
+            "code": "contract.style_name",
+            "data": {
+                "figmaId": null,
+                "fix": "Rename the option “On hero” of “Style” after the look it gives, with one of the usual names (Transparent, Solid, Light, Dark, Brand, Default, Featured, Compact, Spacious, Left, Centered, Right) when one fits; renaming it keeps its preset (the import's lock), so a site keeps what uses it.",
+                "option": "On hero",
+                "property": "Style",
+                "rule": "C10",
+                "step": "S1"
+            },
+            "message": "C10 · S1: The option “On hero” of “Style” names its preset in the CP, and none of the usual names says the look it gives: Transparent, Solid, Light, Dark, Brand, Default, Featured, Compact, Spacious, Left, Centered, Right.",
+            "node": null,
+            "severity": "info"
+        },
+        {
+            "code": "contract.style_name",
+            "data": {
+                "figmaId": null,
+                "fix": "Rename the option “Bar” of “Style” after the look it gives, with one of the usual names (Transparent, Solid, Light, Dark, Brand, Default, Featured, Compact, Spacious, Left, Centered, Right) when one fits; renaming it keeps its preset (the import's lock), so a site keeps what uses it.",
+                "option": "Bar",
+                "property": "Style",
+                "rule": "C10",
+                "step": "S1"
+            },
+            "message": "C10 · S1: The option “Bar” of “Style” names its preset in the CP, and none of the usual names says the look it gives: Transparent, Solid, Light, Dark, Brand, Default, Featured, Compact, Spacious, Left, Centered, Right.",
+            "node": null,
+            "severity": "info"
+        },
+        {
             "code": "interpret.layer.hidden",
             "data": {
                 "figmaId": "490:342"

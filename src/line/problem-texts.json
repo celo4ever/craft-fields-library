@@ -79,6 +79,11 @@
         "fix": "Give every version a `Scrolled` variant with the same layers as its `Top` one, changing only how the header looks once the page has scrolled (its fill, its shadow), as step S12 describes.",
         "warning": null
     },
+    "contract.style_name": {
+        "what": "A style option of the set, such as `Style=Bar`, is none of the usual names, and it becomes its preset's name in the Control Panel. This is a note: the import goes on.",
+        "fix": "Name the option after the look it gives: `Transparent` or `Solid`, `Light`, `Dark` or `Brand`, `Default` or `Featured`, `Compact` or `Spacious`, `Left`, `Centered` or `Right`. Renaming it keeps its preset, so what uses it keeps it.",
+        "warning": null
+    },
     "contract.text_mark": {
         "what": "Part of a text uses a text mark, a `Marks/<name>` style, that the Brand doesn't have yet.",
         "fix": null,

@@ -57,7 +57,7 @@
     "area-features": {
       "nodes": 84,
       "withinTolerance": 84,
-      "pixelsDiffering": 1.15,
+      "pixelsDiffering": 1.14,
       "hoverPixelsDiffering": null,
       "tabPixelsDiffering": null,
       "itemPixelsDiffering": null,
@@ -138,7 +138,7 @@
     "area-highlights": {
       "nodes": 66,
       "withinTolerance": 66,
-      "pixelsDiffering": 0.87,
+      "pixelsDiffering": 0.83,
       "hoverPixelsDiffering": null,
       "tabPixelsDiffering": null,
       "itemPixelsDiffering": null,
@@ -393,7 +393,7 @@
       "looksWithin": 38,
       "rangeProblems": 0,
       "issues": {
-        "info": 9,
+        "info": 11,
         "warning": 1,
         "error": 0
       },
@@ -401,14 +401,14 @@
         "interpret": 6,
         "translate": 4,
         "model": 0,
-        "contract": 0
+        "contract": 2
       },
       "engine": "webkit"
     },
     "home-hero": {
       "nodes": 24,
       "withinTolerance": 24,
-      "pixelsDiffering": 0.98,
+      "pixelsDiffering": 0.97,
       "hoverPixelsDiffering": null,
       "tabPixelsDiffering": null,
       "itemPixelsDiffering": null,
@@ -555,7 +555,7 @@
       "looksWithin": 39,
       "rangeProblems": 0,
       "issues": {
-        "info": 1,
+        "info": 3,
         "warning": 0,
         "error": 0
       },
@@ -563,7 +563,7 @@
         "interpret": 0,
         "translate": 1,
         "model": 0,
-        "contract": 0
+        "contract": 2
       },
       "engine": "webkit"
     },
@@ -654,7 +654,7 @@
       "pixelsDiffering": 1.75,
       "hoverPixelsDiffering": null,
       "tabPixelsDiffering": null,
-      "itemPixelsDiffering": 1.94,
+      "itemPixelsDiffering": 2,
       "presetPixelsDiffering": null,
       "menuPixelsDiffering": null,
       "menuNodes": 0,
@@ -867,7 +867,7 @@
     "kit-text": {
       "nodes": 12,
       "withinTolerance": 12,
-      "pixelsDiffering": 1.38,
+      "pixelsDiffering": 1.41,
       "hoverPixelsDiffering": null,
       "tabPixelsDiffering": null,
       "itemPixelsDiffering": null,
@@ -894,7 +894,7 @@
     "kit-video-loop": {
       "nodes": 14,
       "withinTolerance": 14,
-      "pixelsDiffering": 1.05,
+      "pixelsDiffering": 1.03,
       "hoverPixelsDiffering": null,
       "tabPixelsDiffering": null,
       "itemPixelsDiffering": null,

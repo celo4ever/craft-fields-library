@@ -164,7 +164,7 @@ final class Rebuild
             if ($errors !== []) {
                 return self::refusal('plan', array_map(static fn (array $i): string => "{$i['code']}" . ($i['node'] === null ? '' : " [{$i['node']}]") . " {$i['message']}", $errors));
             }
-            $files = Pipeline::package($workspace);
+            $files = Pipeline::package($workspace, self::earlierNames($this->dir($handle)));
         } catch (\InvalidArgumentException $e) {
             return self::refusal('missing', [$e->getMessage()]);
         }
@@ -444,6 +444,25 @@ final class Rebuild
     public function importedAs(string $fileKey, string $nodeId, string $handle): array
     {
         return array_values(array_diff(ImportCatalog::onDisk($this->packages)->importsOf($fileKey, $nodeId), [$handle]));
+    }
+
+    // Pre:  $dir is a package's directory (it may not exist yet)
+    // Post: returns preset handle => the names it has had: the earlier names its figma.lock.json keeps (names) and the
+    //       name its preset file has now, so a build that renames a preset keeps where its name came from
+    //       (PackageBuilder::build()); [] for a new package
+    public static function earlierNames(string $dir): array
+    {
+        $lock = is_file("{$dir}/" . ImportCatalog::LOCK) ? json_decode((string) file_get_contents("{$dir}/" . ImportCatalog::LOCK), true) : null;
+        $names = is_array($lock['names'] ?? null) ? array_map(static fn (mixed $earlier): array => array_map('strval', (array) $earlier), $lock['names']) : [];
+        foreach (glob("{$dir}/presets/*.json") ?: [] as $file) {
+            $preset = json_decode((string) file_get_contents($file), true);
+            if (is_array($preset) && is_string($preset['name'] ?? null)) {
+                $handle = basename($file, '.json');
+                $names[$handle] = array_values(array_unique([...($names[$handle] ?? []), $preset['name']]));
+            }
+        }
+
+        return $names;
     }
 
     // Pre:  $files are a package's files (Pipeline::package())

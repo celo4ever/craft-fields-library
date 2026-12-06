@@ -12,6 +12,7 @@ use celo4ever\fieldslibrary\presets\ApiActions;
 use celo4ever\fieldslibrary\presets\BatchReport;
 use celo4ever\fieldslibrary\presets\ComponentCatalog;
 use celo4ever\fieldslibrary\presets\ConfigStore;
+use celo4ever\fieldslibrary\presets\ImportRenames;
 use celo4ever\fieldslibrary\presets\CraftConfigStore;
 use celo4ever\fieldslibrary\presets\ManifestCatalog;
 use celo4ever\fieldslibrary\presets\Preset;
@@ -208,14 +209,31 @@ class Presets extends Component
     //       unmodified, skip modified; returns the report; writes nothing when $dryRun or read-only
     public function install(bool $dryRun = false): BatchReport
     {
-        return $this->getManager()->install($this->shipped(), $dryRun, $this->brandInactive());
+        return $this->followRenames($this->getManager()->install($this->shipped(), $dryRun, $this->brandInactive()));
     }
 
     // Pre:  none
     // Post: install() limited to the presets of $component; returns the report
     public function installComponent(string $component, bool $dryRun = false): BatchReport
     {
-        return $this->getManager()->install(array_values(array_filter($this->shipped(), static fn (array $entry): bool => $entry['component'] === $component)), $dryRun, $this->brandInactive());
+        return $this->followRenames($this->getManager()->install(array_values(array_filter($this->shipped(), static fn (array $entry): bool => $entry['component'] === $component)), $dryRun, $this->brandInactive()), $component);
+    }
+
+    // Pre:  $report is an install's report, of $component's presets or (null) of every component's
+    // Post: $report, with each import's stored preset renamed where its Figma style option was (ImportRenames::follow())
+    //       when the install went through; outside a running plugin as it is
+    private function followRenames(BatchReport $report, ?string $component = null): BatchReport
+    {
+        if (!$report->ok() || !class_exists(\Yii::class, false) || \Yii::$app === null || BaseFields::getInstance() === null) {
+            return $report;
+        }
+        foreach ($this->componentsService()->getLibrary()->dirs() as $handle => $dir) {
+            if (is_string($dir) && ($component === null || $handle === $component)) {
+                ImportRenames::follow($this->getManager(), $dir, (string) $handle, $report);
+            }
+        }
+
+        return $report;
     }
 
     // Pre:  none

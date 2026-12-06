@@ -5,9 +5,11 @@
 ## Unreleased
 
 ### Added
+- **Standard names for an imported component's style options.** The design contract lists the usual names for a style option, each the look its preset gives (Transparent and Solid, Light, Dark and Brand, Default and Featured, Compact and Spacious, Left, Centered and Right). The plan notes an option that is none of them (`contract.style_name`, a note that does not stop the import), since the option becomes its preset's name in the Control Panel.
 - **A Figma header that sheds the space above its bar once scrolled imports as it scrolls.** When a header's Scrolled variant has a smaller top padding than its Top one, as a header laid over the first section draws the space above its bar, the import moves the header up by the difference once the page has scrolled, so the bar shows at its Scrolled height. Until now the padding stayed as at the top, with a warning. Any other padding change once scrolled is the warning `translate.scroll.padding`.
 
 ### Fixed
+- **Renaming a style option in Figma keeps its preset.** A re-import used to build a new preset for the renamed option and leave the old one stored, so presets piled up and what used the old one stopped following Figma. Now the preset keeps its uid and takes the new name, and the default preset's new name reaches the Control Panel too. A name the site gave the preset in the Control Panel stays.
 - **No flash of unstyled page while the dev server runs.** The front-end starter's layout loads the stylesheet from the dev server before its script, whose CSS arrives only once it runs; the installation guide shows the line for an existing layout.
 - **Presets from git reach the site's CSS while the dev server runs.** `fieldsLibraryDev()` also exports once `craft up` applies a change that came through git (a pull, a checkout), which it used to export before the change reached the database.
 

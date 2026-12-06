@@ -76,8 +76,11 @@ final class PackageBuilder
     // Post: returns relative path => file contents for the package; each sample image is
     //       samples/<node>.<ext>, and every preset's sample <node> is its asset's uid (PackageInstaller
     //       creates the asset); each icon is drawn inline in the template (C15). Throws \InvalidArgumentException
-    //       for an icon node without its SVG, which would draw nothing
-    public static function build(array $structure, array $styles, array $content, string $snapshotHash, array $samples = [], array $icons = []): array
+    //       for an icon node without its SVG, which would draw nothing. $earlier are the names each preset of the package
+    //       had before (preset handle => names, Rebuild::earlierNames()): the lock keeps those its preset no longer has
+    //       as names {<preset>: [names]}, so the preset install renames a stored preset that still has one
+    //       (presets\ImportRenames); a lock with none has no names
+    public static function build(array $structure, array $styles, array $content, string $snapshotHash, array $samples = [], array $icons = [], array $earlier = []): array
     {
         $handle = $structure['handle'];
         foreach ($structure['nodes'] as $k => $node) {
@@ -123,15 +126,23 @@ final class PackageBuilder
         }
         $presets = [];
         $sortOrder = 2;
+        $current = [self::PRESET => $structure['style']['name'] ?? 'Default'];
         foreach ($styles['presets'] ?? [] as $preset => $spec) {
             $lock['presets'][$preset] = $spec['versions'];
+            $current[$preset] = $spec['name'];
             $presets["presets/{$preset}.json"] = self::preset($structure['handle'], $preset, $spec['name'], $spec['nodes'], $sortOrder++, false, $sampleUids, self::optionDefaults($structure));
+        }
+        foreach ($current as $preset => $name) {
+            $names = array_values(array_unique(array_diff(array_map('strval', (array) ($earlier[$preset] ?? [])), [$name])));
+            if ($names !== []) {
+                $lock['names'][$preset] = $names;
+            }
         }
 
         return [
             'component.php' => self::manifest($structure, $styles, $content, $samples),
             'templates/' . self::VARIANT . '.twig' => self::template($structure, $content, $styles),
-            'presets/' . self::PRESET . '.json' => self::preset($structure['handle'], self::PRESET, $structure['style']['name'] ?? 'Default', $styles['nodes'], 1, true, $sampleUids, self::optionDefaults($structure)),
+            'presets/' . self::PRESET . '.json' => self::preset($structure['handle'], self::PRESET, $current[self::PRESET], $styles['nodes'], 1, true, $sampleUids, self::optionDefaults($structure)),
             ...$presets,
             ...$sampleFiles,
             'content-model.json' => Artifact::encode(self::contentModel($content)),
