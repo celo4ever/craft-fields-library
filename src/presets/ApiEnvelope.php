@@ -23,12 +23,13 @@ final class ApiEnvelope
     // Action ids that write; they are refused while presets are read-only. 'import' is a write unless dry-run.
     // The review and the import line's actions write DB-only workflow state, never Project Config, so they are
     // allowed while read-only.
-    // 'import-form' writes an import's package and its migration (FormPlacementApi); the structure actions write a
+    // 'import-form' writes an import's package and its migration (FormPlacementApi); 'import-drop', 'import-remove' and
+    // 'line-remove-imports' delete what an import brought, its files included (ImportRemovalApi); the structure actions write a
     // component of the site's own and its migration, or a draft's scratch folder (StructureApi).
-    public const WRITE_ACTIONS = ['create', 'update', 'duplicate', 'delete', 'import', 'import-form', 'structure-preview', 'structure-create', 'structure-apply'];
+    public const WRITE_ACTIONS = ['create', 'update', 'duplicate', 'delete', 'import', 'import-form', 'import-drop', 'import-remove', 'line-remove-imports', 'structure-preview', 'structure-create', 'structure-apply'];
 
     // Action ids that only answer POST.
-    public const POST_ACTIONS = ['validate', 'create', 'update', 'duplicate', 'delete', 'import', 'review', 'line-sync', 'line-forget', 'line-check', 'line-verdict', 'line-problem', 'line-move', 'line-close', 'line-deliver', 'import-form', 'structure-preview', 'structure-create', 'structure-apply'];
+    public const POST_ACTIONS = ['validate', 'create', 'update', 'duplicate', 'delete', 'import', 'review', 'line-sync', 'line-forget', 'line-check', 'line-verdict', 'line-problem', 'line-move', 'line-close', 'line-deliver', 'import-form', 'import-drop', 'import-remove', 'line-remove-imports', 'structure-preview', 'structure-create', 'structure-apply'];
 
     public const E_METHOD = 'method_not_allowed';
 

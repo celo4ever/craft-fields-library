@@ -231,8 +231,10 @@ final class Interpreter
     //       variant order: [{handle, name, properties {<property>: option}}]; the name joins the options with
     //       ' · '. A combination whose variants include every variant of a kept handle keeps that handle, since a
     //       variant keeps its node id when its option is renamed in Figma (so its preset keeps its uid); any other
-    //       takes the name's kebab case, unique among the handles taken and never 'default'
-    public static function styleVariants(array $snapshot, array $kept = []): array
+    //       takes the name's kebab case, unique among the handles taken and never 'default'. A combination whose
+    //       handle $dropped lists is left out: the site deleted its preset (overrides.json interpret.presets.<handle>
+    //       drop), so no import brings it back
+    public static function styleVariants(array $snapshot, array $kept = [], array $dropped = []): array
     {
         $style = Versions::styleProperties($snapshot['root']['properties']);
         $default = array_map(static fn (array $options): ?string => $options[0] ?? null, $style);
@@ -264,7 +266,9 @@ final class Interpreter
                 $handles[$key] = Naming::unique(Naming::kebab($name, $combination['nodeId']), $taken);
                 $taken[] = $handles[$key];
             }
-            $out[] = ['handle' => $handles[$key], 'name' => $name, 'properties' => $combination['properties']];
+            if (!in_array($handles[$key], $dropped, true)) {
+                $out[] = ['handle' => $handles[$key], 'name' => $name, 'properties' => $combination['properties']];
+            }
         }
 
         return $out;

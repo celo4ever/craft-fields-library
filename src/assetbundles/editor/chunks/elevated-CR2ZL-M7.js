@@ -1,1 +1,0 @@
-function e(){let e=globalThis.Craft?.elevatedSessionManager;return e===void 0||typeof e.requireElevatedSession!=`function`?Promise.resolve(null):new Promise(t=>{e.requireElevatedSession(()=>t(!0),()=>t(!1))})}async function t(t){let n=await t();if(n.ok||!n.errors.some(e=>e.code===`elevated_session`))return n;let r=await e();return r===!1?null:r===!0?t():n}export{t};

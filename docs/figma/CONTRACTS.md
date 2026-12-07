@@ -562,13 +562,14 @@ decision: {breakpoint (a breakpoint, a state key, or null for the whole node), g
 ## 7. figma-overrides@1 — corrections (`figma\Pipeline::overrides()`)
 
 ```
-{schema, interpret {nodes {<figmaId>: {id?, label?, role? (container|text|button|icon|image|shape|drop), tag?}}},
+{schema, interpret {nodes {<figmaId>: {id?, label?, role? (container|text|button|icon|image|shape|drop), tag?}}, presets? {<preset>: {drop: true}}},
  model {props {<nodeId>: {handle?, label?, kind?}}, form? {node, place? (start|end)}}, translate {…from I3}}
 ```
 
 - **Location.** It is kept in the package, so corrections survive a re-import (keyed by Figma layer id for Interpret) and live in git.
 - **Who reads it.** Each module reads only its own section.
 - **`interpret.nodes.role`:** `button` and `icon` fit an instance only (a button draws its set's style preset, an icon its component's drawing): on any other layer the override is refused, `interpret.override.role`, and the layer keeps the role its kind gives it (`Layers::walk()`).
+- **`interpret.presets.<preset>.drop`: a style preset the site deleted** (2026-12-07). Keyed by the preset's handle, which the lock keeps across renames (§3, «A renamed option keeps its handle»), so it holds while the option is renamed in Figma. `Interpreter::styleVariants()` leaves that combination out (`Pipeline::droppedPresets()`), so no import builds its preset again. The CP's Imports pages write it when a person deletes an imported preset (**Delete…**, `POST api/imports/<component>/presets/<preset>/drop`, `figma\Rebuild::dropPreset()`), which also builds the import again and deletes the stored preset; the default preset is the import itself and is never dropped (its import is removed instead). Taking the entry out and importing again brings the preset back.
 - **`model.form`: a form's place,** marked after the import (`figma/form`, or the preset editor's «Form» section through `POST api/imports/<component>/form`, both `figma\Rebuild::placeForm()` over `figma\model\FormSlot`; docs/integrations/FORMIE-WITH-FIELDS-LIBRARY.md §2). `node` is a container of the structure outside its lists, `place` puts the form first or last in it (`end` by default). Model adds the prop `form` (kind `form`), the field `form` (kit `form`, `fl_form`) among the fields where the form shows in document order (before the first field whose node follows the container, `start`, or its last descendant, `end`), and `content.json` `form {in, place, id}`, the id and handle unique in the component (`Modeler::formSlot()`); any other node is `model.form.node`, and the component gets no form. Build adds the form fragment's node (`{use: form, id, label: Form, sample}`: the wrapper and its parts, FORMS-PRESET-LOOK.md §2) first or last in the container, which the template fills with `_fragments/form.twig`, the prop `{type: form, source, sample}` and the form sample `{label: Form, kind: form}` (§10 there); the package's presets give it no style, a site's stored preset may. The node is no part of the structure, so Verify and «Check automatically» hide it while measuring (`fidelity.js` `hideAdded()`, §8), and the import's fingerprint, and its review, stay as they were.
 
 ## 7.1 figma-map@1 — the shared mapping (`figma\translate\Mapping`)
@@ -982,6 +983,7 @@ Every place Interpret, Translate, Model or `figma/styles` drops or fuses somethi
 | L-I-88 | Interpret · Interpreter | A video slot a `#video` mark declares on a layer with no media fill: no slot. | A `#video` on a layer with no image or video fill. | `interpret.video.no_fill` |
 | L-I-89 | Interpret · Interpreter | The outline of a vector, star, polygon, line or boolean shape filled with an image: it draws as a rectangular image. | An image fill on such a shape. | `interpret.image.shape` |
 | L-I-90 | Interpret · Lists | The list a run of instances of one component makes: each item imports as an element of its own. | Items whose layers differ. | `interpret.list.differs` |
+| L-I-92 | Interpret · Versions | A style combination whose preset the site deleted: no preset. | `interpret.presets.<preset>.drop` in overrides.json. | design §7 |
 | L-T-03 | Translate · Translator | A strikethrough. | A struck text. | `translate.text.decoration` |
 | L-T-06 | Translate · Translator | An unstyled text's case the registry lacks. | Lower, title or small capitals. | `translate.text.case` |
 | L-T-07 | Translate · Translator | A gradient or image text fill. | Such a fill. | `translate.text.fill` |

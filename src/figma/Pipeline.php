@@ -54,6 +54,15 @@ final class Pipeline
         return $plan;
     }
 
+    // Pre:  $overrides is a figma-overrides@1 document or []
+    // Post: returns the handles of the style presets the site deleted (interpret.presets.<handle>.drop true)
+    public static function droppedPresets(array $overrides): array
+    {
+        $presets = $overrides['interpret']['presets'] ?? [];
+
+        return is_array($presets) ? array_keys(array_filter($presets, static fn (mixed $preset): bool => is_array($preset) && ($preset['drop'] ?? false) === true)) : [];
+    }
+
     // Pre:  none
     // Post: returns the presets of the figma.lock.json at $path (handle => {<breakpoint>: variant node id}), the handles
     //       an import's presets already have, or [] when there is none or it does not read
@@ -87,7 +96,7 @@ final class Pipeline
         }
         $translator = new Translator($this->vocabulary, $foundations, $mapping);
         $styles = $translator->translate($structure);
-        foreach (Interpreter::styleVariants($snapshot, $kept) as $variant) {
+        foreach (Interpreter::styleVariants($snapshot, $kept, self::droppedPresets($overrides)) as $variant) {
             $variantStructure = $interpreter->interpret($snapshot, $handle, $name, $overrides['interpret'] ?? [], $variant['properties']);
             $preset = StylePresets::preset($structure, $styles, $variant, $variantStructure, $translator->translate($variantStructure));
             $styles['presets'][$variant['handle']] = $preset['preset'];

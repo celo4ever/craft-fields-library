@@ -10,7 +10,10 @@ use celo4ever\fieldslibrary\figma\build\ImportCatalog;
 use celo4ever\fieldslibrary\figma\extract\FigmaSource;
 use celo4ever\fieldslibrary\figma\extract\RestFigmaSource;
 use celo4ever\fieldslibrary\figma\FormPlacementApi;
+use celo4ever\fieldslibrary\figma\ImportRemoval;
+use celo4ever\fieldslibrary\figma\ImportRemovalApi;
 use celo4ever\fieldslibrary\packages\structure\CraftStructureSite;
+use celo4ever\fieldslibrary\packages\structure\StructureApi;
 use celo4ever\fieldslibrary\figma\Rebuild;
 use celo4ever\fieldslibrary\line\LineApi;
 use celo4ever\fieldslibrary\presets\ApiActions;
@@ -54,6 +57,9 @@ class ApiController extends Controller
     // Pre:  none
     // Post: returns the CP URL rules of every endpoint, pattern => route, for
     //       UrlManager::EVENT_REGISTER_CP_URL_RULES; literal segments come before '<uid>' patterns
+    // The lock every write of the site's imports holds (ImportRemovalApi).
+    private const IMPORTS_LOCK = 'fields-library:imports';
+
     public static function cpUrlRules(): array
     {
         $p = self::ROUTE_PREFIX;
@@ -85,6 +91,7 @@ class ApiController extends Controller
             "GET {$p}/line/files/{$fileKey}" => "{$p}/line-file",
             "POST {$p}/line/files/{$fileKey}/sync" => "{$p}/line-sync",
             "POST {$p}/line/files/{$fileKey}/forget" => "{$p}/line-forget",
+            "POST {$p}/line/files/{$fileKey}/remove-imports" => "{$p}/line-remove-imports",
             "GET {$p}/line/items/{$fileKey}/{$node}" => "{$p}/line-item",
             "GET {$p}/line/items/{$fileKey}/{$node}/measure" => "{$p}/line-measure",
             "POST {$p}/line/items/{$fileKey}/{$node}/check" => "{$p}/line-check",
@@ -94,6 +101,8 @@ class ApiController extends Controller
             "POST {$p}/line/items/{$fileKey}/{$node}/problems/<id:\\d+>/close" => "{$p}/line-close",
             "POST {$p}/line/items/{$fileKey}/{$node}/deliver" => "{$p}/line-deliver",
             "POST {$p}/imports/{$component}/form" => "{$p}/import-form",
+            "POST {$p}/imports/{$component}/presets/<preset:[a-z0-9]+(?:-[a-z0-9]+)*>/drop" => "{$p}/import-drop",
+            "POST {$p}/imports/{$component}/remove" => "{$p}/import-remove",
             "POST {$p}/structure/preview" => "{$p}/structure-preview",
             "POST {$p}/structure/create" => "{$p}/structure-create",
             "POST {$p}/structure/{$component}/apply" => "{$p}/structure-apply",
@@ -484,6 +493,87 @@ class ApiController extends Controller
             Craft::$app->getUser()->getIsAdmin(),
             BaseFields::componentsService()->getImports()->importOf($component) !== null,
         ));
+    }
+
+    // Pre:  POST; $component and $preset come from the route; refused while read-only (ApiEnvelope::WRITE_ACTIONS)
+    // Post: responds with ImportRemovalApi::dropPreset(): the imported preset out of the import for good and its stored
+    //       copy deleted, under the imports' lock (409 'busy' while another import write runs)
+    public function actionImportDrop(string $component, string $preset): Response
+    {
+        $isAdmin = Craft::$app->getUser()->getIsAdmin();
+        $isImport = BaseFields::componentsService()->getImports()->importOf($component) !== null;
+
+        return $this->envelope(self::importsLocked(static fn (): array => ImportRemovalApi::dropPreset(
+            Rebuild::craft(),
+            BaseFields::presetsService()->getManager(),
+            $component,
+            $preset,
+            $isAdmin,
+            $isImport,
+        )));
+    }
+
+    // Pre:  POST; $component comes from the route; refused while read-only (ApiEnvelope::WRITE_ACTIONS)
+    // Post: responds with ImportRemovalApi::removeImport(): the imported component removed as figma/remove does, for
+    //       an admin with an elevated session, under the imports' lock
+    public function actionImportRemove(string $component): Response
+    {
+        $isAdmin = Craft::$app->getUser()->getIsAdmin();
+        $elevated = self::elevated();
+        $userId = $this->userId();
+
+        return $this->envelope(self::importsLocked(static function () use ($component, $isAdmin, $elevated, $userId): array {
+            $response = ImportRemovalApi::removeImport(ImportRemoval::craft(), $component, $isAdmin, $elevated);
+            if ($response['status'] === 200) {
+                Craft::info("The import {$component} was removed by user {$userId}.", __METHOD__);
+            }
+
+            return $response;
+        }));
+    }
+
+    // Pre:  POST; $fileKey comes from the route; refused while read-only (ApiEnvelope::WRITE_ACTIONS)
+    // Post: responds with ImportRemovalApi::removeFileImports(): every component imported from the Figma file removed,
+    //       each checked before any goes, for an admin with an elevated session, under the imports' lock
+    public function actionLineRemoveImports(string $fileKey): Response
+    {
+        $isAdmin = Craft::$app->getUser()->getIsAdmin();
+        $elevated = self::elevated();
+        $userId = $this->userId();
+
+        return $this->envelope(self::importsLocked(static function () use ($fileKey, $isAdmin, $elevated, $userId): array {
+            $response = ImportRemovalApi::removeFileImports(ImportRemoval::craft(), $fileKey, $isAdmin, $elevated);
+            if ($response['status'] === 200) {
+                Craft::info("The imports of the Figma file {$fileKey} were removed by user {$userId}: " . implode(', ', $response['body']['data']['removed'] ?? []), __METHOD__);
+            }
+
+            return $response;
+        }));
+    }
+
+    // Pre:  none
+    // Post: returns whether the CP user's session is elevated (they confirmed their password lately)
+    private static function elevated(): bool
+    {
+        $user = Craft::$app->getUser();
+
+        return $user instanceof \craft\web\User && $user->getHasElevatedSession();
+    }
+
+    // Pre:  $work returns ['status', 'body']
+    // Post: runs $work holding the imports' lock, so two writes of the site's imports never interleave, and returns
+    //       what it returns; 409 'busy' when another holds the lock
+    private static function importsLocked(\Closure $work): array
+    {
+        $mutex = Craft::$app->getMutex();
+        if (!$mutex->acquire(self::IMPORTS_LOCK, 10)) {
+            return ApiEnvelope::error(409, StructureApi::E_BUSY, 'Another change to the imports is running: try again in a moment.');
+        }
+        try {
+            return $work();
+        } finally {
+            $mutex->release(self::IMPORTS_LOCK);
+        }
     }
 
     // Pre:  POST with {document, settings?, states?, repeat?}; refused while read-only (ApiEnvelope::WRITE_ACTIONS)

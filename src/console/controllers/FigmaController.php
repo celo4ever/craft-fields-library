@@ -25,6 +25,7 @@ use celo4ever\fieldslibrary\figma\extract\SnapshotBuilder;
 use celo4ever\fieldslibrary\figma\interpret\Interpreter;
 use celo4ever\fieldslibrary\figma\model\Modeler;
 use celo4ever\fieldslibrary\figma\Doctor;
+use celo4ever\fieldslibrary\figma\ImportRemoval;
 use celo4ever\fieldslibrary\figma\ImportSteps;
 use celo4ever\fieldslibrary\figma\Pipeline;
 use celo4ever\fieldslibrary\figma\Rebuild;
@@ -2074,34 +2075,13 @@ class FigmaController extends Controller
         if (!$this->confirm("Remove the imported component '{$handle}': its presets, sample images, content model, package and migrations?")) {
             return ExitCode::OK;
         }
-        $catalog = $this->importCatalog();
-        $source = $catalog->sourceOf($handle);
-        // Another import of the same Figma set shares its item on the line and its link in Figma.
-        $sharing = $catalog->sharing($handle);
-        if (!PackageInstaller::remove($handle, fn (string $line) => $this->stdout("  {$line}\n"))) {
-            return ExitCode::UNSPECIFIED_ERROR;
-        }
-        if ($sharing !== []) {
-            $this->stdout('  its review stays on the line: ' . implode(', ', $sharing) . " import the same Figma set\n");
-        } elseif ($source !== null && Line::available()) {
-            // Its review on the line belonged to the import: a set imported again starts at To check.
-            try {
-                $forgot = Line::craft()->forgetItem(ItemRef::ofImport($handle, $source));
-                if ($forgot['items'] > 0) {
-                    $this->stdout('  forgot its review on the line (' . self::count($forgot['problems'], 'problem') . ', ' . self::count($forgot['events'], 'event') . ")\n");
-                }
-            } catch (\Throwable $e) {
-                $this->stderr("  its review is left on the line: {$e->getMessage()}\n", Console::FG_YELLOW);
-            }
-        }
-        // The set's link to the review page would lead nowhere once the package is gone.
-        $reason = $source === null || $sharing !== [] ? null : DevResourceLink::craft()?->unlink($source['fileKey'], $source['nodeId']);
-        if ($reason !== null) {
-            $this->stderr("  the set's link to its review page is left in Figma: {$reason}\n", Console::FG_YELLOW);
-        }
-        PackageInstaller::deleteFiles($handle, (string) Craft::getAlias('@root/migrations'), fn (string $line) => $this->stdout("  {$line}\n"));
+        $removed = ImportRemoval::craft()->remove(
+            $handle,
+            fn (string $line) => $this->stdout("  {$line}\n"),
+            fn (string $line) => $this->stderr("  {$line}\n", Console::FG_YELLOW),
+        );
 
-        return ExitCode::OK;
+        return $removed ? ExitCode::OK : ExitCode::UNSPECIFIED_ERROR;
     }
 
     // Pre:  $n is a count, $noun singular

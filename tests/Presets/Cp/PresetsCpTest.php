@@ -64,7 +64,9 @@ describe('API routes', function () {
             ->and(fl_cp_match($rules, 'POST', "{$p}/structure/create"))->toBe(["{$p}/structure-create", []])
             ->and(fl_cp_match($rules, 'POST', "{$p}/structure/pricing-cards/apply"))->toBe(["{$p}/structure-apply", ['component' => 'pricing-cards']])
             ->and(fl_cp_match($rules, 'GET', "{$p}/presets/" . FL_CP_UID . '/contexts'))->toBe(["{$p}/contexts", ['uid' => FL_CP_UID]])
-            ->and(count($rules))->toBe(35);
+            ->and(fl_cp_match($rules, 'POST', "{$p}/imports/home-header/presets/bar/drop"))->toBe(["{$p}/import-drop", ['component' => 'home-header', 'preset' => 'bar']])
+            ->and(fl_cp_match($rules, 'POST', "{$p}/imports/home-header/remove"))->toBe(["{$p}/import-remove", ['component' => 'home-header']])
+            ->and(count($rules))->toBe(38);
     });
 
     it('answers the asset payload with typed fields, or 404 at uid or id', function () {

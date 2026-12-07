@@ -206,9 +206,21 @@ The command refuses while the import's Brand isn't the active one, so load that 
 
 [Customising a component in code](../extending/customising.md) covers the lighter ways to change a component's markup first.
 
+## Delete a preset of an import
+
+A component whose Figma set has a `Style` property imports one preset per option. To delete one you don't want, open the file's page in **Fields Library › Imports**, open the component's **…** menu and choose **Delete “<preset>”…**, or use **Delete…** on the preset in the component's grid. The dialog lists what uses the preset first, and a preset still in use can't be deleted, as with any preset (see [The presets grid](../presets/grid.md)).
+
+The preset leaves the import for good: the import's `overrides.json` records it, and the import is built again without it, so importing the design again doesn't bring it back. To get it back, delete its entry from `overrides.json` (under `interpret` › `presets`) and import again.
+
+- **The default preset can't be deleted:** it is the import itself, so remove the import instead.
+- **It's an admin's action in development,** since it writes the import's files: a production site, whose files come from git, refuses it.
+- **It's refused while the import can't be built again,** for example while its Figma file's Brand isn't the active one. The dialog says why, and nothing changes.
+
 ## Remove an import
 
-Ask Claude Code:
+In **Fields Library › Imports**, open the file's page: each component's **…** menu has **Remove import…**, and **Remove imports…** at the top removes every component imported from that file. The dialog says what goes, and Craft asks for your password before anything is removed. While content or another preset uses one of them, nothing is removed, and the dialog lists what uses each one, with links. Once a file has no component imported, the page offers **Remove from Imports** (below).
+
+Or ask Claude Code:
 
 ```prompt
 Remove the Home · Hero import.

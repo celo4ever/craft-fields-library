@@ -2,6 +2,11 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Added
+- **Delete an imported preset, or remove whole imports, from the Imports pages.** On a Figma file's page, each import's actions menu deletes one of its presets but the default, and removes the import; «Remove imports…» removes every component imported from the file. A deleted imported preset leaves its import for good (`overrides.json` drops it and the import is built again), so a later import no longer brings it back, and the presets grid's Delete… does the same for an imported preset. A removal runs what `figma/remove` runs, asks for the password first, and removes nothing while content or another preset uses one of the imports, listing what uses it.
+
 ## 1.3.0 - 2026-12-06
 
 ### Added

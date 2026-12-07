@@ -103,6 +103,17 @@ describe('versions and roles (Versions)', function () {
         ])->and(array_column(Interpreter::styleVariants($snapshot), 'handle'))->toBe(['solid', 'bar']);
     });
 
+    it('leaves out a style combination the site dropped, every other one keeping its handle', function () {
+        $snapshot = fl_fgi_set(['Breakpoint' => ['Mobile'], 'Style' => ['Light', 'Dark', 'Brand']], [
+            ['Breakpoint' => 'Mobile', 'Style' => 'Light'],
+            ['Breakpoint' => 'Mobile', 'Style' => 'Dark'],
+            ['Breakpoint' => 'Mobile', 'Style' => 'Brand'],
+        ]);
+
+        expect(array_column(Interpreter::styleVariants($snapshot, [], ['dark']), 'handle'))->toBe(['brand'])
+            ->and(array_column(Interpreter::styleVariants($snapshot), 'handle'))->toBe(['dark', 'brand']);
+    });
+
     it('reads a set whose State has no Hover option as states: no preset per state, and the other states left out with an info', function () {
         $snapshot = fl_fgi_set(['Breakpoint' => ['Mobile'], 'State' => ['Default', 'Disabled']], [
             ['Breakpoint' => 'Mobile', 'State' => 'Default'],
