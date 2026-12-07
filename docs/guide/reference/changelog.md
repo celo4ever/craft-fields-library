@@ -2,6 +2,13 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
+## 1.4.0 — 2026-12-07
+
+You can now delete what an import brought from the Imports pages.
+
+- **Delete an imported preset for good.** On a Figma file's page, each import's **…** menu deletes any of its presets but the default, and **Delete…** in its grid does the same. The import is built again without it, so importing the design again doesn't bring it back. See [Delete a preset of an import](../figma/updating.md#delete-a-preset-of-an-import).
+- **Remove whole imports.** **Remove import…** in the same menu removes one, and **Remove imports…** at the top of the page removes every component imported from the file. Craft asks for your password first, and nothing is removed while content or another preset uses one of them: the dialog lists what does. See [Remove an import](../figma/updating.md#remove-an-import).
+
 ## 1.3.0 — 2026-12-06
 
 Imported presets keep their place when a design changes, and the dev server keeps up with your work.
