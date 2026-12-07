@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from 'vue';
 import './ui/controls.css';
+import DeleteDialog from './DeleteDialog.vue';
 import ImportRow from './ImportRow.vue';
+import RemoveImportsDialog from './RemoveImportsDialog.vue';
 import StyleRow from './StyleRow.vue';
 import OpenReviewList from './OpenReviewList.vue';
 import { brandInactive, componentsLabel, figmaFileUrl, figmaNodeUrl, formatChanged } from './imports';
@@ -27,6 +29,8 @@ import type { LineRow } from '../line/types';
  * boot's styles); then the
  * component sets the line holds that are not imported yet, with the commands that import them; then the
  * components' open preset reviews. A file only the line holds has no component, and «Remove from Imports» (ForgetFile).
+ * An admin where admin changes are allowed deletes an import's preset for good (DeleteDialog) and removes one import
+ * or every import of the file (RemoveImportsDialog, «Remove imports…»), after which the page loads again.
  */
 const props = withDefaults(defineProps<{ file: ListingImport; initialStation?: Filter }>(), { initialStation: 'all' });
 
@@ -111,6 +115,19 @@ const meta = computed(() => {
   return changed === '' ? count : `${count} · changed in Figma ${changed}`;
 });
 
+const canRemove = computed(() => listing.boot.admin === true && listing.canEdit);
+const deleting = ref<Preset | null>(null);
+const removing = ref<{ readonly components: ReadonlyArray<ListingComponent>; readonly fileKey: string | null } | null>(null);
+
+/**
+ * @pre none.
+ * @post The page loads again, so its components, its station counts and «Remove from Imports» follow the removal.
+ */
+function reload(): void {
+  removing.value = null;
+  navigation.assign(navigation.href());
+}
+
 const openReviews = computed(() => {
   const handles = new Set(members.value.map((item) => item.handle));
   return listing.reviews.filter((review) => review.status === 'open' && review.component !== undefined && handles.has(review.component));
@@ -127,6 +144,9 @@ const openReviews = computed(() => {
       <div class="fl-pl-import__actions">
         <SyncButton v-if="listing.line !== null" :file-key="file.fileKey" :file-name="file.name" />
         <ForgetFile v-if="listing.boot.admin === true && members.length === 0 && lineFile !== null" :file-key="file.fileKey" :items="lineFile.items.length" />
+        <button v-if="canRemove && members.length > 0" type="button" class="fl-pl-btn" data-action="remove-imports" @click="removing = { components: members, fileKey: file.fileKey }">
+          Remove imports…
+        </button>
         <a class="fl-pl-btn" :href="figmaFileUrl(file.fileKey)" target="_blank" rel="noopener" data-link="figma-file">
           Open in Figma<span aria-hidden="true"> ↗</span><span class="fl-pl-visually-hidden">, opens Figma in a new tab</span>
         </a>
@@ -152,6 +172,9 @@ const openReviews = computed(() => {
           :urls="listing.boot.urls"
           :figma-node="entry.figmaNode"
           :row="rowFor(entry.item.handle)"
+          :can-remove="canRemove"
+          @delete="deleting = $event"
+          @remove="removing = { components: [entry.item], fileKey: null }"
         />
       </ul>
     </section>
@@ -177,6 +200,15 @@ const openReviews = computed(() => {
     </p>
 
     <OpenReviewList :reviews="openReviews" :urls="listing.boot.urls" :imports="listing.imports" />
+    <DeleteDialog :open="deleting !== null" :preset="deleting" @close="deleting = null" />
+    <RemoveImportsDialog
+      :open="removing !== null"
+      :components="removing?.components ?? []"
+      :file-key="removing?.fileKey ?? null"
+      :file-name="file.name"
+      @close="removing = null"
+      @removed="reload"
+    />
   </section>
 </template>
 

@@ -78,6 +78,8 @@ A preset that's still in use can't be deleted, because whatever uses it would lo
 
 Change those to another preset first, and then delete it.
 
+A preset of a component imported from Figma is deleted from its import too, so importing the design again doesn't bring it back. See [Delete a preset of an import](../figma/updating.md#delete-a-preset-of-an-import).
+
 > [!WARNING]
 > A deleted preset is removed from every environment the next time Project Config is applied there, and it can't be undone.
 

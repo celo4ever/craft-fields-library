@@ -1,3 +1,4 @@
+import type { Usage } from '../types/api';
 /**
  * The import assembly line as the CP reads it (docs/figma/ASSEMBLY-LINE.md §7): the payloads of
  * `line\LineApi`, booted by the Imports pages (`PresetsCpController::boot()`: `line`, `review`) and answered by
@@ -203,6 +204,30 @@ export interface LineForget {
   readonly problems: number;
   readonly events: number;
 }
+
+/** What `POST api/imports/<component>/presets/<preset>/drop` answers: the preset out of the import for good. */
+export interface ImportDrop {
+  readonly preset: string;
+  readonly uid: string;
+  /** The package files the rebuild wrote, and those it removed (the preset's file among them). */
+  readonly files: ReadonlyArray<string>;
+  readonly removed: ReadonlyArray<string>;
+}
+
+/** What a removal of imports answers: the components removed, in order, and each step's line. */
+export interface ImportRemoval {
+  readonly removed: ReadonlyArray<string>;
+  readonly lines: ReadonlyArray<string>;
+}
+
+/**
+ * What a refused removal carries: one import's users (a 409 `in_use` of one component), every refused import's users
+ * by handle (a file's), or, when a step failed, what was removed before it.
+ */
+export type ImportRemovalRefusal =
+  | Usage
+  | { readonly components: Readonly<Record<string, Usage | null>> }
+  | { readonly removed: ReadonlyArray<string>; readonly failed: string; readonly lines: ReadonlyArray<string> };
 
 /** A warning of a set a sync read, of an item on the line. */
 export interface LineSyncWarning {

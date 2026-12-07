@@ -375,6 +375,116 @@ describe('removing a Figma file from Imports', () => {
   });
 });
 
+describe('deleting and removing what an import brought', () => {
+  // Entries showcase stands for an import with two presets: its default and «Dark».
+  const DEFAULT = { ...presetsOf('hero')[0]!, component: 'home-entries', uid: 'u-entries-default', handle: 'default', name: 'Default', isDefault: true };
+  const DARK = { ...DEFAULT, uid: 'u-entries-dark', handle: 'dark', name: 'Dark', isDefault: false };
+  const USAGE = { content: [{ elementId: 5, siteId: 1, title: 'About page', cpEditUrl: null, type: 'entry', field: 'fl_home_entries_dropdown' }], presets: [] };
+  const posts = (): string[] => server.requests.filter((req) => req.method === 'POST').map((req) => req.url);
+
+  /**
+   * @pre the row of handle shows its actions menu.
+   * @post Its menu is open and item key was chosen.
+   */
+  async function rowAction(root: HTMLElement, handle: string, key: string): Promise<void> {
+    const row = $(root, `[data-component="${handle}"]`);
+    $(row, '[data-action="menu"]').click();
+    await flushPromises();
+    $(row, `[data-menu-item="${key}"]`).click();
+    await flushPromises();
+  }
+
+  afterEach(() => {
+    delete (globalThis as { Craft?: unknown }).Craft;
+  });
+
+  it('offers an admin each preset but the default to delete and the import to remove, and nobody else', async () => {
+    const root = await mountPage(lineBoot('import', FILES, { admin: true, presets: [DEFAULT, DARK] }));
+    const row = $(root, '[data-component="home-entries"]');
+    $(row, '[data-action="menu"]').click();
+    await flushPromises();
+
+    expect([...row.querySelectorAll<HTMLElement>('[data-menu-item]')].map((el) => [el.dataset.menuItem, text(el)])).toEqual([
+      ['u-entries-dark', 'Delete “Dark”…'],
+      ['remove', 'Remove import…'],
+    ]);
+    expect(root.querySelector('[data-action="remove-imports"]')).not.toBeNull();
+    app?.unmount();
+    host.remove();
+    const editor = await mountPage(lineBoot('import', FILES, { presets: [DEFAULT, DARK] }));
+    expect(editor.querySelector('[data-component="home-entries"] [data-action="menu"]')).toBeNull();
+    expect(editor.querySelector('[data-action="remove-imports"]')).toBeNull();
+  });
+
+  it('deletes an imported preset for good through its import, after checking what uses it', async () => {
+    const root = await mountPage(lineBoot('import', FILES, { admin: true, presets: [DEFAULT, DARK] }));
+    server.queue(
+      [200, { ok: true, data: { content: [], presets: [] } }],
+      [200, { ok: true, data: { preset: 'dark', uid: 'u-entries-dark', files: ['figma.lock.json', 'overrides.json'], removed: ['presets/dark.json'] } }],
+      [200, { ok: true, data: [DEFAULT] }],
+      [200, { ok: true, data: [] }],
+    );
+    await rowAction(root, 'home-entries', 'u-entries-dark');
+    $(root, '[data-action="confirm-delete"]').click();
+    await flushPromises();
+
+    expect(posts()).toEqual([`${URLS.api}/imports/home-entries/presets/dark/drop`]);
+    expect($(root, '[data-fl-notice]').textContent).toContain('Deleted “Dark”');
+  });
+
+  it('removes an import once Craft has the password, and loads the page again', async () => {
+    const prompts: string[] = [];
+    (globalThis as { Craft?: unknown }).Craft = { elevatedSessionManager: { requireElevatedSession: (ok: () => void) => { prompts.push('password'); ok(); } } };
+    const root = await mountPage(lineBoot('import', FILES, { admin: true, presets: [DEFAULT, DARK] }));
+    server.queue(
+      [403, { ok: false, data: null, errors: [{ path: '', code: 'elevated_session', message: 'Confirm your password first.' }], warnings: [] }],
+      [200, { ok: true, data: { removed: ['home-entries'], lines: ['home-entries: removed the presets'] } }],
+    );
+    await rowAction(root, 'home-entries', 'remove');
+    const dialog = $(root, '[role="alertdialog"]');
+    expect(text(dialog)).toContain('This cannot be undone.');
+    $(dialog, '[data-action="confirm-remove"]').click();
+    await flushPromises();
+
+    expect(posts()).toEqual([`${URLS.api}/imports/home-entries/remove`, `${URLS.api}/imports/home-entries/remove`]);
+    expect(prompts).toEqual(['password']);
+    expect(navigation.assign).toHaveBeenCalledWith(FILE_URL);
+  });
+
+  it('deletes an imported preset from its grid through its import too, so no later import brings it back', async () => {
+    const base = listingBoot('hero', { section: 'imports', import: HOME, admin: true });
+    const root = await mountPage({ ...base, components: base.components.map((c) => (c.handle === 'hero' ? { ...c, import: HOME } : c)) });
+    server.queue([200, { ok: true, data: { content: [], presets: [] } }], [200, { ok: true, data: { preset: 'split', uid: 'u', files: [], removed: ['presets/split.json'] } }]);
+    const card = $(root, '[data-preset="split"]');
+    $(card, '[data-action="menu"]').click();
+    await flushPromises();
+    $(card, '[data-menu-item="delete"]').click();
+    await flushPromises();
+    $(root, '[data-action="confirm-delete"]').click();
+    await flushPromises();
+
+    expect(posts()).toEqual([`${URLS.api}/imports/hero/presets/split/drop`]);
+  });
+
+  it('removes none of the file\'s imports while one is in use, and lists what uses it', async () => {
+    (globalThis as { Craft?: unknown }).Craft = { elevatedSessionManager: { requireElevatedSession: (ok: () => void) => ok() } };
+    const root = await mountPage(lineBoot('import', FILES, { admin: true, presets: [DEFAULT, DARK] }));
+    server.queue([409, { ok: false, data: { components: { 'home-entries': USAGE } }, errors: [{ path: 'home-entries', code: 'in_use', message: 'In use.' }], warnings: [] }]);
+    $(root, '[data-action="remove-imports"]').click();
+    await flushPromises();
+    const dialog = $(root, '[role="alertdialog"]');
+    expect(dialog.querySelectorAll('[data-fl-remove-list] li').length).toBeGreaterThan(1);
+    $(dialog, '[data-action="confirm-remove"]').click();
+    await flushPromises();
+
+    expect(posts()).toEqual([`${URLS.api}/line/files/${HOME}/remove-imports`]);
+    expect($(dialog, '[data-fl-remove-blocked]')).not.toBeNull();
+    expect(text($(dialog, '[data-component="home-entries"]'))).toContain('About page');
+    expect(dialog.querySelector('[data-action="confirm-remove"]')).toBeNull();
+    expect(navigation.assign).not.toHaveBeenCalled();
+  });
+});
+
 describe('an imported component\'s grid', () => {
   it('says its station on the line, its problems to fix and opens its default preset\'s editor on the Review tab', async () => {
     const row = { ...FILES[0]!.items.find((item) => item.handle === 'home-entries')!, handle: 'hero', station: 'review' as const, openProblems: 2, review: `/admin/fields-library/imports/${HOME}/hero/review` };

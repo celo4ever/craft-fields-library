@@ -259,11 +259,73 @@ final class Rebuild
                 return self::refusal('place', ["--place takes start or end, not “{$place}”."]) + $untouched;
             }
         }
-        $before = is_file($file) ? (string) file_get_contents($file) : null;
-        $overrides = $before === null ? [] : Artifact::read($file, Pipeline::OVERRIDES_SCHEMA);
-        file_put_contents($file, json_encode(FormSlot::override($overrides, $node, $place), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) . "\n");
+        $overrides = is_file($file) ? Artifact::read($file, Pipeline::OVERRIDES_SCHEMA) : [];
 
-        $report = ['refused' => null, 'form' => $node === null ? null : ['node' => $node, 'place' => $place], 'file' => $file, 'plan' => null, 'build' => null];
+        return ['form' => $node === null ? null : ['node' => $node, 'place' => $place]] + $this->rebuildWith($handle, FormSlot::override($overrides, $node, $place));
+    }
+
+    // Pre:  the package of $handle is built and its workspace holds its plan
+    // Post: the style preset $preset leaves the import for good: overrides.json's interpret.presets.<preset> drops it,
+    //       and the import is planned and built again, so its preset file and its lock entry go (the build's 'dropped'
+    //       names the file and its uid; the stored preset is the preset domain's to delete). Returns ['refused' => null
+    //       | ['reason', 'messages'], 'preset', 'uid' (its file's), 'file', 'plan', 'build']: refused 'own' for a
+    //       package of the site's own, 'default' for the default preset (the import itself: remove the import),
+    //       'not_found' for a preset the package does not hold, 'snapshot' while the workspace holds a pull the package
+    //       was not built from, 'missing' without a plan, and the plan's or the build's refusal, after which
+    //       overrides.json and the plan are back as they were and nothing is built
+    public function dropPreset(string $handle, string $preset): array
+    {
+        $file = $this->dir($handle) . '/overrides.json';
+        $untouched = ['preset' => $preset, 'uid' => null, 'file' => $file, 'plan' => null, 'build' => null];
+        if (($own = $this->ownProblem($handle)) !== null) {
+            return self::refusal('own', [$own]) + $untouched;
+        }
+        if ($preset === PackageBuilder::PRESET) {
+            return self::refusal('default', ["The default preset of {$handle} is the import itself: remove the import to remove it."]) + $untouched;
+        }
+        $uid = $this->presetUid($handle, $preset);
+        if ($uid === null) {
+            return self::refusal('not_found', ["{$handle} has no preset “{$preset}”."]) + $untouched;
+        }
+        try {
+            $pulled = $this->pulledSince($handle);
+        } catch (\InvalidArgumentException $e) {
+            return self::refusal('missing', [$e->getMessage()]) + $untouched;
+        }
+        if ($pulled) {
+            return self::refusal('snapshot', ["The workspace of {$handle} holds a pull its package was not built from, so dropping a preset would build that pull unreviewed: plan and build it first (" . ImportSteps::CRAFT . " fields-library/figma/plan {$handle}, then figma/build)."]) + $untouched;
+        }
+        $overrides = is_file($file) ? Artifact::read($file, Pipeline::OVERRIDES_SCHEMA) : [];
+        $overrides = ['schema' => Pipeline::OVERRIDES_SCHEMA] + $overrides;
+        $overrides['interpret']['presets'][$preset] = ['drop' => true];
+
+        return ['preset' => $preset, 'uid' => $uid] + $this->rebuildWith($handle, $overrides);
+    }
+
+    // Pre:  none
+    // Post: returns the uid of the preset $preset the package of $handle holds (presets/<preset>.json), or null
+    public function presetUid(string $handle, string $preset): ?string
+    {
+        $file = $this->dir($handle) . "/presets/{$preset}.json";
+        if (preg_match('/^[a-z0-9-]+$/D', $preset) !== 1 || !is_file($file)) {
+            return null;
+        }
+        $uid = json_decode((string) file_get_contents($file), true)['uid'] ?? null;
+
+        return is_string($uid) ? $uid : null;
+    }
+
+    // Pre:  the package of $handle is built; $overrides is its new figma-overrides@1 document
+    // Post: overrides.json holds $overrides and the import is planned and built again. Returns ['refused' => null |
+    //       ['reason', 'messages'], 'file', 'plan', 'build']: refused 'missing' without a plan, and the plan's or the
+    //       build's refusal, after which overrides.json and the plan are back as they were and nothing is built
+    private function rebuildWith(string $handle, array $overrides): array
+    {
+        $file = $this->dir($handle) . '/overrides.json';
+        $before = is_file($file) ? (string) file_get_contents($file) : null;
+        file_put_contents($file, json_encode($overrides, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) . "\n");
+
+        $report = ['refused' => null, 'file' => $file, 'plan' => null, 'build' => null];
         try {
             $report['plan'] = $this->plan($handle);
         } catch (\InvalidArgumentException $e) {

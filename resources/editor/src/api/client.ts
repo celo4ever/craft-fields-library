@@ -24,6 +24,9 @@ import {
 } from '../types/api';
 import type { Preset, PresetCreate, PresetDuplicate, PresetFile, PresetUpdate } from '../types/preset';
 import type {
+  ImportDrop,
+  ImportRemoval,
+  ImportRemovalRefusal,
   LineAddress,
   LineCheck,
   LineDelivery,
@@ -104,6 +107,15 @@ export interface ApiClient {
   lineSync(fileKey: string): Promise<Result<LineSync>>;
   /** `POST api/line/files/<fileKey>/forget`: the file's items off the line, with their problems and history (an admin's). */
   lineForget(fileKey: string): Promise<Result<LineForget>>;
+  /**
+   * `POST api/imports/<component>/presets/<preset>/drop`: the imported preset out of the import for good (its
+   * overrides.json drops it and the import is built again) and its stored copy deleted (an admin's).
+   */
+  dropImportPreset(component: string, preset: string): Promise<Result<ImportDrop>>;
+  /** `POST api/imports/<component>/remove`: the imported component removed as figma/remove does (an admin's, elevated). */
+  removeImport(component: string): Promise<Result<ImportRemoval, ImportRemovalRefusal>>;
+  /** `POST api/line/files/<fileKey>/remove-imports`: every component imported from the file removed, none while one is in use. */
+  removeFileImports(fileKey: string): Promise<Result<ImportRemoval, ImportRemovalRefusal>>;
   /** `GET api/line/items/<fileKey>/<node>[?component=]`: an item's view. */
   lineItem(address: LineAddress): Promise<Result<LineView>>;
   /** `GET …/measure`: what «Check automatically» measures, the import's plan and its preview frame. */
@@ -218,6 +230,9 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
 
     lineSync: (fileKey) => post(api(`line/files/${encodeURIComponent(fileKey)}/sync`), {}),
     lineForget: (fileKey) => post(api(`line/files/${encodeURIComponent(fileKey)}/forget`), {}),
+    dropImportPreset: (component, preset) => post(api(`imports/${encodeURIComponent(component)}/presets/${encodeURIComponent(preset)}/drop`), {}),
+    removeImport: (component) => post(api(`imports/${encodeURIComponent(component)}/remove`), {}),
+    removeFileImports: (fileKey) => post(api(`line/files/${encodeURIComponent(fileKey)}/remove-imports`), {}),
 
     lineItem: (address) => get(itemUrl(address)),
 

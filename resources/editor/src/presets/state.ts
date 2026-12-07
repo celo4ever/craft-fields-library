@@ -11,6 +11,7 @@ import { type ApiMessage, type BatchReport, ErrorCode, type Result, type ReviewS
 import type { Preset, PresetFile } from '../types/preset';
 import type { Settings } from '../types/settings';
 import { syncNotice, withFile } from '../line/board';
+import { withElevatedSession } from '../structure/elevated';
 import type { LineBoot, LineSync } from '../line/types';
 import { type ImportMap, importMapOf } from './imports';
 import { sortPresets } from './listing';
@@ -47,6 +48,13 @@ export type DeleteOutcome =
   | { readonly kind: 'deleted'; readonly warnings: ReadonlyArray<ApiMessage> }
   | { readonly kind: 'in_use'; readonly usage: Usage; readonly errors: ReadonlyArray<ApiMessage> }
   | { readonly kind: 'error'; readonly status: number; readonly errors: ReadonlyArray<ApiMessage> };
+
+/** The outcome of removing imports: done, refused because some are in use (their users by handle), cancelled, or failed. */
+export type RemovalOutcome =
+  | { readonly kind: 'removed'; readonly removed: ReadonlyArray<string> }
+  | { readonly kind: 'in_use'; readonly usages: Readonly<Record<string, Usage | null>>; readonly errors: ReadonlyArray<ApiMessage> }
+  | { readonly kind: 'cancelled' }
+  | { readonly kind: 'error'; readonly errors: ReadonlyArray<ApiMessage> };
 
 /** Settings sent for a new preset: the server fills the variant's canonical defaults (§7.2). */
 export const EMPTY_SETTINGS: Settings = Object.freeze({ nodes: {}, toggles: {}, options: {}, refs: {}, samples: {} });
@@ -105,7 +113,8 @@ export interface ListingState {
   /**
    * @pre none.
    * @post Deletes preset (expectedVersion = its version): 'deleted' (list refreshed), 'in_use' with the
-   *       usage of the 409 refusal, or 'error' (refreshed on 404/409).
+   *       usage of the 409 refusal, or 'error' (refreshed on 404/409). A preset of an imported component leaves the
+   *       import for good (`POST api/imports/<component>/presets/<preset>/drop`), so no later import brings it back.
    */
   remove(preset: Preset): Promise<DeleteOutcome>;
   /**
@@ -138,6 +147,15 @@ export interface ListingState {
    *       went; on a failure the notice says why.
    */
   forgetFile(fileKey: string): Promise<boolean>;
+
+  /**
+   * @pre none; an admin's (the server refuses anyone else).
+   * @post Removes the imported component, or every component imported from a Figma file, as figma/remove does; when
+   *       the server wants an elevated session, Craft asks for the password and the removal is sent again. Resolves
+   *       to 'removed' with the handles, 'in_use' with each refused import's users (nothing removed), 'cancelled'
+   *       when the password prompt was cancelled, or 'error' (the notice says why).
+   */
+  removeImports(target: { readonly component: string } | { readonly fileKey: string }): Promise<RemovalOutcome>;
   /**
    * @pre none.
    * @post The status region shows notice (null clears it).
@@ -300,7 +318,7 @@ export function createListingState(boot: ListingBoot, options: ListingStateOptio
         return { kind: 'error', status: 403, errors: denied.ok ? [] : denied.errors };
       }
       state.busy = true;
-      const result = await api.deletePreset(preset.uid, preset.version);
+      const result = state.imports[preset.component] !== undefined ? await api.dropImportPreset(preset.component, preset.handle) : await api.deletePreset(preset.uid, preset.version);
       state.busy = false;
       if (result.ok) {
         await state.refresh();
@@ -379,6 +397,32 @@ export function createListingState(boot: ListingBoot, options: ListingStateOptio
         state.notice = { kind: 'error', text: 'The file could not be removed from Imports.', messages: result.errors };
       }
       return result.ok;
+    },
+
+    async removeImports(target: { readonly component: string } | { readonly fileKey: string }): Promise<RemovalOutcome> {
+      if (!state.canEdit) {
+        const denied = readOnly<never>();
+        return { kind: 'error', errors: denied.ok ? [] : denied.errors };
+      }
+      state.busy = true;
+      const result = await withElevatedSession(() => ('component' in target ? api.removeImport(target.component) : api.removeFileImports(target.fileKey)));
+      state.busy = false;
+      if (result === null) {
+        return { kind: 'cancelled' };
+      }
+      if (result.ok) {
+        return { kind: 'removed', removed: result.data.removed };
+      }
+      const usage = inUseOf(result);
+      if (usage !== null && 'component' in target) {
+        return { kind: 'in_use', usages: { [target.component]: usage }, errors: result.errors };
+      }
+      const data = result.data as { readonly components?: Readonly<Record<string, Usage | null>> } | undefined;
+      if (data?.components !== undefined) {
+        return { kind: 'in_use', usages: data.components, errors: result.errors };
+      }
+      state.notice = { kind: 'error', text: 'The import could not be removed.', messages: result.errors };
+      return { kind: 'error', errors: result.errors };
     },
 
     say(notice: ListingNotice | null): void {

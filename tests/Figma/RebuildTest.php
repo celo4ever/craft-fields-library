@@ -2,9 +2,11 @@
 
 use celo4ever\fieldslibrary\controllers\EditorController;
 use celo4ever\fieldslibrary\figma\FormPlacementApi;
+use celo4ever\fieldslibrary\figma\ImportRemovalApi;
 use celo4ever\fieldslibrary\figma\ImportSteps;
 use celo4ever\fieldslibrary\figma\Pipeline;
 use celo4ever\fieldslibrary\figma\Rebuild;
+use celo4ever\fieldslibrary\tests\Presets\Support\Harness;
 
 require_once __DIR__ . '/support.php';
 
@@ -38,6 +40,27 @@ function fl_rb_site(array $conflicts = []): array
         ->and($rebuild->build('area-footer')['refused'])->toBeNull();
 
     return [$rebuild, $root];
+}
+
+// Pre:  none
+// Post: returns [the rebuild over a temporary site whose workspace holds the home-header fixture (a header with the
+//       Style options «On hero», its default, and «Bar»), planned and built once, its root, its workspace]
+function fl_rb_header(): array
+{
+    $root = fl_fg_temp();
+    $workspace = "{$root}/workspaces/home-header";
+    mkdir($workspace, 0775, true);
+    mkdir("{$root}/migrations", 0775, true);
+    foreach (['snapshot.json', 'images', 'icons'] as $entry) {
+        $from = fl_fg_fixture('home-header') . "/{$entry}";
+        is_dir($from) ? fl_rb_copy($from, "{$workspace}/{$entry}") : copy($from, "{$workspace}/{$entry}");
+    }
+    $context = fl_fg_system(fl_fg_fixture_case('home-header')[2]);
+    $rebuild = new Rebuild(new Pipeline($context['vocabulary'], $context['mapping'], $context['figma']), "{$root}/packages", "{$root}/migrations", "{$root}/workspaces", static fn (array $model): array => [], static fn (string $handle): bool => false);
+    expect($rebuild->plan('home-header', null, 'Home · Header')['failed'])->toBeFalse()
+        ->and($rebuild->build('home-header')['refused'])->toBeNull();
+
+    return [$rebuild, $root, $workspace];
 }
 
 // Pre:  $from is a directory
@@ -222,16 +245,7 @@ it('counts a new preset file as a preset to install, as it counts a changed one,
 });
 
 it('keeps a preset whose style option is renamed in Figma: its file and uid, its new name, and the names it had in the lock', function () {
-    $root = fl_fg_temp();
-    $workspace = "{$root}/workspaces/home-header";
-    mkdir($workspace, 0775, true);
-    mkdir("{$root}/migrations", 0775, true);
-    foreach (['snapshot.json', 'images', 'icons'] as $entry) {
-        $from = fl_fg_fixture('home-header') . "/{$entry}";
-        is_dir($from) ? fl_rb_copy($from, "{$workspace}/{$entry}") : copy($from, "{$workspace}/{$entry}");
-    }
-    $context = fl_fg_system(fl_fg_fixture_case('home-header')[2]);
-    $rebuild = new Rebuild(new Pipeline($context['vocabulary'], $context['mapping'], $context['figma']), "{$root}/packages", "{$root}/migrations", "{$root}/workspaces", static fn (array $model): array => [], static fn (string $handle): bool => false);
+    [$rebuild, $root, $workspace] = fl_rb_header();
     $preset = static fn (string $file): array => json_decode((string) file_get_contents("{$root}/packages/home-header/presets/{$file}"), true);
     $lock = static fn (): array => json_decode((string) file_get_contents("{$root}/packages/home-header/figma.lock.json"), true);
     // The designer renames the Style options in Figma: each variant keeps its node id.
@@ -246,8 +260,6 @@ it('keeps a preset whose style option is renamed in Figma: its file and uid, its
         file_put_contents("{$workspace}/snapshot.json", json_encode($snapshot, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
     };
 
-    expect($rebuild->plan('home-header', null, 'Home · Header')['failed'])->toBeFalse()
-        ->and($rebuild->build('home-header')['refused'])->toBeNull();
     $bar = $preset('bar.json');
     expect($lock())->not->toHaveKey('names');
 
@@ -270,6 +282,61 @@ it('keeps a preset whose style option is renamed in Figma: its file and uid, its
 
     expect($preset('bar.json')['name'])->toBe('Dark')
         ->and($lock()['names'])->toBe(['bar' => ['Bar', 'Solid'], 'default' => ['On hero']]);
+});
+
+describe('dropPreset', function () {
+    it('takes a style preset out of the import for good: overrides.json drops it, its file and lock entry go, and a rebuild leaves it out', function () {
+        [$rebuild, $root] = fl_rb_header();
+        $dir = "{$root}/packages/home-header";
+        $uid = json_decode((string) file_get_contents("{$dir}/presets/bar.json"), true)['uid'];
+        $report = $rebuild->dropPreset('home-header', 'bar');
+        $lock = json_decode((string) file_get_contents("{$dir}/figma.lock.json"), true);
+
+        expect($report['refused'])->toBeNull()
+            ->and($report['uid'])->toBe($uid)
+            ->and($report['build']['dropped'])->toBe(['presets/bar.json' => $uid])
+            ->and(json_decode((string) file_get_contents("{$dir}/overrides.json"), true)['interpret']['presets'])->toBe(['bar' => ['drop' => true]])
+            ->and(is_file("{$dir}/presets/bar.json"))->toBeFalse()
+            ->and($lock)->not->toHaveKey('presets');
+
+        $rebuild->plan('home-header', null, 'Home · Header');
+        expect($rebuild->build('home-header')['files'])->not->toHaveKey('presets/bar.json');
+    });
+
+    it('refuses the default preset, one the import does not hold, and a pull not built yet, changing nothing', function () {
+        [$rebuild, $root, $workspace] = fl_rb_header();
+        $dir = "{$root}/packages/home-header";
+        $default = $rebuild->dropPreset('home-header', 'default');
+        $unknown = $rebuild->dropPreset('home-header', 'solid');
+        $snapshot = json_decode((string) file_get_contents("{$workspace}/snapshot.json"), true);
+        $snapshot['source']['version'] = 'newer';
+        file_put_contents("{$workspace}/snapshot.json", json_encode($snapshot));
+        $pulled = $rebuild->dropPreset('home-header', 'bar');
+
+        expect([$default['refused']['reason'], $unknown['refused']['reason'], $pulled['refused']['reason']])->toBe(['default', 'not_found', 'snapshot'])
+            ->and(is_file("{$dir}/overrides.json"))->toBeFalse()
+            ->and(is_file("{$dir}/presets/bar.json"))->toBeTrue();
+    });
+
+    it('answers the CP: an admin\'s action on an import, refused with what uses a preset in use', function () {
+        $root = fl_fg_temp();
+        mkdir("{$root}/packages/hero/presets", 0775, true);
+        // The hero «Split» preset stands for an import's, used by content.
+        file_put_contents("{$root}/packages/hero/presets/split.json", json_encode(['uid' => 'de2cb205-d3a0-4dca-8ebd-d0872887cdf7']));
+        $context = fl_fg_system(fl_fg_fixture_case('home-header')[2]);
+        $rebuild = new Rebuild(new Pipeline($context['vocabulary'], $context['mapping'], $context['figma']), "{$root}/packages", "{$root}/migrations", "{$root}/workspaces", static fn (array $model): array => [], static fn (string $handle): bool => false);
+        $h = Harness::real();
+        expect($h->service->install()->ok())->toBeTrue();
+        $h->place('hero', '33333333-4444-4555-8666-777777777777', 'fl_hero_dropdown', 'Hero', 1);
+        $h->element(100, 1, ['fl_hero_dropdown' => 'de2cb205-d3a0-4dca-8ebd-d0872887cdf7']);
+        $inUse = ImportRemovalApi::dropPreset($rebuild, $h->manager(), 'hero', 'split', true, true);
+
+        expect(ImportRemovalApi::dropPreset($rebuild, $h->manager(), 'hero', 'split', false, true)['status'])->toBe(403)
+            ->and(ImportRemovalApi::dropPreset($rebuild, $h->manager(), 'hero', 'split', true, false)['status'])->toBe(404)
+            ->and([$inUse['status'], $inUse['body']['errors'][0]['code']])->toBe([409, 'in_use'])
+            ->and($inUse['body']['data'])->not->toBeNull()
+            ->and(is_file("{$root}/packages/hero/overrides.json"))->toBeFalse();
+    });
 });
 
 describe('a handle another Figma set was imported under', function () {

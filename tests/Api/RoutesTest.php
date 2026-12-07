@@ -110,6 +110,21 @@ describe('preview', function () {
     });
 });
 
+describe('removing what an import brought (ImportRemovalApi)', function () {
+    it('routes a preset\'s drop, an import\'s removal and a file\'s imports\' removal, each a POST refused while read-only', function () {
+        $rules = ApiController::cpUrlRules();
+        $actions = ['import-drop', 'import-remove', 'line-remove-imports'];
+
+        expect(fl_rt_match($rules, 'POST', 'fields-library/api/imports/home-header/presets/bar/drop'))->toBe(['fields-library/api/import-drop', ['component' => 'home-header', 'preset' => 'bar']])
+            ->and(fl_rt_match($rules, 'POST', 'fields-library/api/imports/home-header/remove'))->toBe(['fields-library/api/import-remove', ['component' => 'home-header']])
+            ->and(fl_rt_match($rules, 'POST', 'fields-library/api/line/files/aBO6tKTGKPyZFnKAWRG9Vn/remove-imports'))->toBe(['fields-library/api/line-remove-imports', ['fileKey' => 'aBO6tKTGKPyZFnKAWRG9Vn']])
+            ->and(fl_rt_match($rules, 'GET', 'fields-library/api/imports/home-header/remove'))->toBeNull()
+            ->and(fl_rt_match($rules, 'POST', 'fields-library/api/imports/home-header/presets/Bar/drop'))->toBeNull()
+            ->and(array_values(array_intersect(ApiEnvelope::WRITE_ACTIONS, $actions)))->toBe($actions)
+            ->and(array_values(array_intersect(ApiEnvelope::POST_ACTIONS, $actions)))->toBe($actions);
+    });
+});
+
 describe('the import line\'s endpoints (ASSEMBLY-LINE §7)', function () {
     $key = 'aBO6tKTGKPyZFnKAWRG9Vn';
 
@@ -150,7 +165,7 @@ describe('the import line\'s endpoints (ASSEMBLY-LINE §7)', function () {
     it('records the CP user on every write and reads Figma through the REST source on a sync', function () {
         $source = (string) file_get_contents(dirname(__DIR__, 2) . '/src/controllers/ApiController.php');
 
-        expect(substr_count($source, '$userId = $this->userId();'))->toBe(3)
+        expect(substr_count($source, '$userId = $this->userId();'))->toBe(5)
             ->and($source)->toContain('$line->sync($fileKey, static fn (): FigmaSource => RestFigmaSource::forSync(), $userId)')
             ->and(substr_count($source, 'PresetsCpController::nodeOfSegment($node)'))->toBe(8);
     });

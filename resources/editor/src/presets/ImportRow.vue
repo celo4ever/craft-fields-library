@@ -3,7 +3,9 @@ import { computed } from 'vue';
 import './ui/controls.css';
 import { buildUrl } from '../api/http';
 import CustomisationMarks from './CustomisationMarks.vue';
+import ActionMenu from './ui/ActionMenu.vue';
 import PresetThumb from './ui/PresetThumb.vue';
+import type { MenuItem } from './ui/menu';
 import { importComponentUrl, presetEditorUrl, reviewHref } from './imports';
 import { isSingleNode, previewUrl } from './listing';
 import type { ListingComponent, ListingUrls } from './types';
@@ -15,9 +17,33 @@ import type { Preset } from '../types/preset';
  * One import on its Figma file's page (docs/figma/ASSEMBLY-LINE.md §7): a row with the thumbnail of its default preset
  * (else its first) and its name, both opening that preset's editor under the file (its grid when it has no preset);
  * its station on the line, its problems to fix, «Review» (the editor on the Review tab, reviewHref()) and its Figma
- * node; then its preset count, linking to its grid, where its presets are managed, and its open preset reviews.
+ * node; then its preset count, linking to its grid, where its presets are managed, and its open preset reviews. With
+ * canRemove (an admin where admin changes are allowed), an actions menu deletes one of its presets but the default,
+ * for good (`delete`), or removes the whole import (`remove`).
  */
-const props = defineProps<{ item: ListingComponent; presets: ReadonlyArray<Preset>; fileKey: string; urls: ListingUrls; figmaNode: string | null; row: LineRow | null }>();
+const props = withDefaults(
+  defineProps<{ item: ListingComponent; presets: ReadonlyArray<Preset>; fileKey: string; urls: ListingUrls; figmaNode: string | null; row: LineRow | null; canRemove?: boolean }>(),
+  { canRemove: false },
+);
+const emit = defineEmits<{ delete: [preset: Preset]; remove: [] }>();
+
+const actions = computed<MenuItem[]>(() => [
+  ...props.presets.filter((candidate) => !candidate.isDefault).map((candidate) => ({ key: candidate.uid, label: `Delete “${candidate.name}”…`, danger: true })),
+  { key: 'remove', label: 'Remove import…', danger: true },
+]);
+
+/**
+ * @pre key is an actions menu item's key.
+ * @post Emits remove for the import's item, else delete with the preset of that uid.
+ */
+function onAction(key: string): void {
+  const chosen = props.presets.find((candidate) => candidate.uid === key);
+  if (key === 'remove') {
+    emit('remove');
+  } else if (chosen !== undefined) {
+    emit('delete', chosen);
+  }
+}
 
 const grid = computed(() => importComponentUrl(props.urls, props.fileKey, props.item.handle));
 const preset = computed(() => props.presets.find((candidate) => candidate.isDefault) ?? props.presets[0] ?? null);
@@ -51,6 +77,9 @@ const thumb = computed(() => {
         <a v-if="figmaNode" class="fl-pl-link" :href="figmaNode" target="_blank" rel="noopener" data-link="figma-node">
           Figma node<span aria-hidden="true"> ↗</span><span class="fl-pl-visually-hidden">, opens Figma in a new tab</span>
         </a>
+        <span v-if="canRemove" class="fl-pl-import-row__actions">
+          <ActionMenu :items="actions" :label="`Actions for ${item.name}`" @select="onAction" />
+        </span>
       </div>
       <div class="fl-pl-import-row__line">
         <a class="fl-pl-link fl-pl-import-row__muted" :href="grid" data-link="presets">{{ item.presetCount }} preset{{ item.presetCount === 1 ? '' : 's' }}</a>
@@ -123,5 +152,9 @@ const thumb = computed(() => {
 
 .fl-pl-import-row__muted {
   color: var(--fl-ed-fg-muted);
+}
+
+.fl-pl-import-row__actions {
+  margin-inline-start: auto;
 }
 </style>

@@ -161,6 +161,26 @@ final class PackageInstaller
         return self::run(['the presets' => static fn (): bool => self::removePresets($manager, $handle, $log)] + $steps, $log);
     }
 
+    // Pre:  none
+    // Post: returns the refusal removal() stops at, as the preset domain gives it, with its usage when content or
+    //       presets use the component: content holding it (componentRefusal()), else the first of its presets whose
+    //       delete is refused (deleteRefusal()); null when the package may go
+    public static function refusal(PresetManager $manager, string $handle): ?WriteResult
+    {
+        $content = $manager->componentRefusal($handle);
+        if ($content !== null) {
+            return $content;
+        }
+        foreach ($manager->all($handle) as $preset) {
+            $refusal = $manager->deleteRefusal($preset->uid);
+            if ($refusal !== null) {
+                return $refusal;
+            }
+        }
+
+        return null;
+    }
+
     // Pre:  $steps are name => a step that returns whether it succeeded, in order
     // Post: runs them in order until one fails, logging 'removed <name>' after each that succeeds; when one fails,
     //       the ones after it do not run, 'STOP: <name> failed; removed: <names>; not removed: <names>' is logged and
