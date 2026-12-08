@@ -111,7 +111,7 @@ band.
   - the goldens of the three presets, every other golden unchanged;
   - the content model counts.
 - **Vitest:** the offering of the two states, the item's group, the preview forcing nothing, and the tab lists.
-- **craft-base:**
+- **fields-library-web:**
   - after `craft up` (snapshot `pre-timeline-module`) and `presets/install` (three added), the Home is identical but
     for its asset hashes;
   - `css/verify` reports 0 missing.

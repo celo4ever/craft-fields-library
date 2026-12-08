@@ -1,9 +1,9 @@
 # Playwright E2E: the site it runs against
 
-**Never point this suite at craft-base, or any other product/marketing site, as its content fixture.** Playwright
+**Never point this suite at fields-library-web, or any other product/marketing site, as its content fixture.** Playwright
 never runs in CI (`.github/workflows/ci.yml` only runs Pest and Vitest) — it is a host-only, local-dev suite —
 which made it easy, in practice, for specs to quietly start depending on whatever Ilumnia/Area demo content
-happened to live on craft-base at the time. When craft-base shed that content to become the plugin's promotional
+happened to live on fields-library-web at the time. When fields-library-web shed that content to become the plugin's promotional
 site (2026-11-06), 27 of the suite's specs broke at once, because they hardcoded Figma file keys, node ids and
 preset uuids from content that only ever existed there.
 
@@ -13,9 +13,9 @@ that same discipline to Playwright.
 
 ## The dedicated, rebuildable fixture site
 
-A second git worktree of craft-base (`git worktree add ../craft-base-e2e main`, and of this plugin's own repo at
+A second git worktree of fields-library-web (`git worktree add ../fields-library-e2e main`, and of this plugin's own repo at
 the matching commit, since `composer.json`'s path repository is relative), with its own DDEV project
-(`craft-base-e2e`) and database. It starts from `main` — the same clean, import-free site everyone else works
+(`fields-library-e2e`) and database. It starts from `main` — the same clean, import-free site everyone else works
 on — then `scripts/seed-fixture-site.sh` layers back in, from frozen Figma fixtures, exactly the imports some
 specs need. Those imports come from bought design kits (Ilumnia, Area), whose licences forbid redistributing them, so
 their fixtures live in the makers' private repository, which the plugin's checkout clones at `docs/internal/`
@@ -24,22 +24,22 @@ Figma's API (only `figma/pull`/`figma/import` do), so copying a frozen `snapshot
 `icons/` into `storage/fields-library/figma/<handle>/` reproduces exactly what a live `figma/pull` would have
 left there.
 
-Run it (after `ddev start` in the `craft-base-e2e` worktree, with its `.env`/`composer install`/`craft install`
+Run it (after `ddev start` in the `fields-library-e2e` worktree, with its `.env`/`composer install`/`craft install`
 done once per machine — see below):
 
 ```
-FL_E2E_SITE_ROOT=/path/to/craft-base-e2e scripts/seed-fixture-site.sh
+FL_E2E_SITE_ROOT=/path/to/fields-library-e2e scripts/seed-fixture-site.sh
 ```
 
 The seed runs its content script and reads its fixtures inside the site's container, from the site's own plugin
 worktree (`/var/www/html/plugins/fields-library`), so that worktree must be at the commit of the seed you run:
 an uncommitted change to the seed runs the worktree's older copy, silently. Commit it, then
-`git -C /path/to/craft-base-e2e/plugins/fields-library checkout --detach <your branch>`.
+`git -C /path/to/fields-library-e2e/plugins/fields-library checkout --detach <your branch>`.
 
 Then point Playwright at it:
 
 ```
-FL_E2E_BASE_URL=https://craft-base-e2e.ddev.site FL_E2E_SITE_ROOT=/path/to/craft-base-e2e npx playwright test ...
+FL_E2E_BASE_URL=https://fields-library-e2e.ddev.site FL_E2E_SITE_ROOT=/path/to/fields-library-e2e npx playwright test ...
 ```
 
 Rebuilding from the fixtures is repeatable (verified: `figma/build`'s uids are content-derived — the same
@@ -50,42 +50,42 @@ schema, unlike a frozen database dump or a long-lived branch would.
 ## Rebuilding from clean
 
 A seed proves itself only from nothing: a file or row an earlier run left can make a spec pass for the wrong
-reason. `FL_E2E_SITE_ROOT=/path/to/craft-base-e2e scripts/reset-fixture-site.sh` takes the site back to a fresh
+reason. `FL_E2E_SITE_ROOT=/path/to/fields-library-e2e scripts/reset-fixture-site.sh` takes the site back to a fresh
 install of its checkout (the seed's files, tracked and untracked, its uploads and its database gone; it refuses
 a DDEV project not named `<site>-e2e`), then seed it again. Take the site's checkout to the reference site's
-`main` first (`git -C /path/to/craft-base-e2e merge --ff-only origin/main`), so the suite runs against the site
+`main` first (`git -C /path/to/fields-library-e2e merge --ff-only origin/main`), so the suite runs against the site
 everyone works on, and run the read-only suite twice from clean before trusting a change to the seed.
 A new shipped preset reaches the fixture through the site's Project Config, not the plugin's files: the fresh
 install applies the site checkout's `config/project` and runs no `presets/install`. Before the reset, take the site
-checkout to the site commit that installed the preset (`git -C /path/to/craft-base-e2e checkout -- config
+checkout to the site commit that installed the preset (`git -C /path/to/fields-library-e2e checkout -- config
 fields-library src`, then `checkout --detach <that branch>`), or the seed fails where it asks for it (2026-11-26).
 
-## Setting up `craft-base-e2e` once
+## Setting up `fields-library-e2e` once
 
-1. `git worktree add ../craft-base-e2e main` (from craft-base), then `git worktree add --detach
-   ../craft-base-e2e/plugins/fields-library main` (from this plugin's own repo — its `main` is already checked
-   out in craft-base, so this one must be detached).
-2. A `.ddev/config.yaml` with a different `name:` (`craft-base-e2e`); `ddev start`. With Mutagen (DDEV's default on
+1. `git worktree add ../fields-library-e2e main` (from fields-library-web), then `git worktree add --detach
+   ../fields-library-e2e/plugins/fields-library main` (from this plugin's own repo — its `main` is already checked
+   out in fields-library-web, so this one must be detached).
+2. A `.ddev/config.yaml` with a different `name:` (`fields-library-e2e`); `ddev start`. With Mutagen (DDEV's default on
    macOS), take `.ddev/mutagen/mutagen.yml` over (delete its `#ddev-generated` line) and add to its ignored paths
    `/storage/runtime`, `/storage/logs`, `/storage/config-deltas`, `/storage/backups`, `/web/cpresources`,
    `/plugins/fields-library/tests/e2e/test-results` and `/plugins/fields-library/tests/e2e/playwright-report`, then
    `ddev mutagen reset && ddev restart`: the suite's burst of writes jams Mutagen's staging otherwise, and Twig fails to
    write its compiled templates (2026-12-04, the first full run with the engines one after another).
-   `release-suite.sh` refuses a site that still syncs `storage/runtime`. And `ddev hostname craft-base-e2e.ddev.site
+   `release-suite.sh` refuses a site that still syncs `storage/runtime`. And `ddev hostname fields-library-e2e.ddev.site
    127.0.0.1` (it asks for your password) puts the site in `/etc/hosts`: `*.ddev.site` otherwise resolves through the
    internet's DNS, so a dropped connection fails a spec with `ERR_INTERNET_DISCONNECTED`.
-3. A `.env` (copy craft-base's, drop `FIGMA_TOKEN`, change `PRIMARY_SITE_URL`/`CRAFT_APP_ID`); `ddev craft
+3. A `.env` (copy fields-library-web's, drop `FIGMA_TOKEN`, change `PRIMARY_SITE_URL`/`CRAFT_APP_ID`); `ddev craft
    setup/security-key`.
-4. `FL_E2E_SITE_ROOT=/path/to/craft-base-e2e scripts/fixture-composer.sh`: the fixture site's own Composer file,
+4. `FL_E2E_SITE_ROOT=/path/to/fields-library-e2e scripts/fixture-composer.sh`: the fixture site's own Composer file,
    `composer.e2e.json`, which takes this plugin from the site's plugin worktree whatever the checkout's
-   `composer.json` asks for (craft-base installs the published plugin from Packagist since 2026-12-02), with its lock
+   `composer.json` asks for (fields-library-web installs the published plugin from Packagist since 2026-12-02), with its lock
    and `.ddev/config.e2e.yaml` (`COMPOSER=composer.e2e.json`), all three local to the fixture site; it restarts DDEV,
    updates the plugin's package and checks that `vendor/celo4ever/craft-fields-library` is the worktree.
    `scripts/release-suite.sh` and `bin/upgrade-replay` refuse a site that does not load it. Then
    `ddev craft install --username=… --password=… --email=… --site-url='$DEFAULT_SITE_URL'`
    (project config already describes the whole content model; installing fresh does not need `FIGMA_TOKEN`
    either). Give `.env`'s `PRIMARY_SITE_URL` and `DEFAULT_SITE_URL` the **same scheme Playwright visits the site
-   at** (`https://`, matching `FL_E2E_BASE_URL`) — not `http://`, craft-base's own default. A mismatch is
+   at** (`https://`, matching `FL_E2E_BASE_URL`) — not `http://`, fields-library-web's own default. A mismatch is
    invisible on an ordinary page load, but Formie's completion redirect
    (`SubmissionsController::_currentUrlWithoutParams()`, `UrlHelper::siteUrl()`) takes the SITE's configured
    scheme over the request's, so an HTTPS visit silently downgrades to HTTP on that one redirect, dropping the
@@ -158,7 +158,7 @@ stops the apply, printing PASS or FAIL per case. Run it only between `scripts/db
 A handful of specs (`S-site`, `H-a11y-site`, `S-tabs`, `H-a11y-forms`, `H-write-forms`, `P-performance`) read
 real rendered front-end content and Formie forms, not just imported components — `seed-fixture-site.sh`
 imports those two Formie forms (`tests/e2e/fixtures/formie-{contact,newsletter}.json`, exported once from
-craft-base with `ddev craft formie/forms/export contact,newsletter`) and then runs
+fields-library-web with `ddev craft formie/forms/export contact,newsletter`) and then runs
 `scripts/seed-fixture-content.php`, which builds the fixture site's own menu/carousel/Tabs/forms kit on its
 fixture pages (idempotent: it saves its post again with the same content, and does nothing else once the kit page
 already holds a Tabs module). The gotchas found building it:
@@ -184,8 +184,8 @@ already holds a Tabs module). The gotchas found building it:
   once the fixtures' foundations replace it, its own imports and their button and link styles wait for it
   («Brand not active») instead of failing `css/export` (`docs/specs/P4-BRAND.md` §9). Then the seed loads the
   plugin's default Brand (`brand/save --defaults`, `brand/load`) before the first foundations: a load keeps the
-  tokens a Brand has, so without it the fixture kept craft-base's own (its neutral stops) under Ilumnia's and Area's,
-  and a change to craft-base's Brand changed what the specs measured here.
+  tokens a Brand has, so without it the fixture kept fields-library-web's own (its neutral stops) under Ilumnia's and Area's,
+  and a change to fields-library-web's Brand changed what the specs measured here.
 - **An import's form field is its own instance of `fl_form`**, named after its prop's source (`form` for
   area-footer), not `fl_form`: set it by that handle. `FORM_PLACES` marks the form's place after the import, as
   `figma/form` does for a site builder.

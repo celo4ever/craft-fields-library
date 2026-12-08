@@ -62,10 +62,10 @@ files `@1` and `BrandModel::fromConfig()` use it.
   the gradient, the Figma foundations or a reserved name (BrandNames::RESERVED_VARIABLES: white, black, transparent,
   current, the ink tokens, `--fl-text-family`) writes is refused at its slug, a colour before anything else.
 - A site's body and Formie take the `body-md` style's family and letter spacing (§3). They drew the principal font
-  before: a Brand whose `body-md` used the secondary font changes there. No site has one (craft-base, the fixture site
+  before: a Brand whose `body-md` used the secondary font changes there. No site has one (fields-library-web, the fixture site
   and the bench's Brands draw body-md with the principal font). A site with the 2.14 starter's `app.css` keeps a
   `letter-spacing: var(--fl-font-principal-tracking)` that no longer resolves (normal); the plugin is unpublished, and
-  craft-base and the starter are updated.
+  fields-library-web and the starter are updated.
 - `source` comes with phase 2's merge. Until then the Figma section stays at `figma`, unchanged (the name
   `legacyFigma` is not needed: 2.16.0 merges it and removes it).
 
@@ -157,10 +157,10 @@ files `@1` and `BrandModel::fromConfig()` use it.
   - Only an import of the file the Brand was loaded from has any: another file's import is «Brand not active».
   - The CMS connector's `get_review` is the report's Markdown, which does not list them.
 - **The gate, measured on 2026-11-18:**
-  - **craft-base, the six Home imports' `figma-verify`:** the same as phase 0. The only difference is 0.02 % of pixels
+  - **fields-library-web, the six Home imports' `figma-verify`:** the same as phase 0. The only difference is 0.02 % of pixels
     on `home-hero` at base, within a run's ±0.03 %. Their workspaces were planned again first, because the plans from
     before phase 2 still named `c-*`.
-  - **craft-base, `home-closing-cta` under a Brand file with `primary-500` and `h1`'s letter spacing edited:** the
+  - **fields-library-web, `home-closing-cta` under a Brand file with `primary-500` and `h1`'s letter spacing edited:** the
     same as without the edits. Phase 2's code with that file gives 6/10 boxes and 5.82 % of pixels: the heading wraps,
     159 px tall instead of 106.
   - **The fixture site, `F-write-brand-edits.spec.ts`:** Area's `accent-accent-1` and `heading-1` edited. Area's file
@@ -169,8 +169,8 @@ files `@1` and `BrandModel::fromConfig()` use it.
     problems on its Title.
   - **The bench:** equal. The three fixture Brands have no edits, so `figmaValues()` is each Brand itself.
 
-**Built in phase 4** (craft-base's Brand and presets; no plugin code, no schema change):
-- **The body sizes (§12.1).** craft-base's Brand sets Body, Body small and Caption to 16, 14 and 13 px at every
+**Built in phase 4** (fields-library-web's Brand and presets; no plugin code, no schema change):
+- **The body sizes (§12.1).** fields-library-web's Brand sets Body, Body small and Caption to 16, 14 and 13 px at every
   breakpoint, over the file's 13, 12 and 10. It is a Brand edit, made as a Brand page save would make it
   (`brand/save`, the three sizes, `brand/load`). `figma/foundations` lists exactly those three rows as `brand`
   («changed in the Brand», kept), and `figma/check` lists them as Brand edits.
@@ -181,9 +181,9 @@ files `@1` and `BrandModel::fromConfig()` use it.
   13 px with the same line height. The other links and the buttons keep their 16 px override: the links name Body
   small, now 14 px, and the buttons the file's Body small medium, still 12 px. The edits went through
   `presets/import`, by uid.
-- **What moves on craft-base:** a post's category and date, from 10 to 13 px. The rich text's paragraphs and Formie's
-  body size follow Body, and the library blocks follow all three. No craft-base page shows a rich text, since its posts
-  have no Body, and no craft-base page shows a form.
+- **What moves on fields-library-web:** a post's category and date, from 10 to 13 px. The rich text's paragraphs and Formie's
+  body size follow Body, and the library blocks follow all three. No fields-library-web page shows a rich text, since its posts
+  have no Body, and no fields-library-web page shows a form.
 - **A rich text to look at.** The fixture site's `/fixture-post` is a post whose Body holds every element
   `rich-text.css` styles (`seed-fixture-content.php`), and H-a11y-site audits it. H-a11y-site also refuses a page that
   does not answer 200: a missing page was audited as its error page.
@@ -195,7 +195,7 @@ files `@1` and `BrandModel::fromConfig()` use it.
   three FAQ questions and a link. Every element keeps its place to the pixel, so read a difference that small, with
   no element moved, as run noise.
 - **The gate, measured on 2026-11-19:**
-  - **craft-base look-diff**, before (captured before `settle()`, its lazy images drawn) against after:
+  - **fields-library-web look-diff**, before (captured before `settle()`, its lazy images drawn) against after:
     - the Home, 0 pixels at 390, 768, 1024, 1280 and 1920 px against one after run; the other after run gives the
       49,310 pixels of run noise at 1920 px above. Its only style differences are the font size and line height its
       containers inherit from `body` (13 → 16 px, 20 → 24 px), with which they draw no text;
@@ -204,7 +204,7 @@ files `@1` and `BrandModel::fromConfig()` use it.
       by 106,481 pixels in its table's text, 1/64 px apart: the guide's shell loads no Brand CSS
       (`templates/_docs/_layout.twig`), so that is run noise too.
   - **axe** on the Home and the 6 posts at 390 and 1280 px: no finding, before or after.
-  - **The fixture site under craft-base's Brand**, between `db.sh snapshot` and `restore`, phase 3's Brand file against
+  - **The fixture site under fields-library-web's Brand**, between `db.sh snapshot` and `restore`, phase 3's Brand file against
     phase 4's:
     - H-a11y-site on `/`, `/fixture-kit` and `/fixture-post`, and H-a11y-forms on the kit's newsletter and
       `/fixture-contact`: 10/10 under both;
@@ -254,7 +254,7 @@ files `@1` and `BrandModel::fromConfig()` use it.
   - Pest, the provenance and API cases; Vitest, the store, the tab and the page.
   - On the fixture site: the read-only Brand specs 9/9 (E-brand, V-readonly-ui, H-a11y-cp with the Figma tab), and the
     write specs 6/6 (E-write-brand-figma: a «both» row unchosen, then Take Figma into the site's CSS; E-write-brand).
-  - Live on craft-base, between a snapshot and its restore: the Home export reads «loaded», its rows the three phase-4
+  - Live on fields-library-web, between a snapshot and its restore: the Home export reads «loaded», its rows the three phase-4
     sizes (changed in the Brand, kept by default), their badges «Figma · edited» and 98 others «Figma». A load with the
     defaults is `saved` and writes the source's fingerprint (`d452a850`) and `loadedAt`; a second is `unchanged`. A
     stop the file gave (`primary-500`), edited and saved, reads «Figma · edited» and is a row of the tab.
@@ -281,7 +281,7 @@ files `@1` and `BrandModel::fromConfig()` use it.
   controls use for a value of their own (§4). `defaults()` is unchanged: the render goldens stay byte-identical.
   - **A fixed radius yields** (owner, 2026-11-21, «Manda la Marca»): border.php's `xl`, `2xl` and `3xl` declare
     `yields => radius`, and `RegistryBuilder` drops one whose name the Brand's radius set holds. A preset that chose XL
-    draws the Brand's `xl`. On craft-base that is the library Pricing's three card presets (12 → 16 px), on no page.
+    draws the Brand's `xl`. On fields-library-web that is the library Pricing's three card presets (12 → 16 px), on no page.
   - **Removing a token.** A Figma load refuses removing a spacing or radius token presets use, as it does a colour or
     a text style, but for `xl`, `2xl` and `3xl`, which give the fixed radius back (`BrandNames::YIELDING_RADIUS`).
 - **Translate writes the token where Figma binds one.**
@@ -303,7 +303,7 @@ files `@1` and `BrandModel::fromConfig()` use it.
     kept their length with the info; the review's fixes moved none.
   - **The bench.** In Chromium it equals phase 0: 1,843/1,853 nodes and 5,083/5,083 looks, kit-tags −0.04 and kit-text
     +0.03 points. At the close (2026-11-21), Firefox and WebKit equal phase 0 row by row, WebKit's home-footer better (2.23 → 0.75 % of its pixels); both still exit 1 against their own baselines, which predate home-nav's re-import (roadmap `bench-engine-baselines`). A Chromium run under a load average of 6 missed kit-tags once (23/38), and a calm one gave 38/38 again, as in phase 2.
-  - **On craft-base** (snapshot `pre-brand-p6`):
+  - **On fields-library-web** (snapshot `pre-brand-p6`):
     - The six Home imports, rebuilt from their workspaces, each changed only `presets/default.json`, byte-identical to
       its golden. `figma/styles` regenerated the file's button and link styles.
     - home-nav and home-closing-cta took them through `presets/install`. The four presets the owner edited in phase 4,
@@ -445,10 +445,10 @@ Each writes the Brand only while the files' schema is below its own (`ConfigRewr
 | Phase | Scope | Gate |
 |---|---|---|
 | 0 | Restore point (a database backup, tag `pre-unified-brand`), baselines (bench in three engines, figma-verify of the Home's imports, look-diff), this record | backup restored into a scratch database and checked; baselines stored |
-| 1 | Schema 2 (2.15.0): model, upgrade, validator, contract, `TextStyles`, `rootCss`, `TokenSets::fromBrand`, letter spacing per style and «apply to all» on the page, Brand files `@2` | goldens v2 and importer goldens byte-identical; bench equal (Chromium); look-diff: 0 pixel and 0 computed-style differences on craft-base and the fixture site; upgrade replay; E-brand, E-write-brand, V-readonly-ui |
-| 2 | Figma poured in (2.16.0): merge, console, preset upgrade, `components/upgrade`, Translate names, inactive imports from `source` | goldens v2 identical; importer goldens differ by renames only; bench equal; craft-base Home 0 pixel and equal styles; posts and library blocks change as decided, recorded; a second load gives only `same` rows; one test per status |
+| 1 | Schema 2 (2.15.0): model, upgrade, validator, contract, `TextStyles`, `rootCss`, `TokenSets::fromBrand`, letter spacing per style and «apply to all» on the page, Brand files `@2` | goldens v2 and importer goldens byte-identical; bench equal (Chromium); look-diff: 0 pixel and 0 computed-style differences on fields-library-web and the fixture site; upgrade replay; E-brand, E-write-brand, V-readonly-ui |
+| 2 | Figma poured in (2.16.0): merge, console, preset upgrade, `components/upgrade`, Translate names, inactive imports from `source` | goldens v2 identical; importer goldens differ by renames only; bench equal; fields-library-web Home 0 pixel and equal styles; posts and library blocks change as decided, recorded; a second load gives only `same` rows; one test per status |
 | 3 | Verify and the line under the Brand's Figma values, Brand edits as notes | after editing `primary-500` and `h1`'s letter spacing, figma-verify and the CP check still pass and `figma/check` lists the edits; bench equal |
-| 4 | The Figma look on craft-base: posts, rich text, Formie, library blocks; the owner's review | look-diff before/after reviewed by the owner; H-a11y-site and the contrast card with no new finding |
+| 4 | The Figma look on fields-library-web: posts, rich text, Formie, library blocks; the owner's review | look-diff before/after reviewed by the owner; H-a11y-site and the contrast card with no new finding |
 | 5 | The complete Brand page, the «Figma» tab and its API, the Imports link | `css.ts` equal to `rootCss()` for the default, site and fixture Brands; store tests; E-brand, E-write-brand (save, apply to all, a «both» row), V-readonly-ui, H-a11y-cp |
 | 6 | Imports reference the Brand's spacing and radius tokens | goldens with spacing as tokens; bench equal; editing spacing `lg` moves an import |
 
@@ -486,8 +486,8 @@ automatically after a merge; a free-form gradient editor.
 
 1. Phase 4: the file's `body-md` 13 px, `body-sm` 12 and `caption` 10 become the library's sizes. **Decided (owner,
    2026-11-18):** phase 4 raises them in the Brand (16/14/13), shown as «changed in the Brand» by the comparison.
-   **Built** in phase 4, on craft-base.
-2. Phase 2: the first load applies its default choices; on craft-base that replaces the owner's letter spacing 0 with the
+   **Built** in phase 4, on fields-library-web.
+2. Phase 2: the first load applies its default choices; on fields-library-web that replaces the owner's letter spacing 0 with the
    file's per-style values (set again with «apply to all») and sets radius sm/md/lg from 0 to 4/8/12. The list is shown
    to the owner before the phase closes. **Shown 2026-11-18** with the phase's close (the first-load table).
 3. **Decided (owner, 2026-11-18):** until phase 5, a colour group's colour on the Brand page generates its ten stops again,

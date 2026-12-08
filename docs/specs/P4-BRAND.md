@@ -139,7 +139,7 @@ Against today's file the export only **adds** lines (`-300`, `-700`, `-900` per 
 **Optical size (2026-11-10).** A Google family with an optical size axis (`opsz`) is requested with its whole range at each weight, `family=DM+Sans:opsz,wght@9..40,400;9..40,500;…`, from `src/brand/font-axes.json`. That file holds the 28 such families Figma draws at their automatic optical size; Inter is left out, as Figma draws its own build static (Ilumnia's Intro holds a line fewer with the axis). `scripts/build-font-axes.mjs` writes it from Google's own metadata, refreshed on purpose and not checked in CI, since Google's list grows. `BrandFonts::googleFamily()` and its TS twin `googleFamily()` (`brand/css.ts`) build it.
 
 - **Why:** Figma draws a variable font at its automatic optical size, and so does a browser that has the axis (`font-optical-sizing: auto`). Without the axis, Google serves the static instance at the axis's default (opsz 14), so a heading set in DM Sans runs wider than Figma draws it.
-- **The evidence:** craft-base's Closing CTA, 49 px DM Sans in a 676 px box. Its second line is 744 px wide with the static instance, so it breaks into 3 lines, and 658 px with the axis, so it holds 2, as in Figma.
+- **The evidence:** fields-library-web's Closing CTA, 49 px DM Sans in a 676 px box. Its second line is 744 px wide with the static instance, so it breaks into 3 lines, and 658 px with the axis, so it holds 2, as in Figma.
 
 ## 7. API and page
 | Route | Action | Notes |

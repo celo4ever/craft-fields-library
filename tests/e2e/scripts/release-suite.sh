@@ -10,7 +10,7 @@
 # reported with them. The whole run takes about four hours, so it waits for the owner's go. The result is
 # browser-<sha>.json beside the test sites, which bin/release reads; the exit code is 1 when a spec still fails.
 #
-# Usage: FL_E2E_SITE_ROOT=/path/to/craft-base-e2e tests/e2e/scripts/release-suite.sh      (on the host, at the candidate)
+# Usage: FL_E2E_SITE_ROOT=/path/to/fields-library-e2e tests/e2e/scripts/release-suite.sh      (on the host, at the candidate)
 set -uo pipefail
 e2e="$(cd "$(dirname "$0")/.." && pwd)"
 plugin="$(cd "$e2e/../.." && pwd)"
@@ -37,10 +37,10 @@ if [ -n "$(git -C "$fixture/docs/internal" status --porcelain 2>/dev/null)" ]; t
 fi
 # Through Mutagen, the burst of writes the suite causes (Craft's caches, compiled templates and logs) jams its staging,
 # and Twig then fails to write a compiled template: those paths stay out of the sync (README, «Setting up
-# craft-base-e2e once»).
+# fields-library-e2e once»).
 mutagen="$site_root/.ddev/mutagen/mutagen.yml"
 if [ -f "$mutagen" ] && ! grep -q '"/storage/runtime"' "$mutagen"; then
-  echo "The fixture site syncs storage/runtime through Mutagen: add the ignores $e2e/README.md lists («Setting up craft-base-e2e once»), then ddev mutagen reset && ddev restart." >&2; exit 65
+  echo "The fixture site syncs storage/runtime through Mutagen: add the ignores $e2e/README.md lists («Setting up fields-library-e2e once»), then ddev mutagen reset && ddev restart." >&2; exit 65
 fi
 name="$(awk '/^name:/ { print $2; exit }' "$site_root/.ddev/config.yaml")"
 base="https://$name.ddev.site"

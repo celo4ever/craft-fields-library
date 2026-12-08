@@ -147,7 +147,7 @@ entry after Section, in the sidebar and on the index, with a grid of its own (`p
   - 3672 in all.
 - **phpstan:** no errors.
 - **Vitest:** `tests/runtime/popup.test.js`, plus the listing, grid and bridge tests; 31 978 in all.
-- **craft-base:**
+- **fields-library-web:**
   - after `craft up` (snapshot `pre-popups`) and `presets/install` (three added, the new options' defaults written into
     the stored Section presets), the Home holds no dialog and its seven Sections;
   - `css/verify` reports 0 missing, and `project-config/diff` is clean.

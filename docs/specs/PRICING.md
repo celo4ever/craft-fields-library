@@ -96,7 +96,7 @@ All four meet the layout contract on their root (`LAYOUT.md`).
 
 - A third period: there are only monthly and yearly prices.
 - Formatting a currency.
-- A Pricing block on craft-base's Home: the Home's Pricing is its detached Figma import.
+- A Pricing block on fields-library-web's Home: the Home's Pricing is its detached Figma import.
 - A Figma import mapping to this module.
 
 ## Evidence

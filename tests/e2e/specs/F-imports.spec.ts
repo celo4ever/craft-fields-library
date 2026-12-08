@@ -13,7 +13,7 @@ import { expect, test, type Page } from '@playwright/test';
 const FILE_KEY = 'aBO6tKTGKPyZFnKAWRG9Vn';
 const FILE_NAME = 'Ilumnia Duplicate claude code';
 const HERO_NAME = 'Ilumnia · Hero';
-// craft-base's Home file, whose imports, button and link styles the fixture site has from the reference site.
+// fields-library-web's Home file, whose imports, button and link styles the fixture site has from the reference site.
 const HOME_FILE_KEY = '8VW2gunA28l3ZGMtMl1Y9X';
 const HOME_FILE_NAME = 'Fields Library — Editor style guide';
 const GRID = `/admin/fields-library/imports/${FILE_KEY}/ilumnia-hero`;

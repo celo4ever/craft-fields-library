@@ -392,7 +392,7 @@ The v1 routes (`fields-library` index, `fields-library/module/*`, `edit`, `save`
 - **Typecheck:** `vue-tsc --noEmit` passes.
 - **Pest:** every new PHP route, service and template change.
   - The P3 parity runs (`parity` and `parity --from=engine`) still PASS: the preview hooks must not leak into site mode.
-- **Playwright** (`tests/e2e`, host, Node 20, against `https://craft-base.ddev.site`):
+- **Playwright** (`tests/e2e`, host, Node 20, against `https://fields-library.ddev.site`):
   - Per component, open the editor for one preset per variant, then: change a style (instant patch, then reconcile), toggle a gate, undo and redo, change the breakpoint tab and the preview width, save, reload and check it persisted.
   - Plus: create, duplicate and delete (blocked when in use); read-only mode, using a config override in the test environment only; review; Brand save and CSS output.
   - Every test that writes the DB first takes `ddev snapshot --name e2e-pre` and restores it afterwards. The orchestrator owns the restore script.

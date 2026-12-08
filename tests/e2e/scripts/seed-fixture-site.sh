@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Seeds the dedicated, rebuildable E2E fixture site (never craft-base: tests/e2e/README.md) with the Figma
+# Seeds the dedicated, rebuildable E2E fixture site (never fields-library-web: tests/e2e/README.md) with the Figma
 # imports some Playwright specs need, entirely from the plugin's own frozen fixtures
 # (tests/fixtures/figma/*) — no FIGMA_TOKEN, no network — then with the two Formie forms and the home page's
 # own widget kit (menu/FAQ/carousel/tabs/forms) the specs that read real front-end content need
@@ -9,9 +9,9 @@
 # module. No associative
 # arrays: the host's /bin/bash is 3.2, which lacks them, same constraint as this directory's db.sh.
 #
-# Usage: FL_E2E_SITE_ROOT=/path/to/craft-base-e2e scripts/seed-fixture-site.sh
+# Usage: FL_E2E_SITE_ROOT=/path/to/fields-library-e2e scripts/seed-fixture-site.sh
 #
-# The Brand starts as the plugin's default one, whatever the reference site's is, so nothing of craft-base's Brand
+# The Brand starts as the plugin's default one, whatever the reference site's is, so nothing of fields-library-web's Brand
 # reaches this site. One Brand is active at a time (fieldsLibrary.brand.source.fileKey, the Figma file it was last
 # loaded from): loading a fileKey's foundations makes it the active one (the tokens of the one before stay as the
 # Brand's own). FOUNDATIONS is bound, and its HANDLES built, in the order written below, so
@@ -133,10 +133,10 @@ area-footer content start
 ddev() { (cd "$SITE_ROOT" && command ddev "$@" < /dev/null); }
 
 # The site's own Brand is set aside first, as a Brand file (docs/specs/P4-BRAND.md §9): once the fixtures' foundations
-# replace it, a preset of the site's own design system (craft-base's home imports and their button and link styles)
+# replace it, a preset of the site's own design system (fields-library-web's home imports and their button and link styles)
 # waits for its Brand («Brand not active») instead of failing css/export. Then the plugin's default Brand replaces
 # it, since a foundations load keeps the tokens the Brand already has: the fixtures' foundations then lie over the
-# default Brand alone, and a change to craft-base's Brand never moves what the specs measure here.
+# default Brand alone, and a change to fields-library-web's Brand never moves what the specs measure here.
 echo "== setting the site's own Brand aside =="
 ddev craft fields-library/brand/save @root/fields-library/brands/site.json
 echo "== starting from the default Brand =="
@@ -233,7 +233,7 @@ ddev craft fields-library/components/migration pricing-cards
 ddev craft up --interactive=0
 ddev craft fields-library/components/validate pricing-cards
 
-# The two Formie forms S-site/H-a11y-site/H-a11y-forms/H-write-forms need (exported once from craft-base with
+# The two Formie forms S-site/H-a11y-site/H-a11y-forms/H-write-forms need (exported once from fields-library-web with
 # `ddev craft formie/forms/export contact,newsletter`, tests/e2e/README.md). Import (no --create) updates the
 # form if its handle already exists, so re-running this script is idempotent here too.
 echo "== importing the Formie forms =="

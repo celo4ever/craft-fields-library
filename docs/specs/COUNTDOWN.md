@@ -130,7 +130,7 @@ content paints no background, so a band behind a countdown is its Section's (`ba
   - a hidden unit;
   - init twice;
   - an ended or unreadable block.
-- **craft-base:** after `craft up` (snapshot `pre-countdown-module`) and `presets/install` (three added), the Home is
+- **fields-library-web:** after `craft up` (snapshot `pre-countdown-module`) and `presets/install` (three added), the Home is
   identical but for its asset hashes; `css/verify` reports 0 missing.
 - **The fixture site:** reset from clean and seeded, with a running and an ended Countdown on `/fixture-motion`.
 - **Browser:** `tests/e2e/specs/S-countdown.spec.ts`, 45 of 45 in Chromium, Firefox and WebKit over five runs:

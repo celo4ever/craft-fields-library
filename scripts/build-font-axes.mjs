@@ -8,7 +8,7 @@
 //
 // A family Figma draws at a static optical size is left out, so the browser draws the static instance too. Figma's
 // Inter is its own build: Ilumnia's Intro, 40 px Inter in a 1100 px box, holds a line fewer with the axis (bench,
-// 2026-11-10), while DM Sans matches Figma only with it (craft-base's home, Area).
+// 2026-11-10), while DM Sans matches Figma only with it (fields-library-web's home, Area).
 //
 // Usage: node scripts/build-font-axes.mjs
 import { writeFileSync } from 'node:fs';

@@ -19,7 +19,7 @@ const siteRoot = process.env.FL_E2E_SITE_ROOT ?? resolve(here, '../../../../..')
 
 // The address a visitor opens the site at, same switch as playwright.config.ts's own baseURL, and DDEV's mail
 // catcher, derived from it unless FL_E2E_MAILPIT_URL names another.
-const SITE_URL = process.env.FL_E2E_BASE_URL ?? 'https://craft-base.ddev.site';
+const SITE_URL = process.env.FL_E2E_BASE_URL ?? 'https://fields-library.ddev.site';
 const MAILPIT_URL = process.env.FL_E2E_MAILPIT_URL ?? `http://${new URL(SITE_URL).hostname}:8025`;
 
 const FORMS = 'form[data-formie-form]';

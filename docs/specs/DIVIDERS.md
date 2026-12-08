@@ -105,7 +105,7 @@ The owner found the Section grid confusing beside Divi's (four spacing presets a
   grey tone, `neutral-100`, Divider bottom a white Slant). Each ends in its shape at its bottom edge only.
 - **Folded** (`m261126_002600_fl_section_presets`, `services\ContentMove`, drafts and revisions included): Compact →
   Space above; Light and Grey → Slant band; Dark and Brand → Wave band. A folded preset a site edited, or made its
-  Section default, stays as the site's own. On craft-base Light and Grey read as edited only because phase 6's install
+  Section default, stays as the site's own. On fields-library-web Light and Grey read as edited only because phase 6's install
   had written the popup options into them; unused, they were deleted by hand.
 - **Counts:** 9 Section presets, 89 shipped.
 - **Evidence:** `SectionPresetsTest` (the fold, the targets' names, the dividers), the goldens (5 removed, Wave band's
