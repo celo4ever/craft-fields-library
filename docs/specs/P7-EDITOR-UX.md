@@ -186,7 +186,7 @@ Result on this site:
 
 ## 6e. The Typography section (2026-11-25)
 
-The owner found the section unacceptable: **Text size** drew one «Aa» tile per value at its own size (34 tiles from 10 to 90 px on craft-base's Brand), **Weight** drew four more, **Line height** and **Letter spacing** a button per text style value, and **Text style** listed every style at its base size whatever the breakpoint. On the fixture site's Brand (42 text styles) the section was 7687 px tall on the Hero's title; it is 1905 px now, most of it the colours. The layout follows Divi 5's text group (one field per property, a design variable picked from a list, the inherited value shown in grey), keeping every value.
+The owner found the section unacceptable: **Text size** drew one «Aa» tile per value at its own size (34 tiles from 10 to 90 px on fields-library-web's Brand), **Weight** drew four more, **Line height** and **Letter spacing** a button per text style value, and **Text style** listed every style at its base size whatever the breakpoint. On the fixture site's Brand (42 text styles) the section was 7687 px tall on the Hero's title; it is 1905 px now, most of it the colours. The layout follows Divi 5's text group (one field per property, a design variable picked from a list, the inherited value shown in grey), keeping every value.
 
 - **Text size** is a select (`display/groups.php`) with its exact px input. The Brand's sizes are listed under their text style, each named by its breakpoint (`Heading 1` › `Desktop · 56px`), Tailwind's Small and Base before them. `DisplayBuilder::styleParts()` gives each such token of `textSize`, `lineHeight` and `letterSpacing` its style's name as `group` and its `breakpoint` (`TokenSets::override()` reads `<style>--<bp>`); the select and the segmented widget's list read them through `layout.ts` (`headedOptions()`, `headedText()`).
 - **Line height** and **Letter spacing** keep their named values as buttons; the text styles' values go to a select «Text styles» beside them, whatever their number (`splitOptions()`).
@@ -208,7 +208,7 @@ The owner asked for a select of the plugin's own: every choice list was a native
 
 ## 6g. The colour list (2026-11-27)
 
-The owner found the colour widget unpleasant to look at. Each of the 21 colour properties drew 52 to 59 dots inline in the panel, unnamed until hovered. On craft-base's Brand, 10 of them painted nothing (the secondary accent's stops, with the accent off) and six were white or translucent white on the white panel. Meanwhile the colours that follow the background, which the shipped presets use, came last, behind «More colours».
+The owner found the colour widget unpleasant to look at. Each of the 21 colour properties drew 52 to 59 dots inline in the panel, unnamed until hovered. On fields-library-web's Brand, 10 of them painted nothing (the secondary accent's stops, with the accent off) and six were white or translucent white on the white panel. Meanwhile the colours that follow the background, which the shipped presets use, came last, behind «More colours».
 
 A study of current editors (artifact `P58mfxNPSc6Hj7GRBfZZVo`: Figma, Webflow, WordPress, Shopify and Squarespace, Radix and Material 3) found one pattern:
 - a closed field showing the swatch and its name;

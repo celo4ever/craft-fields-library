@@ -14,8 +14,8 @@ Roadmap `hc-performance` (2026-10-29). The reference site's pages and the CP edi
 | The editor ready (its preview frame `is-ready`) and its preview's server render, for a library preset and an imported one | the same | measured ×1.5 |
 | What each CP page loads from the editor bundle: its entry, every chunk it imports and their CSS, gzipped | `resources/editor/tests/bundleBudget.test.ts` (Vitest, so the CI checks it on every push) | measured +10 % |
 
-- **Pages:** `/` on the dedicated E2E fixture site (`craft-base-e2e`, `tests/e2e/README.md`), since 2026-11-06 — craft-base itself carries no demo pages any more (`budgets.json`'s `e2eMigration` note). Its one page holds the menu/carousel/Tabs/forms kit the migrated specs need (`tests/e2e/scripts/seed-fixture-content.php`), not production content; §2's history below describes pages that existed on craft-base before that date and is kept as a record, not current state.
-- **When it runs.** `P-performance` is read-only and runs in the daily Chromium pass, from inside `craft-base-e2e`'s own nested plugin checkout (`FL_E2E_BASE_URL`/`FL_E2E_SITE_ROOT` set, `tests/e2e/README.md`). It is Chromium only: Firefox and WebKit have no CDP to emulate a phone. Every run writes `test-results/perf/report.json`, each value beside its limit.
+- **Pages:** `/` on the dedicated E2E fixture site (`fields-library-e2e`, `tests/e2e/README.md`), since 2026-11-06 — fields-library-web itself carries no demo pages any more (`budgets.json`'s `e2eMigration` note). Its one page holds the menu/carousel/Tabs/forms kit the migrated specs need (`tests/e2e/scripts/seed-fixture-content.php`), not production content; §2's history below describes pages that existed on fields-library-web before that date and is kept as a record, not current state.
+- **When it runs.** `P-performance` is read-only and runs in the daily Chromium pass, from inside `fields-library-e2e`'s own nested plugin checkout (`FL_E2E_BASE_URL`/`FL_E2E_SITE_ROOT` set, `tests/e2e/README.md`). It is Chromium only: Firefox and WebKit have no CDP to emulate a phone. Every run writes `test-results/perf/report.json`, each value beside its limit.
 - **Changing a limit.** The limits are commitments, not a baseline: a limit changes by hand, in a commit that says why. `FL_PERF_MEASURE=1` runs the spec without its assertions, to measure from.
 
 ## 2. Before and after
@@ -94,9 +94,9 @@ contact, so the address was read and never drawn (one `SELECT`, and two `SHOW` s
 cache). The owner kept the limit and asked for the cause to go: a prop now names the nodes that draw it, and the site
 does not read it while none of them shows (`P2-CONTRACTS.md` §1.2, `NodeClasses::shown()`).
 - **Measured** (one warm request, counted in the general log, the same day and host): `/fixture-kit` 146 → 141 and
-  no `addresses` statement; craft-base's Home 144 → 139; a post 65 and `/docs` 53, unchanged. `P-performance` passes
+  no `addresses` statement; fields-library-web's Home 144 → 139; a post 65 and `/docs` 53, unchanged. `P-performance` passes
   at the limit of 153.
-- **The pages look the same:** craft-base's Home, a post and `/docs` measure identical at 1280 and 390 px (every
+- **The pages look the same:** fields-library-web's Home, a post and `/docs` measure identical at 1280 and 390 px (every
   rendered element's box and computed type). The markup loses only elements a preset hides on every breakpoint, such
   as Footer › Split with image's logo `<img>`.
 

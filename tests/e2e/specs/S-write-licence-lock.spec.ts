@@ -11,7 +11,7 @@ import { expect, test, type Page } from '@playwright/test';
 // Craft had none.
 const here = dirname(fileURLToPath(import.meta.url));
 const siteRoot = process.env.FL_E2E_SITE_ROOT ?? resolve(here, '../../../../..');
-const SITE_URL = process.env.FL_E2E_BASE_URL ?? 'https://craft-base.ddev.site';
+const SITE_URL = process.env.FL_E2E_BASE_URL ?? 'https://fields-library.ddev.site';
 const HOST = new URL(SITE_URL).hostname;
 const TEXT_CENTER = '1a194a03-e0da-4669-b744-af57b030444d';
 

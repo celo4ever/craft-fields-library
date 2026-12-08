@@ -61,7 +61,7 @@ Embla 9 and its accessibility plugin wait for a stable release: a commercial pro
   - Undo brings the dots back, and Minimal rotates in the frame;
   - no carousel script comes from a CDN, and the page has no error.
   - V-parity's «runtime carousels … work in the frame» could not run here: the presets' sample images come from picsum.photos, unreachable from this host, so the editor page never fires `load`. The check above serves those images locally.
-- **craft-base's home**, which has no carousel and loads the new build: pixel-identical at 390 and 1280 px.
+- **fields-library-web's home**, which has no carousel and loads the new build: pixel-identical at 390 and 1280 px.
 - **Tests:**
   - Vitest 10,996: the runtime's carousel tests, rewritten on an Embla stand-in, fail without the focus and re-init fixes and pass with them; the bridge's server render stops and starts a carousel.
   - Pest 2,771, with the twelve carousel and hero-carousel render goldens rewritten (nothing else moved) and the templates' tests holding the structure, the names and the controls per toggle.
@@ -103,7 +103,7 @@ The owner asked for the controls' look to be a preset's, as every other element'
 
 ### Results
 
-- **craft-base's six stored carousel presets** were upgraded by the migration «still unmodified», and `presets/install` then found them equal to the shipped ones (`unchanged: 74`). `project-config/diff` is clean, and `css/verify` finds every class.
+- **fields-library-web's six stored carousel presets** were upgraded by the migration «still unmodified», and `presets/install` then found them equal to the shipped ones (`unchanged: 74`). `project-config/diff` is clean, and `css/verify` finds every class.
 - **The guide's preview pages,** before and after, at 390 and 1280 px:
   - every carousel root and every control has the same box;
   - the only change is the grey, `#333` → the Brand's `neutral-900` (`#2d343f` in the default Brand, the same luminance), at most 12 levels of 255 in a channel, with no pixel past 32.
@@ -114,7 +114,7 @@ The owner asked for the controls' look to be a preset's, as every other element'
   - Arrows hidden on phones are gone at `base` and shown at `lg` (`max-sm:hidden!`);
   - the Dot's «Current slide» colour paints the current dot only;
   - Minimal's rotation control hidden on phones stops the rotation at `base`, and it still rotates at `lg`.
-- **The read-only CP specs on craft-base, Chromium:** 116 of 140 pass. Each of the other 24 was read, and none touches the carousels; they need what craft-base no longer holds:
+- **The read-only CP specs on fields-library-web, Chromium:** 116 of 140 pass. Each of the other 24 was read, and none touches the carousels; they need what fields-library-web no longer holds:
   - 19 need the Figma imports removed on 2026-11-06 (`F-imports`, `C-preview-tabs`, `C-preview`'s imported menu, `A-widgets`' Area strokes and colours, `H-a11y-cp`'s Imports pages);
   - 2 need content that uses the presets (`D-presets`);
   - 1 meets the site's own Figma colours, `c-primary-300` beside `primary-300` (`V-parity` E46);
@@ -130,4 +130,4 @@ The owner asked for the controls' look to be a preset's, as every other element'
 ## Open
 
 - **Embla 9's accessibility plugin,** once stable, may take over what the runtime does by hand.
-- **The fixture site's specs** (`S-site`, `H-a11y-site`, `V-parity`) follow the new hooks but were not run, since `craft-base-e2e` is not touched here.
+- **The fixture site's specs** (`S-site`, `H-a11y-site`, `V-parity`) follow the new hooks but were not run, since `fields-library-e2e` is not touched here.

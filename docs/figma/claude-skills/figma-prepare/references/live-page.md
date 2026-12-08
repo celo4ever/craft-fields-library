@@ -1,6 +1,6 @@
 # Drawing a live page into the design file
 
-Use this when the job asks for a site's page to be drawn in Figma as it is live, such as a landing built in the CMS from library blocks that no Figma set holds. The goal is a design a designer can work from: editable auto-layout frames, the file's variables and text styles, and repeated rows as components. It is a page composition, not import sets, so it adds no `CMS:` declarations and nothing goes to the importer. The Home of craft-base was the first one (2026-11-30): ten blocks at 1440 and 390 px, every block the live page's height.
+Use this when the job asks for a site's page to be drawn in Figma as it is live, such as a landing built in the CMS from library blocks that no Figma set holds. The goal is a design a designer can work from: editable auto-layout frames, the file's variables and text styles, and repeated rows as components. It is a page composition, not import sets, so it adds no `CMS:` declarations and nothing goes to the importer. The Home of fields-library-web was the first one (2026-11-30): ten blocks at 1440 and 390 px, every block the live page's height.
 
 ## Where it goes
 

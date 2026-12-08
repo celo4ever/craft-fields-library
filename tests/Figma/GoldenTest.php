@@ -24,7 +24,7 @@ require_once __DIR__ . '/support.php';
 //   versions), and a tab panel's switch (Tab switches); not installed;
 // - area-*: the «Area» design system's home (KrkP1G5sLn8BNfmwEgMTyo, pulled 2026-10-24): icons, switches that
 //   start off, lists inside lists, strokes over the content;
-// - home-*: craft-base's own home page, from the «Fields Library — Editor style guide» file (8VW2gunA28l3ZGMtMl1Y9X,
+// - home-*: fields-library-web's own home page, from the «Fields Library — Editor style guide» file (8VW2gunA28l3ZGMtMl1Y9X,
 //   pulled 2026-11-09), the design system editor-style-guide. Its Pricing breaks the contract: it is a contract case
 //   (ContractCasesTest.php), not a fixture.
 dataset('fl_fg_cases', array_map(static fn (string $name): array => [$name], array_combine(array_keys(fl_fg_cases()), array_keys(fl_fg_cases()))));

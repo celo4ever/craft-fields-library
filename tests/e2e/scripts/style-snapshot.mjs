@@ -4,7 +4,7 @@
 // look from a template into a preset is proved to change nothing.
 //
 // Usage (host, Node 26, from the plugin's tests/e2e):
-//   node scripts/style-snapshot.mjs --base=https://craft-base-e2e.ddev.site --plugin=<plugin dir> --out=<dir> [--pages=/,/fixture-kit] [--only=hero] [--resume]
+//   node scripts/style-snapshot.mjs --base=https://fields-library-e2e.ddev.site --plugin=<plugin dir> --out=<dir> [--pages=/,/fixture-kit] [--only=hero] [--resume]
 //   (--resume keeps every record already in --out, so a run a slow page cut short goes on where it stopped)
 //   node scripts/style-snapshot.mjs ... --out=<dir> --compare=<saved dir>
 //   node scripts/style-snapshot.mjs --out=<dir> --compare=<saved dir> --compare-only    (two saved runs, nothing recorded)

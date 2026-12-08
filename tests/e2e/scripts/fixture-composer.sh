@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # The E2E fixture site's own Composer file (tests/e2e/README.md): its checkout's composer.json with this plugin taken
 # from the site's plugin worktree (a path repository, dev-main), so the fixture site runs the candidate whatever its
-# checkout asks for (craft-base asks Packagist for the published plugin since 2026-12-02). It writes composer.e2e.json,
+# checkout asks for (fields-library-web asks Packagist for the published plugin since 2026-12-02). It writes composer.e2e.json,
 # its lock from the checkout's, and .ddev/config.e2e.yaml, which points Composer at it; the three stay local to the
 # fixture site, outside git. Then DDEV restarts, Composer updates the plugin's package alone, and the site's vendor/
 # must be its plugin worktree.
 #
-# Usage: FL_E2E_SITE_ROOT=/path/to/craft-base-e2e tests/e2e/scripts/fixture-composer.sh
+# Usage: FL_E2E_SITE_ROOT=/path/to/fields-library-e2e tests/e2e/scripts/fixture-composer.sh
 set -euo pipefail
 SITE_ROOT="${FL_E2E_SITE_ROOT:?set FL_E2E_SITE_ROOT to the E2E fixture site checkout}"
 cd "$SITE_ROOT"

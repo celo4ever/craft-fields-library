@@ -33,7 +33,7 @@ function fl_guide_files(): array
 }
 
 // Pre:  $markdown is a guide page
-// Post: returns the anchors the docs website gives its H2 and H3 headings, as craft-base's modules/docs/Guide.php
+// Post: returns the anchors the docs website gives its H2 and H3 headings, as fields-library-web's modules/docs/Guide.php
 //       makes them (anchor()): the heading's text without its Markdown, lower case, every run of other characters one
 //       hyphen, trimmed, a repeated anchor numbered from 2; headings inside a code block are none
 function fl_guide_anchors(string $markdown): array

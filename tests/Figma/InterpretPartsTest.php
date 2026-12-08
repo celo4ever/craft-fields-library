@@ -461,7 +461,7 @@ describe('auto layout (Normalize)', function () {
     });
 
     it('drops the gap Figma ignores when the items spread along the row (Auto spacing), and its variable', function () use ($row) {
-        // craft-base's Entries heading row: 671 + 291 px in a 962 px row, no gap between them in Figma.
+        // fields-library-web's Entries heading row: 671 + 291 px in a 962 px row, no gap between them in Figma.
         $layout = Normalize::layout($row('SPACE_BETWEEN'));
         $wrapped = Normalize::layout($row('SPACE_BETWEEN', ['layoutWrap' => 'WRAP']));
 

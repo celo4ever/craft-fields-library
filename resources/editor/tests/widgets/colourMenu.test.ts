@@ -16,7 +16,7 @@ function option(value: string, swatch: string | null, label = value): WidgetOpti
   return { value, class: '', label, icon: null, swatch, px: null, provenance: null, preview: null, var: null, group: null, breakpoint: null };
 }
 
-// A colour group in registry order, as craft-base's Brand gives it: the secondary accent is off, so it writes no
+// A colour group in registry order, as fields-library-web's Brand gives it: the secondary accent is off, so it writes no
 // variable.
 const OPTIONS: WidgetOption[] = [
   option('white', '#ffffff'),

@@ -3,7 +3,7 @@
 # clean»): what seed-fixture-site.sh wrote, files and database, is gone, so the next seed proves itself from
 # nothing. Run seed-fixture-site.sh after it.
 #
-# Usage: FL_E2E_SITE_ROOT=/path/to/craft-base-e2e scripts/reset-fixture-site.sh
+# Usage: FL_E2E_SITE_ROOT=/path/to/fields-library-e2e scripts/reset-fixture-site.sh
 set -euo pipefail
 SITE_ROOT="${FL_E2E_SITE_ROOT:?set FL_E2E_SITE_ROOT to the E2E fixture site checkout}"
 cd "$SITE_ROOT"

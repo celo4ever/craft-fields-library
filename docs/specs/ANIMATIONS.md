@@ -211,7 +211,7 @@ The owner asked for scenes that play on hover, set in the preset editor, for the
   bundle carries it, and the kit names it (`PackageModel::KIT['animation']`), so an import can place it.
 - **The stored presets:** `m261126_002700_fl_animation_slots` gave every stored preset of those variants the slots'
   nodes with their starting values, and the slot's box its place where it set none (`AnimationSlotsUpgrade`, frozen,
-  migration-only, `SettingsUpgrades::SINCE['2.24.0']`). On craft-base it upgraded 22 presets, and `presets/install
+  migration-only, `SettingsUpgrades::SINCE['2.24.0']`). On fields-library-web it upgraded 22 presets, and `presets/install
   --dry-run` then found every shipped preset unchanged. The shipped files carry the nodes.
 - **The goldens:** the same but for the Features cards' image, which takes `relative`.
 

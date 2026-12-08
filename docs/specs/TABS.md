@@ -74,7 +74,7 @@ and `tabs-motion` (`docs/internal/roadmap/PLAN-2026-11.md` §4); `tabs-import` i
   the Active look, the accordion preview; Ilumnia Steps too), `C-preview` (the imported menu), `S-site` and
   `H-a11y-site` (every tab group, by its tab or its header), `H-write-a11y-presets` (the four presets).
 - `/fl-showcase` held one Section block per preset (`storage/spike/tabs/showcase-add.php`, database content) until
-  craft-base dropped its demo pages (2026-11-06); the E2E fixture site's home page holds the same pattern now
+  fields-library-web dropped its demo pages (2026-11-06); the E2E fixture site's home page holds the same pattern now
   (`tests/e2e/scripts/seed-fixture-content.php`), which `S-tabs`, `S-site` and `H-a11y-site` read instead.
 
 ## 6. Not covered

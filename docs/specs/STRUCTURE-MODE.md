@@ -292,7 +292,7 @@ ddev craft fields-library/components/validate <handle>
 ddev craft fields-library/css/export && ddev npm run build
 
 # browser suite on the fixture site (write specs between db.sh snapshot and restore)
-cd plugins/fields-library/tests/e2e && FL_E2E_BASE_URL=https://craft-base-e2e.ddev.site FL_E2E_SITE_ROOT=… npx playwright test specs/S-write-structure.spec.ts --project=chromium
+cd plugins/fields-library/tests/e2e && FL_E2E_BASE_URL=https://fields-library-e2e.ddev.site FL_E2E_SITE_ROOT=… npx playwright test specs/S-write-structure.spec.ts --project=chromium
 ```
 
 `fields-library/components/validate` and `components/check` learn `structure.json`: validate checks that the generated
@@ -386,7 +386,7 @@ on the CP's variables, light only.
 
 - **Always:**
   - each slice has its own plan in plan mode, approved before code, with tests first;
-  - every DB or Project Config write on craft-base is preceded by a `ddev snapshot`;
+  - every DB or Project Config write on fields-library-web is preceded by a `ddev snapshot`;
   - commit the editor bundle with runtime and editor changes;
   - stage explicit paths.
 - **Ask first:**

@@ -287,7 +287,7 @@ Each phase leaves the product working and gets its own approved plan.
   - Pest 4036 and phpstan level 8;
   - Vitest 32 677, typecheck and the editor bundle;
   - the API pins changed only by an empty `templates` and the schema.
-- **On craft-base:**
+- **On fields-library-web:**
   - a «Landing» template of the Home's presets imported (dry run, then for real), listed, and written to
     `config/project/fieldsLibrary/templates/landing--<uid>.yaml`;
   - `presets/delete` of Feature tabs refused, naming the template and its path;
@@ -316,7 +316,7 @@ Each phase leaves the product working and gets its own approved plan.
   - S-write-templates between `db.sh snapshot` and `restore` (create, save, reload, delete);
   - the whole read-only suite, 385 of 386: F-imports still listed the subnav without Templates, and passes once updated
     (14 of 14).
-- **On craft-base:**
+- **On fields-library-web:**
   - the «Landing» template of the Home's presets listed with its miniature;
   - its page previewing the Home's header, four Sections and footer at 1280 and 390 px;
   - a Section added (preview asked again) and undone, with no console error;
@@ -354,7 +354,7 @@ Each phase leaves the product working and gets its own approved plan.
   - the context view in H-a11y-cp (axe on the view, the notice and the open menu; Escape back on the trigger);
   - the whole read-only suite, 394 of 394, and C-preview, C-preview-tabs and C-context again after the last fixes,
     18 of 18.
-- **On craft-base:**
+- **On fields-library-web:**
   - the Home's Feature tabs opened through **View in context** → «Page: Home»: the whole Home around the Tabs block,
     no hook outside it, the Figma band below it;
   - an alignment changed live and undone, nothing saved, no console error;
@@ -391,7 +391,7 @@ Each phase leaves the product working and gets its own approved plan.
 - **Verified:**
   - Pest 4075 and phpstan level 8; the render goldens unchanged;
   - Vitest 32 713, typecheck, and the bundle within its budgets;
-  - the migration on the fixture and on craft-base (`project-config/diff` clean), and `build-content-model.php --check`.
+  - the migration on the fixture and on fields-library-web (`project-config/diff` clean), and `build-content-model.php --check`.
 - **On the fixture:**
   - S-page-links, 5 of 5 (the linked page's locked editor, a tampered reorder refused with 403, a Section's preset
     read-only, the site drawing the template's presets, a free page's actions);
@@ -399,7 +399,7 @@ Each phase leaves the product working and gets its own approved plan.
   - the Template field and the read-only preset in H-a11y-cp;
   - the whole read-only suite, 399 of 400, then V-readonly-ui, which still expected every control of a template's page
     disabled, passes once it allows New page from template (4 of 4).
-- **On craft-base,** between `ddev snapshot --name pre-page-links-check` and its restore:
+- **On fields-library-web,** between `ddev snapshot --name pre-page-links-check` and its restore:
   - a template of the Home's presets made through the API, and a page from it published;
   - Detach, Link and Make a template from this page on it, its rendered body identical at each step;
   - the Home itself refused every action, rightly: it holds a provisional draft (`Draft 1`, admin's, since 2026-11-11).
@@ -440,7 +440,7 @@ Each phase leaves the product working and gets its own approved plan.
     of a nested edit in the entry editor did not save on a free page either, so it stays out of the spec;
   - the whole read-only suite, 392 of 400; the eight are V-parity's first editor loads, timed out under load, and
     V-parity alone passes, 36 of 36.
-- **On craft-base,** between `ddev snapshot --name pre-template-changes-check` and its restore:
+- **On fields-library-web,** between `ddev snapshot --name pre-template-changes-check` and its restore:
   - a template of two Sections made through the API, and a page from it published;
   - a Section added to the template appeared on the page, empty and last; the Sections moved, and the page took the new
     order; the template's page read «Followed by 1 page: Changes check»; the page answered 200, with no script error.

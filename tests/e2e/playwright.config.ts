@@ -10,7 +10,7 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never' }]],
   globalSetup: './global-setup.ts',
   use: {
-    baseURL: process.env.FL_E2E_BASE_URL ?? 'https://craft-base.ddev.site',
+    baseURL: process.env.FL_E2E_BASE_URL ?? 'https://fields-library.ddev.site',
     ignoreHTTPSErrors: true,
     trace: 'retain-on-failure',
   },

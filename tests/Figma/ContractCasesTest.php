@@ -19,7 +19,7 @@ function fl_fcc_plan(string $case, string $system, string $handle, string $name)
     return (new Pipeline($context['vocabulary'], $context['mapping'], $context['figma']))->run(fl_fg_snapshot("contract/{$case}"), $handle, $name);
 }
 
-describe('home-pricing (craft-base\'s home page, 2026-11-09)', function () {
+describe('home-pricing (fields-library-web\'s home page, 2026-11-09)', function () {
     // Two «Pricing card» instances side by side, Style=Default and Style=Featured: a list's items share one style
     // template, so the import kept Basic's look for Premium.
     $issues = static fn (): array => fl_fcc_plan('home-pricing', 'editor-style-guide', 'home-pricing', 'Home · Pricing')['structure']['issues'];

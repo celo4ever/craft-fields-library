@@ -78,7 +78,7 @@ site's pages, at 375, 768 and 1280 px, with reduced motion:
 - the same with `:hover` forced on each element that carries a hover class or a group marker;
 - after opening the phone menu, the first dropdown and the first FAQ.
 
-The baseline was taken on `main` before phase 0's code, in `storage/style-baseline/` of craft-base. Every phase
+The baseline was taken on `main` before phase 0's code, in `storage/style-baseline/` of fields-library-web. Every phase
 compares against it, and a phase is done when the comparison prints `IDENTICAL`.
 
 ## Phase 1: the registry (2026-11-24)
@@ -367,7 +367,7 @@ runtime writes no look (`runtime-looks.json`).
 
 ## Phase 6: the site, its content and the rule written down (2026-11-25)
 
-**A link field offers no class.** An entry chooses presets, never a look: craft-base's
+**A link field offers no class.** An entry chooses presets, never a look: fields-library-web's
 `m261125_000001_fl_link_no_class` took «Class» out of `fl_link`'s advanced fields, the install bundle carries it, and
 `render\views\LinkView` renders no class a link stored before.
 
@@ -376,7 +376,7 @@ Tailwind never compiled, so the page's text was the browser's black. `app.css`'s
 starter's, gives it `--fl-ink-body`. The post template renders its body in the default Rich text style, as the starter
 does.
 
-**craft-base took 2.19.0** (snapshot `pre-template-looks`): the migration upgraded 88 stored presets, `presets/install`
+**fields-library-web took 2.19.0** (snapshot `pre-template-looks`): the migration upgraded 88 stored presets, `presets/install`
 added the Rich text style's Article, and `css/verify` and `project-config/diff` are clean.
 
 **The Home's six imports were planned and built again** from their workspace snapshots (`figma/plan`, then
@@ -386,7 +386,7 @@ had edited would have been skipped and kept no placement, so each took its new p
 edits are the stored preset's differences from the package preset it was installed from (seven values, five of them a
 text style), applied to the new package preset and imported by uid (`presets/import`).
 
-**The oracle**, craft-base's Home and guide pages against `main`:
+**The oracle**, fields-library-web's Home and guide pages against `main`:
 - the guide's sidebar lists the new page Rich text, which moves the items below it;
 - the Home's boxes inherit the Brand's ink instead of black, painted only by the Pricing's checkmarks: their preset gave
   them no colour, and Figma declares `neutral/600` for them, which they take now (owner decision);
@@ -406,7 +406,7 @@ neither the dialog nor the preview's toolbar, and no WebKit run of these specs a
 recorded, so they are not attributed yet (roadmap `p15-release-checks`).
 
 **Not run:** the upgrade replay of a 2.18.0 dump, since none exists (`docs/internal/records/UPGRADES.md` keeps dumps of published
-versions, and the plugin is unpublished); craft-base's own upgrade from 2.18.0, with its content, stands for it above.
+versions, and the plugin is unpublished); fields-library-web's own upgrade from 2.18.0, with its content, stands for it above.
 
 ## Follow-ups: the owner's decisions (2026-11-25)
 
@@ -446,6 +446,6 @@ line height from it, and three texts their colour.
 **Verification.** Pest, phpstan, Vitest and the typecheck pass. Every changed render golden differs only by
 `fl-text-body-md`, the two inks and the nav's two attributes. The fixture site was installed at 2.19.0 and upgraded to
 2.20.0 (29 presets upgraded, each still equal to its shipped file). `S-presets-own-type` passes on it.
-The read-only suite in Chromium passes (309, `S-presets-own-type` among them). craft-base took 2.20.0 (snapshot
+The read-only suite in Chromium passes (309, `S-presets-own-type` among them). fields-library-web took 2.20.0 (snapshot
 `pre-running-text`): 31 presets upgraded, none of the Home's imports; `css/verify` and `project-config/diff` are clean,
 and the Home's oracle is identical to phase 6's.

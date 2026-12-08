@@ -46,7 +46,7 @@ This guide is for whoever sets up the site. The study of Formie and Freeform, wi
      ```php
      return ['useCssLayers' => true];
      ```
-     craft-base's own `config/formie.php` does this; `tests/Forms/FormiePartsTest.php`'s cascade-layer test reads Formie's `layered/` build when present (4.0.6+) and its plain one otherwise (4.0.5, always layered), so it stays correct either way.
+     fields-library-web's own `config/formie.php` does this; `tests/Forms/FormiePartsTest.php`'s cascade-layer test reads Formie's `layered/` build when present (4.0.6+) and its plain one otherwise (4.0.5, always layered), so it stays correct either way.
    - `ddev craft fields-library/css/export` writes `src/css/_fl-layers.css`.
    - The site's `src/css/app.css` imports it first, before Tailwind: `@import "./_fl-layers.css";`.
    - Formie's stylesheets then rank below the utilities, so a preset's classes on a form's parts win over Formie's theme (FORMS-PRESET-LOOK.md §4).

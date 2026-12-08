@@ -8,7 +8,7 @@
 # is 1 when a check failed.
 #
 # It runs on the site around this checkout, which must load this checkout: the E2E fixture site's plugin worktree
-# (tests/e2e/README.md), since a site that installs a published version (craft-base since 2026-12-02) would replay
+# (tests/e2e/README.md), since a site that installs a published version (fields-library-web since 2026-12-02) would replay
 # that version and record this commit. It leaves the fixture site to be rebuilt (reset-fixture-site.sh and
 # seed-fixture-site.sh, which the release suite runs first).
 #

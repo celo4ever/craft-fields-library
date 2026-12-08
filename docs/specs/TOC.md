@@ -123,7 +123,7 @@ Each meets the layout contract, every text in its own type and ink.
   - the sticky bar in the line;
   - a click scrolls to the line, and the general handler does not run;
   - reduced motion jumps.
-- **craft-base:** after `craft up` (snapshot `pre-toc-module`) and `presets/install` (four added), the Home is identical
+- **fields-library-web:** after `craft up` (snapshot `pre-toc-module`) and `presets/install` (four added), the Home is identical
   but for its asset hashes; `css/verify` reports 0 missing.
 - **The fixture site:** reset from clean and seeded, with `/fixture-toc`, added to `H-a11y-site`'s pages:
   - a Bar in a Section on Sticky bar;
