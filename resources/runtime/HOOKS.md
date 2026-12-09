@@ -399,9 +399,10 @@ The slot's media node renders one `<video>` with an id of its own, or, for a You
 <button type="button" {play control node} data-fl-video-play aria-controls="fl-{component}-{blockId}-{node}"
         aria-label="Play video">{the design's drawing}</button>
 
-<!-- loop -->
-<video {media node} id="fl-{component}-{blockId}-{node}" data-fl-video="loop" src="{video}" poster="{poster}"
-       autoplay muted loop playsinline preload="metadata"></video>
+<!-- loop: nothing loads with the page; the runtime gives it its source as it nears the viewport -->
+<video {media node} id="fl-{component}-{blockId}-{node}" data-fl-video="loop" data-fl-video-src="{video}"
+       [poster="{poster}"] [data-fl-video-poster="{url} 480w, {url} 768w, …" data-fl-video-ratio="{width / height}"]
+       muted loop playsinline preload="none"></video>
 <button type="button" {pause node} data-fl-video-pause aria-controls="fl-{component}-{blockId}-{node}" aria-pressed="false"
         aria-label="Pause video" hidden>
   <svg … {pause icon node} aria-hidden="true">{pause}</svg>
@@ -420,10 +421,13 @@ The slot's media node renders one `<video>` with an id of its own, or, for a You
 
 | Hook | Element | Value / initial state |
 |---|---|---|
-| `data-fl-video` | the `<video>` | `player` or `loop`. A player has `controls` and `preload="none"`, so without the runtime it is a native player that loads nothing until played. A loop has `autoplay muted loop playsinline preload="metadata"`. Its `id` is `fl-{component}-{blockId}-{node}`, its node id's dots as dashes; a video with no node of its own (a slot's layer) takes its slot's name instead. |
+| `data-fl-video` | the `<video>` | `player` or `loop`. A player has `src`, `controls` and `preload="none"`, so without the runtime it is a native player that loads nothing until played. A loop has `muted loop playsinline preload="none"` and no `src` or `autoplay`, which would override `preload` and download every loop with the page, seen or not: its source is its `data-fl-video-src`, which the runtime loads as it nears the viewport. Its `width` and `height` (unless its slot sizes it: a layer) are the video's, else its poster's, which is its frame, so its box has its size before anything loads; Craft records no size for an uploaded video, so a loop with neither takes its size as it loads, half a viewport before it shows. Its `id` is `fl-{component}-{blockId}-{node}`, its node id's dots as dashes; a video with no node of its own (a slot's layer) takes its slot's name instead. |
 | `data-fl-video-layer` | a player that is its slot's layer: an imported container's video, under the design's overlay that holds the play control | Valueless. A layer loop has none, and its node lets clicks through under **Playing as a loop** (`data-[fl-video=loop]:pointer-events-none`), so they reach what is over it. |
 | `data-fl-video-play` | the slot's play control, a `<button type="button">`: the design's own drawing, or an embed's `{node}.play` inside its box | `aria-controls` = the video's or the embed's id and `aria-label="Play video"`. The design's is rendered only in player mode and, on the site, only with a video or a link. An embed's own is rendered where the design draws none, `hidden`, since it works only with the runtime. |
-| `data-fl-video-src` | an embed's box (`data-fl-video="embed"`) | The provider's player URL in its privacy mode, playing at once: `https://www.youtube-nocookie.com/embed/{id}?autoplay=1&rel=0&playsinline=1[&start=]` or `https://player.vimeo.com/video/{id}?autoplay=1&dnt=1[&h=][#t=]` (`render\views\EmbedView`). The box holds the poster. |
+| `data-fl-video-src` | an embed's box (`data-fl-video="embed"`), or a loop | An embed's: the provider's player URL in its privacy mode, playing at once: `https://www.youtube-nocookie.com/embed/{id}?autoplay=1&rel=0&playsinline=1[&start=]` or `https://player.vimeo.com/video/{id}?autoplay=1&dnt=1[&h=][#t=]` (`render\views\EmbedView`); the box holds the poster. A loop's: its video file's URL. |
+| `poster` | a loop | Only where its block loads eagerly (the page's first content block, a global, a single component, and not hidden on some breakpoint: `fl.imageLoading()`, `docs/specs/PERFORMANCE.md`), so the first screen shows it before any script; the poster's `src()`. Elsewhere none, so no poster downloads with the page. |
+| `data-fl-video-poster` | a loop with a poster | The poster's candidates, as a `srcset`: `{url} {width}w` joined by `, ` (`AssetView::srcset()`), or one URL where Craft does not transform it. |
+| `data-fl-video-ratio` | a loop whose poster's size is known | The poster's width over its height, to four decimals: how wide its picture draws where it covers its box. |
 | `data-fl-video-title` | an embed's box | The iframe's `title`: the slot's label, else «YouTube video» or «Vimeo video». |
 | `data-fl-video-pause` | the pause control, the fragment's `{node}.pause` (`<button type="button">`); a slot's layer draws it dark and round (`size-10 rounded-full bg-black text-white`) | `aria-controls` = the video's id, `aria-pressed="false"`, `aria-label="Pause video"`, and `hidden`, since it works only with the runtime. Rendered only in loop mode with a video. |
 
@@ -431,14 +435,19 @@ The slot's media node renders one `<video>` with an id of its own, or, for a You
 - **At `init`:**
   - A player whose play control is in the document loses `controls`, so the design's control starts it. Without one it keeps the native controls.
   - An embed that holds no iframe yet shows its play controls (they lose `hidden`).
-  - A loop's pause controls lose `hidden`. Under `prefers-reduced-motion: reduce` the loop is paused at once, and its pause controls get `aria-pressed="true"`.
+  - A loop's pause controls lose `hidden`. Under `prefers-reduced-motion: reduce` they get `aria-pressed="true"`. The loop is watched (an `IntersectionObserver`, half a viewport beyond it above and below); where the browser has none, it starts at once.
   - Calling `init` again changes nothing.
+- **A loop near the viewport:**
+  - One its pause control holds paused (the visitor's, or reduced motion's) shows a still: its poster, downloading no video; else its first frame, its `data-fl-video-src` as `src` with `preload="metadata"`, for which Firefox and WebKit download the whole file.
+  - Any other gets its poster, its `data-fl-video-src` as `src`, and plays.
+  - Its poster is the narrowest of its `data-fl-video-poster` candidates at least as wide as its picture draws times the screen's density, at most 2: its box's width, or under `object-fit: cover` the wider of that and its box's height times its `data-fl-video-ratio`. The widest where none is, or where a picture that covers its box has no ratio. A loop with no poster takes it; one whose page gave it a poster takes it, once decoded, only where the poster stays its still (paused, or a `play()` the browser refused), since while it plays the video soon covers it.
+  - Out of reach it pauses, its control unchanged, and plays again when it comes back unless its control was pressed meanwhile.
 - **Events:**
 
   | Event | Effect |
   |---|---|
   | Click, `Enter` or `Space` on a play control | The control gets `hidden`. Its video gets `controls`, plays and takes focus (`tabindex="-1"` when it has none). An embed gets one `<iframe>` over its poster: `src` its `data-fl-video-src` (https only), `title` its `data-fl-video-title`, `allow="autoplay; encrypted-media; fullscreen; picture-in-picture"`, `allowfullscreen`, `referrerpolicy="strict-origin-when-cross-origin"`, a copy of the one its `<template data-fl-video-frame>` holds (its look its `{node}.frame` node's; a plain iframe where it holds none), and it takes focus. A slot with `data-fl-video-layer` also hides every other child of its box (the design's overlay), so nothing covers its player. |
-  | Click, `Enter` or `Space` on a pause control | Its video pauses (`aria-pressed="true"` and `data-fl-paused`), or plays again when it was paused (`aria-pressed="false"`, no `data-fl-paused`). |
+  | Click, `Enter` or `Space` on a pause control | Its video pauses (`aria-pressed="true"` and `data-fl-paused`), or plays again when it was paused (`aria-pressed="false"`, no `data-fl-paused`), its source loaded first where it has not loaded yet (a loop under reduced motion). |
 
 - **The pause control's name stays «Pause video».** `aria-pressed` says whether it is paused, as the WAI-ARIA toggle-button pattern asks, so the runtime holds no text.
 - **Its icon follows the control's `data-fl-paused`**, so the runtime adds no class. Where the control is a node of its own, as in a library image slot that takes a video (the image fragment's `{node}.video.pause`, with `{node}.video.pauseIcon` and `{node}.video.resumeIcon`), those are its icons' values, Inside a paused control; a control with no node of its own (an import's slot layer, a block's background video) keeps the fragment's fixed classes, `group-aria-pressed:`.

@@ -17,9 +17,16 @@
 
   A player loads nothing until played (preload="none") and keeps its native controls, which the runtime takes away
   when the slot's play control is in the page, so without the runtime it is still a player, though one its play
-  control covers where the design lays it over the video; its captions are its <track>. A loop plays by itself,
-  muted, with the pause control WCAG 2.2.2 asks for, the {id}.pause node, hidden until the runtime shows it, since it
-  works only with it, and paused under reduced motion; a slot without that node plays its video as a player.
+  control covers where the design lays it over the video; its captions are its <track>. A loop plays muted, with the
+  pause control WCAG 2.2.2 asks for, the {id}.pause node, hidden until the runtime shows it, since it works only with
+  it; a slot without that node plays its video as a player. A loop loads nothing with the page: its source is data the
+  runtime loads as it nears the viewport, pausing it out of view and showing its still under reduced motion
+  (autoplay would override preload and download every loop, seen or not). Its poster is in the page only where its
+  block loads eagerly (fl.imageLoading()); elsewhere the runtime takes the candidate its box needs as it nears the
+  viewport, its ratio counting where the video covers its box. A video's width and height are its own, else its
+  poster's, which is its frame, so its box has its size before anything loads. Craft records no size for an uploaded
+  video: a loop with no poster in a box that takes its picture's size takes it as it loads, half a viewport before it
+  shows (preload="metadata" would not spare it: Firefox and WebKit download the whole file).
 
   An embed always plays as a player, since a provider's loop would load its iframe with the page and no pause control
   of ours could stop it. It is its poster and the provider's player URL as data: the runtime puts the iframe its
@@ -44,15 +51,18 @@
 {%- set layer = layer ?? false -%}
 {%- set domId = meta ?? null ? 'fl-' ~ meta.component ~ '-' ~ meta.blockId ~ '-' ~ (name ?? id ?? '')|replace({'.': '-'}) : null -%}
 {%- if video and video.url and video.isVideo() -%}
-{%- set withDims = (dims ?? true) and video.width and video.height -%}
-{%- set common = {id: domId, src: video.url, poster: poster and poster.url ? poster.src() : null, width: withDims ? video.width : null, height: withDims ? video.height : null, playsinline: true, aria: {label: label != '' ? label : null, hidden: decorative ? 'true' : null}} -%}
+{%- set still = poster and poster.url ? poster : null -%}
+{%- set sized = video.width and video.height ? video : (still and still.width and still.height ? still : null) -%}
+{%- set withDims = (dims ?? true) and sized -%}
+{%- set common = {id: domId, width: withDims ? sized.width : null, height: withDims ? sized.height : null, playsinline: true, aria: {label: label != '' ? label : null, hidden: decorative ? 'true' : null}} -%}
 {%- if mode == 'player' -%}
-<video {{ fl.attrs(c ?? null, id, {data: {'fl-video': 'player', 'fl-video-layer': layer ? true : null}} + common + {controls: true, preload: 'none'}) }}>
+<video {{ fl.attrs(c ?? null, id, {data: {'fl-video': 'player', 'fl-video-layer': layer ? true : null}} + common + {src: video.url, poster: still ? still.src() : null, controls: true, preload: 'none'}) }}>
 {%- if captions ?? null and captions.url -%}<track kind="captions" src="{{ captions.url }}" label="{{ 'Captions'|t('fields-library') }}" default>{%- endif -%}
 </video>
 {%- else -%}
 {%- set pauseNode = id ~ '.pause' -%}
-<video {{ fl.attrs(c, id, {data: {'fl-video': 'loop'}} + common + {autoplay: true, muted: true, loop: true, preload: 'metadata'}) }}></video>
+{%- set eager = fl.imageLoading(c, id, false).loading is null -%}
+<video {{ fl.attrs(c, id, {data: {'fl-video': 'loop', 'fl-video-src': video.url, 'fl-video-poster': still ? (still.srcset() ?? still.src()) : null, 'fl-video-ratio': still and still.width and still.height ? (still.width / still.height)|round(4) : null}} + common + {poster: eager and still ? still.src() : null, muted: true, loop: true, preload: 'none'}) }}></video>
 <button {{ fl.attrs(c, pauseNode, {type: 'button', data: {'fl-video-pause': true}, aria: {controls: domId, pressed: 'false', label: 'Pause video'|t('fields-library')}, hidden: true}) }}>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" {{ fl.attrs(c, pauseNode ~ 'Icon', {'aria-hidden': 'true'}) }}><path d="M4 2h3v12H4zM9 2h3v12H9z"/></svg>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" {{ fl.attrs(c, id ~ '.resumeIcon', {'aria-hidden': 'true'}) }}><path d="M4 2.5v11l9-5.5z"/></svg>

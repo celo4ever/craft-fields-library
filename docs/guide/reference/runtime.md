@@ -50,12 +50,13 @@ The runtime fills in missing `id`s, wires up `role="tab"` / `role="tabpanel"` / 
 
 ## Video
 
-A block's video plays in one of two ways, chosen in its **Plays as** field. A player loads nothing until a visitor presses play, and a silent loop plays by itself. A YouTube or Vimeo link always plays as a player.
+A block's video plays in one of two ways, chosen in its **Plays as** field. A player loads nothing until a visitor presses play, and a silent loop plays by itself once a visitor scrolls near it. A YouTube or Vimeo link always plays as a player.
 
-- **`data-fl-video="player"`** or **`"loop"`** sits on the `<video>`. A player renders with `controls` and `preload="none"`, so without the runtime it's still a working native player. A loop renders `autoplay muted loop playsinline`.
+- **`data-fl-video="player"`** or **`"loop"`** sits on the `<video>`. A player renders with `controls` and `preload="none"`, so without the runtime it's still a working native player. A loop renders `muted loop playsinline preload="none"` with its file in **`data-fl-video-src`**, so nothing of it downloads with the page. The runtime loads it and plays it as it comes within half a screen of the viewport, and pauses it out of view.
+- **`poster`** is on a loop only in the page's first block, so the first screen shows it at once. Elsewhere the runtime picks the poster from **`data-fl-video-poster`** (its sizes, like a `srcset`) as the loop nears the viewport: the smallest one sharp at the box's size on that screen, counting how much a video that covers its box is cropped (**`data-fl-video-ratio`**). Where the first block's poster stays on screen, because the loop is paused or the browser won't play it, the runtime swaps in that sharper one once it has loaded.
 - **`data-fl-video="embed"`** sits on the box of a YouTube or Vimeo link, with **`data-fl-video-src`** (the provider's player address, in its privacy mode) and **`data-fl-video-title`** (the frame's title). The box shows the poster, and nothing from the provider loads until a visitor plays it.
 - **`data-fl-video-play`** sits on the play button, a `<button>` whose `aria-controls` names the video or the box. When it's pressed, it hides, the video plays with its controls and takes the focus, and an embed gets its `<iframe>`.
-- **`data-fl-video-pause`** sits on a loop's pause button, which renders `hidden` with `aria-pressed="false"`. The runtime shows it, and pressing it pauses or plays the loop again. For a visitor who asks for reduced motion, the loop starts paused.
+- **`data-fl-video-pause`** sits on a loop's pause button, which renders `hidden` with `aria-pressed="false"`. The runtime shows it, and pressing it pauses or plays the loop again. For a visitor who asks for reduced motion, the loop starts paused and shows only its poster until it's played. A loop with no poster shows its first frame, and Firefox and Safari download its file to show it.
 - **`data-fl-video-layer`** sits on a player that fills its block behind the design's own layers. When it plays, the runtime hides those layers so nothing covers it.
 
 ## Pricing

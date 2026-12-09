@@ -2081,6 +2081,8 @@
             "data-fl-video-layer",
             "data-fl-video-pause",
             "data-fl-video-play",
+            "data-fl-video-poster",
+            "data-fl-video-ratio",
             "data-fl-video-src",
             "data-fl-video-title"
         ]
