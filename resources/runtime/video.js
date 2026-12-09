@@ -1,7 +1,12 @@
-import { bindOnce, closestTo, docOf, queryAll } from './dom.js';
+import { bindOnce, closestTo, docOf, docState, queryAll } from './dom.js';
 
 const PLAY = '[data-fl-video-play]';
 const PAUSE = '[data-fl-video-pause]';
+// How far beyond the viewport a loop starts loading, so a visitor scrolling to it finds it playing.
+const AHEAD = '50% 0px';
+// The density a poster is chosen for, at most: on a 3x phone a 2x picture still looks sharp, and a 3x one has 2.25
+// times its pixels.
+const MAX_DENSITY = 2;
 // What an embed's iframe may do: play once the visitor asked (autoplay), protected media, fullscreen.
 const EMBED_ALLOW = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
 
@@ -29,6 +34,36 @@ export function bindVideos(doc) {
 }
 
 /**
+ * @typedef {object} VideoState
+ * @property {WeakSet<Element>} seen The loops set up, each once.
+ * @property {IntersectionObserver | null} observer The observer that starts a loop near the viewport and pauses it out
+ *           of it, null without one.
+ */
+
+/**
+ * @pre doc is a document.
+ * @post Returns doc's video state, created once with an observer that tells each loop it watches when it comes within
+ *       half a viewport of it and when it leaves; null as the observer where the browser has no IntersectionObserver.
+ * @param {Document} doc
+ * @returns {VideoState}
+ */
+function stateOf(doc) {
+  return docState(doc, 'videos', () => {
+    const win = doc.defaultView;
+    /** @type {IntersectionObserver | null} */
+    let observer = null;
+    if (win !== null && typeof win.IntersectionObserver === 'function') {
+      observer = new win.IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          near(doc, /** @type {HTMLVideoElement} */ (entry.target), entry.isIntersecting);
+        }
+      }, { rootMargin: AHEAD });
+    }
+    return { seen: new WeakSet(), observer };
+  });
+}
+
+/**
  * @pre none.
  * @post Returns the elements of doc whose aria-controls is id, compared as text so that no id can break a selector; []
  *       for an empty id.
@@ -43,8 +78,9 @@ function controlsOf(doc, id) {
 /**
  * @pre root is a Document, or an Element or DocumentFragment owned by one, whose markup follows HOOKS.md §video.
  * @post Under root, a player whose play control is in the document has no native controls; an embed that is not
- *       playing shows its play controls; a loop's pause controls show, and under prefers-reduced-motion a loop that
- *       still autoplays stops autoplaying and is paused, its controls aria-pressed. Running it again changes nothing.
+ *       playing shows its play controls; a loop's pause controls show, under prefers-reduced-motion pressed, and the
+ *       loop is watched once, started as it nears the viewport (near()), at once where the browser cannot watch. A
+ *       root with no loop creates no observer. Running it again changes nothing.
  * @param {import('./dom.js').Root} root
  * @returns {void}
  */
@@ -71,12 +107,108 @@ export function initVideos(root) {
     for (const pause of pauses) {
       /** @type {HTMLElement} */ (pause).hidden = false;
     }
-    if (reduce && video.hasAttribute('autoplay') && pauses.length > 0) {
-      video.removeAttribute('autoplay');
-      /** @type {HTMLVideoElement} */ (video).pause();
+    const state = stateOf(doc);
+    if (state.seen.has(video)) {
+      continue;
+    }
+    state.seen.add(video);
+    if (reduce) {
       pressed(pauses, true);
     }
+    if (state.observer !== null) {
+      state.observer.observe(video);
+    } else {
+      near(doc, /** @type {HTMLVideoElement} */ (video), true);
+    }
   }
+}
+
+/**
+ * @pre video is a loop of doc.
+ * @post Out of the viewport's reach the loop is paused. Near it, a loop its pause control holds paused (the visitor, or
+ *       reduced motion) shows a still: its poster, the one its box needs (setPoster()), downloading no video; else,
+ *       with no poster, its first frame (its source with preload="metadata", which Firefox and WebKit download whole).
+ *       Any other loop is started (start()).
+ * @param {Document} doc
+ * @param {HTMLVideoElement} video
+ * @param {boolean} isNear
+ * @returns {void}
+ */
+function near(doc, video, isNear) {
+  if (!isNear) {
+    video.pause();
+    return;
+  }
+  if (!controlsOf(doc, video.id).some((control) => control.matches(PAUSE) && control.getAttribute('aria-pressed') === 'true')) {
+    start(doc, video);
+    return;
+  }
+  video.pause();
+  setPoster(doc, video, true);
+  if (!video.hasAttribute('poster') && !video.hasAttribute('src')) {
+    video.setAttribute('preload', 'metadata');
+    video.setAttribute('src', video.getAttribute('data-fl-video-src') ?? '');
+  }
+}
+
+/**
+ * @pre video is a loop of doc.
+ * @post video holds a poster (setPoster()) and its source, its data-fl-video-src, and plays; where the browser refuses
+ *       to play it (a phone saving power), its poster stays its still, the one its box needs.
+ * @param {Document} doc
+ * @param {HTMLVideoElement} video
+ * @returns {void}
+ */
+function start(doc, video) {
+  setPoster(doc, video, false);
+  const src = video.getAttribute('data-fl-video-src');
+  if (src !== null && video.getAttribute('src') !== src) {
+    video.setAttribute('src', src);
+  }
+  video.play()?.catch?.(() => setPoster(doc, video, true));
+}
+
+/**
+ * @pre video is a loop of doc.
+ * @post The poster its box needs is, of its data-fl-video-poster candidates ('<url> <width>w' joined by ', ', or one
+ *       URL), the narrowest at least as wide as its picture draws times the screen's density (at most MAX_DENSITY):
+ *       its box's width, or under object-fit: cover the wider of that and its box's height times data-fl-video-ratio
+ *       (its picture's width over its height); the widest where none is, or where a picture that covers its box has
+ *       no ratio. A loop with no poster takes it. One whose poster the page gave (a first block's, its src()) takes it
+ *       only where the poster stays its still (still), once it has decoded, so the poster never blanks; while it plays
+ *       the video soon covers the poster, which would be downloaded for nothing. No candidates: nothing changes.
+ * @param {Document} doc
+ * @param {HTMLVideoElement} video
+ * @param {boolean} still
+ * @returns {void}
+ */
+function setPoster(doc, video, still) {
+  const list = video.getAttribute('data-fl-video-poster') ?? '';
+  const current = video.getAttribute('poster');
+  if (list === '' || (current !== null && !still)) {
+    return;
+  }
+  const candidates = list.split(/,\s+/).map((entry) => {
+    const [url, size = ''] = entry.trim().split(/\s+/);
+    return { url, width: size.endsWith('w') ? Number.parseInt(size, 10) : Number.POSITIVE_INFINITY };
+  }).sort((a, b) => a.width - b.width);
+  const win = doc.defaultView;
+  const rect = video.getBoundingClientRect();
+  const ratio = Number.parseFloat(video.getAttribute('data-fl-video-ratio') ?? '');
+  const cover = win?.getComputedStyle(video).objectFit === 'cover';
+  const drawn = !cover ? rect.width : (ratio > 0 ? Math.max(rect.width, rect.height * ratio) : Number.POSITIVE_INFINITY);
+  const needed = drawn * Math.min(win?.devicePixelRatio || 1, MAX_DENSITY);
+  const chosen = candidates.find((candidate) => candidate.width >= needed) ?? candidates[candidates.length - 1];
+  if (current === null) {
+    video.setAttribute('poster', chosen.url);
+    return;
+  }
+  if ((candidates.find((candidate) => candidate.url === current)?.width ?? 0) >= chosen.width || win === null) {
+    return;
+  }
+  const picture = new win.Image();
+  picture.src = chosen.url;
+  picture.decode().then(() => video.setAttribute('poster', chosen.url), () => {});
 }
 
 /**
@@ -146,9 +278,10 @@ function startEmbed(doc, slot) {
 /**
  * @pre control is a pause control whose aria-controls names a <video> of doc.
  * @post As the control says, not as the video's paused state: a control not pressed pauses the video, a pressed one
- *       plays it again, and every pause control of it says so with aria-pressed. The browser may hold a loop paused
- *       on its own (Chrome, while it is offscreen), so a visitor who tabs to the control and presses it at once
- *       still pauses it. Does nothing when the video is missing.
+ *       plays it again (start(): loading it first where it has not loaded yet), and every pause control of it says
+ *       so with aria-pressed. The browser may hold a loop paused on its own (Chrome, while it is offscreen), so a
+ *       visitor who tabs to the control and presses it at once still pauses it. Does nothing when the video is
+ *       missing.
  * @param {Document} doc
  * @param {Element} control
  * @returns {void}
@@ -160,8 +293,8 @@ function togglePause(doc, control) {
   }
   const controls = controlsOf(doc, video.id).filter((element) => element.matches(PAUSE));
   if (control.getAttribute('aria-pressed') === 'true') {
-    video.play()?.catch?.(() => {});
     pressed(controls, false);
+    start(doc, video);
   } else {
     video.pause();
     pressed(controls, true);

@@ -3,9 +3,13 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 // The looping videos on the E2E fixture site's motion page as a visitor meets them (resources/runtime/HOOKS.md §10,
 // docs/specs/A11Y.md §7, WCAG 2.2.2), in each engine: a Hero's video and a Section's background video play by themselves,
 // muted, each with a pause control the runtime shows, which pauses and plays it by keyboard; with reduced motion each
-// starts paused, its control pressed. Read-only. Runs against the E2E fixture site (tests/e2e/README.md); its motion
+// starts paused, its control pressed; and a loop beyond half a viewport downloads nothing until the visitor scrolls
+// near it (docs/specs/PERFORMANCE.md §4). Read-only. Runs against the E2E fixture site (tests/e2e/README.md); its motion
 // page carries both, from fixtures/loop.webm (tests/e2e/scripts/seed-fixture-content.php).
 const PAGE = '/fixture-motion';
+
+/** HTMLMediaElement.NETWORK_EMPTY: the element has chosen no source and fetched nothing. */
+const HTMLMediaElement_NETWORK_EMPTY = 0;
 
 /** The motion page's loops, in page order: a Hero's video, then a Section's background. */
 const LOOPS = ['Hero video', 'Section background'] as const;
@@ -80,6 +84,30 @@ test.describe('looping videos (WCAG 2.2.2)', () => {
     }
   });
 
+  test('a loop beyond half a viewport downloads nothing until the visitor scrolls near it, then plays', async ({ page }) => {
+    // Short enough that the page's loops sit beyond the runtime's reach, half a viewport below it.
+    await page.setViewportSize({ width: 1280, height: 400 });
+    await open(page);
+    const beyond: number[] = [];
+    for (const n of LOOPS.keys()) {
+      if (await loop(page, n).evaluate((el) => el.getBoundingClientRect().top > innerHeight * 1.5)) {
+        beyond.push(n);
+      }
+    }
+    expect(beyond.length, 'a loop beyond the runtime\'s reach').toBeGreaterThan(0);
+    // Every one first: scrolling to one may bring the next within reach. A media element with no source is
+    // NETWORK_EMPTY: it has fetched nothing, in every engine (Firefox and WebKit report no media request to Playwright).
+    for (const n of beyond) {
+      expect(await loop(page, n).evaluate((el: HTMLVideoElement) => [el.hasAttribute('src'), el.networkState]), LOOPS[n]).toEqual([false, HTMLMediaElement_NETWORK_EMPTY]);
+    }
+    for (const n of beyond) {
+      const video = loop(page, n);
+      await video.scrollIntoViewIfNeeded();
+      await expect(video, LOOPS[n]).toHaveAttribute('src', /./);
+      await expect.poll(() => playing(video), { message: LOOPS[n] }).toBe(true);
+    }
+  });
+
   test('with reduced motion each loop starts paused, its control pressed, until the visitor plays it', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page);
@@ -89,6 +117,9 @@ test.describe('looping videos (WCAG 2.2.2)', () => {
       expect(await video.evaluate((el: HTMLVideoElement) => el.paused), name).toBe(true);
     }
     const first = loop(page, 0);
+    // As a visitor meets it: scrolled to, it shows its still (its poster, else its first frame), its box at its size.
+    await first.scrollIntoViewIfNeeded();
+    await expect.poll(() => first.evaluate((el: HTMLVideoElement) => el.hasAttribute('poster') || el.readyState >= HTMLMediaElement.HAVE_METADATA)).toBe(true);
     await (await controlOf(page, first)).click();
     await expect.poll(() => playing(first)).toBe(true);
   });

@@ -105,10 +105,12 @@ export function faqsHtml(blockId, count = 3, variant = 'columns') {
  *       control (unless control is false), a loop with its hidden pause control, or a YouTube embed, its poster and
  *       its own hidden play control (unless control is 'design': the design's, beside the box). A layer player or
  *       embed is its slot's layer, under the design's overlay that holds the control, beside a caption outside the
- *       slot. An embed holds its provider's player in a template, its look its node's, unless frame is false.
+ *       slot. An embed holds its provider's player in a template, its look its node's, unless frame is false. A loop
+ *       holds its source as data; with poster 'candidates' its poster's candidates (480, 1024 and 1920 px wide, 16:9)
+ *       and with 'page' also the poster an eagerly loaded block gives it in the page.
  * @param {string} blockId
  * @param {'player' | 'loop' | 'embed'} mode
- * @param {{ control?: boolean | 'design', layer?: boolean, frame?: boolean }} [spec]
+ * @param {{ control?: boolean | 'design', layer?: boolean, frame?: boolean, poster?: 'candidates' | 'page' }} [spec]
  * @returns {string}
  */
 export function videoHtml(blockId, mode, spec = {}) {
@@ -134,7 +136,10 @@ export function videoHtml(blockId, mode, spec = {}) {
       ? `<div class="teaser"><div class="slot relative isolate">${video}<div class="overlay"><span class="ring"></span>${control}</div></div><p class="caption">A caption</p></div>`
       : `<div class="slot relative">${video}${control}</div>`;
   }
-  return `<div class="slot relative"><video id="${id}" data-fl-video="loop" src="/uploads/loop.webm" poster="/uploads/poster.png" autoplay muted loop playsinline preload="metadata"></video>`
+  const candidates = spec.poster === undefined ? ''
+    : ' data-fl-video-poster="/uploads/poster@480.webp 480w, /uploads/poster@1024.webp 1024w, /uploads/poster@1920.webp 1920w" data-fl-video-ratio="1.7778"';
+  const poster = spec.poster === 'page' ? ' poster="/uploads/poster@1024.webp"' : '';
+  return `<div class="slot relative"><video id="${id}" data-fl-video="loop" data-fl-video-src="/uploads/loop.webm"${poster}${candidates} muted loop playsinline preload="none"></video>`
     + `<button type="button" class="group absolute bottom-3 right-3 z-10 inline-flex items-center justify-center" data-fl-video-pause aria-controls="${id}" aria-pressed="false" aria-label="Pause video" hidden>`
     + `<svg class="size-4 fill-current group-aria-pressed:hidden" aria-hidden="true"></svg><svg class="hidden size-4 fill-current group-aria-pressed:block" aria-hidden="true"></svg></button></div>`;
 }

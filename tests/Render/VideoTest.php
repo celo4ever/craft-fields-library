@@ -47,11 +47,12 @@ describe('the image fragment', function () {
             // clips its picture at the box's corners.
             ->and(explode(' ', $box->getAttribute('class')))->toContain('relative')
             ->and(explode(' ', $box->getAttribute('class')))->not->toContain('overflow-hidden')
-            ->and($video?->getAttribute('src'))->toBe('/uploads/loop.mp4')
+            ->and($video?->hasAttribute('src'))->toBeFalse()
+            ->and($video->getAttribute('data-fl-video-src'))->toBe('/uploads/loop.mp4')
             ->and($video->getAttribute('data-fl-video'))->toBe('loop')
             ->and($video->getAttribute('id'))->toBe('fl-hero-7-image')
-            ->and(array_map(static fn (string $name): bool => $video->hasAttribute($name), ['autoplay', 'muted', 'loop', 'playsinline']))->toBe([true, true, true, true])
-            ->and($video->getAttribute('preload'))->toBe('metadata')
+            ->and(array_map(static fn (string $name): bool => $video->hasAttribute($name), ['autoplay', 'muted', 'loop', 'playsinline']))->toBe([false, true, true, true])
+            ->and($video->getAttribute('preload'))->toBe('none')
             ->and($video->getAttribute('aria-label'))->toBe('Studio loop')
             ->and([$video->getAttribute('width'), $video->getAttribute('height')])->toBe(['1920', '1080'])
             ->and($video->getAttribute('class'))->toBe($fl->cls($c, 'image.video'))
@@ -118,7 +119,8 @@ describe('a video background', function () {
         expect($video->getAttribute('class'))->toBe($fl->cls($c, 'bgVideo'))
             ->and(explode(' ', $video->getAttribute('class')))->toEqualCanonicalizing(['pointer-events-none', 'absolute', 'inset-0', '-z-10', 'size-full', 'object-cover'])
             ->and($pause->getAttribute('class'))->toBe($fl->cls($c, 'bgVideo.pause'))
-            ->and($video->getAttribute('src'))->toBe('/uploads/loop.mp4')
+            ->and($video->hasAttribute('src'))->toBeFalse()
+            ->and($video->getAttribute('data-fl-video-src'))->toBe('/uploads/loop.mp4')
             ->and($video->getAttribute('aria-hidden'))->toBe('true')
             ->and($video->hasAttribute('aria-label'))->toBeFalse()
             ->and([$video->getAttribute('data-fl-video'), $video->getAttribute('id')])->toBe(['loop', 'fl-section-5-background'])
@@ -137,7 +139,7 @@ describe('a video background', function () {
         expect($root->hasAttribute('style'))->toBeFalse()
             ->and(explode(' ', $root->getAttribute('class')))->toContain('relative', 'isolate')
             ->and($first?->nodeName)->toBe('video')
-            ->and($first->getAttribute('src'))->toBe('/uploads/loop.mp4')
+            ->and($first->getAttribute('data-fl-video-src'))->toBe('/uploads/loop.mp4')
             ->and($x->query('//h1')->item(0)->textContent)->toBe('Estudio Vela');
     });
 });
@@ -187,21 +189,70 @@ describe('the video fragment (HOOKS.md §video)', function () {
             ->and($x->query('//button')->length)->toBe(0);
     });
 
-    it('renders a loop that plays by itself, with its pause control hidden until the runtime runs', function () use ($render, $poster) {
+    it('renders a loop that loads nothing with the page, its source as data for the runtime and its pause control hidden until the runtime runs (#304)', function () use ($render, $poster) {
         [, $fl, $c] = fl_rd_hero_vars();
         $x = $render(['id' => 'image.video', 'name' => 'image', 'video' => AssetView::fromElement(fl_rd_video_asset()), 'poster' => $poster(), 'mode' => 'loop']);
         $video = $x->query('//video')->item(0);
         $pause = $x->query('//button')->item(0);
 
+        // autoplay would override preload and download every loop with the page, seen or not.
         expect($video?->getAttribute('data-fl-video'))->toBe('loop')
-            ->and(array_map(static fn (string $name): bool => $video->hasAttribute($name), ['autoplay', 'muted', 'loop', 'playsinline', 'controls']))->toBe([true, true, true, true, false])
-            ->and($video->getAttribute('preload'))->toBe('metadata')
+            ->and(array_map(static fn (string $name): bool => $video->hasAttribute($name), ['autoplay', 'muted', 'loop', 'playsinline', 'controls', 'src']))->toBe([false, true, true, true, false, false])
+            ->and($video->getAttribute('data-fl-video-src'))->toBe('/uploads/loop.mp4')
+            ->and($video->getAttribute('preload'))->toBe('none')
             ->and($x->query('//video/track')->length)->toBe(0)
             ->and([$pause?->getAttribute('type'), $pause?->hasAttribute('data-fl-video-pause'), $pause?->getAttribute('aria-controls'), $pause?->getAttribute('aria-pressed'), $pause?->getAttribute('aria-label'), $pause?->hasAttribute('hidden')])
             ->toBe(['button', true, 'fl-teaser-7-image', 'false', 'Pause video', true])
             ->and($x->query('//button/svg[@aria-hidden="true"]')->length)->toBe(2)
             // Its look is its nodes' (P15).
             ->and([$video->getAttribute('class'), $pause->getAttribute('class')])->toBe([$fl->cls($c, 'image.video'), $fl->cls($c, 'image.video.pause')]);
+    });
+
+    // A poster Craft transforms, as the prop resolver gives it: '<url>@<width>.webp' at each width.
+    $transformed = static fn (): AssetView => AssetView::fromElement(new FakeAsset('/uploads/poster.jpg', null, null, 1600, 900), null, static fn (object $asset, int $width): string => $asset->getUrl() . "@{$width}.webp");
+
+    it('gives a loop of an eagerly loaded block its poster in the page, and its poster candidates and their ratio for the runtime', function () use ($transformed) {
+        $h = RenderHarness::make();
+        $vars = $h->engine->context('hero', $h->presets->byHandle('hero', 'split'), ['mode' => 'site'])['vars'];
+        $video = fl_rd_dom($h->templates->render('_fl/_fragments/video.twig', ['c' => $vars['c'], 'fl' => $vars['fl'], 'meta' => ['component' => 'teaser', 'blockId' => '7', 'mode' => 'site'], 'id' => 'image.video', 'name' => 'image', 'video' => AssetView::fromElement(fl_rd_video_asset()), 'poster' => $transformed(), 'mode' => 'loop']))->query('//video')->item(0);
+
+        expect($video?->getAttribute('poster'))->toBe('/uploads/poster.jpg@1024.webp')
+            ->and($video->getAttribute('data-fl-video-poster'))->toBe('/uploads/poster.jpg@480.webp 480w, /uploads/poster.jpg@768.webp 768w, /uploads/poster.jpg@1024.webp 1024w, /uploads/poster.jpg@1440.webp 1440w, /uploads/poster.jpg@1600.webp 1600w')
+            ->and($video->getAttribute('data-fl-video-ratio'))->toBe('1.7778');
+    });
+
+    it('leaves the poster of a loop its page loads lazily to the runtime, which downloads it only as the loop nears the viewport', function () use ($transformed) {
+        $h = RenderHarness::make();
+        $split = $h->presets->byHandle('hero', 'split');
+        $vars = $h->engine->context('hero', $split, ['mode' => 'site', 'settings' => array_replace_recursive($split->settings, ['nodes' => ['image' => ['style' => ['visibility' => ['base' => 'hidden', 'md' => 'visible']]]]])])['vars'];
+        $video = fl_rd_dom($h->templates->render('_fl/_fragments/video.twig', ['c' => $vars['c'], 'fl' => $vars['fl'], 'meta' => ['component' => 'teaser', 'blockId' => '7', 'mode' => 'site'], 'id' => 'image.video', 'name' => 'image', 'video' => AssetView::fromElement(fl_rd_video_asset()), 'poster' => $transformed(), 'mode' => 'loop']))->query('//video')->item(0);
+
+        expect($video?->hasAttribute('poster'))->toBeFalse()
+            ->and($video->getAttribute('data-fl-video-poster'))->toStartWith('/uploads/poster.jpg@480.webp 480w,')
+            ->and($video->getAttribute('data-fl-video-src'))->toBe('/uploads/loop.mp4');
+    });
+
+    it('gives a loop below the page\'s first block no poster in the page, and a loop with no poster no candidates', function () {
+        $h = RenderHarness::make();
+        $hero = static fn (): \celo4ever\fieldslibrary\tests\Render\Support\FakeElement => fl_rd_hero_block(background: ['fl_image_video' => new FakeQuery([fl_rd_video_asset()])], fields: ['fl_hero_dropdown' => '88dd1d99-290b-4047-9a83-bd755bce7b5e']);
+        $videos = fl_rd_dom((string) $h->engine->renderBlocks(new FakeQuery([$hero(), $hero()])))->query('//video');
+
+        expect($videos->length)->toBe(2)
+            ->and(array_map(static fn (DOMElement $video): array => [$video->getAttribute('data-fl-video-src'), $video->hasAttribute('src'), $video->hasAttribute('poster'), $video->hasAttribute('data-fl-video-poster'), $video->hasAttribute('data-fl-video-ratio')], iterator_to_array($videos)))
+            ->toBe([['/uploads/loop.mp4', false, false, false, false], ['/uploads/loop.mp4', false, false, false, false]]);
+    });
+
+    it('sizes a loop by its poster where Craft does not know the video\'s size, so its box has its size before anything loads, and loads nothing of one it cannot size', function () use ($render, $poster) {
+        $unsized = static fn (): AssetView => AssetView::fromElement(new FakeAsset('/uploads/loop.webm', null, null, null, null, 'video', 'video/webm'));
+        $byPoster = $render(['id' => 'image.video', 'name' => 'image', 'video' => $unsized(), 'poster' => $poster(), 'mode' => 'loop'])->query('//video')->item(0);
+        $bare = $render(['id' => 'image.video', 'name' => 'image', 'video' => $unsized(), 'mode' => 'loop'])->query('//video')->item(0);
+        $layer = $render(['id' => 'image.video', 'name' => 'image', 'video' => $unsized(), 'mode' => 'loop', 'dims' => false])->query('//video')->item(0);
+        $state = static fn (?DOMElement $video): array => [$video?->getAttribute('width'), $video?->getAttribute('height'), $video?->getAttribute('src'), $video?->getAttribute('preload'), $video?->hasAttribute('autoplay')];
+
+        // preload="metadata" would not spare the unsized one: Firefox and WebKit download the whole file with it.
+        expect($state($byPoster))->toBe(['1600', '900', '', 'none', false])
+            ->and($state($bare))->toBe(['', '', '', 'none', false])
+            ->and($state($layer))->toBe(['', '', '', 'none', false]);
     });
 
     it('plays a video as a player where the slot has no pause control: a loop needs one (WCAG 2.2.2)', function () use ($render) {

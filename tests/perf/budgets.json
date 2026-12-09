@@ -18,7 +18,8 @@
   "timeline": "On 2026-11-26 /fixture-kit gained a Timeline block on its Alternating preset, four events (docs/specs/TIMELINE.md, S-timeline): its database queries went from 153 to 158. The owner raised its budget to 158: the page holds one more block.",
   "popups": "On 2026-11-26 every fixture page gained the site-wide popup of «Library · Popups» (docs/specs/POPUPS.md, S-popup), a closed dialog after the footer: /fixture-kit's database queries went from 158 to 163 (the set's Sections, the popup's heading and modules). Its budget went to 163 under the owner's standing word to take the recommended option; a site with no site-wide popup pays one query, the set's Sections.",
   "animation": "On 2026-11-26 the Animation field's input became an entry of its own (animation, docs/specs/ANIMATIONS.md): the paste box, the scene's preview and a Brand colour per scene colour, loaded wherever an entry shows the field. Measured as bundleBudget.test.ts counts it, 36.9 KB gzipped (Vue and the plugin's select it shares with the picker included); its limit by the rule (+10 %, rounded up), 41 KB, which the owner approved on 2026-11-26.",
-  "templates": "On 2026-11-29 the Templates pages (docs/specs/PAGE-TEMPLATES.md §4.3) became an editor entry of their own: 52.4 KB gzipped with the chunks it shares (Vue, Pinia, the select menu and the dialog). Its limit follows the rule over that measure, 52.4 KB +10 %, rounded up: 58, which the owner approved on 2026-11-29."
+  "templates": "On 2026-11-29 the Templates pages (docs/specs/PAGE-TEMPLATES.md §4.3) became an editor entry of their own: 52.4 KB gzipped with the chunks it shares (Vue, Pinia, the select menu and the dialog). Its limit follows the rule over that measure, 52.4 KB +10 %, rounded up: 58, which the owner approved on 2026-11-29.",
+  "loopsInView": "On 2026-12-09 the runtime's looping videos began to load as they near the viewport (roadmap video-loop-load-in-view, resources/runtime/HOOKS.md §10): an observer per document with loops, and the poster each loop's box needs chosen from its candidates, swapped in once decoded where a first block's poster stays on screen. The preview frame's entry, which bundles the runtime, went from 16.79 to 17.22 KB gzipped, over its limit of 17. Raised by the rule (+10 %, rounded up) to 19 KB, which the owner approves by merging its pull request."
  },
  "pages": {
   "/fixture-kit": {
@@ -55,7 +56,7 @@
   "animation": 41,
   "brand": 88,
   "editor": 149,
-  "frame": 17,
+  "frame": 19,
   "index": 92,
   "picker": 38,
   "templates": 58

@@ -1,7 +1,38 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { init } from '../../resources/runtime/index.js';
+import { initVideos } from '../../resources/runtime/video.js';
 import { $, keyActivate, mount, mouseClick, reset, videoHtml } from './fixtures.js';
+
+/** The element each observer of the runtime watches, with its callback: happy-dom lays nothing out. */
+const watching = new Map();
+window.IntersectionObserver = /** @type {typeof IntersectionObserver} */ (/** @type {unknown} */ (class {
+  /** @param {IntersectionObserverCallback} callback */
+  constructor(callback) {
+    this.callback = callback;
+  }
+
+  /** @param {Element} el */
+  observe(el) {
+    watching.set(el, this.callback);
+  }
+
+  /** @param {Element} el */
+  unobserve(el) {
+    watching.delete(el);
+  }
+}));
+
+/**
+ * @pre el is watched by an observer of the runtime.
+ * @post That observer is told el comes near the viewport (near) or leaves it.
+ * @param {Element} el
+ * @param {boolean} near
+ * @returns {void}
+ */
+function scroll(el, near) {
+  watching.get(el)?.([{ target: el, isIntersecting: near }], null);
+}
 
 /**
  * @pre video is a mounted <video>.
@@ -118,23 +149,56 @@ describe('a player', () => {
 });
 
 describe('a loop', () => {
-  it('shows its pause control at init and leaves the video playing', () => {
+  /**
+   * @pre video is a mounted loop.
+   * @post video's box measures width × height CSS px, its picture drawn as fit says (object-fit).
+   * @param {HTMLVideoElement} video
+   * @param {number} width
+   * @param {number} height
+   * @param {'cover' | 'contain'} fit
+   * @returns {void}
+   */
+  function box(video, width, height, fit) {
+    video.getBoundingClientRect = () => /** @type {DOMRect} */ ({ width, height, top: 0, left: 0, right: width, bottom: height, x: 0, y: 0, toJSON() {} });
+    video.style.objectFit = fit;
+  }
+
+  it('shows its pause control at init and loads nothing until it nears the viewport (#304)', () => {
     mount(videoHtml('1', 'loop'));
     const video = /** @type {HTMLVideoElement} */ ($('video'));
-    const { pause } = stubMedia(video, false);
+    const { play, pause } = stubMedia(video, true);
     init(document);
     const control = $('[data-fl-video-pause]');
 
     expect(control.hidden).toBe(false);
     expect(control.getAttribute('aria-pressed')).toBe('false');
+    expect(video.hasAttribute('src')).toBe(false);
+    expect(play).not.toHaveBeenCalled();
     expect(pause).not.toHaveBeenCalled();
+  });
+
+  it('loads and plays as it nears the viewport, pauses out of view and plays again back in it', () => {
+    mount(videoHtml('1', 'loop'));
+    const video = /** @type {HTMLVideoElement} */ ($('video'));
+    const { play, pause } = stubMedia(video, true);
+    init(document);
+    scroll(video, true);
+
+    expect(video.getAttribute('src')).toBe('/uploads/loop.webm');
+    expect(play).toHaveBeenCalledTimes(1);
+    scroll(video, false);
+    expect(pause).toHaveBeenCalledTimes(1);
+    expect($('[data-fl-video-pause]').getAttribute('aria-pressed')).toBe('false');
+    scroll(video, true);
+    expect(play).toHaveBeenCalledTimes(2);
   });
 
   it('pauses and plays again from its control, which says so with aria-pressed and keeps its name', () => {
     mount(videoHtml('1', 'loop'));
     const video = /** @type {HTMLVideoElement} */ ($('video'));
-    const { play, pause } = stubMedia(video, false);
+    const { play, pause } = stubMedia(video, true);
     init(document);
+    scroll(video, true);
     const control = $('[data-fl-video-pause]');
     mouseClick(control);
 
@@ -142,10 +206,23 @@ describe('a loop', () => {
     expect(control.getAttribute('aria-pressed')).toBe('true');
     expect(control.hasAttribute('data-fl-paused')).toBe(true);
     mouseClick(control);
-    expect(play).toHaveBeenCalledTimes(1);
+    expect(play).toHaveBeenCalledTimes(2);
     expect(control.getAttribute('aria-pressed')).toBe('false');
     expect(control.hasAttribute('data-fl-paused')).toBe(false);
     expect(control.getAttribute('aria-label')).toBe('Pause video');
+  });
+
+  it('stays paused when the visitor paused it, out of view and back in it', () => {
+    mount(videoHtml('1', 'loop'));
+    const video = /** @type {HTMLVideoElement} */ ($('video'));
+    const { play } = stubMedia(video, true);
+    init(document);
+    scroll(video, true);
+    mouseClick($('[data-fl-video-pause]'));
+    scroll(video, false);
+    scroll(video, true);
+
+    expect(play).toHaveBeenCalledTimes(1);
   });
 
   it('pauses as its control says, even while the browser holds the loop paused offscreen, as Chrome does to save power', () => {
@@ -161,16 +238,117 @@ describe('a loop', () => {
     expect(control.getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('starts paused under reduced motion, and init again changes nothing', () => {
+  it('starts paused under reduced motion, showing its poster and downloading no video, and init again changes nothing', () => {
+    reducedMotion(true);
+    mount(videoHtml('1', 'loop', { poster: 'candidates' }));
+    const video = /** @type {HTMLVideoElement} */ ($('video'));
+    const { play } = stubMedia(video, true);
+    init(document);
+    init(document);
+    scroll(video, true);
+    const control = $('[data-fl-video-pause]');
+
+    expect(control.getAttribute('aria-pressed')).toBe('true');
+    expect(video.getAttribute('poster')).toMatch(/^\/uploads\/poster@\d+\.webp$/);
+    expect(video.hasAttribute('src')).toBe(false);
+    expect(play).not.toHaveBeenCalled();
+    mouseClick(control);
+    expect(video.getAttribute('src')).toBe('/uploads/loop.webm');
+    expect(play).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows its first frame under reduced motion where it has no poster', () => {
     reducedMotion(true);
     mount(videoHtml('1', 'loop'));
     const video = /** @type {HTMLVideoElement} */ ($('video'));
-    const { pause } = stubMedia(video, false);
+    const { play } = stubMedia(video, true);
     init(document);
-    init(document);
+    scroll(video, true);
 
-    expect(pause).toHaveBeenCalledTimes(1);
-    expect($('[data-fl-video-pause]').getAttribute('aria-pressed')).toBe('true');
+    expect(video.getAttribute('src')).toBe('/uploads/loop.webm');
+    expect(video.getAttribute('preload')).toBe('metadata');
+    expect(play).not.toHaveBeenCalled();
+  });
+
+  it('takes the narrowest poster at least twice as wide as its box draws it, the screen\'s density capped at 2', () => {
+    Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: 3 });
+    mount(videoHtml('1', 'loop', { poster: 'candidates' }) + videoHtml('2', 'loop', { poster: 'candidates' }) + videoHtml('3', 'loop', { poster: 'candidates' }));
+    const [card, phone, framed] = /** @type {HTMLVideoElement[]} */ (Array.from(document.querySelectorAll('video')));
+    box(card, 400, 225, 'cover');
+    box(phone, 390, 700, 'cover');
+    box(framed, 390, 700, 'contain');
+    for (const video of [card, phone, framed]) {
+      stubMedia(video, true);
+    }
+    init(document);
+    for (const video of [card, phone, framed]) {
+      scroll(video, true);
+    }
+
+    // 400 px at 2x: 800. A 16:9 picture covering 390 × 700 draws 1244 px wide: 2489, wider than every candidate.
+    expect([card.getAttribute('poster'), phone.getAttribute('poster'), framed.getAttribute('poster')])
+      .toEqual(['/uploads/poster@1024.webp', '/uploads/poster@1920.webp', '/uploads/poster@1024.webp']);
+    Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: 1 });
+  });
+
+  it('keeps the poster its page gave it while it plays: the video soon covers it', () => {
+    Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: 2 });
+    mount(videoHtml('1', 'loop', { poster: 'page' }));
+    const video = /** @type {HTMLVideoElement} */ ($('video'));
+    box(video, 1100, 619, 'cover');
+    stubMedia(video, true);
+    init(document);
+    scroll(video, true);
+
+    expect(video.getAttribute('poster')).toBe('/uploads/poster@1024.webp');
+    Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: 1 });
+  });
+
+  it('swaps the poster its page gave it for the one its box needs where the poster stays, once that one has decoded', async () => {
+    Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: 2 });
+    /** @type {Array<{ src: string, decoded: () => void }>} */
+    const pictures = [];
+    vi.stubGlobal('Image', class {
+      src = '';
+      decode() {
+        return new Promise((resolve) => pictures.push({ src: this.src, decoded: () => resolve(undefined) }));
+      }
+    });
+    reducedMotion(true);
+    mount(videoHtml('1', 'loop', { poster: 'page' }) + videoHtml('2', 'loop', { poster: 'page' }));
+    const [still, refused] = /** @type {HTMLVideoElement[]} */ (Array.from(document.querySelectorAll('video')));
+    box(still, 1100, 619, 'cover');
+    box(refused, 1100, 619, 'cover');
+    stubMedia(still, true);
+    init(document);
+    scroll(still, true);
+
+    // 1100 px at 2x: 2200, wider than every candidate: the widest, shown only once decoded.
+    expect(pictures.map((picture) => picture.src)).toEqual(['/uploads/poster@1920.webp']);
+    expect(still.getAttribute('poster')).toBe('/uploads/poster@1024.webp');
+    pictures[0]?.decoded();
+    await vi.waitFor(() => expect(still.getAttribute('poster')).toBe('/uploads/poster@1920.webp'));
+
+    // A loop the browser refuses to play (a phone saving power) keeps its poster as its still.
+    reducedMotion(false);
+    Object.assign(refused, { play: vi.fn(() => Promise.reject(new Error('NotAllowedError'))), pause: vi.fn() });
+    mouseClick(/** @type {HTMLElement} */ (document.querySelector('[aria-controls="fl-teaser-2-video"]')));
+    await vi.waitFor(() => expect(pictures.map((picture) => picture.src)).toHaveLength(2));
+    pictures[1]?.decoded();
+    await vi.waitFor(() => expect(refused.getAttribute('poster')).toBe('/uploads/poster@1920.webp'));
+    vi.unstubAllGlobals();
+    Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: 1 });
+  });
+
+  it('loads and plays at once where the browser cannot watch the viewport', () => {
+    const doc = document.implementation.createHTMLDocument('');
+    doc.body.innerHTML = videoHtml('1', 'loop');
+    const video = /** @type {HTMLVideoElement} */ (doc.querySelector('video'));
+    const { play } = stubMedia(video, true);
+    initVideos(doc);
+
+    expect(video.getAttribute('src')).toBe('/uploads/loop.webm');
+    expect(play).toHaveBeenCalledTimes(1);
   });
 });
 

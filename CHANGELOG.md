@@ -2,6 +2,12 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Fixed
+- **A looping video downloads only when a visitor scrolls near it.** A loop used to start downloading with the page, every loop on it whether or not anyone scrolled to it, since a video that plays by itself ignores how it was asked to preload. Now the runtime loads a loop as it comes within half a screen of the viewport, plays it, and pauses it out of view. A loop's poster is in the page only in the first block; elsewhere it downloads with its loop, at the size the loop's box needs on that screen, where it was always 1024 px wide, and the first block's gives way to that one wherever it stays on screen (under reduced motion, or where the browser does not play the loop). A visitor who asks for reduced motion sees the poster and downloads no video until playing it; a loop with no poster shows its first frame instead, for which Firefox and Safari download its file. A site's own template that includes the video fragment needs no change.
+- **A video with a poster has its size before it loads.** Craft records no width or height for an uploaded video, so a video's box measured 300 × 150 px until its file or poster arrived, and then grew. It now takes its poster's size, the poster being its frame.
+
 ## 1.4.0 - 2026-12-07
 
 ### Added

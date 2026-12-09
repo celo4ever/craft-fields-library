@@ -291,7 +291,7 @@ describe('the image fragment', function () {
         $video = $x->query('//video')->item(0);
 
         expect($x->query('//img')->length)->toBe(1)
-            ->and($video?->getAttribute('src'))->toBe('/uploads/loop.mp4')
+            ->and($video?->getAttribute('data-fl-video-src'))->toBe('/uploads/loop.mp4')
             ->and(array_map(static fn (string $name): bool => $video->hasAttribute($name), ['srcset', 'loading', 'decoding', 'fetchpriority']))->toBe([false, false, false, false])
             ->and($x->query('//svg')->length)->toBeGreaterThan(0)
             ->and($x->query('//svg[@loading or @decoding or @srcset]')->length)->toBe(0);
