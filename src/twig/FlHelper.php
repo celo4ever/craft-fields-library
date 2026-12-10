@@ -34,7 +34,8 @@ use Twig\Markup;
 //   fl.formSample(s, nodeId) the state the preview shows it in;
 //   fl.icon(name) inlines a site icon (assets/icons/<name>, its name with .svg); fl.inline(richText) gives a rich text's
 //   paragraphs joined by <br>, for a heading; fl.imageLoading() tells the image fragment how an <img> loads where
-//   it sits in the page, and fl.imageSizes() the sizes of its slot.
+//   it sits in the page, and fl.imageSizes() the sizes of its slot; fl.drawsBackgroundImage() tells the background
+//   fragment whether its layer draws the block's background image as an <img>.
 // - Layouts: fl.brandFonts() prints the brand font <link> tags (Brand v2).
 //
 // Preview-mode hooks (P4-CONTRACTS §4.2), on every element of a node and never on the site:
@@ -44,8 +45,8 @@ use Twig\Markup;
 // - data-fl-component and data-fl-preset: on the elements of the variant's top-level nodes, so hooks of a
 //   nested render (testimonials → card) are scoped to their own component (PV4);
 // - data-fl-server: when the class cannot be rebuilt that way, because the template reads the node's
-//   classes (manifest editor.serverNodes) or fl.attrs was told to drop tokens ('without'), so a style
-//   change takes a server render (PV5).
+//   classes (manifest editor.serverNodes), fl.attrs was told to drop tokens ('without') or the element is a
+//   background layer's <img>, whose fit is its holder's, so a style change takes a server render (PV5).
 //
 // The engine is built on first use, so registering the global costs nothing on pages that never render
 // a component.
@@ -87,12 +88,14 @@ final class FlHelper
 
     // Pre:  $c is the template's NodeClasses (or null for an element with no node); $attrs may hold
     //       'class' (static tokens), 'style', 'without' (compiled tokens to drop: a space-separated string
-    //       or a list, PV3) and any other attribute
+    //       or a list, PV3), 'background' (the block's BackgroundView) and any other attribute
     // Post: returns the attribute string of the element: class = the node's compiled classes minus the
     //       'without' tokens, plus the static tokens (deduplicated); style = the node's --fl-bg variables
     //       plus the given style; in preview mode the hooks of the class comment; every other attribute
-    //       escaped ('without' is never rendered). 'class' and 'style' come first unless $attrs places
-    //       them; null, false and empty class/style are omitted
+    //       escaped ('without' and 'background' are never rendered). 'class' and 'style' come first unless $attrs
+    //       places them; null, false and empty class/style are omitted. A background image binds to the node as its
+    //       --fl-bg variable, unless the node's background layer draws it (RenderEngine::bgLayer()); on that layer's
+    //       <img> it gives the holder's fit, position and corners in place of the layer's own
     public function attrs(?NodeClasses $c, ?string $id, array $attrs = []): Markup
     {
         return new Markup(HtmlAttributes::render($this->attributeMap($c, $id, $attrs)), 'UTF-8');
@@ -214,6 +217,15 @@ final class FlHelper
         return $classes !== null && $nodeId !== null ? $this->engine()->imageSizes($classes, $nodeId, $asset, $dims) : ['sizes' => '100vw', 'widest' => null];
     }
 
+    // Pre:  $classes and $nodeId are a background layer's node classes and node id (the backgroundVideo fragment's)
+    // Post: returns whether that layer draws the block's own background image as an <img> (RenderEngine::bgLayer() of the
+    //       node that holds it), which the background fragment then renders; false where that node paints it as its
+    //       CSS background
+    public function drawsBackgroundImage(?NodeClasses $classes, ?string $nodeId): bool
+    {
+        return $this->layerOf($classes, $nodeId) !== null;
+    }
+
     // Pre:  none
     // Post: returns the brand font tags of Brand v2 (BrandFonts::tags(), docs/specs/P4-BRAND.md §6): a stylesheet
     //       link per 'link' font, then the Google Fonts preconnects and request; empty Markup when none load
@@ -320,10 +332,18 @@ final class FlHelper
         $without = self::tokens($attrs['without'] ?? null);
         $background = $attrs['background'] ?? null;
         unset($attrs['without'], $attrs['background']);
-        // A block's own background image binds to its variable, a static token as a template's would be.
-        if ($background instanceof BackgroundView && $background->hasImage()) {
-            $attrs['class'] = HtmlAttributes::classes(isset($attrs['class']) ? (string) $attrs['class'] : '', $background->binding());
-            $attrs['style'] = HtmlAttributes::style(isset($attrs['style']) ? (string) $attrs['style'] : '', (string) $background->cssVars());
+        $image = $background instanceof BackgroundView && $background->hasImage() ? $background : null;
+        $layer = $image !== null ? $this->layerOf($c, $id) : null;
+        if ($layer !== null) {
+            // The background layer's <img> takes its holder's fit, position and corners in place of its own; the editor
+            // renders it on the server, since they are another node's values.
+            $attrs['class'] = HtmlAttributes::classes(isset($attrs['class']) ? (string) $attrs['class'] : '', $layer['class']);
+            $without = [...$without, ...self::tokens($layer['without'])];
+        } elseif ($image !== null && ($c === null || $id === null || $this->engine()->bgLayer($c, $id) === null)) {
+            // A block's own background image binds to its variable, a static token as a template's would be, unless the
+            // node's background layer draws it.
+            $attrs['class'] = HtmlAttributes::classes(isset($attrs['class']) ? (string) $attrs['class'] : '', $image->binding());
+            $attrs['style'] = HtmlAttributes::style(isset($attrs['style']) ? (string) $attrs['style'] : '', (string) $image->cssVars());
         }
         $compiled = $node ? $c->get($id) : '';
         if ($without !== []) {
@@ -364,14 +384,24 @@ final class FlHelper
             $map['data-fl-animation-item'] = true;
         }
         if ($node && $c->hooks()) {
-            $map = [...$map, ...$this->hooks($c, (string) $id, $static, $without !== [])];
+            $map = [...$map, ...$this->hooks($c, (string) $id, $static, $without !== [] || $layer !== null)];
         }
 
         return $map;
     }
 
+    // Pre:  as attrs()
+    // Post: returns RenderEngine::bgLayer() of the node that holds node $id when $id is the layer it names, else null
+    private function layerOf(?NodeClasses $c, ?string $id): ?array
+    {
+        $holder = $c !== null && $id !== null ? ($c->ancestors($id)[0] ?? null) : null;
+        $layer = $holder === null ? null : $this->engine()->bgLayer($c, $holder);
+
+        return $layer !== null && $layer['id'] === $id ? $layer : null;
+    }
+
     // Pre:  $c is in preview mode and has node $id; $static are the static tokens its element carries; $dropped is
-    //       whether attrs() drops compiled tokens of it
+    //       whether attrs() drops compiled tokens of it or gives it another node's values (a background layer's <img>)
     // Post: returns the editor's hooks of the node's element (the class comment): its id, its static tokens, whether
     //       a style change takes a server render, and the component and preset of a top-level node
     private function hooks(NodeClasses $c, string $id, string $static, bool $dropped): array

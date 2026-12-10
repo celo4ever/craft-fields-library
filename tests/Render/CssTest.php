@@ -62,6 +62,16 @@ describe('SafelistBuilder', function () {
             ->and($failed['inactive'])->toBe([])
             ->and($seen)->toBe(['hero', ['section'], ['section' => 'c-area-olive']]);
     });
+
+    it('lists the classes a background layer\'s <img> takes from its holder, which no node compiles', function () {
+        $h = RenderHarness::make();
+        $preset = ShippedPresetSource::shipped()->byHandle('section', 'vertical-none');
+        $settings = $preset->settings;
+        $settings['nodes']['section']['style'] = ['bgSize' => 'contain', 'bgPosition' => ['base' => 'top', 'lg' => 'bottom-right']] + $settings['nodes']['section']['style'];
+        $result = (new SafelistBuilder($h->engine))->build([$preset->with(['settings' => $settings])]);
+
+        expect($result['byPreset'][$preset->uid])->toContain('object-contain', 'object-top', 'lg:object-right-bottom', 'rounded-[inherit]');
+    });
 });
 
 describe('CssVerifier', function () {

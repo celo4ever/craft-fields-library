@@ -212,6 +212,7 @@
                 "attrs(?celo4ever\\fieldslibrary\\render\\NodeClasses $c, ?string $id, array $attrs = array ()): Twig\\Markup",
                 "brandFonts(): Twig\\Markup",
                 "cls(?celo4ever\\fieldslibrary\\render\\NodeClasses $c, ?string $id): string",
+                "drawsBackgroundImage(?celo4ever\\fieldslibrary\\render\\NodeClasses $classes, ?string $nodeId): bool",
                 "favicon(): Twig\\Markup",
                 "formParts(?celo4ever\\fieldslibrary\\render\\NodeClasses $c, ?string $id): array",
                 "formSample(mixed $states, string $id): ?string",

@@ -109,7 +109,7 @@ describe('a video background', function () {
             ->and([$off->hasVideo(), $off->binding()])->toBe([false, '']);
     });
 
-    it('renders the layer fragment only for a video: a decorative loop with its pause control, both its nodes', function () {
+    it('renders the layer fragment for a video, a decorative loop with its pause control, both its nodes, and for an image only as the layer\'s <img>', function () {
         [$h, $fl, $c] = fl_rd_hero_vars();
         $render = static fn (?BackgroundView $bg): string => $h->templates->render('_fl/_fragments/background-video.twig', ['c' => $c, 'fl' => $fl, 'meta' => ['component' => 'section', 'blockId' => '5', 'mode' => 'site'], 'background' => $bg, 'id' => 'bgVideo']);
         $x = fl_rd_dom($render(new BackgroundView(AssetView::fromElement(fl_rd_video_asset()))));
@@ -126,7 +126,7 @@ describe('a video background', function () {
             ->and([$video->getAttribute('data-fl-video'), $video->getAttribute('id')])->toBe(['loop', 'fl-section-5-background'])
             ->and($pause?->getAttribute('aria-controls'))->toBe('fl-section-5-background')
             ->and($pause->hasAttribute('hidden'))->toBeTrue()
-            ->and($render(new BackgroundView(new AssetView('/uploads/a.jpg'))))->toBe('')
+            ->and(fl_rd_dom($render(new BackgroundView(new AssetView('/uploads/a.jpg'))))->query('//video | //button | //img[@src="/uploads/a.jpg"][@alt=""]')->length)->toBe(1)
             ->and($render(null))->toBe('');
     });
 

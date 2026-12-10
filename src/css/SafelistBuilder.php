@@ -9,7 +9,8 @@ use celo4ever\fieldslibrary\render\RenderEngine;
 // Builds the Tailwind safelist of the v2 presets (P3-CONTRACTS §5.2): every token of every compiled node
 // of every preset, compiled exactly as the renderer compiles it (refs and default styles resolved,
 // 'extra', bg system classes, every breakpoint and state prefix), plus the registry's system bundles,
-// which BackgroundView also emits from PHP where Tailwind cannot see them. Fixes RI §0.2 and N1.
+// which BackgroundView also emits from PHP where Tailwind cannot see them, and the classes a background layer's <img>
+// takes from the node that holds it (NodeClasses::bgLayer()). Fixes RI §0.2 and N1.
 /** @internal */
 final class SafelistBuilder
 {
@@ -50,7 +51,7 @@ final class SafelistBuilder
             $tokens = [];
             foreach ($classes->ids() as $id) {
                 $nodeCount++;
-                foreach (Compiler::splitTokens($classes->get($id)) as $token) {
+                foreach (Compiler::splitTokens($classes->get($id) . ' ' . ($classes->bgLayer($id)['class'] ?? '')) as $token) {
                     $tokens[$token] = true;
                 }
             }

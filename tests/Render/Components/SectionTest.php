@@ -58,13 +58,27 @@ describe('section · default in preview mode', function () {
 });
 
 describe('section · default with samples', function () {
-    it('previews the background sample as the entry background, through --fl-bg', function () {
+    it('previews the background sample as the entry background, through --fl-bg where the Section sets no Image size', function () {
         $assets = new ArrayAssetSource(['bg' => new AssetView('/uploads/bg.jpg', 'Bg', 1600, 900)]);
         $html = (string) RenderHarness::make(['assets' => $assets])->engine->renderPreset('section', null, ['mode' => 'preview', 'settings' => ['samples' => ['background' => 'bg']]]);
         $section = fl_rd_dom($html)->query('/html/body/div[@id="r"]/section')->item(0);
 
         expect(explode(' ', $section->getAttribute('class')))->toContain('bg-[image:var(--fl-bg)]')
             ->and($section->getAttribute('style'))->toBe("--fl-bg:url('/uploads/bg.jpg')");
+    });
+
+    it('previews it in its background layer\'s <img> where the Section covers its box with it, a node whose style change the server renders', function () {
+        $assets = new ArrayAssetSource(['bg' => new AssetView('/uploads/bg.jpg', 'Bg', 1600, 900)]);
+        $h = RenderHarness::make(['assets' => $assets]);
+        $preset = $h->presets->byHandle('section', 'vertical-none');
+        $x = fl_rd_dom((string) $h->engine->renderPreset('section', $preset, ['mode' => 'preview', 'settings' => ['samples' => ['background' => 'bg']] + $preset->settings]));
+        $section = $x->query('/html/body/div[@id="r"]/section')->item(0);
+        $image = $x->query('/html/body/div[@id="r"]/section/img')->item(0);
+
+        expect($section->hasAttribute('style'))->toBeFalse()
+            ->and(explode(' ', $section->getAttribute('class')))->not->toContain('bg-[image:var(--fl-bg)]')
+            ->and([$image?->getAttribute('src'), $image?->getAttribute('data-fl-node'), $image?->hasAttribute('data-fl-server')])->toBe(['/uploads/bg.jpg', 'bgVideo', true])
+            ->and(explode(' ', $image->getAttribute('data-fl-static')))->toContain('object-cover', 'object-center', 'rounded-[inherit]');
     });
 });
 
@@ -99,7 +113,7 @@ describe('section · default on the site', function () {
             ->and($html)->not->toContain('No style selected');
     });
 
-    it('renders the entry background and the content hover pair through --fl-bg variables (N1)', function () {
+    it('renders the entry background as its layer\'s <img>, and the content hover pair through --fl-bg variables (N1)', function () {
         $assets = new ArrayAssetSource([FL_RD_SECTION_HOVER_ASSET => new AssetView('/uploads/hover.jpg')]);
         $block = fl_rc_section_block(background: ['fl_image_video' => new FakeQuery([new FakeAsset('/uploads/grid.png')])]);
         $h = RenderHarness::make(['assets' => $assets]);
@@ -107,8 +121,11 @@ describe('section · default on the site', function () {
         $section = $x->query('/html/body/div[@id="r"]/section')->item(0);
         $content = $x->query('/html/body/div[@id="r"]/section/div')->item(0);
 
-        expect(explode(' ', $section->getAttribute('class')))->toContain('bg-[image:var(--fl-bg)]', 'bg-cover', 'bg-center', 'bg-no-repeat')
-            ->and($section->getAttribute('style'))->toBe("--fl-bg:url('/uploads/grid.png')")
+        // The Section covers its box with the image once, so its background layer draws it (PERFORMANCE.md §4).
+        expect(explode(' ', $section->getAttribute('class')))->toContain('bg-cover', 'bg-center', 'bg-no-repeat')
+            ->and(explode(' ', $section->getAttribute('class')))->not->toContain('bg-[image:var(--fl-bg)]')
+            ->and($section->hasAttribute('style'))->toBeFalse()
+            ->and($x->query('/html/body/div[@id="r"]/section/img')->item(0)?->getAttribute('src'))->toBe('/uploads/grid.png')
             ->and(explode(' ', $content->getAttribute('class')))->toContain('hover:bg-[image:var(--fl-bg-hover)]')
             ->and($content->getAttribute('style'))->toBe("--fl-bg-hover:url('/uploads/hover.jpg')")
             ->and($section->getAttribute('class') . $content->getAttribute('class'))->not->toContain('url(');
@@ -124,9 +141,9 @@ describe('section · default on the site', function () {
 
     it('renders a stored switch-off background\'s image: picking one is what shows it', function () {
         $block = fl_rc_section_block(background: ['fl_light_switch' => false, 'fl_image_video' => new FakeQuery([new FakeAsset('/uploads/grid.png')])]);
-        $section = fl_rd_dom((string) RenderHarness::make()->engine->renderBlock($block))->query('/html/body/div[@id="r"]/section')->item(0);
+        $image = fl_rd_dom((string) RenderHarness::make()->engine->renderBlock($block))->query('/html/body/div[@id="r"]/section/img')->item(0);
 
-        expect($section->getAttribute('style'))->toBe("--fl-bg:url('/uploads/grid.png')");
+        expect($image?->getAttribute('src'))->toBe('/uploads/grid.png');
     });
 });
 

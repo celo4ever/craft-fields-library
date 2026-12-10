@@ -7,9 +7,22 @@
   fl-<component>-<blockId>-background. The layer fills its container behind its children and lets clicks through, and
   the control sits at its bottom-right corner, by their nodes' values.
 
+  The entry background's image is drawn in the same layer, as an <img>, where the container covers or contains its box
+  with it once (fl.drawsBackgroundImage(), NodeClasses::bgLayer()), since a CSS background reads no srcset: it takes a
+  srcset, the sizes of its slot, a cover of the container's box, and loads as its place in the page asks, as the image
+  fragment's <img> does (docs/specs/PERFORMANCE.md §4); its fit, position and corners are the container's background's.
+  Elsewhere the container paints it as its CSS background (fl.attrs()). It is decorative: its alt is empty.
+
   Inputs: c (node classes), fl, meta, background (BackgroundView), id (the backgroundVideo fragment's node id: the
-  layer, its pause control and the control's icons are its nodes). Nothing renders without a video.
+  layer, its pause control and the control's icons are its nodes). Nothing renders without a video or an image the
+  layer draws.
 -#}
 {%- if background and background.hasVideo() -%}
 {%- include '_fl/_fragments/video.twig' with {c: c, fl: fl, meta: meta ?? null, id: id, name: 'background', video: background.image, mode: 'loop', layer: true, decorative: true, dims: false} only -%}
+{%- elseif background and background.hasImage() and fl.drawsBackgroundImage(c, id) -%}
+{%- set image = background.image -%}
+{%- set slot = fl.imageSizes(c, id, image, false) -%}
+{%- set srcset = image.srcset(slot.widest) -%}
+{%- set loading = fl.imageLoading(c, id) -%}
+<img {{ fl.attrs(c, id, {background: background, src: image.src(slot.widest), srcset: srcset, sizes: srcset ? slot.sizes : null, alt: '', loading: loading.loading, fetchpriority: loading.fetchpriority, decoding: 'async'}) }}>
 {%- endif -%}

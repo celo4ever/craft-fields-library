@@ -247,7 +247,9 @@ Testimonials' card slot is a node.
 
 **A block's own background is its node's.** It binds to its node through `fl.attrs` (its `--fl-bg` and the system
 binding). Its cover and the stacking context a video plays in are the node's values. The system bundle is the binding
-alone; a preset's own background image covers its node by its values.
+alone; a preset's own background image covers its node by its values. Where the node draws the image once over its
+box, its background layer draws it as an `<img>` instead, whose fit, position and corners are the node's background
+values compiled from the registry (`NodeClasses::bgLayer()`, `PERFORMANCE.md` §4).
 
 **A style's icon keeps its size** by its own Flex shrink, and a network's icon takes the social image node's classes
 (`fl.svg` draws inline markup too).
