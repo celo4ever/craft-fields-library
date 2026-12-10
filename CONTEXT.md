@@ -72,6 +72,6 @@ v1, the AI workflows and the Figma workflows were removed in P6 (2026-10-16); th
 | `docs/specs/CAROUSEL.md` | The carousels on Embla Carousel instead of Flickity, and their controls as preset elements |
 | `docs/specs/A11Y.md` | The WCAG 2.2 AA audit of the presets, the site and the CP pages, and the Brand page's contrast check |
 | `docs/internal/records/UPGRADES.md` | `bin/upgrade-replay`: an older plugin schema's database upgraded by today's plugin, and checked |
-| `docs/specs/PERFORMANCE.md` | What the renderer does for page speed: images through a srcset of Craft transforms (WebP), eager in the page's first block with the LCP image fetched first, lazy below it, one URL for a CSS background |
+| `docs/specs/PERFORMANCE.md` | What the renderer does for page speed: images through a srcset of Craft transforms (WebP), eager in the page's first block with the LCP image fetched first, lazy below it, an entry's covering background as such an `<img>`, one URL for any other CSS background |
 | `docs/specs/TEMPLATE-VALUES.md` | Plugin schema 2.6.0: the footer newsletter and the featured link row dropped, every visual value a template drew moved into the presets (the edge fades, a node's `initial` values), and the migration that keeps every stored preset's look |
 | `docs/internal/records/*-INVENTORY.md`, `*-REPORT.md` | The inventories and reports each phase was planned from |

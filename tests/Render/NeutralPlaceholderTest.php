@@ -70,7 +70,7 @@ describe('preview mode', function () {
 describe('site mode', function () {
     it('never shows the neutral picture: missing content stays empty', function () {
         $h = RenderHarness::make();
-        $hero = (string) $h->engine->renderBlock(fl_rd_hero_block(fields: ['fl_hero_dropdown' => $h->presets->byHandle('hero', 'split')->uid]));
+        $hero = (string) $h->engine->renderBlock(fl_rd_hero_block(background: ['fl_image_video' => new FakeQuery([])], fields: ['fl_hero_dropdown' => $h->presets->byHandle('hero', 'split')->uid]));
         $brands = (string) $h->engine->renderBlock(new FakeElement(55, 'fl_brands_module', [
             'fl_brands_dropdown' => $h->presets->byHandle('brands', 'row')->uid,
             'fl_section_titles' => null,

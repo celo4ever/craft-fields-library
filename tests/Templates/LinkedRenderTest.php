@@ -52,7 +52,7 @@ it('draws its component\'s default for a slot that is gone, or with no resolver'
     $default = (string) $h->engine->renderBlock(fl_lrn_hero(null));
 
     expect((string) $linked->engine->renderBlock(fl_lrn_hero(TemplateSlots::ref(FL_LRN_TEMPLATE, 'cccccccc-cccc-4ccc-8ccc-cccccccccccc'))))->toBe($default)
-        ->and((string) $h->engine->renderBlock(fl_lrn_hero(TemplateSlots::ref(FL_LRN_TEMPLATE, FL_LRN_HERO_SLOT))))->toBe($default);
+        ->and((string) RenderHarness::make()->engine->renderBlock(fl_lrn_hero(TemplateSlots::ref(FL_LRN_TEMPLATE, FL_LRN_HERO_SLOT))))->toBe($default);
 });
 
 it('draws a free block as before', function () {

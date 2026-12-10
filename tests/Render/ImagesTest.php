@@ -9,12 +9,14 @@ use celo4ever\fieldslibrary\tests\Render\Support\FakeAsset;
 use celo4ever\fieldslibrary\tests\Render\Support\FakeElement;
 use celo4ever\fieldslibrary\tests\Render\Support\FakeQuery;
 use celo4ever\fieldslibrary\tests\Render\Support\RenderHarness;
+use celo4ever\fieldslibrary\tests\Render\Support\ShippedPresetSource;
 
 require_once __DIR__ . '/support.php';
 
-// Image delivery (docs/specs/PERFORMANCE.md, Images): an image Craft transforms takes a srcset of the width ladder, a
-// 1024 px src and one URL as a CSS background; every <img> loads by where it sits in the page and takes the sizes of
-// its slot (SlotWidthsTest), its srcset cut to its widest slot.
+// Image delivery (docs/specs/PERFORMANCE.md, Images): an image Craft transforms takes a srcset of the width ladder and a
+// 1024 px src; every <img> loads by where it sits in the page and takes the sizes of its slot (SlotWidthsTest), its
+// srcset cut to its widest slot. An entry background its holder covers or contains once is such an <img>, in the
+// holder's background layer; any other CSS background takes one URL.
 
 // Pre:  $calls, when given, collects every [asset URL, width] asked
 // Post: returns transforms like CraftCollaborators::imageTransforms(), a WebP URL per width: '<url>@<width>.webp'
@@ -50,6 +52,31 @@ function fl_im_section(array $modules): FakeElement
         'fl_modules_engine' => new FakeQuery($modules),
         'fl_assets_content' => fl_rd_block(['fl_background_content' => fl_rd_block(['fl_image_video' => new FakeQuery([])])]),
     ]);
+}
+
+// Pre:  $background is the Section's background asset; $modules its module blocks
+// Post: returns a Section block (vertical-none) of id $id with $background, holding $modules
+function fl_im_bg_section(FakeAsset $background, int $id = 7100, array $modules = []): FakeElement
+{
+    return new FakeElement($id, 'fl_section_module', [
+        'fl_section_dropdown' => 'd7051dff-9322-42c1-bd3e-67191b4c36d1',
+        'fl_modules_engine' => new FakeQuery($modules),
+        'fl_assets_content' => fl_rd_block(['fl_background_content' => fl_rd_block(['fl_image_video' => new FakeQuery([$background])])]),
+    ]);
+}
+
+// Pre:  $nodes maps node ids to settings merged over vertical-none's (a null value removes one); $options the harness's
+// Post: returns that Section rendered on the site with /uploads/bg.jpg, 3000 × 2000, as its background
+function fl_im_bg(array $nodes = [], array $options = []): DOMXPath
+{
+    $h = RenderHarness::make(['imageTransforms' => fl_im_transforms()] + $options);
+    $preset = $h->presets->byHandle('section', 'vertical-none');
+    $prune = static function (array $value) use (&$prune): array {
+        return array_map(static fn (mixed $v): mixed => is_array($v) ? $prune($v) : $v, array_filter($value, static fn (mixed $v): bool => $v !== null));
+    };
+    $settings = $prune(array_replace_recursive($preset->settings, ['nodes' => $nodes]));
+
+    return fl_rd_dom((string) $h->engine->renderPreset('section', $preset, ['mode' => 'site', 'source' => fl_im_bg_section(fl_im_asset('/uploads/bg.jpg')), 'settings' => $settings]));
 }
 
 // Pre:  $html is rendered markup
@@ -193,10 +220,114 @@ describe('an entry or preset background image', function () {
 
     it('reaches the site through the block background, read with the reader\'s transforms', function () {
         $block = fl_rd_hero_block(background: ['fl_image_video' => new FakeQuery([fl_im_asset('/uploads/bg.jpg', 1600, 900)])], fields: ['fl_hero_dropdown' => '88dd1d99-290b-4047-9a83-bd755bce7b5e']);
-        $root = fl_rd_dom((string) RenderHarness::make(['imageTransforms' => fl_im_transforms()])->engine->renderBlock($block))->query('/html/body/div[@id="r"]/div')->item(0);
+        $hero = fl_rd_dom((string) RenderHarness::make(['imageTransforms' => fl_im_transforms()])->engine->renderBlock($block));
+        $repeating = fl_rd_dom((string) RenderHarness::make(['imageTransforms' => fl_im_transforms()])->engine->renderBlock($block, ['settings' => array_replace_recursive(ShippedPresetSource::shipped()->byUid('88dd1d99-290b-4047-9a83-bd755bce7b5e')->settings, ['nodes' => ['section' => ['style' => ['bgRepeat' => 'repeat']]]])]));
+        $root = $repeating->query('/html/body/div[@id="r"]/div')->item(0);
 
-        expect($root->getAttribute('style'))->toBe("--fl-bg:url('/uploads/bg.jpg@1600.webp')")
+        expect($hero->query('/html/body/div[@id="r"]/div/img')->item(0)?->getAttribute('srcset'))->toStartWith('/uploads/bg.jpg@480.webp 480w,')
+            ->and($root->getAttribute('style'))->toBe("--fl-bg:url('/uploads/bg.jpg@1600.webp')")
             ->and(explode(' ', $root->getAttribute('class')))->toContain('bg-[image:var(--fl-bg)]', 'bg-cover');
+    });
+
+    it('is drawn as an <img> in its holder\'s background layer where the holder covers its box with it once, with a srcset, its slot\'s sizes and the holder\'s fit, position and corners, and no --fl-bg', function () {
+        $x = fl_im_bg();
+        $section = $x->query('/html/body/div[@id="r"]/section')->item(0);
+        $img = $section->firstChild;
+
+        // The layer covers the Section's box, whose height its content sets: a cover of the viewport's height at most,
+        // never less than the screen's width, so its srcset is the whole ladder.
+        expect($section->hasAttribute('style'))->toBeFalse()
+            ->and($section->getAttribute('class'))->not->toContain('bg-[image:var(--fl-bg)]')
+            ->and($img->nodeName)->toBe('img')
+            ->and(explode(' ', $img->getAttribute('class')))->toEqualCanonicalizing(['pointer-events-none', 'absolute', 'inset-0', '-z-10', 'size-full', 'object-cover', 'object-center', 'rounded-[inherit]'])
+            ->and($img->getAttribute('src'))->toBe('/uploads/bg.jpg@1024.webp')
+            ->and($img->getAttribute('srcset'))->toBe('/uploads/bg.jpg@480.webp 480w, /uploads/bg.jpg@768.webp 768w, /uploads/bg.jpg@1024.webp 1024w, /uploads/bg.jpg@1440.webp 1440w, /uploads/bg.jpg@1920.webp 1920w, /uploads/bg.jpg@2560.webp 2560w, /uploads/bg.jpg@3000.webp 3000w')
+            ->and($img->getAttribute('sizes'))->toBe('(max-aspect-ratio: 3/2) 150vh, 100vw')
+            ->and([$img->getAttribute('alt'), $img->getAttribute('decoding')])->toBe(['', 'async'])
+            ->and([$img->hasAttribute('alt'), $img->hasAttribute('width'), $img->hasAttribute('height')])->toBe([true, false, false]);
+    });
+
+    it('takes its holder\'s Image size and Image position on each breakpoint in place of its own fit, top-left where the holder gives none', function () {
+        $responsive = fl_im_bg(['section' => ['style' => ['bgSize' => ['base' => 'cover', 'md' => 'contain'], 'bgPosition' => ['base' => 'top', 'lg' => 'bottom-right']]], 'bgVideo' => ['style' => ['objectFit' => 'contain']]]);
+        $unset = fl_im_bg(['section' => ['style' => ['bgPosition' => null]]]);
+        $classes = static fn (DOMXPath $x): array => explode(' ', (string) $x->query('//section/img')->item(0)?->getAttribute('class'));
+
+        expect($classes($responsive))->toContain('object-cover', 'md:object-contain', 'object-top', 'lg:object-right-bottom', 'rounded-[inherit]')
+            ->and($classes($responsive))->not->toContain('object-contain')
+            ->and($classes($unset))->toContain('object-cover', 'object-left-top')
+            ->and($classes($unset))->not->toContain('object-center');
+    });
+
+    it('rounds its <img> as its holder\'s padding box where the holder has a border: each corner\'s radius less the border\'s width, on each breakpoint', function () {
+        $classes = static fn (DOMXPath $x): array => explode(' ', (string) $x->query('//section/img')->item(0)?->getAttribute('class'));
+        $card = $classes(fl_im_bg(['section' => ['style' => ['borderRadius' => 'lg', 'borderWidth' => 'thin']]]));
+        $responsive = $classes(fl_im_bg(['section' => ['style' => ['borderRadius' => ['base' => 'lg', 'md' => '20px'], 'borderRadiusTopLeft' => ['lg' => 'none'], 'borderWidth' => ['base' => 'thin', 'md' => 'medium']]]]));
+
+        // The <img> fills the padding box, whose corners are the border box's less the border: rounded as the border box,
+        // it would leave the holder's own fill showing inside the border at each corner.
+        expect($card)->toContain('rounded-tl-[calc(var(--fl-radius-lg)_-_1px)]', 'rounded-tr-[calc(var(--fl-radius-lg)_-_1px)]', 'rounded-br-[calc(var(--fl-radius-lg)_-_1px)]', 'rounded-bl-[calc(var(--fl-radius-lg)_-_1px)]')
+            ->and($card)->not->toContain('rounded-[inherit]')
+            ->and($responsive)->toContain('rounded-tl-[calc(var(--fl-radius-lg)_-_1px)]', 'md:rounded-tl-[calc(20px_-_2px)]', 'md:rounded-br-[calc(20px_-_2px)]', 'lg:rounded-tl-none', 'lg:rounded-tr-[calc(20px_-_2px)]');
+    });
+
+    it('stays its holder\'s CSS background, --fl-bg, where the holder does not draw it once over its whole box', function (array $nodes) {
+        $x = fl_im_bg($nodes);
+        $section = $x->query('/html/body/div[@id="r"]/section')->item(0);
+
+        expect($section->getAttribute('style'))->toContain("--fl-bg:url('/uploads/bg.jpg@3000.webp')")
+            ->and(explode(' ', $section->getAttribute('class')))->toContain('bg-[image:var(--fl-bg)]')
+            ->and($x->query('//img')->length)->toBe(0);
+    })->with([
+        'a repeat' => [['section' => ['style' => ['bgRepeat' => 'repeat']]]],
+        'an auto size' => [['section' => ['style' => ['bgSize' => 'auto']]]],
+        'an auto size on one breakpoint' => [['section' => ['style' => ['bgSize' => ['base' => 'cover', 'lg' => 'auto']]]]],
+        'no size, which is auto' => [['section' => ['style' => ['bgSize' => null]]]],
+        'a holder that is no stacking context' => [['section' => ['style' => ['isolation' => null]]]],
+        'a holder the layer cannot be placed in' => [['section' => ['style' => ['position' => ['base' => 'relative', 'md' => 'static']]]]],
+        'a background image of the holder\'s own' => [['section' => ['bg' => ['image' => 'own-image', 'hover' => null]]]],
+        'free classes on the holder' => [['section' => ['extra' => 'bg-fixed']]],
+        'free classes on the layer' => [['bgVideo' => ['extra' => 'opacity-50']]],
+        'a layer hidden on some breakpoint' => [['bgVideo' => ['style' => ['visibility' => ['base' => 'hidden', 'md' => 'visible']]]]],
+        'a layer in the flow' => [['bgVideo' => ['style' => ['position' => null]]]],
+        'a layer inset on some breakpoint' => [['bgVideo' => ['style' => ['insetAll' => ['base' => '0', 'lg' => '1/4']]]]],
+        'a layer not the size of its box' => [['bgVideo' => ['style' => ['size' => null]]]],
+        'a layer over the content' => [['bgVideo' => ['style' => ['zIndex' => '0']]]],
+        'a border that differs by side' => [['section' => ['style' => ['borderRadius' => 'lg', 'borderWidth' => 'thin', 'borderWidthTop' => 'medium']]]],
+        'a corner its holder inherits, with a border' => [['section' => ['style' => ['borderRadius' => 'inherit', 'borderWidth' => 'thin']]]],
+    ]);
+
+    it('stays a CSS background in a template, or a background fragment, the site overrides', function (string $template) {
+        $x = fl_im_bg(options: ['overridden' => static fn (string $name): bool => $name === $template]);
+
+        expect($x->query('//section')->item(0)?->getAttribute('style'))->toBe("--fl-bg:url('/uploads/bg.jpg@3000.webp')")
+            ->and($x->query('//img')->length)->toBe(0);
+    })->with(['_fl/section/templates/default.twig', '_fl/_fragments/background-video.twig']);
+
+    it('loads as any image where it sits: the first block\'s first and eagerly, ahead of the images it holds, a later block\'s lazily', function () {
+        $engine = RenderHarness::make(['imageTransforms' => fl_im_transforms()])->engine;
+        $page = fl_im_imgs((string) $engine->renderBlocks(new FakeQuery([
+            fl_im_bg_section(fl_im_asset('/uploads/first.jpg'), 7100, [fl_im_hero(fl_im_asset('/uploads/hero.jpg'))]),
+            fl_im_bg_section(fl_im_asset('/uploads/second.jpg'), 7101),
+        ])));
+        $loading = static fn (array $img): array => [$img['loading'], $img['fetchpriority'], $img['decoding']];
+
+        expect(array_keys($page))->toBe(['/uploads/first.jpg', '/uploads/hero.jpg', '/uploads/second.jpg'])
+            ->and($loading($page['/uploads/first.jpg']))->toBe([null, 'high', 'async'])
+            ->and($loading($page['/uploads/hero.jpg']))->toBe([null, null, 'async'])
+            ->and($loading($page['/uploads/second.jpg']))->toBe(['lazy', null, 'async']);
+    });
+
+    it('leaves a video background as it was: a loop in the layer, with no <img> and no --fl-bg', function () {
+        $engine = RenderHarness::make(['imageTransforms' => fl_im_transforms()])->engine;
+        $x = fl_rd_dom((string) $engine->renderBlock(fl_im_bg_section(fl_im_asset('/uploads/loop.mp4', 1920, 1080, 'video/mp4', 'video'))));
+        $section = $x->query('/html/body/div[@id="r"]/section')->item(0);
+        $video = $section->firstChild;
+
+        expect($video->nodeName)->toBe('video')
+            ->and($video->getAttribute('data-fl-video-src'))->toBe('/uploads/loop.mp4')
+            ->and(explode(' ', $video->getAttribute('class')))->toEqualCanonicalizing(['pointer-events-none', 'absolute', 'inset-0', '-z-10', 'size-full', 'object-cover'])
+            ->and($section->hasAttribute('style'))->toBeFalse()
+            ->and($x->query('//img')->length)->toBe(0);
     });
 
     it('sets a node\'s bg.image to its asset\'s widest entry', function () {

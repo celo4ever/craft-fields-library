@@ -10,8 +10,9 @@
 
   Heading parts render only when they have text (N25), and the description in a div (N3). A background
   colour is the preset's, never the entry's (N2). Button links keep their URL suffix and editor-set attributes (N5).
-  The background: the entry's background binds to its node through fl.attrs (the --fl-bg variable: a background-image url class per
-  entry could never be compiled, N1), its cover and the stacking context a video plays in being the node's values; a video renders as a layer under the content (background-video.twig).
+  The background: the entry's background image is an <img> in the background layer (background-video.twig) where the node covers
+  or contains its box with it once, else it binds to its node through fl.attrs (the --fl-bg variable: a background-image url class
+  per entry could never be compiled, N1); its fit and the stacking context the layer sits in are the node's values; a video plays in that layer.
 -#}
 <div {{ fl.attrs(c, 'section', {background: p.background}) }}>{% include '_fl/_fragments/background-video.twig' with {c: c, fl: fl, meta: meta, background: p.background, id: 'bgVideo'} only %}
 	{% block before %}{% endblock %}
