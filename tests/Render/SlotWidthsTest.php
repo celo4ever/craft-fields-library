@@ -1,0 +1,211 @@
+<?php
+
+use celo4ever\fieldslibrary\brand\BrandModel;
+use celo4ever\fieldslibrary\presets\Preset;
+use celo4ever\fieldslibrary\render\RenderEngine;
+use celo4ever\fieldslibrary\render\views\AssetView;
+use celo4ever\fieldslibrary\tests\Render\Support\RenderHarness;
+use celo4ever\fieldslibrary\tests\Render\Support\ShippedPresetSource;
+
+require_once __DIR__ . '/support.php';
+
+// The `sizes` of an <img> from its slot's widths (SlotWidths, docs/specs/PERFORMANCE.md §4), on a shipped component
+// whose nodes take only the styles a case gives. The default Brand: content 1280 px wide, 24 px of padding each side.
+
+// The content box of the cases: the Brand's content width less its padding.
+const FL_SW_CONTENT = ['imageWidth' => 'full', 'maxWidth' => 'section', 'paddingX' => 'section'];
+
+// Pre:  $component/$handle is a shipped preset with an image node $image; $styles maps node ids to their style
+// Post: returns RenderEngine::imageSizes() of $image under the preset's variant with every node's settings replaced by
+//       $styles' (nodes not named take none), for a 3000 × 2000 image carrying its width and height
+function fl_sw_sizes(string $component, string $handle, string $image, array $styles, array $options = [], ?array $nodes = null): array
+{
+    $preset = ShippedPresetSource::shipped()->byHandle($component, $handle);
+    if (!$preset instanceof Preset) {
+        throw new RuntimeException("No shipped preset {$component}/{$handle}.");
+    }
+    $settings = $preset->settings;
+    $settings['nodes'] = $nodes ?? array_map(static fn (array $style): array => ['style' => $style], $styles);
+    $h = RenderHarness::make($options);
+    $c = $h->engine->context($component, $preset, ['mode' => RenderEngine::MODE_SITE, 'settings' => $settings])['vars']['c'];
+
+    return $h->engine->imageSizes($c, $image, new AssetView('/uploads/a.jpg', width: 3000, height: 2000), true);
+}
+
+// Pre:  as fl_sw_sizes()
+// Post: returns its sizes alone
+function fl_sw(string $component, string $handle, string $image, array $styles, array $options = []): string
+{
+    return fl_sw_sizes($component, $handle, $image, $styles, $options)['sizes'];
+}
+
+// Pre:  $imageCol and $image are the styles of the hero's image column and image
+// Post: returns the sizes of a hero image whose content is a column on phones and a row from lg
+function fl_sw_hero(array $imageCol, array $image, array $content = [], array $options = []): string
+{
+    return fl_sw('hero', 'split', 'image', [
+        'section' => ['imageWidth' => 'full'],
+        'content' => FL_SW_CONTENT + ['containerDisplay' => 'flex', 'flexDirection' => ['base' => 'column', 'lg' => 'row']] + $content,
+        'imageCol' => $imageCol,
+        'image' => $image,
+    ], $options);
+}
+
+describe('a slot\'s widths', function () {
+    it('gives each range of a three-column grid a third of the content, less the gaps', function () {
+        $sizes = fl_sw_sizes('feature', 'feature-grid', 'image', [
+            'section' => FL_SW_CONTENT,
+            'grid' => ['containerDisplay' => 'grid', 'gridCols' => ['base' => '1', 'md' => '3'], 'gap' => 'lg'],
+            'image' => ['imageWidth' => 'full'],
+        ]);
+
+        // 1280 - 48 = 1232 px of content: (1232 - 2 × 32) / 3 = 389.33 px a column from 80rem.
+        expect($sizes['sizes'])->toBe('(min-width: 80rem) 390px, (min-width: 48rem) calc(33.34vw - 37px), calc(100vw - 48px)')
+            ->and($sizes['widest'])->toBe(720.0);
+    });
+
+    it('gives a third of a row to a column a third wide, and the whole content where the row is a column', function () {
+        expect(fl_sw_hero(['imageWidth' => ['base' => 'full', 'lg' => '1/3'], 'flexShrink' => 'shrink-0'], ['imageWidth' => 'full']))
+            ->toBe('(min-width: 80rem) 411px, (min-width: 64rem) calc(33.34vw - 16px), calc(100vw - 48px)');
+    });
+
+    it('keeps a fixed width wherever it sits, even in a column sized by its content', function () {
+        $sizes = fl_sw_sizes('hero', 'split', 'image', [
+            'content' => FL_SW_CONTENT + ['containerDisplay' => 'flex', 'flexDirection' => 'column', 'alignItems' => 'center'],
+            'image' => ['imageWidth' => '48'],
+        ]);
+
+        expect($sizes)->toBe(['sizes' => '12rem', 'widest' => 192.0]);
+    });
+
+    it('reads on below a node sized by its content from a node of a fixed width, which nothing around it changes', function () {
+        // A brand's logo box, 8rem less 1rem of padding each side, in a row that wraps in a section sized by its content.
+        $styles = [
+            'section' => ['maxWidth' => 'section', 'centerX' => 'auto'],
+            'wrapper' => ['containerDisplay' => 'flex', 'flexWrap' => 'wrap', 'justifyContent' => 'center'],
+            'item' => ['imageWidth' => '32', 'paddingX' => 'md', 'containerDisplay' => 'flex', 'alignItems' => 'center'],
+            'image' => ['imageWidth' => 'full', 'imageHeight' => '8', 'objectFit' => 'contain'],
+        ];
+
+        expect(fl_sw_sizes('brands', 'row', 'image', $styles))->toBe(['sizes' => 'calc(8rem - 32px)', 'widest' => 96.0])
+            ->and(fl_sw('brands', 'row', 'image', ['item' => ['imageWidth' => 'full'] + $styles['item']] + $styles))->toBe('100vw');
+    });
+
+    it('reads no width from an inline node below a node sized by its content, since an inline box takes none', function () {
+        expect(fl_sw('hero', 'split', 'image', [
+            'section' => ['maxWidth' => 'section', 'centerX' => 'auto'],
+            'content' => ['containerDisplay' => 'inline-text', 'imageWidth' => '96'],
+            'image' => ['imageWidth' => 'full'],
+        ]))->toBe('100vw');
+    });
+
+    it('takes a logo\'s width from its height and its file\'s ratio', function () {
+        expect(fl_sw_hero([], ['imageWidth' => 'auto', 'imageHeight' => '12']))->toBe('4.5rem');
+    });
+
+    it('leaves at 100vw a range where a node around the image is as wide as its content', function () {
+        expect(fl_sw_hero(['imageWidth' => ['lg' => '1/3']], ['imageWidth' => 'full'], ['alignItems' => 'center']))
+            ->toBe('(min-width: 80rem) 411px, (min-width: 64rem) calc(33.34vw - 16px), 100vw');
+    });
+
+    it('gives a full-bleed node (w-screen) the viewport\'s width, whatever holds it', function () {
+        expect(fl_sw_sizes('hero', 'split', 'image', ['content' => FL_SW_CONTENT, 'imageCol' => ['imageWidth' => 'screen'], 'image' => ['imageWidth' => 'full']]))
+            ->toBe(['sizes' => '100vw', 'widest' => null]);
+    });
+
+    it('measures an absolute image against its positioned ancestor, or the viewport when there is none', function () {
+        $absolute = ['position' => 'absolute', 'insetAll' => '0', 'imageWidth' => 'full', 'imageHeight' => 'full'];
+
+        expect(fl_sw_hero(['imageWidth' => ['base' => 'full', 'lg' => '1/3'], 'position' => 'relative'], $absolute))
+            ->toBe('(min-width: 80rem) 411px, (min-width: 64rem) calc(33.34vw - 16px), calc(100vw - 48px)')
+            ->and(fl_sw_hero(['imageWidth' => ['base' => 'full', 'lg' => '1/3']], $absolute))->toBe('100vw');
+    });
+
+    it('leaves every range at 100vw for a node with free classes, a style reference or a style that does not compile', function (array $imageCol) {
+        $sizes = fl_sw_sizes('hero', 'split', 'image', [], nodes: [
+            'content' => ['style' => FL_SW_CONTENT],
+            'imageCol' => $imageCol,
+            'image' => ['style' => ['imageWidth' => 'full']],
+        ]);
+
+        expect($sizes)->toBe(['sizes' => '100vw', 'widest' => null]);
+    })->with([
+        'free classes' => [['style' => ['imageWidth' => '1/3'], 'extra' => 'w-[37rem]']],
+        'a value the registry does not know' => [['style' => ['imageWidth' => 'quarter']]],
+    ]);
+
+    it('reads the Brand\'s content width in rem exactly, and leaves out a cap in a unit it cannot bound', function () {
+        $brand = static fn (string $max): Closure => static function () use ($max): array {
+            $model = BrandModel::defaults();
+            $model['layout'] = ['sectionPy' => '5rem', 'sectionPx' => '1.5rem', 'sectionMax' => $max];
+
+            return $model;
+        };
+        $column = ['imageWidth' => ['base' => 'full', 'lg' => '1/3']];
+
+        expect(fl_sw_hero($column, ['imageWidth' => 'full'], [], ['brand' => $brand('72rem')]))->toBe('(min-width: 64rem) 23rem, calc(100vw - 3rem)')
+            ->and(fl_sw_hero($column, ['imageWidth' => 'full'], [], ['brand' => $brand('90%')]))->toBe('(min-width: 64rem) calc(33.34vw - 1rem), calc(100vw - 3rem)');
+    });
+
+    it('draws an image that covers a square box as wide as the box\'s height times its file\'s ratio', function () {
+        expect(fl_sw('feature', 'feature-grid', 'image', [
+            'section' => FL_SW_CONTENT,
+            'grid' => ['containerDisplay' => 'grid', 'gridCols' => ['base' => '1', 'md' => '3'], 'gap' => 'lg'],
+            'image' => ['imageWidth' => 'full', 'aspectRatio' => 'square', 'objectFit' => 'cover'],
+        ]))->toBe('(min-width: 80rem) 584px, (min-width: 48rem) calc(50vw - 56px), calc(150vw - 72px)');
+    });
+
+    it('draws an image that covers a box 70vh high in vh below the aspect ratio where that is wider', function () {
+        // 70vh × 1.5 = 105vh: wider than 100vw on a screen narrower than 1.05 times its height.
+        expect(fl_sw_hero(['imageWidth' => 'full'], ['imageWidth' => 'full', 'imageHeight' => '70vh', 'objectFit' => 'cover']))
+            ->toBe('(min-width: 80rem) and (max-height: 1173px) 1232px, (min-width: 80rem) 105vh, (max-aspect-ratio: 21/20) 105vh, 100vw');
+    });
+
+    it('draws a covering image of an unknown height as wide as the viewport\'s height times its ratio', function () {
+        expect(fl_sw_hero(['imageWidth' => 'full', 'containerDisplay' => 'flex'], ['imageWidth' => '1/2', 'objectFit' => 'cover']))
+            ->toBe('(min-width: 80rem) and (max-height: 410px) 616px, (min-width: 80rem) 150vh, (max-aspect-ratio: 3/1) 150vh, 50vw');
+    });
+
+    it('keeps a flex column\'s image of a fixed height at least that height times its ratio wide, so it is never squeezed (Area\'s hero)', function () {
+        // 453 px × 1.5 = 679.5 px. From 40rem the content (100vw - 48 px) passes it at 727.5 px: the bound is the line
+        // from 679.5 px at 640 px to 720 px at 768 px, above both in between.
+        expect(fl_sw_hero(['imageWidth' => 'full', 'containerDisplay' => 'flex', 'flexDirection' => 'column'], ['imageWidth' => 'full', 'imageHeight' => '453px']))
+            ->toBe('(min-width: 80rem) 1232px, (min-width: 48rem) calc(100vw - 48px), (min-width: 40rem) calc(31.65vw + 477px), 680px');
+    });
+
+    it('widens what a hover zoom draws', function () {
+        expect(fl_sw_hero(['imageWidth' => '48', 'scale' => ['base' => '100', 'hover' => '110']], ['imageWidth' => 'full']))->toBe('13.2rem');
+    });
+
+    it('leaves a template the site overrides at 100vw, since its markup is no longer the manifest\'s', function () {
+        $overridden = static fn (string $template): bool => $template === RenderEngine::templateName('hero', 'default');
+
+        expect(fl_sw_sizes('hero', 'split', 'image', ['image' => ['imageWidth' => '48']], ['overridden' => $overridden]))->toBe(['sizes' => '100vw', 'widest' => null]);
+    });
+});
+
+describe('the shipped templates', function () {
+    it('nest every image\'s nodes as their manifest does, with no element of their own between them', function () {
+        $library = RenderHarness::library();
+        $misnested = [];
+        foreach (ShippedPresetSource::shipped()->all() as $preset) {
+            $states = $library->get($preset->component)->previewStateKeys();
+            $xpath = fl_rd_dom((string) RenderHarness::make()->engine->renderPreset($preset->component, $preset, ['mode' => RenderEngine::MODE_PREVIEW, 'states' => $states]));
+            foreach ($xpath->query('//img[@data-fl-node]') as $img) {
+                $root = $xpath->query('ancestor-or-self::*[@data-fl-component][1]', $img)->item(0);
+                $component = $library->get((string) $root?->getAttribute('data-fl-component'));
+                $owner = ShippedPresetSource::shipped()->byUid((string) $root?->getAttribute('data-fl-preset')) ?? $preset;
+                $expected = $component === null ? [] : $component->ancestorsOf($owner->variant, $img->getAttribute('data-fl-node'));
+                $actual = [];
+                for ($element = $img->parentNode; $element instanceof DOMElement && $element !== $root?->parentNode; $element = $element->parentNode) {
+                    $actual[] = $element->getAttribute('data-fl-node');
+                }
+                if ($actual !== $expected) {
+                    $misnested[] = "{$preset->component}/{$preset->handle} " . $img->getAttribute('data-fl-node') . ': ' . implode(' < ', $actual);
+                }
+            }
+        }
+
+        expect(array_values(array_unique($misnested)))->toBe([]);
+    });
+});

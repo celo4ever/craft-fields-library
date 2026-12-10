@@ -34,7 +34,7 @@ use Twig\Markup;
 //   fl.formSample(s, nodeId) the state the preview shows it in;
 //   fl.icon(name) inlines a site icon (assets/icons/<name>, its name with .svg); fl.inline(richText) gives a rich text's
 //   paragraphs joined by <br>, for a heading; fl.imageLoading() tells the image fragment how an <img> loads where
-//   it sits in the page.
+//   it sits in the page, and fl.imageSizes() the sizes of its slot.
 // - Layouts: fl.brandFonts() prints the brand font <link> tags (Brand v2).
 //
 // Preview-mode hooks (P4-CONTRACTS §4.2), on every element of a node and never on the site:
@@ -204,6 +204,14 @@ final class FlHelper
     public function imageLoading(?NodeClasses $classes = null, ?string $nodeId = null, bool $candidate = true): array
     {
         return $this->engine()->imageLoading($classes !== null && $nodeId !== null && $classes->partlyHidden($nodeId), $candidate);
+    }
+
+    // Pre:  $classes and $nodeId are the image's node classes and node id, when it has a node; $dims whether the <img>
+    //       carries its asset's width and height
+    // Post: as RenderEngine::imageSizes(); ['sizes' => '100vw', 'widest' => null] for an image without a node
+    public function imageSizes(?NodeClasses $classes, ?string $nodeId, AssetView $asset, bool $dims = true): array
+    {
+        return $classes !== null && $nodeId !== null ? $this->engine()->imageSizes($classes, $nodeId, $asset, $dims) : ['sizes' => '100vw', 'widest' => null];
     }
 
     // Pre:  none

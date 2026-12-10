@@ -108,7 +108,7 @@ does not read it while none of them shows (`P2-CONTRACTS.md` §1.2, `NodeClasses
 
 ## 4. Images
 
-The renderer delivers an image asset at the size and in the format its place in the page needs, and loads it when the page needs it. The decisions are PHP: `render/views/AssetView.php` (the widths and URLs), `RenderEngine::imageLoading()` (the place) and `CraftCollaborators::imageTransforms()` (Craft's transforms). The image fragment, `_fragments/image.twig`, only prints them.
+The renderer delivers an image asset at the size and in the format its place in the page needs, and loads it when the page needs it. The decisions are PHP: `render/views/AssetView.php` (the widths and URLs), `render/SlotWidths.php` (the slot's `sizes`), `RenderEngine::imageLoading()` (the place) and `CraftCollaborators::imageTransforms()` (Craft's transforms). The image fragment, `_fragments/image.twig`, only prints them.
 
 **Why.** An `<img>` printed the original file: no srcset, no lazy loading, no WebP. On the reference site's `/area` that was 3.5 MB of images, a 2.1 MB PNG hero among them, all fetched before the first paint.
 
@@ -116,6 +116,7 @@ The renderer delivers an image asset at the size and in the format its place in 
 - It is never delivered wider than it is, since Craft would upscale it.
 - Its widest entry is as wide as it is, up to 3840, so no screen gets less of it than the original gave.
 - A step above 0.9 of its width gives way to that width (`AssetView::NEAR`). Such a step saves less than a third of the image's weight and is resampled twice on the way to the screen, by Craft and then by the browser, where the image itself is resampled once by the browser (measured below).
+- On an `<img>` whose slot has a fixed bound on every range (below), it ends at the first step at least twice the widest that slot is drawn at (`SlotWidths::DENSITY`, a 2× screen): a 192 px logo takes 480 alone, the split hero's image, 976 px at most, 480 to 2560.
 - Its `src` is the widest entry not above 1024 px (`AssetView::SRC_WIDTH`). A browser that reads no srcset loads it.
 - The `<img>` keeps the original's `width` and `height` where the template prints them, so its box and its ratio stay the same.
 
@@ -140,14 +141,36 @@ The renderer delivers an image asset at the size and in the format its place in 
 
 **Where it sits.** `RenderEngine` knows where each image sits in the page, and every `<img>` decodes off the main thread (`decoding="async"`):
 
-| Place | Loading | `sizes` |
-|---|---|---|
-| The page's first content block: the first block of the outermost `renderBlocks()`, with its Section and every module inside it | eager; its first image `fetchpriority="high"`, the page's LCP candidate, once per request | `100vw` |
-| A global (`renderGlobal()`: nav, footer) | eager, never the priority: the logo is not the LCP | `100vw` |
-| A single component (`renderPreset()`, a `renderBlock()` outside a page, the CP preview frame, Verify's render) | as a first block, so the preview and Verify show every image at once | `100vw` |
-| Every later content block, and an image its design hides on some breakpoint (`NodeClasses::partlyHidden()`) | `loading="lazy"`, never the priority: a browser fetches a lazy image only where it shows, an eager one even under `display:none` | `100vw` |
+| Place | Loading |
+|---|---|
+| The page's first content block: the first block of the outermost `renderBlocks()`, with its Section and every module inside it | eager; its first image `fetchpriority="high"`, the page's LCP candidate, once per request |
+| A global (`renderGlobal()`: nav, footer) | eager, never the priority: the logo is not the LCP |
+| A single component (`renderPreset()`, a `renderBlock()` outside a page, the CP preview frame, Verify's render) | as a first block, so the preview and Verify show every image at once |
+| Every later content block, and an image its design hides on some breakpoint (`NodeClasses::partlyHidden()`) | `loading="lazy"`, never the priority: a browser fetches a lazy image only where it shows, an eager one even under `display:none` |
 
-**`sizes` is `100vw`, never `auto`.** An image with a srcset takes its natural size from the candidate it loads, and `auto` makes that its laid-out width. A flex parent of fixed height may then shrink it below its own height: Area's hero image at 800 px drew 409 px high instead of 453, squashed, where Figma crops it. `100vw` keeps the layout as it was before srcsets, at the cost of a lazy image loading the candidate of the viewport's width rather than its slot's.
+**`sizes` is its slot's, never `auto`** (`RenderEngine::imageSizes()`, `render/SlotWidths.php`). On each breakpoint's range, `sizes` is an upper bound of the width the image is drawn at, read from the preset values of its node and of every node around it, from the component's root down, as the manifest nests them:
+- a width, a size or a flex basis, in px or rem or as a fraction; a max width, the Brand's content width included when the Brand gives it in px or rem; grid columns, a column span and the gaps; a horizontal padding;
+- a block fills its parent, a flex item stretches across a column, a grid item across its area; an absolute node is measured against its containing block;
+- an image that covers its box (`object-fit: cover`) is drawn as wide as the box's height times the file's ratio when that is wider: a height in px or rem, in vh (a media condition on the aspect ratio), from an aspect ratio, or, when nothing states it, the viewport's height;
+- a flex column's image of a fixed height keeps a natural width of at least that height times its ratio, so the flex layout never squeezes it;
+- a scale, such as a hover zoom, widens it.
+
+Where two bounds cross inside a range, the bound is the line between the larger values at the range's ends; bounds are compared from 320 px, the narrowest width WCAG's reflow asks a page to work at (1.4.10).
+
+A srcset image takes its natural width from `sizes`, so `sizes` must also leave the layout as `100vw` left it. A range it cannot bound stays `100vw`, the value every image had before:
+- a box sized by its content: an auto width with auto margins in a flex column, an inline block, an image with no width of its own and no `width` attribute, a flex basis its content sets;
+- a state that changes a width, or a value these rules do not read;
+- free classes, a style reference or a template the site overrides, which leave every range at `100vw`.
+
+Below such a node, only an image of a fixed width, which nothing around it changes, still gets a bound. `auto` is never used: it makes the natural width the laid-out width, and a flex parent of fixed height may then shrink the image below its own height (Area's hero image at 800 px drew 409 px high instead of 453, squashed, where Figma crops it).
+
+On the shipped presets (2026-12-10):
+- **The split hero's image:** `(min-width: 80rem) 411px, (min-width: 64rem) calc(33.34vw - 16px), calc(100vw - 48px)`.
+- **The centred hero's:** `(min-width: 80rem) 1232px, calc(100vw - 48px)`.
+- **The film strip's slides:** a third of the strip, at least 18rem where they cover 12rem of height.
+- **Fixed sizes:** the header logo `4.5rem`, a testimonial's avatar `3.75rem`, a feature's icon `3.5rem`, a logo of the Brands grid `calc(12rem - 32px)` from md.
+
+The roots of content, CTA, entries, form, the feature cards and most carousels are centred with no width of their own (`maxWidth: section`, `centerX: auto`). In the Section's module column they are sized by their content, so their images stay at `100vw`.
 
 **Backgrounds.** A CSS background reads no srcset. An entry's background image (`BackgroundView`) and a preset's own `bg.image` and `bg.hover` (`NodeClasses::bgStyle()`) each take one URL: the ladder's widest entry, as WebP (`AssetView::backgroundUrl()`).
 
@@ -164,6 +187,8 @@ When Craft gives no URL for one of an image's widths, the whole image is deliver
 **Looping videos load as they near the viewport** (1.4.1, roadmap `video-loop-load-in-view`). A loop rendered `autoplay`, and `autoplay` overrides `preload`: every loop on a page downloaded with it, seen or not, and so did each poster. A loop now carries its file as `data-fl-video-src` and `preload="none"`, and the runtime gives it its `src` and plays it as it comes within half a viewport, pausing it out of view (`resources/runtime/HOOKS.md` §10). Its poster is in the page only where its block loads eagerly, as an image's `loading` is decided above; elsewhere the runtime takes, from the poster's ladder, the narrowest candidate at least as wide as its box draws it at the screen's density up to 2, `object-fit: cover` counted. The first block's poster, its `src()`, gives way, once decoded, to the one its box needs wherever it stays on screen: under reduced motion, or where the browser does not play the loop; while the loop plays it is left, since the video soon covers it. Under reduced motion a loop shows its poster and downloads no video; with no poster it shows its first frame, its source with `preload="metadata"`, for which Firefox and WebKit download the whole file. A video's `width` and `height` are its poster's where Craft has none of its own, which it never records for an upload, so its box has its size before anything loads; a loop with no poster in a box sized by its picture takes its size as it loads, half a viewport before it shows. `preload="metadata"` would not spare it: with it, Firefox and WebKit downloaded the whole of a 1.1 MB loop and Chromium 40 % of it (2026-12-09).
 
 **What a node must meet.** An `<img>` with a srcset takes its intrinsic width from `sizes`, not from its file. An image the template prints without `width` and `height` (`dims: false`) must therefore be sized by its classes, as every shipped preset sizes it.
+- A template nests its nodes as its manifest does (`ComponentDefinition::ancestorsOf()`), since `sizes` is read along that chain. `SlotWidthsTest` checks every shipped preview.
+- A component's root is taken to sit in a column that stretches it, as the Section's modules do. A root whose images should get a bound fills that column: it has a width of its own, or no auto margins.
 
 **What Craft does.** Craft generates each width on the first request for it, unless `generateTransformsBeforePageLoad` is set. Craft would look a transform's index up once per asset and width. So the first width asked of an asset loads the indexes of all its widths in one statement (`ImageTransforms::eagerLoadTransforms()`, in `CraftCollaborators::imageTransforms()`): `/fl-showcase` 990 → 624.
 
@@ -182,5 +207,4 @@ When Craft gives no URL for one of an image's widths, the whole image is deliver
 - **Production hosting:** a CDN, static caching and production mode.
 - **Firefox and WebKit:** their budgets, and their lazy-loading margins.
 - **AVIF:** slower to encode than WebP.
-- **A per-slot `sizes`:** it would need each image's laid-out width declared (§4).
 - **The priority of a CSS background that is the LCP:** a `background-image` takes no `fetchpriority`.

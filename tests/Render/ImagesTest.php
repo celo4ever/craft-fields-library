@@ -13,7 +13,8 @@ use celo4ever\fieldslibrary\tests\Render\Support\RenderHarness;
 require_once __DIR__ . '/support.php';
 
 // Image delivery (docs/specs/PERFORMANCE.md, Images): an image Craft transforms takes a srcset of the width ladder, a
-// 1024 px src and one URL as a CSS background; every <img> loads by where it sits in the page.
+// 1024 px src and one URL as a CSS background; every <img> loads by where it sits in the page and takes the sizes of
+// its slot (SlotWidthsTest), its srcset cut to its widest slot.
 
 // Pre:  $calls, when given, collects every [asset URL, width] asked
 // Post: returns transforms like CraftCollaborators::imageTransforms(), a WebP URL per width: '<url>@<width>.webp'
@@ -85,6 +86,16 @@ describe('the width ladder', function () {
         'wider than every step' => [5920, [480, 768, 1024, 1440, 1920, 2560, 2880, 3840]],
     ]);
 
+    it('ends at the first width that fills the image\'s widest slot on a 2x screen', function (int $width, float $slot, array $widths) {
+        expect(AssetView::widths($width, $slot))->toBe($widths);
+    })->with([
+        'a 400 px card' => [3000, 400.0, [480, 768, 1024]],
+        'a slot on a step' => [3000, 512.0, [480, 768, 1024]],
+        'a small icon' => [3000, 48.0, [480]],
+        'a slot its own width fills' => [900, 400.0, [480, 768, 900]],
+        'a slot wider than the image' => [3000, 2000.0, [480, 768, 1024, 1440, 1920, 2560, 3000]],
+    ]);
+
     it('asks Craft for the width and the quality alone, as WebP when the image driver writes it and in the image\'s format when not', function () {
         expect(CraftCollaborators::imageTransform(768, true, 95))->toBe(['width' => 768, 'quality' => 95, 'format' => 'webp'])
             ->and(CraftCollaborators::imageTransform(768, false, 98))->toBe(['width' => 768, 'quality' => 98]);
@@ -109,6 +120,13 @@ describe('an image asset', function () {
             ->and($view->src())->toBe('/uploads/hero.png@1024.webp')
             ->and($view->backgroundUrl())->toBe('/uploads/hero.png@3000.webp')
             ->and($view->url)->toBe('/uploads/hero.png');
+    });
+
+    it('takes the srcset and src of its slot\'s ladder when the <img> has one', function () {
+        $view = AssetView::fromElement(fl_im_asset('/uploads/card.jpg'), null, fl_im_transforms());
+
+        expect([$view->srcset(200.0), $view->src(200.0)])->toBe(['/uploads/card.jpg@480.webp 480w', '/uploads/card.jpg@480.webp'])
+            ->and($view->src(400.0))->toBe('/uploads/card.jpg@1024.webp');
     });
 
     it('keeps its own width as its widest entry when narrower than the src step', function () {
@@ -216,17 +234,33 @@ describe('the image fragment', function () {
             fl_im_section([fl_im_hero(fl_im_asset('/uploads/fourth.jpg'))]),
         ])));
         $footer = fl_im_imgs((string) $engine->renderGlobal('footer'));
-        $loading = static fn (array $img): array => [$img['loading'], $img['fetchpriority'], $img['sizes'], $img['decoding']];
+        $loading = static fn (array $img): array => [$img['loading'], $img['fetchpriority'], $img['decoding']];
 
         expect(array_keys($page))->toBe(['/uploads/first.jpg', '/uploads/second.jpg', '/uploads/third.jpg', '/uploads/fourth.jpg'])
-            ->and($loading($nav['/uploads/logo.png']))->toBe([null, null, '100vw', 'async'])
-            ->and($loading($page['/uploads/first.jpg']))->toBe([null, 'high', '100vw', 'async'])
-            ->and($loading($page['/uploads/second.jpg']))->toBe([null, null, '100vw', 'async'])
-            ->and($loading($page['/uploads/third.jpg']))->toBe(['lazy', null, '100vw', 'async'])
-            ->and($loading($page['/uploads/fourth.jpg']))->toBe(['lazy', null, '100vw', 'async'])
-            ->and($loading($footer['/uploads/logo.png']))->toBe([null, null, '100vw', 'async'])
+            ->and($loading($nav['/uploads/logo.png']))->toBe([null, null, 'async'])
+            ->and($loading($page['/uploads/first.jpg']))->toBe([null, 'high', 'async'])
+            ->and($loading($page['/uploads/second.jpg']))->toBe([null, null, 'async'])
+            ->and($loading($page['/uploads/third.jpg']))->toBe(['lazy', null, 'async'])
+            ->and($loading($page['/uploads/fourth.jpg']))->toBe(['lazy', null, 'async'])
+            ->and($loading($footer['/uploads/logo.png']))->toBe([null, null, 'async'])
             ->and($page['/uploads/first.jpg']['srcset'])->toStartWith('/uploads/first.jpg@480.webp 480w,')
             ->and($nav['/uploads/logo.png']['srcset'])->toBe('/uploads/logo.png@400.webp 400w');
+    });
+
+    it('takes the sizes of its slot, never auto, and ends its srcset at the width that fills its widest slot on a 2x screen', function () {
+        $globals = ['fl_company' => new FakeElement(1, null, ['name' => 'Estudio Vela', 'fl_logo' => new FakeQuery([fl_im_asset('/uploads/logo.png', 2000, 500, 'image/png')])]), 'fl_global_nav' => new FakeElement(865, null, [])];
+        $engine = RenderHarness::make(['globals' => $globals, 'imageTransforms' => fl_im_transforms()])->engine;
+        $hero = fl_im_imgs((string) $engine->renderBlocks(new FakeQuery([fl_im_hero(fl_im_asset('/uploads/hero.jpg'))])))['/uploads/hero.jpg'];
+        $logo = fl_im_imgs((string) $engine->renderGlobal('nav'))['/uploads/logo.png'];
+        $h = RenderHarness::make(['imageTransforms' => fl_im_transforms()]);
+        $vars = $h->engine->context('hero', $h->presets->byHandle('hero', 'split'), ['mode' => 'site'])['vars'];
+        $bare = fl_rd_dom($h->templates->render('_fl/_fragments/image.twig', ['fl' => $vars['fl'], 'asset' => AssetView::fromElement(fl_im_asset('/uploads/bare.jpg'), null, fl_im_transforms())]))->query('//img')->item(0);
+
+        // The split hero's image: the content (1280 - 48 px) on phones and tablets, a third of it from lg; 976 px at
+        // most, at 64rem, so its srcset ends at 2560, the first width over 2 × 976. The logo: 48 px high, 192 px wide.
+        expect([$hero['sizes'], $hero['srcset']])->toBe(['(min-width: 80rem) 411px, (min-width: 64rem) calc(33.34vw - 16px), calc(100vw - 48px)', '/uploads/hero.jpg@480.webp 480w, /uploads/hero.jpg@768.webp 768w, /uploads/hero.jpg@1024.webp 1024w, /uploads/hero.jpg@1440.webp 1440w, /uploads/hero.jpg@1920.webp 1920w, /uploads/hero.jpg@2560.webp 2560w'])
+            ->and([$logo['sizes'], $logo['srcset'], $logo['src']])->toBe(['12rem', '/uploads/logo.png@480.webp 480w', '/uploads/logo.png@480.webp'])
+            ->and([$bare->getAttribute('sizes'), substr_count($bare->getAttribute('srcset'), 'w,') + 1])->toBe(['100vw', 7]);
     });
 
     it('leaves a popup out of the page\'s image order: its images lazy, the first block\'s priority to the next one (docs/specs/POPUPS.md)', function () {
@@ -253,7 +287,7 @@ describe('the image fragment', function () {
         $shown = $render(fl_im_hero(fl_im_asset('/uploads/shown.jpg')), ['base' => 'visible'], 'image');
 
         // A browser downloads an eager image even where it is display:none; a lazy one only where it shows.
-        expect([$phones['/uploads/desktop.jpg']['loading'], $phones['/uploads/desktop.jpg']['fetchpriority'], $phones['/uploads/desktop.jpg']['sizes']])->toBe(['lazy', null, '100vw'])
+        expect([$phones['/uploads/desktop.jpg']['loading'], $phones['/uploads/desktop.jpg']['fetchpriority']])->toBe(['lazy', null])
             ->and([$column['/uploads/column.jpg']['loading'], $column['/uploads/column.jpg']['fetchpriority']])->toBe(['lazy', null])
             ->and([$shown['/uploads/shown.jpg']['loading'], $shown['/uploads/shown.jpg']['fetchpriority']])->toBe([null, 'high']);
     });

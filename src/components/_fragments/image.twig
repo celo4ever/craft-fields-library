@@ -24,10 +24,12 @@
   node with none renders the video itself, with the node's look, as a player (video.twig). Its id is fl-<component>-<blockId>-<node>[-<key>]; its alt, when there is
   one, is its accessible name.
 
-  An <img> of an image Craft transforms takes its srcset and src (AssetView::srcset(), src()). Every <img> loads as
-  its place in the page asks (fl.imageLoading(), docs/specs/PERFORMANCE.md): eagerly in the page's first content block,
-  a global or a single component, the first image of that first block fetched first, and lazily below it or where
-  its element is hidden on some breakpoint.
+  An <img> of an image Craft transforms takes its srcset and src (AssetView::srcset(), src()), and the sizes of its
+  slot (fl.imageSizes(), SlotWidths): on each breakpoint, at most the width its node's preset values give it, 100vw
+  where they give none, never auto; its srcset ends at the first width that fills its widest slot on a 2x screen. Every
+  <img> loads as its place in the page asks (fl.imageLoading(), docs/specs/PERFORMANCE.md): eagerly in the page's first
+  content block, a global or a single component, the first image of that first block fetched first, and lazily below
+  it or where its element is hidden on some breakpoint.
 -#}
 {%- set asset = asset ?? null -%}
 {%- set animation = animation ?? null -%}
@@ -50,10 +52,11 @@
 {%- include '_fl/_fragments/video.twig' with {c: c ?? null, fl: fl, meta: meta ?? null, id: id ?? null, name: (id ?? 'video') ~ (key ?? null ? '-' ~ key : ''), video: asset, mode: 'loop', label: alt ?? asset.alt ?? '', dims: dims ?? true} only -%}
 {%- elseif asset.url -%}
 {%- set withDims = (dims ?? true) and asset.width and asset.height -%}
-{%- set srcset = asset.srcset() -%}
+{%- set slot = fl.imageSizes(c ?? null, id ?? null, asset, withDims) -%}
+{%- set srcset = asset.srcset(slot.widest) -%}
 {%- set loading = fl.imageLoading(c ?? null, id ?? null, priority ?? true) -%}
-{#- 100vw, never auto: a srcset image's natural size is its candidate's, and auto makes it its laid-out width,
-    which lets a flex parent of fixed height shrink it (Area's hero). -#}
-<img {{ fl.attrs(c ?? null, id ?? null, {src: asset.src(), srcset: srcset, sizes: srcset ? '100vw' : null, alt: alt ?? asset.alt ?? '', width: withDims ? asset.width : null, height: withDims ? asset.height : null, loading: loading.loading, fetchpriority: loading.fetchpriority, decoding: 'async'}) }}>
+{#- Never auto: a srcset image's natural size is its candidate's, and auto makes it its laid-out width, which lets a
+    flex parent of fixed height shrink it (Area's hero). -#}
+<img {{ fl.attrs(c ?? null, id ?? null, {src: asset.src(slot.widest), srcset: srcset, sizes: srcset ? slot.sizes : null, alt: alt ?? asset.alt ?? '', width: withDims ? asset.width : null, height: withDims ? asset.height : null, loading: loading.loading, fetchpriority: loading.fetchpriority, decoding: 'async'}) }}>
 {%- endif -%}
 {%- endif -%}

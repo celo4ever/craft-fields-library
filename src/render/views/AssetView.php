@@ -2,6 +2,8 @@
 
 namespace celo4ever\fieldslibrary\render\views;
 
+use celo4ever\fieldslibrary\render\SlotWidths;
+
 // A resolved 'asset' prop (docs/specs/P3-CONTRACTS.md §3.2). Site mode builds it from a Craft Asset (or a
 // preset sample asset); preview mode may also build it from a placeholder map. 'alt' is the asset's alt,
 // else its title. 'ownAlt' and 'title' are the two apart, for the templates that read one of them only
@@ -10,8 +12,8 @@ namespace celo4ever\fieldslibrary\render\views;
 // neutral() is the preview's stand-in for a sample asset that is not there (P4-CONTRACTS §0.2.11, MAN5).
 //
 // An image asset Craft transforms carries its transform (docs/specs/PERFORMANCE.md, Images): srcset() delivers it at
-// the widths() of its own width, src() at SRC_WIDTH, backgroundUrl() at its widest. SVGs (inlined), GIFs (they may
-// be animated), videos and assets without a width keep their own file.
+// the widths() of its own width, cut to its slot's when the <img> has one, src() at SRC_WIDTH, backgroundUrl() at its
+// widest. SVGs (inlined), GIFs (they may be animated), videos and assets without a width keep their own file.
 /** @internal */
 final class AssetView
 {
@@ -231,15 +233,22 @@ final class AssetView
         return $this->svg ??= ($this->svgLoader)();
     }
 
-    // Pre:  $width > 0 is an image's own width
+    // Pre:  $width > 0 is an image's own width; $slot, when given, the widest slot it is drawn in, in px
     // Post: returns the widths its srcset delivers it at, ascending: the WIDTHS steps not above NEAR × the top, then
     //       the top, $width capped at the widest step; an image is never delivered wider than it is, and its widest
-    //       entry is as wide as it is up to that cap
-    public static function widths(int $width): array
+    //       entry is as wide as it is up to that cap. With $slot they end at the first width that fills it on a 2x
+    //       screen (SlotWidths::DENSITY)
+    public static function widths(int $width, ?float $slot = null): array
     {
         $top = min($width, max(self::WIDTHS));
+        $widths = [...array_values(array_filter(self::WIDTHS, static fn (int $step): bool => $step <= $top * self::NEAR)), $top];
+        foreach ($widths as $i => $step) {
+            if ($slot !== null && $step >= $slot * SlotWidths::DENSITY) {
+                return array_slice($widths, 0, $i + 1);
+            }
+        }
 
-        return [...array_values(array_filter(self::WIDTHS, static fn (int $step): bool => $step <= $top * self::NEAR)), $top];
+        return $widths;
     }
 
     // Pre:  $mime is an image's MIME type, null when unknown
@@ -249,22 +258,22 @@ final class AssetView
         return $mime === 'image/jpeg' ? self::QUALITY_PHOTO : self::QUALITY;
     }
 
-    // Pre:  none
+    // Pre:  $slot, when given, is the widest slot the image is drawn in, in px
     // Post: returns the srcset of a transformed image, '<url> <width>w' for each of widths() joined by ', '; null when
     //       the asset has no transform or one of its widths has no URL (it is then delivered as it is)
-    public function srcset(): ?string
+    public function srcset(?float $slot = null): ?string
     {
-        $urls = $this->ladder();
+        $urls = $this->ladder($slot);
 
         return $urls === [] ? null : implode(', ', array_map(static fn (int $width, string $url): string => "{$url} {$width}w", array_keys($urls), $urls));
     }
 
-    // Pre:  none
+    // Pre:  $slot as srcset()'s
     // Post: returns the URL an <img> src loads: the srcset's widest entry not above SRC_WIDTH when srcset() has one,
     //       else the asset's own URL
-    public function src(): string
+    public function src(?float $slot = null): string
     {
-        $urls = $this->ladder();
+        $urls = $this->ladder($slot);
         $widths = array_filter(array_keys($urls), static fn (int $width): bool => $width <= self::SRC_WIDTH);
 
         return $widths === [] ? $this->url : $urls[max($widths)];
@@ -283,16 +292,16 @@ final class AssetView
         return $this->transformUrl($widths[array_key_last($widths)]) ?? $this->url;
     }
 
-    // Pre:  none
+    // Pre:  $slot as srcset()'s
     // Post: returns width => transform URL for every width of widths(), ascending; [] when the asset has no transform
     //       or one of them has no URL
-    private function ladder(): array
+    private function ladder(?float $slot): array
     {
         if ($this->transform === null || $this->width === null) {
             return [];
         }
         $urls = [];
-        foreach (self::widths($this->width) as $width) {
+        foreach (self::widths($this->width, $slot) as $width) {
             $url = $this->transformUrl($width);
             if ($url === null) {
                 return [];
