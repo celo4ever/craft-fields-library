@@ -218,20 +218,21 @@ final class CraftCollaborators
                 return null;
             }
             $webp ??= Craft::$app->getImages()->getSupportsWebP();
+            $quality = AssetView::quality($asset->getMimeType());
             if (!isset($loaded[$asset->id]) && $asset->getWidth() !== null) {
                 $loaded[$asset->id] = true;
-                Craft::$app->getImageTransforms()->eagerLoadTransforms([$asset], array_map(static fn (int $step): array => self::imageTransform($step, $webp), AssetView::widths($asset->getWidth())));
+                Craft::$app->getImageTransforms()->eagerLoadTransforms([$asset], array_map(static fn (int $step): array => self::imageTransform($step, $webp, $quality), AssetView::widths($asset->getWidth())));
             }
 
-            return $asset->getUrl(self::imageTransform($width, $webp));
+            return $asset->getUrl(self::imageTransform($width, $webp, $quality));
         };
     }
 
-    // Pre:  $width > 0
-    // Post: returns the Craft transform of an image at $width: the width alone, so its height keeps the image's
-    //       ratio, as WebP when $webp, else in the image's own format
-    public static function imageTransform(int $width, bool $webp): array
+    // Pre:  $width > 0; $quality is AssetView::quality() of the image
+    // Post: returns the Craft transform of an image at $width: the width and the quality alone, so its height keeps
+    //       the image's ratio, as WebP when $webp, else in the image's own format
+    public static function imageTransform(int $width, bool $webp, int $quality): array
     {
-        return ['width' => $width] + ($webp ? ['format' => 'webp'] : []);
+        return ['width' => $width, 'quality' => $quality] + ($webp ? ['format' => 'webp'] : []);
     }
 }

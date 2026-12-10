@@ -69,31 +69,45 @@ function fl_im_imgs(string $html): array
 }
 
 describe('the width ladder', function () {
-    it('steps up to the image\'s own width, capped at the widest step', function (int $width, array $widths) {
+    it('steps up to the image\'s own width, capped at the widest step, a step close below it giving way to it', function (int $width, array $widths) {
         expect(AssetView::widths($width))->toBe($widths);
     })->with([
         'narrower than every step' => [300, [300]],
         'the first step' => [480, [480]],
+        'just past the first step, which gives way' => [500, [500]],
         'between steps' => [900, [480, 768, 900]],
         'on the src step' => [1024, [480, 768, 1024]],
         'past the src step' => [1300, [480, 768, 1024, 1300]],
-        'the widest step' => [2560, [480, 768, 1024, 1440, 1920, 2560]],
-        'wider than every step' => [4000, [480, 768, 1024, 1440, 1920, 2560]],
+        'a step' => [2560, [480, 768, 1024, 1440, 1920, 2560]],
+        'past a step by under a tenth, which gives way' => [2604, [480, 768, 1024, 1440, 1920, 2604]],
+        'past a step by a tenth or more' => [3200, [480, 768, 1024, 1440, 1920, 2560, 2880, 3200]],
+        'the widest step' => [3840, [480, 768, 1024, 1440, 1920, 2560, 2880, 3840]],
+        'wider than every step' => [5920, [480, 768, 1024, 1440, 1920, 2560, 2880, 3840]],
     ]);
 
-    it('asks Craft for the width alone, as WebP when the image driver writes it and in the image\'s format when not', function () {
-        expect(CraftCollaborators::imageTransform(768, true))->toBe(['width' => 768, 'format' => 'webp'])
-            ->and(CraftCollaborators::imageTransform(768, false))->toBe(['width' => 768]);
+    it('asks Craft for the width and the quality alone, as WebP when the image driver writes it and in the image\'s format when not', function () {
+        expect(CraftCollaborators::imageTransform(768, true, 95))->toBe(['width' => 768, 'quality' => 95, 'format' => 'webp'])
+            ->and(CraftCollaborators::imageTransform(768, false, 98))->toBe(['width' => 768, 'quality' => 98]);
     });
+
+    it('encodes a photo, a JPEG, at 95 and any other image at 98, the lowest qualities that keep each class over SSIMULACRA2 85', function (?string $mime, int $quality) {
+        expect(AssetView::quality($mime))->toBe($quality);
+    })->with([
+        'a JPEG' => ['image/jpeg', 95],
+        'a PNG' => ['image/png', 98],
+        'a WebP' => ['image/webp', 98],
+        'an AVIF' => ['image/avif', 98],
+        'no type' => [null, 98],
+    ]);
 });
 
 describe('an image asset', function () {
     it('takes a srcset of its ladder, the 1024 step as src and its widest step as a background', function () {
         $view = AssetView::fromElement(fl_im_asset('/uploads/hero.png', mime: 'image/png'), null, fl_im_transforms());
 
-        expect($view->srcset())->toBe('/uploads/hero.png@480.webp 480w, /uploads/hero.png@768.webp 768w, /uploads/hero.png@1024.webp 1024w, /uploads/hero.png@1440.webp 1440w, /uploads/hero.png@1920.webp 1920w, /uploads/hero.png@2560.webp 2560w')
+        expect($view->srcset())->toBe('/uploads/hero.png@480.webp 480w, /uploads/hero.png@768.webp 768w, /uploads/hero.png@1024.webp 1024w, /uploads/hero.png@1440.webp 1440w, /uploads/hero.png@1920.webp 1920w, /uploads/hero.png@2560.webp 2560w, /uploads/hero.png@3000.webp 3000w')
             ->and($view->src())->toBe('/uploads/hero.png@1024.webp')
-            ->and($view->backgroundUrl())->toBe('/uploads/hero.png@2560.webp')
+            ->and($view->backgroundUrl())->toBe('/uploads/hero.png@3000.webp')
             ->and($view->url)->toBe('/uploads/hero.png');
     });
 
@@ -114,8 +128,8 @@ describe('an image asset', function () {
         $view->src();
         $view->srcset();
 
-        expect($afterBackground)->toBe([['/uploads/a.jpg', 2560]])
-            ->and(array_column($calls, 1))->toBe([2560, 480, 768, 1024, 1440, 1920]);
+        expect($afterBackground)->toBe([['/uploads/a.jpg', 3000]])
+            ->and(array_column($calls, 1))->toBe([3000, 480, 768, 1024, 1440, 1920, 2560]);
     });
 
     it('leaves an SVG, a GIF, a video and an image without a width as they are, never asking for a transform', function (FakeAsset $asset) {
@@ -172,7 +186,7 @@ describe('an entry or preset background image', function () {
         $html = (string) RenderHarness::make(['assets' => $assets])->engine->renderPreset('section', null, ['mode' => 'site', 'settings' => ['nodes' => ['content' => ['bg' => ['image' => 'bg-uid']]]]]);
         $content = fl_rd_dom($html)->query('//section/div[@style]')->item(0);
 
-        expect($content->getAttribute('style'))->toBe("--fl-bg:url('/uploads/node.jpg@2560.webp')");
+        expect($content->getAttribute('style'))->toBe("--fl-bg:url('/uploads/node.jpg@3000.webp')");
     });
 });
 

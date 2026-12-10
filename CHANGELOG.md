@@ -2,6 +2,12 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Changed
+- **Images keep their detail on every screen.** Each image is delivered as WebP at quality 95 when its file is a JPEG, a photo, and at 98 otherwise, where Craft's default is 82: in a screenshot, quality 82 visibly blurred the text. With Imagick, Craft's usual image driver, the WebP keeps the colour of text and fine lines (libwebp's sharp YUV). The quality was measured to keep every image of a 14-image test set indistinguishable from the original when the two are flipped in place. Images are delivered up to 3840 px wide, as wide as a full-width image on a 2× screen, where they stopped at 2560, and an image only slightly wider than a size is delivered at its own width instead. The files weigh about twice what they did at quality 82.
+- **Each image transform has a new name.** Craft makes every width again on its first request. The files of the old ones stay in each volume's transforms folder, in folders without the quality in their name, such as `_1440xAUTO_crop_center-center_none`, and can be deleted.
+
 ## 1.6.0 - 2026-12-10
 
 ### Added
