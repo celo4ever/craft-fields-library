@@ -175,6 +175,13 @@ describe('ids from labels', function () {
             ->and(StructureDocument::id('Link', []))->toBe('linkField');
     });
 
+    it('renames the handles Craft 5.12.6 reserves on every Craft 5, so an id it gives stays valid when the site updates Craft', function () {
+        expect(StructureDocument::id('Select', []))->toBe('selectField')
+            ->and(StructureDocument::id('From', []))->toBe('fromField')
+            ->and(StructureDocument::id('Group by', []))->toBe('groupByField')
+            ->and(array_values(array_diff(['from', 'groupby', 'having', 'indexby', 'join', 'params', 'select', 'selectoption', 'union', 'withqueries'], StructureDocument::reservedHandles())))->toBe([]);
+    });
+
     // The editor makes a new element's id with the same rule (resources/editor/src/structure/document.ts idFor()),
     // from the reserved handles and renames this file pins; its Vitest suite reads the same cases.
     it('answers the cases the editor shares, from the reserved handles and renames the boot gives it', function () {
