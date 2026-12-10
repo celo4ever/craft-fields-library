@@ -151,7 +151,7 @@ The renderer delivers an image asset at the size and in the format its place in 
 **`sizes` is its slot's, never `auto`** (`RenderEngine::imageSizes()`, `render/SlotWidths.php`). On each breakpoint's range, `sizes` is an upper bound of the width the image is drawn at, read from the preset values of its node and of every node around it, from the component's root down, as the manifest nests them:
 - a width, a size or a flex basis, in px or rem or as a fraction; a max width, the Brand's content width included when the Brand gives it in px or rem; grid columns, a column span and the gaps; a horizontal padding;
 - a block fills its parent, a flex item stretches across a column, a grid item across its area; an absolute node is measured against its containing block;
-- an image that covers its box (`object-fit: cover`) is drawn as wide as the box's height times the file's ratio when that is wider: a height in px or rem, in vh (a media condition on the aspect ratio), from an aspect ratio, or, when nothing states it, the viewport's height;
+- an image that covers its box (`object-fit: cover`) is drawn as wide as the box's height times the file's ratio when that is wider: a height in px or rem, in vh (a media condition on the aspect ratio), from an aspect ratio, or, when nothing states it, the viewport's height, and then never less than `100vw`, the value every image had before, since such a box may be taller than the viewport (the footer's split image from lg: `(min-width: 64rem) and (max-aspect-ratio: 3/2) 150vh, 100vw`);
 - a flex column's image of a fixed height keeps a natural width of at least that height times its ratio, so the flex layout never squeezes it;
 - a scale, such as a hover zoom, widens it.
 
