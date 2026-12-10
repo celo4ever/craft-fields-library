@@ -217,6 +217,7 @@
                 "formSample(mixed $states, string $id): ?string",
                 "icon(mixed $name): Twig\\Markup",
                 "imageLoading(?celo4ever\\fieldslibrary\\render\\NodeClasses $classes = NULL, ?string $nodeId = NULL, bool $candidate = true): array",
+                "imageSizes(?celo4ever\\fieldslibrary\\render\\NodeClasses $classes, ?string $nodeId, celo4ever\\fieldslibrary\\render\\views\\AssetView $asset, bool $dims = true): array",
                 "inline(mixed $html): Twig\\Markup",
                 "link(?string $url, ?string $label = NULL): ?celo4ever\\fieldslibrary\\render\\views\\LinkView",
                 "plain(mixed $value): string",

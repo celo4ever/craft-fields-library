@@ -2,6 +2,7 @@
 
 namespace celo4ever\fieldslibrary\render;
 
+use celo4ever\fieldslibrary\brand\Brand;
 use celo4ever\fieldslibrary\controls\Compiler;
 use celo4ever\fieldslibrary\forms\FormProvider;
 use celo4ever\fieldslibrary\manifest\ComponentDefinition;
@@ -9,6 +10,7 @@ use celo4ever\fieldslibrary\manifest\ComponentLibrary;
 use celo4ever\fieldslibrary\manifest\InvalidSettingsException;
 use celo4ever\fieldslibrary\manifest\SettingsValidator;
 use celo4ever\fieldslibrary\presets\Preset;
+use celo4ever\fieldslibrary\render\views\AssetView;
 use celo4ever\fieldslibrary\render\views\ItemView;
 use celo4ever\fieldslibrary\render\views\PreviewBlock;
 use celo4ever\fieldslibrary\templates\TemplateSlots;
@@ -31,7 +33,7 @@ use Twig\Markup;
 //
 // The engine also knows where the images it renders sit in the page, so each loads as its place asks
 // (imageLoading(), docs/specs/PERFORMANCE.md, Images): the page's first content block, a global and a single
-// component load eagerly, and every later content block lazily.
+// component load eagerly, and every later content block lazily. Each takes the sizes of its slot (imageSizes()).
 /** @internal */
 final class RenderEngine
 {
@@ -61,6 +63,8 @@ final class RenderEngine
     private readonly PropResolver $propResolver;
 
     private ?FlHelper $helper = null;
+
+    private ?SlotWidths $slotWidths = null;
 
     /** @var array<string, NodeClasses> */
     private array $classes = [];
@@ -96,7 +100,8 @@ final class RenderEngine
     //       real forms (PropResolver); $overridden(template) says whether the site overrides a component template, whose
     //       markup the manifest's prop nodes no longer describe; $clock() returns the render time a date prop counts from
     //       (the current time when null); $slots resolves a linked page's slot values to their presets (none without it:
-    //       such a block draws its component's default)
+    //       such a block draws its component's default); $brand() returns the Brand model the image sizes read (the
+    //       site's Brand when null)
     // Post: the engine is ready; nothing is looked up yet
     public function __construct(
         private readonly ComponentLibrary $library,
@@ -113,6 +118,7 @@ final class RenderEngine
         private readonly ?\Closure $overridden = null,
         ?\Closure $clock = null,
         private readonly ?TemplateSlots $slots = null,
+        private readonly ?\Closure $brand = null,
     ) {
         $this->presets = $presets instanceof CachedPresets ? $presets : new CachedPresets($presets);
         $this->compiler = new Compiler($library->registry());
@@ -418,6 +424,20 @@ final class RenderEngine
         $this->priorityGiven = $this->priorityGiven || $priority;
 
         return ['loading' => null, 'fetchpriority' => $priority ? 'high' : null];
+    }
+
+    // Pre:  $classes and $id are an <img>'s node classes and node id; $dims whether it carries its asset's width and height
+    // Post: returns ['sizes' => its sizes, 'widest' => the widest slot it is drawn in, in px, or null], from its slot's
+    //       widths (SlotWidths); 100vw and null for a template the site overrides, whose markup the manifest no longer
+    //       describes
+    public function imageSizes(NodeClasses $classes, string $id, AssetView $asset, bool $dims): array
+    {
+        if ($this->overridden !== null && ($this->overridden)(self::templateName($classes->component(), $classes->variant()))) {
+            return ['sizes' => '100vw', 'widest' => null];
+        }
+        $this->slotWidths ??= new SlotWidths($this->library->registry(), $this->brand ?? static fn (): array => Brand::service()->current());
+
+        return $this->slotWidths->of($classes, $id, $asset, $dims);
     }
 
     // Pre:  $classes are the render's node classes; $template the template it renders (null for none); $options the
