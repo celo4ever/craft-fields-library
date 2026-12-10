@@ -5,9 +5,10 @@ namespace celo4ever\fieldslibrary\install;
 use celo4ever\fieldslibrary\css\SourceList;
 
 /**
- * A site's front end for Fields Library (fields-library/install/frontend): the build, the CSS and JS entries and the
- * page templates of resources/starter/, the files a new site copied by hand. A file the site lacks is created; one it
- * has is never changed, only checked for what the plugin needs from it, each missing piece with how to add it.
+ * A site's front end for Fields Library (fields-library/install/frontend): the build and the dev server, the CSS and JS
+ * entries and the page templates of resources/starter/, the files a new site copied by hand. A file the site lacks is
+ * created; one it has is never changed, only checked for what the plugin needs from it, each missing piece with how to
+ * add it. A DDEV file is written only in a DDEV project.
  *
  * @internal
  */
@@ -31,6 +32,7 @@ final class FrontendStarter
         'package.json' => [
             '"type":"module"' => 'npm pkg set type=module',
             'fields-library/css/export' => 'npm pkg set scripts.build="php craft fields-library/brand/export && php craft fields-library/css/export && vite build"',
+            '"build:deploy":' => 'npm pkg set scripts.build:deploy="vite build"',
             '"vite":' => 'npm install -D vite',
             '"tailwindcss":' => 'npm install -D tailwindcss',
             '"@tailwindcss/vite":' => 'npm install -D @tailwindcss/vite',
@@ -40,8 +42,19 @@ final class FrontendStarter
         'vite.config.js' => [
             'published-assets.js' => "import { publishedAssets } from '" . self::MARK . "/resources/build/published-assets.js';",
             'publishedAssets()' => 'publishedAssets() among its plugins',
+            'dev-presets.js' => "import { fieldsLibraryDev } from '" . self::MARK . "/resources/build/dev-presets.js';",
+            'fieldsLibraryDev()' => 'fieldsLibraryDev() among its plugins',
+            'port:3000' => 'server: { port: 3000, strictPort: true }, the port config/vite.php reaches the dev server on',
         ],
-        'config/vite.php' => [],
+        'config/vite.php' => [
+            "'useDevServer'" => "'useDevServer' => App::env('CRAFT_ENVIRONMENT') === 'dev' && App::parseBooleanEnv('\$VITE_DEV_SERVER') === true, with its devServerPublic and devServerInternal",
+            "'checkDevServer'=>true" => "'checkDevServer' => true, so a page falls back to the build while the dev server is not running",
+        ],
+        '.ddev/config.vite.yaml' => [
+            'container_port:3000' => 'web_extra_exposed_ports: the vite port, container_port 3000 on http_port 3000 and https_port 3001',
+            'command:npmrundev' => 'web_extra_daemons: npm run dev in /var/www/html, so the dev server starts with the project',
+            'VITE_DEV_SERVER=true' => 'web_environment: VITE_DEV_SERVER=true, which turns the dev server on in config/vite.php',
+        ],
         'src/css/app.css' => [
             '_fl-layers.css' => '@import "./_fl-layers.css"; before Tailwind',
             '"tailwindcss"' => '@import "tailwindcss" source(none);',
@@ -81,15 +94,19 @@ final class FrontendStarter
     }
 
     // Pre:  $starter maps each file of REQUIRED to its starter text; $project maps it to the site's text, or null where
-    //       the site lacks it; $plugin is the plugin's folder relative to the project's root
+    //       the site lacks it; $plugin is the plugin's folder relative to the project's root; $ddev whether the project
+    //       runs in DDEV (it has .ddev/config.yaml)
     // Post: returns in REQUIRED's order a {action, what, detail, content} row: create for a file the site lacks (content:
     //       the starter text, the plugin's path written relative to the file's folder), exists for one with all it
     //       needs, and for one that lacks some piece one lacks row per piece (detail: how to add it); content is null
-    //       but on create
-    public static function plan(array $starter, array $project, string $plugin): array
+    //       but on create; a file under .ddev/ only when $ddev
+    public static function plan(array $starter, array $project, string $plugin, bool $ddev): array
     {
         $rows = [];
         foreach (self::REQUIRED as $file => $required) {
+            if (!$ddev && str_starts_with($file, '.ddev/')) {
+                continue;
+            }
             $text = $project[$file] ?? null;
             if ($text === null) {
                 $rows[] = ['action' => self::CREATE, 'what' => $file, 'detail' => null, 'content' => self::resolve($starter[$file], $file, $plugin)];

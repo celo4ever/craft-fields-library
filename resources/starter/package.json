@@ -3,7 +3,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "php craft fields-library/brand/export && php craft fields-library/css/export && vite build"
+    "build": "php craft fields-library/brand/export && php craft fields-library/css/export && vite build",
+    "build:deploy": "vite build"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
