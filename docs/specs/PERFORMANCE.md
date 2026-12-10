@@ -164,6 +164,8 @@ A srcset image takes its natural width from `sizes`, so `sizes` must also leave 
 
 Below such a node, only an image of a fixed width, which nothing around it changes, still gets a bound. `auto` is never used: it makes the natural width the laid-out width, and a flex parent of fixed height may then shrink the image below its own height (Area's hero image at 800 px drew 409 px high instead of 453, squashed, where Figma crops it).
 
+On a range it cannot bound, an image that covers its box still takes that box's height times its file's ratio where that is wider than `100vw`. The height is read up its containing blocks, taking no box wider than the viewport: a height of its own, a fraction of its block's, an absolute box's between its insets, or its width over its aspect ratio; else it is the viewport's. The minimal carousel's slides, 18rem high, give `(min-width: 40rem) 100vw, calc(65vw + 224px)`; an image in a column with only a minimum height, as the split showcase's, `(max-aspect-ratio: 3/2) 150vh, 100vw`.
+
 On the shipped presets (2026-12-10):
 - **The split hero's image:** `(min-width: 80rem) 411px, (min-width: 64rem) calc(33.34vw - 16px), calc(100vw - 48px)`.
 - **The centred hero's:** `(min-width: 80rem) 1232px, calc(100vw - 48px)`.

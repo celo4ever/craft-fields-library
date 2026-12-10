@@ -174,6 +174,19 @@ describe('a slot\'s widths', function () {
             ->toBe(['sizes' => '(min-width: 64rem) and (max-aspect-ratio: 3/2) 150vh, 100vw', 'widest' => null]);
     });
 
+    it('draws a covering image as wide as its box\'s height times its file\'s ratio also where its width is not read', function () {
+        // The minimal carousel's root is sized by its content: its slides' widths are not read, but an image 18rem high
+        // covers 27rem, wider than a phone. The split showcase's image is as high as its column, which nothing states.
+        $sizes = static function (string $component, string $handle, string $image): array {
+            $preset = ShippedPresetSource::shipped()->byHandle($component, $handle);
+
+            return fl_sw_sizes($component, $handle, $image, [], nodes: $preset?->settings['nodes']);
+        };
+
+        expect($sizes('carousel', 'minimal', 'image'))->toBe(['sizes' => '(min-width: 40rem) 100vw, calc(65vw + 224px)', 'widest' => null])
+            ->and($sizes('feature', 'split-showcase', 'image'))->toBe(['sizes' => '(max-aspect-ratio: 3/2) 150vh, 100vw', 'widest' => null]);
+    });
+
     it('keeps a flex column\'s image of a fixed height at least that height times its ratio wide, so it is never squeezed (Area\'s hero)', function () {
         // 453 px × 1.5 = 679.5 px. From 40rem the content (100vw - 48 px) passes it at 727.5 px: the bound is the line
         // from 679.5 px at 640 px to 720 px at 768 px, above both in between.

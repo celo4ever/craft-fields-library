@@ -28,7 +28,9 @@ use celo4ever\fieldslibrary\render\views\AssetView;
 // The component's root is taken to sit in a column that stretches it, as the Section's modules do. Free classes, a
 // style reference or a style that no longer compiles leave every range at 100vw; a node sized by its content, a state
 // that changes a width, or anything else these rules do not read leaves the ranges it applies to at 100vw, unless the
-// image's own width is a fixed length, which no node around it changes.
+// image's own width is a fixed length, which no node around it changes. On such a range an image that covers its box
+// still takes its box's height times its file's ratio where that is wider, its height read up its containing blocks
+// with no box wider than the viewport, else the viewport's (unread()).
 /** @internal */
 final class SlotWidths
 {
@@ -102,15 +104,17 @@ final class SlotWidths
         }
         $ratio = $asset->width !== null && $asset->height !== null ? $asset->width / $asset->height : null;
         $bounds = [];
+        $unread = false;
         foreach (array_keys($this->ranges) as $range) {
             try {
                 $bounds[] = $this->bound($nodes, $range, $ratio, $dims);
             } catch (\UnexpectedValueException) {
-                $bounds[] = null;
+                $bounds[] = $this->unread(array_column($nodes, 'style'), $range, $ratio);
+                $unread = true;
             }
         }
 
-        return ['sizes' => $this->sizes($bounds), 'widest' => $this->widest($bounds)];
+        return ['sizes' => $this->sizes($bounds), 'widest' => $unread ? null : $this->widest($bounds)];
     }
 
     // Pre:  $nodes are the image's node and the nodes around it, the root first, each ['tag', 'style']
@@ -169,6 +173,60 @@ final class SlotWidths
         }
 
         return [['width' => $width, 'height' => $height, 'positioned' => $position !== 'static'], $child];
+    }
+
+    // Pre:  $styles are the styles of the image's nodes, the root first, the image last, on a range where its slot could
+    //       not be read
+    // Post: returns its bound [w, vh] at $range: 100vw, the value every image had, and for an image that covers its box
+    //       at least that box's height (height(), else the viewport's) times its file's ratio (atLeast()); 100vw alone
+    //       where that cannot be bounded
+    private function unread(array $styles, int $range, ?float $ratio): array
+    {
+        $bound = [new SlotLength(vw: 100), 0.0];
+        try {
+            $image = count($styles) - 1;
+            if ($this->one($styles[$image], 'objectFit', $range) !== 'object-cover') {
+                return $bound;
+            }
+
+            return $this->atLeast($bound, $this->height($styles, $image, $range) ?? new SlotLength(vh: 100), $ratio, $range);
+        } catch (\UnexpectedValueException) {
+            return $bound;
+        }
+    }
+
+    // Pre:  $styles as unread()'s; $i a node's index in them
+    // Post: returns a bound of the node's height at $range with no box wider than the viewport, as an unread range
+    //       leaves 100vw: a length of its own, a fraction of its containing block's (its parent's, or for an absolute
+    //       node the first positioned node above it, else the viewport's), its containing block's between its top and
+    //       bottom insets, or its width over its aspect ratio; null when none of these states it
+    private function height(array $styles, int $i, int $range): ?SlotLength
+    {
+        $style = $styles[$i];
+        $position = $this->one($style, 'position', $range) ?? 'static';
+        $h = $this->dimension($style, self::HEIGHTS, $range);
+        $autoH = $h === null || $h === ['word', 'auto'];
+        $block = function () use ($styles, $i, $position, $range): ?SlotLength {
+            if ($position === 'fixed') {
+                return new SlotLength(vh: 100);
+            }
+            for ($j = $i - 1; $j >= 0; $j--) {
+                if ($position !== 'absolute' || ($this->one($styles[$j], 'position', $range) ?? 'static') !== 'static') {
+                    return $this->height($styles, $j, $range);
+                }
+            }
+
+            return $position === 'absolute' ? new SlotLength(vh: 100) : null;
+        };
+        $aspect = $this->aspect($style, $range);
+
+        return match (true) {
+            ($h[0] ?? null) === 'len' => $this->length($h, null),
+            ($h[0] ?? null) === 'part' => $block()?->times($h[1]),
+            $autoH && in_array($position, ['absolute', 'fixed'], true) && $this->insets($style, $range)[1] => $block(),
+            $autoH && $aspect !== null => new SlotLength(vw: 100 / $aspect),
+            default => null,
+        };
     }
 
     // Pre:  $style is the image's style, $ctx its parent's context
@@ -735,12 +793,12 @@ final class SlotWidths
         ];
     }
 
-    // Pre:  $bounds holds each range's bound, null where it has none
+    // Pre:  $bounds holds each range's bound
     // Post: returns the `sizes` attribute: each range's entries, widest range first, a range left out when it equals the
     //       one below it, and an entry left out before the last when it gives the last's length
     private function sizes(array $bounds): string
     {
-        $entries = array_map(static fn (?array $bound): array => $bound === null ? [['', '100vw']] : self::entries($bound), $bounds);
+        $entries = array_map(self::entries(...), $bounds);
         $parts = [];
         for ($range = count($entries) - 1; $range >= 0; $range--) {
             if ($range > 0 && $entries[$range] === $entries[$range - 1]) {
@@ -759,14 +817,14 @@ final class SlotWidths
         return implode(', ', array_map(static fn (array $part): string => $part[0] === '' ? $part[1] : "{$part[0]} {$part[1]}", $parts));
     }
 
-    // Pre:  $bounds as sizes()
-    // Post: returns the widest the image is drawn at on any range, in px at the default root; null when a range has no
-    //       bound, a vh one, or one that grows with the viewport on the widest range
+    // Pre:  $bounds as sizes(), every one read from the image's slot
+    // Post: returns the widest the image is drawn at on any range, in px at the default root; null when a range has a
+    //       vh bound, or one that grows with the viewport on the widest range
     private function widest(array $bounds): ?float
     {
         $widest = 0.0;
         foreach ($bounds as $range => $bound) {
-            if ($bound === null || $bound[1] != 0) {
+            if ($bound[1] != 0) {
                 return null;
             }
             $to = $this->ranges[$range]['to'];
