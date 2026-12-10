@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { watchConsole } from '../console-errors';
 
 // The preset editor in context (docs/specs/PAGE-TEMPLATES.md §4.4), READ-ONLY: nothing here saves. The editor opened on the
 // fixture template's Hero draws the whole page around it, an edit reaches the live block at once and after the server
@@ -14,23 +15,16 @@ const IN_TEMPLATE = `${EDITOR}?context=template:${TEMPLATE}&slot=${HERO_SLOT}`;
 
 /**
  * @pre none.
- * @post Returns the preset writes and the console errors the page makes from now on.
+ * @post Returns the preset writes and the errors (watchConsole(), with the preview's reconcile warnings) the page makes from now on.
  */
 function watch(page: Page): { writes: string[]; problems: string[] } {
   const writes: string[] = [];
-  const problems: string[] = [];
   page.on('request', (request) => {
     if (request.method() === 'POST' && /\/api\/presets/.test(request.url())) {
       writes.push(request.url());
     }
   });
-  page.on('console', (message) => {
-    if (message.type() === 'error' || message.text().includes('Preview reconcile')) {
-      problems.push(`${message.type()}: ${message.text()}`);
-    }
-  });
-  page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`));
-  return { writes, problems };
+  return { writes, problems: watchConsole(page, { reconcile: true }) };
 }
 
 /**

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { watchConsole } from '../console-errors';
 
 // The site's pages as a visitor's browser lays them out and runs them, in each engine (Chromium daily, Firefox and
 // WebKit before a release or on request): no sideways scroll, no script error, every section drawn, and the
@@ -23,9 +24,7 @@ async function settle(page: Page): Promise<void> {
 for (const path of PAGES) {
   for (const width of WIDTHS) {
     test(`${path} at ${width} px lays out with no sideways scroll or script error, and its runtime works`, async ({ page }) => {
-      const errors: string[] = [];
-      page.on('pageerror', (error) => errors.push(String(error)));
-      page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+      const errors = watchConsole(page);
       await page.setViewportSize({ width, height: 900 });
       await page.goto(path);
       await settle(page);

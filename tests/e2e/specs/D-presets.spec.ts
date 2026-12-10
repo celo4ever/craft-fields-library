@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { watchConsole } from '../console-errors';
 
 // D (P4-CONTRACTS §2 API3/API5/§7.4, §7.1–7.5): read-only checks of the presets API additions, the presets
 // listing pages, the editor header slots and the PresetField picker. Nothing here saves or writes.
@@ -52,23 +53,6 @@ async function getJson(page: Page, url: string): Promise<{ status: number; body:
   return { status: response.status(), body: await response.json() };
 }
 
-/**
- * @pre none.
- * @post Returns the page's console errors and page errors, collected from now on.
- */
-function collectErrors(page: Page): string[] {
-  const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  page.on('console', (message) => {
-    // A resource that fails to load is no page error, nor a font load Firefox cancels as the page navigates away
-    // (NS_BINDING_ABORTED, status 2152398850).
-    if (message.type() === 'error' && !/Failed to load resource|status=2152398850/.test(message.text())) {
-      errors.push(message.text());
-    }
-  });
-  return errors;
-}
-
 test.describe('API additions (read)', () => {
   test('GET presets/<uid>/usage lists content and preset users', async ({ page }) => {
     const split = await getJson(page, `${API}/presets/${HERO_SPLIT}/usage`);
@@ -113,7 +97,7 @@ test.describe('API additions (read)', () => {
 
 test.describe('presets listing pages', () => {
   test('the index groups components by category, each card its sketch opening its grid', async ({ page }) => {
-    const errors = collectErrors(page);
+    const errors = watchConsole(page, { failedResources: false });
     await page.goto(listingUrl());
     const index = page.locator('[data-fl-index]');
     await expect(index).toBeVisible();
@@ -134,7 +118,7 @@ test.describe('presets listing pages', () => {
   });
 
   test('the hero grid shows thumbnails and the card actions; delete is blocked for a used preset', async ({ page }) => {
-    const errors = collectErrors(page);
+    const errors = watchConsole(page, { failedResources: false });
     await page.goto(listingUrl('hero'));
     const card = page.locator('[data-preset="split"]');
     await expect(card).toBeVisible();
@@ -238,7 +222,7 @@ test.describe('presets listing pages', () => {
 
 test.describe('editor header slots', () => {
   test('no read-only notice while editable; Details and Review popovers open', async ({ page }) => {
-    const errors = collectErrors(page);
+    const errors = watchConsole(page, { failedResources: false });
     await page.goto(`/admin/fields-library/presets/hero/${HERO_SPLIT}`);
     await expect(page.locator('[data-action="save"]')).toBeVisible();
     await expect(page.locator('[data-fl-readonly]')).toHaveCount(0);
@@ -259,7 +243,7 @@ test.describe('editor header slots', () => {
 
 test.describe('PresetField picker', () => {
   test('enhances the nav preset field of the global set and keeps the select as the value', async ({ page }) => {
-    const errors = collectErrors(page);
+    const errors = watchConsole(page, { failedResources: false });
     await page.goto('/admin/globals/fl_global_nav');
     const wrapper = page.locator('[data-fl-preset-picker]').first();
     await expect(wrapper).toBeVisible();

@@ -1,5 +1,6 @@
-import { expect, test, type ConsoleMessage, type FrameLocator, type Page } from '@playwright/test';
+import { expect, test, type FrameLocator, type Page } from '@playwright/test';
 import { pick } from '../select-menu';
+import { watchConsole } from '../console-errors';
 
 // The editor's preview of tabs (docs/specs/TABS.md), for the library's Tabs and for an import's (Ilumnia Steps),
 // read-only: nothing here saves. A tab opened in the frame stays open across the server render that follows,
@@ -8,21 +9,6 @@ import { pick } from '../select-menu';
 const UNDERLINE = '/admin/fields-library/presets/tabs/db63ffa9-64a1-4b84-bcb4-82c629067851';
 const ACCORDION = '/admin/fields-library/presets/tabs/afc9a700-9ffb-4301-ba48-5ee4cd03ef65';
 const STEPS = '/admin/fields-library/presets/ilumnia-steps/71d12f88-4190-43a3-ba58-6fa7802b450d';
-
-/**
- * @pre none.
- * @post Returns the console errors and page errors the page (and its frames) produce.
- */
-function watchConsole(page: Page): { problems: string[] } {
-  const problems: string[] = [];
-  page.on('console', (message: ConsoleMessage) => {
-    if (message.type() === 'error') {
-      problems.push(`${message.type()}: ${message.text()}`);
-    }
-  });
-  page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`));
-  return { problems };
-}
 
 /**
  * @pre the editor page is open.
@@ -81,7 +67,7 @@ for (const [name, url, trigger, panel, render] of [
   ['an imported tabs component (Ilumnia Steps)', STEPS, 'cardStep', 'phasePanel', (page: Page) => repeat(page, 4)],
 ] as const) {
   test(`${name}: a tab opened in the preview stays open across a server render`, async ({ page }) => {
-    const { problems } = watchConsole(page);
+    const problems = watchConsole(page);
     await page.goto(url);
     const preview = await frame(page);
     await preview.locator(`[data-fl-node="${trigger}"][data-fl-tab="2"]`).click();
@@ -94,7 +80,7 @@ for (const [name, url, trigger, panel, render] of [
   });
 
   test(`${name}: the Active look shows on the open tab, with no hover forced`, async ({ page }) => {
-    const { problems } = watchConsole(page);
+    const problems = watchConsole(page);
     await page.goto(url);
     const preview = await frame(page);
     await page.locator(`#fl-ed-tree [role="treeitem"][data-node-id="${trigger}"]`).click();
@@ -107,7 +93,7 @@ for (const [name, url, trigger, panel, render] of [
 }
 
 test('Accordion on phones previews its headers at the base breakpoint, the first one open', async ({ page }) => {
-  const { problems } = watchConsole(page);
+  const problems = watchConsole(page);
   await page.goto(`${ACCORDION}?node=headerButton&breakpoint=base`);
   const preview = await frame(page);
   const headers = preview.locator('[data-fl-node="headerButton"]');

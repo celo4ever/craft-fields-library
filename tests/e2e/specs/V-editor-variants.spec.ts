@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, test, type ConsoleMessage, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { expectTiming } from '../timing';
+import { watchConsole } from '../console-errors';
 
 // Verifier P4 (P4-CONTRACTS §10, P8), READ-ONLY: for one preset of every variant of every component, the
 // editor opens with its frame, offers every manifest toggle and option on a node it belongs to and on no
@@ -46,21 +47,6 @@ async function presetUid(page: Page, component: string, variant: string): Promis
   const list = body.data.filter((preset) => preset.variant === variant).sort((a, b) => Number(a.isDefault) - Number(b.isDefault) || a.sortOrder - b.sortOrder);
   expect(list.length, `${component}/${variant} has a preset`).toBeGreaterThan(0);
   return list[0]!.uid;
-}
-
-/**
- * @pre none.
- * @post Returns the console errors, page errors and reconcile warnings of the page and its frames.
- */
-function watch(page: Page): string[] {
-  const problems: string[] = [];
-  page.on('console', (message: ConsoleMessage) => {
-    if ((message.type() === 'error' && !/Failed to load resource/.test(message.text())) || message.text().includes('Preview reconcile')) {
-      problems.push(`${message.type()}: ${message.text()}`);
-    }
-  });
-  page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`));
-  return problems;
 }
 
 /**
@@ -211,7 +197,7 @@ test.describe('V · every variant in the editor (read-only, nothing saved)', () 
   for (const [component, variant] of VARIANTS) {
     test(`${component} · ${variant}`, async ({ page }) => {
       test.setTimeout(90_000);
-      const problems = watch(page);
+      const problems = watchConsole(page, { failedResources: false, reconcile: true });
       const uid = await presetUid(page, component, variant);
       await page.goto(`/admin/fields-library/presets/${component}/${uid}`);
       await expect(page.locator('[data-fl-editor]')).toBeVisible();
