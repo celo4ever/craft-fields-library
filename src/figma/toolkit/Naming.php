@@ -17,9 +17,15 @@ final class Naming
     // handle columns (fieldslibrary_presets), are 64 characters.
     public const HANDLE_MAX = 64;
 
+    // The handles Craft 5.12.6 added to craft\base\Field::RESERVED_HANDLES, its query's own words: reserved on every
+    // Craft 5, so a handle given on an earlier one stays valid when the site updates Craft.
+    public const RESERVED_SINCE_5_12_6 = [
+        'from', 'groupBy', 'having', 'indexBy', 'join', 'params', 'select', 'selectOption', 'union', 'withQueries',
+    ];
+
     // Field handles Craft reserves on an entry: craft\base\Field::RESERVED_HANDLES, which a field's handle may not
     // take, and craft\models\EntryType::validateFieldLayout()'s reservedFieldHandles, which a layout's may not (Craft
-    // 5.12); a content field named after a layer called "Title" or "Icon" cannot use them.
+    // 5.12.6); a content field named after a layer called "Title" or "Icon" cannot use them.
     public const RESERVED = [
         'ancestors', 'applyingDraft', 'archived', 'attributeLabel', 'attributes', 'author', 'authorId', 'authorIds',
         'authors', 'awaitingFieldValues', 'behavior', 'behaviors', 'canonical', 'canonicalId', 'canSetProperties',
@@ -33,6 +39,7 @@ final class Naming
         'revisionId', 'rgt', 'root', 'scenario', 'searchKeywords', 'searchScore', 'section', 'sectionId', 'siblings',
         'site', 'siteId', 'siteSettingsId', 'slug', 'sortOrder', 'status', 'structureId', 'tempId', 'title',
         'trashed', 'type', 'typeId', 'uid', 'updatingFromDerivative', 'uri', 'url', 'username', 'viewMode', 'where',
+        ...self::RESERVED_SINCE_5_12_6,
     ];
 
     // Pre:  $name is a name as Figma gives it: a layer's, a set's, a page's or a file's

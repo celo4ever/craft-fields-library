@@ -6,6 +6,7 @@ use craft\base\Field;
 use craft\helpers\StringHelper;
 use craft\validators\HandleValidator;
 use celo4ever\fieldslibrary\figma\model\Modeler;
+use celo4ever\fieldslibrary\figma\toolkit\Naming;
 use celo4ever\fieldslibrary\manifest\ManifestLoader;
 
 /**
@@ -298,12 +299,13 @@ final class StructureDocument
     }
 
     // Pre:  none
-    // Post: returns the handles Craft reserves for a field, lowercase, sorted and unique
+    // Post: returns the handles Craft reserves for a field, lowercase, sorted and unique: the running Craft's and those a
+    //       later Craft 5 reserves (Naming::RESERVED_SINCE_5_12_6), so an id given now stays valid when the site updates Craft
     public static function reservedHandles(): array
     {
         static $reserved = null;
         if ($reserved === null) {
-            $reserved = array_values(array_unique(array_map('strtolower', array_merge(Field::RESERVED_HANDLES, HandleValidator::$baseReservedWords))));
+            $reserved = array_values(array_unique(array_map('strtolower', array_merge(Field::RESERVED_HANDLES, HandleValidator::$baseReservedWords, Naming::RESERVED_SINCE_5_12_6))));
             sort($reserved);
         }
 
