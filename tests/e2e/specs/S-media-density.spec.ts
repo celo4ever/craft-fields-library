@@ -150,9 +150,15 @@ async function failuresOf(page: Page, path: string, screen: Screen): Promise<str
       const frame = style.boxSizing === 'border-box';
       const width = px(style.width) - (frame ? px(style.paddingLeft) + px(style.paddingRight) + px(style.borderLeftWidth) + px(style.borderRightWidth) : 0);
       const height = px(style.height) - (frame ? px(style.paddingTop) + px(style.paddingBottom) + px(style.borderTopWidth) + px(style.borderBottomWidth) : 0);
-      // The file's ratio: an image's natural size is its candidate's, scaled by the slot, so its ratio is the file's.
+
+      // The loaded candidate's file, decoded alone: the <img>'s own natural size is scaled to its slot, and WebKit rounds
+      // it to whole pixels (288 × 191 for a 1024 × 682 file), which moves its ratio.
+      const file = new Image();
+      file.src = img.currentSrc;
+      await file.decode().catch(() => undefined);
+      const ratio = file.naturalHeight > 0 ? file.naturalWidth / file.naturalHeight : img.naturalWidth / img.naturalHeight;
       const cover = style.objectFit === 'cover';
-      const drawn = cover ? Math.max(width, height * img.naturalWidth / img.naturalHeight) : width;
+      const drawn = cover ? Math.max(width, height * ratio) : width;
 
       // The slot: the length of the first entry whose condition matches, 100vw with none (HTML's source size).
       const entries: string[] = [];
@@ -193,10 +199,6 @@ async function failuresOf(page: Page, path: string, screen: Screen): Promise<str
       const slot = CSS.supports('width', length) ? probe.getBoundingClientRect().width : NaN;
       probe.remove();
 
-      // The pixels: the loaded candidate's file, decoded alone, since the <img>'s own natural width is the slot's.
-      const file = new Image();
-      file.src = img.currentSrc;
-      await file.decode().catch(() => undefined);
       const candidates = img.srcset.split(/,\s+/).map((candidate) => candidate.trim().split(/\s+/));
       const widths = candidates.filter(([, descriptor]) => descriptor?.endsWith('w')).map(([url, descriptor]) => ({ url: new URL(url, location.href).href, w: parseInt(descriptor, 10) }));
 
