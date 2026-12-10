@@ -19,8 +19,19 @@ final class AssetView
 
     public const GIF_MIME = 'image/gif';
 
-    // The steps of an image's srcset, and the one its <img> src loads where the browser reads no srcset.
-    public const WIDTHS = [480, 768, 1024, 1440, 1920, 2560];
+    // The steps of an image's srcset, and the one its <img> src loads where the browser reads no srcset. 3840 is a
+    // 1920 px slot on a 2x screen.
+    public const WIDTHS = [480, 768, 1024, 1440, 1920, 2560, 2880, 3840];
+
+    // A step above this share of an image's own width gives way to that width: a resample by a factor near 1 softens
+    // every edge without saving much (docs/specs/PERFORMANCE.md §4).
+    public const NEAR = 0.9;
+
+    // The WebP quality of a JPEG, a photo, and of any other image: the lowest that keeps every image of its class over
+    // SSIMULACRA2 85 with sharp YUV (SharpYuv), measured on the corpus of docs/specs/PERFORMANCE.md §4.
+    public const QUALITY_PHOTO = 95;
+
+    public const QUALITY = 98;
 
     public const SRC_WIDTH = 1024;
 
@@ -221,14 +232,21 @@ final class AssetView
     }
 
     // Pre:  $width > 0 is an image's own width
-    // Post: returns the widths its srcset delivers it at, ascending: the WIDTHS steps narrower than $width, then
-    //       $width itself, capped at the widest step; an image is never delivered wider than it is, and its widest
+    // Post: returns the widths its srcset delivers it at, ascending: the WIDTHS steps not above NEAR × the top, then
+    //       the top, $width capped at the widest step; an image is never delivered wider than it is, and its widest
     //       entry is as wide as it is up to that cap
     public static function widths(int $width): array
     {
         $top = min($width, max(self::WIDTHS));
 
-        return [...array_values(array_filter(self::WIDTHS, static fn (int $step): bool => $step < $top)), $top];
+        return [...array_values(array_filter(self::WIDTHS, static fn (int $step): bool => $step <= $top * self::NEAR)), $top];
+    }
+
+    // Pre:  $mime is an image's MIME type, null when unknown
+    // Post: returns the quality its transforms are encoded at: QUALITY_PHOTO for a JPEG, else QUALITY
+    public static function quality(?string $mime): int
+    {
+        return $mime === 'image/jpeg' ? self::QUALITY_PHOTO : self::QUALITY;
     }
 
     // Pre:  none

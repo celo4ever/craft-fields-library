@@ -39,6 +39,7 @@ use celo4ever\fieldslibrary\fields\VideoLinkField;
 use celo4ever\fieldslibrary\install\SiteInstaller;
 use celo4ever\fieldslibrary\models\Settings;
 use celo4ever\fieldslibrary\render\Renderer;
+use celo4ever\fieldslibrary\render\SharpYuv;
 use celo4ever\fieldslibrary\packages\ContentGuard;
 use celo4ever\fieldslibrary\presets\Preset;
 use celo4ever\fieldslibrary\richtext\PlainToHtml;
@@ -327,6 +328,7 @@ class BaseFields extends Plugin
         }
         $this->attachEventHandlers();
         Event::on(View::class, View::EVENT_REGISTER_SITE_TEMPLATE_ROOTS, [Renderer::class, 'registerSiteTemplateRoot']);
+        SharpYuv::register();
         Craft::$app->getView()->registerTwigExtension($this->service(Renderer::SERVICE_ID, Renderer::class)->createTwigExtension());
 
         // Any code that creates an element query or loads Twig should be deferred until

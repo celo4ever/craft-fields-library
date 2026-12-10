@@ -7,6 +7,10 @@
 ### Added
 - **`install/frontend` sets up the dev server and a build without a database.** The starter's `config/vite.php` and `vite.config.js` use Vite's dev server in development while `VITE_DEV_SERVER` is true, on the port of the page's scheme under DDEV, and in a DDEV project the command also writes `.ddev/config.vite.yaml`, which starts the dev server with the project and turns it on. The starter's `package.json` gains `build:deploy`, which runs Vite alone on the committed files for a host that builds before the database can be reached. On a site that already has these files, the command lists what each one lacks.
 
+### Changed
+- **Images keep their detail on every screen.** Each image is delivered as WebP at quality 95 when its file is a JPEG, a photo, and at 98 otherwise, where Craft's default is 82: in a screenshot, quality 82 visibly blurred the text. With Imagick, Craft's usual image driver, the WebP keeps the colour of text and fine lines (libwebp's sharp YUV). The quality was measured to keep every image of a 14-image test set indistinguishable from the original when the two are flipped in place. Images are delivered up to 3840 px wide, as wide as a full-width image on a 2× screen, where they stopped at 2560, and an image only slightly wider than a size is delivered at its own width instead. The files weigh about twice what they did at quality 82.
+- **Each image transform has a new name.** Craft makes every width again on its first request. The files of the old ones stay in each volume's transforms folder, in folders without the quality in their name, such as `_1440xAUTO_crop_center-center_none`, and can be deleted.
+
 ### Fixed
 - **The header's home link has a name before the site has a logo.** With no logo in **Globals › Library · Company**, the library's header left its link to the home page empty, which screen readers announce as a bare link and accessibility checkers report on every page (WCAG 2.4.4). It now shows the company's name, as the footer's copyright does, or, until that is filled in, the site's name from Craft's sites settings. A site with a logo sees no change.
 
