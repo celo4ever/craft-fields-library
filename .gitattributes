@@ -23,6 +23,7 @@
 /bin/release export-ignore
 /bin/test-sites export-ignore
 /bin/test-sites-content.php export-ignore
+/bin/test-sites-sites.php export-ignore
 /bin/test-sites.json export-ignore
 /bin/upgrade-replay export-ignore
 /phpunit.xml export-ignore
