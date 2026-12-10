@@ -1,5 +1,6 @@
-import { expect, test, type ConsoleMessage, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { expectTiming } from '../timing';
+import { watchConsole } from '../console-errors';
 
 // Verifier P4, the per-component editor write spec of P4-CONTRACTS §9. WRITES presets (Project Config and
 // the DB): the orchestrator runs it around a DB snapshot (tests/e2e/scripts/db.sh snapshot | restore).
@@ -138,21 +139,6 @@ async function restore(page: Page, original: StoredPreset): Promise<void> {
   const after = await getPreset(page, original.uid);
   expect(canonical(after.settings)).toBe(canonical(original.settings));
   expect([after.name, after.handle, after.isDefault]).toEqual([original.name, original.handle, original.isDefault]);
-}
-
-/**
- * @pre none.
- * @post Returns the console errors, page errors and reconcile warnings of the page and its frames.
- */
-function watch(page: Page): string[] {
-  const problems: string[] = [];
-  page.on('console', (message: ConsoleMessage) => {
-    if ((message.type() === 'error' && !/Failed to load resource/.test(message.text())) || message.text().includes('Preview reconcile')) {
-      problems.push(`${message.type()}: ${message.text()}`);
-    }
-  });
-  page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`));
-  return problems;
 }
 
 /**
@@ -302,7 +288,7 @@ test.afterEach(async ({ page }) => {
 VARIANTS.forEach(([component, variant], index) => {
   test(`edit, save, reload and restore · ${component} · ${variant}`, async ({ page }) => {
     test.setTimeout(120_000);
-    const problems = watch(page);
+    const problems = watchConsole(page, { failedResources: false, reconcile: true });
     const dialogs: string[] = [];
     page.on('dialog', (dialog) => {
       dialogs.push(`${dialog.type()}: ${dialog.message()}`);

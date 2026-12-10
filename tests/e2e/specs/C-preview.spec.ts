@@ -1,26 +1,12 @@
-import { expect, test, type ConsoleMessage, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { pick } from '../select-menu';
+import { watchConsole } from '../console-errors';
 
 // Agent C (preview), read-only: nothing here saves. P4-CONTRACTS §4, §6.3.
 const HERO_SPLIT = '/admin/fields-library/presets/hero/de2cb205-d3a0-4dca-8ebd-d0872887cdf7';
 const NAV_LEFT = '/admin/fields-library/presets/nav/66f46f17-7ee5-48b8-9012-27d78ac53af3';
 const BUTTON_PRIMARY = '/admin/fields-library/presets/button-style/427378fc-e682-4fdc-9d80-7f551f488c8e';
 const AREA_NAV = '/admin/fields-library/presets/area-nav/45eddc2b-16d0-4874-9fb5-48c7daa1c88f';
-
-/**
- * @pre none.
- * @post Returns the console errors, page errors and reconcile warnings the page (and its frames) produce.
- */
-function watchConsole(page: Page): { problems: string[] } {
-  const problems: string[] = [];
-  page.on('console', (message: ConsoleMessage) => {
-    if (message.type() === 'error' || message.text().includes('Preview reconcile')) {
-      problems.push(`${message.type()}: ${message.text()}`);
-    }
-  });
-  page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`));
-  return { problems };
-}
 
 /**
  * @pre the editor page is open.
@@ -36,7 +22,7 @@ test.describe('preview pane (C)', () => {
   });
 
   test('loads the frame with the bridge, follows the viewport and zoom, selects from the frame', async ({ page }) => {
-    const { problems } = watchConsole(page);
+    const problems = watchConsole(page, { reconcile: true });
     await page.goto(HERO_SPLIT);
     await frameReady(page);
     const iframe = page.locator('iframe[data-fl-frame]');
@@ -72,7 +58,7 @@ test.describe('preview pane (C)', () => {
   });
 
   test('patches a style change at once and keeps it after the server render', async ({ page }) => {
-    const { problems } = watchConsole(page);
+    const problems = watchConsole(page, { reconcile: true });
     await page.goto(HERO_SPLIT);
     await frameReady(page);
     const frame = page.frameLocator('iframe[data-fl-frame]');
@@ -95,7 +81,7 @@ test.describe('preview pane (C)', () => {
   });
 
   test('tells a site\'s own script of each server render: fl:render on the new root (HOOKS.md §11)', async ({ page }) => {
-    const { problems } = watchConsole(page);
+    const problems = watchConsole(page, { reconcile: true });
     await page.goto(HERO_SPLIT);
     await frameReady(page);
     const preview = page.frame({ url: /fields-library\/preview/ })!;
@@ -123,7 +109,7 @@ test.describe('preview pane (C)', () => {
   });
 
   test('shows hover styles of the selected node while the Hover state is edited (PV8)', async ({ page }) => {
-    const { problems } = watchConsole(page);
+    const problems = watchConsole(page, { reconcile: true });
     await page.goto(HERO_SPLIT);
     await frameReady(page);
     const frame = page.frameLocator('iframe[data-fl-frame]');
@@ -153,7 +139,7 @@ test.describe('preview pane (C)', () => {
   });
 
   test('moves the preview like Figma: Space+drag over the frame, the wheel, the hand tool; a click with Space held selects nothing (P7)', async ({ page }) => {
-    const { problems } = watchConsole(page);
+    const problems = watchConsole(page, { reconcile: true });
     await page.goto(HERO_SPLIT);
     await frameReady(page);
     const stage = page.locator('[data-fl-stage]');
@@ -190,7 +176,7 @@ test.describe('preview pane (C)', () => {
   });
 
   test('opens a nav dropdown while something in it is selected, with no state buttons (P7)', async ({ page }) => {
-    const { problems } = watchConsole(page);
+    const problems = watchConsole(page, { reconcile: true });
     await page.goto(NAV_LEFT);
     await frameReady(page);
     const frame = page.frameLocator('iframe[data-fl-frame]');
@@ -214,7 +200,7 @@ test.describe('preview pane (C)', () => {
   });
 
   test('keeps an imported menu open while its panel is selected: the pin names its own state (HOOKS.md §1.5)', async ({ page }) => {
-    const { problems } = watchConsole(page);
+    const problems = watchConsole(page, { reconcile: true });
     await page.goto(`${AREA_NAV}?node=menuPanel&breakpoint=base`);
     await frameReady(page);
     const menu = page.frameLocator('iframe[data-fl-frame]').locator('[data-fl-node="menuPanel"]');
@@ -227,7 +213,7 @@ test.describe('preview pane (C)', () => {
   });
 
   test('shows a style preset as a specimen: centred on a transparent page over the dotted canvas (P7)', async ({ page }) => {
-    const { problems } = watchConsole(page);
+    const problems = watchConsole(page, { reconcile: true });
     await page.goto(BUTTON_PRIMARY);
     await frameReady(page);
     await expect(page.locator('[data-fl-canvas]')).toHaveAttribute('data-fl-specimen', 'light');

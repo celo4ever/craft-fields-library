@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { watchConsole } from '../console-errors';
 
 // F (P4-CONTRACTS §7.1, docs/figma/ASSEMBLY-LINE.md §7): read-only checks of the CP's two sections, the
 // library's presets and the components imported from Figma: the subnav, the presets sidebar without imports, the
@@ -32,23 +33,6 @@ async function shot(page: Page, name: string): Promise<void> {
 }
 
 /**
- * @pre none.
- * @post Returns the page's console errors and page errors, collected from now on.
- */
-function collectErrors(page: Page): string[] {
-  const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  page.on('console', (message) => {
-    // A resource that fails to load is no page error, nor a font load Firefox cancels as the page navigates away
-    // (NS_BINDING_ABORTED, status 2152398850).
-    if (message.type() === 'error' && !/Failed to load resource|status=2152398850/.test(message.text())) {
-      errors.push(message.text());
-    }
-  });
-  return errors;
-}
-
-/**
  * @pre page is a CP page of the plugin.
  * @post Returns the labels of the plugin's subnav in Craft's global sidebar.
  */
@@ -74,7 +58,7 @@ async function crumbs(page: Page): Promise<string[]> {
 
 test.describe('the subnav and the presets section', () => {
   test('the subnav has Presets, Templates, Imports, Brand and, for an admin, Settings, and each page selects its own', async ({ page }) => {
-    const errors = collectErrors(page);
+    const errors = watchConsole(page, { failedResources: false });
     await page.goto('/admin/fields-library/presets');
     expect(await subnavLabels(page)).toEqual(['Presets', 'Templates', 'Imports', 'Brand', 'Settings']);
     await expect(page.locator('#nav-fields-library-subnav a', { hasText: 'Settings' })).toHaveAttribute('href', /\/admin\/settings\/plugins\/fields-library$/);
@@ -92,7 +76,7 @@ test.describe('the subnav and the presets section', () => {
   });
 
   test('the presets sidebar lists the library by category, then Custom, then Imported, and the index Imported a group per Figma file, with no Brand heading', async ({ page }) => {
-    const errors = collectErrors(page);
+    const errors = watchConsole(page, { failedResources: false });
     await page.goto('/admin/fields-library/presets');
     const sidebar = page.locator('#sidebar nav[aria-label="Presets"]');
     await expect(sidebar).toBeVisible();
@@ -116,7 +100,7 @@ test.describe('the subnav and the presets section', () => {
   });
 
   test('a Figma file\'s button and link styles show apart: under Styles on its page, and under «Imported · <file>» in their grid', async ({ page }) => {
-    const errors = collectErrors(page);
+    const errors = watchConsole(page, { failedResources: false });
     await page.goto(`/admin/fields-library/imports/${HOME_FILE_KEY}`);
     const styles = page.locator('[data-fl-styles]');
     await expect(styles.locator('h3')).toHaveText('Styles');
@@ -133,7 +117,7 @@ test.describe('the subnav and the presets section', () => {
 
 test.describe('the imports section', () => {
   test('All imports lists the Figma file with its eight components, and its row links to the file page', async ({ page }) => {
-    const errors = collectErrors(page);
+    const errors = watchConsole(page, { failedResources: false });
     await page.goto('/admin/fields-library/imports');
     const sidebar = page.locator('#sidebar nav[aria-label="Imports"]');
     await expect(sidebar.locator('a.sel[aria-current="page"]')).toContainText('All imports');
@@ -156,7 +140,7 @@ test.describe('the imports section', () => {
   });
 
   test('the file page shows six modules and two globals as rows, each with its Figma node and its default preset\'s editor', async ({ page }) => {
-    const errors = collectErrors(page);
+    const errors = watchConsole(page, { failedResources: false });
     await page.goto(`/admin/fields-library/imports/${FILE_KEY}`);
     await expect(page.locator('#page-heading')).toHaveText(FILE_NAME);
     await expect(selectedSubnav(page)).toHaveText('Imports');
@@ -174,7 +158,7 @@ test.describe('the imports section', () => {
   });
 
   test('a row\'s preset count opens the component\'s grid in the Imports context', async ({ page }) => {
-    const errors = collectErrors(page);
+    const errors = watchConsole(page, { failedResources: false });
     await page.goto(`/admin/fields-library/imports/${FILE_KEY}`);
     await page.locator('[data-component="ilumnia-hero"] [data-link="presets"]').click();
     await expect(page).toHaveURL(new RegExp(`/admin/fields-library/imports/${FILE_KEY}/ilumnia-hero$`));
@@ -215,7 +199,7 @@ test.describe('an imported component\'s presets', () => {
   }
 
   test('a preset opens from its grid in the Imports context, and its back link returns to the grid', async ({ page }) => {
-    const errors = collectErrors(page);
+    const errors = watchConsole(page, { failedResources: false });
     await page.goto(GRID);
     const link = page.locator('[data-fl-grid] [data-preset] h3 a').first();
     await expect(link).toHaveAttribute('href', new RegExp(`${GRID}/${UUID}$`));
@@ -271,7 +255,7 @@ const REVIEW = `/admin/fields-library/imports/${FILE_KEY}/ilumnia-services/revie
 
 test.describe('the import line', () => {
   test('the imports table shows the file\'s items by station as chips, each with its count and label, and «Check Figma»', async ({ page }) => {
-    const errors = collectErrors(page);
+    const errors = watchConsole(page, { failedResources: false });
     await page.goto('/admin/fields-library/imports');
     const row = page.locator(`table[data-fl-imports-table] tbody tr[data-import="${FILE_KEY}"]`);
     await expect(page.locator('table[data-fl-imports-table] thead th')).toHaveText(['File', 'Components', 'Stations', 'Changed in Figma', 'Figma']);
@@ -291,7 +275,7 @@ test.describe('the import line', () => {
   });
 
   test('a file\'s page filters its items by station with a radio group, kept in the URL', async ({ page }) => {
-    const errors = collectErrors(page);
+    const errors = watchConsole(page, { failedResources: false });
     await page.goto(`/admin/fields-library/imports/${FILE_KEY}`);
     const filter = page.locator('fieldset[data-fl-station-filter]');
     await expect(filter.locator('legend')).toHaveText('Station');
@@ -318,7 +302,7 @@ test.describe('the import line', () => {
   });
 
   test('the review page of ilumnia-services shows its station, its Figma link, its actions and its history', async ({ page }) => {
-    const errors = collectErrors(page);
+    const errors = watchConsole(page, { failedResources: false });
     await page.goto(`/admin/fields-library/imports/${FILE_KEY}/ilumnia-services`);
     // An import with a preset reviews in its default preset's editor, on the panel's Review tab; the page is the full review.
     await expect(page.locator('[data-fl-line-station] [data-link="review"]')).toHaveAttribute('href', new RegExp(`/imports/${FILE_KEY}/ilumnia-services/[0-9a-f-]{36}\\?panel=review$`));
