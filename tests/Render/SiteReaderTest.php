@@ -127,6 +127,18 @@ describe('SiteReader::attribute', function () {
 
         expect($reader->read(null, '@global:fl_company.name'))->toBe('');
     });
+
+    it('reads an attribute a global set has only through its getter: its site\'s name, the nav\'s home link without a logo', function () {
+        $company = new class () {
+            public function getSite(): object
+            {
+                return (object) ['name' => 'Estudio Vela'];
+            }
+        };
+        $reader = new SiteReader(static fn (string $handle): ?object => $handle === 'fl_company' ? $company : null);
+
+        expect($reader->read(null, '@global:fl_company.site.name'))->toBe('Estudio Vela');
+    });
 });
 
 describe('SiteReader: an entry type a Matrix field aliases (Craft 5.6+)', function () {

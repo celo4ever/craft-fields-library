@@ -1,7 +1,8 @@
 {#-
   nav · the logo: the 'logoLink' node, a link to the home page holding the 'logo' node, which takes its own classes
   (the logo size, P7), never the link's (N18). The link has no colour of its own unless its node sets one: an inline
-  SVG logo drawn in currentColor takes the nav's text colour.
+  SVG logo drawn in currentColor takes the nav's text colour. Without a logo the link shows the company's name, else the
+  site's name, so it is never empty (WCAG 2.4.4).
   Inputs: c, p, fl, meta (the nav template's context).
 -#}
-{% include '_fl/_fragments/link.twig' with {c: c, fl: fl, meta: meta, id: 'logoLink', link: fl.link('/'), asset: p.logo, imageId: 'logo'} only %}
+{% include '_fl/_fragments/link.twig' with {c: c, fl: fl, meta: meta, id: 'logoLink', link: fl.link('/'), asset: p.logo, imageId: 'logo', label: p.companyName ?: p.siteName} only %}

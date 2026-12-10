@@ -202,6 +202,21 @@ describe('nav on the site', function () {
             ->and($html)->not->toContain('<script');
     });
 
+    it('names its home link with the company\'s name where there is no logo, else with the site\'s name (WCAG 2.4.4)', function (?string $name, FakeQuery $logo, string $text, int $images) {
+        $globals = fl_rc_nav_globals();
+        $globals['fl_company'] = new FakeElement(1, null, ['name' => $name, 'fl_logo' => $logo, 'site' => (object) ['name' => 'Vela']]);
+        $h = RenderHarness::make(['globals' => $globals]);
+        $x = fl_rd_dom((string) $h->engine->renderGlobal('nav', ['preset' => '474c3672-3f18-4571-b84d-56c24fb407c5']));
+        $link = $x->query('//nav/div/a[@href="/"]')->item(0);
+
+        expect(trim($link->textContent))->toBe($text)
+            ->and($link->getElementsByTagName('img')->length)->toBe($images);
+    })->with([
+        'no logo, a name' => ['Estudio Vela', new FakeQuery([]), 'Estudio Vela', 0],
+        'no logo, no name' => [null, new FakeQuery([]), 'Vela', 0],
+        'a logo' => ['Estudio Vela', new FakeQuery([new FakeAsset('/uploads/logo.png', 'Logo', null, 172, 47)]), '', 1],
+    ]);
+
     it('flattens each dropdown in the phone menu into its own link, or into its links when it has none', function () {
         $h = RenderHarness::make(['globals' => fl_rc_nav_globals()]);
         $preset = $h->presets->byUid('474c3672-3f18-4571-b84d-56c24fb407c5');

@@ -25,7 +25,8 @@
 // page scrolls, so its Scrolled look (a background, a blur, a shadow) and its Hidden on scroll look (a move up) are
 // the root's values in those states, and a nav that sets none stays as it is.
 //
-// Samples: 'logo' stands in for fl_company.fl_logo in the CP preview.
+// Samples: 'logo' stands in for fl_company.fl_logo in the CP preview. Without a logo, the home link shows the company's
+// name (fl_company.name), else the site's name.
 //
 // Logo (P7): the logo image is a node of its own, so a preset sizes it (a logo height, width auto) and a
 // logo of any size, or the preview placeholder, takes the size of a logo. It takes only its own classes,
@@ -223,6 +224,22 @@ return [
             'source' => '@global:fl_company.fl_logo',
             'placeholder' => ['sample' => 'logo', 'alt' => 'YourBrand'],
             'sample' => 'logo',
+        ],
+        // The home link's text where there is no logo: the company's name, as the footer's copyright holder, else the
+        // site's name, which Craft always has, so the link is never empty (WCAG 2.4.4).
+        'companyName' => [
+            'type' => 'text',
+            'label' => 'Company name',
+            'source' => '@global:fl_company.name',
+            'placeholder' => 'YourBrand',
+            'node' => 'logoLink',
+        ],
+        'siteName' => [
+            'type' => 'text',
+            'label' => 'Site name',
+            'source' => '@global:fl_company.site.name',
+            'placeholder' => 'YourBrand',
+            'node' => 'logoLink',
         ],
         // The fl_nav items (P3-CONTRACTS §3.3): a Normal Link (fl_entry_normalLink: fl_link) or a Dropdown
         // Link (fl_dropdown_link: the fl_dropdown_header ContentBlock and the fl_link_collection items),

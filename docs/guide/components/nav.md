@@ -4,7 +4,7 @@ The header of every page: the logo, the menu with its dropdowns, and a button.
 
 It's a global, so every page shows it, and editors fill it in under **Globals › Library · Header**. The library ships it with 5 presets.
 
-It also shows what **Globals › Library · Company** holds: its logo.
+It also shows what **Globals › Library · Company** holds: its logo and company name.
 
 ## Presets
 

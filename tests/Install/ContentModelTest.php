@@ -7,8 +7,9 @@ use celo4ever\fieldslibrary\social\Networks;
 // The bundled content model (docs/specs/P5-INSTALL.md §2): consistent, ordered, free of the D14 leftovers, and
 // complete for what the component manifests read.
 
-// Element attributes a manifest source may read instead of a field (P3-CONTRACTS §3.3).
-const FL_IN_ATTRIBUTES = ['title', 'url', 'postDate', 'section.name', 'type.handle'];
+// Element attributes a manifest source may read instead of a field (P3-CONTRACTS §3.3); site.name is the element's site's
+// name, which the nav's home link shows without a logo or a company name.
+const FL_IN_ATTRIBUTES = ['title', 'url', 'postDate', 'section.name', 'type.handle', 'site.name'];
 
 // Pre:  none
 // Post: returns the bundled model, loaded once

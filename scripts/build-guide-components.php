@@ -208,9 +208,15 @@ $page = static function (string $handle, array $manifest, array $list) use ($mod
 
     $md = ["# {$name}", '', (string) ($manifest['description'] ?? ''), '', $where];
     $others = [];
+    // What another global set holds: a field of its own, never an attribute read through it (the site's name).
     foreach ($manifest['props'] as $prop) {
-        if (preg_match('/^@global:(\w+)\./', (string) ($prop['source'] ?? ''), $m) === 1 && ($from === null || $model->uidOf(ContentModel::GLOBAL_SETS, $m[1]) !== $from[1])) {
-            $others[(string) $model->item(ContentModel::GLOBAL_SETS, (string) $model->uidOf(ContentModel::GLOBAL_SETS, $m[1]))['name']][] = strtolower((string) $prop['label']);
+        if (preg_match('/^@global:(\w+)\.(\w+)/', (string) ($prop['source'] ?? ''), $m) !== 1) {
+            continue;
+        }
+        $other = (string) $model->uidOf(ContentModel::GLOBAL_SETS, $m[1]);
+        $fields = array_column($model->layoutFields(ContentModel::GLOBAL_SETS, $other), 'handle');
+        if (($from === null || $other !== $from[1]) && in_array($m[2], $fields, true)) {
+            $others[(string) $model->item(ContentModel::GLOBAL_SETS, $other)['name']][] = strtolower((string) $prop['label']);
         }
     }
     foreach ($others as $other => $labels) {
