@@ -172,6 +172,8 @@ On the shipped presets (2026-12-10):
 
 The roots of content, CTA, entries, form, the feature cards and most carousels are centred with no width of their own (`maxWidth: section`, `centerX: auto`). In the Section's module column they are sized by their content, so their images stay at `100vw`.
 
+**In the browser,** `S-media-density` (read-only, on the E2E fixture site) checks every `<img>` with a srcset on the fixture's pages on four screens: 390 px at 3x, 1280 and 1440 px at 2x, 1920 px at 1x. The width the browser takes from `sizes` covers the width the image is drawn at, cropping included, and the file it loads has the pixels that width needs at the screen's density up to 2x, unless the original is narrower.
+
 **Backgrounds.** A CSS background reads no srcset. An entry's background image (`BackgroundView`) and a preset's own `bg.image` and `bg.hover` (`NodeClasses::bgStyle()`) each take one URL: the ladder's widest entry, as WebP (`AssetView::backgroundUrl()`).
 
 **Unchanged.** These keep their own URL and get no srcset:
