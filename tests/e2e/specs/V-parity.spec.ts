@@ -1,8 +1,9 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, test, type ConsoleMessage, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { pick, rows } from '../select-menu';
+import { watchConsole } from '../console-errors';
 
 // Verifier P4 (P4-CONTRACTS §10), READ-ONLY: the EI §3 parity rows and EI §4 quirks that the other specs do
 // not observe, checked live in the CP. Edits stay in the page's store and are undone or dropped with the
@@ -30,21 +31,6 @@ async function shot(page: Page, name: string): Promise<void> {
   if (shots !== null) {
     await page.screenshot({ path: `${shots}/V-${name}.png` });
   }
-}
-
-/**
- * @pre none.
- * @post Returns the console errors, page errors and reconcile warnings of the page and its frames.
- */
-function watch(page: Page): string[] {
-  const problems: string[] = [];
-  page.on('console', (message: ConsoleMessage) => {
-    if ((message.type() === 'error' && !/Failed to load resource/.test(message.text())) || message.text().includes('Preview reconcile')) {
-      problems.push(`${message.type()}: ${message.text()}`);
-    }
-  });
-  page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`));
-  return problems;
 }
 
 /**
@@ -151,7 +137,7 @@ test.beforeEach(async ({ page }) => {
 
 test.describe('shell and tree (E1, E4, E5, E6, E7, E12, E71, Q37)', () => {
   test('three panes at 260/340 px, pane toggles and Expand, tree section collapse', async ({ page }) => {
-    const problems = watch(page);
+    const problems = watchConsole(page, { failedResources: false, reconcile: true });
     await openEditor(page, 'hero', HERO_SPLIT);
     expect(Math.round((await page.locator('#fl-ed-tree').boundingBox())!.width)).toBe(260);
     expect(Math.round((await page.locator('#fl-ed-panel').boundingBox())!.width)).toBe(340);
@@ -209,7 +195,7 @@ test.describe('shell and tree (E1, E4, E5, E6, E7, E12, E71, Q37)', () => {
   });
 
   test('tree hover outlines the frame node; frame hover marks the tree row; a frame click reveals both collapsed panes (E12, E71, Q37)', async ({ page }) => {
-    const problems = watch(page);
+    const problems = watchConsole(page, { failedResources: false, reconcile: true });
     await openEditor(page, 'hero', HERO_SPLIT);
     await page.locator('#fl-ed-tree [role="treeitem"][data-node-id="heading.title"]').hover();
     await expect.poll(() => overlayCount(page, 'hover')).toBe(1);
@@ -501,7 +487,7 @@ test.describe('preview (E61–E79, Q15–Q19, Q29, Q34, Q35, Q36, Q10)', () => {
   });
 
   test('base tab at 390 px; every tab at its real width, scaled to fit; zoom 25–200 and Fit; pan and auto height; the view never dirties (E64–E67, Q15, Q15b, Q16, Q17, P7)', async ({ page }) => {
-    const problems = watch(page);
+    const problems = watchConsole(page, { failedResources: false, reconcile: true });
     await openEditor(page, 'hero', HERO_SPLIT);
     const iframe = page.locator('iframe[data-fl-frame]');
     await expect(page.locator('.fl-bps__tab[data-bp="base"]')).toHaveAttribute('aria-pressed', 'true');

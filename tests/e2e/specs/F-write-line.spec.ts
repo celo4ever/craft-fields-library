@@ -3,6 +3,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { pick } from '../select-menu';
+import { watchConsole } from '../console-errors';
 
 // F write-mode specs of the import line (docs/figma/ASSEMBLY-LINE.md §7): «Check Figma» on the imports table, and
 // on ilumnia-services' review page «Check automatically», two problems a person reports, shown by target with their
@@ -32,21 +33,6 @@ async function shot(page: Page, name: string): Promise<void> {
   if (shots !== null) {
     await page.screenshot({ path: `${shots}/${name}.png`, fullPage: true });
   }
-}
-
-/**
- * @pre none.
- * @post Returns the page's console errors and page errors, collected from now on.
- */
-function collectErrors(page: Page): string[] {
-  const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  page.on('console', (message) => {
-    if (message.type() === 'error' && !/Failed to load resource/.test(message.text())) {
-      errors.push(message.text());
-    }
-  });
-  return errors;
 }
 
 test('«Check Figma» syncs the file: busy while it runs, then the notice says what it read and the chips follow', async ({ page }) => {
@@ -91,7 +77,7 @@ test('a person reports two problems on the review page: one for the preset edito
 });
 
 test('the review page shows the open problems by target, each with its links, and refuses Ok while one is open', async ({ page }) => {
-  const errors = collectErrors(page);
+  const errors = watchConsole(page, { failedResources: false });
   await page.goto(REVIEW);
   const review = page.locator('[data-fl-review]');
   const open = review.locator('[data-fl-problems] [data-problem][data-status="open"]');
@@ -106,7 +92,7 @@ test('the review page shows the open problems by target, each with its links, an
 });
 
 test('a problem\'s editor link opens the preset editor on its element, at its breakpoint', async ({ page }) => {
-  const errors = collectErrors(page);
+  const errors = watchConsole(page, { failedResources: false });
   await page.goto(REVIEW);
   // The spec's own preset problem names an element and a breakpoint; another open problem may name neither.
   const link = page.locator('[data-fl-problems] [data-problem][data-status="open"]').filter({ hasText: PRESET_PROBLEM }).locator('[data-link="editor"]');
@@ -130,7 +116,7 @@ test('a problem\'s editor link opens the preset editor on its element, at its br
 });
 
 test('the editor of an import reviews it in its panel: Design | Review, the tree\'s marks, an element\'s problems, the others', async ({ page }) => {
-  const errors = collectErrors(page);
+  const errors = watchConsole(page, { failedResources: false });
   await page.goto(`/admin/fields-library/imports/${FILE_KEY}/ilumnia-services/da92d1a4-f1c1-43f2-858d-c08f56d542ac`);
   await expect(page.locator('[data-action="save"]')).toBeVisible();
   const tabs = page.locator('#fl-ed-panel [role="tablist"][aria-label="Panel"] [role="tab"]');
