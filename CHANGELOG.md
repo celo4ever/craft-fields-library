@@ -2,10 +2,11 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
-## Unreleased
+## 1.6.0 - 2026-12-10
 
 ### Added
 - **`install/frontend` sets up the dev server and a build without a database.** The starter's `config/vite.php` and `vite.config.js` use Vite's dev server in development while `VITE_DEV_SERVER` is true, on the port of the page's scheme under DDEV, and in a DDEV project the command also writes `.ddev/config.vite.yaml`, which starts the dev server with the project and turns it on. The starter's `package.json` gains `build:deploy`, which runs Vite alone on the committed files for a host that builds before the database can be reached. On a site that already has these files, the command lists what each one lacks.
+- **The header's `companyName` and `siteName` props**, the text of its home link where the site has no logo. A template override of the header can print them.
 
 ### Fixed
 - **The header's home link has a name before the site has a logo.** With no logo in **Globals › Library · Company**, the library's header left its link to the home page empty, which screen readers announce as a bare link and accessibility checkers report on every page (WCAG 2.4.4). It now shows the company's name, as the footer's copyright does, or, until that is filled in, the site's name from Craft's sites settings. A site with a logo sees no change.

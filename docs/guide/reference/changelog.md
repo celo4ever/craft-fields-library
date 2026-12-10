@@ -2,6 +2,13 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
+## 1.6.0 — 2026-12-10
+
+A new site starts with the dev server ready, and its header is accessible before it has a logo.
+
+- **`install/frontend` sets up the dev server.** In development the starter's Vite config uses the dev server while `VITE_DEV_SERVER` is true, and in a DDEV project the command also writes `.ddev/config.vite.yaml`, so the dev server starts with the project. The starter's `package.json` gains `build:deploy`, a build that needs no database, for a host that builds before it can reach one. On a site that already has these files, the command lists what each one lacks. See [Develop with the dev server](../getting-started/installation.md#develop-with-the-dev-server).
+- **The header's home link has a name before the site has a logo.** With no logo in **Globals › Library · Company**, the link to the home page was empty, which screen readers announce as a bare link. It now shows the company's name, or until that is filled in the site's name. A template override of the header gets both as the `companyName` and `siteName` props.
+
 ## 1.5.0 — 2026-12-10
 
 A page with looping videos loads faster and shows them sharp.
