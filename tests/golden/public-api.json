@@ -1344,6 +1344,8 @@
             "category": "globals",
             "props": [
                 "logo",
+                "companyName",
+                "siteName",
                 "items",
                 "items.type",
                 "items.link",

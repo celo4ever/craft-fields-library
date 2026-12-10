@@ -203,11 +203,13 @@ it('declares the preview states, labelled, with the nodes that reveal them: the 
     ])->and(fl_nav()->previewStateKeys())->toBe(['dropdownOpen', 'mobileMenuOpen', 'mobileDropdownOpen']);
 });
 
-it('reads its props from the globals, and the nav item sub-props relative to one fl_nav item', function () {
+it('reads its props from the globals (the site\'s name through the Company global\'s site), and the nav item sub-props relative to one fl_nav item', function () {
     $props = fl_nav()->props();
 
     expect(fl_mf_prop_shape(fl_nav()))->toBe([
         'logo' => ['asset', '@global:fl_company.fl_logo'],
+        'companyName' => ['text', '@global:fl_company.name'],
+        'siteName' => ['text', '@global:fl_company.site.name'],
         'items' => ['blocks', '@global:fl_global_nav.fl_nav'],
         'items.type' => ['text', 'type.handle'],
         'items.link' => ['link', 'fl_link'],
@@ -226,6 +228,8 @@ it('previews its placeholders, keyed by sub-prop', function () {
 
     expect(fl_mf_placeholders(fl_nav()))->toBe([
         'logo' => ['sample' => 'logo', 'alt' => 'YourBrand'],
+        'companyName' => 'YourBrand',
+        'siteName' => 'YourBrand',
         'items' => [
             $link('Home'),
             $link('About'),

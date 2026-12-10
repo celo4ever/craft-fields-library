@@ -124,7 +124,7 @@ The nav and the footer aren't part of any one page, because every page shows the
 
 - **Library · Header**: the menu's links, its button, and its preset. How a dropdown shows in the phone menu, opening its links or becoming a link, is its preset's **Dropdowns on phones**.
 - **Library · Footer**: a short description, columns of links, legal links, and its preset; for the presets that show them, an image, and a form with its title and text.
-- **Library · Company**: your logo, name, phone, email and address, your **Favicon** (the icon a browser shows in its tab), and your social links. The footer's contact, in the presets that show one, shows the phone, the email and the address.
+- **Library · Company**: your logo, name, phone, email and address, your **Favicon** (the icon a browser shows in its tab), and your social links. The footer's contact, in the presets that show one, shows the phone, the email and the address. Until you add a logo, the header's link to the home page shows your name, or the site's name from **Settings › Sites** while the name is empty.
 
 Your social links are in **Library · Company**, on its **Socials** tab. For each one, choose its **Network**, such as Facebook, Instagram, LinkedIn, X, YouTube or TikTok, and paste its **Link**. The footer shows the network's icon, in the colours of its preset. For a network the list doesn't have, choose **Other — upload its icon** and upload it in **Own icon**.
 

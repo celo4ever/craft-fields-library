@@ -2,6 +2,11 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Fixed
+- **The header's home link has a name before the site has a logo.** With no logo in **Globals › Library · Company**, the library's header left its link to the home page empty, which screen readers announce as a bare link and accessibility checkers report on every page (WCAG 2.4.4). It now shows the company's name, as the footer's copyright does, or, until that is filled in, the site's name from Craft's sites settings. A site with a logo sees no change.
+
 ## 1.5.0 - 2026-12-10
 
 ### Added

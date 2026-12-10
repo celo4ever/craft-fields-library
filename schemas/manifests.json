@@ -69462,6 +69462,30 @@
                     "fragment": null,
                     "node": null
                 },
+                "companyName": {
+                    "type": "text",
+                    "label": "Company name",
+                    "source": "@global:fl_company.name",
+                    "placeholder": "YourBrand",
+                    "sample": null,
+                    "resolver": null,
+                    "fragment": null,
+                    "node": [
+                        "logoLink"
+                    ]
+                },
+                "siteName": {
+                    "type": "text",
+                    "label": "Site name",
+                    "source": "@global:fl_company.site.name",
+                    "placeholder": "YourBrand",
+                    "sample": null,
+                    "resolver": null,
+                    "fragment": null,
+                    "node": [
+                        "logoLink"
+                    ]
+                },
                 "items": {
                     "type": "blocks",
                     "label": "Navigation",
