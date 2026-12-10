@@ -20,7 +20,8 @@ use celo4ever\fieldslibrary\render\views\AssetView;
 //   or the viewport;
 // - an image that covers its box is drawn as wide as its height times its file's ratio when that is wider: its height
 //   in px or rem, in vh (a range of its own below the matching aspect ratio), from its aspect ratio, from its absolute
-//   box, or, unknown, the viewport's height;
+//   box, or, unknown, the viewport's height and never less than 100vw, the value every image had, since such a box may
+//   be taller than the viewport;
 // - a flex item of a column with a height of its own keeps a natural width of at least that height times its ratio, so
 //   the flex layout never squeezes it below that height (Area's hero image);
 // - a scale (a hover zoom) widens what is drawn.
@@ -183,6 +184,10 @@ final class SlotWidths
         $bound = [$width, 0.0];
         if ($fit === 'object-cover') {
             $bound = $this->atLeast($bound, $height ?? new SlotLength(vh: 100), $ratio, $range);
+            if ($height === null) {
+                // A box of unknown height may be taller than the viewport: never less than the value every image had.
+                $bound[0] = $this->max($bound[0], new SlotLength(vw: 100), $range);
+            }
         }
         $declared = $this->dimension($style, self::HEIGHTS, $range);
         if ($ctx['inner'] === 'flex' && $ctx['direction'] === 'column' && $declared !== null && $declared !== ['word', 'auto'] && $position !== 'absolute' && $position !== 'fixed') {
@@ -732,7 +737,7 @@ final class SlotWidths
 
     // Pre:  $bounds holds each range's bound, null where it has none
     // Post: returns the `sizes` attribute: each range's entries, widest range first, a range left out when it equals the
-    //       one below it
+    //       one below it, and an entry left out before the last when it gives the last's length
     private function sizes(array $bounds): string
     {
         $entries = array_map(static fn (?array $bound): array => $bound === null ? [['', '100vw']] : self::entries($bound), $bounds);
@@ -743,12 +748,15 @@ final class SlotWidths
             }
             $from = $range === 0 ? '' : '(min-width: ' . rtrim(rtrim(number_format($this->ranges[$range]['from'] / SlotLength::REM, 3, '.', ''), '0'), '.') . 'rem)';
             foreach ($entries[$range] as [$condition, $length]) {
-                $media = implode(' and ', array_filter([$from, $condition]));
-                $parts[] = $media === '' ? $length : "{$media} {$length}";
+                $parts[] = [implode(' and ', array_filter([$from, $condition])), $length];
             }
         }
+        // Where an entry before the last gives the last's length, what it matches falls to the last unchanged.
+        while (count($parts) > 1 && $parts[count($parts) - 2][1] === $parts[count($parts) - 1][1]) {
+            array_splice($parts, -2, 1);
+        }
 
-        return implode(', ', $parts);
+        return implode(', ', array_map(static fn (array $part): string => $part[0] === '' ? $part[1] : "{$part[0]} {$part[1]}", $parts));
     }
 
     // Pre:  $bounds as sizes()
