@@ -161,9 +161,17 @@ describe('a slot\'s widths', function () {
             ->toBe('(min-width: 80rem) and (max-height: 1173px) 1232px, (min-width: 80rem) 105vh, (max-aspect-ratio: 21/20) 105vh, 100vw');
     });
 
-    it('draws a covering image of an unknown height as wide as the viewport\'s height times its ratio', function () {
+    it('draws a covering image of an unknown height as wide as the viewport\'s height times its ratio, and never narrower than 100vw', function () {
         expect(fl_sw_hero(['imageWidth' => 'full', 'containerDisplay' => 'flex'], ['imageWidth' => '1/2', 'objectFit' => 'cover']))
-            ->toBe('(min-width: 80rem) and (max-height: 410px) 616px, (min-width: 80rem) 150vh, (max-aspect-ratio: 3/1) 150vh, 50vw');
+            ->toBe('(max-aspect-ratio: 3/2) 150vh, 100vw');
+    });
+
+    it('keeps 100vw, the value every image had, for the footer\'s split image, whose box is as high as the footer\'s content', function () {
+        // From lg the panel is 2/5 of the footer's row and stretched to its height: the image would bound at 40vw.
+        $preset = ShippedPresetSource::shipped()->byHandle('footer', 'split-image');
+
+        expect(fl_sw_sizes('footer', 'split-image', 'image', [], nodes: $preset?->settings['nodes']))
+            ->toBe(['sizes' => '(min-width: 64rem) and (max-aspect-ratio: 3/2) 150vh, 100vw', 'widest' => null]);
     });
 
     it('keeps a flex column\'s image of a fixed height at least that height times its ratio wide, so it is never squeezed (Area\'s hero)', function () {
