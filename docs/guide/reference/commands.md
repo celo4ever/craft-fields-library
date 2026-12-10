@@ -38,7 +38,7 @@ Run `php craft up` after it on every environment, because there it converts that
 
 ### `install/frontend`
 
-The `install/frontend` command writes the files a new site's front end needs, copied from the plugin's starter files wherever the site doesn't have them yet. Those files are `package.json`, `vite.config.js` and `config/vite.php`, `src/css/app.css` and `src/js/app.js`, and the `_layout`, `_page` and `_post` templates:
+The `install/frontend` command writes the files a new site's front end needs, copied from the plugin's starter files wherever the site doesn't have them yet. Those files are `package.json`, `vite.config.js` and `config/vite.php`, `src/css/app.css` and `src/js/app.js`, and the `_layout`, `_page` and `_post` templates. In a DDEV project it also writes `.ddev/config.vite.yaml`, which starts Vite's dev server with the project:
 
 ```bash
 php craft fields-library/install/frontend

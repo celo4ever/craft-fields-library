@@ -21,6 +21,8 @@ npm run build
 
 The `db/backup` command saves the database to `storage/backups/`, so you can go back to it if the deploy goes wrong. The `craft up` command runs pending migrations, the plugin's included, and applies Project Config, so the server ends up with exactly the presets and Brand you committed.
 
+If your host builds the site in a step of its own, before the database can be reached, run `npm run build:deploy` there instead of `npm run build`. It builds from the four files you committed.
+
 A component of your own or an import that lost an element, or a list, keeps the content production holds in it. Development only checks its own content, so `craft up` checks production's as it applies the change. When an element taken off holds content there, `craft up` stops before it changes anything and names the pages:
 
 ```text

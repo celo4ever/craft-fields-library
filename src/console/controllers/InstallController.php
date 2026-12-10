@@ -132,9 +132,10 @@ class InstallController extends Controller
             $project[$file] = is_file("{$root}/{$file}") ? (string) file_get_contents("{$root}/{$file}") : null;
         }
         $plugin = is_dir("{$root}/" . FrontendStarter::PLUGIN) ? FrontendStarter::PLUGIN : SourceList::relative($root, dirname(__DIR__, 3));
+        $ddev = is_file("{$root}/.ddev/config.yaml");
 
         $counts = [];
-        foreach (FrontendStarter::plan($starter, $project, $plugin) as $row) {
+        foreach (FrontendStarter::plan($starter, $project, $plugin, $ddev) as $row) {
             if ($row['action'] === FrontendStarter::CREATE && !$this->dryRun) {
                 FileHelper::writeToFile("{$root}/{$row['what']}", (string) $row['content']);
             }
@@ -153,6 +154,9 @@ class InstallController extends Controller
         $summary = implode(', ', array_map(static fn (string $action, int $n): string => "{$action}: {$n}", array_keys($counts), $counts));
         $this->stdout(($this->dryRun ? 'Plan (dry run, nothing written)' : 'Front end done') . " — {$summary}\n", Console::FG_GREEN);
         $this->stdout("Next: npm install, then npm run build where php craft runs (in DDEV, ddev npm run build), then php craft fields-library/css/verify.\n");
+        $this->stdout($ddev
+            ? "The dev server starts with the project after ddev restart.\n"
+            : "To work with the dev server, run npm run dev with VITE_DEV_SERVER=true in .env.\n");
 
         return ExitCode::OK;
     }
