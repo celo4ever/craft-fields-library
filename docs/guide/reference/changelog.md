@@ -2,6 +2,14 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
+## 1.5.0 — 2026-12-10
+
+A page with looping videos loads faster and shows them sharp.
+
+- **A loop downloads only when a visitor scrolls near it.** Before, every loop on a page and its poster downloaded with the page, seen or not. Now a loop loads as it comes within half a screen of the window, plays, and pauses out of view. A visitor who asks for reduced motion sees its poster and downloads no video until they press play.
+- **A loop's poster is as sharp as its box needs.** In the page's first block the poster comes with the page, so the first screen shows it at once. Further down it loads with its loop, at the size the loop's box takes on that screen, where it used to be 1024 px wide. [Video](runtime.md#video) lists the two hooks that carry its sizes, `data-fl-video-poster` and `data-fl-video-ratio`.
+- **A video with a poster has its size before it loads.** Craft records no width or height for an uploaded video, so its box grew once the file arrived. It now takes its poster's size from the start.
+
 ## 1.4.0 — 2026-12-07
 
 You can now delete what an import brought from the Imports pages.
