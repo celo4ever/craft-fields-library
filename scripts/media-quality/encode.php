@@ -31,8 +31,8 @@ const QUALITIES = [60, 65, 70, 75, 80, 82, 85, 88, 90, 92, 95, 98, 100];
 const JPEG_QUALITIES = [85, 90, 92, 95];
 
 // Pre:  $width > 0
-// Post: the widths a ladder up to 3840 delivers an image $width px wide at, as AssetView::widths() does over its
-//       ladder: the steps narrower than it, then its own width capped at the widest step
+// Post: every width AssetView::widths() may deliver an image $width px wide at, and the steps near its width that
+//       AssetView gives way to besides: the steps narrower than it, then its own width capped at the widest step
 function widths(int $width): array
 {
     $top = min($width, max(LADDER));

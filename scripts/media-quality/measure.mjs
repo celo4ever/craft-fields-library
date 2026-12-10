@@ -5,7 +5,8 @@
  * and each quality, decoded with libwebp's dwebp and scored with SSIMULACRA2 on this host against the pixels Craft
  * delivers losslessly (its WebP at quality 100, decoded the same way). A class's quality is the lowest at which every
  * one of its images scores at least the threshold at every width, its worst image deciding, never the average; the
- * report gives it at 90 ("very high quality": not told apart from the original side by side at 1:1), 85 and 80. A
+ * report gives it at 90 ("visually lossless": not told apart in a flicker test at 1:1), 85 ("excellent": not told
+ * apart flipping in place at 1:1, the threshold AssetView's qualities meet) and 80 ("very high": side by side). A
  * JPEG is a photo, anything else a graphic. An image in the corpus's stress/ folder is a stress test, a case built to
  * be the worst: it is reported on its own and decides no class.
  *
@@ -23,7 +24,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 
 const run = promisify(execFile);
-export const THRESHOLD = 90;
+export const THRESHOLD = 85;
 const THRESHOLDS = [90, 85, 80];
 const WORK = 'storage/media-quality';
 const COST_WIDTHS = [2560, 2880, 3840];
