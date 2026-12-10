@@ -120,6 +120,18 @@ The renderer delivers an image asset at the size and in the format its place in 
 
 **WebP.** Each transform is WebP when Craft's image driver writes WebP (`Images::getSupportsWebP()`), else in the image's own format. A transform gives only the width, so the height keeps the image's ratio, and Craft's default quality applies.
 
+**Quality, measured** (2026-12-09). What each WebP quality loses was measured through Craft's own transform: `scripts/media-quality/encode.php` runs `loadImage`, `setQuality`, `scaleAndCrop` and `saveAs` as `ImageTransforms::generateTransform()` does, and its WebP at quality 82 is byte for byte the file Craft writes. `scripts/media-quality/measure.mjs` scores each file with SSIMULACRA2 against the pixels Craft delivers losslessly. A class's score is its worst image at its worst width, never an average.
+- **The corpus:** 9 graphics (the Home's interface screenshots up to 3210 px, one in Display P3 and one with transparency, a code window, a gradient, a photo saved as PNG) and 5 photos (a kit's 1920 px fill and four photos of 5177 to 5920 px: foliage, a portrait, architecture, a night scene), each at every width of the ladder up to 3840 px that is not wider than itself; and a stress test, saturated text on saturated grounds, reported apart. ImageMagick 7.1.1-43, libwebp 1.5.0.
+- **Craft's default, quality 82:** graphics 72.7 at worst (median 82.3), photos 71.4 (median 76.5). That is «high quality» on SSIMULACRA2's scale, short of its 90, «very high quality, not told apart from the original side by side at 1:1».
+- **No lossy WebP reaches 90 for every image of a class:** graphics reach 86.5 and photos 88.1, at quality 98 with sharp YUV. Lossless WebP, which ImageMagick writes at quality 100, is the only one, at 2.87 times quality 82's weight for graphics and 6.87 for photos.
+- **The lowest quality for every image, sharp YUV on, and its weight against 82:** for 85, graphics 98 (×1.85) and photos 95 (×2.20); for 80, both 88 (×1.19 and ×1.39). Without sharp YUV, 85 needs lossless for both classes, and 80 needs lossless for graphics and 95 (×2.11) for photos.
+- **Sharp YUV** is libwebp's sharp RGB to YUV conversion. At quality 98 it raises the worst score by 6.9 for photos and 8.9 for graphics, and on the stress test at 82 from −38.6 to 50.6, for up to 9 % more weight per image (23 % on the stress test). Craft cannot set it: Imagine passes WebP only its quality and lossless, nothing runs between the load and the save, and `ImageTransformer::EVENT_TRANSFORM_IMAGE` arrives with the file written, so applying it takes a second encode.
+- **Near-lossless WebP** cannot be reached through ImageMagick, which has no setting for it.
+- **Colour profiles** stay in every WebP (Craft's `preserveImageColorProfiles`): the Display P3 screenshot's and three photos'.
+- **The cost of the widest step,** 3840 px from a 5920 px photo: 465 MB of peak memory (ImageMagick allocates outside PHP's `memory_limit`), 0.65 s to encode at 82, 1 s with sharp YUV, 6 s lossless.
+
+These numbers choose the quality a later version applies; until then Craft's default applies.
+
 **Where it sits.** `RenderEngine` knows where each image sits in the page, and every `<img>` decodes off the main thread (`decoding="async"`):
 
 | Place | Loading | `sizes` |
