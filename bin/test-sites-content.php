@@ -1,13 +1,16 @@
 <?php
 // Seeds a test site of bin/test-sites from inside it (ddev exec php): a page of the Pages section whose one Section,
 // titled and anchored so a Table of contents lists it, holds a block of every type the Modules field offers, each on
-// its default preset, with its required fields, its title where it has one and one item in each list, and a post. It reads the content model from Craft, so a module
-// the plugin adds is seeded too. Prints what it made as JSON: the page's and the post's URI and the blocks' titles,
-// which the smoke looks for on the page.
+// its default preset, with its required fields, its title where it has one and one item in each list, a post, and the
+// Company global's name, which the footer prints. It reads the content model from Craft, so a module the plugin adds is
+// seeded too. Prints what it made as JSON: on every site, its home, the page and the post, each with the texts the
+// smoke looks for on it.
 
 declare(strict_types=1);
 
+use craft\base\Element;
 use craft\elements\Entry;
+use craft\elements\GlobalSet;
 use craft\fields\ContentBlock;
 use craft\fields\Date;
 use craft\fields\Link;
@@ -84,14 +87,14 @@ function values(EntryType $type, string $text, int $depth): array
     return $values + titleValue($layout, $text);
 }
 
-// Pre:  an entry, saved or not
+// Pre:  an element, saved or not
 // Post: true when Craft saved it; else its errors printed as the script's JSON, and the script ends with 1
-function save(Entry $entry): bool
+function save(Element $element): bool
 {
-    if (Craft::$app->getElements()->saveElement($entry)) {
+    if (Craft::$app->getElements()->saveElement($element)) {
         return true;
     }
-    echo json_encode(['ok' => false, 'entry' => $entry->title, 'errors' => $entry->getErrors()], JSON_PRETTY_PRINT), "\n";
+    echo json_encode(['ok' => false, 'element' => (string) $element, 'errors' => $element->getErrors()], JSON_PRETTY_PRINT), "\n";
     exit(1);
 }
 
@@ -141,4 +144,29 @@ $post = new Entry([
 $post->setFieldValue('fl_simple_rich_text', 'A test post, its body one paragraph.');
 save($post);
 
-echo json_encode(['ok' => true, 'page' => $page->uri, 'post' => $post->uri, 'titles' => $titles], JSON_PRETTY_PRINT), "\n";
+// The name does not translate, so every site's footer shows it: a site whose pages lack it reads no global set.
+$company = GlobalSet::find()->handle('fl_company')->one();
+if ($company === null) {
+    echo json_encode(['ok' => false, 'errors' => ['the Company global set is not installed']]), "\n";
+    exit(1);
+}
+$company->setFieldValue('name', 'Test company');
+save($company);
+
+// The page and the post on every site, by their URI there: one missing from a site is a section without settings for
+// it, which the plugin's install gives every site that exists.
+$paths = [];
+foreach (Craft::$app->getSites()->getAllSites() as $site) {
+    $base = rtrim((string) parse_url((string) $site->getBaseUrl(), PHP_URL_PATH), '/') . '/';
+    $paths[] = ['path' => $base, 'expect' => []];
+    foreach ([[$page, array_values($titles)], [$post, ['Test post']]] as [$entry, $expect]) {
+        $uri = Entry::find()->id($entry->id)->siteId($site->id)->status(null)->one()?->uri;
+        if ($uri === null) {
+            echo json_encode(['ok' => false, 'errors' => ["{$entry->title} is not on the site {$site->handle}"]]), "\n";
+            exit(1);
+        }
+        $paths[] = ['path' => $base . $uri, 'expect' => [...$expect, 'Test company']];
+    }
+}
+
+echo json_encode(['ok' => true, 'paths' => $paths], JSON_PRETTY_PRINT), "\n";
