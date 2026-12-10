@@ -2,7 +2,8 @@
 # The test sites (docs/internal/records/MAINTENANCE.md §7): customer sites built from nothing on DDEV, each installing
 # the candidate's Composer archive (git archive of <ref>, less what .gitattributes marks export-ignore) the way the
 # guide's installation does, seeded with a block of every module (bin/test-sites-content.php), then checked: every
-# step, Project Config, the pages, the logs and a browser smoke (tests/e2e/smoke-site.mjs). fl-upgrade installs the
+# step, Project Config, the pages of every site, the logs and a browser smoke (tests/e2e/smoke-site.mjs). A site with
+# "sites" gets those languages before the plugin is installed (bin/test-sites-sites.php). fl-upgrade installs the
 # last version published on Packagist first, then updates to the candidate as a customer does. The sites are
 # bin/test-sites.json. Each run recreates them, deleting only a project this script made (its marker in .made/ and
 # its DDEV name), one at a time, each stopped when done. Each step's output is in .logs/<site>/; the result is
@@ -88,45 +89,52 @@ craft_lowest() {
     ddev composer require "craftcms/cms:$constraint" -W --no-interaction &&
     ddev composer update craftcms/cms -W --prefer-lowest --no-interaction
 }
+# Before the plugins, as a multilingual project does: the plugin's install enables its sections on the sites that exist.
+add_sites() {
+  cp "$plugin/bin/test-sites-sites.php" .fl-test-sites.php && ddev exec php .fl-test-sites.php "$@" &&
+    ddev craft project-config/write
+}
 install_plugins() {
   local handle
   for handle in "$@" fields-library; do ddev craft plugin/install "$handle" --interactive=0 || return 1; done
 }
 config_clean() { ddev craft project-config/diff | tee /dev/stderr | grep -q 'No pending project config YAML changes'; }
+# The install's plan finds nothing to create once it ran, on every site; a site without CKEditor skips its rich text.
+plan_clean() { ddev craft fields-library/install/plan | tee /dev/stderr | { ! grep -E '^(create|error) '; }; }
+# Each page the content script lists, on every site.
+paths() { python3 -c 'import json,sys; [print(p["path"]) for p in json.load(open(sys.argv[1]))["paths"]]' "$logs/content.json"; }
 pages() {
   local path code body failed=0
-  for path in / "/$page_uri" "/$post_uri"; do
+  while read -r path; do
     body="$logs/page$(echo "$path" | tr '/' '_').html"
     code="$(curl -sk -o "$body" -w '%{http_code}' "https://$site.ddev.site$path")"
     if [ "$code" != 200 ] || grep -qE 'Twig\\Error|An error occurred|Internal Server Error' "$body"; then
       echo "$path: $code"; failed=1
     fi
-  done
+  done < <(paths)
   return "$failed"
 }
 logs_clean() { ! grep -hE '\.(ERROR|CRITICAL)\]' storage/logs/*.log 2>/dev/null | head -5 | grep .; }
 smoke() {
-  local expect
-  expect="$(python3 -c 'import json,sys; t=json.load(open(sys.argv[1])); print(json.dumps([{"path": "/"}, {"path": "/" + t["page"], "expect": list(t["titles"].values())}, {"path": "/" + t["post"], "expect": ["Test post"]}]))' "$logs/content.json")"
-  node "$plugin/tests/e2e/smoke-site.mjs" "https://$site.ddev.site/" "$logs/shots-$1" "$expect" | tee "$logs/smoke-$1.json"
+  node "$plugin/tests/e2e/smoke-site.mjs" "https://$site.ddev.site/" "$logs/shots-$1" \
+    "$(python3 -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1]))["paths"]))' "$logs/content.json")" | tee "$logs/smoke-$1.json"
 }
 content() {
   local status
   cp "$plugin/bin/test-sites-content.php" .fl-test-content.php &&
     ddev exec php .fl-test-content.php >"$logs/content.json"; status=$?
   cat "$logs/content.json"
-  [ "$status" = 0 ] &&
-    page_uri="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["page"])' "$logs/content.json")" &&
-    post_uri="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["post"])' "$logs/content.json")"
+  [ "$status" = 0 ]
 }
 checks() {
   step "config-$1" config_clean && step "pages-$1" pages && step "logs-$1" logs_clean && step "smoke-$1" smoke "$1"
 }
 
 build() {
-  local php database craft plugins upgrade packages=() handles=() i
+  local php database craft plugins languages upgrade packages=() handles=() i
   php="$(conf "$site" php)" database="$(conf "$site" database)" craft="$(conf "$site" craft)"
   read -ra plugins <<<"$(conf "$site" plugins)"
+  read -ra languages <<<"$(conf "$site" sites)"
   upgrade="$(conf "$site" upgrade)"
   for ((i = 0; i < ${#plugins[@]}; i += 2)); do packages+=("${plugins[i]}"); handles+=("${plugins[i + 1]}"); done
   dir="$root/$site" logs="$root/.logs/$site"
@@ -136,7 +144,8 @@ build() {
   step ddev-config ddev_config "$php" "$database" && step ddev-start ddev start -y &&
     step craft-project ddev composer create-project craftcms/craft --no-interaction --no-scripts && step env-file cp -n .env.example.dev .env &&
     { [ "$craft" != lowest ] || step craft-lowest craft_lowest; } && step craft-version ddev composer show craftcms/cms &&
-    step craft-keys ddev craft setup/keys --interactive=0 && step env env_lines && step craft-install craft_install || return 1
+    step craft-keys ddev craft setup/keys --interactive=0 && step env env_lines && step craft-install craft_install &&
+    { [ ${#languages[@]} = 0 ] || step sites add_sites "${languages[@]}"; } || return 1
   if [ "$upgrade" = True ]; then
     [ -n "$last_tag" ] || { printf '%s\t%s\tfail\t0\tno published version before %s\n' "$site" previous "$sha" >>"$results"; return 1; }
     step require-previous ddev composer require "celo4ever/craft-fields-library:$last_tag" "${packages[@]}" -w --no-interaction || return 1
@@ -144,7 +153,7 @@ build() {
     step archive archive && step require ddev composer require "celo4ever/craft-fields-library:dev-candidate" "${packages[@]}" -w --no-interaction || return 1
   fi
   step plugins install_plugins "${handles[@]}" && step fl-install ddev craft fields-library/install --interactive=0 &&
-    step install-plan ddev craft fields-library/install/plan &&
+    step install-plan plan_clean &&
     step frontend ddev craft fields-library/install/frontend --interactive=0 && step npm-install ddev npm install &&
     step build ddev npm run build && step css-verify ddev craft fields-library/css/verify &&
     step content content && checks installed || return 1
