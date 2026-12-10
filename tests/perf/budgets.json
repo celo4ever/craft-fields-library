@@ -19,7 +19,8 @@
   "popups": "On 2026-11-26 every fixture page gained the site-wide popup of «Library · Popups» (docs/specs/POPUPS.md, S-popup), a closed dialog after the footer: /fixture-kit's database queries went from 158 to 163 (the set's Sections, the popup's heading and modules). Its budget went to 163 under the owner's standing word to take the recommended option; a site with no site-wide popup pays one query, the set's Sections.",
   "animation": "On 2026-11-26 the Animation field's input became an entry of its own (animation, docs/specs/ANIMATIONS.md): the paste box, the scene's preview and a Brand colour per scene colour, loaded wherever an entry shows the field. Measured as bundleBudget.test.ts counts it, 36.9 KB gzipped (Vue and the plugin's select it shares with the picker included); its limit by the rule (+10 %, rounded up), 41 KB, which the owner approved on 2026-11-26.",
   "templates": "On 2026-11-29 the Templates pages (docs/specs/PAGE-TEMPLATES.md §4.3) became an editor entry of their own: 52.4 KB gzipped with the chunks it shares (Vue, Pinia, the select menu and the dialog). Its limit follows the rule over that measure, 52.4 KB +10 %, rounded up: 58, which the owner approved on 2026-11-29.",
-  "loopsInView": "On 2026-12-09 the runtime's looping videos began to load as they near the viewport (roadmap video-loop-load-in-view, resources/runtime/HOOKS.md §10): an observer per document with loops, and the poster each loop's box needs chosen from its candidates, swapped in once decoded where a first block's poster stays on screen. The preview frame's entry, which bundles the runtime, went from 16.79 to 17.22 KB gzipped, over its limit of 17. Raised by the rule (+10 %, rounded up) to 19 KB, which the owner approves by merging its pull request."
+  "loopsInView": "On 2026-12-09 the runtime's looping videos began to load as they near the viewport (roadmap video-loop-load-in-view, resources/runtime/HOOKS.md §10): an observer per document with loops, and the poster each loop's box needs chosen from its candidates, swapped in once decoded where a first block's poster stays on screen. The preview frame's entry, which bundles the runtime, went from 16.79 to 17.22 KB gzipped, over its limit of 17. Raised by the rule (+10 %, rounded up) to 19 KB, which the owner approves by merging its pull request.",
+  "editorPreview": "On 2026-12-10 editor.library.previewMs measured 209, 214 and 240 ms (FL_PERF_MEASURE=1, three runs on a quiet host: no other DDEV project running), over its limit of 196, while editor.library.readyMs measured 750 to 781 within its 868 and the import editor's both within theirs; the 947 to 1033 ms readyMs of the 1.4.0 and 1.5.0 release checks were taken with the four test sites running. The preview's cold render of the hero preset on the fixture site (xhprof) took 114 ms, 69.5 of them in Twig's globals, which Craft builds before any template: SEOmatic's 41.5 (its meta containers look an element up by its URI and build its field layouts) and Craft's global sets' 26.5; the plugin's context, preset and compile some 40. The fixture site carries SEOmatic on purpose, to keep the plugin compatible with it. Set by the rule over the median, 214 ms ×1.5: 321, which the owner approved on 2026-12-10; readyMs keeps its limit."
  },
  "pages": {
   "/fixture-kit": {
@@ -45,7 +46,7 @@
  "editor": {
   "library": {
    "readyMs": 868,
-   "previewMs": 196
+   "previewMs": 321
   },
   "import": {
    "readyMs": 1324,

@@ -16,7 +16,7 @@ Roadmap `hc-performance` (2026-10-29). The reference site's pages and the CP edi
 
 - **Pages:** `/` on the dedicated E2E fixture site (`fields-library-e2e`, `tests/e2e/README.md`), since 2026-11-06 — fields-library-web itself carries no demo pages any more (`budgets.json`'s `e2eMigration` note). Its one page holds the menu/carousel/Tabs/forms kit the migrated specs need (`tests/e2e/scripts/seed-fixture-content.php`), not production content; §2's history below describes pages that existed on fields-library-web before that date and is kept as a record, not current state.
 - **When it runs.** `P-performance` is read-only and runs in the daily Chromium pass, from inside `fields-library-e2e`'s own nested plugin checkout (`FL_E2E_BASE_URL`/`FL_E2E_SITE_ROOT` set, `tests/e2e/README.md`). It is Chromium only: Firefox and WebKit have no CDP to emulate a phone. Every run writes `test-results/perf/report.json`, each value beside its limit.
-- **Changing a limit.** The limits are commitments, not a baseline: a limit changes by hand, in a commit that says why. `FL_PERF_MEASURE=1` runs the spec without its assertions, to measure from.
+- **Changing a limit.** The limits are commitments, not a baseline: a limit changes by hand, in a commit that says why. `FL_PERF_MEASURE=1` runs the spec without its assertions, to measure from. Each change keeps its reason in `budgets.json`'s notes, the editor preview's of 2026-12-10 among them: more than half of its server render is Twig's globals, SEOmatic's and Craft's global sets', which every template render builds first, so a site with SEOmatic pays them in every preview.
 
 ## 2. Before and after
 
