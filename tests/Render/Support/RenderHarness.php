@@ -2,6 +2,7 @@
 
 namespace celo4ever\fieldslibrary\tests\Render\Support;
 
+use celo4ever\fieldslibrary\brand\BrandModel;
 use celo4ever\fieldslibrary\controls\Registry;
 use celo4ever\fieldslibrary\controls\RegistryBuilder;
 use celo4ever\fieldslibrary\controls\TokenSets;
@@ -32,7 +33,8 @@ final class RenderHarness
     //       plugin (an ArrayFormProvider by default); $partials renders a block no component renders; $onFailure
     //       receives a site render's exception; $previewForms says whether a preview shows the plugin's real forms;
     //       $overridden(template) says whether the site overrides a component template (RenderEngine); $clock() the render
-    //       time (clock() by default); $slots resolves slot values (TemplateSlots)
+    //       time (clock() by default); $slots resolves slot values (TemplateSlots); $brand() the Brand model the image
+    //       sizes read (BrandModel::defaults() by default)
     // Post: the harness renders with the given collaborators
     public function __construct(
         public readonly ShippedPresetSource $presets,
@@ -53,6 +55,7 @@ final class RenderHarness
         ?\Closure $overridden = null,
         ?\Closure $clock = null,
         ?TemplateSlots $slots = null,
+        ?\Closure $brand = null,
     ) {
         $engine = null;
         $helper = static function () use (&$engine): FlHelper {
@@ -69,7 +72,7 @@ final class RenderHarness
             $imageTransforms,
             $addresses,
         );
-        $engine = new RenderEngine($library ?? self::library(), $presets, $assets, $this->templates, $reader, $listResolvers, $devMode, $forms ?? new ArrayFormProvider(), $partials, $onFailure, $previewForms, $overridden, $clock ?? self::clock(), $slots);
+        $engine = new RenderEngine($library ?? self::library(), $presets, $assets, $this->templates, $reader, $listResolvers, $devMode, $forms ?? new ArrayFormProvider(), $partials, $onFailure, $previewForms, $overridden, $clock ?? self::clock(), $slots, $brand ?? static fn (): array => BrandModel::defaults());
         $this->engine = $engine;
     }
 
@@ -96,6 +99,7 @@ final class RenderHarness
             $options['overridden'] ?? null,
             $options['clock'] ?? null,
             $options['slots'] ?? null,
+            $options['brand'] ?? null,
         );
     }
 

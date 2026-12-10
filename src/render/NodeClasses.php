@@ -281,6 +281,29 @@ final class NodeClasses
     }
 
     // Pre:  none
+    // Post: returns the ids of the nodes around node $id, its parent first, as the manifest nests them
+    public function ancestors(string $id): array
+    {
+        return $this->definition->ancestorsOf($this->variant, $id);
+    }
+
+    // Pre:  none
+    // Post: returns node $id's settings as its classes are compiled from them: the stored ones ('style', 'extra', …)
+    //       with 'ref' its effective style reference (StyleRefs::effectiveRef(), null for none); null for an unknown
+    //       node or one whose style does not compile, which renders without classes
+    public function settingsOf(string $id): ?array
+    {
+        $node = $this->definition->node($this->variant, $id);
+        if ($node === null || ($this->get($id) === '' && isset($this->errors[$id]))) {
+            return null;
+        }
+        $settings = $this->settings['nodes'][$id] ?? [];
+        $settings = is_array($settings) ? $settings : [];
+
+        return ['ref' => $this->refs->effectiveRef($node, $settings)] + $settings;
+    }
+
+    // Pre:  none
     // Post: returns the compiled class string of node $id ('' for an unknown node or one that does not
     //       compile), computed once
     public function get(string $id): string
