@@ -24,6 +24,8 @@ use celo4ever\fieldslibrary\render\views\AssetView;
 //   be taller than the viewport;
 // - a flex item of a column with a height of its own keeps a natural width of at least that height times its ratio, so
 //   the flex layout never squeezes it below that height (Area's hero image);
+// - a background layer's image fits its box as its holder's background (NodeClasses::bgLayer()): covering it, or
+//   contained;
 // - a scale (a hover zoom) widens what is drawn.
 // The component's root is taken to sit in a column that stretches it, as the Section's modules do. Free classes, a
 // style reference or a style that no longer compiles leave every range at 100vw; a node sized by its content, a state
@@ -101,6 +103,12 @@ final class SlotWidths
                 return ['sizes' => '100vw', 'widest' => null];
             }
             $nodes[] = ['tag' => (string) $classes->tag($node), 'style' => is_array($settings['style'] ?? null) ? $settings['style'] : []];
+        }
+        // A background layer's image fits as its holder's background would, whatever the layer's own fit.
+        $holder = $classes->ancestors($id)[0] ?? null;
+        $layer = $holder === null ? null : $classes->bgLayer($holder);
+        if ($layer !== null && $layer['id'] === $id) {
+            $nodes[count($nodes) - 1]['style'] = $layer['style'] + $nodes[count($nodes) - 1]['style'];
         }
         $ratio = $asset->width !== null && $asset->height !== null ? $asset->width / $asset->height : null;
         $bounds = [];

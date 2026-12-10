@@ -11,8 +11,10 @@ namespace celo4ever\fieldslibrary\render\views;
 // binding of the background image to it (binding(), the registry's system bgImage), since a bg-[url('…')] class is
 // unique per asset URL and no build could compile it (fix N1); its size, position and repeat are the node's values.
 // A video asset is neither: a CSS background cannot play it, so hasVideo() makes the templates render
-// _fragments/background-video.twig under the content, in the stacking context the node's own values give it. An image
-// is one URL, AssetView::backgroundUrl(): a CSS background reads no srcset.
+// _fragments/background-video.twig under the content, in the stacking context the node's own values give it. As a CSS
+// background an image is one URL, AssetView::backgroundUrl(), since a CSS background reads no srcset; so where the node
+// covers or contains its box with it once, that fragment's layer draws it as an <img> instead, and the node takes
+// neither the variable nor the binding (NodeClasses::bgLayer(), docs/specs/PERFORMANCE.md §4).
 /** @internal */
 final class BackgroundView
 {

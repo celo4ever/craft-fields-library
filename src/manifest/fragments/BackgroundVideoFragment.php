@@ -7,12 +7,17 @@ use celo4ever\fieldslibrary\manifest\Fragment;
 // A block's own background video (resources/runtime/HOOKS.md §10, _fragments/background-video.twig): a CSS background
 // cannot play a video, so the entry's background video plays as a muted loop under the block's content. '$id' is that
 // layer: it fills the node that holds it, behind its children (that node's stacking context), and lets clicks through.
+// The entry's background image is drawn there too, as an <img>, where that node covers its box with it once
+// (NodeClasses::bgLayer(), docs/specs/PERFORMANCE.md §4).
 // '$id.pause' is the pause control WCAG 2.2.2 asks for, dark and round at the bottom-right corner, and
 // '$id.pauseIcon' and '$id.resumeIcon' its icons, which show by the mark the runtime sets on a pressed control
 // (data-fl-paused).
 /** @internal */
 final class BackgroundVideoFragment implements Fragment
 {
+    // The layer's tag, which only the layer among the fragment's nodes has: the renderer finds the layer by it.
+    public const LAYER_TAG = 'video';
+
     // What the pause control takes besides the universal groups (its place and layer): its paint, its size and shape,
     // its row, its effects.
     private const PAUSE_CONTROLS = [
@@ -46,7 +51,7 @@ final class BackgroundVideoFragment implements Fragment
         return [
             'nodes' => [
                 [
-                    'id' => $id, 'label' => 'Background video', 'tag' => 'video', 'profile' => 'tag:video', 'controls' => ['+containerDisplay'],
+                    'id' => $id, 'label' => 'Background video', 'tag' => self::LAYER_TAG, 'profile' => 'tag:video', 'controls' => ['+containerDisplay'],
                     'initial' => ['style' => ['position' => 'absolute', 'insetAll' => '0', 'zIndex' => '-10', 'size' => 'full', 'objectFit' => 'cover', 'pointerEvents' => 'none']],
                 ],
                 [

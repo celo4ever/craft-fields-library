@@ -194,6 +194,16 @@ describe('a slot\'s widths', function () {
             ->toBe('(min-width: 80rem) 1232px, (min-width: 48rem) calc(100vw - 48px), (min-width: 40rem) calc(31.65vw + 477px), 680px');
     });
 
+    it('fits a background layer\'s image as its holder\'s background, whatever the layer\'s own fit', function () {
+        // The layer covers its holder's box, the Section, whose height nothing states: a cover of it is the viewport's
+        // height times the file's ratio, never less than 100vw; contained, it is the box's width.
+        $holder = ['position' => 'relative', 'isolation' => 'isolate', 'bgRepeat' => 'no-repeat'];
+        $layer = ['position' => 'absolute', 'insetAll' => '0', 'size' => 'full', 'zIndex' => '-10'];
+
+        expect(fl_sw('section', 'vertical-none', 'bgVideo', ['section' => $holder + ['bgSize' => 'cover'], 'bgVideo' => $layer + ['objectFit' => 'contain']]))->toBe('(max-aspect-ratio: 3/2) 150vh, 100vw')
+            ->and(fl_sw('section', 'vertical-none', 'bgVideo', ['section' => $holder + ['bgSize' => 'contain'], 'bgVideo' => $layer + ['objectFit' => 'cover']]))->toBe('100vw');
+    });
+
     it('widens what a hover zoom draws', function () {
         expect(fl_sw_hero(['imageWidth' => '48', 'scale' => ['base' => '100', 'hover' => '110']], ['imageWidth' => 'full']))->toBe('13.2rem');
     });

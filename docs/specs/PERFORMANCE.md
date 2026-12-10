@@ -176,7 +176,14 @@ The roots of content, CTA, entries, form, the feature cards and most carousels a
 
 **In the browser,** `S-media-density` (read-only, on the E2E fixture site) checks every `<img>` with a srcset on the fixture's pages on four screens: 390 px at 3x, 1280 and 1440 px at 2x, 1920 px at 1x. The width the browser takes from `sizes` covers the width the image is drawn at, cropping included, and the file it loads has the pixels that width needs at the screen's density up to 2x, unless the original is narrower.
 
-**Backgrounds.** A CSS background reads no srcset. An entry's background image (`BackgroundView`) and a preset's own `bg.image` and `bg.hover` (`NodeClasses::bgStyle()`) each take one URL: the ladder's widest entry, as WebP (`AssetView::backgroundUrl()`).
+**Backgrounds.** A CSS background reads no srcset, no `loading` and no `fetchpriority`: it loads the one file its URL names wherever its box is laid out. So an entry's background image (`BackgroundView`) that its node draws once over its box is an `<img>` (`NodeClasses::bgLayer()`, `_fragments/background-video.twig`):
+- **Where.** The node's **Image size** is `cover` or `contain` and its repeat `no-repeat` on every breakpoint, and the node is positioned and `isolate`, the containing block and stacking context its background layer needs. That layer is the fragment's `bgVideo` node, where a background video plays, in every variant of the Section, the Hero, the CTA and Content; a node whose layer has no settings keeps its CSS background.
+- **What it takes.** A srcset and the sizes of its slot, a cover or a containment of the node's box (`SlotWidths`), and its `loading` and `fetchpriority` by where it sits, as the table above decides: the page's first block's is the LCP candidate. It is decorative, `alt=""`.
+- **Its look.** The node's background values become the `<img>`'s, in place of the layer's own: `object-fit` from the Image size, `object-position` from the Image position on each breakpoint (top-left, a background's own, where none is set), and its corners: the node's own (`rounded-[inherit]`), or with a border each corner's radius less the border's width on each breakpoint, since the `<img>` fills the padding box and corners as the border box's would leave the node's fill showing inside the border at each corner; those classes follow `rounded-[inherit]`, which a site's CSS holds until its next build lists them. They are compiled from the registry and listed in the safelist (`SafelistBuilder`), and in the editor the `<img>` takes a server render (`data-fl-server`), its values being its node's. The node writes no `--fl-bg` and no binding.
+
+It stays the node's CSS background, the ladder's widest entry as WebP (`AssetView::backgroundUrl()`), where an `<img>` would not draw it the same: a size of `auto` or none, or a repeat, on some breakpoint; a node that is not positioned or not `isolate`; free classes or a style reference on the node or its layer; a node with a background image of its own in its preset; a border that differs by side or by state, or a corner that inherits its parent's radius, under a border; a layer hidden on some breakpoint; a template or a background fragment the site overrides. A preset's own `bg.image` and `bg.hover` (`NodeClasses::bgStyle()`) stay CSS backgrounds of one URL each, and a video background is unchanged.
+
+On the shipped presets every such node's height is its content's, so a 3:2 image's sizes is `(max-aspect-ratio: 3/2) 150vh, 100vw`, never below `100vw` (the rule above): what it gains is the srcset on a 1x screen, the lazy load of every block below the first and the first block's priority.
 
 **Unchanged.** These keep their own URL and get no srcset:
 - an SVG, still inline;
@@ -211,4 +218,4 @@ When Craft gives no URL for one of an image's widths, the whole image is deliver
 - **Production hosting:** a CDN, static caching and production mode.
 - **Firefox and WebKit:** their budgets, and their lazy-loading margins.
 - **AVIF:** slower to encode than WebP.
-- **The priority of a CSS background that is the LCP:** a `background-image` takes no `fetchpriority`.
+- **The priority of a CSS background that is the LCP:** a background that stays CSS (a repeat, a size of `auto`, a preset's own image) takes no `fetchpriority`.

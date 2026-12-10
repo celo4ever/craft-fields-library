@@ -6,6 +6,7 @@ use celo4ever\fieldslibrary\controls\Compiler;
 use celo4ever\fieldslibrary\controls\InvalidValueException;
 use celo4ever\fieldslibrary\controls\Registry;
 use celo4ever\fieldslibrary\manifest\ComponentDefinition;
+use celo4ever\fieldslibrary\manifest\fragments\BackgroundVideoFragment;
 use celo4ever\fieldslibrary\render\views\BackgroundView;
 
 // The 'c' of a component template (P3-CONTRACTS §2.2, §2.3): the class string of every node of one
@@ -31,6 +32,8 @@ use celo4ever\fieldslibrary\render\views\BackgroundView;
 //   uses the style hover, so the icon's group-hover/style: values follow the pointer on that button.
 // - tag() is the tag a template writes a text with (P12): the block's, the preset's or the manifest's. The tag
 //   is semantics only: the classes are the same whatever it is.
+// - bgLayer() is the layer that draws a node's own background image (the entry's, BackgroundView) as an <img>, and the
+//   classes that <img> takes from the node's background values (docs/specs/PERFORMANCE.md §4).
 /** @internal */
 final class NodeClasses
 {
@@ -40,6 +43,36 @@ final class NodeClasses
 
     // The id of a button or link style's icon element (P13) and of the option that names its drawing.
     public const STYLE_ICON = 'icon';
+
+    // What a node's values give on every breakpoint where its background layer draws its background image (bgLayer()):
+    // one image over its whole box, and the layer's containing block and stacking context.
+    private const BG_LAYER_HOLDER = [
+        'bgSize' => ['cover', 'contain'],
+        'bgRepeat' => ['no-repeat'],
+        'position' => ['relative', 'absolute', 'fixed', 'sticky'],
+        'isolation' => ['isolate'],
+    ];
+
+    // What the layer's own values give on every breakpoint where it draws its holder's background image: a box over the
+    // holder's whole padding box, as the background is, under the holder's content.
+    private const BG_LAYER_SELF = [
+        'position' => ['absolute'],
+        'insetAll' => ['0'],
+        'size' => ['full'],
+        'zIndex' => ['-10'],
+    ];
+
+    // The layer's own values that its holder's background replaces on the <img>: its fit, its position and its corners.
+    private const BG_LAYER_OWN = ['objectFit', 'objectPosition', 'borderRadius', 'borderRadiusTopLeft', 'borderRadiusTopRight', 'borderRadiusBottomRight', 'borderRadiusBottomLeft'];
+
+    // A CSS background's position where none is given (0% 0%), as an <img>'s.
+    private const BG_POSITION_INITIAL = 'top-left';
+
+    // A box's corners, each with its radius group, which overrides borderRadius on its corner.
+    private const CORNERS = ['tl' => 'borderRadiusTopLeft', 'tr' => 'borderRadiusTopRight', 'br' => 'borderRadiusBottomRight', 'bl' => 'borderRadiusBottomLeft'];
+
+    // The width groups that set one axis or one side of a box's border, beside borderWidth's every side.
+    private const SIDE_BORDERS = ['borderWidthY', 'borderWidthX', 'borderWidthTop', 'borderWidthRight', 'borderWidthBottom', 'borderWidthLeft'];
 
     /** @var array<string, string> node id => compiled class string */
     private array $classes = [];
@@ -52,6 +85,9 @@ final class NodeClasses
 
     /** @var array<string, string> node id => the tag a block gives it (withTags(), P12) */
     private array $blockTags = [];
+
+    /** @var array<string, ?array> node id => its bgLayer() */
+    private array $bgLayers = [];
 
     // Whether the elements carry the editor's hooks (hooks()).
     private bool $hooks;
@@ -384,6 +420,25 @@ final class NodeClasses
     }
 
     // Pre:  none
+    // Post: returns the layer that draws node $holder's own background image (an entry's, BackgroundView) as an <img>
+    //       (docs/specs/PERFORMANCE.md §4): ['id' => the backgroundVideo fragment's layer, a child of $holder, 'style' =>
+    //       the values the <img> takes from $holder in place of the layer's own (BG_LAYER_OWN): its Image size as Image
+    //       fit and its Image position as Focal position on each breakpoint (a CSS background's top-left where it gives
+    //       none), and its corners (Radius inherit), 'class' => their classes, 'without' => the classes of the layer's own
+    //       values they replace]; null where $holder paints the image as its CSS background: its values do not give
+    //       BG_LAYER_HOLDER or the layer's BG_LAYER_SELF on every breakpoint, it has a background image of its own, either
+    //       node has free classes, a style reference or a style that does not compile, or the layer is hidden on some
+    //       breakpoint
+    public function bgLayer(string $holder): ?array
+    {
+        if (!array_key_exists($holder, $this->bgLayers)) {
+            $this->bgLayers[$holder] = $this->findBgLayer($holder);
+        }
+
+        return $this->bgLayers[$holder];
+    }
+
+    // Pre:  none
     // Post: returns the variant's node tree: list of ['id', 'tag', 'label', 'children']
     public function tree(): array
     {
@@ -452,6 +507,163 @@ final class NodeClasses
 
             return '';
         }
+    }
+
+    // Pre:  none
+    // Post: returns bgLayer($holder), computed
+    private function findBgLayer(string $holder): ?array
+    {
+        $own = $this->settingsOf($holder);
+        $style = is_array($own['style'] ?? null) ? $own['style'] : [];
+        foreach (self::BG_LAYER_HOLDER as $group => $allowed) {
+            if (!self::everywhere($style[$group] ?? null, $allowed)) {
+                return null;
+            }
+        }
+        $layer = null;
+        foreach ($this->definition->nodes($this->variant) as $node) {
+            if ($node['parent'] === $holder && ($node['fragment'] ?? null) === BackgroundVideoFragment::name() && ($node['tag'] ?? null) === BackgroundVideoFragment::LAYER_TAG) {
+                $layer = (string) $node['id'];
+                break;
+            }
+        }
+        $settings = $layer === null ? null : $this->settingsOf($layer);
+        if ($own === null || $settings === null || !self::plain($own) || !self::plain($settings) || array_filter((array) ($own['bg'] ?? [])) !== []) {
+            return null;
+        }
+        $layerStyle = is_array($settings['style'] ?? null) ? $settings['style'] : [];
+        foreach (self::BG_LAYER_SELF as $group => $allowed) {
+            if (!self::everywhere($layerStyle[$group] ?? null, $allowed)) {
+                return null;
+            }
+        }
+        if (in_array(self::HIDDEN, (array) ($layerStyle[self::VISIBILITY] ?? []), true)) {
+            return null;
+        }
+        $position = $style['bgPosition'] ?? null;
+        $fit = [
+            'objectFit' => $style['bgSize'],
+            'objectPosition' => (is_array($position) ? $position : ($position === null ? [] : [Registry::BASE => $position])) + [Registry::BASE => self::BG_POSITION_INITIAL],
+        ];
+        try {
+            $corners = $this->bgLayerCorners($style);
+            if ($corners === null) {
+                return null;
+            }
+
+            return [
+                'id' => $layer,
+                'style' => $fit,
+                'class' => trim($corners . ' ' . $this->compiler->compileNode(['style' => $fit])),
+                'without' => $this->compiler->compileNode(['style' => array_intersect_key($layerStyle, array_flip(self::BG_LAYER_OWN))]),
+            ];
+        } catch (InvalidValueException) {
+            return null;
+        }
+    }
+
+    // Pre:  $style is a background layer's holder's style values
+    // Post: returns the classes that round the layer's <img> as the holder's padding box, which it fills: the holder's
+    //       own corners (rounded-[inherit]) without a border, and with one even on every side each corner's radius
+    //       less the border's width on each breakpoint where either changes, since corners as the border box's would
+    //       leave the holder's fill showing inside the border, after rounded-[inherit], which a site's CSS holds before
+    //       its next build lists them; null where the border differs by side or state or a corner is its parent's,
+    //       which the holder's CSS background keeps drawing
+    private function bgLayerCorners(array $style): ?string
+    {
+        $registry = $this->compiler->registry();
+        $width = self::byBreakpoint($style['borderWidth'] ?? null, $registry);
+        if ($width === null || array_filter(self::SIDE_BORDERS, static fn (string $group): bool => ($style[$group] ?? null) !== null) !== []) {
+            return null;
+        }
+        $inherit = $this->compiler->compileNode(['style' => ['borderRadius' => 'inherit']]);
+        if (array_diff($width, ['none']) === []) {
+            return $inherit;
+        }
+        $all = self::byBreakpoint($style['borderRadius'] ?? null, $registry);
+        $own = array_map(static fn (string $group): ?array => self::byBreakpoint($style[$group] ?? null, $registry), self::CORNERS);
+        if ($all === null || in_array(null, $own, true)) {
+            return null;
+        }
+        $radius = array_fill_keys(array_keys(self::CORNERS), 'none');
+        $border = 'none';
+        $classes = [$inherit];
+        foreach ($registry->breakpoints() as $breakpoint) {
+            $key = $breakpoint['key'];
+            if (!isset($width[$key]) && !isset($all[$key]) && array_filter($own, static fn (array $values): bool => isset($values[$key])) === []) {
+                continue;
+            }
+            $border = $width[$key] ?? $border;
+            foreach ($radius as $corner => $value) {
+                $radius[$corner] = $own[$corner][$key] ?? $all[$key] ?? $value;
+                $inner = $this->innerCorner($corner, $radius[$corner], $border);
+                if ($inner === null) {
+                    return null;
+                }
+                $classes[] = $breakpoint['prefix'] . $inner;
+            }
+        }
+
+        return implode(' ', $classes);
+    }
+
+    // Pre:  $corner is a CORNERS key, $radius a borderRadius value key and $border a borderWidth value key
+    // Post: returns the class that gives the corner $radius less the width $border, as a box's padding edge is rounded
+    //       inside its border; null for a radius its parent gives, which no width can be taken from
+    private function innerCorner(string $corner, string $radius, string $border): ?string
+    {
+        $registry = $this->compiler->registry();
+        if (preg_match('/^rounded-(?:\[(.+)\]|([a-z0-9]+))$/D', (string) $registry->classFor('borderRadius', $radius), $r) !== 1 || $r[1] === 'inherit') {
+            return null;
+        }
+        if (in_array($r[2] ?? '', ['none', 'full'], true)) {
+            return "rounded-{$corner}-{$r[2]}";
+        }
+        $length = $r[1] !== '' ? $r[1] : "var(--radius-{$r[2]})";
+        preg_match('/^border(?:-(\d+)|-\[(?:length:)?([^\]]+)\])?$/D', (string) $registry->classFor('borderWidth', $border), $b);
+        $width = match (true) {
+            isset($b[2]) => $b[2],
+            isset($b[1]) => $b[1] . 'px',
+            default => '1px',
+        };
+
+        return $width === '0px' ? "rounded-{$corner}-[{$length}]" : "rounded-{$corner}-[calc({$length}_-_{$width})]";
+    }
+
+    // Pre:  $value is a style group's value: one value key, a map of style key => value key, or null
+    // Post: returns its value keys by breakpoint key; null when it names a state, which no breakpoint holds
+    private static function byBreakpoint(mixed $value, Registry $registry): ?array
+    {
+        $entries = is_array($value) ? $value : ($value === null ? [] : [Registry::BASE => $value]);
+        $keys = array_column($registry->breakpoints(), 'key');
+        foreach ($entries as $key => $entry) {
+            if (!in_array((string) $key, $keys, true) || !is_scalar($entry)) {
+                return null;
+            }
+        }
+
+        return array_map('strval', $entries);
+    }
+
+    // Pre:  $value is a style group's value: one value key, a map of style key => value key, or null
+    // Post: returns whether it gives one of $allowed at base and on every breakpoint and state it names
+    private static function everywhere(mixed $value, array $allowed): bool
+    {
+        $entries = is_array($value) ? $value : ($value === null ? [] : [Registry::BASE => $value]);
+        foreach ($entries as $entry) {
+            if (!is_scalar($entry) || !in_array((string) $entry, $allowed, true)) {
+                return false;
+            }
+        }
+
+        return isset($entries[Registry::BASE]);
+    }
+
+    // Pre:  $settings are a node's settings as settingsOf() gives them
+    // Post: returns whether its classes are its style's alone: no free classes and no style reference
+    private static function plain(array $settings): bool
+    {
+        return ($settings['ref'] ?? null) === null && trim((string) ($settings['extra'] ?? '')) === '';
     }
 
     // Pre:  none

@@ -13,7 +13,7 @@ use Twig\Markup;
 require_once dirname(__DIR__) . '/support.php';
 
 // The CTA template (src/components/cta/templates/default.twig): its markup (RI §2.3), the entry background
-// on the card (K8) as --fl-bg (N1), never a hex class (N2).
+// on the card (K8), in its background layer, never as an inline URL (N1) or a hex class (N2).
 
 describe('cta · default in preview mode', function () {
     it('renders every preset with the v1 structure and the node hooks', function (string $handle) {
@@ -66,8 +66,9 @@ describe('cta · default in preview mode', function () {
         $x = fl_rd_dom((string) $h->engine->renderPreset('cta', null, ['mode' => 'preview', 'variant' => 'default', 'settings' => $settings]));
         $card = $x->query('//div[@data-fl-node="card"]')->item(0);
 
-        expect($card->getAttribute('style'))->toBe("--fl-bg:url('/uploads/bg.jpg')")
-            ->and(explode(' ', $card->getAttribute('class')))->toContain('bg-[image:var(--fl-bg)]', 'bg-cover', 'bg-center', 'bg-no-repeat')
+        expect($card->hasAttribute('style'))->toBeFalse()
+            ->and(explode(' ', $card->getAttribute('class')))->toContain('bg-cover', 'bg-center', 'bg-no-repeat')
+            ->and($x->query('./img[@data-fl-node="bgVideo"]', $card)->item(0)?->getAttribute('src'))->toBe('/uploads/bg.jpg')
             ->and($x->query('//div[@data-fl-node="section"]')->item(0)->hasAttribute('style'))->toBeFalse()
             ->and($x->query('//div[@data-fl-node="imageCol"]/img[@data-fl-node="image"]')->item(0)?->getAttribute('src'))->toBe('/uploads/visual.jpg');
     });
@@ -89,16 +90,19 @@ describe('cta · default on the site', function () {
         ])]),
     ]);
 
-    it('paints the entry background image on the card as the --fl-bg variable (K8, N1)', function () use ($block) {
+    it('draws the entry background image on the card in its background layer, as an <img> its corners clip (K8, N1)', function () use ($block) {
         $x = fl_rd_dom((string) RenderHarness::make()->engine->renderBlock($block()));
         $root = $x->query('/html/body/div[@id="r"]/div')->item(0);
         $card = $x->query('./div', $root)->item(0);
 
         expect($root->hasAttribute('style'))->toBeFalse()
-            ->and($card->getAttribute('style'))->toBe("--fl-bg:url('/uploads/599.jpg')")
-            ->and(explode(' ', $card->getAttribute('class')))->toContain('bg-[image:var(--fl-bg)]', 'bg-cover', 'bg-center', 'bg-no-repeat', 'rounded-[var(--fl-radius-lg)]')
+            ->and($card->hasAttribute('style'))->toBeFalse()
+            ->and(explode(' ', $card->getAttribute('class')))->toContain('bg-cover', 'bg-center', 'bg-no-repeat', 'rounded-[var(--fl-radius-lg)]')
+            ->and(explode(' ', $card->getAttribute('class')))->not->toContain('bg-[image:var(--fl-bg)]')
             ->and($card->getAttribute('class'))->not->toContain('url(')
-            ->and($x->query('//img')->item(0)->getAttribute('src'))->toBe('/uploads/112.jpg')
+            ->and($x->query('./img', $card)->item(0)?->getAttribute('src'))->toBe('/uploads/599.jpg')
+            ->and(explode(' ', $x->query('./img', $card)->item(0)->getAttribute('class')))->toContain('rounded-tl-[calc(var(--fl-radius-lg)_-_1px)]', 'rounded-br-[calc(var(--fl-radius-lg)_-_1px)]')
+            ->and(array_map(static fn (DOMElement $img): string => $img->getAttribute('src'), iterator_to_array($x->query('//img'))))->toBe(['/uploads/599.jpg', '/uploads/112.jpg'])
             ->and($x->query('//h2/following-sibling::div[1]/p')->item(0)?->textContent)->toBe('Achieve.')
             ->and($x->query('//a')->item(0)->getAttribute('rel'))->toBe('noopener noreferrer')
             ->and($x->query('//*[@data-fl-node]')->length)->toBe(0);

@@ -45,6 +45,9 @@ final class RenderEngine
     // Rendered in preview mode when a variant has no template yet: the bare node tree.
     public const FALLBACK_TEMPLATE = '_fl/_fragments/_tree.twig';
 
+    // The fragment that draws a block's own background media in its background layer (bgLayer()).
+    private const BACKGROUND_FRAGMENT = '_fl/_fragments/background-video.twig';
+
     // Where the images now rendering sit: the page's first content block or a single component, whose first image
     // is the page's LCP candidate; a global; a content block below the first.
     private const IMAGES_FIRST = 'first';
@@ -438,6 +441,19 @@ final class RenderEngine
         $this->slotWidths ??= new SlotWidths($this->library->registry(), $this->brand ?? static fn (): array => Brand::service()->current());
 
         return $this->slotWidths->of($classes, $id, $asset, $dims);
+    }
+
+    // Pre:  $classes are a render's node classes; $holder a node of them
+    // Post: as NodeClasses::bgLayer(): the layer that draws $holder's own background image as an <img>; null for a
+    //       template the site overrides or a copy of the background fragment of its own, which may no longer draw that
+    //       layer, so the image stays $holder's CSS background
+    public function bgLayer(NodeClasses $classes, string $holder): ?array
+    {
+        if ($this->overridden !== null && (($this->overridden)(self::templateName($classes->component(), $classes->variant())) || ($this->overridden)(self::BACKGROUND_FRAGMENT))) {
+            return null;
+        }
+
+        return $classes->bgLayer($holder);
     }
 
     // Pre:  $classes are the render's node classes; $template the template it renders (null for none); $options the

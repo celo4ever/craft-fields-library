@@ -13,7 +13,7 @@ use Twig\Markup;
 require_once dirname(__DIR__) . '/support.php';
 
 // The Content template (src/components/content/templates/standard.twig): its markup (RI §2.5), the image gate on
-// imageCol (K7), the entry background as --fl-bg (N1).
+// imageCol (K7), the entry background in the root's background layer, never as an inline URL (N1).
 
 describe('content in preview mode', function () {
     it('renders every preset of its variant template with the v1 structure and the node hooks', function (string $handle, string $variant) {
@@ -89,12 +89,14 @@ describe('content on the site', function () {
         ])]),
     ]);
 
-    it('paints the entry background image on the root as the --fl-bg variable (N1)', function () use ($block) {
+    it('draws the entry background image the root covers its box with in the root\'s background layer, as an <img> (N1)', function () use ($block) {
         $x = fl_rd_dom((string) RenderHarness::make()->engine->renderBlock($block()));
         $root = $x->query('/html/body/div[@id="r"]/div')->item(0);
 
-        expect($root->getAttribute('style'))->toBe("--fl-bg:url('/uploads/gradient.png')")
-            ->and(explode(' ', $root->getAttribute('class')))->toContain('bg-[image:var(--fl-bg)]', 'bg-cover', 'bg-center', 'bg-no-repeat', 'm-[var(--fl-spacing-lg)]')
+        expect($root->hasAttribute('style'))->toBeFalse()
+            ->and(explode(' ', $root->getAttribute('class')))->toContain('bg-cover', 'bg-center', 'bg-no-repeat', 'm-[var(--fl-spacing-lg)]')
+            ->and(explode(' ', $root->getAttribute('class')))->not->toContain('bg-[image:var(--fl-bg)]')
+            ->and($x->query('./img', $root)->item(0)?->getAttribute('src'))->toBe('/uploads/gradient.png')
             ->and($root->getAttribute('class'))->not->toContain('url(')
             ->and($x->query('//div[@class]/div/img')->item(0)?->getAttribute('src'))->toBe('/uploads/599.jpg')
             ->and($x->query('//h2/following-sibling::div[1]/p')->item(0)?->textContent)->toBe('Build.')

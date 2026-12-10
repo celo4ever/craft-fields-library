@@ -47,9 +47,13 @@ describe('hero · default on the site', function () {
         $html = (string) RenderHarness::make()->engine->renderBlock(fl_rd_hero_block(fields: ['fl_hero_dropdown' => '88dd1d99-290b-4047-9a83-bd755bce7b5e']));
         $x = fl_rd_dom($html);
         $root = $x->query('/html/body/div[@id="r"]/div')->item(0);
+        $background = $x->query('/html/body/div[@id="r"]/div/img')->item(0);
 
-        expect($root->getAttribute('style'))->toBe("--fl-bg:url('/uploads/112-1600x900.jpg')")
-            ->and(explode(' ', $root->getAttribute('class')))->toEqualCanonicalizing(['relative', 'isolate', 'w-screen', 'ml-[50%]', '-translate-x-1/2', 'min-h-screen', 'flex', 'items-center', 'justify-center', 'bg-cover', 'bg-center', 'bg-no-repeat', 'bg-[image:var(--fl-bg)]'])
+        // The entry's background image covers the root once, so its background layer draws it as an <img>.
+        expect($root->hasAttribute('style'))->toBeFalse()
+            ->and(explode(' ', $root->getAttribute('class')))->toEqualCanonicalizing(['relative', 'isolate', 'w-screen', 'ml-[50%]', '-translate-x-1/2', 'min-h-screen', 'flex', 'items-center', 'justify-center', 'bg-cover', 'bg-center', 'bg-no-repeat'])
+            ->and([$background?->getAttribute('src'), $background?->getAttribute('alt')])->toBe(['/uploads/112-1600x900.jpg', ''])
+            ->and($background === $root->firstChild)->toBeTrue()
             ->and($x->query('//h1')->item(0)->textContent)->toBe('Estudio Vela')
             ->and($x->query('//h1/following-sibling::div[1]')->item(0)->textContent)->toBe('Diseñamos edificios.')
             ->and(explode(' ', $x->query('//a')->item(0)->getAttribute('class')))->toContain('inline-flex', 'items-center', 'w-fit', 'justify-start', 'bg-[var(--fl-primary-500)]')
@@ -89,7 +93,7 @@ describe('hero · default on the site', function () {
     it('inlines an SVG visual with the image node classes (K5), an image named by its alt', function () {
         $svg = new FakeAsset('/v.svg', 'Visual', null, 361, 81, 'image', 'image/svg+xml');
         $h = RenderHarness::make(['svg' => static fn (object $a): string => '<svg width="361" height="81"><path/></svg>']);
-        $html = (string) $h->engine->renderBlock(fl_rd_hero_block(fields: ['fl_hero_dropdown' => 'de2cb205-d3a0-4dca-8ebd-d0872887cdf7', 'fl_image_video' => new FakeQuery([$svg])]));
+        $html = (string) $h->engine->renderBlock(fl_rd_hero_block(background: ['fl_image_video' => new FakeQuery([])], fields: ['fl_hero_dropdown' => 'de2cb205-d3a0-4dca-8ebd-d0872887cdf7', 'fl_image_video' => new FakeQuery([$svg])]));
 
         expect($html)->toContain('<svg width="361" height="81" class="w-full h-auto relative rounded-[var(--fl-radius-lg)] object-contain object-center" role="img" aria-label="Visual"><path/></svg>')
             ->and($html)->not->toContain('<img');
