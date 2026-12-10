@@ -2,6 +2,11 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Added
+- **`install/frontend` sets up the dev server and a build without a database.** The starter's `config/vite.php` and `vite.config.js` use Vite's dev server in development while `VITE_DEV_SERVER` is true, on the port of the page's scheme under DDEV, and in a DDEV project the command also writes `.ddev/config.vite.yaml`, which starts the dev server with the project and turns it on. The starter's `package.json` gains `build:deploy`, which runs Vite alone on the committed files for a host that builds before the database can be reached. On a site that already has these files, the command lists what each one lacks.
+
 ## 1.5.0 - 2026-12-10
 
 ### Added

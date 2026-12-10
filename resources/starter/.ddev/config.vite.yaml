@@ -1,0 +1,14 @@
+# The Vite dev server, started with the project: a preset, the Brand or a page template saved in the CP shows on the
+# next reload, with no build. VITE_DEV_SERVER turns it on in config/vite.php, and DDEV's router serves it on the site's
+# host, http on 3000 and https on 3001. Run `ddev restart` after changing this file.
+web_extra_exposed_ports:
+  - name: vite
+    container_port: 3000
+    http_port: 3000
+    https_port: 3001
+web_extra_daemons:
+  - name: vite
+    command: npm run dev
+    directory: /var/www/html
+web_environment:
+  - VITE_DEV_SERVER=true

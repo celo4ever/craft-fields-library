@@ -13,16 +13,16 @@ function fl_fs_lines(array $rows): array
 }
 
 // Pre:  none
-// Post: returns the starter written for a project whose plugin is in vendor
+// Post: returns the starter written for a DDEV project whose plugin is in vendor
 function fl_fs_complete(): array
 {
-    $rows = FrontendStarter::plan(FrontendStarter::starter(), [], FrontendStarter::PLUGIN);
+    $rows = FrontendStarter::plan(FrontendStarter::starter(), [], FrontendStarter::PLUGIN, true);
 
     return array_combine(array_column($rows, 'what'), array_column($rows, 'content'));
 }
 
 it('creates every file a new site lacks, the plugin\'s path relative to each file\'s folder', function () {
-    $rows = FrontendStarter::plan(FrontendStarter::starter(), [], FrontendStarter::PLUGIN);
+    $rows = FrontendStarter::plan(FrontendStarter::starter(), [], FrontendStarter::PLUGIN, true);
     $files = fl_fs_complete();
 
     expect(array_unique(array_column($rows, 'action')))->toBe([FrontendStarter::CREATE])
@@ -33,7 +33,7 @@ it('creates every file a new site lacks, the plugin\'s path relative to each fil
 });
 
 it('writes the path to a plugin outside vendor too', function () {
-    $rows = FrontendStarter::plan(FrontendStarter::starter(), [], 'plugins/fields-library');
+    $rows = FrontendStarter::plan(FrontendStarter::starter(), [], 'plugins/fields-library', true);
 
     expect($rows[array_search('src/js/app.js', array_column($rows, 'what'), true)]['content'])->toContain("from '../../plugins/fields-library/resources/runtime/index.js';");
 });
@@ -44,10 +44,11 @@ it('leaves a file the site has as it is and lists, with how to add it, each piec
     $project['src/js/app.js'] = "import '../css/app.css';\n";
     $project['templates/_layout.twig'] = str_replace(['fl.siteGlobals()', '{{ fl.sitePopups() }}'], ["{nav: 'nav', footer: 'footer'}", ''], $project['templates/_layout.twig']);
 
-    expect(fl_fs_lines(FrontendStarter::plan(FrontendStarter::starter(), $project, FrontendStarter::PLUGIN)))->toBe([
+    expect(fl_fs_lines(FrontendStarter::plan(FrontendStarter::starter(), $project, FrontendStarter::PLUGIN, true)))->toBe([
         'exists package.json',
         'exists vite.config.js',
         'exists config/vite.php',
+        'exists .ddev/config.vite.yaml',
         'lacks src/css/app.css: @import "./_fl-layers.css"; before Tailwind',
         'lacks src/css/app.css: @import "./_fl-sources.css";',
         'lacks src/css/app.css: @source "./_fl-safelist.txt";',
@@ -65,18 +66,49 @@ it('reads a site\'s package.json however it is spaced, and names the npm command
     $project = fl_fs_complete();
     $project['package.json'] = '{"type":"module","scripts":{"build":"vite build"},"devDependencies":{"vite":"^8","tailwindcss":"^4"}}';
 
-    $lines = fl_fs_lines(FrontendStarter::plan(FrontendStarter::starter(), $project, FrontendStarter::PLUGIN));
+    $lines = fl_fs_lines(FrontendStarter::plan(FrontendStarter::starter(), $project, FrontendStarter::PLUGIN, true));
 
-    expect(array_slice($lines, 0, 4))->toBe([
+    expect(array_slice($lines, 0, 5))->toBe([
         'lacks package.json: npm pkg set scripts.build="php craft fields-library/brand/export && php craft fields-library/css/export && vite build"',
+        'lacks package.json: npm pkg set scripts.build:deploy="vite build"',
         'lacks package.json: npm install -D @tailwindcss/vite',
         'lacks package.json: npm install embla-carousel',
         'lacks package.json: npm install embla-carousel-autoplay',
-    ])->and($lines[4])->toBe('exists vite.config.js');
+    ])->and($lines[5])->toBe('exists vite.config.js');
+});
+
+it('starts the dev server with a DDEV project, on DDEV\'s ports, and writes nothing of DDEV\'s elsewhere', function () {
+    $ddev = FrontendStarter::plan(FrontendStarter::starter(), [], FrontendStarter::PLUGIN, true);
+    $other = FrontendStarter::plan(FrontendStarter::starter(), [], FrontendStarter::PLUGIN, false);
+    $yaml = (string) $ddev[array_search('.ddev/config.vite.yaml', array_column($ddev, 'what'), true)]['content'];
+
+    expect($yaml)->toContain("container_port: 3000\n    http_port: 3000\n    https_port: 3001")
+        ->and($yaml)->toContain('command: npm run dev')
+        ->and($yaml)->toContain('- VITE_DEV_SERVER=true')
+        ->and(array_column($other, 'what'))->toBe(array_values(array_diff(array_keys(FrontendStarter::REQUIRED), ['.ddev/config.vite.yaml'])));
+});
+
+it('tells a site whose front end came before the dev server what to add for it and for a build without a database', function () {
+    $project = fl_fs_complete();
+    $project['package.json'] = str_replace('"build:deploy"', '"build:prod"', $project['package.json']);
+    $project['vite.config.js'] = "import { defineConfig } from 'vite';\nimport { publishedAssets } from './vendor/celo4ever/craft-fields-library/resources/build/published-assets.js';\nexport default defineConfig({ plugins: [publishedAssets()] });\n";
+    $project['config/vite.php'] = "<?php\n\nreturn [\n    'manifestPath' => '@webroot/dist/manifest.json',\n    'serverPublic' => '@web/dist',\n];\n";
+    $project['.ddev/config.vite.yaml'] = "web_extra_exposed_ports:\n  - name: vite\n    container_port: 3000\n";
+
+    expect(array_values(array_filter(fl_fs_lines(FrontendStarter::plan(FrontendStarter::starter(), $project, FrontendStarter::PLUGIN, true)), static fn (string $line): bool => !str_starts_with($line, 'exists '))))->toBe([
+        'lacks package.json: npm pkg set scripts.build:deploy="vite build"',
+        "lacks vite.config.js: import { fieldsLibraryDev } from './vendor/celo4ever/craft-fields-library/resources/build/dev-presets.js';",
+        'lacks vite.config.js: fieldsLibraryDev() among its plugins',
+        'lacks vite.config.js: server: { port: 3000, strictPort: true }, the port config/vite.php reaches the dev server on',
+        "lacks config/vite.php: 'useDevServer' => App::env('CRAFT_ENVIRONMENT') === 'dev' && App::parseBooleanEnv('\$VITE_DEV_SERVER') === true, with its devServerPublic and devServerInternal",
+        "lacks config/vite.php: 'checkDevServer' => true, so a page falls back to the build while the dev server is not running",
+        'lacks .ddev/config.vite.yaml: web_extra_daemons: npm run dev in /var/www/html, so the dev server starts with the project',
+        'lacks .ddev/config.vite.yaml: web_environment: VITE_DEV_SERVER=true, which turns the dev server on in config/vite.php',
+    ]);
 });
 
 it('finds in each starter file everything it requires of a site\'s version', function () {
-    foreach (FrontendStarter::plan(FrontendStarter::starter(), fl_fs_complete(), FrontendStarter::PLUGIN) as $row) {
+    foreach (FrontendStarter::plan(FrontendStarter::starter(), fl_fs_complete(), FrontendStarter::PLUGIN, true) as $row) {
         expect($row['action'])->toBe(FrontendStarter::EXISTS, $row['what']);
     }
 });

@@ -62,7 +62,8 @@ The command writes these files:
 | File | What it is |
 |---|---|
 | `package.json` | The packages and the build script |
-| `vite.config.js`, `config/vite.php` | The build, and where Craft finds it |
+| `vite.config.js`, `config/vite.php` | The build and the dev server, and where Craft finds them |
+| `.ddev/config.vite.yaml` | With DDEV only: the dev server, started with the project |
 | `src/css/app.css`, `src/js/app.js` | The CSS and JavaScript entries, with Tailwind, the Brand, and the blocks' menus, tabs and carousels |
 | `templates/_layout.twig` | The page shell, with the fonts, the favicon, the build, the nav, the footer and the site-wide popups |
 | `templates/_page.twig`, `templates/_post.twig` | The Home page and every page of the Pages section, made of blocks, and a post of the Posts channel, with its body in the Brand's styles for long text |
@@ -74,38 +75,56 @@ These files build for production. While you build the site, work with the dev se
 
 ### Develop with the dev server
 
-With Vite's dev server running (`npm run dev`), the site loads its CSS and JavaScript from it, and you never need `npm run build` while you work. The starter's `vite.config.js` adds the plugin's `fieldsLibraryDev()`: whenever you save a preset, the Brand or a page template, or an import changes, it exports them again for the site's CSS and reloads the page. Save, and the new value shows.
+With Vite's dev server running, the site loads its CSS and JavaScript from it, and you never need `npm run build` while you work. The starter's `vite.config.js` adds the plugin's `fieldsLibraryDev()`: whenever you save a preset, the Brand or a page template, or an import changes, it exports them again for the site's CSS and reloads the page. Save, and the new value shows.
 
-To set it up on a site:
+The `install/frontend` command sets it up:
 
-1. In `config/vite.php`, use the dev server in development. `checkDevServer` falls back to the built files whenever the dev server isn't running:
+- **With DDEV**, it also writes `.ddev/config.vite.yaml`, which starts the dev server with the project. After `npm install`, run `ddev restart` once. The dev server then runs in DDEV's web container, where `php craft` reaches your site, as the exports need.
+- **Without DDEV**, run `npm run dev`, and set `VITE_DEV_SERVER=true` in your `.env` file while it runs.
+
+`config/vite.php` uses the dev server in development only, and only while `VITE_DEV_SERVER` is true, so a page never waits for a server that isn't there. Whenever the dev server stops, the site loads the built files.
+
+To set it up on a site that already has these files, add what the command lists for each one, as the starter's files have them:
+
+1. In `config/vite.php`, use the dev server in development. Under DDEV, its address follows the page's scheme (https on port 3001, http on 3000), so an https page never loads http files:
 
    ```php
    <?php
    use craft\helpers\App;
 
+   $host = parse_url((string) App::env('DDEV_PRIMARY_URL'), PHP_URL_HOST);
+   $https = ($_SERVER['HTTPS'] ?? 'off') === 'on' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+
    return [
-       'useDevServer' => App::env('CRAFT_ENVIRONMENT') === 'dev',
+       'useDevServer' => App::env('CRAFT_ENVIRONMENT') === 'dev' && App::parseBooleanEnv('$VITE_DEV_SERVER') === true,
        'manifestPath' => '@webroot/dist/manifest.json',
-       'devServerPublic' => App::env('PRIMARY_SITE_URL') . ':3001',
+       'devServerPublic' => $host ? ($https ? "https://{$host}:3001" : "http://{$host}:3000") : 'http://localhost:3000',
        'serverPublic' => '@web/dist',
        'devServerInternal' => 'http://localhost:3000',
        'checkDevServer' => true,
    ];
    ```
 
-2. In `vite.config.js`, serve from the root and on the port the site reaches:
+2. In `vite.config.js`, add `fieldsLibraryDev()`, serve from the root, and serve on port 3000. Under DDEV, the server also writes its files' addresses on the port of the site's scheme, and only your site's pages may read them:
 
    ```js
+   import { fieldsLibraryDev } from './vendor/celo4ever/craft-fields-library/resources/build/dev-presets.js';
+
+   const site = process.env.DDEV_PRIMARY_URL;
+
    export default defineConfig(({ command }) => ({
      base: command === 'serve' ? '' : '/dist/',
      plugins: [tailwindcss(), publishedAssets(), fieldsLibraryDev()],
-     server: { host: '0.0.0.0', port: 3000, strictPort: true, origin: `${process.env.DDEV_PRIMARY_URL}:3000` },
      // build: as the starter has it
+     server: {
+       port: 3000,
+       strictPort: true,
+       ...(site && { host: '0.0.0.0', origin: `${site}:${site.startsWith('https:') ? 3001 : 3000}`, cors: { origin: [site] } }),
+     },
    }));
    ```
 
-3. With DDEV, open the port and start the dev server with the project, in `.ddev/config.vite.yaml`, then run `ddev restart`:
+3. With DDEV, open the port, start the dev server with the project and turn it on, in `.ddev/config.vite.yaml`, then run `ddev restart`:
 
    ```yaml
    web_extra_exposed_ports:
@@ -117,9 +136,9 @@ To set it up on a site:
      - name: vite
        command: npm run dev
        directory: /var/www/html
+   web_environment:
+     - VITE_DEV_SERVER=true
    ```
-
-   The dev server then runs in DDEV's web container, where `php craft` reaches your site, as the exports need.
 
 4. In your layout, load the stylesheet before the script while the dev server runs, as the starter's `_layout.twig` does. The dev server's JavaScript adds the CSS only once it runs, so without this line the page shows unstyled for a moment on every load:
 
@@ -142,6 +161,8 @@ php craft fields-library/css/verify
 ```
 
 The build writes the Brand's CSS variables and the list of classes your presets use into `src/css/`. Commit those files with your site. The `css/verify` command checks that every one of those classes made it into the built CSS, so no block shows up unstyled.
+
+Some hosts build your site before its database can be reached, in a build step of their own. There, build with `npm run build:deploy`, which runs Vite alone on the files you committed. Run `npm run build` in development first, so those files match your presets.
 
 ## 4. Make your first page
 
