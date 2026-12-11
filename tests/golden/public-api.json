@@ -2023,6 +2023,8 @@
             "data-fl-carousel-align",
             "data-fl-carousel-control",
             "data-fl-carousel-delay",
+            "data-fl-carousel-src",
+            "data-fl-carousel-srcset",
             "data-fl-carousel-track",
             "data-fl-carousel-viewport",
             "data-fl-chevron",
