@@ -14,8 +14,9 @@ export default defineConfig({
     ignoreHTTPSErrors: true,
     trace: 'retain-on-failure',
   },
-  // Chromium is the daily run; Firefox and WebKit run before a release or on request (--project=firefox
-  // --project=webkit). Each project logs in with its own engine (global-setup.ts).
+  // Chromium is the daily run; Firefox and WebKit run engines.json's spec files in the release gate, every spec in the
+  // weekly full run (scripts/release-suite.sh [--full]) or on request (--project=firefox --project=webkit). Each project
+  // logs in with its own engine (global-setup.ts).
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1600, height: 1000 }, storageState: '.auth/admin.chromium.json' } },
     { name: 'firefox', use: { ...devices['Desktop Firefox'], viewport: { width: 1600, height: 1000 }, storageState: '.auth/admin.firefox.json' } },
