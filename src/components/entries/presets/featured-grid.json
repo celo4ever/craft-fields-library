@@ -138,6 +138,17 @@
                         "base": "300px",
                         "md": "0"
                     },
+                    "aspectRatio": {
+                        "base": "18/12",
+                        "md": "auto"
+                    },
+                    "maxHeight": {
+                        "md": "640px"
+                    },
+                    "alignSelf": {
+                        "base": "left",
+                        "md": "stretch"
+                    },
                     "position": "relative"
                 }
             },

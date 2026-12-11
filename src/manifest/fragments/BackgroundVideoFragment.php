@@ -51,7 +51,7 @@ final class BackgroundVideoFragment implements Fragment
         return [
             'nodes' => [
                 [
-                    'id' => $id, 'label' => 'Background video', 'tag' => self::LAYER_TAG, 'profile' => 'tag:video', 'controls' => ['+containerDisplay'],
+                    'id' => $id, 'label' => 'Background media', 'tag' => self::LAYER_TAG, 'profile' => 'tag:video', 'controls' => ['+containerDisplay'],
                     'initial' => ['style' => ['position' => 'absolute', 'insetAll' => '0', 'zIndex' => '-10', 'size' => 'full', 'objectFit' => 'cover', 'pointerEvents' => 'none']],
                 ],
                 [
