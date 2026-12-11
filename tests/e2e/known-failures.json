@@ -1,3 +1,6 @@
 {
-  "known": []
+  "known": [
+    { "engine": "firefox", "file": "H-a11y-cp.spec.ts", "title": "the editor: on load, an element's Base and Hover panels, its popovers, the Advanced box and the header's popovers", "cause": "Playwright's own Firefox build (Firefox 159, build 1572) crashes the page («Page crashed») while axe scans the editor; the editor works in a desktop Firefox (the owner, 2026-12-04, roadmap #216), and Chromium and WebKit pass it. It passed the release suites of 2026-12-06 to 2026-12-10 and came back on 2026-12-11, at 1.6.0 as at 1.7.0's candidate and after a restart, only once axe has run in the page (without it the same steps pass): the entry stays until Playwright's Firefox build changes." },
+    { "engine": "firefox", "file": "H-a11y-cp.spec.ts", "title": "the Brand page: each tab, and the contrast card with a result", "cause": "Playwright's own Firefox build (Firefox 159, build 1572) crashes the page («Page crashed») while the Brand page runs its contrast check; the page works in a desktop Firefox (the owner, 2026-12-04, roadmap #216), and Chromium and WebKit pass it. It passed the release suites of 2026-12-06 to 2026-12-10 and came back on 2026-12-11, at 1.6.0 as at 1.7.0's candidate and after a restart, only once axe has run in the page (without it the same steps pass): the entry stays until Playwright's Firefox build changes." }
+  ]
 }
