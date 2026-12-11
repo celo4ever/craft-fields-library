@@ -238,7 +238,7 @@ def check(version):
     browser = suite(found or sha)
     budgets = browser.get('performance') or {}
     timings = browser.get('timings') or {}
-    checks.add('browser suite', found is not None, f"browser-{found or sha}.json{at(found, sha)}, the {browser.get('mode', 'full')} run: " + (
+    checks.add('browser suite', found is not None, f"browser-{found or sha}.json{at(found, sha)}" + (f", the {browser.get('mode', 'full')} run" if browser else '') + ': ' + (
         ', '.join(f"{e} {r.get('expected', 0)} passed, {r.get('unexpected', 0)} failed" + (f", {len(r['known'])} known" if r.get('known') else '') for e, r in browser.get('engines', {}).items()) or 'missing')
         + (f"; performance budgets, not a gate: {budgets.get('passed', 0)} within, {len(budgets.get('overBudget', []))} over" if budgets else '')
         + (f"; timings, not a gate: {timings.get('measured', 0)} measured, {len(timings.get('over', []))} over" if timings else ''))
