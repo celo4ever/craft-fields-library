@@ -2,7 +2,7 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
-## 1.7.1 - 2026-12-11
+## 1.8.0 - 2026-12-11
 
 ### Changed
 - **Split Showcase and Featured + Grid frame their image at 3:2.** Their image column took the height of the file it showed, so no image size could be worked out for it and a phone loaded the widest file: 3000 px for an image drawn 1440 px wide at 3x. The column is now 3:2, at least as high as before (20rem on Split Showcase, 300 px on Featured + Grid's phones); from md, Featured + Grid's image still runs as high as the text beside it, up to 640 px. A 3:2 image looks as it did. `presets/install` brings the change to the copies of these presets nobody has edited.
@@ -10,6 +10,7 @@
 
 ### Fixed
 - **An image loads a file wide enough for its box when the box has a minimum height, or an aspect ratio in a grid.** The image's `sizes` left a box's minimum height out, and took a grid box with an aspect ratio as stretched to its cell, where CSS aligns it to the start: where the box came out taller or wider than that, the image was drawn wider than its `sizes` said and could load a file too narrow for the screen. No shipped preset had such a box; a site's own preset could.
+- **A carousel's hidden slides no longer download with the page.** In the page's first block every image loaded at once, so a hero carousel's slides all downloaded with the first one, the page's largest paint: on a slow phone, nine slides painted the first after 17.6 seconds. Each slide's image after the first now carries its `src` and `srcset` as the runtime hooks `data-fl-carousel-src` and `data-fl-carousel-srcset`, and the runtime loads it as the carousel is about to show it: the slides in view at once, once the carousel is within half a screen of the window, and the slides beside them once those have loaded. A template of the site's own that prints a carousel's images keeps loading them all.
 
 ## 1.7.0 - 2026-12-11
 

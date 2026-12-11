@@ -26,7 +26,7 @@
 					{% for asset in p.slides %}
 						<div {{ fl.attrs(c, 'cell', {role: 'group', aria: {roledescription: 'slide'|t('fields-library'), label: '{n} of {total}'|t('fields-library', {n: loop.index, total: total})}}) }}>
 							{% block item %}
-							{% include '_fl/_fragments/image.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'image', key: loop.index, asset: asset, dims: false} only %}
+							{% include '_fl/_fragments/image.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'image', key: loop.index, asset: asset, dims: false, deferred: not loop.first} only %}
 							{% endblock %}
 						</div>
 					{% endfor %}

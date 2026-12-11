@@ -6,7 +6,8 @@
     the node repeats, so each video's id is its own),
     dims (true: width and height when both are known; false: neither),
     priority (false for an icon: it loads as its place asks but never takes the page's first image priority),
-    animation (?AnimationView: the block's animation, drawn instead of the asset where the slot takes one).
+    animation (?AnimationView: the block's animation, drawn instead of the asset where the slot takes one),
+    deferred (true for a carousel's slide after the first: on the site its <img> loads when the runtime brings it).
   Nothing renders without an asset or an animation.
 
   An animation (docs/specs/ANIMATIONS.md) draws in the node's box as a capsule, a shadow root that keeps its CSS in and
@@ -29,7 +30,10 @@
   where they give none, never auto; its srcset ends at the first width that fills its widest slot on a 2x screen. Every
   <img> loads as its place in the page asks (fl.imageLoading(), docs/specs/PERFORMANCE.md): eagerly in the page's first
   content block, a global or a single component, the first image of that first block fetched first, and lazily below
-  it or where its element is hidden on some breakpoint.
+  it or where its element is hidden on some breakpoint. A deferred <img> on the site carries its srcset and src as
+  data-fl-carousel-srcset and data-fl-carousel-src, and no loading or fetchpriority: the runtime gives them back when
+  its carousel is about to show its slide (resources/runtime/HOOKS.md §3), so a carousel's hidden slides take no
+  bandwidth from the page's first paint. The preview, whose images are samples, loads them all.
 -#}
 {%- set asset = asset ?? null -%}
 {%- set animation = animation ?? null -%}
@@ -54,9 +58,12 @@
 {%- set withDims = (dims ?? true) and asset.width and asset.height -%}
 {%- set slot = fl.imageSizes(c ?? null, id ?? null, asset, withDims) -%}
 {%- set srcset = asset.srcset(slot.widest) -%}
-{%- set loading = fl.imageLoading(c ?? null, id ?? null, priority ?? true) -%}
+{%- set deferred = (deferred ?? false) and (meta.mode ?? null) == 'site' -%}
+{#- A deferred image asks no place in the page's order, so the priority stays with the image the page shows first. -#}
+{%- set loading = deferred ? {loading: null, fetchpriority: null} : fl.imageLoading(c ?? null, id ?? null, priority ?? true) -%}
+{%- set src = asset.src(slot.widest) -%}
 {#- Never auto: a srcset image's natural size is its candidate's, and auto makes it its laid-out width, which lets a
     flex parent of fixed height shrink it (Area's hero). -#}
-<img {{ fl.attrs(c ?? null, id ?? null, {src: asset.src(slot.widest), srcset: srcset, sizes: srcset ? slot.sizes : null, alt: alt ?? asset.alt ?? '', width: withDims ? asset.width : null, height: withDims ? asset.height : null, loading: loading.loading, fetchpriority: loading.fetchpriority, decoding: 'async'}) }}>
+<img {{ fl.attrs(c ?? null, id ?? null, {src: deferred ? null : src, srcset: deferred ? null : srcset, sizes: srcset ? slot.sizes : null, alt: alt ?? asset.alt ?? '', width: withDims ? asset.width : null, height: withDims ? asset.height : null, loading: loading.loading, fetchpriority: loading.fetchpriority, decoding: 'async', data: deferred ? {'fl-carousel-src': src, 'fl-carousel-srcset': srcset} : {}}) }}>
 {%- endif -%}
 {%- endif -%}

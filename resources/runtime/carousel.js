@@ -5,7 +5,10 @@ const VIEWPORT = ':scope > [data-fl-carousel-viewport]';
 const TRACK = ':scope > [data-fl-carousel-track]';
 const CONTROL = ':scope > [data-fl-carousel-control]';
 const DOTS = ':scope > [data-fl-carousel-control="dots"] > button';
+const DEFERRED = 'img[data-fl-carousel-src]';
 const AUTOPLAY_MS = 3000;
+// How near the screen a carousel loads the slides it is about to show: half a viewport, as a video loop starts.
+const AHEAD = '50% 0px';
 
 /**
  * The carousel library the site passes in (Embla Carousel and its Autoplay plugin, MIT); the runtime never imports it.
@@ -16,6 +19,7 @@ const AUTOPLAY_MS = 3000;
  *   scrollTo(index: number, jump?: boolean): void,
  *   selectedScrollSnap(): number,
  *   scrollSnapList(): number[],
+ *   slideNodes(): HTMLElement[],
  *   canScrollPrev(): boolean,
  *   canScrollNext(): boolean,
  *   on(event: string, handler: () => void): unknown,
@@ -71,7 +75,7 @@ function stateOf(doc) {
  * @post A library given is kept for the document, so a later call without one (the preview's server renders) uses
  *       it. With a library, each [data-fl-carousel] under root that is not started yet runs as HOOKS.md §3 says:
  *       its controls show, and with autoPlay it moves every 3000 ms unless the reader asks for reduced motion.
- *       Nothing happens without a library.
+ *       Without one, carousels stay as rendered, every slide's image loading as the page's others.
  * @param {import('./dom.js').Root} root
  * @param {CarouselLibrary | undefined} library
  * @returns {void}
@@ -83,6 +87,7 @@ export function initCarousels(root, library) {
     state.library = library;
   }
   if (state.library === null) {
+    queryAll(root, DEFERRED).forEach(bring);
     return;
   }
   const reduce = doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -112,6 +117,41 @@ export function destroyCarousels(root) {
 }
 
 /**
+ * @pre img is an <img> of a carousel's slide.
+ * @post img takes its srcset and src from data-fl-carousel-srcset and data-fl-carousel-src (HOOKS.md §3), which it no
+ *       longer carries, so it loads; an image without them is left as it is.
+ * @param {Element} img
+ * @returns {void}
+ */
+function bring(img) {
+  const src = img.getAttribute('data-fl-carousel-src');
+  if (src === null) {
+    return;
+  }
+  const srcset = img.getAttribute('data-fl-carousel-srcset');
+  if (srcset !== null) {
+    img.setAttribute('srcset', srcset);
+  }
+  img.setAttribute('src', src);
+  img.removeAttribute('data-fl-carousel-srcset');
+  img.removeAttribute('data-fl-carousel-src');
+}
+
+/**
+ * @pre imgs are <img> elements; signal ends the wait.
+ * @post Resolves once each of imgs has loaded or failed; never, where signal aborts first.
+ * @param {Element[]} imgs
+ * @param {AbortSignal} signal
+ * @returns {Promise<unknown>}
+ */
+function loaded(imgs, signal) {
+  return Promise.all(imgs.map((img) => (/** @type {HTMLImageElement} */ (img).complete ? null : new Promise((done) => {
+    img.addEventListener('load', done, { once: true, signal });
+    img.addEventListener('error', done, { once: true, signal });
+  }))));
+}
+
+/**
  * @pre el is a [data-fl-carousel] root; library holds an Embla constructor.
  * @post el's carousel runs with its controls shown and wired: previous and next scroll (disabled at an end without
  *       loop), each dot scrolls to its slide and the selected one is aria-current. With autoPlay, as the WAI-ARIA
@@ -120,8 +160,11 @@ export function destroyCarousels(root) {
  *       rotation control's label names what pressing it does (its data-fl-label-stop or data-fl-label-start) and
  *       data-fl-paused marks it stopped; the slides' live region is off while they rotate. It rotates only while its
  *       rotation control renders, so a preset that hides the control at a width (its visibility) stops the rotation
- *       there (WCAG 2.2.2). All of it holds when the library re-initialises (a resize). Returns the function that
- *       undoes it, or null when el has no viewport.
+ *       there (WCAG 2.2.2). While it is within half a viewport of the screen, the images of the slides it shows (more
+ *       than a pixel of each) load at once, and those of the slides beside them once these have loaded (HOOKS.md §3,
+ *       Slides' images). All of it holds
+ *       when the library re-initialises (a resize). Returns the function that undoes it, or null when el has no
+ *       viewport, its images then loading at once.
  * @param {Element} el
  * @param {CarouselLibrary} library
  * @param {boolean} reduce
@@ -131,10 +174,12 @@ function start(el, library, reduce) {
   const viewport = /** @type {HTMLElement | null} */ (el.querySelector(VIEWPORT));
   const track = viewport?.querySelector(TRACK) ?? null;
   if (viewport === null || track === null) {
+    el.querySelectorAll(DEFERRED).forEach(bring);
     return null;
   }
   const autoPlay = tokens(el.getAttribute('data-fl-carousel')).includes('autoPlay') && typeof library.Autoplay === 'function';
-  const api = library.EmblaCarousel(viewport, carouselOptions(el.getAttribute('data-fl-carousel'), el.getAttribute('data-fl-carousel-align')), autoPlay && library.Autoplay ? [library.Autoplay(autoplayOptions(el.getAttribute('data-fl-carousel-delay')))] : []);
+  const options = carouselOptions(el.getAttribute('data-fl-carousel'), el.getAttribute('data-fl-carousel-align'));
+  const api = library.EmblaCarousel(viewport, options, autoPlay && library.Autoplay ? [library.Autoplay(autoplayOptions(el.getAttribute('data-fl-carousel-delay')))] : []);
   const controls = [...el.querySelectorAll(CONTROL)];
   const control = (/** @type {string} */ name) => controls.find((c) => c.getAttribute('data-fl-carousel-control') === name) ?? null;
   const dots = [...el.querySelectorAll(DOTS)];
@@ -169,6 +214,39 @@ function start(el, library, reduce) {
     control('next')?.toggleAttribute('disabled', !api.canScrollNext());
   };
 
+  // The slide shown first has the bandwidth to itself, and the slides beside the ones shown are ready before a move
+  // brings them in: each slide is a scroll position (carouselOptions() groups none), so the selected one is shown.
+  // The others shown are read from the layout, not from the library's slidesInView(): its IntersectionObserver counts a
+  // slide edge to edge with the viewport as in view, which would load the next slide with the first.
+  const Observer = el.ownerDocument.defaultView?.IntersectionObserver;
+  let near = typeof Observer !== 'function';
+  const show = () => {
+    if (!near) {
+      return;
+    }
+    const slides = api.slideNodes();
+    const box = viewport.getBoundingClientRect();
+    const inView = slides.flatMap((slide, i) => {
+      const r = slide.getBoundingClientRect();
+      return Math.min(r.right, box.right) - Math.max(r.left, box.left) > 1 ? [i] : [];
+    });
+    const shown = [...new Set([api.selectedScrollSnap(), ...inView])];
+    const imgs = shown.flatMap((i) => [...(slides[i]?.querySelectorAll('img') ?? [])]);
+    imgs.forEach(bring);
+    void loaded(imgs, listening.signal).then(() => {
+      for (const i of shown.flatMap((s) => [s - 1, s + 1])) {
+        slides[options.loop ? (i + slides.length) % slides.length : i]?.querySelectorAll(DEFERRED).forEach(bring);
+      }
+    });
+  };
+  const watcher = typeof Observer === 'function'
+    ? new Observer((entries) => {
+      near = entries[entries.length - 1]?.isIntersecting ?? near;
+      show();
+    }, { rootMargin: AHEAD })
+    : null;
+  watcher?.observe(viewport);
+
   const prev = control('prev');
   const next = control('next');
   if (prev !== null) on(prev, 'click', take(() => api.scrollPrev(reduce)));
@@ -199,6 +277,8 @@ function start(el, library, reduce) {
     sync();
   });
   api.on('select', select);
+  api.on('select', show);
+  api.on('slidesInView', show);
   // The controls show once the carousel runs, and only while it has somewhere to go: a single slide (or every slide
   // fitting at this width) keeps them hidden.
   const reveal = () => {
@@ -213,13 +293,16 @@ function start(el, library, reduce) {
     reveal();
     select();
     sync();
+    show();
   });
 
   reveal();
   select();
   sync();
+  show();
 
   return () => {
+    watcher?.disconnect();
     listening.abort();
     api.destroy();
     controls.forEach((c) => c.setAttribute('hidden', ''));
