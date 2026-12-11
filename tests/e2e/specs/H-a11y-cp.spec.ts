@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { audit, report, type Finding } from '../a11y';
+import { audit, checkContrast, report, type Finding } from '../a11y';
 
 // The CP pages the plugin renders, in every state a person opens on them (docs/specs/A11Y.md §5): axe over WCAG 2.2 AA
 // within the plugin's own markup (a page's main region; on a global set, its preset picker), Craft's chrome and fields
@@ -203,8 +203,8 @@ test.describe('the CP meets WCAG 2.2 AA (axe)', () => {
       await expect(page.locator(`[data-fold="${fold}"] .fl-brand-fold__head`)).toHaveAttribute('aria-expanded', 'true');
     }
     remaining.push(...(await auditIn(page, 'brand/colours-open')));
-    await page.locator('[data-action="check-contrast"]').click();
-    await expect(page.locator('[data-contrast-summary]')).toContainText('presets', { timeout: 90_000 });
+    await checkContrast(page);
+    await expect(page.locator('[data-contrast-summary]')).toContainText('presets');
     remaining.push(...(await auditIn(page, 'brand/contrast')));
     for (const tab of ['typography', 'spacing', 'figma']) {
       await page.locator(`#fl-brand-tab-${tab}`).click();

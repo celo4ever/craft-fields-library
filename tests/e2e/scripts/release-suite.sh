@@ -1,17 +1,32 @@
 #!/usr/bin/env bash
 # The browser suite at a release candidate (docs/internal/records/UPGRADES.md §7, step 5): the E2E fixture site rebuilt
-# from clean at the candidate, then the read-only specs in Chromium, Firefox and WebKit (a Playwright run per engine,
-# FL_E2E_WORKERS workers, 1 by default: the three engines at once saturate the fixture site and take as long) and the
-# write specs one engine at a time between db.sh snapshot and restore, each run reported by Playwright's JSON reporter.
+# from clean at the candidate, then the read-only specs per engine (a Playwright run per engine, FL_E2E_WORKERS workers,
+# 1 by default: the three engines at once saturate the fixture site and take as long) and the write specs one engine at
+# a time between db.sh snapshot and restore, each run reported by Playwright's JSON reporter.
+#
+# The release gate, the default: Chromium runs every spec, Firefox and WebKit the spec files tests/e2e/engines.json
+# lists, what a visitor's browser runs on the site and the CP opened and saving in it. The other specs (the editor's
+# whole matrix, the axe audits of every page and preset) behave the same in every engine: in ten release suites
+# (2026-12-04 to 12-11) Firefox and WebKit failed none of them for the plugin's code, only for Playwright's Firefox
+# build crashing under axe on the CP, a console message or a step written for one engine. About 75 minutes, where every
+# spec in every engine took three hours (about 50 minutes an engine, 20 of them axe). --full runs that whole matrix,
+# the weekly run, which no release waits on.
+#
 # A spec file that fails is run again once, alone, on its engine: the load of the whole suite can make a spec miss a
 # timeout, and a failure that holds alone is a real one. A time on this machine, loaded by the other DDEV projects,
 # says nothing about the release, so none fails it: the performance budgets (P-performance, Chromium) are measured last
 # and reported apart, and the times the specs hold the editor to (timing.ts) are recorded (FL_E2E_TIMINGS=report) and
-# reported with them. The whole run takes about four hours, so it waits for the owner's go. The result is
-# browser-<sha>.json beside the test sites, which bin/release reads; the exit code is 1 when a spec still fails.
+# reported with them. The result is browser-<sha>.json beside the test sites, with its mode, which bin/release reads;
+# the exit code is 1 when a spec still fails.
 #
-# Usage: FL_E2E_SITE_ROOT=/path/to/fields-library-e2e tests/e2e/scripts/release-suite.sh      (on the host, at the candidate)
+# Usage: FL_E2E_SITE_ROOT=/path/to/fields-library-e2e tests/e2e/scripts/release-suite.sh [--full]   (on the host, at the candidate)
 set -uo pipefail
+mode=gate
+case "${1:-}" in
+  '') ;;
+  --full) mode=full ;;
+  *) echo "usage: release-suite.sh [--full]" >&2; exit 64 ;;
+esac
 e2e="$(cd "$(dirname "$0")/.." && pwd)"
 plugin="$(cd "$e2e/../.." && pwd)"
 site_root="${FL_E2E_SITE_ROOT:?set FL_E2E_SITE_ROOT to the E2E fixture site checkout}"
@@ -42,19 +57,40 @@ mutagen="$site_root/.ddev/mutagen/mutagen.yml"
 if [ -f "$mutagen" ] && ! grep -q '"/storage/runtime"' "$mutagen"; then
   echo "The fixture site syncs storage/runtime through Mutagen: add the ignores $e2e/README.md lists («Setting up fields-library-e2e once»), then ddev mutagen reset && ddev restart." >&2; exit 65
 fi
+# The spec files engines.json lists, each of which must exist: a renamed spec would otherwise leave Firefox and WebKit.
+cross="$(python3 - "$e2e/engines.json" "$e2e/specs" <<'PY'
+import json, os, sys
+files = [entry['file'] for entry in json.load(open(sys.argv[1]))['crossEngine']]
+missing = [f for f in files if not os.path.isfile(os.path.join(sys.argv[2], f))]
+if missing:
+    sys.exit('engines.json lists spec files that do not exist: ' + ', '.join(missing))
+print(' '.join(files))
+PY
+)" || exit 65
 name="$(awk '/^name:/ { print $2; exit }' "$site_root/.ddev/config.yaml")"
 base="https://$name.ddev.site"
-out="$sites/browser-$sha"
+# Each run its own folder, so a run again at the same commit never reads an earlier run's reports.
+out="$sites/browser-$sha/$(date +%Y%m%d-%H%M%S)-$mode"
 mkdir -p "$out"
 [ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh" >/dev/null && nvm use 26 >/dev/null 2>&1
 
-echo "== the fixture site from clean at ${sha:0:7} =="
+echo "== the fixture site from clean at ${sha:0:7}, the $mode run =="
 FL_E2E_SITE_ROOT="$site_root" "$fixture/tests/e2e/scripts/reset-fixture-site.sh" >"$out/reset.log" 2>&1 || { echo "The reset failed: $out/reset.log" >&2; exit 70; }
 FL_E2E_SITE_ROOT="$site_root" "$fixture/tests/e2e/scripts/seed-fixture-site.sh" >"$out/seed.log" 2>&1 || { echo "The seed failed: $out/seed.log" >&2; exit 70; }
 
 specs() { ls "$e2e/specs" | grep "$@" | sed 's|^|specs/|' | tr '\n' ' '; }
 read_only="$(specs -v -e -write- -e P-performance)"
 writing="$(specs -e -write-)"
+# An engine's share of a list of spec files: all of it in Chromium and in the full run, else the files engines.json lists.
+share() {
+  local engine="$1"; shift
+  if [ "$engine" = chromium ] || [ "$mode" = full ]; then echo "$*"; return; fi
+  local file kept=""
+  for file in "$@"; do
+    case " $cross " in *" ${file#specs/} "*) kept="$kept $file" ;; esac
+  done
+  echo "$kept"
+}
 db() { "$fixture/tests/e2e/scripts/db.sh" "$1" >/dev/null 2>&1; }
 
 # One Playwright run, its JSON in $out/<label>.json: the label, the projects and workers as options, then spec files.
@@ -83,20 +119,28 @@ PY
 
 # A run per engine, since global setup signs every engine of a run in at its start and Craft ends a session idle for
 # its userSessionDuration (an hour): an engine waiting behind the others would start signed out.
+# Playwright given no spec file runs them all, the write specs too: an engine with no share of a list skips that run.
+skipped=""
 for engine in chromium firefox webkit; do
+  # shellcheck disable=SC2086
+  files="$(share "$engine" $read_only)"
+  [ -n "${files// /}" ] || { echo "== read-only, $engine: no spec file in this run =="; skipped="$skipped read-$engine"; continue; }
   echo "== read-only, $engine, $workers workers =="
   # shellcheck disable=SC2086
-  suite "read-$engine" --project="$engine" --workers="$workers" $read_only
+  suite "read-$engine" --project="$engine" --workers="$workers" $files
   again="$(failed "read-$engine" "$engine")"
   # shellcheck disable=SC2086
   [ -z "$again" ] || { suite "read-again-$engine" --project="$engine" --workers=1 $again; echo "  $engine run again: $again"; }
 done
 
 for engine in chromium firefox webkit; do
+  # shellcheck disable=SC2086
+  files="$(share "$engine" $writing)"
+  [ -n "${files// /}" ] || { echo "== write, $engine: no spec file in this run =="; skipped="$skipped write-$engine"; continue; }
   echo "== write, $engine =="
   db snapshot
   # shellcheck disable=SC2086
-  suite "write-$engine" --project="$engine" --workers=1 $writing
+  suite "write-$engine" --project="$engine" --workers=1 $files
   db restore
   again="$(failed "write-$engine" "$engine")"
   if [ -n "$again" ]; then
@@ -111,9 +155,10 @@ done
 echo "== performance budgets, measured apart =="
 suite performance --project=chromium --workers=1 specs/P-performance.spec.ts
 
-python3 - "$out" "$sites/browser-$sha.json" "$sha" "$e2e/known-failures.json" <<'PY'
+python3 - "$out" "$sites/browser-$sha.json" "$sha" "$e2e/known-failures.json" "$mode" "$cross" "$skipped" <<'PY'
 import datetime, json, os, sys
-out, target, sha, known_file = sys.argv[1:]
+out, target, sha, known_file, mode, cross, skipped = sys.argv[1:]
+skipped = skipped.split()
 def load(name):
     try:
         return json.load(open(os.path.join(out, name + '.json')))
@@ -143,7 +188,8 @@ for engine in ('chromium', 'firefox', 'webkit'):
     for first_name, again_name in ((f'read-{engine}', f'read-again-{engine}'), (f'write-{engine}', f'write-again-{engine}')):
         first, again = load(first_name), load(again_name)
         if first is None:
-            row['missing'].append(first_name)
+            if first_name not in skipped:
+                row['missing'].append(first_name)
             continue
         for status in ('expected', 'flaky', 'skipped'):
             row[status] += count(first, engine, status)
@@ -180,8 +226,10 @@ for engine in ('chromium', 'firefox', 'webkit'):
 over = sorted((t for t in measured.values() if t.get('ms', 0) >= t.get('limit', 0)), key=lambda t: -t.get('ms', 0))
 timings = {'measured': len(measured), 'over': over}
 ok = all(r['unexpected'] == 0 and not r['missing'] for r in engines.values())
-json.dump({'sha': sha, 'date': datetime.datetime.now().isoformat(timespec='seconds'), 'ok': ok, 'engines': engines,
+specs = {'chromium': 'every spec', **{e: 'every spec' if mode == 'full' else cross.split() for e in ('firefox', 'webkit')}}
+json.dump({'sha': sha, 'date': datetime.datetime.now().isoformat(timespec='seconds'), 'ok': ok, 'mode': mode, 'specs': specs, 'engines': engines,
            'performance': budgets, 'timings': timings}, open(target, 'w'), indent=1)
+print(f"the {mode} run: Chromium every spec, Firefox and WebKit " + ('every spec' if mode == 'full' else f"the {len(specs['firefox'])} spec files of engines.json"))
 for engine, r in engines.items():
     print(f"{engine}: {r['expected']} passed ({r['passedAgain']} on their second run), {r['unexpected']} failed, {len(r['known'])} known, {r['flaky']} flaky, {r['skipped']} skipped"
           + (f", no report for {', '.join(r['missing'])}" if r['missing'] else ''))

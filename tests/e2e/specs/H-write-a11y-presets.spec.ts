@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
-import { audit, report } from '../a11y';
+import { audit, checkContrast, report } from '../a11y';
 
 // Every preset the plugin ships, under the default Brand, the one a new site starts with (docs/specs/A11Y.md): each one
 // in the CP's preview frame, which inlines the stored Brand's CSS, as it starts and in every preview state its
@@ -101,8 +101,8 @@ test('the Brand page\'s contrast check agrees: no shipped preset has a text belo
   test.setTimeout(300_000);
   const uids = new Set(shipped().map((preset) => preset.uid));
   await page.goto('/admin/fields-library/brand');
-  await page.locator('[data-action="check-contrast"]').click();
-  await expect(page.locator('[data-contrast-summary]')).toContainText('presets', { timeout: 280_000 });
+  await checkContrast(page);
+  await expect(page.locator('[data-contrast-summary]')).toContainText('presets');
   const failing = await page.locator('[data-contrast-preset]').evaluateAll((items) => items.map((item) => item.getAttribute('data-contrast-preset')));
   expect(failing.filter((uid) => uid !== null && uids.has(uid))).toEqual([]);
 });

@@ -1,0 +1,27 @@
+{
+  "about": "The spec files Firefox and WebKit run in the release gate (scripts/release-suite.sh): what a visitor's browser runs on the site, and the CP opened and saving in that browser. Chromium runs every spec; the weekly full run (release-suite.sh --full) runs every spec in every engine.",
+  "crossEngine": [
+    { "file": "S-site.spec.ts", "why": "the site's pages laid out and run: no sideways scroll, no script error, the menu, FAQ, carousel and tabs" },
+    { "file": "S-popup.spec.ts", "why": "popups as native dialogs: focus, Escape, a click outside, their triggers" },
+    { "file": "S-tabs.spec.ts", "why": "the tabs and accordion patterns, and a width change between them" },
+    { "file": "S-toc.spec.ts", "why": "the table of contents marking the Section in view as the page scrolls" },
+    { "file": "S-marquee.spec.ts", "why": "moving strips held by the pointer, focus and their control" },
+    { "file": "S-video-loop.spec.ts", "why": "loops loaded near the viewport, and their pause control" },
+    { "file": "S-animation.spec.ts", "why": "pasted scenes in their shadow roots, and their pause control" },
+    { "file": "S-motion.spec.ts", "why": "motions on load, on scroll into view and on hover" },
+    { "file": "S-countdown.spec.ts", "why": "the timer ticking, its pause control, the ended look" },
+    { "file": "S-timeline.spec.ts", "why": "the timeline on both sides from md and on one side on phones" },
+    { "file": "S-pricing.spec.ts", "why": "the billing switch by pointer and keyboard, the comparison table on a phone" },
+    { "file": "S-sticky.spec.ts", "why": "the sticky header's stuck state and its offset" },
+    { "file": "S-dividers.spec.ts", "why": "the shape dividers' height and drawing" },
+    { "file": "S-form-row.spec.ts", "why": "a newsletter's button kept on its field's row, its errors shown" },
+    { "file": "S-media-density.spec.ts", "why": "each srcset image loaded sharp at a phone's, a laptop's and a desktop's density" },
+    { "file": "S-presets-own-type.spec.ts", "why": "every shipped preset's texts in their own type and ink" },
+    { "file": "H-a11y-forms.spec.ts", "why": "forms by keyboard: labels, focus rings, field edges and errors" },
+    { "file": "H-write-forms.spec.ts", "why": "a visitor's form sent by keyboard, announced and saved" },
+    { "file": "smoke.spec.ts", "why": "the CP opens signed in" },
+    { "file": "B-tree-panels.spec.ts", "why": "the editor's tree and panels by keyboard and pointer" },
+    { "file": "C-preview.spec.ts", "why": "the editor's preview frame, its viewport and zoom" },
+    { "file": "D-write-presets.spec.ts", "why": "presets created, duplicated, renamed and deleted from the CP" }
+  ]
+}

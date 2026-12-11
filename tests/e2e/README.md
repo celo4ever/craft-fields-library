@@ -99,6 +99,19 @@ fields-library src`, then `checkout --detach <that branch>`), or the seed fails 
 7. `cd plugins/fields-library/tests/e2e && npm install` (its own `@playwright/test`/`@axe-core/playwright`, a
    separate, host-level Node install from the site's own `ddev npm install`).
 
+## The engines
+
+Chromium runs every spec, daily. Firefox and WebKit run the spec files `engines.json` lists, each with why: what a
+visitor's browser runs on the site (its pages, popups, tabs, motions, forms by keyboard, image densities) and the CP
+opened and saving in that browser. The other specs, the editor's whole matrix and the axe audits of every page and
+preset, behave the same in every engine, so they run in Chromium only.
+
+`scripts/release-suite.sh` is the release gate, about 75 minutes: the fixture site rebuilt from clean, then that
+split, the write specs between `scripts/db.sh snapshot` and `restore`, and `browser-<sha>.json` beside the test
+sites. `release-suite.sh --full` runs every spec in every engine, about three hours: the weekly run, whose failures
+go to the roadmap, and which no release waits on. A failure Playwright's own build causes, not the plugin, is listed
+with its cause in `known-failures.json`.
+
 ## Extending the seed
 
 Add a `handle fileKey` line to `seed-fixture-site.sh`'s `HANDLES`, and a `fileKey export-file` line to
