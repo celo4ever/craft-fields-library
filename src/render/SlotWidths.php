@@ -15,7 +15,8 @@ use celo4ever\fieldslibrary\render\views\AssetView;
 // A bound narrows only through what the presets state:
 // - a width, a size or a flex basis, in px or rem or as a fraction of the space it sits in; a max width, the Brand's
 //   content width included when the Brand gives it in px or rem; grid columns and a column span; a padding;
-// - a block in the flow fills its parent, a flex item stretches across a column, a grid item across its area;
+// - a block in the flow fills its parent, a flex item stretches across a column, a grid item across its area unless
+//   it has an aspect ratio: normal alignment puts it at the start, as it does an image;
 // - an absolute node is measured against its containing block: the widest of the nodes up to the first positioned one,
 //   or the viewport;
 // - an image that covers its box is drawn as wide as its height times its file's ratio when that is wider: its height
@@ -399,6 +400,7 @@ final class SlotWidths
         $self = [...$this->candidates($style, 'alignSelf', $range), ...$this->candidates($style, 'placeSelf', $range)];
         $margins = $this->margins($style, $range);
         $free = !$margins['auto'] && !$margins['negative'];
+        $gridStretches = !$image && $this->aspect($style, $range) === null;
 
         return match ($ctx['inner']) {
             'flow' => [$ctx['content'], $outer === 'block' && !$margins['negative'], false],
@@ -409,8 +411,8 @@ final class SlotWidths
             },
             'grid' => [
                 $this->area($style, $ctx, $range),
-                self::stretches([...$this->candidates($style, 'justifySelf', $range), ...$this->candidates($style, 'placeSelf', $range)], $ctx['justify'], !$image) && $free,
-                self::stretches($self, $ctx['align'], !$image),
+                self::stretches([...$this->candidates($style, 'justifySelf', $range), ...$this->candidates($style, 'placeSelf', $range)], $ctx['justify'], $gridStretches) && $free,
+                self::stretches($self, $ctx['align'], $gridStretches),
             ],
             default => [null, false, true],
         };

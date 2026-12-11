@@ -134,6 +134,7 @@
             },
             "featuredImageCol": {
                 "style": {
+                    "imageWidth": "full",
                     "minHeight": {
                         "base": "300px",
                         "md": "0"
@@ -144,10 +145,6 @@
                     },
                     "maxHeight": {
                         "md": "640px"
-                    },
-                    "alignSelf": {
-                        "base": "left",
-                        "md": "stretch"
                     },
                     "position": "relative"
                 }
