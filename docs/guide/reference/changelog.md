@@ -2,6 +2,17 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
+## 1.7.0 — 2026-12-11
+
+Images stay sharp on every screen, and each loads only the width its place needs.
+
+- **Sharper images.** Images are delivered as WebP at quality 95 for a photo and 98 for anything else, where Craft's default of 82 blurred the text of a screenshot. With Imagick, text and fine lines keep their colour. A full-width image is delivered up to 3840 px wide, enough for a 2× screen. The files weigh about twice what they did.
+- **New names for the image sizes.** Craft makes each image's sizes again on its first request. The old files stay in each volume's transforms folder, in folders without the quality in their name, and you can delete them.
+- **Each image loads the width its place needs.** A card, a column or a logo no longer loads the file a full-width image would. Its sizes are read from its preset: its width, its column, its container. The widths it's delivered at stop at the first one that fills it on a 2× screen, so the header's logo loads 480 px at most.
+- **Background images load like any other image.** A block's background image that covers or fits its box once is now an image in the block's background layer. It loads the width the block needs, lazily below the page's first block, and first in the first block. On a preset whose block also has a gradient, the image now shows over it, as a video does. A background image position other than the centre, and a bordered block's corners, take effect after the site's next CSS build.
+- **Field handles Craft 5.12.6 refuses.** Craft 5.12.6 reserves ten more handles, such as `select` and `from`. A Figma import and Structure mode now rename them, on every Craft 5, so a component made today keeps working when you update Craft.
+- **Two new Twig functions** for a component template of your own: [`fl.imageSizes`](twig.md#fl-imagesizes-c-nodeid-asset-dims) and [`fl.drawsBackgroundImage`](twig.md#fl-drawsbackgroundimage-c-nodeid).
+
 ## 1.6.0 — 2026-12-10
 
 A new site starts with the dev server ready, and its header is accessible before it has a logo.

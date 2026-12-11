@@ -172,6 +172,27 @@ The `fl.imageLoading` function returns how one `<img>` should load, as `{loading
 
 For an icon, such as a chip's, pass `false` as `candidate`, so it never takes the page's first-image priority from the photo that matters.
 
+### `fl.imageSizes(c, nodeId, asset, dims)`
+
+The `fl.imageSizes` function returns the `sizes` of one `<img>` and the widest it is drawn at, as `{sizes, widest}`, read from its preset: on each screen size, the widest its width, its column or its container lets it be. Pass `widest` to the asset's `srcset()` and `src()`, so the image is delivered up to the width that fills it on a 2× screen and no wider. Where the preset leaves the width to the content, `sizes` is `100vw` and `widest` is empty, so every width is offered. Pass `false` as `dims` when the `<img>` doesn't carry its asset's width and height:
+
+```twig
+{% set slot = fl.imageSizes(c, id, asset) %}
+{% set srcset = asset.srcset(slot.widest) %}
+<img {{ fl.attrs(c, id, {src: asset.src(slot.widest), srcset: srcset, sizes: srcset ? slot.sizes : null, alt: asset.alt, width: asset.width, height: asset.height}) }}>
+```
+
+### `fl.drawsBackgroundImage(c, nodeId)`
+
+The `fl.drawsBackgroundImage` function tells a block's background layer, the element where a background video plays, whether it draws the block's background image. It's true where the block covers or fits its box with the image once: its **Image size** is `cover` or `contain`, with no repeat. The layer then draws the image as an `<img>` that loads like any other, and `fl.attrs` gives that `<img>` the block's image size, position and corners when you pass it the `background`. Where it's false, the block paints the image itself, as the CSS background `fl.attrs` writes on it. The background fragment draws it this way:
+
+```twig
+{% if background and background.hasImage() and fl.drawsBackgroundImage(c, id) %}
+  {% set slot = fl.imageSizes(c, id, background.image, false) %}
+  <img {{ fl.attrs(c, id, {background: background, src: background.image.src(slot.widest), srcset: background.image.srcset(slot.widest), sizes: slot.sizes, alt: ''}) }}>
+{% endif %}
+```
+
 ### `fl.link(url, label)`
 
 The `fl.link` function wraps a URL you hard-code in a template, rather than one that comes from content, so it renders through the same link fragment as any other link. For example, the nav's logo links to the home page this way:
