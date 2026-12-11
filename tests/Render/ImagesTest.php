@@ -79,6 +79,17 @@ function fl_im_bg(array $nodes = [], array $options = []): DOMXPath
     return fl_rd_dom((string) $h->engine->renderPreset('section', $preset, ['mode' => 'site', 'source' => fl_im_bg_section(fl_im_asset('/uploads/bg.jpg')), 'settings' => $settings]));
 }
 
+// Pre:  $type and $presetField are a carousel component's entry type and preset field; $slides its slide assets
+// Post: returns a carousel block of that type on its default preset holding $slides, with no heading or buttons
+function fl_im_carousel(string $type, string $presetField, array $slides): FakeElement
+{
+    return new FakeElement(7200, $type, [
+        $presetField => null,
+        'fl_titles' => fl_rd_block(['fl_link_collection' => new FakeQuery([])]),
+        'fl_image_multiple' => new FakeQuery($slides),
+    ]);
+}
+
 // Pre:  $html is rendered markup
 // Post: returns asset URL => the loading attributes of its <img> (srcset, sizes, loading, fetchpriority,
 //       decoding; a missing one null), keyed by the asset URL its src starts with
@@ -446,6 +457,38 @@ describe('the image fragment', function () {
             ->and([$again['/uploads/again.jpg']['loading'], $again['/uploads/again.jpg']['fetchpriority']])->toBe(['lazy', null])
             ->and([$single['/uploads/single.jpg']['loading'], $single['/uploads/single.jpg']['fetchpriority']])->toBe([null, null]);
     });
+
+    it('loads a carousel\'s first slide where it sits, and leaves its others to the runtime: their srcset and src as hooks, nothing fetched with the page', function (string $component, string $type, string $presetField) {
+        $engine = RenderHarness::make(['imageTransforms' => fl_im_transforms()])->engine;
+        $slides = [fl_im_asset('/uploads/s1.jpg'), fl_im_asset('/uploads/s2.jpg'), fl_im_asset('/uploads/s3.jpg')];
+        $attrs = static function (string $html): array {
+            $names = ['src', 'srcset', 'sizes', 'loading', 'fetchpriority', 'data-fl-carousel-src', 'data-fl-carousel-srcset'];
+            $out = [];
+            foreach (fl_rd_dom($html)->query('//img') as $img) {
+                $out[] = array_combine($names, array_map(static fn (string $name): ?string => $img->hasAttribute($name) ? $img->getAttribute($name) : null, $names));
+            }
+
+            return $out;
+        };
+        [$first, $second, $third] = $attrs((string) $engine->renderBlocks(new FakeQuery([fl_im_carousel($type, $presetField, $slides)])));
+        $below = $attrs((string) RenderHarness::make(['imageTransforms' => fl_im_transforms()])->engine->renderBlocks(new FakeQuery([fl_im_hero(fl_im_asset('/uploads/top.jpg')), fl_im_carousel($type, $presetField, $slides)])));
+        $h = RenderHarness::make();
+        $preview = $attrs((string) $h->engine->renderPreset($component, $h->presets->defaultFor($component), ['mode' => 'preview']));
+
+        expect([$first['src'], $first['loading'], $first['fetchpriority'], $first['data-fl-carousel-src']])->toBe(['/uploads/s1.jpg@1024.webp', null, 'high', null])
+            ->and($first['srcset'])->toStartWith('/uploads/s1.jpg@480.webp 480w,')
+            ->and([$second['src'], $second['srcset'], $second['loading'], $second['fetchpriority']])->toBe([null, null, null, null])
+            ->and([$second['data-fl-carousel-src'], $second['sizes']])->toBe(['/uploads/s2.jpg@1024.webp', $first['sizes']])
+            ->and($second['data-fl-carousel-srcset'])->toBe(str_replace('s1.jpg', 's2.jpg', (string) $first['srcset']))
+            ->and($third['data-fl-carousel-src'])->toBe('/uploads/s3.jpg@1024.webp')
+            ->and([$below[1]['loading'], $below[1]['fetchpriority'], $below[1]['src']])->toBe(['lazy', null, '/uploads/s1.jpg@1024.webp'])
+            ->and([$below[2]['src'], $below[2]['loading'], $below[2]['data-fl-carousel-src']])->toBe([null, null, '/uploads/s2.jpg@1024.webp'])
+            ->and(count($preview))->toBeGreaterThan(1)
+            ->and(array_map(static fn (array $img): bool => $img['src'] !== null && $img['data-fl-carousel-src'] === null, $preview))->not->toContain(false);
+    })->with([
+        'a hero carousel' => ['hero-carousel', 'fl_hero_carousel_module', 'fl_hero_carousel_style'],
+        'a carousel' => ['carousel', 'fl_carousel_module', 'fl_carousel_style'],
+    ]);
 
     it('renders a single component as a first block, every image eager, its first fetched first', function () {
         $h = RenderHarness::make();

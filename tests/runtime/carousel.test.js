@@ -4,6 +4,44 @@ import { autoplayOptions, carouselOptions, destroyCarousels } from '../../resour
 import { init } from '../../resources/runtime/index.js';
 import { $, mount, reset } from './fixtures.js';
 
+/** The element each observer of the runtime watches, with its callback: happy-dom lays nothing out. */
+const watching = new Map();
+window.IntersectionObserver = /** @type {typeof IntersectionObserver} */ (/** @type {unknown} */ (class {
+  /** @param {IntersectionObserverCallback} callback */
+  constructor(callback) {
+    this.callback = callback;
+  }
+
+  /** @param {Element} el */
+  observe(el) {
+    watching.set(el, this.callback);
+  }
+
+  /** @param {Element} el */
+  unobserve(el) {
+    watching.delete(el);
+  }
+
+  disconnect() {
+    for (const [el, callback] of watching) {
+      if (callback === this.callback) {
+        watching.delete(el);
+      }
+    }
+  }
+}));
+
+/**
+ * @pre el is watched by an observer of the runtime.
+ * @post That observer is told el comes within its margin of the viewport (near) or leaves it.
+ * @param {Element} el
+ * @param {boolean} near
+ * @returns {void}
+ */
+function scroll(el, near) {
+  watching.get(el)?.([{ target: el, isIntersecting: near }], null);
+}
+
 /**
  * @typedef {{ playing: boolean, plays: number, play(): void, stop(): void }} FakeAutoplay
  * @typedef {{ viewport: HTMLElement, options: Record<string, unknown>, plugins: unknown[], calls: string[],
@@ -14,7 +52,7 @@ import { $, mount, reset } from './fixtures.js';
  * @pre none.
  * @post Returns an Embla Carousel stand-in recording every construction and call, and an Autoplay stand-in whose
  *       plugin the carousel hands back from plugins(); emit() fires a library event, as Embla does on select,
- *       reInit and pointerDown.
+ *       reInit, pointerDown and slidesInView.
  */
 function fakeLibrary() {
   /** @type {Built[]} */
@@ -54,6 +92,7 @@ function fakeLibrary() {
       scrollTo: (/** @type {number} */ i, /** @type {boolean} */ jump) => record.calls.push(`to ${i}:${jump}`),
       selectedScrollSnap: () => record.selected,
       scrollSnapList: () => Array.from({ length: slides }, (_, i) => i / Math.max(slides, 1)),
+      slideNodes: () => /** @type {HTMLElement[]} */ ([...(viewport.firstElementChild?.children ?? [])]),
       canScrollPrev: () => record.canPrev,
       canScrollNext: () => record.canNext,
       on: (/** @type {string} */ event, /** @type {() => void} */ handler) => { (handlers[event] ??= []).push(handler); },
@@ -66,12 +105,14 @@ function fakeLibrary() {
 /**
  * @pre tokens names the toggles that are on (wrapAround, autoPlay) and the controls the preset shows (arrows, dots).
  * @post Returns a carousel as the carousel template renders it (HOOKS.md §3): its hook with its toggles, its controls,
- *       hidden, before the viewport, the track and count slides.
+ *       hidden, before the viewport, the track and count slides, each an image /{n}.jpg; with deferred, as on the
+ *       site, every slide's image after the first carries its src and srcset as data-fl-carousel-src and -srcset.
  * @param {string} id
  * @param {string} tokens
  * @param {number} [count]
+ * @param {boolean} [deferred]
  */
-function carouselHtml(id, tokens, count = 3) {
+function carouselHtml(id, tokens, count = 3, deferred = false) {
   const on = tokens.split(' ');
   const hook = on.filter((token) => token !== 'arrows' && token !== 'dots').join(' ');
   const rotation = on.includes('autoPlay')
@@ -83,7 +124,10 @@ function carouselHtml(id, tokens, count = 3) {
   const dots = on.includes('dots')
     ? `<div data-fl-carousel-control="dots" hidden>${Array.from({ length: count }, (_, i) => `<button type="button" aria-label="Go to slide ${i + 1}"></button>`).join('')}</div>`
     : '';
-  const slides = Array.from({ length: count }, (_, i) => `<div role="group" aria-roledescription="slide" aria-label="${i + 1} of ${count}"><img src="/${i + 1}.jpg" alt=""></div>`).join('');
+  const image = (/** @type {number} */ n) => (deferred && n > 1
+    ? `<img data-fl-carousel-src="/${n}.jpg" data-fl-carousel-srcset="/${n}.jpg 480w, /${n}@768.jpg 768w" sizes="100vw" alt="">`
+    : `<img src="/${n}.jpg" alt="">`);
+  const slides = Array.from({ length: count }, (_, i) => `<div role="group" aria-roledescription="slide" aria-label="${i + 1} of ${count}">${image(i + 1)}</div>`).join('');
   return `<div class="relative" data-fl-carousel="${hook}" id="${id}">${rotation}${arrows}${dots}`
     + `<div data-fl-carousel-viewport><div data-fl-carousel-track aria-live="polite" aria-atomic="false">${slides}</div></div></div>`;
 }
@@ -337,5 +381,139 @@ describe('a carousel with one slide (launch bug R8)', () => {
     expect($('[data-fl-carousel-control="prev"]').hasAttribute('hidden')).toBe(true);
     expect($('[data-fl-carousel-control="next"]').hasAttribute('hidden')).toBe(true);
     expect($('[data-fl-carousel-control="dots"]').hasAttribute('hidden')).toBe(true);
+  });
+});
+
+describe('a carousel\'s slides after the first (HOOKS.md §3, Slides\' images)', () => {
+  /** @param {number} n */
+  const img = (n) => /** @type {HTMLImageElement} */ ($(`[data-fl-carousel-track] > :nth-child(${n}) img`));
+  /** @param {number} n */
+  const brought = (n) => img(n).hasAttribute('src') && !img(n).hasAttribute('data-fl-carousel-src');
+  const settle = () => new Promise((done) => setTimeout(done, 0));
+  /**
+   * @pre a carousel is mounted.
+   * @post Its viewport reads 300 px wide, and its slides 300 px each in a row, the first left px from the viewport's
+   *       left edge: happy-dom lays nothing out.
+   * @param {number} left
+   */
+  const lay = (left) => {
+    const box = (/** @type {number} */ x) => /** @type {DOMRect} */ (/** @type {unknown} */ ({ left: x, right: x + 300, top: 0, bottom: 200, width: 300, height: 200, x, y: 0 }));
+    vi.spyOn($('[data-fl-carousel-viewport]'), 'getBoundingClientRect').mockReturnValue(box(0));
+    document.querySelectorAll('[data-fl-carousel-track] > *').forEach((slide, i) => vi.spyOn(slide, 'getBoundingClientRect').mockReturnValue(box(left + i * 300)));
+  };
+  /**
+   * @pre el is a mounted <img>.
+   * @post el reads as still loading; returns what makes it load.
+   * @param {HTMLImageElement} el
+   * @returns {() => void}
+   */
+  const loading = (el) => {
+    Object.defineProperty(el, 'complete', { value: false, configurable: true });
+    return () => {
+      Object.defineProperty(el, 'complete', { value: true, configurable: true });
+      el.dispatchEvent(new Event('load'));
+    };
+  };
+
+  it('brings the slide shown once the carousel nears the screen, and the slides beside it, edge to edge with it, once it has loaded', async () => {
+    mount(carouselHtml('c', 'wrapAround', 5, true));
+    lay(0);
+    const load = loading(img(1));
+    const { library, built } = fakeLibrary();
+    init(document, library);
+    scroll(built[0].viewport, true);
+    built[0].emit('slidesInView');
+    await settle();
+
+    expect([2, 3, 4, 5].map(brought)).toEqual([false, false, false, false]);
+    load();
+    await settle();
+    expect([2, 3, 4, 5].map(brought)).toEqual([true, false, false, true]);
+    expect([img(2).getAttribute('src'), img(2).getAttribute('srcset'), img(2).getAttribute('sizes')]).toEqual(['/2.jpg', '/2.jpg 480w, /2@768.jpg 768w', '100vw']);
+  });
+
+  it('stops at its ends without wrapAround', async () => {
+    mount(carouselHtml('c', '', 5, true));
+    const { library, built } = fakeLibrary();
+    init(document, library);
+    scroll(built[0].viewport, true);
+    await settle();
+
+    expect([2, 3, 4, 5].map(brought)).toEqual([true, false, false, false]);
+  });
+
+  it('brings the slide an arrow, a dot or the rotation selects at once, then the slides beside it', async () => {
+    mount(carouselHtml('c', '', 5, true));
+    const { library, built } = fakeLibrary();
+    init(document, library);
+    scroll(built[0].viewport, true);
+    await settle();
+    const load = loading(img(4));
+    built[0].selected = 3;
+    built[0].emit('select');
+
+    expect(brought(4)).toBe(true);
+    expect([3, 5].map(brought)).toEqual([false, false]);
+    load();
+    await settle();
+    expect([3, 5].map(brought)).toEqual([true, true]);
+  });
+
+  it('brings the slides a drag shows at once, as the library reports a change in view', () => {
+    mount(carouselHtml('c', '', 5, true));
+    lay(0);
+    loading(img(1));
+    const { library, built } = fakeLibrary();
+    init(document, library);
+    scroll(built[0].viewport, true);
+    lay(-150);
+    built[0].emit('slidesInView');
+
+    expect([2, 3].map(brought)).toEqual([true, false]);
+  });
+
+  it('brings nothing while the carousel is more than half a viewport away, however it rotates', async () => {
+    mount(carouselHtml('c', 'wrapAround', 5, true));
+    const { library, built } = fakeLibrary();
+    init(document, library);
+    built[0].selected = 2;
+    built[0].emit('select');
+    await settle();
+
+    expect([2, 3, 4, 5].map(brought)).toEqual([false, false, false, false]);
+    scroll(built[0].viewport, true);
+    expect(brought(3)).toBe(true);
+  });
+
+  it('brings every slide where no library runs the carousel, which then shows them as they are', () => {
+    mount(carouselHtml('c', 'wrapAround', 5, true));
+    init(document);
+
+    expect([2, 3, 4, 5].map(brought)).toEqual([true, true, true, true]);
+  });
+
+  it('brings the slide shown at once where the browser has no IntersectionObserver', async () => {
+    const Observer = window.IntersectionObserver;
+    // @ts-expect-error: a browser without it
+    window.IntersectionObserver = undefined;
+    try {
+      mount(carouselHtml('c', '', 3, true));
+      const { library } = fakeLibrary();
+      init(document, library);
+      await settle();
+
+      expect(brought(2)).toBe(true);
+    } finally {
+      window.IntersectionObserver = Observer;
+    }
+  });
+
+  it('stops watching its place once it is stopped', () => {
+    mount(carouselHtml('c', '', 3, true));
+    const { library, built } = fakeLibrary();
+    init(document, library);
+    destroyCarousels(document);
+
+    expect(watching.has(built[0].viewport)).toBe(false);
   });
 });
