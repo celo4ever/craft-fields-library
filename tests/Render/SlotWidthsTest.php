@@ -174,9 +174,30 @@ describe('a slot\'s widths', function () {
             ->toBe(['sizes' => '(min-width: 64rem) and (max-aspect-ratio: 3/2) 150vh, 100vw', 'widest' => null]);
     });
 
+    it('raises a box\'s height to its min height, so a covering image is never bounded by the smaller one', function () {
+        // The box is 10rem high but at least 20rem: its image covers 20rem × 1.5 = 480 px, wider than a phone's column.
+        // From 320 to 640 px the bound is the line from 480 px to 592 px, above both the column and 480 px between.
+        expect(fl_sw_hero(['imageWidth' => 'full', 'imageHeight' => '40', 'minHeight' => '80'], ['imageWidth' => 'full', 'imageHeight' => 'full', 'objectFit' => 'cover']))
+            ->toBe('(min-width: 80rem) 1232px, (min-width: 40rem) calc(100vw - 48px), calc(35vw + 368px)');
+    });
+
+    it('caps a box\'s height at its max height, a stretched one included, so a covering image has a bound', function () {
+        // From lg the column is half the row, stretched to the row's height, at most 480 px: its image covers 720 px.
+        expect(fl_sw_hero(['imageWidth' => ['base' => 'full', 'lg' => '1/2'], 'maxHeight' => '480px'], ['imageWidth' => 'full', 'imageHeight' => 'full', 'objectFit' => 'cover']))
+            ->toBe('(min-width: 64rem) 720px, (min-width: 48rem) calc(100vw - 48px), 720px');
+    });
+
+    it('takes a box whose min height cannot be weighed against its height as of an unknown height', function () {
+        // max(300px, 100vh) is no length a bound can hold: the image covers a box of the viewport's height.
+        expect(fl_sw_hero(['imageWidth' => 'full', 'imageHeight' => '300px', 'minHeight' => 'screen'], ['imageWidth' => 'full', 'imageHeight' => 'full', 'objectFit' => 'cover']))
+            ->toBe('(max-aspect-ratio: 3/2) 150vh, 100vw');
+    });
+
     it('draws a covering image as wide as its box\'s height times its file\'s ratio also where its width is not read', function () {
         // The minimal carousel's root is sized by its content: its slides' widths are not read, but an image 18rem high
-        // covers 27rem, wider than a phone. The split showcase's image is as high as its column, which nothing states.
+        // covers 27rem, wider than a phone. The split showcase's column, centred by its section's auto margins, is 3:2
+        // and at least 20rem high: its image covers 480 px on a phone. The featured grid's image column is 3:2 and at
+        // least 300 px high on phones (450 px covered), and from md as high as the text beside it, at most 640 px (960).
         $sizes = static function (string $component, string $handle, string $image): array {
             $preset = ShippedPresetSource::shipped()->byHandle($component, $handle);
 
@@ -184,7 +205,9 @@ describe('a slot\'s widths', function () {
         };
 
         expect($sizes('carousel', 'minimal', 'image'))->toBe(['sizes' => '(min-width: 40rem) 100vw, calc(65vw + 224px)', 'widest' => null])
-            ->and($sizes('feature', 'split-showcase', 'image'))->toBe(['sizes' => '(max-aspect-ratio: 3/2) 150vh, 100vw', 'widest' => null]);
+            ->and($sizes('feature', 'split-showcase', 'image'))->toBe(['sizes' => '(min-width: 40rem) 100vw, calc(50vw + 320px)', 'widest' => null])
+            ->and($sizes('entries', 'featured-grid', 'featuredImage'))
+            ->toBe(['sizes' => '(min-width: 64rem) 100vw, (min-width: 48rem) calc(25vw + 768px), (min-width: 40rem) 100vw, calc(59.38vw + 260px)', 'widest' => null]);
     });
 
     it('keeps a flex column\'s image of a fixed height at least that height times its ratio wide, so it is never squeezed (Area\'s hero)', function () {

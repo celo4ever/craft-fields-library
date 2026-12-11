@@ -11938,7 +11938,7 @@
                             "children": [
                                 {
                                     "id": "bgVideo",
-                                    "label": "Background video",
+                                    "label": "Background media",
                                     "tag": "video",
                                     "profile": "tag:video",
                                     "controls": [
@@ -19855,7 +19855,7 @@
                                     "children": [
                                         {
                                             "id": "bgVideo",
-                                            "label": "Background video",
+                                            "label": "Background media",
                                             "tag": "video",
                                             "profile": "tag:video",
                                             "controls": [
@@ -65993,7 +65993,7 @@
                             "children": [
                                 {
                                     "id": "bgVideo",
-                                    "label": "Background video",
+                                    "label": "Background media",
                                     "tag": "video",
                                     "profile": "tag:video",
                                     "controls": [
@@ -102305,7 +102305,7 @@
                             "children": [
                                 {
                                     "id": "bgVideo",
-                                    "label": "Background video",
+                                    "label": "Background media",
                                     "tag": "video",
                                     "profile": "tag:video",
                                     "controls": [
@@ -104781,7 +104781,7 @@
                                         },
                                         {
                                             "id": "bgVideo",
-                                            "label": "Background video",
+                                            "label": "Background media",
                                             "tag": "video",
                                             "profile": "tag:video",
                                             "controls": [

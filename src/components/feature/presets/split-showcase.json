@@ -136,6 +136,7 @@
                         "lg": "1/2"
                     },
                     "minHeight": "80",
+                    "aspectRatio": "18/12",
                     "overflow": "hidden",
                     "position": "relative",
                     "flexShrink": "shrink-0",

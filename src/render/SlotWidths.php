@@ -22,6 +22,8 @@ use celo4ever\fieldslibrary\render\views\AssetView;
 //   in px or rem, in vh (a range of its own below the matching aspect ratio), from its aspect ratio, from its absolute
 //   box, or, unknown, the viewport's height and never less than 100vw, the value every image had, since such a box may
 //   be taller than the viewport;
+// - a box's height is held within its min and max heights as CSS clamps it: a max height caps it, a stretched or
+//   unknown one too, and a min height raises it, a min height that cannot be weighed against it leaving it unknown;
 // - a flex item of a column with a height of its own keeps a natural width of at least that height times its ratio, so
 //   the flex layout never squeezes it below that height (Area's hero image);
 // - a background layer's image fits its box as its holder's background (NodeClasses::bgLayer()): covering it, or
@@ -227,14 +229,21 @@ final class SlotWidths
             return $position === 'absolute' ? new SlotLength(vh: 100) : null;
         };
         $aspect = $this->aspect($style, $range);
-
-        return match (true) {
+        $height = match (true) {
             ($h[0] ?? null) === 'len' => $this->length($h, null),
             ($h[0] ?? null) === 'part' => $block()?->times($h[1]),
             $autoH && in_array($position, ['absolute', 'fixed'], true) && $this->insets($style, $range)[1] => $block(),
             $autoH && $aspect !== null => new SlotLength(vw: 100 / $aspect),
             default => null,
         };
+        if ($this->one($style, 'maxHeight', $range) === null && $this->one($style, 'minHeight', $range) === null) {
+            return $height;
+        }
+        try {
+            return $this->clamped($style, $height, $block(), $range);
+        } catch (\UnexpectedValueException) {
+            return null;
+        }
     }
 
     // Pre:  $style is the image's style, $ctx its parent's context
@@ -308,7 +317,11 @@ final class SlotWidths
             $height = !$image && $y && $autoH ? $against : $this->length($h, $against);
         } else {
             [$basis, $fills, $stretched] = $absolute ? [null, false, true] : $this->slot($style, $ctx, $range, $outer);
-            $height = $stretched && $autoH ? null : $this->length($h, $ctx['height']);
+            $against = $ctx['height'];
+            $height = $stretched && $autoH ? null : $this->length($h, $against);
+        }
+        if ($height !== null) {
+            $height = $this->clamped($style, $height, $against, $range);
         }
         if ($aspect !== null && !$autoH && $autoW && !$image) {
             // A width its aspect ratio takes from its height.
@@ -338,7 +351,41 @@ final class SlotWidths
             $height = $aspect !== null ? $width->times(1 / $aspect) : ($natural !== null ? $width->times(1 / $natural) : null);
         }
 
-        return [$width, $height];
+        return [$width, $this->clamped($style, $height, $against, $range)];
+    }
+
+    // Pre:  $height is a node's height at $range as its height, its slot or its aspect ratio give it, null where its
+    //       content or the page sets it; $against the height its percentages are of (null when unknown)
+    // Post: returns that height within the node's max and min heights, as CSS clamps it, the min height winning: a max
+    //       height caps any height, an unknown one too; a min height raises a known one. Throws when the min height
+    //       cannot be weighed against the height (a length beside a vh, its content's, a percentage of an unknown
+    //       height), since no length bounds the larger of the two
+    private function clamped(array $style, ?SlotLength $height, ?SlotLength $against, int $range): ?SlotLength
+    {
+        $max = $this->one($style, 'maxHeight', $range);
+        $cap = $max === null ? null : $this->length($this->size($max, 'max-h', 'h'), $against);
+        if ($cap !== null) {
+            $height = $height === null ? $cap : $this->lower($height, $cap, $range);
+        }
+        $min = $this->one($style, 'minHeight', $range);
+        $floor = $min === null ? ['word', 'auto'] : $this->size($min, 'min-h', 'h');
+        if ($height === null || $floor === ['word', 'auto']) {
+            return $height;
+        }
+
+        return $this->maxHeight($height, $this->length($floor, $against) ?? self::unknown(), $range) ?? self::unknown();
+    }
+
+    // Pre:  none
+    // Post: returns the smaller of a height and its cap at $range where both are lengths or both in vh alone; the height
+    //       where they cannot be weighed, since a cap only lowers it
+    private function lower(SlotLength $height, SlotLength $cap, int $range): SlotLength
+    {
+        return match (true) {
+            $height->vh == 0 && $cap->vh == 0 => $this->min($height, $cap, $range),
+            $height == new SlotLength(vh: $height->vh) && $cap == new SlotLength(vh: $cap->vh) => new SlotLength(vh: min($height->vh, $cap->vh)),
+            default => $height,
+        };
     }
 
     // Pre:  $style is an in-flow node's style in its parent's context $ctx, $outer as measure()'s

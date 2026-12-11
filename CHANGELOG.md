@@ -2,6 +2,15 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Changed
+- **Split Showcase and Featured + Grid frame their image at 3:2.** Their image column took the height of the file it showed, so no image size could be worked out for it and a phone loaded the widest file, 3000 px where about 1500 px is drawn at 3x. The column is now 3:2, at least as high as before (20rem on Split Showcase, 300 px on Featured + Grid's phones); from md, Featured + Grid's image still runs as high as the text beside it, up to 640 px. A 3:2 image looks as it did. `presets/install` brings the change to the copies of these presets nobody has edited.
+- **The editor calls a block's background layer «Background media».** It draws the block's background image or video; it was named «Background video».
+
+### Fixed
+- **An image that covers a box with a minimum height loads a file wide enough for it.** The image's `sizes` left the box's minimum height out, so where the minimum made the box taller than its height or its aspect ratio did, the image was drawn wider than its `sizes` said and could load a file too narrow for the screen. No shipped preset had such a box; a site's own preset could.
+
 ## 1.7.0 - 2026-12-11
 
 ### Added

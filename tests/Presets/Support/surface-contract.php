@@ -95,12 +95,24 @@ const FL_SC_REVIEW = [
     ],
 ];
 
+// The image frames of 2026-12-11 (CHANGELOG, Split Showcase and Featured + Grid frame their image at 3:2): a box that
+// declared only a minimum height took its file's height, which no image size could bound. A shipped design change of
+// the same kind.
+const FL_SC_FRAMES = [
+    'entries' => ['featured-grid' => ['featuredImageCol' => [[
+        'aspectRatio' => ['base' => '18/12', 'md' => 'auto'],
+        'maxHeight' => ['md' => '640px'],
+        'alignSelf' => ['base' => 'left', 'md' => 'stretch'],
+    ], []]]],
+    'feature' => ['split-showcase' => ['imageCol' => [['aspectRatio' => '18/12'], []]]],
+];
+
 // Pre:  $settings are a preset's settings; $handle its current shipped handle
-// Post: returns them with the standard's and the review's edits for that preset: each group set at rest (another
-//       breakpoint's or state's value kept, unless the value is a map), each removed group or reference gone
+// Post: returns them with the standard's, the review's and the frames' edits for that preset: each group set at rest
+//       (another breakpoint's or state's value kept, unless the value is a map), each removed group or reference gone
 function fl_sc_apply(string $component, string $handle, array $settings): array
 {
-    foreach ([FL_SC_EDITS, FL_SC_REVIEW] as $edits) {
+    foreach ([FL_SC_EDITS, FL_SC_REVIEW, FL_SC_FRAMES] as $edits) {
         foreach ($edits[$component][$handle] ?? [] as $node => $edit) {
             if ($edit === null) {
                 unset($settings['nodes'][$node]);
