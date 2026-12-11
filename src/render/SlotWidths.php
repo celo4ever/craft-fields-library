@@ -9,14 +9,18 @@ use celo4ever\fieldslibrary\render\views\AssetView;
 // drawn at, read from the preset values of its node and the nodes around it, from the component's root down, as the
 // manifest nests them. Every bound is an upper bound, and a range it cannot bound is 100vw, the value every image had
 // before. A srcset image takes its natural width from `sizes`, so a bound must also leave the layout as 100vw left it:
-// the image's width never follows its own content where a node's width does (a box sized to its content, an image
-// with no width of its own), and a range where that could happen stays 100vw.
+// where a node's width follows its content, the image's bound gives that content at least the node's width (an image
+// with no width of its own never does), and a range where it might not stays 100vw.
 //
 // A bound narrows only through what the presets state:
 // - a width, a size or a flex basis, in px or rem or as a fraction of the space it sits in; a max width, the Brand's
 //   content width included when the Brand gives it in px or rem; grid columns and a column span; a padding;
 // - a block in the flow fills its parent, a flex item stretches across a column, a grid item across its area unless
 //   it has an aspect ratio: normal alignment puts it at the start, as it does an image;
+// - a box its column or its area does not stretch (its auto margins, its alignment) is as wide as its content, at most
+//   that slot, nothing in it being wider: its images' bounds give its content that width again, so it stays as wide as
+//   100vw left it, unless a fraction narrows them (a width or a flex basis below it), which leaves them unread; an
+//   image or a box with an aspect ratio may be wider, its width following its file or its height;
 // - an absolute node is measured against its containing block: the widest of the nodes up to the first positioned one,
 //   or the viewport;
 // - an image that covers its box is drawn as wide as its height times its file's ratio when that is wider: its height
@@ -31,11 +35,11 @@ use celo4ever\fieldslibrary\render\views\AssetView;
 //   contained;
 // - a scale (a hover zoom) widens what is drawn.
 // The component's root is taken to sit in a column that stretches it, as the Section's modules do. Free classes, a
-// style reference or a style that no longer compiles leave every range at 100vw; a node sized by its content, a state
-// that changes a width, or anything else these rules do not read leaves the ranges it applies to at 100vw, unless the
-// image's own width is a fixed length, which no node around it changes. On such a range an image that covers its box
-// still takes its box's height times its file's ratio where that is wider, its height read up its containing blocks
-// with no box wider than the viewport, else the viewport's (unread()).
+// style reference or a style that no longer compiles leave every range at 100vw; any other node sized by its content
+// (an item of a row, an inline block), a state that changes a width, or anything else these rules do not read leaves
+// the ranges it applies to at 100vw, unless the image's own width is a fixed length, which no node around it changes.
+// On such a range an image that covers its box still takes its box's height times its file's ratio where that is
+// wider, its height read up its containing blocks with no box wider than the viewport, else the viewport's (unread()).
 /** @internal */
 final class SlotWidths
 {
@@ -61,7 +65,7 @@ final class SlotWidths
     ];
 
     // The context of a node below one that could not be read: only a width of its own that no node changes reads.
-    private const UNREAD = ['inner' => null, 'content' => null, 'height' => null];
+    private const UNREAD = ['inner' => null, 'content' => null, 'height' => null, 'fit' => false];
 
     // Tailwind's container widths (max-w-*), in rem.
     private const CONTAINERS = ['xs' => 20, 'sm' => 24, 'md' => 28, 'lg' => 32, 'xl' => 36, '2xl' => 42, '3xl' => 48, '4xl' => 56, '5xl' => 64, '6xl' => 72, '7xl' => 80];
@@ -133,7 +137,7 @@ final class SlotWidths
     //       UnexpectedValueException when there is none
     private function bound(array $nodes, int $range, ?float $ratio, bool $dims): array
     {
-        $ctx = ['inner' => 'flex', 'direction' => 'column', 'wrap' => false, 'align' => [], 'justify' => [], 'cols' => null, 'flow' => null, 'gap' => new SlotLength(), 'content' => new SlotLength(vw: 100), 'height' => null];
+        $ctx = ['inner' => 'flex', 'direction' => 'column', 'wrap' => false, 'align' => [], 'justify' => [], 'cols' => null, 'flow' => null, 'gap' => new SlotLength(), 'content' => new SlotLength(vw: 100), 'height' => null, 'fit' => false];
         $boxes = [];
         $scale = 1.0;
         $image = array_pop($nodes);
@@ -167,9 +171,9 @@ final class SlotWidths
             // An inline node takes no width of its own: the flow sees through it, and an unread parent could be the flow.
             return $position === 'static' && $ctx['inner'] === 'flow' ? [null, $ctx] : self::unknown();
         }
-        [$width, $height] = $this->measure($style, $ctx, $boxes, $range, $outer, $position);
+        [$width, $height, $fit] = $this->measure($style, $ctx, $boxes, $range, $outer, $position);
         $content = $width->minus($this->padding($style, $range));
-        $child = ['inner' => $inner, 'direction' => 'row', 'wrap' => false, 'align' => [], 'justify' => [], 'cols' => null, 'flow' => null, 'gap' => new SlotLength(), 'content' => $content, 'height' => $height];
+        $child = ['inner' => $inner, 'direction' => 'row', 'wrap' => false, 'align' => [], 'justify' => [], 'cols' => null, 'flow' => null, 'gap' => new SlotLength(), 'content' => $content, 'height' => $height, 'fit' => $fit];
         if ($inner !== 'flow') {
             $place = $this->candidates($style, 'placeItems', $range);
             $child['align'] = [...$this->candidates($style, 'alignItems', $range), ...$place];
@@ -294,8 +298,9 @@ final class SlotWidths
     // Pre:  $style is a node's style in its parent's context $ctx ('inner' null: unknown, so only a fixed width reads);
     //       $outer how a node is sized in the flow, 'image' for the <img> (a replaced element, $ratio its file's width
     //       over its height, $dims whether it carries width and height attributes)
-    // Post: returns [its border-box width, its height or null when its content or the page sets it] at $range; throws
-    //       when the width could follow its content
+    // Post: returns [its border-box width, its height or null when its content or the page sets it, whether its width
+    //       follows its content's: it or a box around it is sized to its content, and no length of its own sets it] at
+    //       $range; throws when the width could follow its content where no bound would hold it
     private function measure(array $style, array $ctx, array $boxes, int $range, string $outer, string $position, ?float $ratio = null, bool $dims = false): array
     {
         $image = $outer === 'image';
@@ -314,10 +319,10 @@ final class SlotWidths
         if ($absolute && $ctx['inner'] !== null) {
             ['width' => $basis, 'height' => $against] = $this->containing($boxes, $position === 'fixed', $range);
             [$x, $y] = $this->insets($style, $range);
-            [$fills, $stretched] = [!$image && $x, false];
+            [$auto, $stretched] = [!$image && $x ? 'fill' : null, false];
             $height = !$image && $y && $autoH ? $against : $this->length($h, $against);
         } else {
-            [$basis, $fills, $stretched] = $absolute ? [null, false, true] : $this->slot($style, $ctx, $range, $outer);
+            [$basis, $auto, $stretched] = $absolute ? [null, null, true] : $this->slot($style, $ctx, $range, $outer);
             $against = $ctx['height'];
             $height = $stretched && $autoH ? null : $this->length($h, $against);
         }
@@ -328,17 +333,23 @@ final class SlotWidths
             // A width its aspect ratio takes from its height.
             self::unknown();
         }
-        $own = function () use ($w, $autoW, $image, $dims, $basis, $height, $natural, $fills): SlotLength {
+        $flexBasis = $this->one($style, 'flexBasis', $range);
+        $fraction = static fn (?array $size): bool => ($size[0] ?? null) === 'part' && $size[1] < 1;
+        if ($ctx['fit'] && !$absolute && ($fraction($w) || ($flexBasis !== null && $fraction($this->size($flexBasis, 'basis', 'w'))))) {
+            // A fraction of a width its content gives: bounded, its images would give that content less than the box.
+            self::unknown();
+        }
+        $own = function () use ($w, $autoW, $image, $dims, $basis, $height, $natural, $auto): SlotLength {
             return match (true) {
                 $w !== null && $w[0] !== 'word' => $this->length($w, $basis) ?? self::unknown(),
                 // Its width attribute, held to its slot by Tailwind's max-width: 100%.
                 $image && $w === null && $dims && $basis !== null => $basis,
                 $image && $height !== null && $height->vh == 0 && $natural !== null && ($autoW || in_array($w[1], ['fit', 'min', 'max'], true)) => $height->times($natural),
-                $autoW && $fills && $basis !== null => $basis,
+                $autoW && $auto !== null && $basis !== null => $basis,
                 default => self::unknown(),
             };
         };
-        if ($ctx['inner'] === null && ($this->one($style, 'flexGrow', $range) !== null || $this->one($style, 'flexBasis', $range) !== null)) {
+        if ($ctx['inner'] === null && ($this->one($style, 'flexGrow', $range) !== null || $flexBasis !== null)) {
             self::unknown();
         }
         $width = $ctx['inner'] === 'flex' && $ctx['direction'] === 'row' && !$absolute ? $this->flexItem($style, $own, $ctx['content'], $range) : $own();
@@ -352,7 +363,9 @@ final class SlotWidths
             $height = $aspect !== null ? $width->times(1 / $aspect) : ($natural !== null ? $width->times(1 / $natural) : null);
         }
 
-        return [$width, $this->clamped($style, $height, $against, $range)];
+        $fit = !$absolute && ($w[0] ?? null) !== 'len' && ($ctx['fit'] || ($autoW && $auto === 'fit'));
+
+        return [$width, $this->clamped($style, $height, $against, $range), $fit];
     }
 
     // Pre:  $height is a node's height at $range as its height, its slot or its aspect ratio give it, null where its
@@ -390,31 +403,33 @@ final class SlotWidths
     }
 
     // Pre:  $style is an in-flow node's style in its parent's context $ctx, $outer as measure()'s
-    // Post: returns [the width its percentages and an auto width read (null in an unknown context), whether an auto
-    //       width fills it, whether its height may be set by something else: stretched across a row, grown along a
-    //       column, or in an unknown context]; throws for a flex column that wraps, whose columns are as wide as their
-    //       content
+    // Post: returns [the width its percentages and an auto width read (null in an unknown context), how an auto width
+    //       takes it: 'fill', 'fit' (as wide as its content, at most that width) or null (unknown), whether its height
+    //       may be set by something else: stretched across a row, grown along a column, or in an unknown context];
+    //       throws for a flex column that wraps, whose columns are as wide as their content
     private function slot(array $style, array $ctx, int $range, string $outer): array
     {
         $image = $outer === 'image';
         $self = [...$this->candidates($style, 'alignSelf', $range), ...$this->candidates($style, 'placeSelf', $range)];
         $margins = $this->margins($style, $range);
         $free = !$margins['auto'] && !$margins['negative'];
-        $gridStretches = !$image && $this->aspect($style, $range) === null;
+        // Neither an image, whose width follows its file, nor a box whose aspect ratio may carry its height into it.
+        $plain = !$image && $this->aspect($style, $range) === null;
+        $auto = static fn (bool $fills): ?string => $fills ? 'fill' : ($plain && !$margins['negative'] ? 'fit' : null);
 
         return match ($ctx['inner']) {
-            'flow' => [$ctx['content'], $outer === 'block' && !$margins['negative'], false],
+            'flow' => [$ctx['content'], $outer === 'block' && !$margins['negative'] ? 'fill' : null, false],
             'flex' => match (true) {
-                $ctx['direction'] === 'row' => [$ctx['content'], false, self::stretches($self, $ctx['align'], true)],
+                $ctx['direction'] === 'row' => [$ctx['content'], null, self::stretches($self, $ctx['align'], true)],
                 $ctx['wrap'] => self::unknown(),
-                default => [$ctx['content'], self::stretches($self, $ctx['align'], true) && $free, !in_array($this->one($style, 'flexGrow', $range) ?? 'flex-initial', ['flex-initial', 'flex-none'], true)],
+                default => [$ctx['content'], $auto(self::stretches($self, $ctx['align'], true) && $free), !in_array($this->one($style, 'flexGrow', $range) ?? 'flex-initial', ['flex-initial', 'flex-none'], true)],
             },
             'grid' => [
                 $this->area($style, $ctx, $range),
-                self::stretches([...$this->candidates($style, 'justifySelf', $range), ...$this->candidates($style, 'placeSelf', $range)], $ctx['justify'], $gridStretches) && $free,
-                self::stretches($self, $ctx['align'], $gridStretches),
+                $auto(self::stretches([...$this->candidates($style, 'justifySelf', $range), ...$this->candidates($style, 'placeSelf', $range)], $ctx['justify'], $plain) && $free),
+                self::stretches($self, $ctx['align'], $plain),
             ],
-            default => [null, false, true],
+            default => [null, null, true],
         };
     }
 

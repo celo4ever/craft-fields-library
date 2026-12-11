@@ -151,28 +151,31 @@ The renderer delivers an image asset at the size and in the format its place in 
 **`sizes` is its slot's, never `auto`** (`RenderEngine::imageSizes()`, `render/SlotWidths.php`). On each breakpoint's range, `sizes` is an upper bound of the width the image is drawn at, read from the preset values of its node and of every node around it, from the component's root down, as the manifest nests them:
 - a width, a size or a flex basis, in px or rem or as a fraction; a max width, the Brand's content width included when the Brand gives it in px or rem; grid columns, a column span and the gaps; a horizontal padding;
 - a block fills its parent, a flex item stretches across a column, a grid item across its area; an absolute node is measured against its containing block;
+- a box its column or its area does not stretch, by its auto margins or its alignment, is as wide as its content, at most that slot and its max width (below);
 - an image that covers its box (`object-fit: cover`) is drawn as wide as the box's height times the file's ratio when that is wider: a height in px or rem, in vh (a media condition on the aspect ratio), from an aspect ratio, or, when nothing states it, the viewport's height, and then never less than `100vw`, the value every image had before, since such a box may be taller than the viewport (the footer's split image from lg: `(min-width: 64rem) and (max-aspect-ratio: 3/2) 150vh, 100vw`);
 - a flex column's image of a fixed height keeps a natural width of at least that height times its ratio, so the flex layout never squeezes it;
 - a scale, such as a hover zoom, widens it.
 
 Where two bounds cross inside a range, the bound is the line between the larger values at the range's ends; bounds are compared from 320 px, the narrowest width WCAG's reflow asks a page to work at (1.4.10).
 
-A srcset image takes its natural width from `sizes`, so `sizes` must also leave the layout as `100vw` left it. A range it cannot bound stays `100vw`, the value every image had before:
-- a box sized by its content: an auto width with auto margins in a flex column, an inline block, an image with no width of its own and no `width` attribute, a flex basis its content sets;
+A srcset image takes its natural width from `sizes`, so `sizes` must also leave the layout as `100vw` left it. A box as wide as its content, centred by its auto margins or aligned in its column, is bounded by its slot: with `100vw` its images are wider than any slot, so it fills that slot; with their bounds they give its content that slot's width again, as every width below it is the whole of the box, a share of a grid's equal columns, or a length of its own. A fraction below it (a width of `1/2`, a flex basis of `1/3`) would give its content only that share, and the box would shrink to it, so those ranges stay unread. The bound takes nothing inside such a box to be wider than its slot, as a flex row's growing item does. A range it cannot bound stays `100vw`, the value every image had before:
+- any other box sized by its content: an item of a row with no width or basis of its own, an inline block, an image with no width of its own and no `width` attribute, a flex basis its content sets;
 - a state that changes a width, or a value these rules do not read;
 - free classes, a style reference or a template the site overrides, which leave every range at `100vw`.
 
 Below such a node, only an image of a fixed width, which nothing around it changes, still gets a bound. `auto` is never used: it makes the natural width the laid-out width, and a flex parent of fixed height may then shrink the image below its own height (Area's hero image at 800 px drew 409 px high instead of 453, squashed, where Figma crops it).
 
-On a range it cannot bound, an image that covers its box still takes that box's height times its file's ratio where that is wider than `100vw`. The height is read up its containing blocks, taking no box wider than the viewport: a height of its own, a fraction of its block's, an absolute box's between its insets, or its width over its aspect ratio; else it is the viewport's. The minimal carousel's slides, 18rem high, give `(min-width: 40rem) 100vw, calc(65vw + 224px)`; an image in a column with only a minimum height, as the split showcase's, `(max-aspect-ratio: 3/2) 150vh, 100vw`.
+On a range it cannot bound, an image that covers its box still takes that box's height times its file's ratio where that is wider than `100vw`. The height is read up its containing blocks, taking no box wider than the viewport: a height of its own, a fraction of its block's, an absolute box's between its insets, or its width over its aspect ratio; else it is the viewport's. The minimal carousel's slides, 18rem high, give `(min-width: 40rem) 100vw, calc(65vw + 224px)`; an image in a column with only a minimum height, `(max-aspect-ratio: 3/2) 150vh, 100vw`.
 
-On the shipped presets (2026-12-10):
+On the shipped presets (2026-12-11):
 - **The split hero's image:** `(min-width: 80rem) 411px, (min-width: 64rem) calc(33.34vw - 16px), calc(100vw - 48px)`.
+- **A third of a centred section's grid** (Blog cards, the featured grid's cards): `(min-width: 80rem) 390px, (min-width: 64rem) calc(33.34vw - 37px), …`; Content › Image left's image `(min-width: 80rem) 584px, (min-width: 64rem) calc(50vw - 56px), calc(100vw - 64px)`.
+- **Covering images in a centred section:** Illustrated Cards dressed at 0.8 of its height in three columns `(min-width: 80rem) 640px, …` (it was `187.5vw`), the featured grid's image `(min-width: 48rem) 960px, …`, its column 640 px high at most.
 - **The centred hero's:** `(min-width: 80rem) 1232px, calc(100vw - 48px)`.
 - **The film strip's slides:** a third of the strip, at least 18rem where they cover 12rem of height.
 - **Fixed sizes:** the header logo `4.5rem`, a testimonial's avatar `3.75rem`, a feature's icon `3.5rem`, a logo of the Brands grid `calc(12rem - 32px)` from md.
 
-The roots of content, CTA, entries, form, the feature cards and most carousels are centred with no width of their own (`maxWidth: section`, `centerX: auto`). In the Section's module column they are sized by their content, so their images stay at `100vw`.
+The roots of content, CTA, entries, form, the feature cards and most carousels are centred with no width of their own (`maxWidth: section`, `centerX: auto`). In the Section's module column they are as wide as their content, at most the column and the Brand's content width, which bounds their images. A carousel's slides are a fraction of its track, so its images stay unread but for their covering heights.
 
 **In the browser,** `S-media-density` (read-only, on the E2E fixture site) checks every `<img>` with a srcset on the fixture's pages on four screens: 390 px at 3x, 1280 and 1440 px at 2x, 1920 px at 1x. The width the browser takes from `sizes` covers the width the image is drawn at, cropping included, and the file it loads has the pixels that width needs at the screen's density up to 2x, unless the original is narrower.
 
@@ -199,7 +202,7 @@ When Craft gives no URL for one of an image's widths, the whole image is deliver
 
 **What a node must meet.** An `<img>` with a srcset takes its intrinsic width from `sizes`, not from its file. An image the template prints without `width` and `height` (`dims: false`) must therefore be sized by its classes, as every shipped preset sizes it.
 - A template nests its nodes as its manifest does (`ComponentDefinition::ancestorsOf()`), since `sizes` is read along that chain. `SlotWidthsTest` checks every shipped preview.
-- A component's root is taken to sit in a column that stretches it, as the Section's modules do. A root whose images should get a bound fills that column: it has a width of its own, or no auto margins.
+- A component's root is taken to sit in a column that stretches it, as the Section's modules do. A root centred by its auto margins is as wide as its content within that column: a fraction of it (a width or a flex basis below it) leaves its images unread.
 
 **What Craft does.** Craft generates each width on the first request for it, unless `generateTransformsBeforePageLoad` is set. Craft would look a transform's index up once per asset and width. So the first width asked of an asset loads the indexes of all its widths in one statement (`ImageTransforms::eagerLoadTransforms()`, in `CraftCollaborators::imageTransforms()`): `/fl-showcase` 990 → 624.
 
