@@ -174,6 +174,18 @@ describe('a slot\'s widths', function () {
             ->toBe(['sizes' => '(min-width: 64rem) and (max-aspect-ratio: 3/2) 150vh, 100vw', 'widest' => null]);
     });
 
+    it('aligns a grid item with an aspect ratio to the start by default, so its width is not its area\'s', function () {
+        // Normal alignment does not stretch it: at least 300 px high, it is 450 px wide, wider than a phone's column, so
+        // its width is not read and its image covers the viewport's width or 450 px. Full width, it is as high as its
+        // width over 1.5 and at least 300 px: its image covers 450 px from 320 to 592 at 640.
+        $grid = ['section' => ['imageWidth' => 'full'], 'content' => FL_SW_CONTENT + ['containerDisplay' => 'grid']];
+        $image = ['imageWidth' => 'full', 'imageHeight' => 'full', 'objectFit' => 'cover'];
+
+        expect(fl_sw('hero', 'split', 'image', $grid + ['imageCol' => ['aspectRatio' => '18/12', 'minHeight' => '300px'], 'image' => $image]))
+            ->toBe('(min-width: 40rem) 100vw, calc(59.38vw + 260px)')
+            ->and(fl_sw('hero', 'split', 'image', $grid + ['imageCol' => ['imageWidth' => 'full', 'aspectRatio' => '18/12', 'minHeight' => '300px'], 'image' => $image]))
+            ->toBe('(min-width: 80rem) 1232px, (min-width: 40rem) calc(100vw - 48px), calc(44.38vw + 308px)');
+    });
     it('raises a box\'s height to its min height, so a covering image is never bounded by the smaller one', function () {
         // The box is 10rem high but at least 20rem: its image covers 20rem × 1.5 = 480 px, wider than a phone's column.
         // From 320 to 640 px the bound is the line from 480 px to 592 px, above both the column and 480 px between.

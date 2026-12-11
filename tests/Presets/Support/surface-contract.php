@@ -100,9 +100,9 @@ const FL_SC_REVIEW = [
 // the same kind.
 const FL_SC_FRAMES = [
     'entries' => ['featured-grid' => ['featuredImageCol' => [[
+        'imageWidth' => 'full',
         'aspectRatio' => ['base' => '18/12', 'md' => 'auto'],
         'maxHeight' => ['md' => '640px'],
-        'alignSelf' => ['base' => 'left', 'md' => 'stretch'],
     ], []]]],
     'feature' => ['split-showcase' => ['imageCol' => [['aspectRatio' => '18/12'], []]]],
 ];
