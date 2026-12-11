@@ -285,7 +285,7 @@ const tabLabel = computed<string>(() => view.tab?.label ?? view.breakpoint);
   padding: 0;
 }
 
-.fl-pv-btn:hover:not(:disabled) {
+.fl-pv-btn:hover:not(:disabled, [aria-pressed='true']) {
   background: var(--fl-ed-bg-muted);
 }
 

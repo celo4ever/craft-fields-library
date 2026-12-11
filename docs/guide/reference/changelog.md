@@ -11,6 +11,7 @@ Images stay sharp on every screen, and each loads only the width its place needs
 - **Each image loads the width its place needs.** A card, a column or a logo no longer loads the file a full-width image would. Its sizes are read from its preset: its width, its column, its container. The widths it's delivered at stop at the first one that fills it on a 2× screen, so the header's logo loads 480 px at most.
 - **Background images load like any other image.** A block's background image that covers or fits its box once is now an image in the block's background layer. It loads the width the block needs, lazily below the page's first block, and first in the first block. On a preset whose block also has a gradient, the image now shows over it, as a video does. A background image position other than the centre, and a bordered block's corners, take effect after the site's next CSS build.
 - **Field handles Craft 5.12.6 refuses.** Craft 5.12.6 reserves ten more handles, such as `select` and `from`. A Figma import and Structure mode now rename them, on every Craft 5, so a component made today keeps working when you update Craft.
+- **Pressed buttons stay readable.** In the preset editor, a pill, a preview toolbar button or an «Activates on» choice you just pressed keeps its pressed look while the pointer stays on it.
 - **Two new Twig functions** for a component template of your own: [`fl.imageSizes`](twig.md#fl-imagesizes-c-nodeid-asset-dims) and [`fl.drawsBackgroundImage`](twig.md#fl-drawsbackgroundimage-c-nodeid).
 
 ## 1.6.0 — 2026-12-10

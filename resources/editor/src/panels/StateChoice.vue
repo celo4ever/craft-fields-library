@@ -136,7 +136,7 @@ const scenes = computed(() => helpScenes(props.choices, props.value));
   border-left: 1px solid var(--fl-ed-border-strong);
 }
 
-.fl-choice__option:hover:not(:disabled) {
+.fl-choice__option:hover:not(:disabled, [aria-pressed='true']) {
   color: var(--fl-ed-fg);
 }
 
