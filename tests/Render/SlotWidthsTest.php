@@ -79,9 +79,10 @@ describe('a slot\'s widths', function () {
     });
 
     it('reads on below a node sized by its content from a node of a fixed width, which nothing around it changes', function () {
-        // A brand's logo box, 8rem less 1rem of padding each side, in a row that wraps in a section sized by its content.
+        // A brand's logo box, 8rem less 1rem of padding each side, in a row that wraps, itself an item of a row with no
+        // width or basis of its own, so sized by its content.
         $styles = [
-            'section' => ['maxWidth' => 'section', 'centerX' => 'auto'],
+            'section' => ['maxWidth' => 'section', 'containerDisplay' => 'flex'],
             'wrapper' => ['containerDisplay' => 'flex', 'flexWrap' => 'wrap', 'justifyContent' => 'center'],
             'item' => ['imageWidth' => '32', 'paddingX' => 'md', 'containerDisplay' => 'flex', 'alignItems' => 'center'],
             'image' => ['imageWidth' => 'full', 'imageHeight' => '8', 'objectFit' => 'contain'],
@@ -91,12 +92,12 @@ describe('a slot\'s widths', function () {
             ->and(fl_sw('brands', 'row', 'image', ['item' => ['imageWidth' => 'full'] + $styles['item']] + $styles))->toBe('100vw');
     });
 
-    it('reads no width from an inline node below a node sized by its content, since an inline box takes none', function () {
+    it('reads no width from an inline node, since an inline box takes none: the image fills the block around it', function () {
         expect(fl_sw('hero', 'split', 'image', [
             'section' => ['maxWidth' => 'section', 'centerX' => 'auto'],
             'content' => ['containerDisplay' => 'inline-text', 'imageWidth' => '96'],
             'image' => ['imageWidth' => 'full'],
-        ]))->toBe('100vw');
+        ]))->toBe('(min-width: 80rem) 1280px, 100vw');
     });
 
     it('takes a logo\'s width from its height and its file\'s ratio', function () {
@@ -104,9 +105,52 @@ describe('a slot\'s widths', function () {
     });
 
     it('leaves at 100vw a range where a node around the image is as wide as its content', function () {
-        expect(fl_sw_hero(['imageWidth' => ['lg' => '1/3']], ['imageWidth' => 'full'], ['alignItems' => 'center']))
-            ->toBe('(min-width: 80rem) 411px, (min-width: 64rem) calc(33.34vw - 16px), 100vw');
+        // From lg the column is an item of a row with no width or basis of its own: as wide as its content.
+        expect(fl_sw_hero(['imageWidth' => ['base' => 'full', 'lg' => 'auto']], ['imageWidth' => 'full']))
+            ->toBe('(min-width: 64rem) 100vw, calc(100vw - 48px)');
     });
+
+    it('bounds a box its column does not stretch by that column and its max width, since it is sized to its content within them', function () {
+        // A section centred by its auto margins, at most the Brand's 1280 px less its padding; a column centred by its
+        // column's alignment, as wide as the content at most.
+        expect(fl_sw('hero', 'split', 'image', [
+            'section' => ['maxWidth' => 'section', 'centerX' => 'auto', 'paddingX' => 'section'],
+            'image' => ['imageWidth' => 'full'],
+        ]))->toBe('(min-width: 80rem) 1232px, calc(100vw - 48px)')
+            ->and(fl_sw('hero', 'split', 'image', [
+                'section' => ['imageWidth' => 'full'],
+                'content' => FL_SW_CONTENT + ['containerDisplay' => 'flex', 'flexDirection' => 'column', 'alignItems' => 'center'],
+                'image' => ['imageWidth' => 'full'],
+            ]))->toBe('(min-width: 80rem) 1232px, calc(100vw - 48px)');
+    });
+
+    it('gives the /showcase cards, a grid centred in a centred section, a third of its content from lg', function () {
+        // Illustrated Cards as the site dresses it: three columns from lg, the image 0.8 wide for its height and covered
+        // by a 3:2 photo. From 80rem a card is (1232 - 2 × 32) / 3 - 48 = 341.33 px wide and 426.67 px high: the photo
+        // is drawn 640 px wide, where every range was 187.5vw; the widest, 1260 px, just below 48rem, in one column.
+        $nodes = ShippedPresetSource::shipped()->byHandle('feature', 'illustrated-cards')?->settings['nodes'];
+        $nodes['grid']['style']['gridCols'] = ['base' => '1', 'md' => '2', 'lg' => '3'];
+        $nodes['image']['style'] = ['objectFit' => 'cover', 'aspectRatio' => '0.8'] + $nodes['image']['style'];
+
+        expect(fl_sw_sizes('feature', 'illustrated-cards', 'image', [], nodes: $nodes))->toBe([
+            'sizes' => '(min-width: 80rem) 640px, (min-width: 64rem) calc(62.5vw - 160px), (min-width: 48rem) calc(93.75vw - 165px), calc(187.5vw - 180px)',
+            'widest' => 1260.0,
+        ]);
+    });
+
+    it('leaves at 100vw a box sized to its content whose image takes a fraction of it, since that image would shrink it', function (array $content, array $imageCol) {
+        // With 100vw the image is wider than any slot, so the section fills its slot; bounded at half of it, the image
+        // would give the section only that half as its content's width, and the section would shrink to it.
+        expect(fl_sw('hero', 'split', 'image', [
+            'section' => ['maxWidth' => 'section', 'centerX' => 'auto'],
+            'content' => $content,
+            'imageCol' => $imageCol,
+            'image' => ['imageWidth' => 'full'],
+        ]))->toBe('100vw');
+    })->with([
+        'a width' => [[], ['imageWidth' => '1/2']],
+        'a flex basis' => [['containerDisplay' => 'flex'], ['flexBasis' => '1/2']],
+    ]);
 
     it('gives a full-bleed node (w-screen) the viewport\'s width, whatever holds it', function () {
         expect(fl_sw_sizes('hero', 'split', 'image', ['content' => FL_SW_CONTENT, 'imageCol' => ['imageWidth' => 'screen'], 'image' => ['imageWidth' => 'full']]))
@@ -206,10 +250,12 @@ describe('a slot\'s widths', function () {
     });
 
     it('draws a covering image as wide as its box\'s height times its file\'s ratio also where its width is not read', function () {
-        // The minimal carousel's root is sized by its content: its slides' widths are not read, but an image 18rem high
-        // covers 27rem, wider than a phone. The split showcase's column, centred by its section's auto margins, is 3:2
-        // and at least 20rem high: its image covers 480 px on a phone. The featured grid's image column is 3:2 and at
-        // least 300 px high on phones (450 px covered), and from md as high as the text beside it, at most 640 px (960).
+        // The minimal carousel's slides are a fraction of a track in a root sized by its content: their widths are not
+        // read, but an image 18rem high covers 27rem, wider than a phone. The split showcase's column is 3:2, at least
+        // 20rem high and as wide as the content up to md: its image covers 480 px on a phone, then the line to 592 px
+        // at 640 px; from lg the column is half a row in a section sized by its content, unread. The featured grid's
+        // image column is 3:2 and at least 300 px high on phones (450 px covered, then the line to 592 px), and from md
+        // as high as the text beside it, at most 640 px: 960 px covered, wider than its half of the content.
         $sizes = static function (string $component, string $handle, string $image): array {
             $preset = ShippedPresetSource::shipped()->byHandle($component, $handle);
 
@@ -217,9 +263,9 @@ describe('a slot\'s widths', function () {
         };
 
         expect($sizes('carousel', 'minimal', 'image'))->toBe(['sizes' => '(min-width: 40rem) 100vw, calc(65vw + 224px)', 'widest' => null])
-            ->and($sizes('feature', 'split-showcase', 'image'))->toBe(['sizes' => '(min-width: 40rem) 100vw, calc(50vw + 320px)', 'widest' => null])
+            ->and($sizes('feature', 'split-showcase', 'image'))->toBe(['sizes' => '(min-width: 64rem) 100vw, (min-width: 40rem) calc(100vw - 48px), calc(35vw + 368px)', 'widest' => null])
             ->and($sizes('entries', 'featured-grid', 'featuredImage'))
-            ->toBe(['sizes' => '(min-width: 64rem) 100vw, (min-width: 48rem) calc(25vw + 768px), (min-width: 40rem) 100vw, calc(59.38vw + 260px)', 'widest' => null]);
+            ->toBe(['sizes' => '(min-width: 48rem) 960px, (min-width: 40rem) calc(100vw - 48px), calc(44.38vw + 308px)', 'widest' => 960.0]);
     });
 
     it('keeps a flex column\'s image of a fixed height at least that height times its ratio wide, so it is never squeezed (Area\'s hero)', function () {

@@ -4,11 +4,12 @@ This page lists what each version of Fields Library brings. [Backward compatibil
 
 ## 1.7.1 — 2026-12-11
 
-Two presets' images load the file a phone needs.
+More images load only the file their place needs.
 
 - **Split Showcase and Featured + Grid frame their image at 3:2.** Their image column took the height of the image it showed, so the site couldn't tell how wide the image is drawn and a phone loaded the widest file. The column is now 3:2 and at least as high as before. In Featured + Grid, from tablets up, the image still runs as high as the text beside it, up to 640 px. A 3:2 image looks as it did. The `presets/install` command, which you run [after updating the plugin](../getting-started/deploying.md#after-updating-the-plugin), brings the change to the copies of these presets you haven't edited.
 - **Images in boxes with a minimum height load a file wide enough.** An image covering a box with a minimum height, or a grid box with an aspect ratio, could load a file too narrow for the screen. Its sizes now count both.
 - **«Background media».** In the preset editor, a block's background layer, which draws its background image or video, was called «Background video».
+- **Images in centred sections load the width of their column.** A section or grid centred with no width of its own left its images at the screen's width, so a card loaded the file a full-width image would. A blog card at 1280 px on a 2× screen now loads 1024 px instead of 2560. Where a column inside such a section is a fraction of its width, its images keep the screen's width, so no layout changes.
 
 ## 1.7.0 — 2026-12-11
 
