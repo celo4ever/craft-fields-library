@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
-import type { Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 // The accessibility audit (docs/specs/A11Y.md): axe-core over the WCAG 2.2 A and AA rules. A finding passes only when
 // a11y-known.json accepts it with its cause, as a bench fixture's `known` does.
@@ -82,4 +82,25 @@ export async function audit(page: Page, label: string, scope: Scope = {}): Promi
  */
 export function report(findings: ReadonlyArray<Finding>): string {
   return findings.map((f) => `${f.label} · ${f.rule} (${f.impact ?? 'n/a'}) at ${f.target}: ${f.help} ${f.helpUrl}\n    ${f.html}\n    ${f.summary.replaceAll('\n', ' ')}`).join('\n');
+}
+
+/**
+ * The Brand page's contrast check takes at most this long a preset: twice the 512 ms each of 122 presets took on the
+ * fixture site just rebuilt, its transforms not yet made (Chromium, 2026-12-11; 438 ms once made).
+ */
+const CONTRAST_PER_PRESET_MS = 1_000;
+
+/**
+ * @pre page shows the Brand page with its contrast card, its check not running.
+ * @post The check has run over every preset it checks and stopped, waited for in proportion to their number (never
+ *       under 90 s), and the test's timeout has grown by that wait.
+ */
+export async function checkContrast(page: Page): Promise<void> {
+  const button = page.locator('[data-action="check-contrast"]');
+  await button.click();
+  await expect(button).toContainText('Checking');
+  const total = Number(/of (\d+)/.exec((await button.textContent()) ?? '')?.[1] ?? 0);
+  const wait = Math.max(90_000, total * CONTRAST_PER_PRESET_MS);
+  test.info().setTimeout(test.info().timeout + wait);
+  await expect(button).not.toContainText('Checking', { timeout: wait });
 }

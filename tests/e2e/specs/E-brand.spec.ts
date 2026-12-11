@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
+import { checkContrast } from '../a11y';
 import { pick } from '../select-menu';
 
 // Brand v2 (docs/specs/P4-BRAND.md), read-only checks: nothing here saves. The page and API are reached through
@@ -184,8 +185,8 @@ test.describe('Brand v2 (read-only)', () => {
     await expect(live).toContainText('below WCAG AA', { timeout: 20_000 });
     await expect(live.locator('[data-contrast-failures] li').first()).toContainText('needs 4.5:1');
 
-    await page.locator('[data-action="check-contrast"]').click();
-    await expect(page.locator('[data-contrast-summary]')).toContainText('below WCAG AA in', { timeout: 200_000 });
+    await checkContrast(page);
+    await expect(page.locator('[data-contrast-summary]')).toContainText('below WCAG AA in');
     const edit = page.locator('[data-contrast-preset] [data-action="edit-contrast"]').first();
     await expect(edit).toHaveAttribute('href', /\/admin\/fields-library\/presets\/[a-z0-9-]+\/[0-9a-f-]{36}(\?node=.+)?$/);
     await expect(page.locator('[data-contrast-stale]')).toHaveCount(0);

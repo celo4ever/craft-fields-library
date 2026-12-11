@@ -4,7 +4,9 @@
 --check holds the candidate, HEAD of main (or of an x.y branch for a hotfix), to every step of the release checklist:
 the branch, CI, the version the public surface and the minimums call for, a beta before a version with a migration,
 both changelogs, the guide review, and the evidence the tools wrote at that commit (the test sites, the upgrade
-replays, the browser suite). It prints a line per step, writes release-<version>-<sha>.json beside the test sites and
+replays, the browser suite), or at an earlier commit since the last version whose Composer archive holds the same files:
+a change to the makers' tooling or tests alone leaves what a site installs as it was, and CI still runs at the candidate
+itself. It prints a line per step, writes release-<version>-<sha>.json beside the test sites and
 exits 1 when a step fails. --publish runs the same checks, then tags the candidate, pushes the tag and checks what
 follows: the GitHub release the Plugin Store makes, Packagist; for a final version also the site's tag and the
 version's database dump. A step that fails is fixed and checked again: there is no flag that skips one.
@@ -14,11 +16,14 @@ Usage: plugins/fields-library/bin/release <version> --check | --publish        (
 
 import datetime
 import glob
+import hashlib
+import io
 import json
 import os
 import re
 import subprocess
 import sys
+import tarfile
 import time
 import urllib.request
 
@@ -86,6 +91,46 @@ def surface(ref):
     data = json.loads(text) if text else {}
     data.pop('read', None)
     return leaves(data)
+
+
+def read_json(path):
+    """Pre:  a path. Post: the JSON it holds; {} when there is none."""
+    return json.load(open(path)) if os.path.exists(path) else {}
+
+
+SHIPPED = {}
+
+
+def shipped(ref):
+    """Pre:  a commit. Post: its Composer archive (git archive, less what .gitattributes marks export-ignore) as each
+    file's path with its mode and its content's hash: the archive's header, which names the commit, is left out."""
+    if ref not in SHIPPED:
+        archive = subprocess.run(['git', 'archive', '--format=tar', ref], cwd=PLUGIN, capture_output=True).stdout
+        files = {}
+        with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
+            for member in tar.getmembers():
+                if member.isfile():
+                    files[member.name] = (member.mode, hashlib.sha256(tar.extractfile(member).read()).hexdigest())
+                elif member.issym():
+                    files[member.name] = (member.mode, member.linkname)
+        SHIPPED[ref] = files
+    return SHIPPED[ref]
+
+
+def evidence(sha, stable, passes):
+    """Pre:  the candidate, the last stable tag, passes(commit) whether the evidence recorded at that commit passed.
+    Post: the candidate when its own passed; else the newest commit since stable whose evidence passed and whose
+    Composer archive holds the same files as the candidate's, since what differs between them (the makers' tooling and
+    tests) reaches no site; None when there is neither."""
+    for commit in git('rev-list', f'{stable}..{sha}').splitlines() or [sha]:
+        if passes(commit) and (commit == sha or (shipped(commit) and shipped(commit) == shipped(sha))):
+            return commit
+    return None
+
+
+def at(commit, sha):
+    """Pre:  the commit evidence() found, the candidate. Post: how a check names an earlier commit's evidence."""
+    return '' if commit in (None, sha) else f", at {commit[:7]}, which ships the same files"
 
 
 def minimum(ref, package):
@@ -170,11 +215,11 @@ def check(version):
                + (f", {len(changed.splitlines())} guide files changed since" if changed else ''))
 
     sites = json.load(open(os.path.join(PLUGIN, 'bin', 'test-sites.json')))
-    report = os.path.join(SITES, f'report-{sha}.json')
-    data = json.load(open(report)) if os.path.exists(report) else {}
-    passed = [s for s, e in data.get('sites', {}).items() if e.get('ok')]
-    checks.add('test sites', data.get('ok') and set(sites) <= set(passed),
-               f"{os.path.basename(report)}: {', '.join(passed) or 'missing'}")
+    report = lambda commit: read_json(os.path.join(SITES, f'report-{commit}.json'))
+    passed = lambda data: [s for s, e in data.get('sites', {}).items() if e.get('ok')]
+    found = evidence(sha, stable, lambda c: bool(report(c).get('ok')) and set(sites) <= set(passed(report(c))))
+    checks.add('test sites', found is not None,
+               f"report-{found or sha}.json{at(found, sha)}: {', '.join(passed(report(found or sha))) or 'missing'}")
 
     # A published version's dump is named after it (v1.0.0.sql.gz, v1.1.0-beta.1.sql.gz); a development one is not.
     dumps = sorted(d for d in glob.glob(os.path.join(SITE, 'storage', 'upgrade-replay', 'v*.sql.gz'))
@@ -182,16 +227,18 @@ def check(version):
     replays = []
     for dump in dumps:
         path = dump[:-len('.sql.gz')] + '.json'
-        replay = json.load(open(path)) if os.path.exists(path) else {}
-        replays.append((os.path.basename(path), replay.get('ok') and replay.get('plugin') == sha and replay.get('pluginDirty') is False))
-    checks.add('upgrade replays', dumps and all(ok for _, ok in replays),
-               ', '.join(f"{name} {'ok' if ok else 'missing, failed or of another commit'}" for name, ok in replays) or 'no dump')
+        replay = read_json(path)
+        found = evidence(sha, stable, lambda c: bool(replay.get('ok')) and replay.get('plugin') == c and replay.get('pluginDirty') is False)
+        replays.append((os.path.basename(path), found))
+    checks.add('upgrade replays', dumps and all(found for _, found in replays),
+               ', '.join(f"{name} {'ok' + at(found, sha) if found else 'missing, failed or of another commit'}" for name, found in replays) or 'no dump')
 
-    path = os.path.join(SITES, f'browser-{sha}.json')
-    browser = json.load(open(path)) if os.path.exists(path) else {}
+    suite = lambda commit: read_json(os.path.join(SITES, f'browser-{commit}.json'))
+    found = evidence(sha, stable, lambda c: bool(suite(c).get('ok')))
+    browser = suite(found or sha)
     budgets = browser.get('performance') or {}
     timings = browser.get('timings') or {}
-    checks.add('browser suite', browser.get('ok'), f"{os.path.basename(path)}: " + (
+    checks.add('browser suite', found is not None, f"browser-{found or sha}.json{at(found, sha)}, the {browser.get('mode', 'full')} run: " + (
         ', '.join(f"{e} {r.get('expected', 0)} passed, {r.get('unexpected', 0)} failed" + (f", {len(r['known'])} known" if r.get('known') else '') for e, r in browser.get('engines', {}).items()) or 'missing')
         + (f"; performance budgets, not a gate: {budgets.get('passed', 0)} within, {len(budgets.get('overBudget', []))} over" if budgets else '')
         + (f"; timings, not a gate: {timings.get('measured', 0)} measured, {len(timings.get('over', []))} over" if timings else ''))
