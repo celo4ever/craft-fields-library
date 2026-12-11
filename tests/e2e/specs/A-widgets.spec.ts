@@ -243,6 +243,36 @@ test.describe('editor widgets (read-only)', () => {
     await expect(visual.locator('[role="alert"]')).toHaveCount(0);
   });
 
+  test('a pressed control keeps its look under the pointer: a pill, a preview toolbar button, «Activates on» (#338)', async ({ page }) => {
+    /**
+     * @pre button is pressed and shown.
+     * @post Its background and text colour under the pointer equal those it has with the pointer away.
+     */
+    async function keepsLook(button: Locator, what: string): Promise<void> {
+      await expect(button, what).toHaveAttribute('aria-pressed', 'true');
+      await page.mouse.move(0, 0);
+      const [background, color] = await button.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return [style.backgroundColor, style.color];
+      });
+      await button.hover();
+      await expect(button, `${what}: its background under the pointer`).toHaveCSS('background-color', background);
+      await expect(button, `${what}: its text under the pointer`).toHaveCSS('color', color);
+    }
+
+    const typo = await selectNode(page, 'heading.title', 'typography');
+    const center = typo.locator('[data-widget="alignButtons"] button[data-value="center"]');
+    await center.click();
+    await keepsLook(center, 'the alignment pill');
+
+    const hand = page.locator('[data-action="hand"]');
+    await hand.click();
+    await keepsLook(hand, 'the Hand tool');
+
+    await page.locator('#fl-ed-panel [data-fl-state-tabs] [data-state="hover"]').click();
+    await keepsLook(page.locator('#fl-ed-panel [data-fl-state-choice] button[aria-pressed="true"]'), '«Activates on»');
+  });
+
   /**
    * @pre the box model of the selected node is shown.
    * @post Returns the px by which the widget (or anything in it) passes the panel's right edge, and whether

@@ -47,7 +47,7 @@ defineEmits<{ (event: 'pick'): void }>();
   cursor: pointer;
 }
 
-.fl-cb:hover:not(:disabled) {
+.fl-cb:hover:not(:disabled, .is-pressed) {
   background: var(--fl-ed-bg-subtle);
 }
 

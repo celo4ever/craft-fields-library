@@ -15,6 +15,7 @@
 
 ### Fixed
 - **A field never takes a handle Craft 5.12.6 reserves.** Craft 5.12.6 reserves `from`, `groupBy`, `having`, `indexBy`, `join`, `params`, `select`, `selectOption`, `union` and `withQueries`, so it refuses a field with one of those handles. A Figma import and Structure mode now rename them as they do Craft's other reserved handles (an element called «Select» becomes `selectField`), on every Craft 5, so a component made on an earlier Craft keeps working when the site updates.
+- **A pressed button in the editor keeps its look under the pointer.** A pill, a preview toolbar button or an «Activates on» choice just pressed took the hover's light background, or its grey text, while the pointer stayed on it, so a pressed pill's white label could not be read until the pointer left.
 
 ## 1.6.0 - 2026-12-10
 
