@@ -2,7 +2,7 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
-## Unreleased
+## 1.7.1 - 2026-12-11
 
 ### Changed
 - **Split Showcase and Featured + Grid frame their image at 3:2.** Their image column took the height of the file it showed, so no image size could be worked out for it and a phone loaded the widest file: 3000 px for an image drawn 1440 px wide at 3x. The column is now 3:2, at least as high as before (20rem on Split Showcase, 300 px on Featured + Grid's phones); from md, Featured + Grid's image still runs as high as the text beside it, up to 640 px. A 3:2 image looks as it did. `presets/install` brings the change to the copies of these presets nobody has edited.

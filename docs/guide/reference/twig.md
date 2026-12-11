@@ -184,7 +184,7 @@ The `fl.imageSizes` function returns the `sizes` of one `<img>` and the widest i
 
 ### `fl.drawsBackgroundImage(c, nodeId)`
 
-The `fl.drawsBackgroundImage` function tells a block's background layer, the element where a background video plays, whether it draws the block's background image. It's true where the block covers or fits its box with the image once: its **Image size** is `cover` or `contain`, with no repeat. The layer then draws the image as an `<img>` that loads like any other, and `fl.attrs` gives that `<img>` the block's image size, position and corners when you pass it the `background`. Where it's false, the block paints the image itself, as the CSS background `fl.attrs` writes on it. The background fragment draws it this way:
+The `fl.drawsBackgroundImage` function tells a block's background layer, **Background media** in the preset editor, the element where a background video plays, whether it draws the block's background image. It's true where the block covers or fits its box with the image once: its **Image size** is `cover` or `contain`, with no repeat. The layer then draws the image as an `<img>` that loads like any other, and `fl.attrs` gives that `<img>` the block's image size, position and corners when you pass it the `background`. Where it's false, the block paints the image itself, as the CSS background `fl.attrs` writes on it. The background fragment draws it this way:
 
 ```twig
 {% if background and background.hasImage() and fl.drawsBackgroundImage(c, id) %}
