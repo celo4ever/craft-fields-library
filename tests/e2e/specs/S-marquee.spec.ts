@@ -28,6 +28,23 @@ async function playStates(strip: Locator): Promise<string[]> {
 }
 
 /**
+ * @pre page is open on PAGE; strip is one of its marquees, named name.
+ * @post The strip is in the viewport and the pointer rests beside it, 8 px below its box where the viewport has room, else
+ *       8 px above. A fixed point such as a corner is not enough: once a scroll has passed the strip under it, and the
+ *       fixture's header has hidden on that scroll, the strip lies under the pointer and is rightly held.
+ */
+async function pointerOff(page: Page, strip: Locator, name: string): Promise<void> {
+  await strip.scrollIntoViewIfNeeded();
+  const box = await strip.boundingBox();
+  const height = page.viewportSize()?.height ?? 0;
+  const below = box === null ? null : box.y + box.height + 8;
+  const above = box === null ? null : box.y - 8;
+  const y = below !== null && below < height ? below : above !== null && above >= 0 ? above : null;
+  expect(y, `${name}: a point of the viewport beside the strip`).not.toBeNull();
+  await page.mouse.move(1, y as number);
+}
+
+/**
  * @pre none.
  * @post PAGE is open at a desktop width, its network quiet.
  */
@@ -48,7 +65,7 @@ test.describe('moving blocks (WCAG 2.2.2)', () => {
       await expect(control, name).toHaveAccessibleName('Pause animation');
       await expect(control, name).toHaveAttribute('aria-pressed', 'false');
       await expect(strip, name).toHaveAttribute('data-fl-marquee', 'playing');
-      await page.mouse.move(0, 0);
+      await pointerOff(page, strip, name);
       expect(await playStates(strip), name).toEqual(Array(tracks).fill('running'));
     }
   });
@@ -60,7 +77,7 @@ test.describe('moving blocks (WCAG 2.2.2)', () => {
       // A point inside the block, not a track's centre, which an overflowing track carries out of sight.
       await strip.hover({ position: { x: 40, y: 40 } });
       await expect.poll(() => playStates(strip), { message: name }).toEqual(Array(tracks).fill('paused'));
-      await page.mouse.move(0, 0);
+      await pointerOff(page, strip, name);
       await expect.poll(() => playStates(strip), { message: name }).toEqual(Array(tracks).fill('running'));
     }
   });
@@ -75,7 +92,7 @@ test.describe('moving blocks (WCAG 2.2.2)', () => {
       await expect(control, name).toHaveAttribute('aria-pressed', 'true');
       await expect(strip, name).toHaveAttribute('data-fl-marquee', 'paused');
       await control.blur();
-      await page.mouse.move(0, 0);
+      await pointerOff(page, strip, name);
       expect(await playStates(strip), name).toEqual(Array(tracks).fill('paused'));
 
       await control.focus();
@@ -89,16 +106,16 @@ test.describe('moving blocks (WCAG 2.2.2)', () => {
   test('with reduced motion every strip stands still, its control pressed, until the visitor plays it', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page);
-    await page.mouse.move(0, 0);
     for (const [n, [name, tracks]] of BLOCKS.entries()) {
       const strip = marquee(page, n);
+      await pointerOff(page, strip, name);
       await expect(strip.locator('[data-fl-marquee-control]'), name).toHaveAttribute('aria-pressed', 'true');
       await expect(strip, name).toHaveAttribute('data-fl-marquee', 'paused');
       expect(await playStates(strip), name).toEqual(Array(tracks).fill('paused'));
     }
     const first = marquee(page, 0);
     await first.locator('[data-fl-marquee-control]').click();
-    await page.mouse.move(0, 0);
+    await pointerOff(page, first, BLOCKS[0][0]);
     await expect(first).toHaveAttribute('data-fl-marquee', 'playing');
     await expect.poll(() => playStates(first)).toEqual(['running']);
   });
