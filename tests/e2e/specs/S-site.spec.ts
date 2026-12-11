@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { watchConsole } from '../console-errors';
 
 // The site's pages as a visitor's browser lays them out and runs them, in each engine (Chromium daily, Firefox and
-// WebKit before a release or on request): no sideways scroll, no script error, every section drawn, and the
+// WebKit in the release gate, engines.json): no sideways scroll, no script error, every section drawn, and the
 // runtime's menu, FAQ, carousel and tabs working. Pixel fidelity per engine is Verify's (bin/figma-bench --engine).
 // Read-only. Runs against the E2E fixture site (tests/e2e/README.md): its kit page carries the menu/carousel/tabs
 // content this spec needs (tests/e2e/scripts/seed-fixture-content.php); no FAQ, so that check never opens here.
