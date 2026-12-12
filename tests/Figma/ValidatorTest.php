@@ -349,6 +349,24 @@ describe('C5 buttons', function () {
         expect(fl_fgv_messages(fl_fgv_set(['Desktop' => [$ghost], 'Mobile' => [$ghost]], [], $components, $sets), 'contract.button', [], $mapping))->toBe([]);
     });
 
+    it('refuses a button instance of another set named like the one figma/styles imported, and leaves the imported set\'s (F12)', function () {
+        // Two sets named «Button» in the file: 5:0, which figma/styles imported, and 6:0, a copy left on another page.
+        $components = ['5:1' => ['name' => 'Style=Primary', 'set' => '5:0'], '6:1' => ['name' => 'Style=Primary', 'set' => '6:0']];
+        $sets = ['5:0' => ['name' => 'Button'], '6:0' => ['name' => 'Button']];
+        $snapshot = static fn (string $component): array => fl_fgv_set(['Desktop' => [fl_fgv_layer('INSTANCE', 'CTA', ['componentId' => $component], [fl_fgv_text('Label')])], 'Mobile' => [fl_fgv_layer('INSTANCE', 'CTA', ['componentId' => $component], [fl_fgv_text('Label')])]], [], $components, $sets);
+        $entry = ['component' => 'button-style', 'preset' => 'uid-1', 'name' => 'Button · Primary', 'status' => 'proposed', 'node' => '5:0'];
+        $mapping = (new Mapping(['schema' => Mapping::SCHEMA, 'components' => ['k/Button|Style=Primary' => $entry]]))->forFile('k');
+        $issues = array_values(array_filter((new ContractValidator([], $mapping))->validate($snapshot('6:1')), static fn (array $i): bool => $i['code'] === 'contract.button'));
+        // An entry written before map.json recorded its set names no node: nothing to compare.
+        $legacy = (new Mapping(['schema' => Mapping::SCHEMA, 'components' => ['k/Button|Style=Primary' => array_diff_key($entry, ['node' => true])]]))->forFile('k');
+
+        expect(array_column($issues, 'message'))->toBe(['C5 · S6: “CTA” is an instance of a component set named “Button” (node 6:0), but the “Button” figma/styles imported is another set of this file (node 5:0): the import would draw it with that set\'s style presets.'])
+            ->and($issues[0]['severity'])->toBe(Issues::ERROR)
+            ->and($issues[0]['data']['fix'])->toBe('Rename one of the two “Button” sets in Figma, or use an instance of the one figma/styles imported (node 5:0).')
+            ->and(fl_fgv_messages($snapshot('5:1'), 'contract.button', [], $mapping))->toBe([])
+            ->and(fl_fgv_messages($snapshot('6:1'), 'contract.button', [], $legacy))->toBe([]);
+    });
+
     it('warns of a column or a text with a maximum width, and leaves an image\'s and a button\'s (C8 · S3)', function () use ($fill) {
         $components = ['5:1' => ['name' => 'Style=Primary', 'set' => '5:0']];
         $sets = ['5:0' => ['name' => 'Button']];

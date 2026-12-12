@@ -100,7 +100,7 @@ final class StylePresetBuilder
     //       system's styles keep their own presets); its handle the name's kebab case and its uid
     //       StableUid::forFigmaImport(<component>, <handle>); its map key Mapping::styleKey() in the snapshot's file
     //       (Mapping::scoped()), its entry naming the set's node; the error styles.set.duplicate when $mapping holds
-    //       one of those keys from another set of the file, which has the set's name; the issues are Translate's
+    //       an entry of the set's name in the file from another set (Mapping::setNodes()), whatever its styles; the issues are Translate's
     //       warnings and errors and the anatomy's, each named after its preset; $read reads the set's workspace files (Extract's icons/, for a declared icon's drawing);
     //       writes nothing
     public static function build(array $snapshot, string $component, array $allowed, array $options, Vocabulary $vocabulary, array $foundations, ?Mapping $mapping = null, ?string $system = null, ?\Closure $read = null): array
@@ -167,10 +167,11 @@ final class StylePresetBuilder
                 'settings' => ['nodes' => $nodes, 'toggles' => [], 'options' => ($own['options'] ?? []) + $options, 'refs' => [], 'samples' => []],
             ];
             $map[Mapping::scoped($fileKey, Mapping::styleKey($set, $combination))] = ['component' => $component, 'preset' => $uid, 'name' => $name, 'status' => 'proposed', 'node' => $setNode];
-            $other = $mapping?->setNode(Mapping::styleKey($set, $combination));
-            if ($other !== null && $other !== $setNode && !in_array('styles.set.duplicate', array_column($issues->all(), 'code'), true)) {
-                $issues->add('styles.set.duplicate', Issues::ERROR, null, "Another component set named “{$set}” in this Figma file (node {$other}) was imported already: its map.json entries and style presets would be this set's, so it would lose them. Rename one of the two sets in Figma.", ['set' => $set, 'node' => $other]);
-            }
+        }
+        // Another set of this name, whatever its styles: shared ones it would take, the others withStyles() drops.
+        $other = array_values(array_diff($mapping?->setNodes($set) ?? [], [$setNode]))[0] ?? null;
+        if ($other !== null) {
+            $issues->add('styles.set.duplicate', Issues::ERROR, null, "Another component set named “{$set}” in this Figma file (node {$other}) was imported already: its map.json entries and style presets would be this set's, so it would lose them. Rename one of the two sets in Figma.", ['set' => $set, 'node' => $other]);
         }
 
         return ['schema' => self::SCHEMA, 'component' => $component, 'set' => $set, 'presets' => $presets, 'map' => $map, 'specimens' => $specimens, 'issues' => $issues->all()];

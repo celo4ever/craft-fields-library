@@ -84,6 +84,21 @@ describe('style presets (J8)', function () {
             ->and(array_column($build($before)['issues'], 'code'))->not->toContain('styles.set.duplicate');
     });
 
+    it('refuses a second set of one name even when none of its styles is the first one\'s, whose keys it would drop (F12)', function () {
+        [$figma, $vocabulary, $groups] = fl_fgs_context();
+        $snapshot = json_decode((string) file_get_contents(fl_fg_fixture('styles/button.snapshot.json')), true);
+        // The other set's only style, one this set does not have: withStyles() would drop it from map.json.
+        $mapping = new Mapping(['schema' => Mapping::SCHEMA, 'components' => [
+            'aBO6tKTGKPyZFnKAWRG9Vn/Button|Style=Ghost' => ['component' => 'button-style', 'preset' => 'ghost-uid', 'name' => 'Button · Ghost', 'status' => 'proposed', 'node' => '99:1'],
+            'otherFile/Button|Style=Primary' => ['component' => 'button-style', 'preset' => 'other-uid', 'name' => 'Button · Primary', 'status' => 'proposed', 'node' => '7:7'],
+        ]]);
+        $issues = StylePresetBuilder::build($snapshot, 'button-style', ['button' => $groups], [], $vocabulary, $figma, $mapping->forFile($snapshot['source']['fileKey']))['issues'];
+        $duplicate = array_values(array_filter($issues, static fn (array $i): bool => $i['code'] === 'styles.set.duplicate'));
+
+        expect(array_column($duplicate, 'severity'))->toBe(['error'])
+            ->and($duplicate[0]['data'])->toBe(['set' => 'Button', 'node' => '99:1']);
+    });
+
     it('takes a declared icon beside the label as the style\'s «Icon» element: its drawing at its size, its colour, the row\'s gap, and its Smart animate move on the button\'s hover (C15, P13)', function () {
         // Area's «Button linkout»: «Learn More» and a 7 × 20 arrow 2 px after it, an instance of «Icon / Arrow up
         // right» (CMS: icon), which turns to its Hover variant on the button's hover, Smart animate in 894 ms: the
