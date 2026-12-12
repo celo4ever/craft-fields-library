@@ -4,10 +4,10 @@ Claude Code does the work of an import with two things the plugin ships. Three s
 
 ## The skills
 
-A *skill* is a set of instructions Claude Code follows for one kind of work. The plugin ships three, and the `skills/install` command copies them into your project's `.claude/skills/` folder. If you run it again after a plugin update, it adds only the files you lack. It keeps a skill file that differs from the plugin's, whether you changed it or the update did.
+A *skill* is a set of instructions Claude Code follows for one kind of work. The plugin ships three, and the `skills/install` command copies them into your project's `.claude/skills/` folder. If you run it again after a plugin update, it updates every skill file you never changed and keeps the ones you changed.
 
 > [!WARNING]
-> The `--force` option replaces a skill file that differs from the plugin's with the plugin's copy, so a change you made to that file is lost.
+> The `--force` option replaces a skill file you changed with the plugin's copy, so your change is lost.
 
 | Skill | What Claude Code does with it |
 |---|---|

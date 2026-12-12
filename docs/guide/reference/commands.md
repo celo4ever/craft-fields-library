@@ -608,10 +608,10 @@ The `skills/install` command copies the plugin's Claude Code skills into your pr
 php craft fields-library/skills/install
 ```
 
-Running it again copies only the files your project lacks. A file that differs from the plugin's is kept, whether your project changed it or a plugin update did. If you want to see what it would do first, add the `--dry-run` option, which also lists those files.
+Running it again after a plugin update brings each skill up to date: a file your project never changed takes the plugin's new copy, and a file your project changed is kept. If you want to see what it would do first, add the `--dry-run` option, which also lists the files your project changed.
 
 > [!WARNING]
-> The `--force` option replaces every file that differs with the plugin's, your project's own changes included.
+> The `--force` option replaces the files your project changed with the plugin's, so those changes are lost.
 
 ### `mcp`
 

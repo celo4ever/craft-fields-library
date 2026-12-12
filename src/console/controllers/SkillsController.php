@@ -11,8 +11,8 @@ use yii\console\ExitCode;
 
 /**
  * The plugin's Claude Code skills in the project (skills\SkillCopy): copied into .claude/skills, where Claude Code finds
- * them for every developer of the project once committed. A file that differs from the plugin's is kept, whoever
- * changed it (the project, or the plugin in an update): --dry-run lists them, --force replaces them with the plugin's.
+ * them for every developer of the project once committed. A file the project never changed takes the plugin's, so an
+ * update reaches it; one the project changed is kept: --dry-run lists them, --force replaces them with the plugin's.
  *
  *   craft fields-library/skills/install [--dry-run] [--force]
  *
@@ -27,7 +27,7 @@ class SkillsController extends Controller
     /** @var bool Report what would change without writing. */
     public bool $dryRun = false;
 
-    /** @var bool Replace a skill's file that differs from the plugin's with the plugin's. */
+    /** @var bool Replace a skill's file the project changed with the plugin's. */
     public bool $force = false;
 
     // Pre:  $actionID is one of this controller's action ids
@@ -44,18 +44,19 @@ class SkillsController extends Controller
 
     // Pre:  the plugin is installed
     // Post: every skill of SkillCopy::SKILLS is in <project>/.claude/skills/<name>/ as the plugin ships it, each file
-    //       printed new, unchanged, updated or skipped (it differs from the plugin's, whoever changed it, and --force
-    //       is not given); with --dry-run nothing is written; returns OK
+    //       printed new, unchanged, updated (a version the plugin shipped, or --force) or skipped (the project changed
+    //       it, and --force is not given); with --dry-run nothing is written; returns OK
     public function actionInstall(): int
     {
         $plugin = dirname(__DIR__, 3);
         $root = rtrim((string) Craft::getAlias('@root'), '/') . '/.claude/skills';
         $skipped = 0;
+        $shipped = SkillCopy::shipped();
         foreach (SkillCopy::SKILLS as $name => $folder) {
             $source = SkillCopy::files("{$plugin}/{$folder}");
             $target = "{$root}/{$name}";
             $this->stdout("{$name}\n");
-            foreach (SkillCopy::plan($source, SkillCopy::files($target), $this->force) as $path => $action) {
+            foreach (SkillCopy::plan($source, SkillCopy::files($target), $this->force, $shipped[$name] ?? []) as $path => $action) {
                 $this->stdout(sprintf("  %-9s %s\n", $action, $path), $action === SkillCopy::SKIPPED ? Console::FG_YELLOW : Console::RESET);
                 $skipped += $action === SkillCopy::SKIPPED ? 1 : 0;
                 if (!$this->dryRun && in_array($action, [SkillCopy::NEW, SkillCopy::UPDATED], true)) {
@@ -67,7 +68,7 @@ class SkillsController extends Controller
             }
         }
         if ($skipped > 0) {
-            $this->stdout("{$skipped} file(s) that differ from the plugin's were kept, whoever changed them: --force replaces them with the plugin's.\n", Console::FG_YELLOW);
+            $this->stdout("{$skipped} file(s) the project changed were kept: --force replaces them with the plugin's.\n", Console::FG_YELLOW);
         }
         $this->stdout($this->dryRun ? "Dry run: nothing written.\n" : "The skills are in the project's .claude/skills: commit it so every developer of the project has them.\n", Console::FG_GREEN);
 
