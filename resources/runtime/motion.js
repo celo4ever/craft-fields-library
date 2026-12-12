@@ -1,7 +1,8 @@
 // Motion (HOOKS.md §19, docs/specs/MOTION.md): an element whose preset plays its motion When in view, [data-fl-motion], is
 // held at its first keyframe (resources/css/motion.css) until it first scrolls into view, when it carries
 // data-fl-in-view and plays. The page carries data-fl-motion-ready once the runtime runs, so a page without it plays every
-// motion on load. It writes nothing else.
+// motion on load; one the stylesheet started before the runtime ran, out of view, is taken back to its first keyframe. It
+// writes nothing else.
 import { docOf, docState, queryAll } from './dom.js';
 
 const MOTION = '[data-fl-motion]';
@@ -11,14 +12,16 @@ const READY = 'data-fl-motion-ready';
 /**
  * @typedef {object} MotionState
  * @property {WeakSet<Element>} seen The elements set up, each once.
+ * @property {WeakSet<Element>} reported The elements the observer has reported at least once.
  * @property {IntersectionObserver | null} observer The observer that marks an element in view, null without one.
  */
 
 /**
  * @pre doc is a document.
  * @post Returns doc's motion state, created once with an observer that marks each element it sees enter the viewport
- *       (a sixth of it showing, above the viewport's lowest tenth) in view and stops watching it; null as the observer
- *       where the browser has no IntersectionObserver.
+ *       (a sixth of it showing, above the viewport's lowest tenth) in view and stops watching it, and rewinds the CSS
+ *       animations of one its first report finds out of view; null as the observer where the browser has no
+ *       IntersectionObserver.
  * @param {Document} doc
  * @returns {MotionState}
  */
@@ -27,18 +30,40 @@ function stateOf(doc) {
     const win = doc.defaultView;
     /** @type {IntersectionObserver | null} */
     let observer = null;
+    /** @type {WeakSet<Element>} */
+    const reported = new WeakSet();
     if (win !== null && typeof win.IntersectionObserver === 'function') {
       observer = new win.IntersectionObserver((entries) => {
         for (const entry of entries) {
+          const first = !reported.has(entry.target);
+          reported.add(entry.target);
           if (entry.isIntersecting) {
             entry.target.setAttribute(IN_VIEW, '');
             observer?.unobserve(entry.target);
+          } else if (first) {
+            rewind(entry.target);
           }
         }
       }, { rootMargin: '0px 0px -10% 0px', threshold: 0.15 });
     }
-    return { seen: new WeakSet(), observer };
+    return { seen: new WeakSet(), reported, observer };
   });
+}
+
+/**
+ * @pre el is an element that plays When in view, out of view.
+ * @post Its own animations stand at their start, where the paused play state holds them: a deferred module may run after
+ *       the stylesheet has played them through; a browser without getAnimations() leaves them as they are.
+ * @param {Element} el
+ * @returns {void}
+ */
+function rewind(el) {
+  if (typeof el.getAnimations !== 'function') {
+    return;
+  }
+  for (const animation of el.getAnimations()) {
+    animation.currentTime = 0;
+  }
 }
 
 /**

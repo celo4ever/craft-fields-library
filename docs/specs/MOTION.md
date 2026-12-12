@@ -51,7 +51,8 @@ this plan was not waited on; each choice is recorded here.
   carries `data-fl-sticky`);
 - the runtime marks the page `data-fl-motion-ready` and each such element `data-fl-in-view` once it scrolls into view;
 - `resources/css/motion.css` holds such an element paused at its first keyframe until then, and gives a staggered
-  item its place;
+  item its place; one the stylesheet started before the runtime ran (a deferred module on a slow network) is taken back
+  to its start when the runtime first finds it out of view (R12);
 - without the runtime, every motion plays on load.
 
 **WCAG.**

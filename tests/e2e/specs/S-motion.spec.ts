@@ -43,6 +43,28 @@ test('items that play When in view wait at their first keyframe below the fold, 
   await expect.poll(async () => (await motionOf(items.last())).opacity, { timeout: 3000 }).toBe('1');
 });
 
+test('items below the fold still wait at their first keyframe when the script arrives after the stylesheet, and play as they scroll in (R12)', async ({ page }) => {
+  // The site's scripts held back past the motion's 600 ms and its stagger, as a slow network may deliver a deferred
+  // module after the stylesheet has started every motion.
+  await page.route(/\/dist\/assets\/[^/]+\.js$/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
+  await page.goto('/fixture-motions');
+  await expect(page.locator('html')).toHaveAttribute('data-fl-motion-ready', '', { timeout: 10_000 });
+  const items = page.locator('[data-fl-motion]');
+  await expect(items).toHaveCount(3);
+
+  for (const item of await items.all()) {
+    await expect(item).not.toHaveAttribute('data-fl-in-view');
+    await expect.poll(async () => motionOf(item)).toMatchObject({ name: 'fl-motion-rise', state: 'paused', opacity: '0' });
+  }
+
+  await items.first().scrollIntoViewIfNeeded();
+  await expect(items.last()).toHaveAttribute('data-fl-in-view', '');
+  await expect.poll(async () => (await motionOf(items.last())).opacity, { timeout: 3000 }).toBe('1');
+});
+
 test('an item title wiggles while its item is hovered, without the item\'s stagger delay', async ({ page }) => {
   await page.goto('/fixture-motions');
   const item = page.locator('[data-fl-motion]').nth(2);
