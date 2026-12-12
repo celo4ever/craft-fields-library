@@ -94,6 +94,17 @@ describe('fl.inline', function () {
             ->and((string) $fl->inline('<p>a</p><blockquote>b</blockquote>'))->toBe('<p>a</p><blockquote>b</blockquote>')
             ->and((string) $fl->inline(null))->toBe('');
     });
+
+    it('keeps a title the renderer resolves as HTML through Craft\'s method call, and prints a plain string as HTML, as its guide warns (#203)', function () {
+        $fl = RenderHarness::make()->engine->helper();
+        // craft\helpers\Template::attribute() turns an argument of exactly Twig\Markup into its string; a subclass passes.
+        $asCraftPasses = static fn (mixed $value): mixed => is_object($value) && get_class($value) === Twig\Markup::class ? (string) $value : $value;
+        $title = SiteReader::richText(new Twig\Markup('<p>Web for <strong>growing</strong></p>', 'UTF-8'));
+
+        expect($title)->toBeInstanceOf(TrustedHtml::class)
+            ->and((string) $fl->inline($asCraftPasses($title)))->toBe('Web for <strong>growing</strong>')
+            ->and((string) $fl->inline('Fish <b>&amp;</b> chips'))->toBe('Fish <b>&amp;</b> chips');
+    });
 });
 
 describe('fl.siteGlobals', function () {

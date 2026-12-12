@@ -229,6 +229,9 @@ Web for <strong>growing</strong><br>teams
 
 Anything else, such as a list or a quote, is kept as it is, and an empty value prints nothing.
 
+> [!WARNING]
+> `fl.inline` prints what you pass it as HTML, a plain string included. Pass it a rich text field's value, such as a component's title, or a string you wrote yourself, never text a visitor typed: escape that first with Twig's `e` filter.
+
 ### `fl.pricingTable(plans)`
 
 The `fl.pricingTable` function turns a Pricing block's plans into the rows of a comparison table, `{plans, groups}`. You need it only when you wrap or eject the Comparison template of Pricing:
