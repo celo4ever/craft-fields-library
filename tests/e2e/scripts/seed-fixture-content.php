@@ -18,6 +18,9 @@
 //   whose items rise as they scroll into view, 100 ms apart, an item's title wiggling on its hover (S-motion);
 // - animations, /fixture-animation: a Content block and Features cards with a scene pasted in their Animation field,
 //   one on a Brand colour (S-animation);
+// - a video with renditions, /fixture-video-sources: a Hero's loop of fixtures/video-sources/clip.mp4, uploaded with
+//   its three renditions into one folder as fixture-clip.mp4 and fixture-clip.<codec>-<width>.mp4 (HOOKS.md §10,
+//   S-video-sources);
 // - popups: /fixture-popup (a Centered one and links to it and to the site-wide one), /fixture-popup-delay, -scroll and
 //   -exit (each on a fixture preset with that trigger), and the site-wide popup in «Library · Popups» (S-popup);
 // - both with the library's nav and footer (tests/e2e/fixtures/templates/library.twig), whatever the site's
@@ -697,3 +700,37 @@ echo "fixtureAnimation entry saved.\n";
 $facts = json_decode((string) file_get_contents('/var/www/html/storage/e2e-fixture-site.json'), true) ?: [];
 $facts['animationBlockId'] = $animationPage->getFieldValue('fl_sections_engine')->one()->getFieldValue('fl_modules_engine')->one()->id;
 file_put_contents('/var/www/html/storage/e2e-fixture-site.json', json_encode($facts, JSON_PRETTY_PRINT) . "\n");
+
+// === /fixture-video-sources (S-video-sources, HOOKS.md §10): a Hero on Split whose video is fixtures/video-sources/clip.mp4,
+// its renditions uploaded beside it as fixture-clip.*, names its contract reads (docs/guide/reference/videos.md) ===
+$clips = [];
+foreach (['clip.mp4', 'clip.h264-480.mp4', 'clip.av1-960.mp4', 'clip.av1-480.mp4'] as $filename) {
+    $clip = Asset::find()->folderId($imageFolder->id)->filename("fixture-{$filename}")->one();
+    if ($clip === null) {
+        $temp = AssetsHelper::tempFilePath('mp4');
+        copy(dirname(__DIR__, 2) . "/e2e/fixtures/video-sources/{$filename}", $temp);
+        $clip = new Asset(['tempFilePath' => $temp, 'filename' => "fixture-{$filename}", 'newFolderId' => $imageFolder->id]);
+        $clip->setScenario(Asset::SCENARIO_CREATE);
+        if (!Craft::$app->getElements()->saveElement($clip)) {
+            echo "ERROR uploading {$filename}: " . json_encode($clip->getErrors()) . "\n";
+            exit(1);
+        }
+    }
+    $clips[$filename] = $clip;
+}
+$sourcesPage = $fixturePage('fixtureVideoSources', 'Fixture: Video sources', 'fixture-video-sources', '_fixture/library.twig', 'Video sources');
+$sourcesPage->setFieldValue('fl_sections_engine', ['sortOrder' => ['hero'], 'entries' => [
+    'hero' => ['type' => 'fl_section_module', 'enabled' => true, 'fields' => [
+        'fl_section_dropdown' => $sectionPreset,
+        'fl_modules_engine' => ['sortOrder' => ['module'], 'entries' => ['module' => ['type' => 'fl_hero_module', 'enabled' => true, 'fields' => [
+            'fl_hero_dropdown' => $presets->getByHandle('hero', 'split')->uid,
+            'fl_titles' => ['fields' => ['fl_title_field' => $inline('A clip in the size each screen needs')]],
+            'fl_image_video' => [$clips['clip.mp4']->id],
+        ]]]],
+    ]],
+]]);
+if (!Craft::$app->getElements()->saveElement($sourcesPage)) {
+    echo 'ERROR saving the fixture video sources page: ' . json_encode($sourcesPage->getErrors()) . "\n";
+    exit(1);
+}
+echo "fixtureVideoSources entry saved.\n";

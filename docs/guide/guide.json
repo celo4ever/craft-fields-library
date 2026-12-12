@@ -118,6 +118,7 @@
         { "slug": "configuration", "title": "Configuration settings" },
         { "slug": "compatibility", "title": "Backward compatibility" },
         { "slug": "runtime", "title": "Front-end runtime hooks" },
+        { "slug": "videos", "title": "Videos sharp on every screen" },
         { "slug": "changelog", "title": "Changelog" }
       ]
     }

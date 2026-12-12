@@ -7,6 +7,7 @@
     { "file": "S-toc.spec.ts", "why": "the table of contents marking the Section in view as the page scrolls" },
     { "file": "S-marquee.spec.ts", "why": "moving strips held by the pointer, focus and their control" },
     { "file": "S-video-loop.spec.ts", "why": "loops loaded near the viewport, and their pause control" },
+    { "file": "S-video-sources.spec.ts", "why": "a video's rendition chosen by the browser's codecs and the screen's density" },
     { "file": "S-animation.spec.ts", "why": "pasted scenes in their shadow roots, and their pause control" },
     { "file": "S-motion.spec.ts", "why": "motions on load, on scroll into view and on hover" },
     { "file": "S-countdown.spec.ts", "why": "the timer ticking, its pause control, the ended look" },

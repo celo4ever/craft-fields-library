@@ -9,6 +9,8 @@ use craft\elements\Entry;
 use craft\helpers\Html;
 use craft\helpers\Image;
 use craft\web\View;
+use celo4ever\fieldslibrary\media\Mp4Head;
+use celo4ever\fieldslibrary\media\VideoSources;
 use celo4ever\fieldslibrary\presets\Preset;
 use celo4ever\fieldslibrary\render\resolvers\EntriesResolver;
 use celo4ever\fieldslibrary\render\resolvers\SectionsResolver;
@@ -68,13 +70,13 @@ final class CraftCollaborators
     // Post: returns the AssetSource assets() builds on, every asset found
     private static function assetLookup(): AssetSource
     {
-        return new class(self::imageTransforms()) implements AssetSource {
+        return new class(self::imageTransforms(), self::videoSources()) implements AssetSource {
             /** @var array<string, ?AssetView> */
             private array $seen = [];
 
-            // Pre:  $transforms is imageTransforms()
-            // Post: the source builds its views with $transforms
-            public function __construct(private readonly \Closure $transforms)
+            // Pre:  $transforms is imageTransforms(), $videos videoSources()
+            // Post: the source builds its views with $transforms and $videos
+            public function __construct(private readonly \Closure $transforms, private readonly \Closure $videos)
             {
             }
 
@@ -89,7 +91,7 @@ final class CraftCollaborators
                         $this->seen[$uid] = null;
                     }
                     foreach (Asset::find()->uid($missing)->all() as $asset) {
-                        $this->seen[$asset->uid] = AssetView::fromElement($asset, CraftCollaborators::svgLoader(), $this->transforms);
+                        $this->seen[$asset->uid] = AssetView::fromElement($asset, CraftCollaborators::svgLoader(), $this->transforms, $this->videos);
                     }
                 }
 
@@ -154,7 +156,7 @@ final class CraftCollaborators
     // Pre:  $bgSystemClasses is the registry's system bgImage bundle
     // Post: returns a SiteReader over Craft's global sets, sanitized inline SVG assets, the web root's
     //       assets/icons/ files (sanitized and namespaced by Html::svg(), as Twig's svg() does), Craft's image
-    //       transforms and its address formatter (plain lines, in the site's language)
+    //       transforms, its address formatter (plain lines, in the site's language) and the videos' sources
     public static function reader(string $bgSystemClasses): SiteReader
     {
         return new SiteReader(
@@ -166,6 +168,7 @@ final class CraftCollaborators
             static fn (object $address): array => $address instanceof Address
                 ? preg_split('/\R/', Craft::$app->getAddresses()->formatAddress($address, ['html' => false])) ?: []
                 : [],
+            self::videoSources(),
         );
     }
 
@@ -234,5 +237,79 @@ final class CraftCollaborators
     public static function imageTransform(int $width, bool $webp, int $quality): array
     {
         return ['width' => $width, 'quality' => $quality] + ($webp ? ['format' => 'webp'] : []);
+    }
+
+    // Pre:  Craft is initialized when the closure runs
+    // Post: returns the sources of video assets (docs/specs/PERFORMANCE.md, Videos): the closure maps a video asset to
+    //       VideoSources::of() over it and the files of its folder its renditions may be (one query a video, once a
+    //       request), each with its header (mp4Head()); null for any other asset
+    public static function videoSources(): \Closure
+    {
+        $seen = [];
+
+        return static function (object $asset) use (&$seen): ?array {
+            if (!$asset instanceof Asset || $asset->kind !== Asset::KIND_VIDEO) {
+                return null;
+            }
+            $id = (int) $asset->id;
+            if (!array_key_exists($id, $seen)) {
+                $folder = Asset::find()->folderId($asset->folderId)->kind(Asset::KIND_VIDEO)->filename(VideoSources::patterns($asset->getFilename()))->all();
+                $seen[$id] = VideoSources::of(self::videoFile($asset), array_map(self::videoFile(...), $folder));
+            }
+
+            return $seen[$id];
+        };
+    }
+
+    // Pre:  $asset is a video
+    // Post: returns it as VideoSources and VideoCheck take a file
+    public static function videoFile(Asset $asset): array
+    {
+        $head = self::mp4Head($asset, $error);
+
+        return [
+            'path' => $asset->getVolume()->handle . '/' . $asset->getPath(),
+            'folder' => (int) $asset->folderId,
+            'filename' => $asset->getFilename(),
+            'url' => (string) $asset->getUrl(),
+            'size' => $asset->size,
+            'head' => $head,
+            'error' => $error,
+        ];
+    }
+
+    // Pre:  Craft is initialized
+    // Post: returns the header of $asset's file (Mp4Head::read()), null when it is not an MP4, cached under the asset,
+    //       its date and its size, so a replaced file is read again; a file Craft cannot open is logged, left
+    //       uncached, so it is read again once it can be, and $error says why. Reading only the start of the file, a
+    //       miss costs little: a cache cleared by a deploy does not leave a page without its videos' renditions until
+    //       they are saved again
+    public static function mp4Head(Asset $asset, ?string &$error = null): ?Mp4Head
+    {
+        $error = null;
+        $cache = Craft::$app->getCache();
+        $key = sprintf('fields-library:mp4-head:%s:%d:%d', $asset->uid, $asset->dateModified?->getTimestamp() ?? 0, $asset->size ?? 0);
+        $hit = $cache?->get($key);
+        if (is_array($hit) && array_key_exists('head', $hit)) {
+            return $hit['head'] instanceof Mp4Head ? $hit['head'] : null;
+        }
+        try {
+            $stream = $asset->getStream();
+            try {
+                $head = Mp4Head::read($stream);
+            } finally {
+                if (is_resource($stream)) {
+                    fclose($stream);
+                }
+            }
+        } catch (\Throwable $e) {
+            $error = $e->getMessage();
+            Craft::warning("Fields Library could not read the video asset {$asset->id}: {$e->getMessage()}", 'fields-library');
+
+            return null;
+        }
+        $cache?->set($key, ['head' => $head], 0);
+
+        return $head;
     }
 }

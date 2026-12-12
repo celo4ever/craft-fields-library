@@ -375,6 +375,15 @@
             "default": "index",
             "options": []
         },
+        "fields-library/media": {
+            "actions": [
+                "check"
+            ],
+            "default": "index",
+            "options": [
+                "volume"
+            ]
+        },
         "fields-library/presets": {
             "actions": [
                 "delete",
@@ -2089,6 +2098,7 @@
             "data-fl-video-play",
             "data-fl-video-poster",
             "data-fl-video-ratio",
+            "data-fl-video-sources",
             "data-fl-video-src",
             "data-fl-video-title"
         ]

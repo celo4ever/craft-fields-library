@@ -255,6 +255,26 @@ describe('the video fragment (HOOKS.md §video)', function () {
             ->and($state($layer))->toBe(['', '', '', 'none', false]);
     });
 
+    it('gives a loop and a player the sources of a video with renditions for the runtime to choose from, and every video its size from its file (#316)', function () use ($render) {
+        $sources = [
+            ['src' => '/uploads/loop.mp4', 'type' => 'video/mp4; codecs="avc1.64003C"', 'width' => 2880, 'height' => 1648, 'bitrate' => 1056478, 'framerate' => 30.0],
+            ['src' => '/uploads/loop.av1-1440.mp4', 'type' => 'video/mp4; codecs="av01.0.08M.08"', 'width' => 1440, 'height' => 824, 'bitrate' => 294639, 'framerate' => 30.0],
+        ];
+        // Craft records no size for an uploaded video: VideoSources reads it from the file's header.
+        $video = static fn (array $sources): AssetView => AssetView::fromElement(new FakeAsset('/uploads/loop.mp4', null, null, null, null, 'video', 'video/mp4'), null, null, static fn (): array => ['width' => 2880, 'height' => 1648, 'sources' => $sources]);
+        $loop = $render(['id' => 'image.video', 'name' => 'image', 'video' => $video($sources), 'mode' => 'loop'])->query('//video')->item(0);
+        $player = $render(['video' => $video($sources), 'mode' => 'player'])->query('//video')->item(0);
+        $single = $render(['id' => 'image.video', 'name' => 'image', 'video' => $video([]), 'mode' => 'loop'])->query('//video')->item(0);
+
+        // JSON writes 30.0 as 30, the same number to the runtime.
+        expect(json_decode((string) $loop?->getAttribute('data-fl-video-sources'), true))->toEqual($sources)
+            ->and([$loop->getAttribute('data-fl-video-src'), $loop->hasAttribute('src'), $loop->getAttribute('width'), $loop->getAttribute('height')])->toBe(['/uploads/loop.mp4', false, '2880', '1648'])
+            // Without the runtime a player plays its video, which any browser can.
+            ->and(json_decode((string) $player?->getAttribute('data-fl-video-sources'), true))->toEqual($sources)
+            ->and($player->getAttribute('src'))->toBe('/uploads/loop.mp4')
+            ->and([$single?->hasAttribute('data-fl-video-sources'), $single->getAttribute('width'), $single->getAttribute('height')])->toBe([false, '2880', '1648']);
+    });
+
     it('plays a video as a player where the slot has no pause control: a loop needs one (WCAG 2.2.2)', function () use ($render) {
         $x = $render(['video' => AssetView::fromElement(fl_rd_video_asset()), 'mode' => 'loop']);
 

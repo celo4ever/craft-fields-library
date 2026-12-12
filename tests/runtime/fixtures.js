@@ -100,6 +100,18 @@ export function faqsHtml(blockId, count = 3, variant = 'columns') {
 }
 
 /**
+ * A 1920 × 1080 clip and its renditions, as the video fragment lists them (media\VideoSources): the clip in H.264, and
+ * beside it AV1 at 960 and 1920 px and H.264 at 960.
+ * @type {{ src: string, type: string, width: number, height: number, bitrate: number, framerate: number }[]}
+ */
+export const VIDEO_SOURCES = [
+  { src: '/uploads/clip.mp4', type: 'video/mp4; codecs="avc1.640028"', width: 1920, height: 1080, bitrate: 4000000, framerate: 30 },
+  { src: '/uploads/clip.av1-960.mp4', type: 'video/mp4; codecs="av01.0.05M.08"', width: 960, height: 540, bitrate: 600000, framerate: 30 },
+  { src: '/uploads/clip.av1-1920.mp4', type: 'video/mp4; codecs="av01.0.08M.08"', width: 1920, height: 1080, bitrate: 1800000, framerate: 30 },
+  { src: '/uploads/clip.h264-960.mp4', type: 'video/mp4; codecs="avc1.64001F"', width: 960, height: 540, bitrate: 1200000, framerate: 30 },
+];
+
+/**
  * @pre none.
  * @post Returns a video slot as HOOKS.md §video specifies, its video id scoped by blockId: a player with its play
  *       control (unless control is false), a loop with its hidden pause control, or a YouTube embed, its poster and
@@ -107,13 +119,16 @@ export function faqsHtml(blockId, count = 3, variant = 'columns') {
  *       embed is its slot's layer, under the design's overlay that holds the control, beside a caption outside the
  *       slot. An embed holds its provider's player in a template, its look its node's, unless frame is false. A loop
  *       holds its source as data; with poster 'candidates' its poster's candidates (480, 1024 and 1920 px wide, 16:9)
- *       and with 'page' also the poster an eagerly loaded block gives it in the page.
+ *       and with 'page' also the poster an eagerly loaded block gives it in the page. With sources, a player or a
+ *       loop is /uploads/clip.mp4 and lists them as its data-fl-video-sources (VIDEO_SOURCES: the clip and its
+ *       renditions).
  * @param {string} blockId
  * @param {'player' | 'loop' | 'embed'} mode
- * @param {{ control?: boolean | 'design', layer?: boolean, frame?: boolean, poster?: 'candidates' | 'page' }} [spec]
+ * @param {{ control?: boolean | 'design', layer?: boolean, frame?: boolean, poster?: 'candidates' | 'page', sources?: boolean }} [spec]
  * @returns {string}
  */
 export function videoHtml(blockId, mode, spec = {}) {
+  const sources = spec.sources ? ` data-fl-video-sources='${JSON.stringify(VIDEO_SOURCES)}'` : '';
   const id = `fl-teaser-${blockId}-video`;
   if (mode === 'embed') {
     const own = spec.control === 'design' ? ''
@@ -130,7 +145,7 @@ export function videoHtml(blockId, mode, spec = {}) {
   if (mode === 'player') {
     const control = spec.control === false ? ''
       : `<button type="button" class="play" data-fl-video-play aria-controls="${id}" aria-label="Play video"><span class="icon"></span></button>`;
-    const video = `<video id="${id}" data-fl-video="player"${spec.layer ? ' data-fl-video-layer' : ''} src="/uploads/demo.webm" poster="/uploads/poster.png" controls preload="none" playsinline>`
+    const video = `<video id="${id}" data-fl-video="player"${spec.layer ? ' data-fl-video-layer' : ''}${sources} src="${spec.sources ? '/uploads/clip.mp4' : '/uploads/demo.webm'}" poster="/uploads/poster.png" controls preload="none" playsinline>`
       + `<track kind="captions" src="/uploads/demo.vtt" label="Captions" default></video>`;
     return spec.layer
       ? `<div class="teaser"><div class="slot relative isolate">${video}<div class="overlay"><span class="ring"></span>${control}</div></div><p class="caption">A caption</p></div>`
@@ -139,7 +154,7 @@ export function videoHtml(blockId, mode, spec = {}) {
   const candidates = spec.poster === undefined ? ''
     : ' data-fl-video-poster="/uploads/poster@480.webp 480w, /uploads/poster@1024.webp 1024w, /uploads/poster@1920.webp 1920w" data-fl-video-ratio="1.7778"';
   const poster = spec.poster === 'page' ? ' poster="/uploads/poster@1024.webp"' : '';
-  return `<div class="slot relative"><video id="${id}" data-fl-video="loop" data-fl-video-src="/uploads/loop.webm"${poster}${candidates} muted loop playsinline preload="none"></video>`
+  return `<div class="slot relative"><video id="${id}" data-fl-video="loop" data-fl-video-src="${spec.sources ? '/uploads/clip.mp4' : '/uploads/loop.webm'}"${sources}${poster}${candidates} muted loop playsinline preload="none"></video>`
     + `<button type="button" class="group absolute bottom-3 right-3 z-10 inline-flex items-center justify-center" data-fl-video-pause aria-controls="${id}" aria-pressed="false" aria-label="Pause video" hidden>`
     + `<svg class="size-4 fill-current group-aria-pressed:hidden" aria-hidden="true"></svg><svg class="hidden size-4 fill-current group-aria-pressed:block" aria-hidden="true"></svg></button></div>`;
 }

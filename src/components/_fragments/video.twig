@@ -28,6 +28,12 @@
   video: a loop with no poster in a box that takes its picture's size takes it as it loads, half a viewport before it
   shows (preload="metadata" would not spare it: Firefox and WebKit download the whole file).
 
+  A video with renditions beside it (<name>.<av1|h264>-<width>.mp4, media\VideoSources) lists them, itself first, as its
+  sources: each file's URL, its type with its exact codecs, its size, bitrate and frame rate, from which the runtime
+  takes the narrowest its box needs at the screen's density, in AV1 where the device decodes it efficiently, else in
+  H.264. A player keeps its video as its src, which any browser plays without the runtime; the runtime gives it the
+  source it chose before anything loads. A video with no rendition has no sources, and is its one file.
+
   An embed always plays as a player, since a provider's loop would load its iframe with the page and no pause control
   of ours could stop it. It is its poster and the provider's player URL as data: the runtime puts the iframe its
   <template> holds in the slot when a visitor plays it, so nothing of the provider loads before. Its play control is
@@ -54,15 +60,16 @@
 {%- set still = poster and poster.url ? poster : null -%}
 {%- set sized = video.width and video.height ? video : (still and still.width and still.height ? still : null) -%}
 {%- set withDims = (dims ?? true) and sized -%}
+{%- set sources = video.sources ? video.sources|json_encode(constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_UNESCAPED_UNICODE')) : null -%}
 {%- set common = {id: domId, width: withDims ? sized.width : null, height: withDims ? sized.height : null, playsinline: true, aria: {label: label != '' ? label : null, hidden: decorative ? 'true' : null}} -%}
 {%- if mode == 'player' -%}
-<video {{ fl.attrs(c ?? null, id, {data: {'fl-video': 'player', 'fl-video-layer': layer ? true : null}} + common + {src: video.url, poster: still ? still.src() : null, controls: true, preload: 'none'}) }}>
+<video {{ fl.attrs(c ?? null, id, {data: {'fl-video': 'player', 'fl-video-layer': layer ? true : null, 'fl-video-sources': sources}} + common + {src: video.url, poster: still ? still.src() : null, controls: true, preload: 'none'}) }}>
 {%- if captions ?? null and captions.url -%}<track kind="captions" src="{{ captions.url }}" label="{{ 'Captions'|t('fields-library') }}" default>{%- endif -%}
 </video>
 {%- else -%}
 {%- set pauseNode = id ~ '.pause' -%}
 {%- set eager = fl.imageLoading(c, id, false).loading is null -%}
-<video {{ fl.attrs(c, id, {data: {'fl-video': 'loop', 'fl-video-src': video.url, 'fl-video-poster': still ? (still.srcset() ?? still.src()) : null, 'fl-video-ratio': still and still.width and still.height ? (still.width / still.height)|round(4) : null}} + common + {poster: eager and still ? still.src() : null, muted: true, loop: true, preload: 'none'}) }}></video>
+<video {{ fl.attrs(c, id, {data: {'fl-video': 'loop', 'fl-video-src': video.url, 'fl-video-sources': sources, 'fl-video-poster': still ? (still.srcset() ?? still.src()) : null, 'fl-video-ratio': still and still.width and still.height ? (still.width / still.height)|round(4) : null}} + common + {poster: eager and still ? still.src() : null, muted: true, loop: true, preload: 'none'}) }}></video>
 <button {{ fl.attrs(c, pauseNode, {type: 'button', data: {'fl-video-pause': true}, aria: {controls: domId, pressed: 'false', label: 'Pause video'|t('fields-library')}, hidden: true}) }}>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" {{ fl.attrs(c, pauseNode ~ 'Icon', {'aria-hidden': 'true'}) }}><path d="M4 2h3v12H4zM9 2h3v12H9z"/></svg>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" {{ fl.attrs(c, id ~ '.resumeIcon', {'aria-hidden': 'true'}) }}><path d="M4 2.5v11l9-5.5z"/></svg>

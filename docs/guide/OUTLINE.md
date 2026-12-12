@@ -104,6 +104,7 @@ Each tutorial is one run from start to finish, written while doing it, with a sc
 | `reference/configuration` | What can a site set, on the settings page and in `config/fields-library.php`? | `src/models/Settings.php`, `src/templates/_settings.twig` |
 | `reference/compatibility` | What may an update change, and what will it never break? | `tests/golden/public-api.json`, `tests/Compatibility/Support/public-surface.php`, `docs/internal/records/UPGRADES.md` |
 | `reference/runtime` | Which `data-fl-*` hooks does the front-end runtime drive? | `resources/runtime/HOOKS.md` |
+| `reference/videos` | How do I give a video renditions, so each screen plays the size and codec it needs? | `resources/runtime/HOOKS.md` §10, `src/media/`, the `media/check` command |
 | `reference/changelog` | What changed in each version? | `CHANGELOG.md` |
 
 ## Voice

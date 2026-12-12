@@ -13,7 +13,8 @@ use celo4ever\fieldslibrary\render\SlotWidths;
 //
 // An image asset Craft transforms carries its transform (docs/specs/PERFORMANCE.md, Images): srcset() delivers it at
 // the widths() of its own width, cut to its slot's when the <img> has one, src() at SRC_WIDTH, backgroundUrl() at its
-// widest. SVGs (inlined), GIFs (they may be animated), videos and assets without a width keep their own file.
+// widest. SVGs (inlined), GIFs (they may be animated), videos and assets without a width keep their own file; a video
+// also carries the renditions beside it as its sources (media\VideoSources, docs/specs/PERFORMANCE.md, Videos).
 /** @internal */
 final class AssetView
 {
@@ -85,7 +86,7 @@ final class AssetView
 
     // Pre:  $svgLoader, when given, returns the asset's inline SVG markup ('' when unavailable); $alt is
     //       $ownAlt ?? $title for an asset; $transform, when given, maps a width to the URL of the asset's
-    //       transform at that width, or to null when it has none
+    //       transform at that width, or to null when it has none; $sources is a video's, as VideoSources::of() gives them
     // Post: the view holds the values unchanged
     public function __construct(
         public readonly string $url,
@@ -100,16 +101,19 @@ final class AssetView
         public readonly ?string $ownAlt = null,
         public readonly ?string $title = null,
         private readonly ?\Closure $transform = null,
+        public readonly array $sources = [],
     ) {
     }
 
     // Pre:  $asset exposes Craft Asset's API: getUrl(), alt, title, getWidth()/width, getHeight()/height,
     //       kind, getMimeType()/mimeType, uid; $svgLoader maps the asset to its inline SVG markup; $transforms
-    //       maps the asset and a width to the URL of its transform at that width, or to null when it has none
+    //       maps the asset and a width to the URL of its transform at that width, or to null when it has none;
+    //       $videos maps a video asset to its size and sources (VideoSources::of())
     // Post: returns the view of $asset; an asset without a URL still yields a view (its url is ''), so an
     //       inline SVG from a volume without public URLs keeps rendering; only an image (kind 'image') with a
-    //       width that is neither an SVG nor a GIF takes the transform
-    public static function fromElement(object $asset, ?\Closure $svgLoader = null, ?\Closure $transforms = null): self
+    //       width that is neither an SVG nor a GIF takes the transform; a video (kind 'video') takes its sources, and
+    //       its size from its file where Craft records none (it never does for an uploaded video)
+    public static function fromElement(object $asset, ?\Closure $svgLoader = null, ?\Closure $transforms = null, ?\Closure $videos = null): self
     {
         $ownAlt = self::read($asset, 'alt');
         $title = self::read($asset, 'title');
@@ -119,12 +123,13 @@ final class AssetView
         $kind = (string) (self::read($asset, 'kind') ?? 'image');
         $width = self::int(self::read($asset, 'width'));
         $transformed = $transforms !== null && $kind === 'image' && !$isSvg && $mime !== self::GIF_MIME && $width !== null;
+        $video = $videos !== null && $kind === 'video' ? $videos($asset) : null;
 
         return new self(
             (string) (method_exists($asset, 'getUrl') ? $asset->getUrl() : ''),
             $alt === null ? null : (string) $alt,
-            $width,
-            self::int(self::read($asset, 'height')),
+            $width ?? $video['width'] ?? null,
+            self::int(self::read($asset, 'height')) ?? $video['height'] ?? null,
             $kind,
             $isSvg,
             $asset,
@@ -133,6 +138,7 @@ final class AssetView
             $ownAlt === null ? null : (string) $ownAlt,
             $title === null ? null : (string) $title,
             $transformed ? static fn (int $width): ?string => $transforms($asset, $width) : null,
+            $video['sources'] ?? [],
         );
     }
 
