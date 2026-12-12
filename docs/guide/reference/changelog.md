@@ -2,6 +2,14 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
+## 1.9.0 — 2026-12-12
+
+Each screen plays a video in the size and the format it needs, so a phone no longer downloads the file a retina laptop needs.
+
+- **Video renditions.** Give a video smaller or lighter files beside it, named after it, such as `reel.h264-1440.mp4` and `reel.av1-1440.mp4` beside `reel.mp4`. Each visitor's browser plays the narrowest one that's sharp at the size the video is drawn on their screen, in AV1 where the device decodes it in hardware and in H.264 elsewhere. A video without renditions plays its one file, as before. [Videos sharp on every screen](videos.md) gives the naming rule and the ffmpeg commands that make them.
+- **`media/check`.** The new [`media/check`](commands.md#media-check) command lists each video with its renditions and reports a file that breaks the naming rule, such as one whose name says AV1 and which holds H.264, or one whose header comes after its media. It exits with an error, so a deploy script can stop on it. A file like that never reaches a visitor: the page leaves it out.
+- **A video's size comes from its file.** Craft records no width or height for an uploaded video, so a video took its poster's. An MP4 now gives its own, so its box has the right shape before anything loads, even where its poster has another.
+
 ## 1.8.0 — 2026-12-11
 
 More images load only the file their place needs, and a carousel's hidden slides wait until they're about to show.
