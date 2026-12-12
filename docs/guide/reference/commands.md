@@ -1,6 +1,6 @@
 # Console commands
 
-Fields Library's console commands set a site up, create and check components of your own, move presets and Brands between sites, and run the Figma importer step by step. Some of them repeat what the Control Panel does, which helps in a deployment script. Others, such as setting up a site, only exist here. They all live under `fields-library/`. `php craft help` lists them with Craft's own, and `php craft help fields-library/presets` shows one group's commands and options.
+Fields Library's console commands set a site up, create and check components of your own, move presets and Brands between sites, check your videos' renditions, and run the Figma importer step by step. Some of them repeat what the Control Panel does, which helps in a deployment script. Others, such as setting up a site, only exist here. They all live under `fields-library/`. `php craft help` lists them with Craft's own, and `php craft help fields-library/presets` shows one group's commands and options.
 
 > [!NOTE]
 > The commands are written for `php craft`. In a DDEV project, run them as `ddev craft`.
@@ -585,6 +585,18 @@ php craft fields-library/manifests/export
 ```
 
 Your project's own components and imports are never in it, so it's only useful when you work on the plugin itself. To write somewhere else, pass the `--out` option.
+
+## Media
+
+### `media/check`
+
+The `media/check` command checks the renditions of every video against the contract of [Videos sharp on every screen](videos.md), so that each screen can play the size and codec it needs:
+
+```bash
+php craft fields-library/media/check
+```
+
+It lists each video that has renditions, with them below it, then every problem it finds. A problem names the file, its code and what's wrong, such as a rendition whose name says AV1 and whose video track is H.264, a file whose header comes after its media, or a rendition with no video beside it. It exits with an error when it finds one. To check one volume only, pass its handle with the `--volume` option.
 
 ## Claude Code tools
 

@@ -2,6 +2,7 @@ import { bindOnce, closestTo, docOf, docState, queryAll } from './dom.js';
 
 const PLAY = '[data-fl-video-play]';
 const PAUSE = '[data-fl-video-pause]';
+const SOURCES = 'data-fl-video-sources';
 // How far beyond the viewport a loop starts loading, so a visitor scrolling to it finds it playing.
 const AHEAD = '50% 0px';
 // The density a poster is chosen for, at most: on a 3x phone a 2x picture still looks sharp, and a 3x one has 2.25
@@ -9,6 +10,25 @@ const AHEAD = '50% 0px';
 const MAX_DENSITY = 2;
 // What an embed's iframe may do: play once the visitor asked (autoplay), protected media, fullscreen.
 const EMBED_ALLOW = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+// The codecs strings of a source's type (RFC 6381), by codec.
+const AV1 = /codecs="av01\./;
+const H264 = /codecs="avc[13]\./;
+
+/**
+ * @typedef {object} VideoSource A file of a video with renditions (HOOKS.md §video, data-fl-video-sources).
+ * @property {string} src
+ * @property {string} type Its MIME type with its exact codecs: video/mp4; codecs="…".
+ * @property {number} width
+ * @property {number} height
+ * @property {number} bitrate
+ * @property {number} framerate
+ */
+
+/** The source each video with sources plays, chosen once. @type {WeakMap<Element, Promise<string>>} */
+const choices = new WeakMap();
+
+/** Whether each loop is within reach of the viewport, as its observer last said. @type {WeakMap<Element, boolean>} */
+const nearby = new WeakMap();
 
 /**
  * @pre none.
@@ -101,6 +121,15 @@ export function initVideos(root) {
       if (controls.some((control) => control.matches(PLAY) && !(/** @type {HTMLElement} */ (control)).hidden)) {
         video.removeAttribute('controls');
       }
+      if (video.hasAttribute(SOURCES)) {
+        const player = /** @type {HTMLVideoElement} */ (video);
+        void pickSource(doc, player).then((src) => {
+          // A player the visitor has started keeps the file it plays.
+          if (player.paused && player.currentTime === 0 && player.readyState === 0) {
+            setSource(player, src);
+          }
+        });
+      }
       continue;
     }
     const pauses = controls.filter((control) => control.matches(PAUSE));
@@ -135,11 +164,12 @@ export function initVideos(root) {
  * @returns {void}
  */
 function near(doc, video, isNear) {
+  nearby.set(video, isNear);
   if (!isNear) {
     video.pause();
     return;
   }
-  if (!controlsOf(doc, video.id).some((control) => control.matches(PAUSE) && control.getAttribute('aria-pressed') === 'true')) {
+  if (!held(doc, video)) {
     start(doc, video);
     return;
   }
@@ -147,25 +177,169 @@ function near(doc, video, isNear) {
   setPoster(doc, video, true);
   if (!video.hasAttribute('poster') && !video.hasAttribute('src')) {
     video.setAttribute('preload', 'metadata');
-    video.setAttribute('src', video.getAttribute('data-fl-video-src') ?? '');
+    if (video.hasAttribute(SOURCES)) {
+      void pickSource(doc, video).then((src) => setSource(video, src));
+    } else {
+      video.setAttribute('src', video.getAttribute('data-fl-video-src') ?? '');
+    }
   }
 }
 
 /**
  * @pre video is a loop of doc.
- * @post video holds a poster (setPoster()) and its source, its data-fl-video-src, and plays; where the browser refuses
- *       to play it (a phone saving power), its poster stays its still, the one its box needs.
+ * @post Returns whether its pause control holds it paused: the visitor's, or reduced motion's.
+ * @param {Document} doc
+ * @param {HTMLVideoElement} video
+ * @returns {boolean}
+ */
+function held(doc, video) {
+  return controlsOf(doc, video.id).some((control) => control.matches(PAUSE) && control.getAttribute('aria-pressed') === 'true');
+}
+
+/**
+ * @pre video is a loop of doc.
+ * @post video holds a poster (setPoster()) and its source, and plays; where the browser refuses to play it (a phone
+ *       saving power), its poster stays its still, the one its box needs. Its source is its data-fl-video-src, at once;
+ *       with sources, the one pickSource() chooses, once chosen, and then it plays only if it is still near the
+ *       viewport and its control does not hold it paused.
  * @param {Document} doc
  * @param {HTMLVideoElement} video
  * @returns {void}
  */
 function start(doc, video) {
   setPoster(doc, video, false);
-  const src = video.getAttribute('data-fl-video-src');
-  if (src !== null && video.getAttribute('src') !== src) {
+  const play = () => video.play()?.catch?.(() => setPoster(doc, video, true));
+  if (!video.hasAttribute(SOURCES)) {
+    setSource(video, video.getAttribute('data-fl-video-src'));
+    play();
+    return;
+  }
+  void pickSource(doc, video).then((src) => {
+    setSource(video, src);
+    if (nearby.get(video) !== false && !held(doc, video)) {
+      play();
+    }
+  });
+}
+
+/**
+ * @pre none.
+ * @post video's src is src, unless it is already or src is null or empty.
+ * @param {HTMLVideoElement} video
+ * @param {string | null} src
+ * @returns {void}
+ */
+function setSource(video, src) {
+  if (src !== null && src !== '' && video.getAttribute('src') !== src) {
     video.setAttribute('src', src);
   }
-  video.play()?.catch?.(() => setPoster(doc, video, true));
+}
+
+/**
+ * @pre video is a loop or a player of doc.
+ * @post Resolves to the source video plays, chosen once (later calls resolve to the same): of its data-fl-video-sources,
+ *       the narrowest of a codec at least as wide as its picture draws at the screen's density (needed()), else the
+ *       widest of that codec; in AV1 where the device decodes that one smoothly and power-efficiently
+ *       (mediaCapabilities), so a laptop without AV1 hardware does not decode it in software, else in H.264 where the
+ *       browser plays it, else in AV1 where it plays that. Its data-fl-video-src, else its src, where it lists no source
+ *       or plays none.
+ * @param {Document} doc
+ * @param {HTMLVideoElement} video
+ * @returns {Promise<string>}
+ */
+function pickSource(doc, video) {
+  let choice = choices.get(video);
+  if (choice === undefined) {
+    choice = choose(doc, video);
+    choices.set(video, choice);
+  }
+  return choice;
+}
+
+/**
+ * @pre as pickSource().
+ * @post Resolves to the source pickSource() describes.
+ * @param {Document} doc
+ * @param {HTMLVideoElement} video
+ * @returns {Promise<string>}
+ */
+async function choose(doc, video) {
+  const fallback = video.getAttribute('data-fl-video-src') ?? video.getAttribute('src') ?? '';
+  const sources = sourcesOf(video);
+  if (sources.length === 0) {
+    return fallback;
+  }
+  const need = needed(doc, video, sources[0].width / sources[0].height);
+  const narrowest = (/** @type {RegExp} */ codec) => {
+    const of = sources.filter((source) => codec.test(source.type)).sort((a, b) => a.width - b.width);
+    return of.find((source) => source.width >= need) ?? of[of.length - 1] ?? null;
+  };
+  const av1 = narrowest(AV1);
+  const h264 = narrowest(H264);
+  if (av1 !== null && await efficient(doc, av1)) {
+    return av1.src;
+  }
+  return [h264, av1].find((source) => source !== null && video.canPlayType(source.type) !== '')?.src ?? fallback;
+}
+
+/**
+ * @pre none.
+ * @post Returns video's data-fl-video-sources, those with a src, a type and a size; [] where it has none or they do
+ *       not parse.
+ * @param {HTMLVideoElement} video
+ * @returns {VideoSource[]}
+ */
+function sourcesOf(video) {
+  try {
+    const list = JSON.parse(video.getAttribute(SOURCES) ?? '[]');
+    return Array.isArray(list)
+      ? list.filter((source) => typeof source?.src === 'string' && source.src !== '' && typeof source.type === 'string' && source.width > 0 && source.height > 0)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * @pre none.
+ * @post Resolves to whether doc's browser decodes source smoothly and power-efficiently, as its mediaCapabilities says;
+ *       false without mediaCapabilities or where it fails.
+ * @param {Document} doc
+ * @param {VideoSource} source
+ * @returns {Promise<boolean>}
+ */
+async function efficient(doc, source) {
+  const capabilities = doc.defaultView?.navigator.mediaCapabilities;
+  if (typeof capabilities?.decodingInfo !== 'function') {
+    return false;
+  }
+  try {
+    const info = await capabilities.decodingInfo({
+      type: 'file',
+      video: { contentType: source.type, width: source.width, height: source.height, bitrate: source.bitrate, framerate: source.framerate },
+    });
+    return info.supported && info.smooth && info.powerEfficient;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * @pre video is laid out in doc.
+ * @post Returns how many pixels wide its picture needs to be: as wide as it draws, its box's width or, under
+ *       object-fit: cover, the wider of that and its box's height times ratio (its picture's width over its height;
+ *       infinite where a covering picture has none), times the screen's density, at most MAX_DENSITY.
+ * @param {Document} doc
+ * @param {HTMLVideoElement} video
+ * @param {number} ratio
+ * @returns {number}
+ */
+function needed(doc, video, ratio) {
+  const win = doc.defaultView;
+  const rect = video.getBoundingClientRect();
+  const cover = win?.getComputedStyle(video).objectFit === 'cover';
+  const drawn = !cover ? rect.width : (ratio > 0 ? Math.max(rect.width, rect.height * ratio) : Number.POSITIVE_INFINITY);
+  return drawn * Math.min(win?.devicePixelRatio || 1, MAX_DENSITY);
 }
 
 /**
@@ -193,12 +367,8 @@ function setPoster(doc, video, still) {
     return { url, width: size.endsWith('w') ? Number.parseInt(size, 10) : Number.POSITIVE_INFINITY };
   }).sort((a, b) => a.width - b.width);
   const win = doc.defaultView;
-  const rect = video.getBoundingClientRect();
-  const ratio = Number.parseFloat(video.getAttribute('data-fl-video-ratio') ?? '');
-  const cover = win?.getComputedStyle(video).objectFit === 'cover';
-  const drawn = !cover ? rect.width : (ratio > 0 ? Math.max(rect.width, rect.height * ratio) : Number.POSITIVE_INFINITY);
-  const needed = drawn * Math.min(win?.devicePixelRatio || 1, MAX_DENSITY);
-  const chosen = candidates.find((candidate) => candidate.width >= needed) ?? candidates[candidates.length - 1];
+  const need = needed(doc, video, Number.parseFloat(video.getAttribute('data-fl-video-ratio') ?? ''));
+  const chosen = candidates.find((candidate) => candidate.width >= need) ?? candidates[candidates.length - 1];
   if (current === null) {
     video.setAttribute('poster', chosen.url);
     return;

@@ -38,7 +38,8 @@ final class SiteReader
     // Pre:  $globals maps a global set handle to the set (or null); $svgLoader maps an SVG asset to its
     //       sanitized inline markup; $bgSystemClasses is the registry's system bgImage bundle; $iconLoader
     //       maps a file name of the site's assets/icons/ to its sanitized inline markup; $imageTransforms maps an
-    //       image asset and a width to the URL of its transform (AssetView::fromElement())
+    //       image asset and a width to the URL of its transform, and $videoSources a video asset to its size and
+    //       sources (AssetView::fromElement())
     // Post: the reader is ready
     public function __construct(
         private readonly ?\Closure $globals = null,
@@ -47,6 +48,7 @@ final class SiteReader
         private readonly ?\Closure $iconLoader = null,
         private readonly ?\Closure $imageTransforms = null,
         private readonly ?\Closure $addresses = null,
+        private readonly ?\Closure $videoSources = null,
     ) {
     }
 
@@ -321,7 +323,7 @@ final class SiteReader
             return null;
         }
 
-        return AssetView::fromElement($value, $this->svgLoader, $this->imageTransforms);
+        return AssetView::fromElement($value, $this->svgLoader, $this->imageTransforms, $this->videoSources);
     }
 
     // Pre:  $value is an Addresses field value (a query or a list of Address elements), or null

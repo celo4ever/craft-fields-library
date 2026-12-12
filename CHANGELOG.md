@@ -2,6 +2,15 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Added
+- **Videos in the size and codec each screen needs.** A video can have renditions beside it, files in its folder named `<name>.<av1|h264>-<width>.mp4`, such as `reel.h264-1440.mp4` beside `reel.mp4`. The page lists the video and its renditions as its sources, the runtime hook `data-fl-video-sources`, and the runtime plays the narrowest one at least as wide as the video is drawn at the screen's density, up to 2: in AV1 where the device decodes it in hardware, which `navigator.mediaCapabilities` reports as power-efficient, else in H.264. A phone no longer downloads the file a 2× laptop needs. A rendition counts only when its file starts at once (its header before its media) and holds the codec its name says. A video with no renditions plays its one file, as before ([Videos sharp on every screen](docs/guide/reference/videos.md)).
+- **`fields-library/media/check`** lists each video with its renditions and reports every file Craft cannot read and every rendition that breaks the naming contract: one with no video beside it, a file that is not an MP4 or does not start at once, another codec or width than its name says, or another length or shape than its video's. It exits with an error when it finds one ([Console commands](docs/guide/reference/commands.md)).
+
+### Changed
+- **A video's `width` and `height` come from its file.** Craft records no size for an uploaded video, so a video took its poster's. An MP4 whose header comes first now gives its own, read once and cached until the file changes, so its box has its size before anything loads, and the right shape where its poster has another.
+
 ## 1.8.0 - 2026-12-11
 
 ### Changed

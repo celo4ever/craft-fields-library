@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { init } from '../../resources/runtime/index.js';
 import { initVideos } from '../../resources/runtime/video.js';
-import { $, keyActivate, mount, mouseClick, reset, videoHtml } from './fixtures.js';
+import { $, keyActivate, mount, mouseClick, reset, VIDEO_SOURCES, videoHtml } from './fixtures.js';
 
 /** The element each observer of the runtime watches, with its callback: happy-dom lays nothing out. */
 const watching = new Map();
@@ -349,6 +349,115 @@ describe('a loop', () => {
 
     expect(video.getAttribute('src')).toBe('/uploads/loop.webm');
     expect(play).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('a video with renditions (#316)', () => {
+  /**
+   * @pre video is mounted; codecs says which of H.264 and AV1 it plays, and efficient whether mediaCapabilities finds
+   *      each AV1 source smooth and power-efficient (null: the browser has no mediaCapabilities).
+   * @post video's box measures width × height CSS px, its picture drawn as fit says, on a screen of density dpr;
+   *       canPlayType() and mediaCapabilities.decodingInfo() answer as given; returns decodingInfo's mock.
+   * @param {HTMLVideoElement} video
+   * @param {{ width: number, height?: number, fit?: 'cover' | 'contain', dpr?: number, h264?: boolean, av1?: boolean, efficient?: boolean | null }} screen
+   * @returns {import('vitest').Mock}
+   */
+  function device(video, { width, height = width * 9 / 16, fit = 'contain', dpr = 2, h264 = true, av1 = true, efficient = false }) {
+    video.getBoundingClientRect = () => /** @type {DOMRect} */ ({ width, height, top: 0, left: 0, right: width, bottom: height, x: 0, y: 0, toJSON() {} });
+    video.style.objectFit = fit;
+    Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: dpr });
+    video.canPlayType = (type) => ((type.includes('avc1.') ? h264 : av1) ? 'probably' : '');
+    const decodingInfo = vi.fn(async (/** @type {MediaDecodingConfiguration} */ config) => {
+      const isAv1 = config.video?.contentType.includes('av01.') ?? false;
+      return { supported: isAv1 ? av1 : h264, smooth: true, powerEfficient: isAv1 ? Boolean(efficient) : true };
+    });
+    Object.defineProperty(window.navigator, 'mediaCapabilities', { configurable: true, value: efficient === null ? undefined : { decodingInfo } });
+    return decodingInfo;
+  }
+
+  /** @returns {Promise<void>} Resolves once the runtime's pending choices have settled. */
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+  /**
+   * @pre none.
+   * @post Mounts a loop with sources on the screen given, starts the runtime and brings the loop near the viewport;
+   *       resolves to its src once its choice has settled, with its play() mock.
+   * @param {Parameters<typeof device>[1]} screen
+   * @returns {Promise<{ src: string | null, play: import('vitest').Mock, decodingInfo: import('vitest').Mock }>}
+   */
+  async function loopOn(screen) {
+    mount(videoHtml('1', 'loop', { sources: true }));
+    const video = /** @type {HTMLVideoElement} */ ($('video'));
+    const decodingInfo = device(video, screen);
+    const { play } = stubMedia(video, true);
+    init(document);
+    scroll(video, true);
+    await settle();
+    return { src: video.getAttribute('src'), play, decodingInfo };
+  }
+
+  it('plays the narrowest AV1 rendition its box needs at the screen\'s density where the device decodes AV1 efficiently', async () => {
+    const { src, play, decodingInfo } = await loopOn({ width: 400, efficient: true });
+
+    expect(src).toBe('/uploads/clip.av1-960.mp4');
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(decodingInfo).toHaveBeenCalledWith({ type: 'file', video: { contentType: VIDEO_SOURCES[1].type, width: 960, height: 540, bitrate: 600000, framerate: 30 } });
+  });
+
+  it('plays H.264 where AV1 would decode in software', async () => {
+    expect((await loopOn({ width: 400, efficient: false })).src).toBe('/uploads/clip.h264-960.mp4');
+  });
+
+  it('plays H.264 where the browser has no mediaCapabilities to ask', async () => {
+    expect((await loopOn({ width: 400, efficient: null })).src).toBe('/uploads/clip.h264-960.mp4');
+  });
+
+  it('plays AV1 where the browser plays no H.264, efficiently or not', async () => {
+    expect((await loopOn({ width: 400, h264: false, efficient: false })).src).toBe('/uploads/clip.av1-960.mp4');
+  });
+
+  it('plays its video where the browser plays none of its sources', async () => {
+    expect((await loopOn({ width: 400, h264: false, av1: false })).src).toBe('/uploads/clip.mp4');
+  });
+
+  it('takes the widest where none is as wide as the box needs, and counts the box a covering picture overflows', async () => {
+    expect((await loopOn({ width: 1000 })).src).toBe('/uploads/clip.mp4');
+    expect((await loopOn({ width: 400, height: 400, fit: 'cover' })).src).toBe('/uploads/clip.mp4');
+  });
+
+  it('takes no more than twice its box on a denser screen', async () => {
+    expect((await loopOn({ width: 400, dpr: 3 })).src).toBe('/uploads/clip.h264-960.mp4');
+  });
+
+  it('chooses once, and does not play a loop that left the viewport while it chose', async () => {
+    mount(videoHtml('1', 'loop', { sources: true }));
+    const video = /** @type {HTMLVideoElement} */ ($('video'));
+    const decodingInfo = device(video, { width: 400, efficient: true });
+    const { play } = stubMedia(video, true);
+    init(document);
+    scroll(video, true);
+    scroll(video, false);
+    await settle();
+
+    expect(video.getAttribute('src')).toBe('/uploads/clip.av1-960.mp4');
+    expect(play).not.toHaveBeenCalled();
+    scroll(video, true);
+    await settle();
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(decodingInfo).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives a player the source it chose at init, before anything plays or loads', async () => {
+    mount(videoHtml('1', 'player', { sources: true }));
+    const video = /** @type {HTMLVideoElement} */ ($('video'));
+    device(video, { width: 400 });
+    const { play } = stubMedia(video, true);
+    init(document);
+    await settle();
+
+    expect(video.getAttribute('src')).toBe('/uploads/clip.h264-960.mp4');
+    expect(video.getAttribute('preload')).toBe('none');
+    expect(play).not.toHaveBeenCalled();
   });
 });
 
