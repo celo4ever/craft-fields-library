@@ -66,9 +66,7 @@
                     "alignItems": "center",
                     "containerDisplay": "flex",
                     "flexDirection": "row",
-                    "flexShrink": {
-                        "lg": "shrink-0"
-                    },
+                    "flexShrink": "shrink-0",
                     "imageWidth": "94px",
                     "justifyContent": "center",
                     "minHeight": "94px"

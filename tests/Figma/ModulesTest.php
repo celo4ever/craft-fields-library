@@ -3623,6 +3623,24 @@ describe('text boxes and widths (J8)', function () use ($text) {
             ->and($styles['title'])->not->toHaveKey('flexShrink');
     });
 
+    it('keeps a fixed height along a column, as Figma never shrinks it, and lets a child that hugs or fills size as before (#311)', function () use ($boxed, $text) {
+        // Area's hero at md: the iPad's screen, 453 px high, in a frame of 423 px whose padding leaves it 409.
+        $screen = fl_fg_node('RECTANGLE', 'Screen', ['fills' => [['type' => 'IMAGE', 'imageRef' => 'r', 'scaleMode' => 'FILL']], 'layoutSizingHorizontal' => 'FILL', 'layoutSizingVertical' => 'FIXED'], [], [14, 14, 612, 453]);
+        $ipad = fl_fg_node('FRAME', 'iPad', ['layoutMode' => 'VERTICAL', 'paddingTop' => 14, 'paddingLeft' => 14, 'paddingRight' => 14, 'layoutSizingVertical' => 'FIXED', 'clipsContent' => true], [
+            $screen,
+            $boxed('Caption', 'HEIGHT', 'TOP', [14, 467, 612, 20], ['layoutSizingHorizontal' => 'FILL']),
+            $boxed('Rest', 'HEIGHT', 'TOP', [14, 487, 612, 0], ['layoutSizingHorizontal' => 'FILL', 'layoutSizingVertical' => 'FILL']),
+        ], [0, 0, 640, 423]);
+        $result = fl_fg_translator()->translate(fl_fg_structure(fl_fg_node('FRAME', 'Hero', ['layoutMode' => 'VERTICAL'], [$ipad], [0, 0, 640, 500])));
+        $styles = array_map(static fn (array $node): array => $node['style'], $result['nodes']);
+        $rule = static fn (string $id, string $group): ?string => array_column($result['nodes'][$id]['decisions'], 'rule', 'group')[$group] ?? null;
+
+        expect($styles['screen'])->toMatchArray(['flexShrink' => 'shrink-0', 'imageHeight' => '453px'])
+            ->and($rule('screen', 'flexShrink'))->toBe('sizing.no_shrink')
+            ->and($styles['caption'])->not->toHaveKey('flexShrink')
+            ->and($styles['rest'])->toMatchArray(['flexGrow' => 'fill'])->not->toHaveKey('flexShrink');
+    });
+
     it('clips where a descendant passes a clipping frame, as Figma cuts every descendant, unless a frame between holds it', function () use ($boxed) {
         // 08's Mobile title: fixed at 656 px inside a 358 px column of a 390 px root that clips.
         $root = static fn (array $column, bool $columnClips = false): array => fl_fg_node('FRAME', 'Pricing', ['layoutMode' => 'VERTICAL', 'clipsContent' => true, 'paddingLeft' => 16, 'paddingRight' => 16], [

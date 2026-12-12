@@ -75,6 +75,7 @@ How to decide when preparing or completing a design. The normative contract is p
 | A text whose line sits centred in a taller box | a fixed-height text box with vertical alignment Center | `min-h-…` and `content-center` on the text |
 | A label that never wraps | an auto-width text (Width and height) | `whitespace-nowrap` |
 | Children that keep their size in a row | Hug or Fixed children (Figma never shrinks them) | `shrink-0` |
+| Children that keep their height in a column | Fixed height children (Figma never shrinks them) | `shrink-0` |
 | A bulleted list in a text | the text's bulleted list (its lines' list type) | `list-disc` with a `1.5em` indent |
 | A crop (a round avatar, a rounded photo) | a frame that clips its content (Clip content) with its corner radius, the image inside; never a mask layer, which the CMS would draw as a shape (`contract.mask`) | `overflow-hidden` and `rounded-…` |
 | A dashed outline | a dashed stroke (its dash pattern is Figma's only: CSS dashes at the browser's own length) | `border-dashed` |

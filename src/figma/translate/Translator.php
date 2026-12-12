@@ -30,7 +30,7 @@ use celo4ever\fieldslibrary\figma\toolkit\Numbers;
  *   paddingX/Y or the sides), justifyContent, alignItems; a gap of −1 px, the shared borders of
  *   DESIGN-CONTRACT §3, is the space between the children along the layout's direction, −1 px; a grid is gridCols and its gaps;
  * - sizing in the parent → flexGrow (Fill along the main axis), flexShrink (shrink-0 for a child that hugs or
- *   keeps a Fixed width along a row, which Figma never shrinks), imageWidth (a Fixed width along a row as the
+ *   keeps a Fixed width along a row, or a Fixed height along a column, which Figma never shrinks), imageWidth (a Fixed width along a row as the
  *   fraction of the parent's inner width it is, else its exact width; across a column as its exact width; Fill
  *   across a start-aligned column as full), minHeight (a container's or a text's Fixed height); a locked aspect ratio
  *   is aspectRatio, and the height follows it; declared minimum and maximum sizes are their groups; a row that
@@ -1092,7 +1092,8 @@ final class Translator
     //       its parent (its insets then size it) or hugs its content along it (its content then sizes it, an open
     //       menu's panel), and so its height, but a text's, which its lines give unless
     //       Figma fixes its box: then it is its minimum height (J8). In a flex layout, a child that fills the
-    //       main axis grows; one that hugs or keeps a fixed width along a row never shrinks, as in Figma (J8),
+    //       main axis grows; one that hugs or keeps a fixed width along a row, or keeps a fixed height along a
+    //       column, never shrinks, as in Figma (J8, #311),
     //       a fixed one taking its fraction of the row, or its exact width; a fixed width across a column is
     //       exact (J8), and an image that fills across one is full, which the column's stretch never makes it
     //       (its width attribute is a definite width), and one that fills the main axis grows from 0 along it, its
@@ -1148,6 +1149,10 @@ final class Translator
             if ($value !== null) {
                 $set('imageWidth', $value, 'sizing.scroll', $size['h']['px'], $size['h']['px'], 0.0);
             }
+        } elseif ($mainAxis === 'v' && $size['v']['sizing'] === 'fixed') {
+            // Nor a fixed height along a column: CSS shrinks it where the column's height is set (an image
+            // squeezed to its frame's inner height, Area's iPad screen); one that hugs has its content for minimum.
+            $set('flexShrink', 'shrink-0', 'sizing.no_shrink', 'fixed');
         } elseif ($mainAxis === 'h') {
             // Figma never shrinks a child that hugs or keeps a fixed width; CSS shrinks it, wrapping its text,
             // as soon as the row runs out of space.

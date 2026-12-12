@@ -114,7 +114,7 @@ The case that prompted this was the Ilumnia Mobile versions. They were drawn apa
   - an icon (C15): its SVG inline, in its element's colour (`currentColor`) and at its size;
   - a frame's stroke as Figma draws it, taking no room: a border whose width the padding gives back; where the padding is narrower than the stroke, or the width is no whole pixel (a 0.5 px divider), an outline inside the box (the same width on every side) or the stroke, an inset shadow per side;
   - a text's box (J8, J8-FIDELITY.md §5): a fixed box keeps its height and its vertical alignment (`min-h`, `content-center` or `content-end`), an auto-width text never wraps (`whitespace-nowrap`), and a bulleted or numbered list keeps its markers and its 1.5em indent;
-  - Figma's sizing in a row: a child that hugs or keeps a fixed width never shrinks (`shrink-0`), and a fixed width across a column stays exact. A layer wider than its column overflows as in Figma, cut only by a frame that clips.
+  - Figma's sizing in a row: a child that hugs or keeps a fixed width never shrinks (`shrink-0`); in a column, a child that keeps a fixed height never shrinks either, and a fixed width across it stays exact. A layer wider than its column overflows as in Figma, cut only by a frame that clips.
 
 ## 4. Deductions the importer drops
 

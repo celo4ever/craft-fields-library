@@ -805,6 +805,15 @@
             "decisions": [
                 {
                     "breakpoint": "base",
+                    "delta": null,
+                    "figma": "fixed",
+                    "group": "flexShrink",
+                    "measure": null,
+                    "rule": "sizing.no_shrink",
+                    "value": "shrink-0"
+                },
+                {
+                    "breakpoint": "base",
                     "delta": 0.0,
                     "figma": 1.4788,
                     "group": "aspectRatio",
@@ -820,6 +829,15 @@
                     "measure": 12.0,
                     "rule": "figma.radius_token",
                     "value": "lg"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": "fixed",
+                    "group": "flexShrink",
+                    "measure": null,
+                    "rule": "sizing.no_shrink",
+                    "value": "shrink-0"
                 },
                 {
                     "breakpoint": "lg",
@@ -884,6 +902,7 @@
                     "lg": "auto"
                 },
                 "borderRadius": "lg",
+                "flexShrink": "shrink-0",
                 "isolation": "isolate",
                 "minHeight": {
                     "lg": "546px"

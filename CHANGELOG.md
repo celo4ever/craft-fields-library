@@ -2,6 +2,11 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Fixed
+- **A Figma import keeps a fixed height inside a column.** A layer of fixed height inside a vertical auto layout, such as a screenshot in a device frame, could shrink on the page where its column has a set height, since CSS shrinks what Figma never does: Area's iPad screen drew 409 px high where Figma has 453. It now keeps its height, as a child of fixed or hugging width already did in a row. A component imported or built again from this version gets it ([How the importer translates](docs/guide/figma/translation.md)).
+
 ## 1.9.1 - 2026-12-12
 
 ### Changed

@@ -81,6 +81,7 @@
                 "style": {
                     "bgColor": "linear-gradient(145deg,color-mix(in_srgb,var(--fl-white)_13%,transparent)_6.17%,color-mix(in_srgb,var(--fl-white)_13%,transparent)_93.83%)",
                     "borderRadius": "full",
+                    "flexShrink": "shrink-0",
                     "imageHeight": "62px",
                     "imageWidth": "62px"
                 }
@@ -123,6 +124,7 @@
                     "borderRadius": "radius-10",
                     "containerDisplay": "flex",
                     "flexDirection": "column",
+                    "flexShrink": "shrink-0",
                     "imageWidth": {
                         "base": "full",
                         "lg": "760px"

@@ -670,6 +670,15 @@
             "decisions": [
                 {
                     "breakpoint": "base",
+                    "delta": null,
+                    "figma": "fixed",
+                    "group": "flexShrink",
+                    "measure": null,
+                    "rule": "sizing.no_shrink",
+                    "value": "shrink-0"
+                },
+                {
+                    "breakpoint": "base",
                     "delta": 0.0,
                     "figma": 62.0,
                     "group": "imageWidth",
@@ -740,6 +749,15 @@
                     "measure": null,
                     "rule": "paint.ellipse",
                     "value": "full"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": "fixed",
+                    "group": "flexShrink",
+                    "measure": null,
+                    "rule": "sizing.no_shrink",
+                    "value": "shrink-0"
                 },
                 {
                     "breakpoint": "lg",
@@ -820,6 +838,7 @@
             "style": {
                 "bgColor": "linear-gradient(145deg,color-mix(in_srgb,var(--fl-white)_13%,transparent)_6.17%,color-mix(in_srgb,var(--fl-white)_13%,transparent)_93.83%)",
                 "borderRadius": "full",
+                "flexShrink": "shrink-0",
                 "imageHeight": "62px",
                 "imageWidth": "62px"
             }
@@ -1221,6 +1240,15 @@
                 },
                 {
                     "breakpoint": "base",
+                    "delta": null,
+                    "figma": "fixed",
+                    "group": "flexShrink",
+                    "measure": null,
+                    "rule": "sizing.no_shrink",
+                    "value": "shrink-0"
+                },
+                {
+                    "breakpoint": "base",
                     "delta": 0.0,
                     "figma": "fill",
                     "group": "imageWidth",
@@ -1281,6 +1309,15 @@
                     "measure": null,
                     "rule": "layout.align",
                     "value": "center"
+                },
+                {
+                    "breakpoint": "lg",
+                    "delta": null,
+                    "figma": "fixed",
+                    "group": "flexShrink",
+                    "measure": null,
+                    "rule": "sizing.no_shrink",
+                    "value": "shrink-0"
                 },
                 {
                     "breakpoint": "lg",
@@ -1351,6 +1388,7 @@
                 "borderRadius": "radius-10",
                 "containerDisplay": "flex",
                 "flexDirection": "column",
+                "flexShrink": "shrink-0",
                 "imageWidth": {
                     "base": "full",
                     "lg": "760px"
