@@ -1,6 +1,9 @@
 <?php
 
+use celo4ever\fieldslibrary\figma\Pipeline;
 use celo4ever\fieldslibrary\figma\build\DemoContent;
+use celo4ever\fieldslibrary\figma\toolkit\Artifact;
+use celo4ever\fieldslibrary\figma\toolkit\Workspace;
 use celo4ever\fieldslibrary\manifest\ComponentLibrary;
 
 require_once __DIR__ . '/support.php';
@@ -77,5 +80,50 @@ describe('demo content (J8)', function () {
             ->and($section['fields'][DemoContent::SECTION_PRESET_FIELD])->toBe('uid-none')
             ->and($section['fields'][DemoContent::MODULES_FIELD]['entries']['new1']['type'])->toBe('fl_x_module')
             ->and(DemoContent::matrix([])['sortOrder'])->toBe([]);
+    });
+});
+
+describe('demo images (#313)', function () {
+    // Pre:  none
+    // Post: returns [a workspace of home-hero as figma/plan leaves it after a pull, the directory of the package
+    //       built from that pull]
+    $pulled = static function (): array {
+        $run = fl_fg_run('home-hero', ...array_slice(fl_fg_fixture_case('home-hero'), 0, 2));
+        $fixture = fl_fg_fixture('home-hero');
+        $workspace = new Workspace(fl_fg_temp() . '/home-hero');
+        Artifact::write($workspace->path(Workspace::STRUCTURE), $run['structure']);
+        copy("{$fixture}/snapshot.json", $workspace->path(Workspace::SNAPSHOT));
+        mkdir($workspace->path('fills'));
+        foreach (glob("{$fixture}/fills/*") ?: [] as $fill) {
+            copy($fill, $workspace->path('fills/' . basename($fill)));
+        }
+
+        return [$workspace, fl_fg_write_package('home-hero', $run['package'])];
+    };
+
+    it('takes each sample\'s image from the pull the package was built from, as Figma has it', function () use ($pulled) {
+        [$workspace, $package] = $pulled();
+        $found = Pipeline::originals($workspace, $package);
+        $samples = array_map(static fn (string $f): string => pathinfo($f, PATHINFO_FILENAME), glob("{$package}/samples/*") ?: []);
+        $fills = array_map('file_get_contents', glob($workspace->path('fills/*')) ?: []);
+
+        expect($found['reason'])->toBeNull()
+            ->and($samples)->not->toBe([])
+            ->and(array_keys($found['images']))->toBe($samples)
+            ->and(array_diff(array_column($found['images'], 'bytes'), $fills))->toBe([]);
+    });
+
+    it('takes none from another pull than the package\'s, or where nothing was pulled, and says why', function () use ($pulled) {
+        [$workspace, $package] = $pulled();
+        $snapshot = json_decode((string) file_get_contents($workspace->path(Workspace::SNAPSHOT)), true);
+        $snapshot['source']['fileName'] = 'Pulled again';
+        Artifact::write($workspace->path(Workspace::SNAPSHOT), $snapshot);
+        $other = Pipeline::originals($workspace, $package);
+        $none = Pipeline::originals(new Workspace(fl_fg_temp() . '/home-hero'), $package);
+
+        expect($other['images'])->toBe([])
+            ->and($other['reason'])->toContain('is not the one this package was built from')
+            ->and($none['images'])->toBe([])
+            ->and($none['reason'])->toBe('no Figma pull of home-hero here');
     });
 });

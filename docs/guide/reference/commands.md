@@ -412,7 +412,7 @@ The `figma/demo` command puts one or more installed imports on a page with their
 php craft fields-library/figma/demo home-hero,home-entries --page=homie
 ```
 
-A global's content goes into its global set instead. If you want to see what it would do first, add the `--dry-run` option.
+A global's content goes into its global set instead. Its images are the design's own, as Figma gives them, taken from the import's last pull. If that pull isn't on your machine, or you pulled the design again without building it, the command says so and uses the import's preview images, 1440 px wide; pull and build the import again to get the originals. Running it again puts each image in place of the one it uploaded before. If you want to see what it would do first, add the `--dry-run` option.
 
 > [!WARNING]
 > The page's sections are replaced, one per import. Back up the database first.

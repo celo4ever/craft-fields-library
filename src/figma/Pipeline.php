@@ -152,6 +152,27 @@ final class Pipeline
         );
     }
 
+    // Pre:  $packageDir is the installed package of $workspace's handle
+    // Post: returns {images, reason}: the images its samples are taken from, as Figma gave them
+    //       (SampleImages::originals()), when the workspace holds the pull the package was built from (its
+    //       snapshot's hash is the lock's); else no image and why, for figma/demo to say it uploads the package's
+    //       samples instead (#313)
+    public static function originals(Workspace $workspace, string $packageDir): array
+    {
+        $handle = basename($workspace->dir);
+        if (!is_file($workspace->path(Workspace::STRUCTURE)) || !is_file($workspace->path(Workspace::SNAPSHOT))) {
+            return ['images' => [], 'reason' => "no Figma pull of {$handle} here"];
+        }
+        $snapshot = Artifact::read($workspace->path(Workspace::SNAPSHOT), SnapshotBuilder::SCHEMA);
+        $lock = is_file("{$packageDir}/figma.lock.json") ? Artifact::read("{$packageDir}/figma.lock.json", PackageBuilder::LOCK_SCHEMA) : [];
+        if (($lock['snapshot'] ?? null) !== Artifact::hash($snapshot)) {
+            return ['images' => [], 'reason' => "the pull in {$workspace->dir} is not the one this package was built from: pull and build {$handle} again"];
+        }
+        $read = static fn (string $path): ?string => is_file($workspace->path($path)) ? (string) file_get_contents($workspace->path($path)) : null;
+
+        return ['images' => SampleImages::originals(Artifact::read($workspace->path(Workspace::STRUCTURE), Interpreter::SCHEMA), $snapshot, $read), 'reason' => null];
+    }
+
     // Pre:  none
     // Post: returns the overrides.json at $path (figma-overrides@1: {interpret, translate, model}), or []
     //       when there is none. It lives in the component package, under git: the corrections of an import

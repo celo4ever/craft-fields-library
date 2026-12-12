@@ -16,6 +16,7 @@ use celo4ever\fieldslibrary\figma\build\DemoContent;
 use celo4ever\fieldslibrary\figma\build\Detach;
 use celo4ever\fieldslibrary\figma\build\ImportCatalog;
 use celo4ever\fieldslibrary\figma\build\PackageBuilder;
+use celo4ever\fieldslibrary\figma\build\SampleImages;
 use celo4ever\fieldslibrary\figma\extract\Extractor;
 use celo4ever\fieldslibrary\figma\extract\FigmaComments;
 use celo4ever\fieldslibrary\figma\extract\FigmaUrl;
@@ -809,8 +810,9 @@ class FigmaController extends Controller
     // Post: the page's sections are one block per module, in order, each in the section preset
     //       DEMO_SECTION_PRESET and holding the component's module block with its Figma content (DemoContent) and
     //       its default preset, and a global's global set holds its content and preset (the page is left alone
-    //       when only globals are given); each sample image is uploaded once to the image field's upload
-    //       location; returns
+    //       when only globals are given); each image is uploaded to the image field's upload location, as Figma
+    //       gave it where the pull the package was built from is here (Pipeline::originals()), else the package's
+    //       sample, said in yellow, and a demo's asset already there takes the image again; returns
     //       OK, USAGE before anything is read when --page names no section, or DATAERR when a component, the page
     //       or a save fails, or when --page is not a single, whose one
     //       entry is the page (a channel's or a structure's first entry is a real page) (nothing is saved then)
@@ -851,7 +853,11 @@ class FigmaController extends Controller
             foreach ($model['lists'] ?? [] as $list) {
                 $lists[$list['field']['handle']] = $list['entryType']['handle'];
             }
-            $assets = $this->dryRun ? [] : SampleAssets::demo($handle, $definition, "{$dir}/{$handle}/samples", self::DEMO_IMAGE_FIELD, fn (string $line) => $this->stderr("  {$line}\n", Console::FG_YELLOW));
+            $originals = Pipeline::originals(Workspace::forHandle($handle), "{$dir}/{$handle}");
+            if ($originals['reason'] !== null && glob("{$dir}/{$handle}/samples/*") !== []) {
+                $this->stderr("  {$handle}: its images are the package's " . SampleImages::WIDTH . " px samples: {$originals['reason']}\n", Console::FG_YELLOW);
+            }
+            $assets = $this->dryRun ? [] : SampleAssets::demo($handle, $definition, "{$dir}/{$handle}/samples", $originals['images'], self::DEMO_IMAGE_FIELD, fn (string $line) => str_starts_with($line, 'ERROR') ? $this->stderr("  {$line}\n", Console::FG_RED) : $this->stdout("  {$line}\n"));
             $preset = $presets->defaultFor($handle) ?? ($presets->getAll($handle)[0] ?? null);
             if ($global !== null) {
                 // A global's content lives in its global set, which every page's layout renders.

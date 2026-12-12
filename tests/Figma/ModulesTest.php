@@ -1974,6 +1974,21 @@ describe('sample images (I4h)', function () {
             ->and(SampleImages::scale($withoutAlpha, 'png'))->toBe($plain($withoutAlpha))
             ->and(SampleImages::scale($narrow, 'png'))->toBe($narrow);
     });
+
+    it('gives figma/demo every sample\'s image as Figma has it, where the package carries it at 1440 px (#313)', function () use ($encode) {
+        $run = fl_fg_run('home-hero', ...array_slice(fl_fg_fixture_case('home-hero'), 0, 2));
+        $snapshot = fl_fg_snapshot('home-hero');
+        $wide = $encode(imagecreatetruecolor(2000, 100), 'png');
+        $read = static fn (string $path): ?string => str_starts_with($path, 'fills/') ? $wide : null;
+        $originals = SampleImages::originals($run['structure'], $snapshot, $read);
+        $samples = SampleImages::of($run['structure'], $snapshot, $read);
+
+        expect($originals)->not->toBe([])
+            ->and(array_keys($originals))->toBe(array_keys($samples))
+            ->and(array_values(array_unique(array_map(static fn (array $o): int => imagesx(imagecreatefromstring($o['bytes'])), $originals))))->toBe([2000])
+            ->and(array_values(array_unique(array_map(static fn (array $s): int => imagesx(imagecreatefromstring($s['bytes'])), $samples))))->toBe([SampleImages::WIDTH])
+            ->and(array_column($originals, 'ext'))->toBe(array_column($samples, 'ext'));
+    });
 })->skip(!function_exists('imagecreatetruecolor'), 'GD is not installed');
 
 describe('background media in a list (J6 Steps)', function () use ($text) {
