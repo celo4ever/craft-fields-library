@@ -6,13 +6,15 @@ import { $, mount, reset } from './fixtures.js';
 // Motion (HOOKS.md §19, docs/specs/MOTION.md): an element whose motion plays When in view waits for the visitor to scroll
 // to it. happy-dom has no layout, so the observer is replaced and its entries handed in.
 
-/** @type {Array<(entries: Array<{ target: Element, isIntersecting: boolean }>) => void>} */
-let observers = [];
+/**
+ * The observers' callbacks: the runtime makes one per document and keeps it, so the first test's serves every test.
+ * @type {Array<(entries: Array<{ target: Element, isIntersecting: boolean }>) => void>}
+ */
+const observers = [];
 /** @type {Element[]} */
 let watched = [];
 
 beforeEach(() => {
-  observers = [];
   watched = [];
   vi.stubGlobal('IntersectionObserver', class {
     /** @param {(entries: Array<{ target: Element, isIntersecting: boolean }>) => void} callback */
@@ -58,5 +60,27 @@ describe('a motion played When in view (HOOKS.md §19)', () => {
     init();
 
     expect(watched.filter((w) => w === $('[data-fl-motion]'))).toHaveLength(1);
+  });
+
+  it('takes an element first seen out of view back to its first keyframe, once, and leaves one seen in view as it is (R12)', () => {
+    mount('<p data-fl-motion>Below</p><p data-fl-motion>Above</p>');
+    init();
+    const [below, above] = document.querySelectorAll('[data-fl-motion]');
+    // A motion the stylesheet started before the script ran, as a slow network may deliver it.
+    const animation = (/** @type {Element} */ el) => {
+      const played = { currentTime: 480 };
+      Object.assign(el, { getAnimations: () => [played] });
+      return played;
+    };
+    const belowMotion = animation(below);
+    const aboveMotion = animation(above);
+
+    observers.at(-1)?.([{ target: below, isIntersecting: false }, { target: above, isIntersecting: true }]);
+    expect(belowMotion.currentTime).toBe(0);
+    expect(aboveMotion.currentTime).toBe(480);
+
+    belowMotion.currentTime = 120;
+    observers.at(-1)?.([{ target: below, isIntersecting: false }]);
+    expect(belowMotion.currentTime).toBe(120);
   });
 });

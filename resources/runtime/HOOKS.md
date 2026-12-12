@@ -670,7 +670,9 @@ hook. One played **When in view** waits for the visitor to scroll to it (`resour
 - **`data-fl-motion-ready`** on the root element once the runtime runs.
 - **CSS the runtime relies on** (`resources/css/motion.css`, §7): `:root[data-fl-motion-ready]
   .fl-motion-on-view:not([data-fl-in-view])` holds the motion at its first keyframe. So a page without the runtime plays
-  every motion on load, and none ever stays hidden.
+  every motion on load, and none ever stays hidden. The stylesheet may start a motion before the runtime runs (a deferred
+  module on a slow network): the runtime takes one the observer first finds out of view back to its start
+  (`getAnimations()`, `currentTime` 0), where the paused state holds it; one already in view plays on.
 - **Reduced motion** needs no runtime: a motion's utility plays only under `prefers-reduced-motion: no-preference`.
 - Running `init` again sets up only new elements.
 
