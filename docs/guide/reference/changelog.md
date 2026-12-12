@@ -2,6 +2,12 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
+## 1.9.1 — 2026-12-12
+
+`figma/demo` shows a design's images as sharp as Figma has them.
+
+- **`figma/demo` uses the design's own images.** Its images were the import's preview copies, at most 1440 px wide and compressed, so a full-width image looked soft on a retina screen. They're now the images as Figma gives them, from the import's last pull. If that pull isn't on your machine, or you pulled the design again without building it, the command says so and uses the preview copies. Running it again replaces each image it uploaded before, so a picture you changed in the design reaches the page. See [`figma/demo`](commands.md#figma-demo).
+
 ## 1.9.0 — 2026-12-12
 
 Each screen plays a video in the size and the format it needs, so a phone no longer downloads the file a retina laptop needs.
