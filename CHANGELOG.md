@@ -2,6 +2,11 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Changed
+- **`figma/demo` fills its page with the design's own images.** Its images were the import's preview copies, at most 1440 px wide and compressed, so a full-width image looked soft on a 2× screen. They are now the images as Figma gives them, from the import's last pull; where that pull isn't on the machine, or the design was pulled again without building it, the command says so and uses the preview copies. Running it again now puts each image in place of the one it uploaded before, where it used to keep the first ([Console commands](docs/guide/reference/commands.md#figma-demo)).
+
 ## 1.9.0 - 2026-12-12
 
 ### Added

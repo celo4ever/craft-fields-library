@@ -18,13 +18,20 @@ final class SampleImages
     public const WIDTH = 1440;
 
     // Pre:  $structure and $snapshot are one import's; $read returns a workspace file's bytes, or null
-    // Post: returns image node id => {ext, bytes}: the image of the node's first image fill in its widest
-    //       version, for every image node, and every container with background media (J6), whose fill Extract
-    //       kept (snapshot 'fills'), scaled down to WIDTH (scale()); and, under its ItemSamples key, every other image
-    //       a list's items show in such a node
+    // Post: returns originals()' images, each scaled down to WIDTH (scale())
     public static function of(array $structure, array $snapshot, \Closure $read): array
     {
-        $samples = [];
+        return array_map(static fn (array $image): array => ['ext' => $image['ext'], 'bytes' => self::scale($image['bytes'], $image['ext'])], self::originals($structure, $snapshot, $read));
+    }
+
+    // Pre:  as of()
+    // Post: returns image node id => {ext, bytes}: the image of the node's first image fill in its widest
+    //       version, for every image node, and every container with background media (J6), whose fill Extract
+    //       kept (snapshot 'fills'), as Figma gave it; and, under its ItemSamples key, every other image a list's
+    //       items show in such a node. figma/demo uploads these (#313), the package carries them scaled (of())
+    public static function originals(array $structure, array $snapshot, \Closure $read): array
+    {
+        $originals = [];
         foreach ($structure['nodes'] as $node) {
             if ($node['role'] !== 'image' && Modeler::backgroundOf($node) === null) {
                 continue;
@@ -37,22 +44,22 @@ final class SampleImages
                 $path = $fill['type'] === 'image' ? ($snapshot['fills'][$fill['imageRef']] ?? null) : null;
                 $bytes = is_string($path) ? $read($path) : null;
                 if ($bytes !== null) {
-                    $samples[$node['id']] = ['ext' => pathinfo($path, PATHINFO_EXTENSION), 'bytes' => self::scale($bytes, pathinfo($path, PATHINFO_EXTENSION))];
+                    $originals[$node['id']] = ['ext' => pathinfo($path, PATHINFO_EXTENSION), 'bytes' => $bytes];
                     break;
                 }
             }
         }
         foreach (ItemSamples::keys($structure) as $id => $images) {
             foreach ($images as $ref => $image) {
-                $path = isset($samples[$id]) && $image['key'] !== $id ? ($snapshot['fills'][$ref] ?? null) : null;
+                $path = isset($originals[$id]) && $image['key'] !== $id ? ($snapshot['fills'][$ref] ?? null) : null;
                 $bytes = is_string($path) ? $read($path) : null;
                 if ($bytes !== null) {
-                    $samples[$image['key']] = ['ext' => pathinfo($path, PATHINFO_EXTENSION), 'bytes' => self::scale($bytes, pathinfo($path, PATHINFO_EXTENSION))];
+                    $originals[$image['key']] = ['ext' => pathinfo($path, PATHINFO_EXTENSION), 'bytes' => $bytes];
                 }
             }
         }
 
-        return $samples;
+        return $originals;
     }
 
     // Pre:  $bytes are an image file's, of type $ext (png, jpg, gif or webp)

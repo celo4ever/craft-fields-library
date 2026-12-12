@@ -7,6 +7,7 @@ use craft\elements\Asset;
 use craft\fields\Assets as AssetsField;
 use craft\helpers\Assets as AssetsHelper;
 use craft\models\Volume;
+use celo4ever\fieldslibrary\figma\build\SampleImages;
 use celo4ever\fieldslibrary\helpers\StableUid;
 use celo4ever\fieldslibrary\install\ContentModel;
 use celo4ever\fieldslibrary\manifest\ComponentDefinition;
@@ -15,8 +16,8 @@ use celo4ever\fieldslibrary\manifest\ComponentDefinition;
  * The sample images of a site package (samples/<key>.<ext>, I4h): the images the editor previews an image node
  * with (an import's are its Figma images). Each one is an asset in the bundled content model's volume, in the folder
  * fields-library/<handle>/, under the uid the package's presets name (uid()), so a preset finds its sample on every
- * site the package is installed on. A demo page (figma/demo) takes the same files
- * as the assets its image fields hold.
+ * site the package is installed on. A demo page (figma/demo) holds the same images as content assets of their own, as
+ * Figma gave them where the pull the package was built from is at hand, else these files.
  *
  * @internal
  */
@@ -58,7 +59,7 @@ final class SampleAssets
                 $log("updated the sample image {$filename}");
                 continue;
             }
-            $asset = self::upload($file, $filename, $volume, (int) $folder->id, $uid);
+            $asset = self::upload(self::temp($file), $filename, $volume, (int) $folder->id, $uid);
             if ($asset->id === null) {
                 $log("ERROR: could not save the sample image {$filename}: " . json_encode($asset->getErrors()));
 
@@ -104,13 +105,16 @@ final class SampleAssets
     }
 
     // Pre:  Craft is running; $definition is the component $handle; $samples its package's sample directory;
+    //       $originals are sample key => {ext, bytes}, the images Figma gave (figma\Pipeline::originals()), or [];
     //       $field is the handle of the assets field whose default upload location takes a demo's images
     //       (figma/demo, docs/figma/CONTRACTS.md §6.1)
-    // Post: returns sample key => asset id for every sample $definition declares whose file exists (an asset prop's,
-    //       and a list item's own image, docs/figma/CONTRACTS.md §6): the file uploaded once to the root folder of
-    //       $field's upload location as <handle>-<sample>.<ext>, or the asset already there under that name; [] when
-    //       $field has no volume upload location, or its volume no root folder; a file Craft refuses is logged through $log and left out
-    public static function demo(string $handle, ComponentDefinition $definition, string $samples, string $field, \Closure $log): array
+    // Post: returns sample key => asset id for every sample $definition declares (an asset prop's, and a list item's
+    //       own image, docs/figma/CONTRACTS.md §6) with an original or a sample file, the original first: uploaded to
+    //       the root folder of $field's upload location as <handle>-<sample>.<ext>, or put in place of the file of the
+    //       asset a demo left there under that name, each logged through $log with where it came from; [] when $field
+    //       has no volume upload location, or its volume no root folder; a file Craft refuses is logged
+    //       («ERROR: …») and left out
+    public static function demo(string $handle, ComponentDefinition $definition, string $samples, array $originals, string $field, \Closure $log): array
     {
         $assetsField = Craft::$app->getFields()->getFieldByHandle($field);
         $source = $assetsField instanceof AssetsField ? (string) $assetsField->defaultUploadLocationSource : '';
@@ -131,28 +135,40 @@ final class SampleAssets
         }
         foreach (array_values(array_unique($names)) as $sample) {
             $file = glob("{$samples}/{$sample}.*")[0] ?? null;
-            if ($file === null || isset($out[$sample])) {
+            $original = $originals[$sample] ?? null;
+            if (($file === null && $original === null) || isset($out[$sample])) {
                 continue;
             }
-            $filename = "{$handle}-{$sample}." . pathinfo($file, PATHINFO_EXTENSION);
+            $ext = $original['ext'] ?? pathinfo((string) $file, PATHINFO_EXTENSION);
+            $filename = "{$handle}-{$sample}.{$ext}";
+            $temp = $original !== null ? self::tempOf($original['bytes'], $ext) : self::temp((string) $file);
+            $from = $original !== null ? 'the Figma original' : "the package's " . SampleImages::WIDTH . ' px sample';
             $found = Asset::find()->folderId($folder->id)->filename($filename)->one();
-            $asset = $found instanceof Asset ? $found : self::upload($file, $filename, $volume, (int) $folder->id);
-            if ($asset->id === null) {
-                $log("{$filename}: " . json_encode($asset->getErrors()));
+            // A demo's asset takes the image again, so a run after a pull brings an image the design changed.
+            if ($found instanceof Asset) {
+                Craft::$app->getAssets()->replaceAssetFile($found, $temp, $filename);
+                $log("replaced {$filename} with {$from}");
+                $out[$sample] = $found->id;
                 continue;
             }
+            $asset = self::upload($temp, $filename, $volume, (int) $folder->id);
+            if ($asset->id === null) {
+                $log("ERROR: could not save {$filename}: " . json_encode($asset->getErrors()));
+                continue;
+            }
+            $log("uploaded {$filename}, {$from}");
             $out[$sample] = $asset->id;
         }
 
         return $out;
     }
 
-    // Pre:  Craft is running; $file is an image file; $folderId a folder of $volume
-    // Post: returns a new asset of a copy of $file named $filename in that folder (a free name when it is taken),
-    //       with $uid when given, saved; one Craft refused has no id and holds its errors
-    private static function upload(string $file, string $filename, Volume $volume, int $folderId, ?string $uid = null): Asset
+    // Pre:  Craft is running; $temp is a temporary image file (temp(), tempOf()); $folderId a folder of $volume
+    // Post: returns a new asset of $temp named $filename in that folder (a free name when it is taken), with $uid
+    //       when given, saved; one Craft refused has no id and holds its errors
+    private static function upload(string $temp, string $filename, Volume $volume, int $folderId, ?string $uid = null): Asset
     {
-        $asset = new Asset(($uid === null ? [] : ['uid' => $uid]) + ['tempFilePath' => self::temp($file), 'filename' => $filename, 'newFolderId' => $folderId, 'volumeId' => $volume->id, 'avoidFilenameConflicts' => true]);
+        $asset = new Asset(($uid === null ? [] : ['uid' => $uid]) + ['tempFilePath' => $temp, 'filename' => $filename, 'newFolderId' => $folderId, 'volumeId' => $volume->id, 'avoidFilenameConflicts' => true]);
         $asset->setScenario(Asset::SCENARIO_CREATE);
         Craft::$app->getElements()->saveElement($asset);
 
@@ -165,6 +181,16 @@ final class SampleAssets
     {
         $temp = AssetsHelper::tempFilePath(pathinfo($file, PATHINFO_EXTENSION));
         copy($file, $temp);
+
+        return $temp;
+    }
+
+    // Pre:  $bytes are an image file's, of type $ext
+    // Post: returns a temporary file holding them, with that extension, which Craft moves into a volume
+    private static function tempOf(string $bytes, string $ext): string
+    {
+        $temp = AssetsHelper::tempFilePath($ext);
+        file_put_contents($temp, $bytes);
 
         return $temp;
     }
