@@ -2,7 +2,7 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
-## Unreleased
+## 1.9.0 - 2026-12-12
 
 ### Added
 - **Videos in the size and codec each screen needs.** A video can have renditions beside it, files in its folder named `<name>.<av1|h264>-<width>.mp4`, such as `reel.h264-1440.mp4` beside `reel.mp4`. The page lists the video and its renditions as its sources, the runtime hook `data-fl-video-sources`, and the runtime plays the narrowest one at least as wide as the video is drawn at the screen's density, up to 2: in AV1 where the device decodes it in hardware, which `navigator.mediaCapabilities` reports as power-efficient, else in H.264. A phone no longer downloads the file a 2× laptop needs. A rendition counts only when its file starts at once (its header before its media) and holds the codec its name says. A video with no renditions plays its one file, as before ([Videos sharp on every screen](docs/guide/reference/videos.md)).
