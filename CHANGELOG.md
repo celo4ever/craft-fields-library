@@ -6,6 +6,7 @@
 
 ### Fixed
 - **A Figma import keeps a fixed height inside a column.** A layer of fixed height inside a vertical auto layout, such as a screenshot in a device frame, could shrink on the page where its column has a set height, since CSS shrinks what Figma never does: Area's iPad screen drew 409 px high where Figma has 453. It now keeps its height, as a child of fixed or hugging width already did in a row. A component imported or built again from this version gets it ([How the importer translates](docs/guide/figma/translation.md)).
+- **A second component set with the same name in one Figma file is refused, whatever its styles.** `figma/styles` refused a set named like one it had already imported from the same file only when the two shared a style option. One whose options all differed dropped the first set's styles from `map.json`. It now refuses it in every case, and an import refuses a button or link instance of another set with the imported set's name, which it would have drawn with the imported set's style ([Messages](docs/guide/figma/messages.md)).
 
 ## 1.9.1 - 2026-12-12
 

@@ -68,14 +68,23 @@ final class Mapping
         return $files;
     }
 
-    // Pre:  $key is a style key (styleKey()) of this mapping's file
-    // Post: returns the Figma node of the component set figma/styles wrote the key's entry from ('node'), or null when
-    //       the map has no entry there, or one written before entries recorded their set
-    public function setNode(string $key): ?string
+    // Pre:  $set is a component set's name in this mapping's file
+    // Post: returns the Figma nodes of the sets figma/styles wrote entries of that name from in that file ('node' of
+    //       '<fileKey>/<set>' and '<fileKey>/<set>|…'), in map.json's order, without repeats: more than one, or one
+    //       that is not the set at hand, is another set of the same name (F12); entries written before they recorded
+    //       their set name none
+    public function setNodes(string $set): array
     {
-        $node = $this->data['components'][self::scoped($this->fileKey, $key)]['node'] ?? null;
+        $own = self::scoped($this->fileKey, $set);
+        $nodes = [];
+        foreach (is_array($this->data['components'] ?? null) ? $this->data['components'] : [] as $key => $entry) {
+            $key = (string) $key;
+            if (($key === $own || str_starts_with($key, "{$own}|")) && is_array($entry) && is_string($entry['node'] ?? null) && $entry['node'] !== '') {
+                $nodes[$entry['node']] = true;
+            }
+        }
 
-        return is_string($node) && $node !== '' ? $node : null;
+        return array_keys($nodes);
     }
 
     // Pre:  $instance is a structure node's {componentId, component, set}

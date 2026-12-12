@@ -541,7 +541,7 @@ final class ContractValidator
     //       or a stroke around one short text (and icons), outside an instance that holds a single text; and C5, an
     //       error, for every button or link instance (one map.json declares, isButton()) that changes its
     //       component's look (J8 S8): a button's look is its style preset, so only its content and its size in its
-    //       parent are its own
+    //       parent are its own; or that is of another set than the one of its name figma/styles imported (F12)
     private function buttons(array $layers, string $version): void
     {
         $single = [];
@@ -549,6 +549,7 @@ final class ContractValidator
             $node = $entry['node'];
             if ($entry['visible'] && $this->isButton($node)) {
                 $this->buttonOverrides($entry, $version);
+                $this->buttonSet($entry, $version);
             }
             if (($node['type'] ?? null) === 'INSTANCE' && self::textCount($node) <= 1) {
                 $single[(string) $node['id']] = true;
@@ -574,6 +575,28 @@ final class ContractValidator
                 'figmaId' => $entry['component'] === null ? (string) $node['id'] : null,
             ]);
         }
+    }
+
+    // Pre:  $entry is a layer entry (layers()) of a shown button or link instance, in version $version
+    // Post: records contract.button, an error, when its set is not the set of its name figma/styles imported from
+    //       this file (map.json's 'node', Mapping::setNodes()): the import would draw it with that other set's style
+    //       presets (F12); an entry that records no set compares nothing
+    private function buttonSet(array $entry, string $version): void
+    {
+        $node = $entry['node'];
+        $set = $this->snapshot['components'][(string) ($node['componentId'] ?? '')]['set'] ?? null;
+        $name = $this->componentName($node);
+        $imported = $this->mapping->setNodes($name);
+        if (!is_string($set) || $imported === [] || in_array($set, $imported, true)) {
+            return;
+        }
+        $layer = self::path($entry['path']);
+        $this->find("button-set:{$set}:{$layer}", $version, [
+            'code' => 'button', 'rule' => 'C5', 'step' => 'S6', 'severity' => Issues::ERROR,
+            'message' => "“{$layer}”{in} is an instance of a component set named “{$name}” (node {$set}), but the “{$name}” figma/styles imported is another set of this file (node {$imported[0]}): the import would draw it with that set's style presets.",
+            'fix' => "Rename one of the two “{$name}” sets in Figma, or use an instance of the one figma/styles imported (node {$imported[0]}).",
+            'figmaId' => (string) $node['id'],
+        ]);
     }
 
     // Pre:  $entry is a layer entry (layers()) of a shown button or link instance, in version $version

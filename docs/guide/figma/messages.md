@@ -110,10 +110,11 @@ Part of a text uses a text mark, a `Marks/<name>` style, that the Brand doesn't 
 
 ### `contract.button`
 
-Something about a button or a link can't be translated. It's an error in three cases:
+Something about a button or a link can't be translated. It's an error in four cases:
 
 - **An instance changes its button's look**, such as its padding, minimum width, colours or alignment, beyond its label, its size in its row and its place. A button's look is its style preset's, so a one-off look has nowhere to go. Use another option of the set instead.
 - **A button's style isn't in `map.json`**: its set hasn't been imported as style presets, or the designer added a `Style` option since. Import the set again with `figma/styles`, as [Importing by hand](by-hand.md#import-the-button-and-text-link-sets) shows.
+- **An instance comes from another set with the same name** as the one `figma/styles` imported from the file, such as a copy of Button left on another page. The import finds a button's style by its set's name, so it would draw the instance with the imported set's style. Rename one of the two sets, or use an instance of the imported one.
 - **A button or link set breaks its anatomy**, reported by `figma/styles`. The set has no text `Label`, or a link draws its line as anything but a full-width rectangle `Underline` right under the label, or underlines the label with a text decoration. Fix the set in Figma (step F2).
 
 It's a warning when a plain frame, not an instance, is drawn like a button around one short text. That's a guess, because a badge can look the same. If it is a button, make it an instance of your Button set.
@@ -400,7 +401,7 @@ The `figma/styles` command gives these when it turns a Button or Text link set i
 | `styles.icon.missing` | The set's icon has no drawing in its working folder, because it was pulled before icons were kept, so the style hides it. | Pull the set again. |
 | `styles.label.hidden` | A note that the style is an icon only, such as a GitHub link: its `Label` is hidden in Figma. The style draws the label at size 0 with no gap, so the link keeps its name for screen readers. | Nothing. |
 | `styles.group.dropped` | A note that the label or the underline uses a setting a style has no place for, so it's left out. | Nothing. |
-| `styles.set.duplicate` | An error: another set with the same name in this Figma file was imported already. The import keys a set's styles by its name, so this set would replace that one's styles. | Rename one of the two sets in Figma, then pull and import it again. |
+| `styles.set.duplicate` | An error: another set with the same name in this Figma file was imported already. The import keys a set's styles by its name, so this set would replace that one's styles, or drop the ones it doesn't have. | Rename one of the two sets in Figma, then pull and import it again. |
 
 ## Problems from measuring
 
