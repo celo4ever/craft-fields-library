@@ -14,7 +14,7 @@ The Figma skills for Figma's own agent (`cms-disenar`, `cms-preparar`) are in `.
 
 ## Install
 
-**In a project:** `php craft fields-library/skills/install` copies `figma-prepare` and `figma-import` (with `fields-library-component`) into the project's `.claude/skills`, written for any project; commit them so every developer has them. Running it again copies only the files the project lacks: a file that differs from the plugin's is kept, whoever changed it (the project, or a plugin update), so after an update `--dry-run` lists them and `--force` takes the plugin's.
+**In a project:** `php craft fields-library/skills/install` copies `figma-prepare` and `figma-import` (with `fields-library-component`) into the project's `.claude/skills`, written for any project; commit them so every developer has them. Running it again after an update updates every file the project never changed (a version the plugin shipped, listed in `src/skills/shipped.json`) and keeps the ones it changed: `--dry-run` lists them and `--force` takes the plugin's.
 
 **The plugin's makers** link the checkout they develop in, so an edit here is the skill everywhere, `figma-importer-dev` included:
 
@@ -33,4 +33,4 @@ Every piece of work adds to them:
 - a recurring problem of existing designs → `references/existing-design-checklist.md`;
 - a tested script block → `references/snippets.js`.
 
-Write each one generically, with the project as an example, and commit it with the plugin.
+Write each one generically, with the project as an example, and commit it with the plugin, after `php scripts/build-skill-hashes.php`: it lists the new version in `src/skills/shipped.json`, so `skills/install` updates a project's untouched copy (`tests/SkillCopyTest.php` fails until it does). `figma-importer-dev` stays in this repository and is not listed.

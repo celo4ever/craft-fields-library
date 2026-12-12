@@ -1,0 +1,104 @@
+{
+    "fields-library-component": {
+        "SKILL.md": [
+            "e1e43d7ffb520e8e0ef972a6ee3333b91fcc2ef6"
+        ],
+        "references/content-model.md": [
+            "b37061453706afd15d57663dd5d276e3f4bb9c38"
+        ],
+        "references/customise.md": [
+            "aecb47369132b2e41017b295daf497f2e9f4694f"
+        ],
+        "references/manifest.md": [
+            "b506c38b9d8837e3cdc85a1bdd5638093a80f8db"
+        ],
+        "references/presets.md": [
+            "a9a46be2f4c46da6a639a63ae5f6c86efac79a31"
+        ],
+        "references/template.md": [
+            "39f101e4149dc2669df821059b029f3d9860d68c"
+        ]
+    },
+    "figma-prepare": {
+        "SKILL.md": [
+            "6dfef4dee504e594bd6008003261726ede10e973",
+            "e066d9e0a76983489da78406ab13d490e021ed3e"
+        ],
+        "references/design-rules.md": [
+            "df9dd1740bf5f2b339ff368d034702c2bc306684",
+            "250ecb102919fc868e86f7d89bfad08dffd1cb98",
+            "44dd7f7c9978c0a4a7c707be0a1656ad62f47fda",
+            "5731263d522a473922dbe9f24f398bb0d0af9ee9",
+            "bbb0df5b70f1384f63141ee6306f50d07815db13",
+            "a47a7ba1e345bec316348135b876f99e8898b7f9"
+        ],
+        "references/existing-design-checklist.md": [
+            "cae8af1eea1fcaa1ab6eb9341033ab23bbbeb9d7",
+            "fd1419e370dd34e3258b29f5a886840bb77a8e99",
+            "f0258b188f494468fd6bd297bf8f9ff85c12df4f"
+        ],
+        "references/live-page.md": [
+            "0bf2f71f9217515a43e662ce00f94514ed80f259",
+            "6ee41a5161f14ef148aed6c881f60f6a395cc5eb"
+        ],
+        "references/plugin-api.md": [
+            "5e3b94926699da9964be846d4f36f39dcad09aea",
+            "85add4a80e257d30bca652273bc9b7f74ac8161b",
+            "bfece4be37b51e2fef8c8e5052cd72f74f51bc22"
+        ],
+        "references/snippets.js": [
+            "1f0c98ba6b7869a2dca42a587a64e7dee999c184"
+        ],
+        "references/survey.md": [
+            "4b77910207adab61bf1940af45fd3755f592f0cc",
+            "62c6ce69ae9329408ae05f97eba667804990dcd6"
+        ],
+        "references/verification.md": [
+            "2323e5d08ec2672d6f545299ce4e36bf1b94b28c"
+        ],
+        "references/workspace-layout.md": [
+            "8556840d135b2691bf274e60e3ce16f115a58849"
+        ],
+        "scripts/aligndiff.py": [
+            "e8635807156b48e76cfa75e7f1ecb3351ccf1f0a"
+        ],
+        "scripts/banddiff.py": [
+            "edc3bdac4868d459a13d1a533c50a5525493d862"
+        ],
+        "scripts/frender.py": [
+            "2318666885878278a239a717dd3fc5561b71ca81"
+        ],
+        "scripts/live-page-build.js": [
+            "65b5bd631ad32e997b7e785f26c8f9b7af36cc6d"
+        ],
+        "scripts/live-page-compare.mjs": [
+            "a11a3ecf5fabf66b9c6973fbd9d039b10d24388d"
+        ],
+        "scripts/live-page-extract.mjs": [
+            "0797627c3bcd84892481f1334eb78cb3c7dfcf5d"
+        ],
+        "scripts/live-page-pack.py": [
+            "5dba542876b993b3cec659610daa0f1e55a81143"
+        ],
+        "scripts/pngcrop.py": [
+            "4afc6c203b0c7a7edf1051db3e9f9e643d011710"
+        ],
+        "scripts/pngdiff.py": [
+            "77f99e193db92802e35ba926328533e301fda937"
+        ],
+        "scripts/shrink.py": [
+            "b918392921cec7927177ec381fdc92f19f8aef1e"
+        ],
+        "scripts/side.py": [
+            "b1ffc34fe7027ae045e6a080b54f8c5a73963dc7"
+        ]
+    },
+    "figma-import": {
+        "SKILL.md": [
+            "d749817731b913d85d97ecd128ed501081e81638",
+            "a2c2dfa3d5f3ca06d0a563127ffc910aec358adf",
+            "e49e64b4cdeea02224f0960cd52b51234ab2fd9f",
+            "a9571d681f2fccb8138f8183443d3c345ed11a84"
+        ]
+    }
+}

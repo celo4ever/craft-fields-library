@@ -18,4 +18,4 @@ ln -sfn "$(pwd)/docs/claude-skills/fields-library-component" ~/.claude/skills/fi
 
 ## Keep it true
 
-The skill teaches the contract of `../specs/P2-CONTRACTS.md` §1.5, and `tests/Packages/PackagesTest.php` proves on every push that the package `components/create` writes passes `components/validate` and renders. A change to the package contract changes the skill in the same commit.
+The skill teaches the contract of `../specs/P2-CONTRACTS.md` §1.5, and `tests/Packages/PackagesTest.php` proves on every push that the package `components/create` writes passes `components/validate` and renders. A change to the package contract changes the skill in the same commit, and a change to a skill runs `php scripts/build-skill-hashes.php`, so `skills/install` knows the new version as the plugin's (`tests/SkillCopyTest.php` fails until it does).
