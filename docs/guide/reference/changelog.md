@@ -2,6 +2,17 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
+## 1.9.2 — 2026-12-13
+
+A Figma import keeps a fixed height inside a column, `skills/install` updates the skills you never changed, and a motion that plays When in view waits for the visitor on a slow connection too.
+
+- **A fixed height stays fixed inside a column.** A layer of fixed height inside a vertical auto layout, such as a screenshot in a device frame, could shrink on the page where its column has a set height, because CSS shrinks what Figma never does. It now keeps its height, as it already did in a row. A component gets this when you import or build it again. See [How the importer translates](../figma/translation.md).
+- **A second component set with one name in a Figma file is refused.** `figma/styles` refused a set named like one it had already imported from the same file only when the two shared a style option. When none matched, it dropped the first set's styles from `map.json`. It now refuses the second set in every case. An import also refuses a button or link instance of another set with the imported set's name, which it would have drawn with the imported set's styles. Rename one of the two sets in Figma. See [Messages](../figma/messages.md).
+- **`skills/install` updates the skills your project never changed.** Run again after an update, it kept every skill file that differed from the plugin's, so an update needed `--force`, which also replaced the files you had changed. Now a file you never changed takes the new version, and a file you changed is kept, which `--dry-run` lists. A project that installed the skills with an earlier version gets this too. See [`skills/install`](commands.md#skills-install).
+- **A motion that plays When in view waits for the visitor on a slow connection too.** When the page's script arrived late, a motion below the fold had already played through before anyone scrolled to it. It now goes back to its start and plays as it scrolls into view. See [Motion](../presets/motion.md).
+- **`figma/doctor` says when Verify can't measure.** It warns when your project lacks `@playwright/test`, with the two commands that add it and where each runs. See [Importing by hand](../figma/by-hand.md).
+- **The `figma-import` skill works in a project without git.** It names the files to copy aside with the database backup, and where Playwright and its browser go in a DDEV project. Run `skills/install` to get it.
+
 ## 1.9.1 — 2026-12-12
 
 `figma/demo` shows a design's images as sharp as Figma has them.
