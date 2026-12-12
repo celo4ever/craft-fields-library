@@ -48,6 +48,7 @@ describe('the texts that are one line', function () {
             'css' => ['sources' => true, 'brand' => true, 'build' => true],
             'node' => 'v26.12.1',
             'tailwind' => true,
+            'playwright' => true,
         ]);
 
         foreach ($checks as $check) {

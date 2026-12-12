@@ -469,6 +469,7 @@ class FigmaController extends Controller
             ],
             'node' => $status === 0 && isset($version[0]) ? trim($version[0]) : null,
             'tailwind' => is_dir((string) Craft::getAlias('@root/node_modules/@tailwindcss/node')),
+            'playwright' => is_dir((string) Craft::getAlias('@root/node_modules/@playwright/test')),
         ];
     }
 

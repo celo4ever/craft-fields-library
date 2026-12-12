@@ -216,7 +216,7 @@ It prints one line per check:
   ok      Folders: The components and migrations folders can be written.
   ok      Import line: The import line is installed (the CP review of each import).
   ok      Site CSS: The site's CSS is generated and built.
-  ok      Verify: Node v26.12.1 and the site's Tailwind can render for Verify; vendor/bin/figma-verify says whether Playwright can measure.
+  ok      Verify: Node v26.12.1, the site's Tailwind and Playwright can render and measure for Verify.
 Ready to import.
   next: php craft fields-library/figma/import <fileKey>/92:30 --handle=<handle>
 ```

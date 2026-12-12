@@ -22,6 +22,7 @@ function fl_dr_checks(array $changes = []): array
         'css' => ['sources' => true, 'brand' => true, 'build' => true],
         'node' => 'v26.12.1',
         'tailwind' => true,
+        'playwright' => true,
     ];
 
     return array_column(Doctor::checks($facts), null, 'check');
@@ -69,6 +70,19 @@ it('names Figma\'s refusal, and warns of what only part of the work needs', func
         ->and($checks['Button and link styles']['fix'][1])->toBe('php craft fields-library/figma/styles <set>')
         ->and($checks['Import line'])->toBe(['check' => 'Import line', 'status' => Doctor::WARNING, 'detail' => "The import line's tables are missing: imports work, their CP review does not.", 'fix' => ['php craft up']])
         ->and($checks['Verify']['detail'])->toBe('Verify (vendor/bin/figma-verify) needs Node 20 or later here; this is v18.20.0.');
+});
+
+it('warns that Verify renders but cannot measure without the project\'s Playwright, with the two commands that add it (#168)', function () {
+    $checks = fl_dr_checks(['playwright' => false]);
+
+    expect($checks['Verify']['status'])->toBe(Doctor::WARNING)
+        ->and($checks['Verify']['detail'])->toBe("Verify renders an import but cannot measure it: the site's node_modules lacks @playwright/test.")
+        ->and($checks['Verify']['fix'])->toBe([
+            'npm install --save-dev @playwright/test   # where the site runs npm (ddev npm in a DDEV project)',
+            'npx playwright install chromium   # on the machine that runs vendor/bin/figma-verify: the host, not a container',
+        ])
+        ->and(fl_dr_checks()['Verify']['detail'])->toBe("Node v26.12.1, the site's Tailwind and Playwright can render and measure for Verify.")
+        ->and(Doctor::ready(array_values($checks)))->toBeTrue();
 });
 
 it('warns of the styles map.json maps that the site never imported, naming them, with the import that adds them', function () {

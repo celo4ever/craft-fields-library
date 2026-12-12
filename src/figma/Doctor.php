@@ -8,7 +8,7 @@ use celo4ever\fieldslibrary\figma\toolkit\Naming;
  * What a project needs before the importer can turn a Figma component into a page block, checked in the order an
  * import meets it (figma/doctor): the Figma token and, for one file, its access; the Brand's Figma foundations; the
  * file's button and link styles; admin changes; the folders a build writes; the import line; the site's CSS; and what
- * Verify runs on. Each check is ok, missing (the import cannot go on until it is fixed) or warning (a part of the work
+ * Verify renders and measures with. Each check is ok, missing (the import cannot go on until it is fixed) or warning (a part of the work
  * that needs it), with the commands or the action that fix it. Pure: the console gathers the facts.
  *
  * @internal
@@ -28,7 +28,8 @@ final class Doctor
     //       foundations ({fileKey, fileName} of the Brand's Figma foundations, or null), styles (the file keys map.json
     //       holds button or link styles of), stylesPending (file key => the names of its map.json styles whose preset
     //       the site does not store), adminChanges (bool), folders (path => writable), line (bool), css
-    //       {sources, brand, build: bool}, node (its version, or null) and tailwind (bool)
+    //       {sources, brand, build: bool}, node (its version, or null), tailwind (bool) and playwright (bool: the site's
+    //       node_modules holds @playwright/test, which Verify measures with)
     // Post: returns one {check, status, detail, fix} per check, in order, fix a list of commands or actions
     public static function checks(array $facts): array
     {
@@ -87,7 +88,9 @@ final class Doctor
         $verify = match (true) {
             !$nodeOk => [self::WARNING, 'Verify (vendor/bin/figma-verify) needs Node ' . self::NODE_MAJOR . ' or later here' . ($facts['node'] === null ? '; none is on the PATH.' : "; this is {$facts['node']}."), ['Install Node ' . self::NODE_MAJOR . ' or later where Craft runs.']],
             !$facts['tailwind'] => [self::WARNING, "Verify compiles a render's CSS with the site's Tailwind, which node_modules lacks.", ['npm install   # the site has tailwindcss and @tailwindcss/vite (or @tailwindcss/node) among its devDependencies']],
-            default => [self::OK, "Node {$facts['node']} and the site's Tailwind can render for Verify; vendor/bin/figma-verify says whether Playwright can measure.", []],
+            // The browser itself cannot be seen from here: Playwright installs it on the machine that measures.
+            !$facts['playwright'] => [self::WARNING, "Verify renders an import but cannot measure it: the site's node_modules lacks @playwright/test.", ['npm install --save-dev @playwright/test   # where the site runs npm (ddev npm in a DDEV project)', 'npx playwright install chromium   # on the machine that runs vendor/bin/figma-verify: the host, not a container']],
+            default => [self::OK, "Node {$facts['node']}, the site's Tailwind and Playwright can render and measure for Verify.", []],
         };
         $add('Verify', ...$verify);
 
