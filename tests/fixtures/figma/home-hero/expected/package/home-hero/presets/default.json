@@ -128,6 +128,7 @@
                         "lg": "auto"
                     },
                     "borderRadius": "lg",
+                    "flexShrink": "shrink-0",
                     "isolation": "isolate",
                     "minHeight": {
                         "lg": "496.39px"
