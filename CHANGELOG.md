@@ -2,7 +2,7 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
-## Unreleased
+## 1.9.3 - 2026-12-13
 
 ### Changed
 - **An import says how a Figma link keeps its underline.** Figma underlines a link as you make it, and the import refused that underline with `contract.text_run`, whose message said a text keeps links, so the way out was unclear. On your site a link in a text takes the text's look, with no line, so its underline is a text mark: the message now names it, a text style `Marks/Link` with Underline in the text's font ([Messages](docs/guide/figma/messages.md)).

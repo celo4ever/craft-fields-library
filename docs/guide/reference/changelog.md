@@ -2,6 +2,14 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
+## 1.9.3 — 2026-12-13
+
+An import says how a Figma link keeps its underline, an icon from a Figma team library imports with its drawing, and a Figma webhook whose check fails for a moment is retried.
+
+- **An import says how a Figma link keeps its underline.** Figma underlines a link as you make it, and the import refused that underline with `contract.text_run` without saying how to keep it. On your site a link in a text takes the text's look, with no line, so its underline is a text mark. The message now names it: a text style `Marks/Link` with Underline, in the text's font. See [When an import stops](../figma/messages.md).
+- **An icon from a team library imports with its drawing.** The importer drew every icon from its component. A library's icon has its component in the library's file, so Figma returned no drawing and the build stopped. It now draws such an icon from one of its instances in your file, one drawn as its component draws it. `contract.icon` says when every instance is hidden or none is drawn that way. See [When an import stops](../figma/messages.md).
+- **A Figma webhook whose check fails for a moment is retried.** When Figma's rate limit, an error on Figma's side or a lost connection failed a webhook's check, the import line stayed behind until the next edit or a **Check Figma**. The site now tries again 1, 5 and 30 minutes later through Craft's queue, or after the wait Figma asks for. A refusal, such as an expired token, is logged and not retried. See [Review an import](../figma/reviewing.md).
+
 ## 1.9.2 — 2026-12-13
 
 A Figma import keeps a fixed height inside a column, `skills/install` updates the skills you never changed, and a motion that plays When in view waits for the visitor on a slow connection too.
