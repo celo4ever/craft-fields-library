@@ -478,6 +478,50 @@ describe('a sync', function () {
             ->and($tables->of(LineStore::ITEMS))->toBe([]);
     });
 
+    it('says whether a sync Figma failed is worth trying again: its Retry-After, or 0, for a failure that passes (a 429, a 5xx, no answer), none for one that stays (F17)', function () {
+        [$api] = fl_ln_api();
+        $failing = static fn (\RuntimeException $failure): \celo4ever\fieldslibrary\figma\extract\FigmaSource => new class ($failure) implements \celo4ever\fieldslibrary\figma\extract\FigmaSource {
+            // Pre:  none
+            // Post: every read throws $failure
+            public function __construct(private readonly \RuntimeException $failure)
+            {
+            }
+
+            public function nodes(string $fileKey, array $ids): array
+            {
+                throw $this->failure;
+            }
+
+            public function images(string $fileKey, array $ids, float $scale): array
+            {
+                throw $this->failure;
+            }
+
+            public function svgs(string $fileKey, array $ids): array
+            {
+                throw $this->failure;
+            }
+
+            public function fills(string $fileKey, array $refs): array
+            {
+                throw $this->failure;
+            }
+
+            public function file(string $fileKey, int $depth): array
+            {
+                throw $this->failure;
+            }
+        };
+        $refusal = static fn (int $status, ?int $retryAfter = null): \celo4ever\fieldslibrary\figma\extract\FigmaRefusal => new \celo4ever\fieldslibrary\figma\extract\FigmaRefusal("Figma answered {$status}.", $status, 'file_content:read', $retryAfter);
+        $said = static fn (\celo4ever\fieldslibrary\presets\Outcome $outcome): mixed => is_array($outcome->data) && array_key_exists('retry', $outcome->data) ? $outcome->data['retry'] : 'absent';
+        $retry = static fn (\RuntimeException $failure): mixed => $said($api->sync(FL_LN_FILE, static fn () => $failing($failure), 7));
+        $noAnswer = new \RuntimeException('Figma API request on the file ' . FL_LN_FILE . ' failed: cURL error 28.', 0, new \GuzzleHttp\Exception\ConnectException('cURL error 28', new \GuzzleHttp\Psr7\Request('GET', 'https://api.figma.com/v1/files/' . FL_LN_FILE)));
+
+        expect([$retry($refusal(429, 30)), $retry($refusal(429)), $retry($refusal(503)), $retry($noAnswer)])->toBe([30, 0, 0, 0])
+            ->and([$retry($refusal(403)), $retry($refusal(404)), $retry(new \celo4ever\fieldslibrary\figma\extract\FigmaTooLarge('Too large.')), $retry(new \RuntimeException('Figma answered the file without its document.'))])->toBe([null, null, null, null])
+            ->and($said($api->sync(FL_LN_FILE, static fn () => throw new \RuntimeException('FIGMA_TOKEN is not set.'), 7)))->toBeNull();
+    });
+
     it('reads only the site\'s files: one no import comes from and the line holds nothing of is refused (404), Figma not asked', function () {
         [$api, , $tables] = fl_ln_api();
         $source = fl_ln_sync_source();

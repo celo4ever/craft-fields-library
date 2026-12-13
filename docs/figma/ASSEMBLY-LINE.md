@@ -542,15 +542,32 @@ file as «Check Figma» does: nobody has to ask.
 2. **The receiver:** `POST actions/fields-library/webhooks/figma` (`controllers\WebhooksController`).
    - **The proof:** it is anonymous and without CSRF, so the event's `passcode` is the only proof. The passcode derives
      from the site's security key (`Webhooks::passcode()`, an HMAC), so nothing is stored. An event without it gets 403.
-   - **The answer:** 200 before syncing (`Response::sendAndClose()`), so Figma does not wait.
-   - **The sync:** `LineApi::sync()`, recorded as made by «Figma webhook», which the history names.
+   - **The answer:** 200 before syncing (`Response::sendAndClose()`), so Figma does not wait, nor retries the event.
+   - **The sync:** `LineApi::sync()` through `figma\sync\WebhookRetry::sync()`, recorded as made by «Figma webhook»,
+     which the history names.
    - **No worker waits on another's sync** (`figma\sync\WebhookSyncs`, 2026-10-28, SECURITY-REVIEW-2026-10.md F11).
      - **An event** leaves its arrival as the file's pending mark and tries the file's lock without waiting. When a sync
        is running, its request syncs again for the event, and this one's worker is free at once.
-     - **The holder** syncs while a mark is later than its last start, each sync of a file at least
+     - **The holder** syncs while a mark is later than the start of its last sync that went well, each sync of a file at least
        `WebhookSyncs::PER_CALL` (7.5 s) per Figma call the last one made after it, `WebhookSyncs::INTERVAL` (15 s)
        for a sync's two calls: 8 calls a minute at most, within Tier 1 (10 a minute).
      - **An event a sync begun after it already covers** syncs nothing.
+     - **A sync that fails covers nothing** (2026-12-13, roadmap #205 F17): the start that covers events is the last
+       sync's that went well (the cache's `synced`), the last start of any sync (`began`) still spacing the calls, so
+       its events stay pending, and the holder stops.
+   - **A retry when a sync fails for a moment** (2026-12-13, F17). Figma has its 200 already, so the site retries.
+     - **What passes** (`LineApi::retry()`, the failed sync's `data.retry`, which the CP's answer carries too): Figma's rate limit (429, its `Retry-After`), an
+       error of its own (5xx), a request that got no answer. A refusal (403, 404), a file too large or an answer the
+       sync cannot read stays until someone acts, and is not retried.
+     - **The job:** `WebhookRetry`, a Craft queue job, syncs again through `WebhookSyncs`, so a sync that went well
+       meanwhile leaves it nothing to ask Figma. Its delays are 1, 5 and 30 minutes, or Figma's longer `Retry-After`
+       (`WebhookRetry::delay()`); past a `Retry-After` of an hour or a third retry it gives up, and the log names
+       «Check Figma».
+     - **One chain per file:** the receiver queues none while a file's mark (`…:retry`, `WebhookRetry::MARK_TTL`,
+       longer than the longest chain, so a crashed job frees it) says one waits; each retry sets it again, and clears
+       it when it syncs, fails for good or gives up.
+     - **When it runs:** Craft runs its queue after a CP request by default, so a site whose CP nobody opens retries at
+       the next visit; a queue worker (`craft queue/listen`) runs it on time. The first sync stays in the request.
      - **Measured on Area:** five signed events 0.2 s apart got 200 in about 20 ms each and made two syncs, four logged
        «a sync of the file is running».
    - **The log:** Craft logs a request's raw body as its context, redacting by `Security::$sensitiveKeywords`, and its
@@ -654,4 +671,4 @@ file as «Check Figma» does: nobody has to ask.
    - a CP view of the webhooks;
    - team or project webhooks;
    - `FILE_COMMENT`;
-   - a queue: the sync runs in the request, after the answer.
+   - a queue for the first sync: it runs in the request, after the answer; only a retry is queued (F17).
