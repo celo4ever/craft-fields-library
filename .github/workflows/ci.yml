@@ -45,6 +45,9 @@ jobs:
       - uses: ramsey/composer-install@v4
         with:
           dependency-versions: ${{ matrix.dependencies }}
+      # Composer exits 0 when it aborts a package's extraction, so a job could run without a package it claims to test.
+      - name: Composer installed every locked package
+        run: composer install --dry-run --no-progress 2>&1 | tee /dev/stderr | grep -q 'Nothing to install, update or remove'
       - run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
       - run: vendor/bin/pest
 
