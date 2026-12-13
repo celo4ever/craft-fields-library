@@ -563,9 +563,12 @@ file as «Check Figma» does: nobody has to ask.
        meanwhile leaves it nothing to ask Figma. Its delays are 1, 5 and 30 minutes, or Figma's longer `Retry-After`
        (`WebhookRetry::delay()`); past a `Retry-After` of an hour or a third retry it gives up, and the log names
        «Check Figma».
-     - **One chain per file:** the receiver queues none while a file's mark (`…:retry`, `WebhookRetry::MARK_TTL`,
+     - **One chain per file** (`WebhookRetry::chain()`, which takes the cache, the queue and the log, so a test pins
+       each of its decisions): the receiver queues none while a file's mark (`…:retry`, `WebhookRetry::MARK_TTL`,
        longer than the longest chain, so a crashed job frees it) says one waits; each retry sets it again, and clears
-       it when it syncs, fails for good or gives up.
+       it when it syncs, fails for good or gives up. One race is left: a retry that finds the receiver holding the
+       file's lock leaves the sync to it and clears the mark at once, so a receiver whose sync fails in that same
+       instant, finding the mark before it is cleared, queues nothing; the next event or «Check Figma» syncs the file.
      - **When it runs:** Craft runs its queue after a CP request by default, so a site whose CP nobody opens retries at
        the next visit; a queue worker (`craft queue/listen`) runs it on time. The first sync stays in the request.
      - **Measured on Area:** five signed events 0.2 s apart got 200 in about 20 ms each and made two syncs, four logged
