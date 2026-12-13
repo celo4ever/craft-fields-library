@@ -20,7 +20,8 @@
     "craftcms/phpstan": "dev-main",
     "pestphp/pest": "^4.7.8",
     "phpstan/phpstan": "^2.3",
-    "verbb/formie": "^4.0.5"
+    "verbb/formie": "^4.0.5",
+    "yiisoft/yii2-composer": "^2.0.10"
   },
   "suggest": {
     "craftcms/ckeditor": "Formatting, links and the Brand's text marks in the rich text and inline text fields (^5.6.1); without it they are plain text",
