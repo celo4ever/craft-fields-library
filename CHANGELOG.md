@@ -7,6 +7,9 @@
 ### Changed
 - **An import says how a Figma link keeps its underline.** Figma underlines a link as you make it, and the import refused that underline with `contract.text_run`, whose message said a text keeps links, so the way out was unclear. On your site a link in a text takes the text's look, with no line, so its underline is a text mark: the message now names it, a text style `Marks/Link` with Underline in the text's font ([Messages](docs/guide/figma/messages.md)).
 
+### Fixed
+- **A Figma icon from a team library imports with its drawing.** The importer drew every icon from its component, which for a library's icon lives in the library's file, so Figma returned no drawing and the build stopped, telling you to pull again, which never helped. It now draws such an icon from one of its instances in your file, choosing one drawn as its component draws it, and `contract.icon` says when every instance is hidden or none is drawn that way. An icon declared with `role: icon` in an import's `overrides.json` now gets its drawing too ([Messages](docs/guide/figma/messages.md)).
+
 ## 1.9.2 - 2026-12-13
 
 ### Fixed

@@ -280,7 +280,7 @@ describe('extract', function () {
             ->and([$tree['children'][0]['gridRowAnchorIndex'], $tree['children'][0]['gridColumnAnchorIndex'], $tree['children'][0]['targetAspectRatio']])->toBe([0, 1, ['x' => 4, 'y' => 3]]);
     });
 
-    it('keeps the descriptions of the components and sets the variants use, a library\'s too, where they declare themselves to the CMS', function () {
+    it('keeps the descriptions of the components and sets the variants use, a library\'s too, marked remote, where they declare themselves to the CMS', function () {
         $section = fl_fg_node('COMPONENT', 'Section', [], [fl_fg_node('INSTANCE', 'CTA', ['componentId' => 'c:1']), fl_fg_node('INSTANCE', 'Arrow', ['componentId' => 'c:2']), fl_fg_node('INSTANCE', 'More', ['componentId' => 'c:3'])]);
         $payload = ['nodes' => [$section['id'] => ['document' => $section,
             'components' => [
@@ -296,9 +296,9 @@ describe('extract', function () {
         expect($snapshot['components'])->toBe([
             'c:1' => ['name' => 'Style=Primary', 'set' => 's:1'],
             'c:2' => ['name' => 'Icon / Arrow', 'set' => null, 'description' => 'An arrow.'],
-            'c:3' => ['name' => 'Style=Default', 'set' => 's:2'],
+            'c:3' => ['name' => 'Style=Default', 'set' => 's:2', 'remote' => true],
         ])
-            ->and($snapshot['componentSets'])->toBe(['s:1' => ['name' => 'Button', 'description' => "CMS: button\n"], 's:2' => ['name' => 'Text link', 'description' => 'CMS: link']])
+            ->and($snapshot['componentSets'])->toBe(['s:1' => ['name' => 'Button', 'description' => "CMS: button\n"], 's:2' => ['name' => 'Text link', 'description' => 'CMS: link', 'remote' => true]])
             ->and($hover['componentSets'])->toBe(['s:9' => ['name' => 'Pill', 'description' => 'CMS: button']])
             ->and(\celo4ever\fieldslibrary\figma\interpret\Layers::instance(['componentId' => 'c:3'], $snapshot))->toBe(['componentId' => 'c:3', 'component' => 'Style=Default', 'set' => 'Text link', 'cms' => 'link']);
     });
@@ -4617,6 +4617,95 @@ describe('icons (C15) and switched-off layers (C3)', function () use ($text) {
             ->and($pulled['icons'])->toBe(['c:check' => 'icons/c-check.svg', 'c:cross' => 'icons/c-cross.svg'])
             ->and(file_get_contents($workspace->path('icons/c-check.svg')))->toBe($svg)
             ->and(array_values(array_filter($source->calls, static fn (array $c): bool => $c[0] === 'svgs')))->toBe([['svgs', 'k', ['c:check', 'c:cross']]]);
+    });
+
+    // Pre:  $tree is a component's REST node using the test's local icons and $library's, a team library's components
+    //       ({name, description}); $svgs maps a node id to its SVG as Figma draws it; $iconNodes as Extractor::extract()
+    // Post: returns [the pulled snapshot, its workspace, the ids Extract asked Figma to draw]
+    $pull = static function (array $tree, array $library, array $svgs, array $iconNodes = []) use ($components): array {
+        $local = array_map(static fn (array $c): array => ['name' => $c['name'], 'description' => $c['description'] ?? '', 'remote' => false], $components);
+        $remote = array_map(static fn (array $c): array => $c + ['remote' => true], $library);
+        $source = new FlFgSource(['9:1' => ['document' => $tree, 'components' => $local + $remote, 'componentSets' => []]], [], 'k', $svgs);
+        $workspace = new \celo4ever\fieldslibrary\figma\toolkit\Workspace(fl_fg_temp());
+        $pulled = (new \celo4ever\fieldslibrary\figma\extract\Extractor($source))->extract('k', '9:1', $workspace, $iconNodes);
+        $asked = array_values(array_filter($source->calls, static fn (array $c): bool => $c[0] === 'svgs'));
+
+        return [$pulled, $workspace, array_merge([], ...array_column($asked, 2))];
+    };
+    $library = ['c:arrow' => ['name' => 'Arrow icon', 'description' => 'CMS: icon']];
+
+    it('keeps which components and sets live in a team library, and says nothing of a local one (F13)', function () use ($icon) {
+        $tree = fl_fg_node('COMPONENT', 'Row', ['layoutMode' => 'HORIZONTAL'], [$icon('Arrow', 'c:arrow'), $icon('Check', 'c:check')]);
+        $entries = ['9:1' => ['document' => $tree, 'componentSets' => ['s:arrows' => ['name' => 'Arrows', 'description' => 'CMS: icon', 'remote' => true]], 'components' => [
+            'c:arrow' => ['name' => 'Direction=Right', 'description' => '', 'componentSetId' => 's:arrows', 'remote' => true],
+            'c:check' => ['name' => 'Check icon', 'description' => 'CMS: icon', 'remote' => false],
+        ]]];
+        $snapshot = SnapshotBuilder::build((new FlFgSource($entries))->nodes('k', ['9:1']), 'k', '9:1');
+
+        expect($snapshot['components'])->toBe(['c:arrow' => ['name' => 'Direction=Right', 'set' => 's:arrows', 'remote' => true], 'c:check' => ['name' => 'Check icon', 'set' => null, 'description' => 'CMS: icon']])
+            ->and($snapshot['componentSets'])->toBe(['s:arrows' => ['name' => 'Arrows', 'description' => 'CMS: icon', 'remote' => true]]);
+    });
+
+    it('draws a team library\'s icon from an instance in the file that draws it as its component does: not turned or flipped, its layers changed in colour only (F13)', function () use ($icon, $svg, $pull, $library) {
+        $flipped = $icon('Flipped', 'c:arrow', ['relativeTransform' => [[-1, 0, 14], [0, 1, 0]]]);
+        $hidden = $icon('Hidden', 'c:arrow', ['visible' => false]);
+        $kept = $icon('Kept', 'c:arrow', ['relativeTransform' => [[1, 0, 40], [0, 1, 0]]]);
+        $kept['overrides'] = [['id' => $kept['id'], 'overriddenFields' => ['name', 'width', 'height']], ['id' => $kept['children'][0]['id'], 'overriddenFields' => ['strokes', 'fills']]];
+        $tree = fl_fg_node('COMPONENT', 'Row', ['layoutMode' => 'HORIZONTAL'], [$icon('Check', 'c:check'), $flipped, $hidden, $kept]);
+        [$pulled, $workspace, $asked] = $pull($tree, $library, ['c:check' => $svg, $kept['id'] => '<svg kept/>', $flipped['id'] => '<svg flipped/>']);
+
+        expect($asked)->toBe(['c:check', $kept['id']])
+            ->and($pulled['icons'])->toBe(['c:check' => 'icons/c-check.svg', 'c:arrow' => 'icons/c-arrow.svg'])
+            ->and(file_get_contents($workspace->path('icons/c-arrow.svg')))->toBe('<svg kept/>')
+            ->and($pulled['iconInstances'])->toBe(['c:arrow' => ['node' => $kept['id'], 'changes' => []]]);
+    });
+
+    it('draws a team library\'s icon from its least changed instance when none draws it as its component does, and warns which (F13, contract.icon)', function () use ($icon, $pull, $library, $components) {
+        $turned = $icon('Turned', 'c:arrow', ['relativeTransform' => [[0, -1, 14], [1, 0, 0]]]);
+        $turned['overrides'] = [['id' => $turned['children'][0]['id'], 'overriddenFields' => ['strokeWeight']]];
+        $emptied = $icon('Emptied', 'c:arrow');
+        $emptied['children'][0]['visible'] = false;
+        $emptied['overrides'] = [['id' => $emptied['children'][0]['id'], 'overriddenFields' => ['visible']]];
+        $tree = fl_fg_node('COMPONENT', 'Row', ['layoutMode' => 'HORIZONTAL'], [$turned, $emptied]);
+        [$pulled, , $asked] = $pull($tree, $library, [$emptied['id'] => '<svg emptied/>']);
+        $snapshot = fl_fg_snap($tree, $components + ['c:arrow' => $library['c:arrow'] + ['set' => null, 'remote' => true]]);
+        $snapshot['icons'] = $pulled['icons'];
+        $snapshot['iconInstances'] = $pulled['iconInstances'];
+        $issues = array_values(array_filter((new ContractValidator())->validate($snapshot), static fn (array $i): bool => $i['code'] === 'contract.icon'));
+
+        expect($asked)->toBe([$emptied['id']])
+            ->and($pulled['iconInstances'])->toBe(['c:arrow' => ['node' => $emptied['id'], 'changes' => ['overrides visible on “Vector”']]])
+            ->and(array_column($issues, 'message'))->toBe(['C15 · S6: “Emptied”, an icon of “Arrow icon” from a team library, overrides visible on “Vector”: Figma draws a team library\'s icon from an instance in this file, and no instance here draws it as its component does, so the CMS draws it as “Emptied” shows it.'])
+            ->and($issues[0]['severity'])->toBe('warning')
+            ->and($issues[0]['data']['fix'])->toBe('Place one instance of the icon “Arrow icon” that draws it as its component does, not turned or flipped and with no override on its layers but their colour, and pull again.');
+    });
+
+    it('gives a team library\'s icon no drawing when every instance of it is hidden, which Figma does not draw, and says how to show one (F13, contract.icon)', function () use ($icon, $pull, $library, $components) {
+        $hidden = $icon('Arrow', 'c:arrow', ['visible' => false]);
+        $tree = fl_fg_node('COMPONENT', 'Row', ['layoutMode' => 'HORIZONTAL'], [$hidden]);
+        [$pulled, , $asked] = $pull($tree, $library, []);
+        $snapshot = fl_fg_snap($tree, $components + ['c:arrow' => $library['c:arrow'] + ['set' => null, 'remote' => true]]);
+        $snapshot['icons'] = $pulled['icons'] ?? [];
+        $issues = array_values(array_filter((new ContractValidator())->validate($snapshot), static fn (array $i): bool => $i['code'] === 'contract.icon'));
+
+        expect($asked)->toBe([])
+            ->and($pulled['icons'] ?? [])->toBe([])
+            ->and($pulled['iconInstances'] ?? [])->toBe([])
+            ->and(array_column($issues, 'message'))->toBe(['C15 · S6: “Arrow”, an icon of “Arrow icon” from a team library, is hidden, and so is every other instance of it here: Figma draws a team library\'s icon from an instance in this file, and only a visible one, so the build has no drawing for it.'])
+            ->and($issues[0]['severity'])->toBe('error')
+            ->and($issues[0]['data']['fix'])->toBe('Show one instance of the icon “Arrow icon” in a version, for example with its boolean property on, and pull again.');
+    });
+
+    it('draws an icon the import\'s overrides declare, a local one from its component and a team library\'s from its instance, keeping the drawings in the order Figma answers (F13)', function () use ($icon, $pull) {
+        $local = $icon('Star', 'c:star');
+        $remote = $icon('Heart', 'c:heart');
+        $tree = fl_fg_node('COMPONENT', 'Row', ['layoutMode' => 'HORIZONTAL'], [$local, $remote]);
+        $library = ['c:heart' => ['name' => 'Heart', 'description' => '']];
+        [$pulled, , $asked] = $pull($tree, $library + ['c:star' => ['name' => 'Star', 'description' => '', 'remote' => false]], [$remote['id'] => '<svg heart/>', 'c:star' => '<svg star/>'], [$local['id'], $remote['id']]);
+
+        expect(Pipeline::iconNodes(['interpret' => ['nodes' => [$local['id'] => ['role' => 'icon'], $remote['id'] => ['role' => 'icon'], '7:7' => ['role' => 'container']]]]))->toBe([$local['id'], $remote['id']])
+            ->and($asked)->toBe(['c:star', $remote['id']])
+            ->and($pulled['icons'])->toBe(['c:heart' => 'icons/c-heart.svg', 'c:star' => 'icons/c-star.svg']);
     });
 
     it('draws an icon inline in its colour and size, with no field, a switched-off one kept for its switch', function () use ($icon, $components, $definitions, $text, $svg) {

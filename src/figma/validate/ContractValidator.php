@@ -741,7 +741,8 @@ final class ContractValidator
     //       drawing paints more than one colour, by value (a variable and its own hex are one): the CMS draws an
     //       icon in its element's one colour (currentColor), so every colour but one would be lost; and contract.icon,
     //       an error, for one that holds an image fill, which its SVG cannot carry (Icons::normalize()), so the build
-    //       refuses it (PackageBuilder::build()). A text inside it is Figma's to outline on export, and draws
+    //       refuses it (PackageBuilder::build()). A text inside it is Figma's to outline on export, and draws. A team
+    //       library's icon is libraryIcon()'s too
     private function icons(array $layers, string $version): void
     {
         foreach ($layers as $entry) {
@@ -773,6 +774,9 @@ final class ContractValidator
             }
             $layer = self::path($entry['path']) ?: (string) $node['name'];
             $icon = $this->componentName($node);
+            if (($this->snapshot['components'][(string) $node['componentId']]['remote'] ?? false) === true) {
+                $this->libraryIcon($entry, $layer, $icon, $version);
+            }
             if ($images !== []) {
                 // Its SVG then holds an <image>, which Icons::normalize() refuses, and the build stops on the icon.
                 $this->find("icon-image:{$icon}", $version, [
@@ -790,6 +794,35 @@ final class ContractValidator
                 'message' => sprintf('“%s”{in}, an icon of “%s”, paints %d colours: the CMS draws an icon in one colour, its element\'s, so the others would be lost. Draw it in one colour, or make it an image.', $layer, $icon, count($colours)),
                 'fix' => "Draw the icon “{$icon}” in one colour (one colour variable for every vector), or make it an image.",
                 'figmaId' => $entry['component'] === null ? (string) $node['id'] : null,
+            ]);
+        }
+    }
+
+    // Pre:  $entry is a layer (layers()) of an instance of a team library's icon component, labelled $layer, the icon
+    //       named $icon, in version $version
+    // Post: records contract.icon (C15 · S6), an error, when Extract found no instance of the icon Figma can draw
+    //       (no 'iconInstances' entry, Extractor::drawnFrom(): every instance hidden), so the build has no drawing
+    //       for it; and a warning on the instance it drew the icon from, when that instance draws it otherwise than
+    //       its component (its changes), since every instance of the icon then draws as that one
+    private function libraryIcon(array $entry, string $layer, string $icon, string $version): void
+    {
+        $node = $entry['node'];
+        $component = (string) $node['componentId'];
+        $from = $this->snapshot['iconInstances'][$component] ?? null;
+        $figmaId = $entry['component'] === null ? (string) $node['id'] : null;
+        if ($from === null) {
+            $this->find("icon-hidden:{$component}", $version, [
+                'code' => 'icon', 'rule' => 'C15', 'step' => 'S6', 'severity' => Issues::ERROR,
+                'message' => sprintf('“%s”{in}, an icon of “%s” from a team library, is hidden, and so is every other instance of it here: Figma draws a team library\'s icon from an instance in this file, and only a visible one, so the build has no drawing for it.', $layer, $icon),
+                'fix' => "Show one instance of the icon “{$icon}” in a version, for example with its boolean property on, and pull again.",
+                'figmaId' => $figmaId,
+            ]);
+        } elseif ($from['node'] === (string) $node['id'] && $from['changes'] !== []) {
+            $this->find("icon-instance:{$component}", $version, [
+                'code' => 'icon', 'rule' => 'C15', 'step' => 'S6', 'severity' => Issues::WARNING,
+                'message' => sprintf('“%s”{in}, an icon of “%s” from a team library, %s: Figma draws a team library\'s icon from an instance in this file, and no instance here draws it as its component does, so the CMS draws it as “%s” shows it.', $layer, $icon, implode(' and ', $from['changes']), $layer),
+                'fix' => "Place one instance of the icon “{$icon}” that draws it as its component does, not turned or flipped and with no override on its layers but their colour, and pull again.",
+                'figmaId' => $figmaId,
             ]);
         }
     }

@@ -63,6 +63,16 @@ final class Pipeline
         return is_array($presets) ? array_keys(array_filter($presets, static fn (mixed $preset): bool => is_array($preset) && ($preset['drop'] ?? false) === true)) : [];
     }
 
+    // Pre:  $overrides is a figma-overrides@1 document or []
+    // Post: returns the Figma ids of the layers it declares icons (interpret.nodes.<id>.role icon), which Extract
+    //       draws as it draws a declared icon's component (Extractor::extract())
+    public static function iconNodes(array $overrides): array
+    {
+        $nodes = $overrides['interpret']['nodes'] ?? [];
+
+        return is_array($nodes) ? array_map('strval', array_keys(array_filter($nodes, static fn (mixed $node): bool => is_array($node) && ($node['role'] ?? null) === 'icon'))) : [];
+    }
+
     // Pre:  none
     // Post: returns the presets of the figma.lock.json at $path (handle => {<breakpoint>: variant node id}), the handles
     //       an import's presets already have, or [] when there is none or it does not read

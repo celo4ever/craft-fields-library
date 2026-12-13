@@ -151,7 +151,9 @@ A layer is a mask. The site renders no masks, so it would show as a shape over t
 
 An icon holds an image fill, which its SVG can't carry, so the build can't render it. It's a warning when an icon has more than one colour, because the site renders an icon in its element's single colour and the other colours would be lost.
 
-**Fix it in Figma:** draw the icon in one colour with vectors only, flatten any image inside it into vectors, or use an image instead of an icon.
+**Fix it in Figma:** draw the icon in one colour with vectors only, flatten any image inside it into vectors, or use an image instead of an icon. For an icon from a team library, show one instance of it in a version, drawn as its component draws it.
+
+**An icon from a team library.** Its component lives in the library's file, not yours, so the importer draws it from one of its instances in your file, which Figma draws only when it's visible. It's an error when every instance of it is hidden, because the build then has no drawing for it. It's a warning when no instance draws it as its component does, because it's turned, flipped or has a layer overridden in more than its colour: the site then draws every instance of it the way that one looks.
 
 ### `contract.menu`
 

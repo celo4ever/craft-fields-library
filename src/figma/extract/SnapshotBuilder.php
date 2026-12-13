@@ -296,15 +296,17 @@ final class SnapshotBuilder
 
     // Pre:  $components is the payload entry's components map (the file's own components and the libraries' it
     //       uses, which REST lists alike)
-    // Post: returns id => {name, set, description?} (set: the component set id, or null), the description when
-    //       it is not empty: where a standalone component declares itself to the CMS (CMS: button, CmsDeclaration)
+    // Post: returns id => {name, set, description?, remote?} (set: the component set id, or null), the description
+    //       when it is not empty: where a standalone component declares itself to the CMS (CMS: button,
+    //       CmsDeclaration); remote true for a library's, which is no node of this file (absent for the file's own,
+    //       so a file without one keeps its snapshot)
     private static function components(mixed $components): array
     {
         $out = [];
         foreach (is_array($components) ? $components : [] as $id => $component) {
             if (is_array($component)) {
                 $set = $component['componentSetId'] ?? null;
-                $out[(string) $id] = ['name' => Naming::line((string) ($component['name'] ?? '')), 'set' => is_string($set) && $set !== '' ? $set : null] + self::description($component);
+                $out[(string) $id] = ['name' => Naming::line((string) ($component['name'] ?? '')), 'set' => is_string($set) && $set !== '' ? $set : null] + self::description($component) + self::remote($component);
             }
         }
 
@@ -312,14 +314,14 @@ final class SnapshotBuilder
     }
 
     // Pre:  $sets is the payload entry's componentSets map
-    // Post: returns id => {name, description?}, the description when it is not empty: where a set declares its
-    //       variants to the CMS (CMS: button, CMS: link)
+    // Post: returns id => {name, description?, remote?}, the description when it is not empty: where a set declares
+    //       its variants to the CMS (CMS: button, CMS: link); remote as components()'
     private static function componentSets(mixed $sets): array
     {
         $out = [];
         foreach (is_array($sets) ? $sets : [] as $id => $set) {
             if (is_array($set)) {
-                $out[(string) $id] = ['name' => Naming::line((string) ($set['name'] ?? ''))] + self::description($set);
+                $out[(string) $id] = ['name' => Naming::line((string) ($set['name'] ?? ''))] + self::description($set) + self::remote($set);
             }
         }
 
@@ -333,5 +335,12 @@ final class SnapshotBuilder
         $description = $entry['description'] ?? null;
 
         return is_string($description) && trim($description) !== '' ? ['description' => $description] : [];
+    }
+
+    // Pre:  $entry is a components or componentSets entry of a REST payload
+    // Post: returns ['remote' => true] when it lives in a team library, not in this file, else []
+    private static function remote(array $entry): array
+    {
+        return ($entry['remote'] ?? false) === true ? ['remote' => true] : [];
     }
 }
