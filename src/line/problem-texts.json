@@ -31,7 +31,7 @@
     },
     "contract.icon": {
         "what": "An icon holds an image fill, which its SVG can't carry, so the build can't render it.",
-        "fix": "Draw the icon in one colour with vectors only, flatten any image inside it into vectors, or use an image instead of an icon.",
+        "fix": "Draw the icon in one colour with vectors only, flatten any image inside it into vectors, or use an image instead of an icon. For an icon from a team library, show one instance of it in a version, drawn as its component draws it.",
         "warning": "It's a warning when an icon has more than one colour, because the site renders an icon in its element's single colour and the other colours would be lost."
     },
     "contract.landmark": {

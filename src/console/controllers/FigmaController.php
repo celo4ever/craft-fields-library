@@ -360,8 +360,9 @@ class FigmaController extends Controller
     }
 
     // Pre:  $source addresses a Figma node
-    // Post: the workspace of the set's handle (--handle, else the one its Figma name gives) holds its snapshot, and
-    //       the set's variants are printed, with a warning when the set is imported already under other handles
+    // Post: the workspace of the set's handle (--handle, else the one its Figma name gives) holds its snapshot, with
+    //       the drawing of every icon its components declare or its package's overrides.json does (Pipeline::iconNodes()),
+    //       and the set's variants are printed, with a warning when the set is imported already under other handles
     //       (Rebuild::importedAs()); the import line takes the fingerprint it read (Line::recordPull()); returns
     //       {handle, snapshot, workspace}, or null after printing why, with $exit DATAERR (a bad address, a bad
     //       handle, or one whose package imports another set: Rebuild::setProblem()) or UNAVAILABLE (Figma could not
@@ -382,7 +383,8 @@ class FigmaController extends Controller
             }
             $others = $rebuild->importedAs($address['fileKey'], $address['nodeId'], $handle);
             $workspace = Workspace::forHandle($handle);
-            $snapshot = (new Extractor($figma))->extract($address['fileKey'], $address['nodeId'], $workspace);
+            $iconNodes = Pipeline::iconNodes(Pipeline::overrides($rebuild->dir($handle) . '/overrides.json'));
+            $snapshot = (new Extractor($figma))->extract($address['fileKey'], $address['nodeId'], $workspace, $iconNodes);
         } catch (\InvalidArgumentException $e) {
             $this->stderr($e->getMessage() . "\n", Console::FG_RED);
             $exit = ExitCode::DATAERR;
