@@ -41,6 +41,53 @@ final class FlWsMutex extends Mutex
     }
 }
 
+/**
+ * A cache in memory that records how long each value it is given lives.
+ */
+final class FlWrCache extends ArrayCache
+{
+    /** @var list<int> */
+    public array $durations = [];
+
+    // Pre:  none
+    // Post: stores the value as ArrayCache does, its duration recorded
+    protected function setValue($key, $value, $duration): bool
+    {
+        $this->durations[] = $duration;
+
+        return parent::setValue($key, $value, $duration);
+    }
+}
+
+// Pre:  a sync of file K for an event at time 100, $attempt 0 the receiver's or a retry's number, was handled: $done
+//       WebhookSyncs::handle()'s answer, $retry LineApi::retry() of its failure; $marked whether a chain's mark is set
+// Post: returns what WebhookRetry::chain() leaves: the mark, the durations it was set for, the jobs queued (each its
+//       attempt, delay, file, event and arrival) and the lines logged (each its level and line)
+function fl_wr_chain(int $attempt, bool $done, ?int $retry, bool $marked): array
+{
+    $cache = new FlWrCache();
+    $mark = 'fields-library:figma-sync:K:retry';
+    if ($marked) {
+        $cache->set($mark, true);
+        $cache->durations = [];
+    }
+    $queued = [];
+    $logged = [];
+    (new WebhookRetry(['fileKey' => 'K', 'event' => 'FILE_UPDATE', 'arrived' => 100.0, 'attempt' => $attempt]))->chain(
+        $done,
+        $retry,
+        $cache,
+        static function (WebhookRetry $job, int $delay) use (&$queued): void {
+            $queued[] = [$job->attempt, $delay, $job->fileKey, $job->event, $job->arrived];
+        },
+        static function (string $level, string $line) use (&$logged): void {
+            $logged[] = [$level, $line];
+        },
+    );
+
+    return ['marked' => $cache->exists($mark), 'durations' => $cache->durations, 'queued' => $queued, 'logged' => $logged];
+}
+
 // Pre:  $arrivals are the times other events of file F reach the site; $syncTakes how long a sync takes; $calls the
 //       Figma calls each sync says it made (null: it does not say)
 // Post: returns [the syncs' start times, the log lines, how long each handle() of an arrival took] after an event at
@@ -196,5 +243,65 @@ describe('the webhook receiver\'s syncs', function () {
             ->and([WebhookRetry::delay(1, 120), WebhookRetry::delay(3, 600), WebhookRetry::delay(1, 3600), WebhookRetry::delay(1, 3601)])->toBe([120, 1800, 3600, null])
             // One chain of retries per file: its mark outlives the longest chain, so a crashed job frees the file later.
             ->and(WebhookRetry::MARK_TTL)->toBeGreaterThan(3 * WebhookRetry::MAX_WAIT);
+    });
+
+    it('queue the first retry when the receiver\'s sync fails for a moment, marking the file\'s chain (F17)', function () {
+        expect(fl_wr_chain(0, false, 0, false))->toBe([
+            'marked' => true,
+            'durations' => [WebhookRetry::MARK_TTL],
+            'queued' => [[1, 60, 'K', 'FILE_UPDATE', 100.0]],
+            'logged' => [['info', 'Figma webhook FILE_UPDATE on K: retry 1 queued in 60 s.']],
+        ])
+            ->and(fl_wr_chain(0, false, 120, false)['queued'])->toBe([[1, 120, 'K', 'FILE_UPDATE', 100.0]]);
+    });
+
+    it('queue the next retry when a retry fails for a moment, its own chain\'s mark set again (F17)', function () {
+        expect(fl_wr_chain(1, false, 0, true))->toBe([
+            'marked' => true,
+            'durations' => [WebhookRetry::MARK_TTL],
+            'queued' => [[2, 300, 'K', 'FILE_UPDATE', 100.0]],
+            'logged' => [['info', 'Figma webhook FILE_UPDATE on K: retry 2 queued in 300 s.']],
+        ])
+            ->and(fl_wr_chain(2, false, 600, true)['queued'])->toBe([[3, 1800, 'K', 'FILE_UPDATE', 100.0]]);
+    });
+
+    it('queue nothing when the receiver\'s sync fails while a chain is marked: that chain syncs its event too (F17)', function () {
+        expect(fl_wr_chain(0, false, 0, true))->toBe([
+            'marked' => true,
+            'durations' => [],
+            'queued' => [],
+            'logged' => [['info', 'Figma webhook FILE_UPDATE on K: a retry of the file is queued already, and it syncs this event too.']],
+        ]);
+    });
+
+    it('give up after a third retry or a Retry-After over an hour, clearing the mark and naming «Check Figma» (F17)', function () {
+        expect(fl_wr_chain(3, false, 0, true))->toBe([
+            'marked' => false,
+            'durations' => [],
+            'queued' => [],
+            'logged' => [['warning', 'Figma webhook FILE_UPDATE on K: not retried, 3 retries failed: «Check Figma» on the file\'s Imports page syncs it.']],
+        ])
+            ->and(fl_wr_chain(1, false, 3601, true))->toBe([
+                'marked' => false,
+                'durations' => [],
+                'queued' => [],
+                'logged' => [['warning', 'Figma webhook FILE_UPDATE on K: not retried, Figma asks to wait 3601 s: «Check Figma» on the file\'s Imports page syncs it.']],
+            ])
+            ->and(fl_wr_chain(0, false, 3601, false)['queued'])->toBe([]);
+    });
+
+    it('end a chain when its retry syncs or fails for good, clearing the mark (F17)', function () {
+        $ended = ['marked' => false, 'durations' => [], 'queued' => [], 'logged' => []];
+
+        expect(fl_wr_chain(1, true, null, true))->toBe($ended)
+            ->and(fl_wr_chain(2, false, null, true))->toBe($ended);
+    });
+
+    it('leave a chain\'s mark alone when the receiver\'s sync goes well or fails for good (F17)', function () {
+        $left = ['marked' => true, 'durations' => [], 'queued' => [], 'logged' => []];
+
+        expect(fl_wr_chain(0, true, null, true))->toBe($left)
+            ->and(fl_wr_chain(0, false, null, true))->toBe($left)
+            ->and(fl_wr_chain(0, true, null, false))->toBe(['marked' => false] + $left);
     });
 });
