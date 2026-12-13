@@ -50,12 +50,21 @@ const FL_HMU_BUNDLES_2_18 = [
     'icon-slide' => '[&_svg]:transition-transform [&_svg]:duration-200 hover:[&_svg]:translate-x-1',
 ];
 
+// Pre:  $tokens are class tokens a value compiled to before 2026-12-13
+// Post: returns them as they compile since: an element's transition and its duration under motion-safe:, so a visitor
+//       who asks for reduced motion sees the change at once (docs/specs/A11Y.md)
+function fl_hmu_motion_safe(array $tokens): array
+{
+    return array_map(static fn (string $token): string => preg_match('/^(?:transition(?:-(?!none$).+)?|duration-.+)$/', $token) === 1 ? "motion-safe:{$token}" : $token, $tokens);
+}
+
 // Pre:  $group is hoverEffect, imageHoverEffect or linkHoverEffect; $value one of its pre-P7 values; $class what it
 //       compiled to then
-// Post: returns the sorted tokens it compiles to now: an animation P7 kept has today's tokens in place of its old ones
+// Post: returns the sorted tokens it compiles to now: an animation P7 kept has today's tokens in place of its old ones,
+//       and a transition is under motion-safe:
 function fl_hmu_expected(string $group, string $value, string $class): array
 {
-    $tokens = Compiler::splitTokens($class);
+    $tokens = fl_hmu_motion_safe(Compiler::splitTokens($class));
     if (isset(FL_HMU_BUNDLES_2_18[$value]) && $group !== 'imageHoverEffect') {
         $tokens = [...array_diff($tokens, Compiler::splitTokens(FL_HMU_BUNDLES_2_18[$value])), ...fl_hmu_tokens([$group => $value])];
     }
@@ -127,7 +136,7 @@ describe('upgradeStyle', function () {
 
     it('compiles a node that sets no transition of its own to the tokens it had, whatever else it sets', function () {
         $v1 = ['bgColor' => ['base' => 'primary-500', 'hover' => 'primary-600'], 'textColor' => 'white', 'cursor' => 'pointer'];
-        $before = [...Compiler::splitTokens(fl_hmu_compiler()->compileNode(['style' => $v1])), 'hover:-translate-y-0.5', 'hover:shadow-lg', 'transition-all', 'duration-200'];
+        $before = [...Compiler::splitTokens(fl_hmu_compiler()->compileNode(['style' => $v1])), 'hover:-translate-y-0.5', 'hover:shadow-lg', ...fl_hmu_motion_safe(['transition-all', 'duration-200'])];
         sort($before);
 
         expect(fl_hmu_tokens(HoverModelUpgrade::upgradeStyle([...$v1, 'hoverEffect' => 'lift'])))->toBe($before);

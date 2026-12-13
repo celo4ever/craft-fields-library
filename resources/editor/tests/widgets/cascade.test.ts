@@ -61,7 +61,7 @@ describe('prefixedClass (E26 copy)', () => {
     expect(prefixedClass('textColor', 'hover', 'white', registry)).toBe('hover:text-white');
     expect(prefixedClass('textColor', 'groupHover', 'white', registry)).toBe('group-hover/fl:text-white');
     expect(prefixedClass('fxDuration', 'base', '500', registry)).toBe('[--fl-fx-duration:500ms]');
-    expect(prefixedClass('hoverEffect', 'base', 'icon-slide', registry)?.split(' ')[0]).toBe('[&_svg]:transition-transform');
+    expect(prefixedClass('hoverEffect', 'base', 'icon-slide', registry)?.split(' ')[0]).toBe('motion-safe:[&_svg]:transition-transform');
     expect(prefixedClass('textAlign', 'md', 'nope', registry)).toBeNull();
     expect(prefixedClass('nope', 'md', 'center', registry)).toBeNull();
   });

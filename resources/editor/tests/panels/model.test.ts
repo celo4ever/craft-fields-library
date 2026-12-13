@@ -567,6 +567,10 @@ describe('panel helpers', () => {
     expect(component.get('textColor')).toEqual(['group-hover/fl:text-white']);
     expect(component.get('scale')).toEqual(['md:group-hover/fl:scale-110']);
     expect([...component.values()].flat()).not.toContain('group-hover:opacity-50');
+    const transitions = customTokens('duration-300 hover:transition-all delay-[250ms]', registry);
+    expect(transitions.get('transitionDuration')).toEqual(['duration-300']);
+    expect(transitions.get('transition')).toEqual(['hover:transition-all']);
+    expect(transitions.get('transitionDelay')).toEqual(['delay-[250ms]']);
   });
 
   it('marks the breakpoints where a node holds values', () => {

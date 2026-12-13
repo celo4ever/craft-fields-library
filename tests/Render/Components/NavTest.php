@@ -83,7 +83,7 @@ describe('nav in preview mode', function () {
             ->and($panel->getAttribute('data-fl-node'))->toBe('dropdownPanel')
             ->and($panel->hasAttribute('data-fl-open'))->toBeFalse()
             ->and($panel->hasAttribute('data-fl-closed'))->toBeFalse()
-            ->and(fl_rc_nav_tokens($panel->getAttribute('class')))->toContain('absolute', 'top-full', 'left-0', 'transition-all', 'duration-200', ...FL_RC_NAV_CLOSED)
+            ->and(fl_rc_nav_tokens($panel->getAttribute('class')))->toContain('absolute', 'top-full', 'left-0', 'motion-safe:transition-all', 'motion-safe:duration-200', ...FL_RC_NAV_CLOSED)
             ->and($x->query('//div[@data-fl-dropdown-panel]/a[@data-fl-node="dropdownLink"]')->length)->toBe(3)
             ->and($x->query("//{$ctaParent}/div[@data-fl-node='ctaWrap']/a[@data-fl-node='cta']")->length)->toBe(1)
             ->and($node('ctaWrap'))->toContain('hidden', 'md:flex')

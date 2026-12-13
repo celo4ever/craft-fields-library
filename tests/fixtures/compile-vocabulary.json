@@ -7749,15 +7749,15 @@
                 "universal": false,
                 "values": [
                     {
-                        "class": "relative overflow-hidden isolate before:absolute before:inset-0 before:-z-10 before:origin-[var(--fl-fx-origin,left)] before:scale-x-0 before:bg-[var(--fl-fx-fill,var(--fl-primary-600))] hover:before:scale-x-100 before:transition-all before:duration-[var(--fl-fx-duration,300ms)] before:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))]",
+                        "class": "relative overflow-hidden isolate before:absolute before:inset-0 before:-z-10 before:origin-[var(--fl-fx-origin,left)] before:scale-x-0 before:bg-[var(--fl-fx-fill,var(--fl-primary-600))] hover:before:scale-x-100 motion-safe:before:transition-all motion-safe:before:duration-[var(--fl-fx-duration,300ms)] before:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))]",
                         "value": "fill-slide"
                     },
                     {
-                        "class": "[&_svg]:transition-transform [&_svg]:duration-[var(--fl-fx-duration,200ms)] [&_svg]:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))] hover:[&_svg]:translate-x-[var(--fl-fx-distance,calc(var(--spacing)*1))]",
+                        "class": "motion-safe:[&_svg]:transition-transform motion-safe:[&_svg]:duration-[var(--fl-fx-duration,200ms)] [&_svg]:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))] hover:[&_svg]:translate-x-[var(--fl-fx-distance,calc(var(--spacing)*1))]",
                         "value": "icon-slide"
                     },
                     {
-                        "class": "fx-text-swap relative overflow-hidden [&>[data-fl-fx-layer]]:inline-flex [&>[data-fl-fx-layer]]:items-center [&>[data-fl-fx-layer]]:justify-center [&>[data-fl-fx-layer]]:gap-[var(--fl-fx-gap,calc(var(--spacing)*2))] [&>[data-fl-fx-layer]]:transition-transform [&>[data-fl-fx-layer]]:duration-[var(--fl-fx-duration,350ms)] [&>[data-fl-fx-layer]]:ease-[var(--fl-fx-ease,cubic-bezier(0.65,0,0.35,1))] [&>[data-fl-fx-layer=in]]:absolute [&>[data-fl-fx-layer=in]]:inset-0 [&>[data-fl-fx-layer=in]]:translate-y-full hover:[&>[data-fl-fx-layer=in]]:translate-y-0 hover:[&>[data-fl-fx-layer=out]]:-translate-y-(--fl-fx-travel)",
+                        "class": "fx-text-swap relative overflow-hidden [&>[data-fl-fx-layer]]:inline-flex [&>[data-fl-fx-layer]]:items-center [&>[data-fl-fx-layer]]:justify-center [&>[data-fl-fx-layer]]:gap-[var(--fl-fx-gap,calc(var(--spacing)*2))] motion-safe:[&>[data-fl-fx-layer]]:transition-transform motion-safe:[&>[data-fl-fx-layer]]:duration-[var(--fl-fx-duration,350ms)] [&>[data-fl-fx-layer]]:ease-[var(--fl-fx-ease,cubic-bezier(0.65,0,0.35,1))] [&>[data-fl-fx-layer=in]]:absolute [&>[data-fl-fx-layer=in]]:inset-0 [&>[data-fl-fx-layer=in]]:translate-y-full hover:[&>[data-fl-fx-layer=in]]:translate-y-0 hover:[&>[data-fl-fx-layer=out]]:-translate-y-(--fl-fx-travel)",
                         "value": "text-swap"
                     }
                 ],
@@ -10464,19 +10464,19 @@
                 "universal": false,
                 "values": [
                     {
-                        "class": "relative after:content-[''] after:absolute after:left-0 after:w-full after:origin-[var(--fl-fx-origin,left)] after:scale-x-0 after:transition-transform after:duration-[var(--fl-fx-duration,300ms)] after:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))] hover:after:scale-x-100",
+                        "class": "relative after:content-[''] after:absolute after:left-0 after:w-full after:origin-[var(--fl-fx-origin,left)] after:scale-x-0 motion-safe:after:transition-transform motion-safe:after:duration-[var(--fl-fx-duration,300ms)] after:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))] hover:after:scale-x-100",
                         "value": "underline-slide"
                     },
                     {
-                        "class": "relative after:content-[''] after:absolute after:left-0 after:w-full after:origin-[var(--fl-fx-origin,bottom)] after:scale-y-0 after:transition-transform after:duration-[var(--fl-fx-duration,300ms)] after:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))] hover:after:scale-y-100",
+                        "class": "relative after:content-[''] after:absolute after:left-0 after:w-full after:origin-[var(--fl-fx-origin,bottom)] after:scale-y-0 motion-safe:after:transition-transform motion-safe:after:duration-[var(--fl-fx-duration,300ms)] after:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))] hover:after:scale-y-100",
                         "value": "underline-rise"
                     },
                     {
-                        "class": "[&_svg]:transition-transform [&_svg]:duration-[var(--fl-fx-duration,200ms)] [&_svg]:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))] hover:[&_svg]:translate-x-[var(--fl-fx-distance,calc(var(--spacing)*1))]",
+                        "class": "motion-safe:[&_svg]:transition-transform motion-safe:[&_svg]:duration-[var(--fl-fx-duration,200ms)] [&_svg]:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))] hover:[&_svg]:translate-x-[var(--fl-fx-distance,calc(var(--spacing)*1))]",
                         "value": "icon-slide"
                     },
                     {
-                        "class": "fx-text-swap relative overflow-hidden [&>[data-fl-fx-layer]]:inline-flex [&>[data-fl-fx-layer]]:items-center [&>[data-fl-fx-layer]]:justify-center [&>[data-fl-fx-layer]]:gap-[var(--fl-fx-gap,calc(var(--spacing)*2))] [&>[data-fl-fx-layer]]:transition-transform [&>[data-fl-fx-layer]]:duration-[var(--fl-fx-duration,350ms)] [&>[data-fl-fx-layer]]:ease-[var(--fl-fx-ease,cubic-bezier(0.65,0,0.35,1))] [&>[data-fl-fx-layer=in]]:absolute [&>[data-fl-fx-layer=in]]:inset-0 [&>[data-fl-fx-layer=in]]:translate-y-full hover:[&>[data-fl-fx-layer=in]]:translate-y-0 hover:[&>[data-fl-fx-layer=out]]:-translate-y-(--fl-fx-travel)",
+                        "class": "fx-text-swap relative overflow-hidden [&>[data-fl-fx-layer]]:inline-flex [&>[data-fl-fx-layer]]:items-center [&>[data-fl-fx-layer]]:justify-center [&>[data-fl-fx-layer]]:gap-[var(--fl-fx-gap,calc(var(--spacing)*2))] motion-safe:[&>[data-fl-fx-layer]]:transition-transform motion-safe:[&>[data-fl-fx-layer]]:duration-[var(--fl-fx-duration,350ms)] [&>[data-fl-fx-layer]]:ease-[var(--fl-fx-ease,cubic-bezier(0.65,0,0.35,1))] [&>[data-fl-fx-layer=in]]:absolute [&>[data-fl-fx-layer=in]]:inset-0 [&>[data-fl-fx-layer=in]]:translate-y-full hover:[&>[data-fl-fx-layer=in]]:translate-y-0 hover:[&>[data-fl-fx-layer=out]]:-translate-y-(--fl-fx-travel)",
                         "value": "text-swap"
                     }
                 ],
@@ -23397,7 +23397,7 @@
                 "boxModel": null,
                 "custom": null,
                 "label": "Transition",
-                "match": "^transition(?:-(?:all|colors|opacity|shadow|transform|none|\\[[^\\]]+\\]))?$",
+                "match": "^(?:motion-safe:)?transition(?:-(?:all|colors|opacity|shadow|transform|none|\\[[^\\]]+\\]))?$",
                 "ranges": false,
                 "responsive": false,
                 "section": "transition",
@@ -23409,27 +23409,27 @@
                         "value": "none"
                     },
                     {
-                        "class": "transition",
+                        "class": "motion-safe:transition",
                         "value": "default"
                     },
                     {
-                        "class": "transition-colors",
+                        "class": "motion-safe:transition-colors",
                         "value": "colors"
                     },
                     {
-                        "class": "transition-opacity",
+                        "class": "motion-safe:transition-opacity",
                         "value": "opacity"
                     },
                     {
-                        "class": "transition-shadow",
+                        "class": "motion-safe:transition-shadow",
                         "value": "shadow"
                     },
                     {
-                        "class": "transition-transform",
+                        "class": "motion-safe:transition-transform",
                         "value": "transform"
                     },
                     {
-                        "class": "transition-all",
+                        "class": "motion-safe:transition-all",
                         "value": "all"
                     }
                 ],
@@ -23477,11 +23477,11 @@
                 "appearance": false,
                 "boxModel": null,
                 "custom": {
-                    "class": "delay-[{v}]",
+                    "class": "motion-safe:delay-[{v}]",
                     "kind": "ms"
                 },
                 "label": "Delay",
-                "match": "^delay-(?:\\d+|initial|\\[[^\\]]+\\])$",
+                "match": "^(?:motion-safe:)?delay-(?:\\d+|initial|\\[[^\\]]+\\])$",
                 "ranges": false,
                 "responsive": false,
                 "section": "transition",
@@ -23489,39 +23489,39 @@
                 "universal": false,
                 "values": [
                     {
-                        "class": "delay-0",
+                        "class": "motion-safe:delay-0",
                         "value": "0"
                     },
                     {
-                        "class": "delay-75",
+                        "class": "motion-safe:delay-75",
                         "value": "75"
                     },
                     {
-                        "class": "delay-100",
+                        "class": "motion-safe:delay-100",
                         "value": "100"
                     },
                     {
-                        "class": "delay-150",
+                        "class": "motion-safe:delay-150",
                         "value": "150"
                     },
                     {
-                        "class": "delay-200",
+                        "class": "motion-safe:delay-200",
                         "value": "200"
                     },
                     {
-                        "class": "delay-300",
+                        "class": "motion-safe:delay-300",
                         "value": "300"
                     },
                     {
-                        "class": "delay-500",
+                        "class": "motion-safe:delay-500",
                         "value": "500"
                     },
                     {
-                        "class": "delay-700",
+                        "class": "motion-safe:delay-700",
                         "value": "700"
                     },
                     {
-                        "class": "delay-1000",
+                        "class": "motion-safe:delay-1000",
                         "value": "1000"
                     }
                 ],
@@ -23544,11 +23544,11 @@
                 "appearance": false,
                 "boxModel": null,
                 "custom": {
-                    "class": "duration-[{v}]",
+                    "class": "motion-safe:duration-[{v}]",
                     "kind": "ms"
                 },
                 "label": "Duration",
-                "match": "^duration-(?:\\d+|initial|\\[[^\\]]+\\])$",
+                "match": "^(?:motion-safe:)?duration-(?:\\d+|initial|\\[[^\\]]+\\])$",
                 "ranges": false,
                 "responsive": false,
                 "section": "transition",
@@ -23556,35 +23556,35 @@
                 "universal": false,
                 "values": [
                     {
-                        "class": "duration-75",
+                        "class": "motion-safe:duration-75",
                         "value": "75"
                     },
                     {
-                        "class": "duration-100",
+                        "class": "motion-safe:duration-100",
                         "value": "100"
                     },
                     {
-                        "class": "duration-150",
+                        "class": "motion-safe:duration-150",
                         "value": "150"
                     },
                     {
-                        "class": "duration-200",
+                        "class": "motion-safe:duration-200",
                         "value": "200"
                     },
                     {
-                        "class": "duration-300",
+                        "class": "motion-safe:duration-300",
                         "value": "300"
                     },
                     {
-                        "class": "duration-500",
+                        "class": "motion-safe:duration-500",
                         "value": "500"
                     },
                     {
-                        "class": "duration-700",
+                        "class": "motion-safe:duration-700",
                         "value": "700"
                     },
                     {
-                        "class": "duration-1000",
+                        "class": "motion-safe:duration-1000",
                         "value": "1000"
                     }
                 ],
@@ -24443,7 +24443,7 @@
                 "widget": "pills"
             }
         },
-        "hash": "7adc4fa3b217020af00963fb6347fe96987d8c18",
+        "hash": "b35136d017afb17a94a11c69c51b480bef291bf0",
         "order": [
             "textStyle",
             "textSize",
@@ -63005,7 +63005,7 @@
                     "hoverEffect": "fill-slide"
                 }
             },
-            "expected": "relative overflow-hidden isolate before:absolute before:inset-0 before:-z-10 before:origin-[var(--fl-fx-origin,left)] before:scale-x-0 before:bg-[var(--fl-fx-fill,var(--fl-primary-600))] hover:before:scale-x-100 before:transition-all before:duration-[var(--fl-fx-duration,300ms)] before:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))]"
+            "expected": "relative overflow-hidden isolate before:absolute before:inset-0 before:-z-10 before:origin-[var(--fl-fx-origin,left)] before:scale-x-0 before:bg-[var(--fl-fx-fill,var(--fl-primary-600))] hover:before:scale-x-100 motion-safe:before:transition-all motion-safe:before:duration-[var(--fl-fx-duration,300ms)] before:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))]"
         },
         {
             "name": "hoverEffect=icon-slide@base",
@@ -63014,7 +63014,7 @@
                     "hoverEffect": "icon-slide"
                 }
             },
-            "expected": "[&_svg]:transition-transform [&_svg]:duration-[var(--fl-fx-duration,200ms)] [&_svg]:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))] hover:[&_svg]:translate-x-[var(--fl-fx-distance,calc(var(--spacing)*1))]"
+            "expected": "motion-safe:[&_svg]:transition-transform motion-safe:[&_svg]:duration-[var(--fl-fx-duration,200ms)] [&_svg]:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))] hover:[&_svg]:translate-x-[var(--fl-fx-distance,calc(var(--spacing)*1))]"
         },
         {
             "name": "hoverEffect=text-swap@base",
@@ -63023,7 +63023,7 @@
                     "hoverEffect": "text-swap"
                 }
             },
-            "expected": "fx-text-swap relative overflow-hidden [&>[data-fl-fx-layer]]:inline-flex [&>[data-fl-fx-layer]]:items-center [&>[data-fl-fx-layer]]:justify-center [&>[data-fl-fx-layer]]:gap-[var(--fl-fx-gap,calc(var(--spacing)*2))] [&>[data-fl-fx-layer]]:transition-transform [&>[data-fl-fx-layer]]:duration-[var(--fl-fx-duration,350ms)] [&>[data-fl-fx-layer]]:ease-[var(--fl-fx-ease,cubic-bezier(0.65,0,0.35,1))] [&>[data-fl-fx-layer=in]]:absolute [&>[data-fl-fx-layer=in]]:inset-0 [&>[data-fl-fx-layer=in]]:translate-y-full hover:[&>[data-fl-fx-layer=in]]:translate-y-0 hover:[&>[data-fl-fx-layer=out]]:-translate-y-(--fl-fx-travel)"
+            "expected": "fx-text-swap relative overflow-hidden [&>[data-fl-fx-layer]]:inline-flex [&>[data-fl-fx-layer]]:items-center [&>[data-fl-fx-layer]]:justify-center [&>[data-fl-fx-layer]]:gap-[var(--fl-fx-gap,calc(var(--spacing)*2))] motion-safe:[&>[data-fl-fx-layer]]:transition-transform motion-safe:[&>[data-fl-fx-layer]]:duration-[var(--fl-fx-duration,350ms)] [&>[data-fl-fx-layer]]:ease-[var(--fl-fx-ease,cubic-bezier(0.65,0,0.35,1))] [&>[data-fl-fx-layer=in]]:absolute [&>[data-fl-fx-layer=in]]:inset-0 [&>[data-fl-fx-layer=in]]:translate-y-full hover:[&>[data-fl-fx-layer=in]]:translate-y-0 hover:[&>[data-fl-fx-layer=out]]:-translate-y-(--fl-fx-travel)"
         },
         {
             "name": "linkHoverEffect=underline-slide@base",
@@ -63032,7 +63032,7 @@
                     "linkHoverEffect": "underline-slide"
                 }
             },
-            "expected": "relative after:content-[''] after:absolute after:left-0 after:w-full after:origin-[var(--fl-fx-origin,left)] after:scale-x-0 after:transition-transform after:duration-[var(--fl-fx-duration,300ms)] after:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))] hover:after:scale-x-100"
+            "expected": "relative after:content-[''] after:absolute after:left-0 after:w-full after:origin-[var(--fl-fx-origin,left)] after:scale-x-0 motion-safe:after:transition-transform motion-safe:after:duration-[var(--fl-fx-duration,300ms)] after:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))] hover:after:scale-x-100"
         },
         {
             "name": "linkHoverEffect=underline-rise@base",
@@ -63041,7 +63041,7 @@
                     "linkHoverEffect": "underline-rise"
                 }
             },
-            "expected": "relative after:content-[''] after:absolute after:left-0 after:w-full after:origin-[var(--fl-fx-origin,bottom)] after:scale-y-0 after:transition-transform after:duration-[var(--fl-fx-duration,300ms)] after:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))] hover:after:scale-y-100"
+            "expected": "relative after:content-[''] after:absolute after:left-0 after:w-full after:origin-[var(--fl-fx-origin,bottom)] after:scale-y-0 motion-safe:after:transition-transform motion-safe:after:duration-[var(--fl-fx-duration,300ms)] after:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))] hover:after:scale-y-100"
         },
         {
             "name": "linkHoverEffect=icon-slide@base",
@@ -63050,7 +63050,7 @@
                     "linkHoverEffect": "icon-slide"
                 }
             },
-            "expected": "[&_svg]:transition-transform [&_svg]:duration-[var(--fl-fx-duration,200ms)] [&_svg]:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))] hover:[&_svg]:translate-x-[var(--fl-fx-distance,calc(var(--spacing)*1))]"
+            "expected": "motion-safe:[&_svg]:transition-transform motion-safe:[&_svg]:duration-[var(--fl-fx-duration,200ms)] [&_svg]:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))] hover:[&_svg]:translate-x-[var(--fl-fx-distance,calc(var(--spacing)*1))]"
         },
         {
             "name": "linkHoverEffect=text-swap@base",
@@ -63059,7 +63059,7 @@
                     "linkHoverEffect": "text-swap"
                 }
             },
-            "expected": "fx-text-swap relative overflow-hidden [&>[data-fl-fx-layer]]:inline-flex [&>[data-fl-fx-layer]]:items-center [&>[data-fl-fx-layer]]:justify-center [&>[data-fl-fx-layer]]:gap-[var(--fl-fx-gap,calc(var(--spacing)*2))] [&>[data-fl-fx-layer]]:transition-transform [&>[data-fl-fx-layer]]:duration-[var(--fl-fx-duration,350ms)] [&>[data-fl-fx-layer]]:ease-[var(--fl-fx-ease,cubic-bezier(0.65,0,0.35,1))] [&>[data-fl-fx-layer=in]]:absolute [&>[data-fl-fx-layer=in]]:inset-0 [&>[data-fl-fx-layer=in]]:translate-y-full hover:[&>[data-fl-fx-layer=in]]:translate-y-0 hover:[&>[data-fl-fx-layer=out]]:-translate-y-(--fl-fx-travel)"
+            "expected": "fx-text-swap relative overflow-hidden [&>[data-fl-fx-layer]]:inline-flex [&>[data-fl-fx-layer]]:items-center [&>[data-fl-fx-layer]]:justify-center [&>[data-fl-fx-layer]]:gap-[var(--fl-fx-gap,calc(var(--spacing)*2))] motion-safe:[&>[data-fl-fx-layer]]:transition-transform motion-safe:[&>[data-fl-fx-layer]]:duration-[var(--fl-fx-duration,350ms)] [&>[data-fl-fx-layer]]:ease-[var(--fl-fx-ease,cubic-bezier(0.65,0,0.35,1))] [&>[data-fl-fx-layer=in]]:absolute [&>[data-fl-fx-layer=in]]:inset-0 [&>[data-fl-fx-layer=in]]:translate-y-full hover:[&>[data-fl-fx-layer=in]]:translate-y-0 hover:[&>[data-fl-fx-layer=out]]:-translate-y-(--fl-fx-travel)"
         },
         {
             "name": "fxFill=white@base",
@@ -63761,7 +63761,7 @@
                     "transition": "default"
                 }
             },
-            "expected": "transition"
+            "expected": "motion-safe:transition"
         },
         {
             "name": "transition=colors@base",
@@ -63770,7 +63770,7 @@
                     "transition": "colors"
                 }
             },
-            "expected": "transition-colors"
+            "expected": "motion-safe:transition-colors"
         },
         {
             "name": "transition=opacity@base",
@@ -63779,7 +63779,7 @@
                     "transition": "opacity"
                 }
             },
-            "expected": "transition-opacity"
+            "expected": "motion-safe:transition-opacity"
         },
         {
             "name": "transition=shadow@base",
@@ -63788,7 +63788,7 @@
                     "transition": "shadow"
                 }
             },
-            "expected": "transition-shadow"
+            "expected": "motion-safe:transition-shadow"
         },
         {
             "name": "transition=transform@base",
@@ -63797,7 +63797,7 @@
                     "transition": "transform"
                 }
             },
-            "expected": "transition-transform"
+            "expected": "motion-safe:transition-transform"
         },
         {
             "name": "transition=all@base",
@@ -63806,7 +63806,7 @@
                     "transition": "all"
                 }
             },
-            "expected": "transition-all"
+            "expected": "motion-safe:transition-all"
         },
         {
             "name": "transitionDuration=75@base",
@@ -63815,7 +63815,7 @@
                     "transitionDuration": "75"
                 }
             },
-            "expected": "duration-75"
+            "expected": "motion-safe:duration-75"
         },
         {
             "name": "transitionDuration=100@base",
@@ -63824,7 +63824,7 @@
                     "transitionDuration": "100"
                 }
             },
-            "expected": "duration-100"
+            "expected": "motion-safe:duration-100"
         },
         {
             "name": "transitionDuration=150@base",
@@ -63833,7 +63833,7 @@
                     "transitionDuration": "150"
                 }
             },
-            "expected": "duration-150"
+            "expected": "motion-safe:duration-150"
         },
         {
             "name": "transitionDuration=200@base",
@@ -63842,7 +63842,7 @@
                     "transitionDuration": "200"
                 }
             },
-            "expected": "duration-200"
+            "expected": "motion-safe:duration-200"
         },
         {
             "name": "transitionDuration=300@base",
@@ -63851,7 +63851,7 @@
                     "transitionDuration": "300"
                 }
             },
-            "expected": "duration-300"
+            "expected": "motion-safe:duration-300"
         },
         {
             "name": "transitionDuration=500@base",
@@ -63860,7 +63860,7 @@
                     "transitionDuration": "500"
                 }
             },
-            "expected": "duration-500"
+            "expected": "motion-safe:duration-500"
         },
         {
             "name": "transitionDuration=700@base",
@@ -63869,7 +63869,7 @@
                     "transitionDuration": "700"
                 }
             },
-            "expected": "duration-700"
+            "expected": "motion-safe:duration-700"
         },
         {
             "name": "transitionDuration=1000@base",
@@ -63878,7 +63878,7 @@
                     "transitionDuration": "1000"
                 }
             },
-            "expected": "duration-1000"
+            "expected": "motion-safe:duration-1000"
         },
         {
             "name": "transitionEase=linear@base",
@@ -63923,7 +63923,7 @@
                     "transitionDelay": "0"
                 }
             },
-            "expected": "delay-0"
+            "expected": "motion-safe:delay-0"
         },
         {
             "name": "transitionDelay=75@base",
@@ -63932,7 +63932,7 @@
                     "transitionDelay": "75"
                 }
             },
-            "expected": "delay-75"
+            "expected": "motion-safe:delay-75"
         },
         {
             "name": "transitionDelay=100@base",
@@ -63941,7 +63941,7 @@
                     "transitionDelay": "100"
                 }
             },
-            "expected": "delay-100"
+            "expected": "motion-safe:delay-100"
         },
         {
             "name": "transitionDelay=150@base",
@@ -63950,7 +63950,7 @@
                     "transitionDelay": "150"
                 }
             },
-            "expected": "delay-150"
+            "expected": "motion-safe:delay-150"
         },
         {
             "name": "transitionDelay=200@base",
@@ -63959,7 +63959,7 @@
                     "transitionDelay": "200"
                 }
             },
-            "expected": "delay-200"
+            "expected": "motion-safe:delay-200"
         },
         {
             "name": "transitionDelay=300@base",
@@ -63968,7 +63968,7 @@
                     "transitionDelay": "300"
                 }
             },
-            "expected": "delay-300"
+            "expected": "motion-safe:delay-300"
         },
         {
             "name": "transitionDelay=500@base",
@@ -63977,7 +63977,7 @@
                     "transitionDelay": "500"
                 }
             },
-            "expected": "delay-500"
+            "expected": "motion-safe:delay-500"
         },
         {
             "name": "transitionDelay=700@base",
@@ -63986,7 +63986,7 @@
                     "transitionDelay": "700"
                 }
             },
-            "expected": "delay-700"
+            "expected": "motion-safe:delay-700"
         },
         {
             "name": "transitionDelay=1000@base",
@@ -63995,7 +63995,7 @@
                     "transitionDelay": "1000"
                 }
             },
-            "expected": "delay-1000"
+            "expected": "motion-safe:delay-1000"
         },
         {
             "name": "transitionBehavior=normal@base",
@@ -320833,7 +320833,7 @@
                     "position": "relative"
                 }
             },
-            "expected": "relative overflow-hidden isolate before:absolute before:inset-0 before:-z-10 before:origin-[var(--fl-fx-origin,left)] before:scale-x-0 before:bg-[var(--fl-fx-fill,var(--fl-primary-600))] hover:before:scale-x-100 before:transition-all before:duration-[var(--fl-fx-duration,300ms)] before:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))]"
+            "expected": "relative overflow-hidden isolate before:absolute before:inset-0 before:-z-10 before:origin-[var(--fl-fx-origin,left)] before:scale-x-0 before:bg-[var(--fl-fx-fill,var(--fl-primary-600))] hover:before:scale-x-100 motion-safe:before:transition-all motion-safe:before:duration-[var(--fl-fx-duration,300ms)] before:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))]"
         },
         {
             "name": "ref: local appearance groups are skipped, local non-appearance groups follow the ref tokens",
@@ -325368,7 +325368,7 @@
                     "transitionDuration": "400ms"
                 }
             },
-            "expected": "duration-[400ms]"
+            "expected": "motion-safe:duration-[400ms]"
         },
         {
             "name": "custom: transitionDuration=0450.0ms compiles as its canonical form",
@@ -325377,7 +325377,7 @@
                     "transitionDuration": "0450.0ms"
                 }
             },
-            "expected": "duration-[450ms]"
+            "expected": "motion-safe:duration-[450ms]"
         },
         {
             "name": "custom: transitionDelay=400ms@base",
@@ -325386,7 +325386,7 @@
                     "transitionDelay": "400ms"
                 }
             },
-            "expected": "delay-[400ms]"
+            "expected": "motion-safe:delay-[400ms]"
         },
         {
             "name": "custom: transitionDelay=0450.0ms compiles as its canonical form",
@@ -325395,7 +325395,7 @@
                     "transitionDelay": "0450.0ms"
                 }
             },
-            "expected": "delay-[450ms]"
+            "expected": "motion-safe:delay-[450ms]"
         },
         {
             "name": "custom: opacity=15%@base",

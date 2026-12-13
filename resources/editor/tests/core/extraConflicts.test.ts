@@ -31,8 +31,8 @@ describe('extraConflicts (TS5)', () => {
   it('flags exact duplicates of a bundle group (no match pattern), at the compiled key', () => {
     const node = { style: { hoverEffect: 'icon-slide' } };
     expect(registry.groups.hoverEffect?.match).toBeNull();
-    expect(extraConflicts(['[&_svg]:transition-transform', 'hover:[&_svg]:translate-x-[var(--fl-fx-distance,calc(var(--spacing)*1))]', 'bg-black', 'md:[&_svg]:transition-transform'], node, registry)).toEqual([
-      { token: '[&_svg]:transition-transform', group: 'hoverEffect', key: 'base' },
+    expect(extraConflicts(['motion-safe:[&_svg]:transition-transform', 'hover:[&_svg]:translate-x-[var(--fl-fx-distance,calc(var(--spacing)*1))]', 'bg-black', 'md:[&_svg]:transition-transform'], node, registry)).toEqual([
+      { token: 'motion-safe:[&_svg]:transition-transform', group: 'hoverEffect', key: 'base' },
       { token: 'hover:[&_svg]:translate-x-[var(--fl-fx-distance,calc(var(--spacing)*1))]', group: 'hoverEffect', key: 'base' },
     ]);
   });
@@ -40,6 +40,15 @@ describe('extraConflicts (TS5)', () => {
   it('accepts the important modifier and returns nothing for an unset node', () => {
     expect(extraConflicts('!text-lg text-lg!', { style: { textSize: 'h2--base' } }, registry).map((c) => c.token)).toEqual(['!text-lg', 'text-lg!']);
     expect(extraConflicts('text-lg', {}, registry)).toEqual([]);
+  });
+
+  it('reads a transition class with or without motion-safe: as its group\'s, which compiles it under motion-safe: (reduced motion)', () => {
+    const node = { style: { transition: 'all', transitionDuration: '200' } };
+    expect(extraConflicts('transition-colors duration-300 motion-safe:duration-200 delay-150', node, registry)).toEqual([
+      { token: 'transition-colors', group: 'transition', key: 'base' },
+      { token: 'duration-300', group: 'transitionDuration', key: 'base' },
+      { token: 'motion-safe:duration-200', group: 'transitionDuration', key: 'base' },
+    ]);
   });
 
   it('reads a component hover token at its state key through the registry prefix (P9)', () => {

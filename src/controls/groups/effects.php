@@ -16,6 +16,13 @@
 // transition 'none' (transition-none) turns every transition off; duration, easing and delay show only
 // with a transition that animates.
 //
+// Reduced motion (docs/specs/A11Y.md, WCAG 2.3.3): a transition runs only for a visitor who does not ask for reduced
+// motion, so that visitor sees each change at once, as with Appearing and Hide after. What makes one run (its properties,
+// its duration and its delay, here and in the hover animations) compiles under motion-safe:. Duration and delay need it
+// too: a duration alone transitions every property (transition-property's initial value is all), and a delay alone
+// holds the change back. The easing only shapes a transition that runs. Each match takes a class with or without the
+// prefix, since the editor reads a person's own classes without their variants.
+//
 // Exact values (docs/figma/I3B-EXACT-VALUES.md): a Figma layer's opacity, blur radii and a prototype's duration
 // translate exactly (review A7), so opacity takes a percentage (opacity-[15%]), the blurs a length
 // (blur-[6px]) and the duration milliseconds (duration-[400ms]) besides their steps, each the CSS of the
@@ -25,13 +32,13 @@
 $defaultEase = 'cubic-bezier(0.4,0,0.2,1)';
 
 $hoverBundles = [
-    'fill-slide'      => "relative overflow-hidden isolate before:absolute before:inset-0 before:-z-10 before:origin-[var(--fl-fx-origin,left)] before:scale-x-0 before:bg-[var(--fl-fx-fill,var(--fl-primary-600))] hover:before:scale-x-100 before:transition-all before:duration-[var(--fl-fx-duration,300ms)] before:ease-[var(--fl-fx-ease,{$defaultEase})]",
-    'icon-slide'      => "[&_svg]:transition-transform [&_svg]:duration-[var(--fl-fx-duration,200ms)] [&_svg]:ease-[var(--fl-fx-ease,{$defaultEase})] hover:[&_svg]:translate-x-[var(--fl-fx-distance,calc(var(--spacing)*1))]",
+    'fill-slide'      => "relative overflow-hidden isolate before:absolute before:inset-0 before:-z-10 before:origin-[var(--fl-fx-origin,left)] before:scale-x-0 before:bg-[var(--fl-fx-fill,var(--fl-primary-600))] hover:before:scale-x-100 motion-safe:before:transition-all motion-safe:before:duration-[var(--fl-fx-duration,300ms)] before:ease-[var(--fl-fx-ease,{$defaultEase})]",
+    'icon-slide'      => "motion-safe:[&_svg]:transition-transform motion-safe:[&_svg]:duration-[var(--fl-fx-duration,200ms)] [&_svg]:ease-[var(--fl-fx-ease,{$defaultEase})] hover:[&_svg]:translate-x-[var(--fl-fx-distance,calc(var(--spacing)*1))]",
     // The runtime wraps the content in an out layer and a copy below it (data-fl-fx-layer) and measures the
     // element's height into --fl-fx-travel: the out layer slides up that far on hover while the copy slides in.
-    'text-swap'       => 'fx-text-swap relative overflow-hidden [&>[data-fl-fx-layer]]:inline-flex [&>[data-fl-fx-layer]]:items-center [&>[data-fl-fx-layer]]:justify-center [&>[data-fl-fx-layer]]:gap-[var(--fl-fx-gap,calc(var(--spacing)*2))] [&>[data-fl-fx-layer]]:transition-transform [&>[data-fl-fx-layer]]:duration-[var(--fl-fx-duration,350ms)] [&>[data-fl-fx-layer]]:ease-[var(--fl-fx-ease,cubic-bezier(0.65,0,0.35,1))] [&>[data-fl-fx-layer=in]]:absolute [&>[data-fl-fx-layer=in]]:inset-0 [&>[data-fl-fx-layer=in]]:translate-y-full hover:[&>[data-fl-fx-layer=in]]:translate-y-0 hover:[&>[data-fl-fx-layer=out]]:-translate-y-(--fl-fx-travel)',
-    'underline-slide' => "relative after:content-[''] after:absolute after:left-0 after:w-full after:origin-[var(--fl-fx-origin,left)] after:scale-x-0 after:transition-transform after:duration-[var(--fl-fx-duration,300ms)] after:ease-[var(--fl-fx-ease,{$defaultEase})] hover:after:scale-x-100",
-    'underline-rise'  => "relative after:content-[''] after:absolute after:left-0 after:w-full after:origin-[var(--fl-fx-origin,bottom)] after:scale-y-0 after:transition-transform after:duration-[var(--fl-fx-duration,300ms)] after:ease-[var(--fl-fx-ease,{$defaultEase})] hover:after:scale-y-100",
+    'text-swap'       => 'fx-text-swap relative overflow-hidden [&>[data-fl-fx-layer]]:inline-flex [&>[data-fl-fx-layer]]:items-center [&>[data-fl-fx-layer]]:justify-center [&>[data-fl-fx-layer]]:gap-[var(--fl-fx-gap,calc(var(--spacing)*2))] motion-safe:[&>[data-fl-fx-layer]]:transition-transform motion-safe:[&>[data-fl-fx-layer]]:duration-[var(--fl-fx-duration,350ms)] [&>[data-fl-fx-layer]]:ease-[var(--fl-fx-ease,cubic-bezier(0.65,0,0.35,1))] [&>[data-fl-fx-layer=in]]:absolute [&>[data-fl-fx-layer=in]]:inset-0 [&>[data-fl-fx-layer=in]]:translate-y-full hover:[&>[data-fl-fx-layer=in]]:translate-y-0 hover:[&>[data-fl-fx-layer=out]]:-translate-y-(--fl-fx-travel)',
+    'underline-slide' => "relative after:content-[''] after:absolute after:left-0 after:w-full after:origin-[var(--fl-fx-origin,left)] after:scale-x-0 motion-safe:after:transition-transform motion-safe:after:duration-[var(--fl-fx-duration,300ms)] after:ease-[var(--fl-fx-ease,{$defaultEase})] hover:after:scale-x-100",
+    'underline-rise'  => "relative after:content-[''] after:absolute after:left-0 after:w-full after:origin-[var(--fl-fx-origin,bottom)] after:scale-y-0 motion-safe:after:transition-transform motion-safe:after:duration-[var(--fl-fx-duration,300ms)] after:ease-[var(--fl-fx-ease,{$defaultEase})] hover:after:scale-y-100",
 ];
 
 // Pre:  $key is a Tailwind spacing step, '-' for the other way
@@ -193,18 +200,18 @@ return [
         'appearance'  => false,
         'universal'   => false,
         'boxModel'    => null,
-        'match'       => '^transition(?:-(?:all|colors|opacity|shadow|transform|none|\[[^\]]+\]))?$',
+        'match'       => '^(?:motion-safe:)?transition(?:-(?:all|colors|opacity|shadow|transform|none|\[[^\]]+\]))?$',
         'visibleWhen' => null,
         'aliases'     => [],
         'custom'      => null,
         'values'      => [
             ['value' => 'none',      'class' => 'transition-none'],
-            ['value' => 'default',   'class' => 'transition'],
-            ['value' => 'colors',    'class' => 'transition-colors'],
-            ['value' => 'opacity',   'class' => 'transition-opacity'],
-            ['value' => 'shadow',    'class' => 'transition-shadow'],
-            ['value' => 'transform', 'class' => 'transition-transform'],
-            ['value' => 'all',       'class' => 'transition-all'],
+            ['value' => 'default',   'class' => 'motion-safe:transition'],
+            ['value' => 'colors',    'class' => 'motion-safe:transition-colors'],
+            ['value' => 'opacity',   'class' => 'motion-safe:transition-opacity'],
+            ['value' => 'shadow',    'class' => 'motion-safe:transition-shadow'],
+            ['value' => 'transform', 'class' => 'motion-safe:transition-transform'],
+            ['value' => 'all',       'class' => 'motion-safe:transition-all'],
         ],
     ],
     'transitionDuration' => [
@@ -217,19 +224,19 @@ return [
         'appearance'  => false,
         'universal'   => false,
         'boxModel'    => null,
-        'match'       => '^duration-(?:\d+|initial|\[[^\]]+\])$',
+        'match'       => '^(?:motion-safe:)?duration-(?:\d+|initial|\[[^\]]+\])$',
         'visibleWhen' => $animates,
         'aliases'     => [],
-        'custom'      => ['kind' => 'ms', 'class' => 'duration-[{v}]'],
+        'custom'      => ['kind' => 'ms', 'class' => 'motion-safe:duration-[{v}]'],
         'values'      => [
-            ['value' => '75',   'class' => 'duration-75'],
-            ['value' => '100',  'class' => 'duration-100'],
-            ['value' => '150',  'class' => 'duration-150'],
-            ['value' => '200',  'class' => 'duration-200'],
-            ['value' => '300',  'class' => 'duration-300'],
-            ['value' => '500',  'class' => 'duration-500'],
-            ['value' => '700',  'class' => 'duration-700'],
-            ['value' => '1000', 'class' => 'duration-1000'],
+            ['value' => '75',   'class' => 'motion-safe:duration-75'],
+            ['value' => '100',  'class' => 'motion-safe:duration-100'],
+            ['value' => '150',  'class' => 'motion-safe:duration-150'],
+            ['value' => '200',  'class' => 'motion-safe:duration-200'],
+            ['value' => '300',  'class' => 'motion-safe:duration-300'],
+            ['value' => '500',  'class' => 'motion-safe:duration-500'],
+            ['value' => '700',  'class' => 'motion-safe:duration-700'],
+            ['value' => '1000', 'class' => 'motion-safe:duration-1000'],
         ],
     ],
     'transitionEase' => [
@@ -263,20 +270,20 @@ return [
         'appearance'  => false,
         'universal'   => false,
         'boxModel'    => null,
-        'match'       => '^delay-(?:\d+|initial|\[[^\]]+\])$',
+        'match'       => '^(?:motion-safe:)?delay-(?:\d+|initial|\[[^\]]+\])$',
         'visibleWhen' => $animates,
         'aliases'     => [],
-        'custom'      => ['kind' => 'ms', 'class' => 'delay-[{v}]'],
+        'custom'      => ['kind' => 'ms', 'class' => 'motion-safe:delay-[{v}]'],
         'values'      => [
-            ['value' => '0',    'class' => 'delay-0'],
-            ['value' => '75',   'class' => 'delay-75'],
-            ['value' => '100',  'class' => 'delay-100'],
-            ['value' => '150',  'class' => 'delay-150'],
-            ['value' => '200',  'class' => 'delay-200'],
-            ['value' => '300',  'class' => 'delay-300'],
-            ['value' => '500',  'class' => 'delay-500'],
-            ['value' => '700',  'class' => 'delay-700'],
-            ['value' => '1000', 'class' => 'delay-1000'],
+            ['value' => '0',    'class' => 'motion-safe:delay-0'],
+            ['value' => '75',   'class' => 'motion-safe:delay-75'],
+            ['value' => '100',  'class' => 'motion-safe:delay-100'],
+            ['value' => '150',  'class' => 'motion-safe:delay-150'],
+            ['value' => '200',  'class' => 'motion-safe:delay-200'],
+            ['value' => '300',  'class' => 'motion-safe:delay-300'],
+            ['value' => '500',  'class' => 'motion-safe:delay-500'],
+            ['value' => '700',  'class' => 'motion-safe:delay-700'],
+            ['value' => '1000', 'class' => 'motion-safe:delay-1000'],
         ],
     ],
     // Whether the transition also runs the properties that change at once, such as display: Discrete keeps a closing

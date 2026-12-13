@@ -13,7 +13,7 @@ Select an element and switch the panel from **Base** to **Hover**. The Hover tab
 
 Set a value here as you would on **Base**. It applies while the pointer is over the element, at the breakpoints where you set it.
 
-The first hover value you set also adds a transition, so the change animates instead of jumping. The transition covers all properties, over 200 ms. Change it in the **Transition** section, with **Transition**, **Duration**, **Easing** and **Delay**.
+The first hover value you set also adds a transition, so the change animates instead of jumping. The transition covers all properties, over 200 ms. Change it in the **Transition** section, with **Transition**, **Duration**, **Easing** and **Delay**. A visitor who asks their system for reduced motion sees every change at once: the transition runs only for the others.
 
 A button has three more tabs, **Focus**, **Disabled** and **Pressed**, for its look while it has the keyboard focus, is turned off or is being pressed. A form's fields have states of their own too. A tab of the Tabs block has **Active**, its look while its panel shows, and so do the buttons of the Pricing block's billing switch, while their prices show. A carousel's dot has **Current slide**, its look while its slide is in view.
 

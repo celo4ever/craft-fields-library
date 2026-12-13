@@ -77,7 +77,7 @@ describe('style icons (P13)', function () {
         foreach ($buttons as $button) {
             $svg = $cta->query('svg', $button)->item(0);
             expect(explode(' ', $button->getAttribute('class')))->toContain('group/style')
-                ->and($svg->getAttribute('class'))->toBe('shrink-0 transition-transform group-hover/style:translate-x-px group-hover/style:translate-y-[-7px]')
+                ->and($svg->getAttribute('class'))->toBe('shrink-0 motion-safe:transition-transform group-hover/style:translate-x-px group-hover/style:translate-y-[-7px]')
                 ->and($svg->hasAttribute('data-fl-node'))->toBeFalse();
         }
     });

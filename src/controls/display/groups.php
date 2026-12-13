@@ -80,7 +80,7 @@ return [
     'alignItems' => ['crossAxis' => 'self'],
     'alignSelf' => ['crossAxis' => 'parent', 'help' => 'Overrides the parent’s Align items for this element only.'],
     'order' => ['help' => 'Moves the element first, last or to a numbered place inside its flex or grid parent.'],
-    'transition' => ['help' => 'Which properties animate when they change. None turns animation off.'],
+    'transition' => ['help' => 'Which properties animate when they change. None turns animation off. A visitor who asks for reduced motion sees the change at once.'],
     'transitionDuration' => ['help' => 'Length of the transition, in milliseconds.'],
     'transitionEase' => ['help' => 'How the speed changes during the transition.'],
     'transitionDelay' => ['help' => 'Wait before the transition starts, in milliseconds.'],
