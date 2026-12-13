@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '../test';
 
 // Popups (docs/specs/POPUPS.md, resources/runtime/HOOKS.md §18) on the fixture site: /fixture-popup's Centered popup and
 // the site-wide one its links open, and one page per automatic trigger (a delay once per session, a scroll depth, the

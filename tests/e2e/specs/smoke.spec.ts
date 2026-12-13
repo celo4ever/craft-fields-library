@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../test';
 
 test('the CP opens logged in', async ({ page }) => {
   await page.goto('/admin/dashboard');

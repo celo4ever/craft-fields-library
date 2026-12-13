@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../test';
 
 // Pages that follow a template (docs/specs/PAGE-TEMPLATES.md §4.6), WRITES the database and Project Config: run it only
 // between the fixture checkout's scripts/db.sh snapshot and restore. A page made from the fixture template is published

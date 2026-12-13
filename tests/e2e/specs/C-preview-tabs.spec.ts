@@ -1,4 +1,4 @@
-import { expect, test, type FrameLocator, type Page } from '@playwright/test';
+import { expect, test, type FrameLocator, type Page } from '../test';
 import { pick } from '../select-menu';
 import { watchConsole } from '../console-errors';
 

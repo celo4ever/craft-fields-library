@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '../test';
 
 // The library's Tabs on the E2E fixture site's kit page as a visitor uses them (docs/specs/TABS.md,
 // resources/runtime/HOOKS.md §9), in each engine: the WAI-ARIA tabs pattern where the tab list renders and the

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../test';
 import { watchConsole } from '../console-errors';
 
 // F (P4-CONTRACTS §7.1, docs/figma/ASSEMBLY-LINE.md §7): read-only checks of the CP's two sections, the

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../test';
 
 // A page that follows a template (docs/specs/PAGE-TEMPLATES.md §4.6, decision 2), READ-ONLY: the fixture's /fixture-linked,
 // made from the fixture template by New page from template. Its editor shows what it follows and offers no way to add,

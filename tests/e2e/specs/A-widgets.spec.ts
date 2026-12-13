@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '../test';
 
 // Read-only checks of the editor widgets (agent A, P4-CONTRACTS §6.2) in the live CP editor: nothing is
 // saved. Hero "split" is the shipped preset: title textStyle {base: h2, md: h1, lg: h1}, textColor ink,

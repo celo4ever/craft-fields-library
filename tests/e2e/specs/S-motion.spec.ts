@@ -1,4 +1,4 @@
-import { expect, test, type Locator } from '@playwright/test';
+import { expect, test, type Locator } from '../test';
 
 // Motion (docs/specs/MOTION.md, resources/runtime/HOOKS.md §19) on the fixture site's /fixture-motions: a Features block
 // below the fold on a fixture preset whose title fades in on load, whose items rise as they scroll into view, 100 ms

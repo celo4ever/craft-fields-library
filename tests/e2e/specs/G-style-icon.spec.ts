@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from '../test';
 
 // Read-only checks of a button style's «Icon» element (docs/specs/P13-STYLE-ICON.md) in the live CP editor: the icon is
 // a node of the style's tree and of its preview, its drawing, size and colour are its own panel's, the button's gap

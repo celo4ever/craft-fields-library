@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from '../test';
 import { pick } from '../select-menu';
 
 // Read-only checks of the tree and the settings panel (agent B, P4-CONTRACTS §6.1) in the live CP editor.

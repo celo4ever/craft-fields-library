@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '../test';
 import { audit, report, type Finding } from '../a11y';
 
 // The site's forms as a visitor meets them (docs/specs/A11Y.md §6): the forms plugin's forms through the Form module and

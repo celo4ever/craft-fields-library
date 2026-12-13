@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../test';
 
 // D write-mode specs (P4-CONTRACTS §7.2, §7.4; EI N2–N5, N7, E3, E60): create, duplicate, delete (blocked
 // and allowed), import dry run and review, through the presets pages. They write Project Config and the DB,

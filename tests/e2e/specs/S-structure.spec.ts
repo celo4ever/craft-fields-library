@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../test';
 
 // Structure mode without writing (docs/specs/STRUCTURE-MODE.md §4.6, §9): the editor offers Look | Structure only on a
 // component Structure mode made (the seed's pricing-cards), never on a library component, an import or a hand-written

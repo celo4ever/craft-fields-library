@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../test';
 
 // Page templates (docs/specs/PAGE-TEMPLATES.md §4.2, §4.3), READ-ONLY: the list shows the fixture's template with its page's
 // miniature; its page previews the whole page (the site's header, its two Sections and their blocks, the footer); a

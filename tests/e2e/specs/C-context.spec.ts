@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../test';
 import { watchConsole } from '../console-errors';
 
 // The preset editor in context (docs/specs/PAGE-TEMPLATES.md §4.4), READ-ONLY: nothing here saves. The editor opened on the

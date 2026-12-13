@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../test';
 
 // The Table of contents (docs/specs/TOC.md, resources/runtime/HOOKS.md §17) on the fixture site's /fixture-toc: a Bar index
 // in a Section on Sticky bar, over four anchored Sections and one without an anchor. READ-ONLY.

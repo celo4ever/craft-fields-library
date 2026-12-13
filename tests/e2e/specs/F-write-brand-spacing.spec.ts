@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../test';
 
 // An import follows the Brand's spacing (docs/specs/BRAND-TOKENS.md §8, phase 6): area-footer's content gap is bound in
 // Figma to Area's spacing variable space/80, so it draws the Brand's token space-80, and a person who changes that

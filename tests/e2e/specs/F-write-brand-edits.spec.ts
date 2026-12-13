@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../test';
 
 // An import is checked under the Brand at its Figma file's values (docs/specs/BRAND-TOKENS.md §6, phase 3): after the Brand
 // edits a colour and a text style's letter spacing that area-comparison uses, «Check automatically» finds what it found

@@ -1,4 +1,4 @@
-import { expect, test, type Locator } from '@playwright/test';
+import { expect, test, type Locator } from '../test';
 
 // The Countdown (docs/specs/COUNTDOWN.md, resources/runtime/HOOKS.md §16) on the fixture site's /fixture-motion: one
 // running thirty days from the seed, which ticks and whose pause control stops it (WCAG 2.2.2), and one that ended in

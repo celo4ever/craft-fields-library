@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '../test';
 
 // The moving blocks on the E2E fixture site's motion page as a visitor meets them (resources/runtime/HOOKS.md §14,
 // docs/specs/A11Y.md, WCAG 2.2.2), in each engine: each strip moves only once the runtime shows its pause control, stops

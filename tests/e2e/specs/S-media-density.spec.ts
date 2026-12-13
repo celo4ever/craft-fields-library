@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Page } from '../test';
 
 // Every image the E2E fixture site delivers through a srcset, as a visitor's screen draws it (docs/specs/PERFORMANCE.md
 // §4), in each engine: on a phone at 3x, two laptops at 2x and a desktop at 1x, each image's slot (the width the browser

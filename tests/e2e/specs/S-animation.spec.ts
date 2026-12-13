@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '../test';
 
 // Animations (docs/specs/ANIMATIONS.md, resources/runtime/HOOKS.md §20) on the fixture site's /fixture-animation: the study
 // artifact's palette scene pasted in a Content block's visual, its --struct on the Brand's primary-600, and Features cards
