@@ -966,7 +966,8 @@ final class ContractValidator
     // Post: records C18, an error, for every shown text with a range styled apart that no text mark declares
     //       (docs/figma/TEXT-MARKS.md): a change of colour, gradient or font that is neither bold, italic nor a link and
     //       uses no Marks/<name> style (Normalize::runs()'s 'other'), or a range whose paint style and text style name
-    //       two marks; rich text keeps only bold, italic and links, so such a range would lose its look
+    //       two marks; rich text keeps only bold, italic and links, so such a range would lose its look. A link's
+    //       underline is one: a link in a text takes the text's look, so its message names the Marks/Link recipe (F14)
     private function textRuns(array $layers, string $version): void
     {
         foreach ($layers as $entry) {
@@ -974,10 +975,12 @@ final class ContractValidator
             if (!$entry['visible'] || ($node['type'] ?? null) !== 'TEXT') {
                 continue;
             }
-            $changes = array_values(array_unique(array_merge([], ...array_column(Normalize::runs($node, $this->snapshot['styles'] ?? []), 'other'))));
+            $runs = Normalize::runs($node, $this->snapshot['styles'] ?? []);
+            $changes = array_values(array_unique(array_merge([], ...array_column($runs, 'other'))));
             if ($changes === []) {
                 continue;
             }
+            $underlined = array_filter($runs, static fn (array $run): bool => $run['link'] !== null && in_array('decoration', $run['other'], true)) !== [];
             $layer = self::path($entry['path']) ?: (string) $node['name'];
             $of = $entry['component'] === null ? '' : " in the component “{$entry['component']}”";
             $two = in_array('marks', $changes, true);
@@ -986,10 +989,12 @@ final class ContractValidator
                 'code' => 'text_run', 'rule' => 'C18', 'step' => 'S4', 'severity' => Issues::ERROR,
                 'message' => $two
                     ? "“{$layer}”{$of}{in} has a range whose paint style and text style name two text marks: a range takes one mark, so name its two styles Marks/<the same name>."
-                    : "Part of “{$layer}”{$of}{in} changes {$what} with no text mark: rich text keeps only bold, italic and links, so that part would take the text's own style. Give it a text mark: a paint style Marks/<name> for its colour or gradient, a text style Marks/<name> for its font, of the Brand's Figma foundations; or give it the text's own style.",
+                    : "Part of “{$layer}”{$of}{in} changes {$what} with no text mark: rich text keeps only bold, italic and links, so that part would take the text's own style. Give it a text mark: a paint style Marks/<name> for its colour or gradient, a text style Marks/<name> for its font, of the Brand's Figma foundations; or give it the text's own style."
+                        . ($underlined ? " A link's underline is such a change: a link in a text takes the text's look, with no line, so a text mark draws it, a text style Marks/Link with Underline in the text's font, its size bound to no variable." : ''),
                 'fix' => $two
                     ? "Name the paint style and the text style of that range of “{$layer}”{$of} Marks/<one name>, or keep one of them."
-                    : "Apply a Marks/<name> paint style (its colour or gradient) or text style (its font) to the part of “{$layer}”{$of} that changes {$what}, then export the foundations again; or give that part the text's own style.",
+                    : "Apply a Marks/<name> paint style (its colour or gradient) or text style (its font) to the part of “{$layer}”{$of} that changes {$what}, then export the foundations again; or give that part the text's own style."
+                        . ($underlined ? ' For the underlined link, apply a text style Marks/Link with Underline, in the text\'s font and its size bound to no variable.' : ''),
                 'figmaId' => $entry['component'] === null ? (string) $node['id'] : null,
             ]);
         }

@@ -3427,7 +3427,7 @@ describe('rich text (I4e)', function () use ($text) {
 
 describe('text marks (C18, docs/figma/TEXT-MARKS.md)', function () use ($text) {
     $red = ['fills' => [['type' => 'SOLID', 'color' => ['r' => 1, 'g' => 0, 'b' => 0, 'a' => 1]]]];
-    $styles = ['S:accent' => ['name' => 'Marks/Accent', 'type' => 'FILL'], 'S:light' => ['name' => 'Marks / Light', 'type' => 'TEXT'], 'S:other' => ['name' => 'Marks/Other', 'type' => 'TEXT']];
+    $styles = ['S:accent' => ['name' => 'Marks/Accent', 'type' => 'FILL'], 'S:light' => ['name' => 'Marks / Light', 'type' => 'TEXT'], 'S:other' => ['name' => 'Marks/Other', 'type' => 'TEXT'], 'S:link' => ['name' => 'Marks/Link', 'type' => 'TEXT']];
     // Pre:  $override is the style override of the heading's last word
     // Post: returns the snapshot of a component with the heading «Less possibility.», its word «possibility.» styled
     //       by $override, and the Marks styles of $styles
@@ -3463,6 +3463,27 @@ describe('text marks (C18, docs/figma/TEXT-MARKS.md)', function () use ($text) {
             ->and($loose[0]['message'])->toBe('C18 · S4: Part of “Title #h2” changes its colour with no text mark: rich text keeps only bold, italic and links, so that part would take the text\'s own style. Give it a text mark: a paint style Marks/<name> for its colour or gradient, a text style Marks/<name> for its font, of the Brand\'s Figma foundations; or give it the text\'s own style.')
             ->and([$loose[0]['data']['rule'], $loose[0]['data']['step']])->toBe(['C18', 'S4'])
             ->and($two[0]['message'])->toContain('has a range whose paint style and text style name two text marks');
+    });
+
+    it('tells how an underlined link keeps its line, a text style Marks/Link with Underline, which imports as the link and its mark (F14)', function () use ($snap, $styles) {
+        $link = ['hyperlink' => ['type' => 'URL', 'url' => 'https://example.com/more'], 'textDecoration' => 'UNDERLINE'];
+        $of = static fn (array $override): array => array_values(array_filter((new ContractValidator())->validate($snap($override)), static fn (array $i): bool => $i['code'] === 'contract.text_run'));
+        $linked = $of($link);
+        $plain = $of(['textDecoration' => 'UNDERLINE']);
+        $marked = \celo4ever\fieldslibrary\figma\interpret\Normalize::runs(
+            ['characters' => 'Less possibility.', 'style' => ['fontWeight' => 400, 'fontSize' => 32], 'characterStyleOverrides' => [...array_fill(0, 5, 0), ...array_fill(0, 12, 1)], 'styleOverrideTable' => ['1' => $link + ['inheritTextStyleId' => 'S:link']]],
+            $styles,
+        );
+
+        expect(array_column($linked, 'severity'))->toBe([Issues::ERROR])
+            ->and($linked[0]['message'])->toContain("changes its decoration with no text mark")
+            ->and($linked[0]['message'])->toEndWith("A link's underline is such a change: a link in a text takes the text's look, with no line, so a text mark draws it, a text style Marks/Link with Underline in the text's font, its size bound to no variable.")
+            ->and($linked[0]['data']['fix'])->toEndWith("For the underlined link, apply a text style Marks/Link with Underline, in the text's font and its size bound to no variable.")
+            ->and($plain)->toHaveCount(1)
+            ->and($plain[0]['message'])->not->toContain('Marks/Link')
+            ->and($plain[0]['data']['fix'])->not->toContain('Marks/Link')
+            ->and($of($link + ['inheritTextStyleId' => 'S:link']))->toBe([])
+            ->and(array_map(static fn (array $run): array => [$run['text'], $run['link'], $run['mark'], $run['other']], $marked))->toBe([['Less ', null, null, []], ['possibility.', 'https://example.com/more', 'Link', []]]);
     });
 
     it('makes a marked heading an inline text whose word is the mark\'s span, and refuses a mark the foundations lack (contract.text_mark)', function () use ($snap, $red) {

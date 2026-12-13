@@ -492,6 +492,18 @@ describe('text marks (docs/figma/TEXT-MARKS.md)', function () {
             ->and(BrandCss::build(fl_ff_loaded(fl_ff_export())))->not->toContain('fl-mark');
     });
 
+    it('reads a Marks/Link text style with Underline and no size variable as a mark that underlines a link at the text\'s own size (F14)', function () use ($export) {
+        $file = $export([], false);
+        $file['textStyles'][] = ['name' => 'Marks/Link', 'family' => 'Inter', 'style' => 'Regular', 'size' => 16, 'lineHeight' => ['unit' => 'PERCENT', 'value' => 150], 'textDecoration' => 'UNDERLINE'];
+        $result = FigmaFoundations::fromExport($file);
+        preg_match('/\.fl-mark-link \{[^}]*\}/', BrandCss::build(fl_ff_loaded($file)), $rule);
+
+        expect($result['errors'])->toBe([])
+            ->and($result['figma']['marks'])->toBe([['slug' => 'link', 'name' => 'Link', 'text' => ['family' => 'Inter', 'weight' => 400, 'italic' => false, 'letterSpacing' => 0, 'size' => null, 'decoration' => 'underline']]])
+            ->and($rule[0])->toContain('text-decoration-line: underline;')
+            ->and($rule[0])->not->toContain('font-size');
+    });
+
     it('gives each mark a specimen for a page without the Brand\'s variables: its colours as hex and its size at base', function () use ($export) {
         $model = fl_ff_loaded($export(['Marks/Accent' => [['type' => 'SOLID', 'variable' => 'V:ink']]]));
 
