@@ -537,12 +537,12 @@ describe('conformance fixture (tests/fixtures/compile-vocabulary.json)', functio
             'custom: opacity=15%@groupHover' => 'group-hover/fl:opacity-[15%]',
             'custom: opacity=15%@md:hover' => 'md:hover:opacity-[15%]',
             'custom: opacity=072.20% compiles as its canonical form' => 'opacity-[72.2%]',
-            'custom: transitionDuration=400ms@base' => 'duration-[400ms]',
+            'custom: transitionDuration=400ms@base' => 'motion-safe:duration-[400ms]',
             'custom: blur=547px@base' => 'blur-[547px]',
             'custom: backdropBlur=547px@base' => 'backdrop-blur-[547px]',
         ])->and($errors)->toMatchArray([
             'error: malformed custom value for opacity' => 'style.opacity',
             'error: malformed custom value for transitionDuration' => 'style.transitionDuration',
-        ])->and($compiler->compileNode(['style' => ['opacity' => '50', 'transitionDuration' => '300']]))->toBe('duration-300 opacity-50');
+        ])->and($compiler->compileNode(['style' => ['opacity' => '50', 'transitionDuration' => '300']]))->toBe('motion-safe:duration-300 opacity-50');
     });
 });

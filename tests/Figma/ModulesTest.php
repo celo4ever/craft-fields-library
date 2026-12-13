@@ -2367,7 +2367,7 @@ describe('hover (I4b)', function () use ($text) {
             ->and($duration)->toMatchArray(['rule' => 'prototype.transition', 'figma' => 400, 'delta' => 0.0])
             ->and(fl_fg_styles($timed(0.3))['section']['transitionDuration'])->toBe('300')
             ->and($library->validate('card', 'default', $preset['settings'])->errors())->toBe([])
-            ->and(fl_fg_figma_registry()->classFor('transitionDuration', $preset['settings']['nodes']['section']['style']['transitionDuration']))->toBe('duration-[400ms]');
+            ->and(fl_fg_figma_registry()->classFor('transitionDuration', $preset['settings']['nodes']['section']['style']['transitionDuration']))->toBe('motion-safe:duration-[400ms]');
     });
 
     it('builds a preset with the hover value that validates against its manifest', function () use ($states, $white, $black, $grey) {

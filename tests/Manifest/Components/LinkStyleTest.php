@@ -13,9 +13,9 @@ require_once dirname(__DIR__) . '/support.php';
 // The link classes of the three shipped styles. underline-offset-4 is an accepted one-off that stays in
 // extra (docs/internal/records/P1-RESIDUE-DECISIONS.md R3).
 const FL_LINK_STYLE_SHIPPED = [
-    'primary' => 'fl-text-body-md text-[var(--fl-ink)] hover:text-[var(--fl-ink-accent)] text-sm font-medium underline decoration-2 decoration-[var(--fl-ink-accent)] underline-offset-4 transition-all duration-200',
-    'secondary' => 'fl-text-body-md text-[var(--fl-ink-muted)] hover:text-[var(--fl-ink)] text-sm font-medium underline decoration-1 decoration-[var(--fl-neutral-300)] hover:decoration-[var(--fl-ink-muted)] underline-offset-4 transition-all duration-200',
-    'bold' => 'fl-text-body-md text-[var(--fl-ink)] hover:text-[var(--fl-ink-accent)] text-base font-bold underline decoration-2 decoration-[var(--fl-ink)] underline-offset-4 transition-all duration-200',
+    'primary' => 'fl-text-body-md text-[var(--fl-ink)] hover:text-[var(--fl-ink-accent)] text-sm font-medium underline decoration-2 decoration-[var(--fl-ink-accent)] underline-offset-4 motion-safe:transition-all motion-safe:duration-200',
+    'secondary' => 'fl-text-body-md text-[var(--fl-ink-muted)] hover:text-[var(--fl-ink)] text-sm font-medium underline decoration-1 decoration-[var(--fl-neutral-300)] hover:decoration-[var(--fl-ink-muted)] underline-offset-4 motion-safe:transition-all motion-safe:duration-200',
+    'bold' => 'fl-text-body-md text-[var(--fl-ink)] hover:text-[var(--fl-ink-accent)] text-base font-bold underline decoration-2 decoration-[var(--fl-ink)] underline-offset-4 motion-safe:transition-all motion-safe:duration-200',
 ];
 
 // Pre:  none

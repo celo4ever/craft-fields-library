@@ -232,3 +232,34 @@ test.describe('preview pane (C)', () => {
     expect(problems).toEqual([]);
   });
 });
+
+test('the preview frame times a hover by an unsaved transition, and changes at once under reduced motion', async ({ page }) => {
+  // Classes no stored preset uses, so the site's CSS lacks them and the frame's Tailwind runtime compiles them, as it
+  // does a draft's: the transition groups write theirs under motion-safe: (docs/specs/A11Y.md).
+  const DRAFT = 'bg-[#654321] hover:bg-[#123456] motion-safe:transition-colors motion-safe:duration-[777ms]';
+  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    await page.emulateMedia({ reducedMotion });
+    await page.goto('/admin/fields-library/preview/427378fc-e682-4fdc-9d80-7f551f488c8e');
+    await page.mouse.move(0, 0);
+    await page.evaluate((classes) => {
+      const box = document.createElement('div');
+      box.id = 'fl-e2e-draft';
+      box.className = `${classes} w-24 h-24`;
+      document.body.prepend(box);
+    }, DRAFT);
+    const box = page.locator('#fl-e2e-draft');
+    await expect(box).toHaveCSS('background-color', 'rgb(101, 67, 33)');
+    await box.hover();
+
+    const running = await page.evaluate(() =>
+      document.getAnimations().filter((animation) => animation instanceof CSSTransition)
+        .map((animation) => `${(animation as CSSTransition).transitionProperty} ${String(animation.effect?.getComputedTiming().duration)}`),
+    );
+    if (reducedMotion === 'reduce') {
+      expect(running).toEqual([]);
+      await expect(box).toHaveCSS('background-color', 'rgb(18, 52, 86)');
+    } else {
+      expect(running).toContain('background-color 777');
+    }
+  }
+});

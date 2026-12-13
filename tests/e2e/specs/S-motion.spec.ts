@@ -1,9 +1,73 @@
-import { expect, test, type Locator } from '../test';
+import { readFileSync, readdirSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { expect, test, type Locator, type Page } from '../test';
 
 // Motion (docs/specs/MOTION.md, resources/runtime/HOOKS.md §19) on the fixture site's /fixture-motions: a Features block
 // below the fold on a fixture preset whose title fades in on load, whose items rise as they scroll into view, 100 ms
-// apart, and whose item titles wiggle while their item is hovered; and no motion at all under reduced motion.
+// apart, and whose item titles wiggle while their item is hovered; and no motion at all under reduced motion. A preset's
+// transitions (docs/specs/A11Y.md) run on the guide's live previews of the shipped presets, and none runs under reduced
+// motion.
 // READ-ONLY.
+
+const plugin = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
+
+/**
+ * @pre none.
+ * @post Returns every shipped preset as '<component>/<handle>', from src/components/<component>/presets/*.json.
+ */
+function shipped(): string[] {
+  const components = resolve(plugin, 'src/components');
+  return readdirSync(components)
+    .filter((c) => !c.startsWith('_'))
+    .flatMap((c) => {
+      let files: string[];
+      try {
+        files = readdirSync(resolve(components, c, 'presets')).filter((f) => f.endsWith('.json')).sort();
+      } catch {
+        return [];
+      }
+      return files.map((f) => {
+        const preset = JSON.parse(readFileSync(resolve(components, c, 'presets', f), 'utf8'));
+        return `${preset.component as string}/${preset.handle as string}`;
+      });
+    });
+}
+
+/**
+ * @pre page shows a page.
+ * @post Returns how many of its elements and their ::before and ::after would transition a change (a transition
+ *       duration or delay above 0), leaving out Formie's own fields, whose theme times its focus ring.
+ */
+async function transitioning(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const running = (values: string): boolean => values.split(',').some((value) => parseFloat(value) > 0);
+    let count = 0;
+    for (const el of document.querySelectorAll('body *')) {
+      if ([...el.classList].some((name) => name.startsWith('formie-') || name.startsWith('fui-'))) {
+        continue;
+      }
+      for (const pseudo of [null, '::before', '::after']) {
+        const style = getComputedStyle(el, pseudo);
+        if ((pseudo === null || style.content !== 'none') && (running(style.transitionDuration) || running(style.transitionDelay))) {
+          count++;
+        }
+      }
+    }
+    return count;
+  });
+}
+
+/**
+ * @pre page shows a page.
+ * @post Returns the CSS transitions running on it, each as '<property> <duration in ms>'.
+ */
+async function transitions(page: Page): Promise<string[]> {
+  return page.evaluate(() =>
+    document.getAnimations().filter((animation) => animation instanceof CSSTransition)
+      .map((animation) => `${(animation as CSSTransition).transitionProperty} ${String(animation.effect?.getComputedTiming().duration)}`),
+  );
+}
 
 /**
  * @pre el is attached.
@@ -85,5 +149,57 @@ test('under reduced motion nothing moves and nothing waits hidden', async ({ pag
   expect((await motionOf(page.getByRole('heading', { name: 'Three steps' }))).name).toBe('none');
   for (const item of await page.locator('[data-fl-motion]').all()) {
     expect(await motionOf(item)).toMatchObject({ name: 'none', opacity: '1' });
+  }
+});
+
+test('under reduced motion no shipped preset transitions a change, and without it they do', async ({ page }) => {
+  test.setTimeout(300_000);
+  const moving: string[] = [];
+  let withMotion = 0;
+  for (const preset of shipped()) {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(`/docs/preview/${preset}`);
+    const count = await transitioning(page);
+    if (count > 0) {
+      moving.push(`${preset}: ${count}`);
+    }
+    if (preset.startsWith('button-style/') || preset.startsWith('faqs/') || preset.startsWith('nav/')) {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      withMotion += await transitioning(page);
+    }
+  }
+
+  expect(moving).toEqual([]);
+  expect(withMotion).toBeGreaterThan(0);
+});
+
+test('a FAQ answer opens with its preset\'s transition, and at once under reduced motion', async ({ page }) => {
+  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    await page.emulateMedia({ reducedMotion });
+    await page.goto('/docs/preview/faqs/accordion');
+    await page.locator('[aria-expanded="false"]').first().click();
+
+    const running = await transitions(page);
+    if (reducedMotion === 'reduce') {
+      expect(running).toEqual([]);
+    } else {
+      expect(running).toContain('grid-template-rows 300');
+    }
+  }
+});
+
+test('a button\'s hover colour fades in, and changes at once under reduced motion', async ({ page }) => {
+  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    await page.emulateMedia({ reducedMotion });
+    await page.goto('/docs/preview/button-style/primary');
+    await page.mouse.move(0, 0);
+    await page.locator('[data-fl-component="button-style"]').first().hover();
+
+    const running = await transitions(page);
+    if (reducedMotion === 'reduce') {
+      expect(running).toEqual([]);
+    } else {
+      expect(running).toContain('background-color 200');
+    }
   }
 });

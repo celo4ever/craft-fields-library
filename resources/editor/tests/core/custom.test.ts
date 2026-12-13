@@ -311,9 +311,9 @@ describe('the real registry (schemas/controls.json)', () => {
     });
     expect(compileNode({ style: { opacity: { base: '72.2%', lg: '50', groupHover: '15%' } } }, real)).toBe('opacity-[72.2%] lg:opacity-50 group-hover/fl:opacity-[15%]');
     expect(compileNode({ style: { transition: 'all', transitionDuration: '400ms', blur: '6px', backdropBlur: '2.5px' } }, real)).toBe(
-      'transition-all duration-[400ms] blur-[6px] backdrop-blur-[2.5px]',
+      'motion-safe:transition-all motion-safe:duration-[400ms] blur-[6px] backdrop-blur-[2.5px]',
     );
-    expect(compileNode({ style: { transition: 'all', transitionDuration: '300', blur: 'sm' } }, real)).toBe('transition-all duration-300 blur-sm');
+    expect(compileNode({ style: { transition: 'all', transitionDuration: '300', blur: 'sm' } }, real)).toBe('motion-safe:transition-all motion-safe:duration-300 blur-sm');
     expect(isCustomValue(group('opacity', real), '50')).toBe(false);
     expect(resolveValueKey(group('opacity', real), '15')).toBeNull();
     expectInvalidValue(() => normalizeStyle({ opacity: '15' }, real), 'style.opacity');

@@ -13,8 +13,8 @@ use celo4ever\fieldslibrary\controls\TokenSets;
 // The registry hash of the current control sources (I3b: custom values and stretch, schemas/controls.json; the footer
 // root's layout groups since 2026-11-16; the Brand text style in textStyle and the overrides in textSize since plugin
 // schema 2.16.0; the stuck states and the top inset below the header since 2026-11-25; a scene's Animation plays since
-// 2026-11-29): building with or without display gives it.
-const FL_DT_HASH = '7adc4fa3b217020af00963fb6347fe96987d8c18';
+// 2026-11-29; a transition's classes under motion-safe: since 2026-12-13): building with or without display gives it.
+const FL_DT_HASH = 'b35136d017afb17a94a11c69c51b480bef291bf0';
 
 // Pre:  none
 // Post: returns the plugin root

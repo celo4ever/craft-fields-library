@@ -72,8 +72,8 @@ const FL_RDT_CUSTOM = [
     'translateY'              => ['kind' => 'offset', 'class' => 'translate-y-[{v}]'],
     'blur'                    => ['kind' => 'length', 'class' => 'blur-[{v}]'],
     'backdropBlur'            => ['kind' => 'length', 'class' => 'backdrop-blur-[{v}]'],
-    'transitionDuration'      => ['kind' => 'ms', 'class' => 'duration-[{v}]'],
-    'transitionDelay'         => ['kind' => 'ms', 'class' => 'delay-[{v}]'],
+    'transitionDuration'      => ['kind' => 'ms', 'class' => 'motion-safe:duration-[{v}]'],
+    'transitionDelay'         => ['kind' => 'ms', 'class' => 'motion-safe:delay-[{v}]'],
     'motionDuration'          => ['kind' => 'ms', 'class' => '[--fl-motion-duration:{v}]'],
     'motionDelay'             => ['kind' => 'ms', 'class' => '[--fl-motion-delay:{v}]'],
     // 2.6.0: an edge fade's exact width.
@@ -187,8 +187,8 @@ const FL_RDT_P7_CORNERS = ['borderRadiusTopLeft', 'borderRadiusTopRight', 'borde
 // Owner decision R3 (docs/internal/records/P1-RESIDUE-DECISIONS.md): groups new in v2, with their metadata. P7 moved
 // transition and transitionDuration to the Transition section and gave transition its 'none'.
 const FL_RDT_R3_GROUPS = [
-    'transition'         => ['section' => 'transition', 'widget' => 'segmented', 'responsive' => false, 'appearance' => false, 'values' => ['none' => 'transition-none', 'default' => 'transition', 'colors' => 'transition-colors', 'opacity' => 'transition-opacity', 'shadow' => 'transition-shadow', 'transform' => 'transition-transform', 'all' => 'transition-all']],
-    'transitionDuration' => ['section' => 'transition', 'widget' => 'pills', 'responsive' => false, 'appearance' => false, 'values' => ['75' => 'duration-75', '100' => 'duration-100', '150' => 'duration-150', '200' => 'duration-200', '300' => 'duration-300', '500' => 'duration-500', '700' => 'duration-700', '1000' => 'duration-1000']],
+    'transition'         => ['section' => 'transition', 'widget' => 'segmented', 'responsive' => false, 'appearance' => false, 'values' => ['none' => 'transition-none', 'default' => 'motion-safe:transition', 'colors' => 'motion-safe:transition-colors', 'opacity' => 'motion-safe:transition-opacity', 'shadow' => 'motion-safe:transition-shadow', 'transform' => 'motion-safe:transition-transform', 'all' => 'motion-safe:transition-all']],
+    'transitionDuration' => ['section' => 'transition', 'widget' => 'pills', 'responsive' => false, 'appearance' => false, 'values' => ['75' => 'motion-safe:duration-75', '100' => 'motion-safe:duration-100', '150' => 'motion-safe:duration-150', '200' => 'motion-safe:duration-200', '300' => 'motion-safe:duration-300', '500' => 'motion-safe:duration-500', '700' => 'motion-safe:duration-700', '1000' => 'motion-safe:duration-1000']],
     'aspectRatio'        => ['section' => 'layout', 'widget' => 'pills', 'responsive' => true, 'appearance' => false, 'values' => ['auto' => 'aspect-auto', 'square' => 'aspect-square', 'video' => 'aspect-video', '4/3' => 'aspect-[4/3]', '18/12' => 'aspect-[18/12]']],
     'spaceY'             => ['section' => 'spacing', 'widget' => 'segmented', 'responsive' => true, 'appearance' => false, 'values' => null],
     'spaceX'             => ['section' => 'spacing', 'widget' => 'segmented', 'responsive' => true, 'appearance' => false, 'values' => null],
@@ -269,8 +269,8 @@ const FL_RDT_MATCH_SAMPLES = [
     'buttonWidth'         => [['w-fit', 'w-full'], ['w-auto']],
     'contentAlign'        => [['justify-center', 'justify-between'], ['justify-around']],
     'cursor'              => [['cursor-wait', 'cursor-not-allowed'], ['pointer-events-none']],
-    'transition'          => [['transition', 'transition-colors', 'transition-none', 'transition-[height]'], ['duration-200', 'transition-discrete', 'transition-behavior']],
-    'transitionDuration'  => [['duration-300', 'duration-1000', 'duration-[250ms]'], ['delay-200', 'transition']],
+    'transition'          => [['transition', 'transition-colors', 'transition-none', 'transition-[height]', 'motion-safe:transition-all'], ['duration-200', 'transition-discrete', 'transition-behavior']],
+    'transitionDuration'  => [['duration-300', 'duration-1000', 'duration-[250ms]', 'motion-safe:duration-300'], ['delay-200', 'transition']],
     'aspectRatio'         => [['aspect-square', 'aspect-video', 'aspect-3/2', 'aspect-[18/12]'], ['aspect']],
     'borderWidthTop'      => [['border-t', 'border-t-2', 'border-t-[3px]', 'border-t-[length:var(--x)]'], ['border', 'border-2', 'border-b', 'border-t-[var(--fl-neutral-200)]', 'border-white']],
     'borderWidthX'        => [['border-x', 'border-x-4', 'border-x-[1.5px]'], ['border-s', 'border-y', 'border-x-[var(--fl-neutral-200)]']],
@@ -281,7 +281,7 @@ const FL_RDT_MATCH_SAMPLES = [
     'borderRadiusTopLeft' => [['rounded-tl-xl', 'rounded-tl', 'rounded-tl-[12px]', 'rounded-tl-[var(--fl-radius-sm)]'], ['rounded-xl', 'rounded-t-lg', 'rounded-tr-lg']],
     'borderStyle'         => [['border-dashed', 'border-hidden'], ['border', 'border-2', 'border-b', 'border-white']],
     'transitionEase'      => [['ease-in-out', 'ease-[cubic-bezier(0.4,0,0.2,1)]'], ['duration-200', 'delay-100']],
-    'transitionDelay'     => [['delay-150', 'delay-[250ms]'], ['duration-150', 'ease-in']],
+    'transitionDelay'     => [['delay-150', 'delay-[250ms]', 'motion-safe:delay-[250ms]'], ['duration-150', 'ease-in']],
     'opacity'             => [['opacity-35', 'opacity-[0.15]'], ['after:opacity-50', 'bg-black/40']],
     'blur'                => [['blur', 'blur-md', 'blur-[2px]'], ['backdrop-blur-md', 'blur-none-x']],
     'backdropBlur'        => [['backdrop-blur', 'backdrop-blur-xl', 'backdrop-blur-[6px]'], ['blur-md']],
