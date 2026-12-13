@@ -114,8 +114,7 @@ test.describe('V · read-only UI (simulated canEdit false)', () => {
     await expect(page.locator('[data-preset="split"]')).toBeVisible();
     await expect(page.locator('[data-action="new"]')).toHaveCount(0);
     await page.locator('[data-preset="split"] [data-action="menu"]').click();
-    const items = (await page.locator('[data-preset="split"] [role="menu"] [role="menuitem"]').allTextContents()).map((t) => t.trim());
-    expect(items).toEqual(['View', 'Mark for review…', 'Export']);
+    await expect(page.locator('[data-preset="split"] [role="menu"] [role="menuitem"]')).toHaveText(['View', 'Mark for review…', 'Export']);
     await page.keyboard.press('Escape');
     expect(writes).toEqual([]);
   });
