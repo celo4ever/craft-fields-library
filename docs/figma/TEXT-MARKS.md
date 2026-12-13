@@ -104,6 +104,11 @@ Declare, don't deduce.
   its weight. A paint style and a text style of the same `Marks/<name>` are one mark: the colour or gradient from the
   first, the font from the second. A run whose two styles name different marks is `contract.text_run` (2026-11-11,
   PLAN §42).
+- **Does a link's underline need a mark?** Yes. Figma underlines a link as it makes it, but a link in a text takes the
+  text's look on the site and no rule draws its line (Tailwind's preflight takes it off a link), so an underlined
+  linked run is `contract.text_run`, whose message names the way: a text style `Marks/Link` with Underline in the
+  text's font, its size bound to no variable, so the mark draws the line at the text's size. A link that changes its
+  colour takes a paint style of the same name too (F14, 2026-12-13).
 - **Does a word on a dark ground reuse a light ground's mark?** No. A mark's colours are the Brand's, the same on
   any ground, so words on a dark ground take a mark of their own. The home's Dark teaser paints «Craft components.»
   with `Marks/Accent gradient on dark` (primary 100 to 300), beside the Hero's `Marks/Accent gradient` (primary 500

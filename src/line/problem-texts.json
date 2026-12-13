@@ -91,7 +91,7 @@
     },
     "contract.text_run": {
         "what": "Part of a text changes its colour, gradient, weight, size or another font property, but doesn't say which text mark it is. A text keeps only bold, italic, links and text marks, so that part would lose its look. It's also an error when its paint style and its text style name two different marks.",
-        "fix": "Select that part and apply a style named `Marks/<name>`, either a paint style for its colour or gradient, a text style for its font, or both with the same name. Or give it the text's own style. Then export the foundations again.",
+        "fix": "Select that part and apply a style named `Marks/<name>`, either a paint style for its colour or gradient, a text style for its font, or both with the same name. Or give it the text's own style. Then export the foundations again. For an underlined link, that's a text style `Marks/Link` with Underline, in the text's font.",
         "warning": null
     },
     "contract.text_size": {

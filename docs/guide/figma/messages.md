@@ -100,7 +100,9 @@ A text doesn't use a text style of the foundations, so it has no Brand style to 
 
 Part of a text changes its colour, gradient, weight, size or another font property, but doesn't say which text mark it is. A text keeps only bold, italic, links and text marks, so that part would lose its look. It's also an error when its paint style and its text style name two different marks.
 
-**Fix it in Figma:** select that part and apply a style named `Marks/<name>`, either a paint style for its colour or gradient, a text style for its font, or both with the same name. Or give it the text's own style. Then export the foundations again.
+**Fix it in Figma:** select that part and apply a style named `Marks/<name>`, either a paint style for its colour or gradient, a text style for its font, or both with the same name. Or give it the text's own style. Then export the foundations again. For an underlined link, that's a text style `Marks/Link` with Underline, in the text's font.
+
+**An underlined link.** Figma underlines a link when you make it, but on your site a link in a text takes the text's own look, with no line, so its underline is a text mark too. To keep it, make a text style named `Marks/Link` in the text's font with **Underline**, its size bound to no variable so the link keeps the text's size, and apply it to the link. A link that also changes its colour takes a paint style `Marks/Link` as well. Or take the underline off.
 
 ### `contract.text_mark`
 
