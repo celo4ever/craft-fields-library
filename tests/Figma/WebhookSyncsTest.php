@@ -1,5 +1,6 @@
 <?php
 
+use celo4ever\fieldslibrary\figma\sync\WebhookRetry;
 use celo4ever\fieldslibrary\figma\sync\WebhookSyncs;
 use yii\caching\ArrayCache;
 use yii\mutex\Mutex;
@@ -114,6 +115,7 @@ describe('the webhook receiver\'s syncs', function () {
     it('sync nothing for an event a sync that began after it covers', function () {
         $cache = new ArrayCache();
         $cache->set('fields-library:figma-sync:F:began', 200.0);
+        $cache->set('fields-library:figma-sync:F:synced', 200.0);
         $log = [];
         $synced = 0;
         (new WebhookSyncs(new FlWsMutex(), $cache, static fn (): float => 201.0, static function (float $s): void {
@@ -125,5 +127,74 @@ describe('the webhook receiver\'s syncs', function () {
 
         expect($synced)->toBe(0)
             ->and($log)->toBe(['Figma webhook DEV_MODE_STATUS_UPDATE on F: already synced by a sync that began after it.']);
+    });
+
+    it('leave the events of a sync that fails pending, so the next handle syncs them, INTERVAL after the failed one (F17)', function () {
+        $clock = 100.0;
+        $starts = [];
+        $syncs = new WebhookSyncs(new FlWsMutex(), new ArrayCache(), static function () use (&$clock): float {
+            return $clock;
+        }, static function (float $seconds) use (&$clock): void {
+            $clock += $seconds;
+        }, static function (string $line): void {
+        });
+        $sync = static function (bool|int $made) use (&$clock, &$starts): \Closure {
+            return static function () use ($made, &$clock, &$starts): bool|int {
+                $starts[] = $clock;
+                $clock += 2.0;
+
+                return $made;
+            };
+        };
+        $failed = $syncs->handle('F', 'FILE_UPDATE', 100.0, $sync(false));
+        $clock = 105.0;
+        $retried = $syncs->handle('F', 'FILE_UPDATE', 100.0, $sync(1));
+        $covered = $syncs->handle('F', 'FILE_UPDATE', 100.0, $sync(1));
+
+        expect([$failed, $retried, $covered])->toBe([false, true, true])
+            ->and($starts)->toBe([100.0, 100.0 + WebhookSyncs::INTERVAL]);
+    });
+
+    it('keep an event that arrives during a failing sync pending too, and sync once for both (F17)', function () {
+        $clock = 100.0;
+        $starts = [];
+        $syncs = null;
+        $later = null;
+        $syncs = new WebhookSyncs(new FlWsMutex(), new ArrayCache(), static function () use (&$clock): float {
+            return $clock;
+        }, static function (float $seconds) use (&$clock): void {
+            $clock += $seconds;
+        }, static function (string $line): void {
+        });
+        $failed = $syncs->handle('F', 'FILE_UPDATE', 100.0, static function () use (&$clock, &$starts, &$syncs, &$later): bool {
+            $starts[] = $clock;
+            $clock = 101.0;
+            $later = $syncs->handle('F', 'FILE_UPDATE', 101.0, static fn (): int => 1);
+            $clock = 102.0;
+
+            return false;
+        });
+        $clock = 130.0;
+        $retried = $syncs->handle('F', 'FILE_UPDATE', 100.0, static function () use (&$clock, &$starts): int {
+            $starts[] = $clock;
+
+            return 1;
+        });
+        $clock = 131.0;
+        $covered = $syncs->handle('F', 'FILE_UPDATE', 101.0, static function () use (&$clock, &$starts): int {
+            $starts[] = $clock;
+
+            return 1;
+        });
+
+        expect([$failed, $later, $retried, $covered])->toBe([false, true, true, true])
+            ->and($starts)->toBe([100.0, 130.0]);
+    });
+
+    it('retry a failed sync 1, 5 and 30 minutes later, or after Figma\'s longer Retry-After, and give up past an hour or a third retry (F17)', function () {
+        expect([WebhookRetry::delay(1, 0), WebhookRetry::delay(2, 0), WebhookRetry::delay(3, 0), WebhookRetry::delay(4, 0)])->toBe([60, 300, 1800, null])
+            ->and([WebhookRetry::delay(1, 120), WebhookRetry::delay(3, 600), WebhookRetry::delay(1, 3600), WebhookRetry::delay(1, 3601)])->toBe([120, 1800, 3600, null])
+            // One chain of retries per file: its mark outlives the longest chain, so a crashed job frees the file later.
+            ->and(WebhookRetry::MARK_TTL)->toBeGreaterThan(3 * WebhookRetry::MAX_WAIT);
     });
 });

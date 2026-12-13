@@ -246,4 +246,6 @@ return [
     '{station} {count}' => '{station} {count}',
     '{station}:' => '{station}:',
     '“{name}”, node {nodeId}, not imported, {open} problem(s) to fix: php craft fields-library/figma/pull {fileKey}/{nodeId} --handle=<handle>' => '“{name}”, node {nodeId}, not imported, {open} problem(s) to fix: php craft fields-library/figma/pull {fileKey}/{nodeId} --handle=<handle>',
+    // The queue: the import line's jobs, as the CP's queue manager lists them.
+    'Syncing the Figma file {fileKey} again' => 'Syncing the Figma file {fileKey} again',
 ];

@@ -5,11 +5,8 @@ namespace celo4ever\fieldslibrary\controllers;
 use Craft;
 use craft\helpers\Json;
 use craft\web\Controller;
-use celo4ever\fieldslibrary\figma\extract\FigmaSource;
-use celo4ever\fieldslibrary\figma\extract\RestFigmaSource;
-use celo4ever\fieldslibrary\figma\sync\WebhookSyncs;
+use celo4ever\fieldslibrary\figma\sync\WebhookRetry;
 use celo4ever\fieldslibrary\figma\sync\Webhooks;
-use celo4ever\fieldslibrary\line\LineApi;
 use craft\web\Response;
 
 /**
@@ -22,17 +19,15 @@ use craft\web\Response;
  */
 class WebhooksController extends Controller
 {
-    // Who the line's history names for what a webhook's sync records.
-    public const VIA = 'Figma webhook';
-
     protected array|bool|int $allowAnonymous = ['figma' => self::ALLOW_ANONYMOUS_LIVE];
 
     public $enableCsrfValidation = false;
 
     // Pre:  a POST whose body is a Figma webhook event
     // Post: answers 403 to an event without the site's passcode (Webhooks::accepts()), else 200 {ok: true}, sent and
-    //       closed before the sync so Figma does not wait; then, for an event that names a file to sync
-    //       (Webhooks::fileOf()), syncs it through the line (sync()). Logs each event, never its passcode
+    //       closed before the sync so Figma does not wait, nor retries the event; then, for an event that names a file
+    //       to sync (Webhooks::fileOf()), syncs it through the line, a failure that passes retried from Craft's queue
+    //       (WebhookRetry::sync()). Logs each event, never its passcode
     public function actionFigma(): Response
     {
         $arrived = microtime(true);
@@ -59,7 +54,7 @@ class WebhooksController extends Controller
         if (!function_exists('set_time_limit') || !set_time_limit(0)) {
             Craft::warning("Figma webhook {$event}: PHP's time limit could not be lifted for the sync of {$fileKey}.", __METHOD__);
         }
-        $this->sync($fileKey, $arrived, $event);
+        WebhookRetry::sync($fileKey, $event, $arrived);
 
         return $response;
     }
@@ -75,39 +70,5 @@ class WebhooksController extends Controller
         $response->getHeaders()->set('Content-Type', 'application/json; charset=UTF-8');
 
         return $response->setStatusCode($status);
-    }
-
-    // Pre:  $arrived is when the event of type $event reached the site (microtime)
-    // Post: file $fileKey is synced through LineApi::sync() by VIA by a sync that began after the event arrived, this
-    //       request's or the one already running (WebhookSyncs: no wait for another's sync, at most one sync of a file
-    //       per WebhookSyncs::INTERVAL, the events of a burst coalesced). Logs the outcome
-    private function sync(string $fileKey, float $arrived, string $event): void
-    {
-        $method = __METHOD__;
-        $syncs = new WebhookSyncs(
-            Craft::$app->getMutex(),
-            Craft::$app->getCache() ?? throw new \LogicException('The Figma webhook receiver needs Craft\'s cache component.'),
-            static fn (): float => microtime(true),
-            static function (float $seconds): void {
-                usleep((int) round($seconds * 1_000_000));
-            },
-            static function (string $line) use ($method): void {
-                Craft::info($line, $method);
-            },
-        );
-        $syncs->handle($fileKey, $event, $arrived, static function () use ($fileKey, $event, $method): ?int {
-            $outcome = LineApi::craft(self::VIA)->sync($fileKey, static fn (): FigmaSource => RestFigmaSource::forSync(), null);
-            if (!$outcome->ok) {
-                Craft::warning("Figma webhook {$event} on {$fileKey}: not synced: " . implode(' ', array_map(static fn (array $error): string => (string) ($error['message'] ?? ''), $outcome->errors)), $method);
-
-                return null;
-            }
-            Craft::info("Figma webhook {$event} on {$fileKey}: synced, {$outcome->data['sync']['sets']} sets.", $method);
-            foreach ($outcome->data['sync']['warnings'] as $warning) {
-                Craft::warning("Figma webhook {$event} on {$fileKey}: {$warning['name']} ({$warning['nodeId']}): {$warning['code']}: {$warning['message']}", $method);
-            }
-
-            return $outcome->data['sync']['calls'];
-        });
     }
 }

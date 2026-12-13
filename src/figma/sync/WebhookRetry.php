@@ -1,0 +1,131 @@
+<?php
+
+namespace celo4ever\fieldslibrary\figma\sync;
+
+use Craft;
+use craft\queue\BaseJob;
+use celo4ever\fieldslibrary\figma\extract\FigmaSource;
+use celo4ever\fieldslibrary\figma\extract\RestFigmaSource;
+use celo4ever\fieldslibrary\line\LineApi;
+
+/**
+ * A Figma webhook's sync of a file (docs/figma/ASSEMBLY-LINE.md §13), and its retries when it fails for a moment. The
+ * receiver syncs in its own request, after Figma has its answer; a failure that passes (LineApi::retry(): Figma's rate
+ * limit, an error of its own, no answer) queues this job, which syncs again through WebhookSyncs, so a sync that went
+ * well meanwhile leaves it nothing to ask Figma. A file has one chain of retries at a time, at most three, DELAYS
+ * apart or after Figma's longer Retry-After. Craft runs the queue after a CP request by default, or on time with a
+ * queue worker.
+ *
+ * @internal
+ */
+final class WebhookRetry extends BaseJob
+{
+    // Who the line's history names for what a webhook's sync records.
+    public const VIA = 'Figma webhook';
+
+    // The waits before the first, second and third retry, in seconds.
+    public const DELAYS = [60, 300, 1800];
+
+    // The longest Retry-After a retry waits for: past it, a newer event or «Check Figma» syncs the file sooner.
+    public const MAX_WAIT = 3600;
+
+    // How long the mark of a file's chain lives, set again by each retry it queues: longer than the longest chain, so
+    // no second chain starts beside it, and a job that crashed frees the file after it.
+    public const MARK_TTL = 3 * self::MAX_WAIT + 900;
+
+    public string $fileKey = '';
+
+    public string $event = '';
+
+    public float $arrived = 0.0;
+
+    public int $attempt = 1;
+
+    // Pre:  the job holds a file's key, the event that failed to sync it, when that event arrived and this retry's number
+    // Post: syncs the file again as that retry (sync())
+    public function execute($queue): void
+    {
+        self::sync($this->fileKey, $this->event, $this->arrived, $this->attempt);
+    }
+
+    // Pre:  $attempt is a retry's number, from 1; $retryAfter the seconds Figma asked to wait (0: it asked nothing)
+    // Post: returns the seconds before that retry: its DELAYS entry, or $retryAfter when longer; null past the last
+    //       retry, or when Figma asks for more than MAX_WAIT
+    public static function delay(int $attempt, int $retryAfter): ?int
+    {
+        $delay = self::DELAYS[$attempt - 1] ?? null;
+
+        return $delay === null || $retryAfter > self::MAX_WAIT ? null : max($delay, $retryAfter);
+    }
+
+    // Pre:  $arrived is when the event of type $event of Figma file $fileKey reached the site (microtime); $attempt is
+    //       0 for the receiver's sync, else the retry's number
+    // Post: file $fileKey is synced through LineApi::sync() by VIA under WebhookSyncs: by a sync that began after the
+    //       event arrived, this one's or the one already running, at most one sync of a file per WebhookSyncs::INTERVAL,
+    //       a burst's events coalesced. When this sync fails for a moment, the next retry is queued after delay() and
+    //       the file's chain marked for MARK_TTL, unless the receiver finds a chain marked already; a retry that syncs,
+    //       fails for good or gives up clears the mark. Logs the outcome, and «Check Figma» when it gives up
+    public static function sync(string $fileKey, string $event, float $arrived, int $attempt = 0): void
+    {
+        $method = __METHOD__;
+        $cache = Craft::$app->getCache() ?? throw new \LogicException('The Figma webhook receiver needs Craft\'s cache component.');
+        $syncs = new WebhookSyncs(
+            Craft::$app->getMutex(),
+            $cache,
+            static fn (): float => microtime(true),
+            static function (float $seconds): void {
+                usleep((int) round($seconds * 1_000_000));
+            },
+            static function (string $line) use ($method): void {
+                Craft::info($line, $method);
+            },
+        );
+        $retry = null;
+        $done = $syncs->handle($fileKey, $event, $arrived, static function () use ($fileKey, $event, $method, &$retry): int|false {
+            $outcome = LineApi::craft(self::VIA)->sync($fileKey, static fn (): FigmaSource => RestFigmaSource::forSync(), null);
+            if (!$outcome->ok) {
+                $retry = is_array($outcome->data) && is_int($outcome->data['retry'] ?? null) ? $outcome->data['retry'] : null;
+                Craft::warning("Figma webhook {$event} on {$fileKey}: not synced: " . implode(' ', array_map(static fn (array $error): string => (string) ($error['message'] ?? ''), $outcome->errors)), $method);
+
+                return false;
+            }
+            Craft::info("Figma webhook {$event} on {$fileKey}: synced, {$outcome->data['sync']['sets']} sets.", $method);
+            foreach ($outcome->data['sync']['warnings'] as $warning) {
+                Craft::warning("Figma webhook {$event} on {$fileKey}: {$warning['name']} ({$warning['nodeId']}): {$warning['code']}: {$warning['message']}", $method);
+            }
+
+            return $outcome->data['sync']['calls'];
+        });
+        $mark = "fields-library:figma-sync:{$fileKey}:retry";
+        if ($done || $retry === null) {
+            if ($attempt > 0) {
+                $cache->delete($mark);
+            }
+
+            return;
+        }
+        if ($attempt === 0 && $cache->exists($mark)) {
+            Craft::info("Figma webhook {$event} on {$fileKey}: a retry of the file is queued already, and it syncs this event too.", $method);
+
+            return;
+        }
+        $delay = self::delay($attempt + 1, $retry);
+        if ($delay === null) {
+            $cache->delete($mark);
+            $why = $retry > self::MAX_WAIT ? "Figma asks to wait {$retry} s" : "{$attempt} retries failed";
+            Craft::warning("Figma webhook {$event} on {$fileKey}: not retried, {$why}: «Check Figma» on the file's Imports page syncs it.", $method);
+
+            return;
+        }
+        $cache->set($mark, true, self::MARK_TTL);
+        Craft::$app->getQueue()->delay($delay)->push(new self(['fileKey' => $fileKey, 'event' => $event, 'arrived' => $arrived, 'attempt' => $attempt + 1]));
+        Craft::info("Figma webhook {$event} on {$fileKey}: retry " . ($attempt + 1) . " queued in {$delay} s.", $method);
+    }
+
+    // Pre:  none
+    // Post: returns the job's line in the CP's queue: the file it syncs again
+    protected function defaultDescription(): string
+    {
+        return Craft::t('fields-library', 'Syncing the Figma file {fileKey} again', ['fileKey' => $this->fileKey]);
+    }
+}

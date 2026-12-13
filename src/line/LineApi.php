@@ -3,6 +3,7 @@
 namespace celo4ever\fieldslibrary\line;
 
 use craft\helpers\UrlHelper;
+use GuzzleHttp\Exception\TransferException;
 use celo4ever\fieldslibrary\BaseFields;
 use celo4ever\fieldslibrary\brand\Brand;
 use celo4ever\fieldslibrary\brand\FoundationsMerge;
@@ -374,7 +375,8 @@ final class LineApi
     //       key that is no file key, 'line_unavailable' without the line's tables, 'not_found' at 'fileKey' for a file
     //       no import comes from and the line holds nothing of (the site's token reads only the site's files; the
     //       console's figma/sync starts watching a new one), 'figma_unavailable' when $source() throws and
-    //       'figma_refused' when Figma refuses the file, nothing recorded and, but for the last, Figma not asked
+    //       'figma_refused' when Figma refuses the file, nothing recorded and, but for the last, Figma not asked; the
+    //       last two with the data {retry: retry()'s}, whether trying again later may sync it
     public function sync(string $fileKey, \Closure $source, ?int $userId): Outcome
     {
         if (preg_match('/^' . ImportCatalog::FILE_KEY_PATTERN . '$/D', $fileKey) !== 1) {
@@ -390,7 +392,7 @@ final class LineApi
             $figma = $source();
             assert($figma instanceof FigmaSource);
         } catch (\RuntimeException $e) {
-            return Outcome::failure([ValidationOutcome::error('', self::E_FIGMA_UNAVAILABLE, $e->getMessage())]);
+            return Outcome::failure([ValidationOutcome::error('', self::E_FIGMA_UNAVAILABLE, $e->getMessage())], [], ['retry' => null]);
         }
         $imported = [];
         foreach ($this->catalog->import($fileKey)['components'] ?? [] as $component) {
@@ -400,7 +402,7 @@ final class LineApi
         try {
             $file = (new FigmaSync($figma))->file($fileKey, $imported, $recorder->held($fileKey));
         } catch (\RuntimeException $e) {
-            return Outcome::failure([ValidationOutcome::error('fileKey', self::E_FIGMA_REFUSED, $e->getMessage())]);
+            return Outcome::failure([ValidationOutcome::error('fileKey', self::E_FIGMA_REFUSED, $e->getMessage())], [], ['retry' => self::retry($e)]);
         }
         foreach ($file['sets'] as $set) {
             $recorder->record($fileKey, $set);
@@ -430,6 +432,19 @@ final class LineApi
             ],
             'file' => $board,
         ]);
+    }
+
+    // Pre:  $e is what reading Figma for a sync threw
+    // Post: returns the seconds to wait before trying again when the failure passes: Figma's Retry-After (else 0) for
+    //       its rate limit (429), 0 for an error of its own (5xx) or a request that got no answer; null when it stays
+    //       until someone acts: a refusal of the token or the file, a file too large, an answer the sync cannot read
+    public static function retry(\RuntimeException $e): ?int
+    {
+        return match (true) {
+            $e instanceof FigmaRefusal => $e->rateLimited() ? ($e->retryAfter ?? 0) : ($e->status >= 500 ? 0 : null),
+            $e->getPrevious() instanceof TransferException => 0,
+            default => null,
+        };
     }
 
     // Pre:  $board is Line::board()'s rows; $cpUrl(path, params) returns a CP URL

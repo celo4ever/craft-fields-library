@@ -9,6 +9,7 @@
 
 ### Fixed
 - **A Figma icon from a team library imports with its drawing.** The importer drew every icon from its component, which for a library's icon lives in the library's file, so Figma returned no drawing and the build stopped, telling you to pull again, which never helped. It now draws such an icon from one of its instances in your file, choosing one drawn as its component draws it, and `contract.icon` says when every instance is hidden or none is drawn that way. An icon declared with `role: icon` in an import's `overrides.json` now gets its drawing too ([Messages](docs/guide/figma/messages.md)).
+- **A Figma webhook whose check fails for a moment is retried.** The site answers Figma before it checks the file, so Figma never sends the event again, and a check that failed (Figma's rate limit, an error on Figma's side, no answer) left the import line behind until the next edit or a **Check Figma** by hand. It now tries again 1, 5 and 30 minutes later through Craft's queue, or after the wait Figma asks for. A refusal, such as an expired token, is logged and not retried ([Reviewing imports](docs/guide/figma/reviewing.md)).
 
 ## 1.9.2 - 2026-12-13
 
