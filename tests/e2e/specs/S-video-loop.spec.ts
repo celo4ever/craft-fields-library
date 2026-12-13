@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '../test';
 
 // The looping videos on the E2E fixture site's motion page as a visitor meets them (resources/runtime/HOOKS.md §10,
 // docs/specs/A11Y.md §7, WCAG 2.2.2), in each engine: a Hero's video and a Section's background video play by themselves,

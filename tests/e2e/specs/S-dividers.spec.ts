@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '../test';
 
 // A Section's shape dividers (docs/specs/DIVIDERS.md) on the fixture site: Wave band and Slant band through the user guide's
 // live previews of the shipped presets, each ending in its shape at its bottom edge only, and the editor's Shape

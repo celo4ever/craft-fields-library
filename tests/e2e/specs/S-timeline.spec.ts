@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '../test';
 
 // The Timeline (docs/specs/TIMELINE.md) on the fixture site's /fixture-kit, on its Alternating preset with four events:
 // an ordered list along a line, its events on both sides of the line from md and on one side on phones, each marker

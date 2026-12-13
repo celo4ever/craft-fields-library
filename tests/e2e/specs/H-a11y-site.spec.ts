@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../test';
 import { audit, report } from '../a11y';
 
 // The site's pages under the active Brand, and its user guide (/docs, styled apart from the Brand), as a visitor meets

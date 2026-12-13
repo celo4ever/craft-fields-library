@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../test';
 
 // Agent C (preview), read-only: the editor's frame with classic scrollbars. Headless Chromium hides scrollbars,
 // while a Mac set to show them always takes their width off the page, so these tests launch it showing them.

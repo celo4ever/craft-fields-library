@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../test';
 
 // A form whose submit shares the row of its last field (a newsletter): from the forms plugin's breakpoint the button
 // is centred on the field and stays there when the field's error shows below it, under any Brand, as the runtime places

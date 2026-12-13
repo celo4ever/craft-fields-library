@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../test';
 import { watchConsole } from '../console-errors';
 
 // The site's pages as a visitor's browser lays them out and runs them, in each engine (Chromium daily, Firefox and

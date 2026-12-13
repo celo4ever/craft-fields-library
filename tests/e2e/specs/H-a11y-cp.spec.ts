@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '../test';
 import { audit, checkContrast, report, type Finding } from '../a11y';
 
 // The CP pages the plugin renders, in every state a person opens on them (docs/specs/A11Y.md §5): axe over WCAG 2.2 AA

@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../test';
 
 // The Brand page's «Figma» tab (docs/specs/BRAND-TOKENS.md §5, phase 5), WRITES: on the fixture site, whose Brand was
 // loaded from Area's file, a newer export of that file changes Area's «Accent/Accent 1»; the Brand changes the same

@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../test';
 
 // The performance budget (docs/specs/PERFORMANCE.md): each site page's server time, database queries, weight and Core
 // Web Vitals, and the editor's load, against tests/perf/budgets.json. Read-only. Chromium only: a phone's network and
@@ -27,6 +27,10 @@ const SLOW_4G = { offline: false, latency: 150, downloadThroughput: (1638.4 * 10
 const RUNS = 5;
 
 const report: Record<string, Record<string, unknown>> = {};
+
+// It measures what a phone downloads, Google's compressed font stylesheet included, so it asks Google itself
+// (test.ts).
+test.use({ googleFontsCopy: false });
 
 test.skip(({ browserName }) => browserName !== 'chromium', 'CDP emulation is Chromium only');
 test.describe.configure({ mode: 'serial' });

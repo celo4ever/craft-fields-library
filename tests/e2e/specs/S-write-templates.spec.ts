@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../test';
 
 // Page templates (docs/specs/PAGE-TEMPLATES.md §4.3), WRITES Project Config: run only between the fixture checkout's
 // db.sh snapshot and db.sh restore. A new template is named (its handle following), given a Section and a Hero, saved,

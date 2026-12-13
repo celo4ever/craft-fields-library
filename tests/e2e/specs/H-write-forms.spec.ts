@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Locator, type Page } from '../test';
 import { audit, report, type Finding } from '../a11y';
 
 // Writes the forms plugin's submissions: run between tests/e2e/scripts/db.sh snapshot and restore (docs/specs/A11Y.md §6).

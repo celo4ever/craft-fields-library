@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../test';
 import { pick } from '../select-menu';
 
 // Verifier P4 (N6, §7.3), READ-ONLY: read-only mode as far as the UI shows it without changing config.

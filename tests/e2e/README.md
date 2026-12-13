@@ -112,6 +112,19 @@ sites. `release-suite.sh --full` runs every spec in every engine, about three ho
 go to the roadmap, and which no release waits on. A failure Playwright's own build causes, not the plugin, is listed
 with its cause in `known-failures.json`.
 
+## Google Fonts from a copy on the disk
+
+The fixture site's Brand loads its fonts from Google, as a customer's site does, and a page's load event waits for
+them. So the suite never asks Google during a run: every spec takes Playwright's `test` from `test.ts`, whose
+`context` answers `fonts.googleapis.com` and `fonts.gstatic.com` from `.cache/google-fonts/` (gitignored). The copy
+fills itself the first time a file is fetched, a stylesheet per engine and a font file once; a file that is neither
+there nor reachable within 10 seconds is aborted, so the page loads with its fallback fonts and a spec watching failed
+resources reports it. A context a spec opens itself (`browser.newContext()`, `browser.newPage()`) calls
+`serveGoogleFonts(context)`. `tests/E2eSpecsTest.php` holds both. `P-performance` alone sets `googleFontsCopy` to
+false and asks Google: it measures what a phone downloads, and the copy's stylesheet arrives uncompressed, since no
+engine decodes a fulfilled body's `content-encoding`. To fetch the files again, move the folder to the Trash; the
+next run with a connection fills it.
+
 ## Extending the seed
 
 Add a `handle fileKey` line to `seed-fixture-site.sh`'s `HANDLES`, and a `fileKey export-file` line to

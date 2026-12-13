@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { watchConsole } from '../console-errors';

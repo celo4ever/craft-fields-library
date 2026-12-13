@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../test';
 import { pick } from '../select-menu';
 
 // The component hover (P9, docs/specs/P9-COMPONENT-HOVER.md). WRITES a preset (Project Config and the DB): run it

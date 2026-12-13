@@ -1,4 +1,4 @@
-import { expect, test, type Browser } from '@playwright/test';
+import { expect, serveGoogleFonts, test, type Browser } from '../test';
 
 // A video with renditions as each screen gets it (resources/runtime/HOOKS.md §10, docs/guide/reference/videos.md), in
 // each engine: /fixture-video-sources holds a Hero whose loop is fixture-clip.mp4, H.264 at 960 × 540, uploaded beside
@@ -44,6 +44,7 @@ interface Seen {
  */
 async function visit(browser: Browser, screen: (typeof SCREENS)[number]): Promise<{ seen: Seen; fetched: string[] }> {
   const context = await browser.newContext({ viewport: { width: screen.width, height: screen.height }, deviceScaleFactor: screen.dpr });
+  await serveGoogleFonts(context);
   const page = await context.newPage();
   const fetched = new Set<string>();
   page.on('request', (request) => {

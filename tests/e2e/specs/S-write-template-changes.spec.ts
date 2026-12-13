@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../test';
 
 // A template's slot changes reaching the page that follows it (docs/specs/PAGE-TEMPLATES.md §4.6, phase B2), WRITES the
 // database and Project Config: run it only between the fixture checkout's scripts/db.sh snapshot and restore. On

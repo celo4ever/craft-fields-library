@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../test';
 
 // No shipped preset depends on the site's body rule (docs/specs/P15-EVERY-VALUE.md, follow-ups; plugin schema 2.20.0):
 // in the guide's preview of every shipped preset, each text draws the same with the site's body rule neutralised, its

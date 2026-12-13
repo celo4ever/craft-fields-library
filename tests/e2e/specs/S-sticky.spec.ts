@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../test';
 
 // A sticky element's stuck mark and the header's offset (docs/specs/STICKY.md, resources/runtime/HOOKS.md §1.1, §15) on
 // the fixture site's /fixture-kit, whose nav is the library's Links Left, sticky at the top. READ-ONLY.

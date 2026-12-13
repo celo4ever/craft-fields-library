@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../test';
 
 // The licence lock (docs/guide/reference/compatibility.md § Your licence, src/licence/DesignAccess.php), WRITES Craft's
 // cache and an entry: run only between the fixture checkout's db.sh snapshot and db.sh restore. It simulates an

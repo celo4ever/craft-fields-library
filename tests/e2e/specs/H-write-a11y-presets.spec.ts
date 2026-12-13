@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../test';
 import { audit, checkContrast, report } from '../a11y';
 
 // Every preset the plugin ships, under the default Brand, the one a new site starts with (docs/specs/A11Y.md): each one

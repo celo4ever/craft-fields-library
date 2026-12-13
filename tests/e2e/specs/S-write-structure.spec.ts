@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../test';
 import { pick } from '../select-menu';
 
 // Structure mode end to end (docs/specs/STRUCTURE-MODE.md §9, §11): a component made from a blank canvas in the CP,

@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '../test';
 
 // The library's Pricing on the E2E fixture site's kit page as a visitor uses it (docs/specs/PRICING.md,
 // resources/runtime/HOOKS.md §13), in each engine: the billing switch by pointer and keyboard, its pressed state, the
