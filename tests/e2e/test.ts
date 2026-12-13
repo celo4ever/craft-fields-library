@@ -9,8 +9,8 @@ export * from '@playwright/test';
 // The fixture site's Brand loads its fonts from Google, as a customer's site does, and a page's load event waits for
 // them, so a stalled connection would hold every spec's page for minutes and fail it for the network's sake. Every
 // context answers Google Fonts from a copy on the disk instead, which fills itself the first time a file is fetched; a
-// file that is neither there nor reachable is aborted at once, so the page loads with its fallback fonts and a spec
-// that watches failed resources says so.
+// file that is neither there nor reachable within 10 seconds is aborted, so the page loads with its fallback fonts and
+// a spec that watches failed resources says so.
 const GOOGLE_FONTS = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 const COPY = fileURLToPath(new URL('./.cache/google-fonts/', import.meta.url));
 // What a font needs of the answer: its type, and the header that lets the page's origin use it.
