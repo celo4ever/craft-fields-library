@@ -34,10 +34,10 @@ async function shot(page: Page, name: string): Promise<void> {
 
 /**
  * @pre page is a CP page of the plugin.
- * @post Returns the labels of the plugin's subnav in Craft's global sidebar.
+ * @post Returns the labels of the plugin's subnav in Craft's global sidebar, for an assertion that waits for them.
  */
-async function subnavLabels(page: Page): Promise<string[]> {
-  return (await page.locator('#nav-fields-library-subnav .sidebar-action__label .label').allTextContents()).map((label) => label.trim());
+function subnavLabels(page: Page) {
+  return page.locator('#nav-fields-library-subnav .sidebar-action__label .label');
 }
 
 /**
@@ -50,17 +50,18 @@ function selectedSubnav(page: Page) {
 
 /**
  * @pre page is a CP page.
- * @post Returns the breadcrumb labels.
+ * @post Returns the breadcrumb labels, for an assertion that waits for them: a page reached by a click has its URL
+ *       before it draws its crumbs.
  */
-async function crumbs(page: Page): Promise<string[]> {
-  return (await page.locator('#crumb-list .crumb-link').allTextContents()).map((label) => label.trim());
+function crumbs(page: Page) {
+  return page.locator('#crumb-list .crumb-link');
 }
 
 test.describe('the subnav and the presets section', () => {
   test('the subnav has Presets, Templates, Imports, Brand and, for an admin, Settings, and each page selects its own', async ({ page }) => {
     const errors = watchConsole(page, { failedResources: false });
     await page.goto('/admin/fields-library/presets');
-    expect(await subnavLabels(page)).toEqual(['Presets', 'Templates', 'Imports', 'Brand', 'Settings']);
+    await expect(subnavLabels(page)).toHaveText(['Presets', 'Templates', 'Imports', 'Brand', 'Settings']);
     await expect(page.locator('#nav-fields-library-subnav a', { hasText: 'Settings' })).toHaveAttribute('href', /\/admin\/settings\/plugins\/fields-library$/);
     await expect(selectedSubnav(page)).toHaveText('Presets');
 
@@ -144,7 +145,7 @@ test.describe('the imports section', () => {
     await page.goto(`/admin/fields-library/imports/${FILE_KEY}`);
     await expect(page.locator('#page-heading')).toHaveText(FILE_NAME);
     await expect(selectedSubnav(page)).toHaveText('Imports');
-    expect(await crumbs(page)).toEqual(['Fields Library', 'Imports']);
+    await expect(crumbs(page)).toHaveText(['Fields Library', 'Imports']);
     await expect(page.locator(`#sidebar [data-fl-import="${FILE_KEY}"]`)).toHaveAttribute('aria-current', 'page');
 
     const view = page.locator('[data-fl-import-page]');
@@ -163,7 +164,7 @@ test.describe('the imports section', () => {
     await page.locator('[data-component="ilumnia-hero"] [data-link="presets"]').click();
     await expect(page).toHaveURL(new RegExp(`/admin/fields-library/imports/${FILE_KEY}/ilumnia-hero$`));
 
-    expect(await crumbs(page)).toEqual(['Fields Library', 'Imports', FILE_NAME]);
+    await expect(crumbs(page)).toHaveText(['Fields Library', 'Imports', FILE_NAME]);
     await expect(selectedSubnav(page)).toHaveText('Imports');
     const fileItem = page.locator(`#sidebar nav[aria-label="Imports"] [data-fl-import="${FILE_KEY}"]`);
     await expect(fileItem).toHaveClass(/\bsel\b/);
@@ -207,7 +208,7 @@ test.describe('an imported component\'s presets', () => {
     await expect(page).toHaveURL(new RegExp(`${GRID}/${UUID}$`));
     await expect(page.locator('[data-action="save"]')).toBeVisible();
 
-    expect(await crumbs(page)).toEqual(['Fields Library', 'Imports', FILE_NAME, HERO_NAME]);
+    await expect(crumbs(page)).toHaveText(['Fields Library', 'Imports', FILE_NAME, HERO_NAME]);
     await expect(page.locator('#crumb-list .crumb-link').last()).toHaveAttribute('href', new RegExp(`${GRID}$`));
     await expect(selectedSubnav(page)).toHaveText('Imports');
     const back = page.locator('.fl-ed-header__back');
@@ -216,13 +217,13 @@ test.describe('an imported component\'s presets', () => {
 
     await back.click();
     await expect(page).toHaveURL(new RegExp(`${GRID}$`));
-    expect(await crumbs(page)).toEqual(['Fields Library', 'Imports', FILE_NAME]);
+    await expect(crumbs(page)).toHaveText(['Fields Library', 'Imports', FILE_NAME]);
     expect(errors).toEqual([]);
   });
 
   test('the create form of an imported component is in the Imports context, and its Cancel returns to the grid', async ({ page }) => {
     await page.goto(`${GRID}/new`);
-    expect(await crumbs(page)).toEqual(['Fields Library', 'Imports', FILE_NAME, HERO_NAME]);
+    await expect(crumbs(page)).toHaveText(['Fields Library', 'Imports', FILE_NAME, HERO_NAME]);
     await expect(selectedSubnav(page)).toHaveText('Imports');
     await expect(page.locator('form[data-fl-preset-new]')).toHaveAttribute('action', new RegExp(`${GRID}/new$`));
     await expect(page.locator('form[data-fl-preset-new] a.btn')).toHaveAttribute('href', new RegExp(`${GRID}$`));
@@ -244,7 +245,7 @@ test.describe('an imported component\'s presets', () => {
 
     await page.goto(`/admin/fields-library/presets/hero/${HERO_SPLIT}`);
     await expect(page).toHaveURL(new RegExp(`/admin/fields-library/presets/hero/${HERO_SPLIT}$`));
-    expect(await crumbs(page)).toEqual(['Fields Library', 'Hero']);
+    await expect(crumbs(page)).toHaveText(['Fields Library', 'Hero']);
     await expect(page.locator('.fl-ed-header__back')).toHaveAttribute('href', /\/admin\/fields-library\/presets\/hero$/);
   });
 });
@@ -308,7 +309,7 @@ test.describe('the import line', () => {
     await expect(page.locator('[data-fl-line-station] [data-link="review"]')).toHaveAttribute('href', new RegExp(`/imports/${FILE_KEY}/ilumnia-services/[0-9a-f-]{36}\\?panel=review$`));
     await page.goto(REVIEW);
     await expect(selectedSubnav(page)).toHaveText('Imports');
-    expect(await crumbs(page)).toEqual(['Fields Library', 'Imports', FILE_NAME, 'Ilumnia · Services']);
+    await expect(crumbs(page)).toHaveText(['Fields Library', 'Imports', FILE_NAME, 'Ilumnia · Services']);
     await expect(page.locator('#page-heading')).toHaveText('Import review: Ilumnia · Services');
 
     const review = page.locator('[data-fl-review]');

@@ -491,6 +491,8 @@ test.describe('read-only mode, simulated in the browser (no config change, nothi
     await expect(page.locator('[data-preset="split"]')).toBeVisible();
     await expect(page.locator('[data-action="new"]')).toHaveCount(0);
     await page.locator('[data-preset="split"] [data-action="menu"]').click();
+    // The menu draws after the click: wait for it before reading what it holds.
+    await expect(page.locator('[data-preset="split"] [role="menu"]').getByRole('menuitem', { name: 'View', exact: true })).toBeVisible();
     const items = await page.locator('[data-preset="split"] [role="menu"] [role="menuitem"]').allTextContents();
     expect(items.map((t) => t.trim())).toEqual(expect.arrayContaining(['View']));
     for (const forbidden of ['Rename…', 'Duplicate…', 'New preset from this…', 'Make default', 'Delete…']) {
