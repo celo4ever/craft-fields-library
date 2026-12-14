@@ -2,11 +2,14 @@
 
 // The release suite refuses a Mac on battery or in Low Power Mode, which slow it enough to miss its timeouts (1.9.4's
 // first gate), and writes the host's power and load to its run's host.log at the start and the end, however the run
-// ends. Each case runs tests/e2e/scripts/release-suite.sh in a tree of its own under the system's temporary folder: a
-// plugin repository with the script, a reset that fails and an empty engines.json; a site whose plugin is a clone of it;
-// and a PATH of only the commands the script runs up to its reset, so no case reaches a real site, ddev or docker.
+// ends; and each of its Playwright steps writes its output to a folder of its run's, outside the site's synced tree.
+// Each case runs tests/e2e/scripts/release-suite.sh in a tree of its own under the system's temporary folder: a plugin
+// repository with the script, stubs of the reset, the seed and db.sh, a read spec, a write spec and the performance
+// spec, and engines.json listing the read one; a site whose plugin is a clone of it; and a PATH of only the commands the
+// script runs, with stubs of pmset and of npx, which records each step's output folder and reports no test, so no case
+// reaches a real site, a browser, ddev or docker.
 
-const FL_RS_COMMANDS = ['bash', 'dirname', 'git', 'python3', 'awk', 'date', 'mkdir', 'uptime', 'sed'];
+const FL_RS_COMMANDS = ['bash', 'dirname', 'git', 'python3', 'awk', 'date', 'mkdir', 'uptime', 'sed', 'ls', 'grep', 'tr'];
 
 // Pre:  $command is a list of arguments; $env the whole environment, or null for this process's
 // Post: returns [exit code, stdout, stderr] of $command run in $cwd
@@ -35,18 +38,21 @@ function fl_rs_remove(string $path): void
 }
 
 // Pre:  $power is pmset's power source ('AC Power', 'Battery Power'), or null for a host without pmset; $lowPower
-//       is its lowpowermode
-// Post: returns the tree's paths (root, plugin, site, sites, bin) and the plugin's commit (sha): the plugin a git
-//       repository at one commit holding release-suite.sh, a reset-fixture-site.sh that exits 1 and engines.json with
-//       no spec file; the site its clone with the vendor link and a DDEV name; bin the PATH, with a pmset stub that
-//       prints $power and $lowPower unless $power is null
-function fl_rs_tree(?string $power, int $lowPower = 0): array
+//       is its lowpowermode; $resets says whether the reset succeeds
+// Post: returns the tree's paths (root, plugin, site, sites, bin, outputs) and the plugin's commit (sha): the plugin a
+//       git repository at one commit holding release-suite.sh, a reset-fixture-site.sh that exits 0 when $resets
+//       else 1, a seed and a db.sh that exit 0, specs S-read, S-write-thing and P-performance, and engines.json listing
+//       S-read; the site its clone with the vendor link and a DDEV name; bin the PATH, with a pmset stub that prints
+//       $power and $lowPower unless $power is null, and an npx stub that appends FL_E2E_OUTPUT to outputs and writes a
+//       report of no test
+function fl_rs_tree(?string $power, int $lowPower = 0, bool $resets = false): array
 {
     $root = sys_get_temp_dir() . '/fl-release-suite-' . bin2hex(random_bytes(6));
     $plugin = "{$root}/plugin";
     $site = "{$root}/site";
     $bin = "{$root}/bin";
     mkdir("{$plugin}/tests/e2e/scripts", 0777, true);
+    mkdir("{$plugin}/tests/e2e/specs");
     mkdir("{$site}/plugins", 0777, true);
     mkdir("{$site}/vendor/celo4ever", 0777, true);
     mkdir("{$site}/.ddev", 0777, true);
@@ -54,9 +60,19 @@ function fl_rs_tree(?string $power, int $lowPower = 0): array
     mkdir($bin);
 
     copy(__DIR__ . '/e2e/scripts/release-suite.sh', "{$plugin}/tests/e2e/scripts/release-suite.sh");
-    file_put_contents("{$plugin}/tests/e2e/scripts/reset-fixture-site.sh", "#!/usr/bin/env bash\necho 'the reset fails' >&2\nexit 1\n");
-    chmod("{$plugin}/tests/e2e/scripts/reset-fixture-site.sh", 0755);
-    file_put_contents("{$plugin}/tests/e2e/engines.json", "{\"crossEngine\": []}\n");
+    $scripts = [
+        'reset-fixture-site.sh' => $resets ? "exit 0\n" : "echo 'the reset fails' >&2\nexit 1\n",
+        'seed-fixture-site.sh' => "exit 0\n",
+        'db.sh' => "exit 0\n",
+    ];
+    foreach ($scripts as $name => $body) {
+        file_put_contents("{$plugin}/tests/e2e/scripts/{$name}", "#!/usr/bin/env bash\n{$body}");
+        chmod("{$plugin}/tests/e2e/scripts/{$name}", 0755);
+    }
+    foreach (['S-read.spec.ts', 'S-write-thing.spec.ts', 'P-performance.spec.ts'] as $spec) {
+        file_put_contents("{$plugin}/tests/e2e/specs/{$spec}", "// a stub: npx is stubbed\n");
+    }
+    file_put_contents("{$plugin}/tests/e2e/engines.json", "{\"crossEngine\": [{\"file\": \"S-read.spec.ts\"}]}\n");
     $git = ['git', '-c', 'user.name=Release Suite Test', '-c', 'user.email=test@example.invalid', '-c', 'core.hooksPath=/dev/null', '-c', 'commit.gpgsign=false'];
     foreach ([['init', '-q'], ['add', '-A'], ['commit', '-q', '-m', 'the suite under test']] as $step) {
         [$code, , $err] = fl_rs_run([...$git, ...$step], $plugin);
@@ -77,8 +93,10 @@ function fl_rs_tree(?string $power, int $lowPower = 0): array
         file_put_contents("{$bin}/pmset", "#!/bin/sh\ncase \"\$*\" in\n  '-g batt') echo \"Now drawing from '{$power}'\"; echo ' -InternalBattery-0 (id=1)\t97%; charging; present: true' ;;\n  '-g') echo 'System-wide power settings:'; echo ' lowpowermode         {$lowPower}' ;;\nesac\n");
         chmod("{$bin}/pmset", 0755);
     }
+    file_put_contents("{$bin}/npx", "#!/bin/sh\necho \"\$FL_E2E_OUTPUT\" >> '{$root}/outputs'\nprintf '{\"suites\": []}' > \"\$PLAYWRIGHT_JSON_OUTPUT_NAME\"\n");
+    chmod("{$bin}/npx", 0755);
 
-    return ['root' => $root, 'plugin' => $plugin, 'site' => $site, 'sites' => "{$root}/sites", 'bin' => $bin, 'sha' => trim($sha)];
+    return ['root' => $root, 'plugin' => $plugin, 'site' => $site, 'sites' => "{$root}/sites", 'bin' => $bin, 'outputs' => "{$root}/outputs", 'sha' => trim($sha)];
 }
 
 // Pre:  $tree is fl_rs_tree()'s
@@ -160,4 +178,18 @@ it('runs where pmset is missing, its power unknown in the host log', function ()
     expect($lines)->toHaveCount(2)
         ->and($lines[0])->toStartWith('start ')->toContain('power: unknown, lowpowermode unknown, load ')
         ->and($lines[1])->toStartWith('end ')->toContain('power: unknown, lowpowermode unknown, load ');
+});
+
+it('gives each Playwright step its own output folder in the run folder, outside the plugin and the site', function () {
+    $this->tree = fl_rs_tree('AC Power', 0, true);
+
+    [$code, $err] = fl_rs_suite($this->tree);
+    $runs = glob("{$this->tree['sites']}/browser-{$this->tree['sha']}/*-gate") ?: [];
+
+    expect($code)->toBe(0, $err)
+        ->and($runs)->toHaveCount(1)
+        ->and(file($this->tree['outputs'], FILE_IGNORE_NEW_LINES))->toBe(array_map(
+            static fn (string $label): string => "{$runs[0]}/{$label}",
+            ['read-chromium', 'read-firefox', 'read-webkit', 'write-chromium', 'performance'],
+        ));
 });

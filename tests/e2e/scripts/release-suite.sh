@@ -23,6 +23,10 @@
 # videos and the editor's budget failed on battery and passed on mains), so the suite refuses one (exit 75); host.log in
 # the run's folder holds the host's power and load at its start and end, however it ends.
 #
+# Each Playwright step writes its output to a folder of the run's (output.ts, FL_E2E_OUTPUT), outside the site's synced
+# tree: a step records a trace of every test until its worker stops (gigabytes, thousands of frames), which the site's
+# file watcher would otherwise scan, and a step's failed tests' traces stay for reading after the next step starts.
+#
 # Usage: FL_E2E_SITE_ROOT=/path/to/fields-library-e2e tests/e2e/scripts/release-suite.sh [--full]   (on the host, at the candidate)
 set -uo pipefail
 mode=gate
@@ -121,11 +125,12 @@ share() {
 }
 db() { "$fixture/tests/e2e/scripts/db.sh" "$1" >/dev/null 2>&1; }
 
-# One Playwright run, its JSON in $out/<label>.json: the label, the projects and workers as options, then spec files.
+# One Playwright run, its JSON in $out/<label>.json and its output (failed tests' traces, the audits' reports) in
+# $out/<label>/: the label, the projects and workers as options, then spec files.
 suite() {
   local label="$1"; shift
-  (cd "$e2e" && PLAYWRIGHT_JSON_OUTPUT_NAME="$out/$label.json" FL_E2E_BASE_URL="$base" FL_E2E_SITE_ROOT="$site_root" \
-    FL_E2E_TIMINGS=report npx playwright test "$@" --reporter=json >"$out/$label.log" 2>&1)
+  (cd "$e2e" && PLAYWRIGHT_JSON_OUTPUT_NAME="$out/$label.json" FL_E2E_OUTPUT="$out/$label" FL_E2E_BASE_URL="$base" \
+    FL_E2E_SITE_ROOT="$site_root" FL_E2E_TIMINGS=report npx playwright test "$@" --reporter=json >"$out/$label.log" 2>&1)
 }
 # The spec files of one engine that failed in a run's JSON.
 failed() {
