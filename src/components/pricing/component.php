@@ -305,7 +305,7 @@ return [
                     'children' => [
                         ['use' => 'heading', 'id' => 'heading'],
                         [
-                            'id' => 'scroller', 'label' => 'Scroll area', 'tag' => 'div',
+                            'id' => 'scroller', 'label' => 'Scroll area', 'tag' => 'div', 'focusable' => true,
                             'initial' => ['style' => ['position' => 'relative', 'overflowX' => 'auto', 'contain' => 'inline-size']],
                             'children' => [
                                 [

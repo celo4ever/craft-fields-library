@@ -65,6 +65,7 @@ Each node is one element of the template: an `id` (camelCase, unique in the vari
 - **A rich text** is a `p` node (typography controls) that the template renders as a `div`, since its content holds paragraphs.
 - **`item`** marks a list's repeated element (a card): the nodes inside it may change on the item's hover.
 - **`hidden`** starts a node hidden in a new preset; every node has its own «Visible on» per breakpoint.
+- **`focusable`** marks a node the template puts in the tab order with a `tabindex` (a scroll area, a panel): it takes the Focus look and the focus ring, as a button or a link does.
 - **Fragments** (`use`): `heading` (a chip, title, subtitle and description from a ContentBlock), `button`, `image`, `links`, `form`, `video` (a video slot: the video, its pause and play controls) and `carouselControls` (a carousel's rotation control, arrows and dots). A fragment expands into its own nodes; the plugin's `src/manifest/fragments/` say which params each takes.
 
 ## The editor

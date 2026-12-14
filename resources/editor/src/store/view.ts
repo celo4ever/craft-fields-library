@@ -3,7 +3,7 @@ import { computed, reactive, ref } from 'vue';
 import { isTabsState } from '../core/tabs';
 import { isRuntimeState } from '../core/runtimeStates';
 import { isFormState } from '../core/formStates';
-import { IN_EVEN, POSITION_STATES } from '../core/states';
+import { IN_EVEN, ITEM_FOCUS, POSITION_STATES, STYLE_FOCUS } from '../core/states';
 import type { VisibilityContext } from '../core/visibleWhen';
 import { type EditableInput, editableStates } from '../panels/model';
 import { useBootStore } from './boot';
@@ -120,15 +120,16 @@ export const useViewStore = defineStore('fl-view', () => {
     ...boot.registry.states.map((st) => ({ key: st.key, label: st.label })),
   ]);
   // The Active tab exists in a tabs component (J6), elsewhere while the selected element can take its state (a pricing
-  // switch's button), as a form state's tab (Focus, Error, Disabled, Pressed), a runtime state's (Open, Closed, Paused…)
-  // and a list item's (First item, Last item, Even item, whose tab also holds the look inside an even item) show while it
-  // can take one of their states.
+  // switch's button), as a form state's tab (Focus, Error, Disabled, Pressed; Focus also holds the item's and the style's
+  // focus, the hover's twins, which need an item or a style around the element), a runtime state's (Open, Closed,
+  // Paused…) and a list item's (First item, Last item, Even item, whose tab also holds the look inside an even item) show
+  // while it can take one of their states.
   const stateTabs = computed<ReadonlyArray<StateTab>>(() =>
     buildStateTabs(boot.registry, boot.display, boot.nodes[0]?.label ?? null).filter(
       (tab) =>
         tab.key === BASE_TAB ||
         ((!tab.states.every((choice) => isTabsState(choice.state)) || boot.manifest.editor.tabs === true || tab.states.some((choice) => availableStates.value.includes(choice.state))) &&
-          (!tab.states.every((choice) => isFormState(choice.state)) || tab.states.some((choice) => availableStates.value.includes(choice.state))) &&
+          (!tab.states.every((choice) => isFormState(choice.state) || choice.state === ITEM_FOCUS || choice.state === STYLE_FOCUS) || tab.states.some((choice) => availableStates.value.includes(choice.state))) &&
           (!tab.states.every((choice) => isRuntimeState(choice.state)) || tab.states.some((choice) => availableStates.value.includes(choice.state))) &&
           (!tab.states.every((choice) => POSITION_STATES.includes(choice.state) || choice.state === IN_EVEN) || tab.states.some((choice) => availableStates.value.includes(choice.state)))),
     ),

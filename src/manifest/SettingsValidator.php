@@ -109,14 +109,21 @@ final class SettingsValidator
                 }
             }
             if (!in_array($component->category(), Registry::STYLE_HOVER_CATEGORIES, true)) {
-                foreach (Registry::stateValues($canonical['style'] ?? [], Registry::STYLE_HOVER) as $where) {
-                    $errors[] = self::error("nodes.{$id}.style.{$where}", 'state_not_allowed', "The style hover is for the elements of a button or link style: a {$component->category()} component cannot use it.");
+                foreach (Registry::STYLE_STATES as $state) {
+                    $look = $state === Registry::STYLE_HOVER ? 'The style hover' : 'The style focus';
+                    foreach (Registry::stateValues($canonical['style'] ?? [], $state) as $where) {
+                        $errors[] = self::error("nodes.{$id}.style.{$where}", 'state_not_allowed', "{$look} is for the elements of a button or link style: a {$component->category()} component cannot use it.");
+                    }
                 }
             }
             if ($component->itemOf($variant, $id) === null) {
                 foreach (Registry::ITEM_STATES as $state) {
                     foreach (Registry::stateValues($canonical['style'] ?? [], $state) as $where) {
-                        $look = $state === Registry::ITEM_HOVER ? 'The item hover' : "The even item's look";
+                        $look = match ($state) {
+                            Registry::ITEM_HOVER => 'The item hover',
+                            Registry::ITEM_FOCUS => 'The item focus',
+                            default => "The even item's look",
+                        };
                         $errors[] = self::error("nodes.{$id}.style.{$where}", 'state_not_allowed', "{$look} is for nodes inside an item (a node the manifest marks item): this node is in none.");
                     }
                 }
@@ -130,8 +137,9 @@ final class SettingsValidator
             }
             foreach (array_keys($canonical['stateRefs'] ?? []) as $key) {
                 $state = $registry->stateOf((string) $key);
-                if ($state === Registry::ITEM_HOVER && $component->itemOf($variant, $id) === null) {
-                    $errors[] = self::error("nodes.{$id}.stateRefs.{$key}", 'state_not_allowed', 'The item hover is for nodes inside an item (a node the manifest marks item): this node is in none.');
+                if (in_array($state, [Registry::ITEM_HOVER, Registry::ITEM_FOCUS], true) && $component->itemOf($variant, $id) === null) {
+                    $look = $state === Registry::ITEM_HOVER ? 'The item hover' : 'The item focus';
+                    $errors[] = self::error("nodes.{$id}.stateRefs.{$key}", 'state_not_allowed', "{$look} is for nodes inside an item (a node the manifest marks item): this node is in none.");
                 } elseif ($state === Registry::NOT_FIRST && !$component->isItem($variant, $id)) {
                     $errors[] = self::error("nodes.{$id}.stateRefs.{$key}", 'state_not_allowed', "A style after the first is for a list item (a node the manifest marks item): node '{$id}' is none.");
                 } elseif ($state === Registry::STYLE_HOVER && !in_array($component->category(), Registry::STYLE_HOVER_CATEGORIES, true)) {
@@ -170,9 +178,10 @@ final class SettingsValidator
                 }
             }
             foreach (Registry::CONTROL_STATES as $state => $profiles) {
-                if (!in_array($definition['profile'], $profiles, true)) {
+                if (!Registry::takesControlState($state, (string) $definition['profile'], (string) $definition['tag'], (bool) ($definition['focusable'] ?? false))) {
+                    $elements = isset(Registry::CONTROL_TAGS[$state]) ? ' or the elements ' . implode(', ', Registry::CONTROL_TAGS[$state]) : '';
                     foreach (Registry::stateValues($canonical['style'] ?? [], $state) as $where) {
-                        $errors[] = self::error("nodes.{$id}.style.{$where}", 'state_not_allowed', "The {$state} look is for the elements of profile " . implode(', ', $profiles) . ": node '{$id}' is none.");
+                        $errors[] = self::error("nodes.{$id}.style.{$where}", 'state_not_allowed', "The {$state} look is for the elements of profile " . implode(', ', $profiles) . "{$elements}: node '{$id}' is none.");
                     }
                 }
             }

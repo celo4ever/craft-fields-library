@@ -55,7 +55,7 @@ it('are an item\'s even position and the even item around a node, on the groups 
     expect($prefixes['even'])->toBe('even:')
         ->and($prefixes['inEven'])->toBe('group-even/item:')
         ->and(Registry::POSITION_STATES)->toBe(['first', 'last', 'notFirst', 'even'])
-        ->and(Registry::ITEM_STATES)->toBe(['itemHover', 'inEven'])
+        ->and(Registry::ITEM_STATES)->toBe(['itemHover', 'itemFocus', 'inEven'])
         ->and($taking)->toEqualCanonicalizing(FL_EV_GROUPS)
         ->and($inside)->toEqualCanonicalizing(FL_EV_GROUPS);
 });

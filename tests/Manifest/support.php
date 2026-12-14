@@ -159,6 +159,13 @@ function fl_mf_with_universal(array $groups): array
     return array_values(array_unique([...$groups, ...fl_mf_registry()->universalGroups()]));
 }
 
+// Pre:  $groups are the own groups of a node a visitor can focus (Registry::takesControlState())
+// Post: returns them with the focus ring's groups after them, then the universal groups, as the manifest loader appends them
+function fl_mf_focusable(array $groups): array
+{
+    return fl_mf_with_universal([...$groups, ...Registry::FOCUS_RING_GROUPS]);
+}
+
 // Pre:  src/components/<component>/presets/<handle>.json exists
 // Post: returns that shipped preset's settings, as the file holds them
 function fl_mf_shipped_settings(string $component, string $handle): array

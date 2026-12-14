@@ -2,7 +2,7 @@
 /**
  * A styled node's style presets (E52, E53, P10): in Base, «Style preset», the `ref` it picks (or none, then
  * its default style when the node takes one); in a container state's tab (The item, The component), «Style
- * preset while hovered», and in a list item's «After the first» tab, «Style preset after the first», the preset it
+ * preset while hovered», or «Style preset while focused» for the item focus, and in a list item's «After the first» tab, «Style preset after the first», the preset it
  * takes then (`stateRefs` at the previewed breakpoint, else the one it inherits from a lower breakpoint), or none to
  * keep its own; and the note that the style replaces the node's appearance settings, which the panel hides.
  */
@@ -10,7 +10,7 @@ import { computed } from 'vue';
 import PanelSection from './PanelSection.vue';
 import { useOpenSections } from './openSections';
 import { scopeKey, setRef, setStateRef } from '../commands';
-import { NOT_FIRST, REF_STATES } from '../core/states';
+import { ITEM_FOCUS, NOT_FIRST, REF_STATES } from '../core/states';
 import { useBootStore } from '../store/boot';
 import { useEditorStore } from '../store/editor';
 import { triggerLabel } from '../store/editState';
@@ -43,6 +43,9 @@ const effectiveName = computed(() => (props.effective === null ? null : (boot.al
 const stateRefKey = computed<string | null>(() => (props.state !== null && REF_STATES.includes(props.state) ? scopeKey({ bp: view.breakpoint, state: props.state }) : null));
 /** Whether the edited state is a list item's place after the first, not a hover. */
 const afterFirst = computed(() => props.state === NOT_FIRST);
+/** Whether the edited state is the item's keyboard focus, the item hover's twin. */
+const focused = computed(() => props.state === ITEM_FOCUS);
+const refLabel = computed(() => (afterFirst.value ? 'Style preset after the first' : focused.value ? 'Style preset while focused' : 'Style preset while hovered'));
 const stateRef = computed(() => (stateRefKey.value === null ? null : (props.nodeSettings?.stateRefs?.[stateRefKey.value] ?? null)));
 /** The hover style the key inherits from a lower breakpoint, cascading as a style value does; null while it holds its own. */
 const inherited = computed(() =>
@@ -89,9 +92,9 @@ function chooseHover(uid: string | null): void {
     <PanelSection
       v-if="stateRefKey !== null && effective !== null"
       id="style"
-      :label="afterFirst ? 'Style preset after the first' : 'Style preset while hovered'"
+      :label="refLabel"
       :badge="stateRef !== null ? 1 : 0"
-      :badge-title="afterFirst ? 'a style is picked after the first' : 'a style is picked for the hover'"
+      :badge-title="afterFirst ? 'a style is picked after the first' : focused ? 'a style is picked for the focus' : 'a style is picked for the hover'"
       :open="sections.isOpen('style')"
       @toggle="sections.toggle('style')"
     >
@@ -99,13 +102,14 @@ function chooseHover(uid: string | null): void {
         :components="styleRef"
         :value="hoverRef"
         :effective="effective"
-        :label="afterFirst ? 'Style preset after the first' : 'Style preset while hovered'"
+        :label="refLabel"
         none-label="Keep its own style"
         :disabled="disabled"
         data-fl-state-ref
         @change="chooseHover"
       />
       <p v-if="afterFirst" class="fl-pstyle__note">Every one of these elements after the first takes this style preset, so the first keeps its own; with none they all keep it.</p>
+      <p v-else-if="focused" class="fl-pstyle__note">While {{ pointerTarget }}, or anything in it, has the focus this element takes this style preset; with none it keeps its own style.</p>
       <p v-else class="fl-pstyle__note">While {{ pointerTarget }} is hovered this element takes this style preset; with none it keeps its own style.</p>
     </PanelSection>
   </template>

@@ -3,7 +3,7 @@ import { clientNodeClasses, compareRenderedClasses, serverNodesIn } from './reco
 import { buildUrl } from '../api/http';
 import { canonicalJson } from '../core/canonicalize';
 import { COMPONENT_HOVER, allowsStyleHover, usesComponentHover, usesState } from '../core/componentHover';
-import { IN_EVEN, POSITION_STATES, STYLE_HOVER } from '../core/states';
+import { IN_EVEN, ITEM_FOCUS, POSITION_STATES, STYLE_FOCUS, STYLE_HOVER, STYLE_STATES } from '../core/states';
 import { ITEM_HOVER, groupedItems } from '../core/itemHover';
 import { CONTROL_STATES, FIELD_STATES, groupedFields } from '../core/formStates';
 import { isTabsState } from '../core/tabs';
@@ -126,7 +126,8 @@ export interface ForceTarget {
  *       slide, which the dot of the slide in view carries (docs/specs/CAROUSEL.md), and for the first, last and even item
  *       looks and an even item's inside, which the preview's first, last and second items show; the
  *       selection's focus, disabled or pressed look for a control's; the focus inside the selection's field for the field
- *       focus; else the hover of the variant root for the component hover, whose hover is the component's, and for
+ *       focus, and inside the selection's item (the selection itself when it is in none) for the item focus; the variant
+ *       root's focus for the style focus, whose focus is the button's; else the hover of the variant root for the component hover, whose hover is the component's, and for
  *       the style hover, whose hover is the button's, of the selection's item for the item hover (the selection
  *       itself when it is in none), and of the selected node for any other state; a runtime state on the selection,
  *       which the frame forces by its runtime mark (frame/bridge.ts RUNTIME_MARKS).
@@ -144,8 +145,11 @@ export function forceTarget(state: string, selection: string | null, rootId: str
   if (FIELD_STATES.includes(state)) {
     return { nodeId: selection === null ? null : (fieldOf?.(selection) ?? selection), kind: 'focusWithin' };
   }
-  if (state === ITEM_HOVER) {
-    return { nodeId: selection === null ? null : (itemOf?.(selection) ?? selection), kind: 'hover' };
+  if (state === ITEM_HOVER || state === ITEM_FOCUS) {
+    return { nodeId: selection === null ? null : (itemOf?.(selection) ?? selection), kind: state === ITEM_FOCUS ? 'focusWithin' : 'hover' };
+  }
+  if (state === STYLE_FOCUS) {
+    return { nodeId: rootId, kind: 'focus' };
   }
   return { nodeId: state === COMPONENT_HOVER || state === STYLE_HOVER ? rootId : selection, kind: 'hover' };
 }
@@ -222,9 +226,12 @@ export function usePreviewSync(options: PreviewSyncOptions): PreviewSync {
   const containerSized = computed<boolean>(() => editor.settings !== null && usesContainerSize(editor.settings));
   const itemsGrouped = computed<string>(() => (editor.settings === null ? '' : groupedItems(boot.nodes, editor.settings, boot.itemOf, boot.registry).join(' ')));
   const fieldsGrouped = computed<string>(() => (editor.settings === null ? '' : groupedFields(boot.nodes, editor.settings, boot.fieldOf, boot.registry).join(' ')));
-  // A button or link style's root takes the style group while an element of the style moves on its hover (P13).
+  // A button or link style's root takes the style group while an element of the style moves on its hover or focus (P13).
   const styleGrouped = computed<boolean>(
-    () => editor.settings !== null && allowsStyleHover(component.value.category) && Object.values(editor.settings.nodes).some((node) => usesState(node, STYLE_HOVER, boot.registry)),
+    () =>
+      editor.settings !== null &&
+      allowsStyleHover(component.value.category) &&
+      Object.values(editor.settings.nodes).some((node) => STYLE_STATES.some((state) => usesState(node, state, boot.registry))),
   );
 
   /**

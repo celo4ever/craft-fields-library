@@ -899,8 +899,8 @@
                     "step": 1,
                     "unit": "px"
                 },
-                "help": "How far inside the box the outline is drawn: its own width puts it just inside the edge.",
-                "label": "Outline inset",
+                "help": "Where the outline is drawn: inside the box, its own width putting it just inside the edge, or outside it with a gap, as a focus ring.",
+                "label": "Outline offset",
                 "widget": "pills"
             },
             "outlineStyle": {
@@ -1838,6 +1838,9 @@
             "inStuck": [
                 "transition"
             ],
+            "itemFocus": [
+                "transition"
+            ],
             "itemHover": [
                 "transition"
             ],
@@ -1857,6 +1860,9 @@
                 "transition"
             ],
             "stuck": [
+                "transition"
+            ],
+            "styleFocus": [
                 "transition"
             ],
             "styleHover": [
@@ -1932,6 +1938,10 @@
                 "label": "This element",
                 "tab": "invalid"
             },
+            "itemFocus": {
+                "label": "The item",
+                "tab": "focus"
+            },
             "itemHover": {
                 "label": "The item",
                 "tab": "hover"
@@ -1947,6 +1957,10 @@
             "stuck": {
                 "label": "This element",
                 "tab": "stuck"
+            },
+            "styleFocus": {
+                "label": "The {root}",
+                "tab": "focus"
             },
             "styleHover": {
                 "label": "The {root}",
@@ -13934,16 +13948,25 @@
             },
             "outlineInset": {
                 "medium": {
-                    "label": "2px"
+                    "label": "Inside 2px"
                 },
                 "none": {
                     "label": "None"
                 },
+                "out-medium": {
+                    "label": "Outside 2px"
+                },
+                "out-thick": {
+                    "label": "Outside 4px"
+                },
+                "out-thin": {
+                    "label": "Outside 1px"
+                },
                 "thick": {
-                    "label": "4px"
+                    "label": "Inside 4px"
                 },
                 "thin": {
-                    "label": "1px"
+                    "label": "Inside 1px"
                 }
             },
             "outlineStyle": {
@@ -17898,6 +17921,9 @@
                 },
                 "95": {
                     "label": "95%"
+                },
+                "97": {
+                    "label": "97%"
                 }
             },
             "scaleX": {
@@ -21768,6 +21794,8 @@
                 "itemHover",
                 "groupHover",
                 "styleHover",
+                "itemFocus",
+                "styleFocus",
                 "active",
                 "activeTab",
                 "expanded",
@@ -21840,6 +21868,8 @@
                 "itemHover",
                 "groupHover",
                 "styleHover",
+                "itemFocus",
+                "styleFocus",
                 "active",
                 "activeTab",
                 "focus",
@@ -22186,6 +22216,8 @@
                 "itemHover",
                 "groupHover",
                 "styleHover",
+                "itemFocus",
+                "styleFocus",
                 "active",
                 "activeTab",
                 "expanded",
@@ -22280,6 +22312,8 @@
                 "itemHover",
                 "groupHover",
                 "styleHover",
+                "itemFocus",
+                "styleFocus",
                 "active",
                 "activeTab",
                 "focus",
@@ -23637,6 +23671,8 @@
                 "itemHover",
                 "groupHover",
                 "styleHover",
+                "itemFocus",
+                "styleFocus",
                 "active",
                 "activeTab",
                 "focus",
@@ -29211,15 +29247,15 @@
             "universal": false,
             "values": [
                 {
-                    "class": "relative overflow-hidden isolate before:absolute before:inset-0 before:-z-10 before:origin-[var(--fl-fx-origin,left)] before:scale-x-0 before:bg-[var(--fl-fx-fill,var(--fl-primary-600))] hover:before:scale-x-100 motion-safe:before:transition-all motion-safe:before:duration-[var(--fl-fx-duration,300ms)] before:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))]",
+                    "class": "relative overflow-hidden isolate before:absolute before:inset-0 before:-z-10 before:origin-[var(--fl-fx-origin,left)] before:scale-x-0 before:bg-[var(--fl-fx-fill,var(--fl-primary-600))] hover:before:scale-x-100 focus-visible:before:scale-x-100 motion-safe:before:transition-all motion-safe:before:duration-[var(--fl-fx-duration,300ms)] before:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))]",
                     "value": "fill-slide"
                 },
                 {
-                    "class": "motion-safe:[&_svg]:transition-transform motion-safe:[&_svg]:duration-[var(--fl-fx-duration,200ms)] [&_svg]:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))] hover:[&_svg]:translate-x-[var(--fl-fx-distance,calc(var(--spacing)*1))]",
+                    "class": "motion-safe:[&_svg]:transition-transform motion-safe:[&_svg]:duration-[var(--fl-fx-duration,200ms)] [&_svg]:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))] hover:[&_svg]:translate-x-[var(--fl-fx-distance,calc(var(--spacing)*1))] focus-visible:[&_svg]:translate-x-[var(--fl-fx-distance,calc(var(--spacing)*1))]",
                     "value": "icon-slide"
                 },
                 {
-                    "class": "fx-text-swap relative overflow-hidden [&>[data-fl-fx-layer]]:inline-flex [&>[data-fl-fx-layer]]:items-center [&>[data-fl-fx-layer]]:justify-center [&>[data-fl-fx-layer]]:gap-[var(--fl-fx-gap,calc(var(--spacing)*2))] motion-safe:[&>[data-fl-fx-layer]]:transition-transform motion-safe:[&>[data-fl-fx-layer]]:duration-[var(--fl-fx-duration,350ms)] [&>[data-fl-fx-layer]]:ease-[var(--fl-fx-ease,cubic-bezier(0.65,0,0.35,1))] [&>[data-fl-fx-layer=in]]:absolute [&>[data-fl-fx-layer=in]]:inset-0 [&>[data-fl-fx-layer=in]]:translate-y-full hover:[&>[data-fl-fx-layer=in]]:translate-y-0 hover:[&>[data-fl-fx-layer=out]]:-translate-y-(--fl-fx-travel)",
+                    "class": "fx-text-swap relative overflow-hidden [&>[data-fl-fx-layer]]:inline-flex [&>[data-fl-fx-layer]]:items-center [&>[data-fl-fx-layer]]:justify-center [&>[data-fl-fx-layer]]:gap-[var(--fl-fx-gap,calc(var(--spacing)*2))] motion-safe:[&>[data-fl-fx-layer]]:transition-transform motion-safe:[&>[data-fl-fx-layer]]:duration-[var(--fl-fx-duration,350ms)] [&>[data-fl-fx-layer]]:ease-[var(--fl-fx-ease,cubic-bezier(0.65,0,0.35,1))] [&>[data-fl-fx-layer=in]]:absolute [&>[data-fl-fx-layer=in]]:inset-0 [&>[data-fl-fx-layer=in]]:translate-y-full hover:[&>[data-fl-fx-layer=in]]:translate-y-0 focus-visible:[&>[data-fl-fx-layer=in]]:translate-y-0 hover:[&>[data-fl-fx-layer=out]]:-translate-y-(--fl-fx-travel) focus-visible:[&>[data-fl-fx-layer=out]]:-translate-y-(--fl-fx-travel)",
                     "value": "text-swap"
                 }
             ],
@@ -31926,19 +31962,19 @@
             "universal": false,
             "values": [
                 {
-                    "class": "relative after:content-[''] after:absolute after:left-0 after:w-full after:origin-[var(--fl-fx-origin,left)] after:scale-x-0 motion-safe:after:transition-transform motion-safe:after:duration-[var(--fl-fx-duration,300ms)] after:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))] hover:after:scale-x-100",
+                    "class": "relative after:content-[''] after:absolute after:left-0 after:w-full after:origin-[var(--fl-fx-origin,left)] after:scale-x-0 motion-safe:after:transition-transform motion-safe:after:duration-[var(--fl-fx-duration,300ms)] after:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))] hover:after:scale-x-100 focus-visible:after:scale-x-100",
                     "value": "underline-slide"
                 },
                 {
-                    "class": "relative after:content-[''] after:absolute after:left-0 after:w-full after:origin-[var(--fl-fx-origin,bottom)] after:scale-y-0 motion-safe:after:transition-transform motion-safe:after:duration-[var(--fl-fx-duration,300ms)] after:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))] hover:after:scale-y-100",
+                    "class": "relative after:content-[''] after:absolute after:left-0 after:w-full after:origin-[var(--fl-fx-origin,bottom)] after:scale-y-0 motion-safe:after:transition-transform motion-safe:after:duration-[var(--fl-fx-duration,300ms)] after:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))] hover:after:scale-y-100 focus-visible:after:scale-y-100",
                     "value": "underline-rise"
                 },
                 {
-                    "class": "motion-safe:[&_svg]:transition-transform motion-safe:[&_svg]:duration-[var(--fl-fx-duration,200ms)] [&_svg]:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))] hover:[&_svg]:translate-x-[var(--fl-fx-distance,calc(var(--spacing)*1))]",
+                    "class": "motion-safe:[&_svg]:transition-transform motion-safe:[&_svg]:duration-[var(--fl-fx-duration,200ms)] [&_svg]:ease-[var(--fl-fx-ease,cubic-bezier(0.4,0,0.2,1))] hover:[&_svg]:translate-x-[var(--fl-fx-distance,calc(var(--spacing)*1))] focus-visible:[&_svg]:translate-x-[var(--fl-fx-distance,calc(var(--spacing)*1))]",
                     "value": "icon-slide"
                 },
                 {
-                    "class": "fx-text-swap relative overflow-hidden [&>[data-fl-fx-layer]]:inline-flex [&>[data-fl-fx-layer]]:items-center [&>[data-fl-fx-layer]]:justify-center [&>[data-fl-fx-layer]]:gap-[var(--fl-fx-gap,calc(var(--spacing)*2))] motion-safe:[&>[data-fl-fx-layer]]:transition-transform motion-safe:[&>[data-fl-fx-layer]]:duration-[var(--fl-fx-duration,350ms)] [&>[data-fl-fx-layer]]:ease-[var(--fl-fx-ease,cubic-bezier(0.65,0,0.35,1))] [&>[data-fl-fx-layer=in]]:absolute [&>[data-fl-fx-layer=in]]:inset-0 [&>[data-fl-fx-layer=in]]:translate-y-full hover:[&>[data-fl-fx-layer=in]]:translate-y-0 hover:[&>[data-fl-fx-layer=out]]:-translate-y-(--fl-fx-travel)",
+                    "class": "fx-text-swap relative overflow-hidden [&>[data-fl-fx-layer]]:inline-flex [&>[data-fl-fx-layer]]:items-center [&>[data-fl-fx-layer]]:justify-center [&>[data-fl-fx-layer]]:gap-[var(--fl-fx-gap,calc(var(--spacing)*2))] motion-safe:[&>[data-fl-fx-layer]]:transition-transform motion-safe:[&>[data-fl-fx-layer]]:duration-[var(--fl-fx-duration,350ms)] [&>[data-fl-fx-layer]]:ease-[var(--fl-fx-ease,cubic-bezier(0.65,0,0.35,1))] [&>[data-fl-fx-layer=in]]:absolute [&>[data-fl-fx-layer=in]]:inset-0 [&>[data-fl-fx-layer=in]]:translate-y-full hover:[&>[data-fl-fx-layer=in]]:translate-y-0 focus-visible:[&>[data-fl-fx-layer=in]]:translate-y-0 hover:[&>[data-fl-fx-layer=out]]:-translate-y-(--fl-fx-travel) focus-visible:[&>[data-fl-fx-layer=out]]:-translate-y-(--fl-fx-travel)",
                     "value": "text-swap"
                 }
             ],
@@ -35585,6 +35621,8 @@
                 "itemHover",
                 "groupHover",
                 "styleHover",
+                "itemFocus",
+                "styleFocus",
                 "active",
                 "activeTab",
                 "expanded",
@@ -36051,6 +36089,8 @@
                 "itemHover",
                 "groupHover",
                 "styleHover",
+                "itemFocus",
+                "styleFocus",
                 "active",
                 "activeTab",
                 "focus",
@@ -36243,6 +36283,8 @@
                 "itemHover",
                 "groupHover",
                 "styleHover",
+                "itemFocus",
+                "styleFocus",
                 "active",
                 "activeTab",
                 "focus",
@@ -36439,7 +36481,7 @@
                 "class": "-outline-offset-[{v}]",
                 "kind": "length"
             },
-            "label": "Outline inset",
+            "label": "Outline offset",
             "match": "^-?outline-offset-(?:0|1|2|4|8|\\[[^\\]]+\\])$",
             "ranges": false,
             "responsive": true,
@@ -36469,6 +36511,18 @@
                 {
                     "class": "-outline-offset-4",
                     "value": "thick"
+                },
+                {
+                    "class": "outline-offset-1",
+                    "value": "out-thin"
+                },
+                {
+                    "class": "outline-offset-2",
+                    "value": "out-medium"
+                },
+                {
+                    "class": "outline-offset-4",
+                    "value": "out-thick"
                 }
             ],
             "visibleWhen": null,
@@ -40869,8 +40923,12 @@
                 "itemHover",
                 "groupHover",
                 "styleHover",
+                "itemFocus",
+                "styleFocus",
                 "active",
                 "activeTab",
+                "focus",
+                "pressed",
                 "expanded",
                 "inExpanded",
                 "closed",
@@ -41086,8 +41144,12 @@
                 "itemHover",
                 "groupHover",
                 "styleHover",
+                "itemFocus",
+                "styleFocus",
                 "active",
                 "activeTab",
+                "focus",
+                "pressed",
                 "currentSlide",
                 "expanded",
                 "inExpanded",
@@ -41124,6 +41186,10 @@
                 {
                     "class": "scale-95",
                     "value": "95"
+                },
+                {
+                    "class": "scale-97",
+                    "value": "97"
                 },
                 {
                     "class": "scale-100",
@@ -41841,6 +41907,8 @@
                 "itemHover",
                 "groupHover",
                 "styleHover",
+                "itemFocus",
+                "styleFocus",
                 "active",
                 "activeTab",
                 "expanded",
@@ -41906,6 +41974,8 @@
                 "itemHover",
                 "groupHover",
                 "styleHover",
+                "itemFocus",
+                "styleFocus",
                 "active",
                 "activeTab",
                 "expanded",
@@ -42886,6 +42956,8 @@
                 "itemHover",
                 "groupHover",
                 "styleHover",
+                "itemFocus",
+                "styleFocus",
                 "active",
                 "activeTab",
                 "expanded",
@@ -42927,6 +42999,8 @@
                 "itemHover",
                 "groupHover",
                 "styleHover",
+                "itemFocus",
+                "styleFocus",
                 "active",
                 "activeTab",
                 "expanded",
@@ -43128,6 +43202,8 @@
                 "itemHover",
                 "groupHover",
                 "styleHover",
+                "itemFocus",
+                "styleFocus",
                 "active",
                 "activeTab",
                 "expanded",
@@ -43488,6 +43564,8 @@
                 "itemHover",
                 "groupHover",
                 "styleHover",
+                "itemFocus",
+                "styleFocus",
                 "active",
                 "activeTab",
                 "focus",
@@ -43744,8 +43822,11 @@
                 "itemHover",
                 "groupHover",
                 "styleHover",
+                "itemFocus",
+                "styleFocus",
                 "active",
                 "activeTab",
+                "focus",
                 "expanded",
                 "inExpanded",
                 "closed",
@@ -45126,8 +45207,12 @@
                 "itemHover",
                 "groupHover",
                 "styleHover",
+                "itemFocus",
+                "styleFocus",
                 "active",
                 "activeTab",
+                "focus",
+                "pressed",
                 "expanded",
                 "inExpanded",
                 "closed",
@@ -45268,8 +45353,12 @@
                 "itemHover",
                 "groupHover",
                 "styleHover",
+                "itemFocus",
+                "styleFocus",
                 "active",
                 "activeTab",
+                "focus",
+                "pressed",
                 "expanded",
                 "inExpanded",
                 "closed",
@@ -45905,7 +45994,7 @@
             "widget": "pills"
         }
     },
-    "hash": "b35136d017afb17a94a11c69c51b480bef291bf0",
+    "hash": "89eeec9029da5675c5a34c92d3a4a36fcc265960",
     "order": [
         "textStyle",
         "textSize",
@@ -48276,6 +48365,16 @@
             "key": "focus",
             "label": "Focus",
             "prefix": "focus-visible:"
+        },
+        {
+            "key": "itemFocus",
+            "label": "Item focus",
+            "prefix": "group-focus-within/item:"
+        },
+        {
+            "key": "styleFocus",
+            "label": "Style focus",
+            "prefix": "group-focus-visible/style:"
         },
         {
             "key": "fieldFocus",

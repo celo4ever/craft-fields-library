@@ -483,7 +483,7 @@ final class NodeClasses
         $settings['ref'] = $this->refs->effectiveRef($node, $settings);
         try {
             $classes = $this->compiler->compileNode($settings, $allowed === [] ? null : $this->refs->resolver($allowed));
-            if ($this->usesStyleHover($id, $allowed, $settings['ref'])) {
+            if ($this->usesStyleState($id, $allowed, $settings['ref'])) {
                 $classes = self::append($classes, $this->compiler->registry()->system()['styleGroup']);
             }
             if (($node['item'] ?? false) && $this->usesItemState($id)) {
@@ -731,10 +731,10 @@ final class NodeClasses
 
     // Pre:  $id is a node of the variant; $allowed its styleRef components; $ref its effective ref, or null
     // Post: returns whether the button or link node $id is dresses takes system.styleGroup (P13): for a node with
-    //       styleRef, whether a node of its effective ref's preset uses the style hover; for the root of a
-    //       component that may use the style hover (Registry::STYLE_HOVER_CATEGORIES), whether a node of the
-    //       settings does (usesState())
-    private function usesStyleHover(string $id, array $allowed, ?string $ref): bool
+    //       styleRef, whether a node of its effective ref's preset uses the style hover or the style focus
+    //       (Registry::STYLE_STATES); for the root of a component that may use them (Registry::STYLE_HOVER_CATEGORIES),
+    //       whether a node of the settings does (usesState())
+    private function usesStyleState(string $id, array $allowed, ?string $ref): bool
     {
         if ($allowed !== []) {
             $nodes = $ref === null ? [] : $this->refs->nodes($ref, $allowed);
@@ -744,8 +744,10 @@ final class NodeClasses
             return false;
         }
         foreach ($nodes as $node) {
-            if (is_array($node) && $this->usesState($node, Registry::STYLE_HOVER)) {
-                return true;
+            foreach (Registry::STYLE_STATES as $state) {
+                if (is_array($node) && $this->usesState($node, $state)) {
+                    return true;
+                }
             }
         }
 
@@ -769,8 +771,8 @@ final class NodeClasses
         return false;
     }
 
-    // Pre:  $node is one node's settings; $state is a container state (Registry::CONTAINER_STATES) or the style
-    //       hover (Registry::STYLE_HOVER)
+    // Pre:  $node is one node's settings; $state is a container state (Registry::CONTAINER_STATES), an item state
+    //       (Registry::ITEM_STATES), a field state or a style state (Registry::STYLE_STATES)
     // Post: returns whether the node takes a look under $state: a style value under it, at any breakpoint; an
     //       extra token carrying the state's variant (an Advanced class); or a stateRefs key whose state
     //       (Registry::stateOf()) it is, since the compiler writes that preset's look under the state's prefix

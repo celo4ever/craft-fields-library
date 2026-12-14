@@ -51,7 +51,7 @@ it('has a button node that references nothing and takes no background, and its Â
 it('curates its controls, the colour hovers being states of their groups, with paddingX/paddingY, then the P7 and the J8 groups', function () {
     $groups = fl_button_style()->allowedGroups('default', 'button');
 
-    expect($groups)->toBe(fl_mf_with_universal([
+    expect($groups)->toBe(fl_mf_focusable([
         'bgColor', 'textColor', 'borderColor', 'borderWidth', 'borderRadius', 'gap', 'textSize', 'fontWeight', 'cursor', 'hoverEffect', 'fxFill', 'fxOrigin', 'fxDistance', 'fxGap', 'fxDuration', 'fxEase', 'paddingX', 'paddingY',
         'borderStyle', 'borderRadiusTopLeft', 'borderRadiusTopRight', 'borderRadiusBottomRight', 'borderRadiusBottomLeft',
         'boxShadow', 'opacity', 'backdropBlur', 'scale', 'rotate', 'translateX', 'translateY',
@@ -61,7 +61,7 @@ it('curates its controls, the colour hovers being states of their groups, with p
     ]));
     foreach (['bgColor', 'textColor', 'borderColor'] as $group) {
         // A carousel dot's current slide (docs/specs/CAROUSEL.md) takes what the dot paints, never a text colour.
-        expect(fl_mf_registry()->group($group)['states'])->toBe(['hover', 'itemHover', 'groupHover', 'styleHover', 'active', 'activeTab', 'focus', 'fieldFocus', 'invalid', 'fieldInvalid', 'disabled', 'pressed', ...($group === 'textColor' ? [] : ['currentSlide']), 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current']);
+        expect(fl_mf_registry()->group($group)['states'])->toBe(['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'active', 'activeTab', 'focus', 'fieldFocus', 'invalid', 'fieldInvalid', 'disabled', 'pressed', ...($group === 'textColor' ? [] : ['currentSlide']), 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current']);
     }
 });
 

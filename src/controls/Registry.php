@@ -36,6 +36,15 @@ final class Registry
     // The component categories whose nodes may use the style hover: a style's elements below its root.
     public const STYLE_HOVER_CATEGORIES = ['styles'];
 
+    // The keyboard's twins of the item hover and the style hover (the motion standard: every hover look has a focus look
+    // of the same care): while the item, or anything inside it, has the focus; while the button or link a style dresses
+    // has the keyboard focus. Each is taken where its hover is.
+    public const ITEM_FOCUS = 'itemFocus';
+    public const STYLE_FOCUS = 'styleFocus';
+
+    // The states a style's elements take from the button or link it dresses, on system.styleGroup.
+    public const STYLE_STATES = [self::STYLE_HOVER, self::STYLE_FOCUS];
+
     // The state of the item hover (docs/specs/P10-ITEM-HOVER.md): a node's value under it applies while the
     // pointer is on the item around it (a manifest node marked 'item'), which takes system.itemGroup.
     public const ITEM_HOVER = 'itemHover';
@@ -43,7 +52,7 @@ final class Registry
     // The states of a node's container (its item, its component): a styled node may take another style preset
     // of its own while its container is hovered (stateRefs, P10), as a Dark button turns Light on its card's
     // hover; its own appearance values stay replaced by its presets in every state.
-    public const CONTAINER_STATES = [self::ITEM_HOVER, self::COMPONENT_HOVER];
+    public const CONTAINER_STATES = [self::ITEM_HOVER, self::ITEM_FOCUS, self::COMPONENT_HOVER];
 
     // The active look (docs/figma/J6-TABS.md): 'active' on the element the runtime marks active itself (data-active:
     // a tab, a panel, a pricing switch's pressed button), 'activeTab' inside the active tab. A tabs component may use
@@ -64,6 +73,15 @@ final class Registry
         'currentSlide' => ['carousel:dot'],
     ];
 
+    // A button or a link takes its focus and pressed looks by its element as well as by its profile: a tab, a pricing
+    // switch's button or a table of contents' link is drawn with a span's or a div's groups, and is still focused and
+    // pressed. A dialog takes its focus look so: a popup scrolls, and Firefox puts a scroller in the tab order.
+    public const CONTROL_TAGS = ['focus' => ['a', 'button', 'dialog'], 'pressed' => ['a', 'button']];
+
+    // What a focus ring is drawn with. Every element a visitor can focus may draw one (WCAG 2.4.7), whatever its profile
+    // or its controls list, so the manifest loader adds them to its groups.
+    public const FOCUS_RING_GROUPS = ['outlineStyle', 'outlineWidth', 'outlineInset', 'outlineColor'];
+
     // A list item's place among its siblings (states.php), for the nodes the manifest marks item.
     public const POSITION_STATES = ['first', 'last', 'notFirst', 'even'];
 
@@ -77,9 +95,9 @@ final class Registry
 
     public const IN_EVEN = 'inEven';
 
-    // The states a node takes from the item around it (P10, docs/specs/TIMELINE.md): its hover and its even position;
-    // the item is a named group (group/item) where a node inside it uses one.
-    public const ITEM_STATES = [self::ITEM_HOVER, self::IN_EVEN];
+    // The states a node takes from the item around it (P10, docs/specs/TIMELINE.md): its hover, its focus and its even
+    // position; the item is a named group (group/item) where a node inside it uses one.
+    public const ITEM_STATES = [self::ITEM_HOVER, self::ITEM_FOCUS, self::IN_EVEN];
 
     // The runtime states (states.php): the marks the front-end runtime sets, on the nodes the manifest's editor.states
     // names (ComponentDefinition::takesRuntimeState()).
@@ -609,6 +627,16 @@ final class Registry
     public function keyOrder(): array
     {
         return array_map('strval', array_keys($this->prefixes));
+    }
+
+    // Pre:  $state is a key of CONTROL_STATES; $focusable is the node's manifest 'focusable'
+    // Post: returns whether a node of profile $profile whose element is $tag takes the control state $state: by its
+    //       profile, or for the focus and pressed looks by its element too (CONTROL_TAGS), and for the focus look by its
+    //       manifest's declaring it focusable (a tab panel, a scroll area the keyboard reaches by its tabindex)
+    public static function takesControlState(string $state, string $profile, string $tag, bool $focusable = false): bool
+    {
+        return in_array($profile, self::CONTROL_STATES[$state] ?? [], true) || in_array($tag, self::CONTROL_TAGS[$state] ?? [], true)
+            || ($state === 'focus' && $focusable);
     }
 
     // Pre:  none

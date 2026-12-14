@@ -3,7 +3,7 @@ import { allowsStyleHover, usesComponentHover, usesState } from './componentHove
 import { usesContainerSize } from './containerSize';
 import { usesFieldState } from './formStates';
 import { usesItemState, type ItemLookup } from './itemHover';
-import { STYLE_HOVER } from './states';
+import { STYLE_STATES } from './states';
 import { InvalidValueError } from './normalize';
 import type { RefResolver, Registry, StyleNode } from './types';
 import type { PresetRefInfo } from '../types/preset';
@@ -122,21 +122,21 @@ export type NodeClassResult = { readonly ok: true; readonly classes: string } | 
 
 /**
  * @pre ctx is as compileNodeClasses'; ref is node's effective ref, or null.
- * @post Returns whether node, a button or link, takes `registry.system.styleGroup` (`NodeClasses::usesStyleHover()`,
- *       P13): for a node with styleRef, whether a node of its ref's preset uses the style hover; for the root of a
- *       component that may use it, whether a node of settings does.
+ * @post Returns whether node, a button or link, takes `registry.system.styleGroup` (`NodeClasses::usesStyleState()`,
+ *       P13): for a node with styleRef, whether a node of its ref's preset uses the style hover or focus (STYLE_STATES);
+ *       for the root of a component that may use them, whether a node of settings does.
  */
-function usesStyleHover(node: StyleRefNode, settings: Settings, ref: string | null, ctx: NodeClassContext): boolean {
+function usesStyleState(node: StyleRefNode, settings: Settings, ref: string | null, ctx: NodeClassContext): boolean {
   const allowed = node.styleRef ?? [];
   if (allowed.length > 0) {
     const preset = ref === null ? null : allowedPreset(ref, allowed, ctx.presets);
-    return preset !== null && Object.values(preset.settings.nodes).some((style) => usesState(style, STYLE_HOVER, ctx.registry));
+    return preset !== null && Object.values(preset.settings.nodes).some((style) => STYLE_STATES.some((state) => usesState(style, state, ctx.registry)));
   }
   const component = ctx.component;
   if (component === undefined || node.id !== component.rootId || !allowsStyleHover(component.category)) {
     return false;
   }
-  return Object.values(settings.nodes).some((style) => usesState(style, STYLE_HOVER, ctx.registry));
+  return Object.values(settings.nodes).some((style) => STYLE_STATES.some((state) => usesState(style, state, ctx.registry)));
 }
 
 /**
@@ -160,7 +160,7 @@ export function compileNodeClasses(node: StyleRefNode, settings: Settings, ctx: 
   try {
     const resolver = allowed.length === 0 ? null : createRefResolver(ctx.presets, allowed, ctx.firstNodeId);
     const compiled = compileNode(input, ctx.registry, resolver);
-    const classes = usesStyleHover(node, settings, ref, ctx) ? appendToken(compiled, ctx.registry.system.styleGroup) : compiled;
+    const classes = usesStyleState(node, settings, ref, ctx) ? appendToken(compiled, ctx.registry.system.styleGroup) : compiled;
     const component = ctx.component;
     const itemOf = component?.itemOf;
     const itemed = node.item === true && itemOf !== undefined && usesItemState(settings, node.id, itemOf, ctx.registry) ? appendToken(classes, ctx.registry.system.itemGroup) : classes;

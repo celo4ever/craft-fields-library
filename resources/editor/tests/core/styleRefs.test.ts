@@ -159,6 +159,13 @@ describe('effectiveRef (TS3) rules', () => {
     expect(compileNodeClasses(button, hero.settings, { registry, presets: shippedPresets, firstNodeId }).classes.split(' ')).not.toContain('group/style');
   });
 
+  it('gives a button the style group while its style\'s icon moves on the button\'s keyboard focus only (the style focus)', () => {
+    const style = shipped('button-style', 'primary');
+    const focusing = { ...style, uid: '44444444-4444-4444-8444-444444444444', settings: { ...style.settings, nodes: { ...style.settings.nodes, icon: { style: { translateX: { styleFocus: '1' } } } } } };
+    const settings: Settings = { ...hero.settings, nodes: { ...hero.settings.nodes, button: { ref: focusing.uid } } };
+    expect((compileNodeClasses(button, settings, { registry, presets: [...shippedPresets, focusing], firstNodeId }).classes || '').split(' ')).toContain('group/style');
+  });
+
   it('reports a compile failure instead of throwing', () => {
     const settings: Settings = { ...hero.settings, nodes: { section: { style: { textColor: 'nope' } } } };
     const result = compileNodeClasses(findNode(manifest('hero'), 'default', 'section')!, settings, { registry, presets: shippedPresets });

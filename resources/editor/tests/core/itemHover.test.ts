@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { compileNode } from '../../src/core/compile';
 import { ITEM_HOVER, groupedItems, itemLookup, usesItemState } from '../../src/core/itemHover';
-import { CONTAINER_STATES } from '../../src/core/states';
+import { CONTAINER_STATES, ITEM_FOCUS } from '../../src/core/states';
 import type { StyleNode } from '../../src/core/types';
 import { compileNodeClasses } from '../../src/core/styleRefs';
 import { forceTarget } from '../../src/preview/usePreviewSync';
@@ -28,9 +28,10 @@ describe('item hover rules (P10, PHP Registry + ComponentDefinition + NodeClasse
   it('names the registry state and the item group, a container state with the component hover', () => {
     expect(registry.states.find((st) => st.key === ITEM_HOVER)).toEqual({ key: 'itemHover', prefix: 'group-hover/item:', label: 'Item hover' });
     expect(registry.system.itemGroup).toBe('group/item');
-    expect(CONTAINER_STATES).toEqual(['itemHover', 'groupHover']);
+    expect(CONTAINER_STATES).toEqual(['itemHover', 'itemFocus', 'groupHover']);
     for (const [name, def] of Object.entries(registry.groups)) {
       expect(def.states.includes(ITEM_HOVER), name).toBe(def.states.includes('hover'));
+      expect(def.states.includes(ITEM_FOCUS), name).toBe(def.states.includes(ITEM_HOVER));
     }
   });
 
@@ -131,5 +132,17 @@ describe('item hover rules (P10, PHP Registry + ComponentDefinition + NodeClasse
     expect(offersState(ITEM_HOVER, ctx(true))).toBe(true);
     expect(offersState(ITEM_HOVER, ctx(false))).toBe(false);
     expect(offersState(ITEM_HOVER, ctx(false, { style: { textColor: { itemHover: 'white' } } }))).toBe(true);
+  });
+
+  it('takes the item focus as the item hover\'s keyboard twin: the item\'s group, its focus inside forced, the same offer', () => {
+    const focused = settingsWith({ body: { style: { opacity: { itemFocus: '60' } } } });
+    const display = completeDisplay(undefined);
+    const ctx = (inItem: boolean): ChoiceContext => ({ registry, display, category: 'modules', rootId: 'root', node: { id: 'body' }, settings: undefined, inItem });
+    expect(registry.states.find((st) => st.key === ITEM_FOCUS)).toEqual({ key: 'itemFocus', prefix: 'group-focus-within/item:', label: 'Item focus' });
+    expect(usesItemState(focused, 'card', itemOf, registry)).toBe(true);
+    expect(groupedItems(nodes, focused, itemOf, registry)).toEqual(['card']);
+    expect(forceTarget(ITEM_FOCUS, 'body', 'root', itemOf)).toEqual({ nodeId: 'card', kind: 'focusWithin' });
+    expect(forceTarget(ITEM_FOCUS, 'heading', 'root', itemOf)).toEqual({ nodeId: 'heading', kind: 'focusWithin' });
+    expect([offersState(ITEM_FOCUS, ctx(true)), offersState(ITEM_FOCUS, ctx(false))]).toEqual([true, false]);
   });
 });

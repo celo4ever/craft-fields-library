@@ -4,6 +4,11 @@
 
 ## Unreleased
 
+### Added
+- **The keyboard focus gets the hover's looks.** In the preset editor's **Focus** tab, **The item** styles an element while its card, or anything in the card, has the focus, and a button inside it can take another style preset there; in a button or link style, **The button** moves or colours the style's icon while the button has the keyboard focus. Each is the twin of the same choice under **Hover**, and a hover animation now plays on the keyboard focus too ([Hover](docs/guide/presets/hover.md#keyboard-focus)).
+- **Every element a visitor can focus may draw a focus ring.** A button or a link of any block, a tab of the Tabs block and a table of contents link included, now takes **Focus** and **Pressed**, a popup takes **Focus** (Firefox lets the keyboard reach a popup that scrolls), and so do a tab panel and the comparison table's scroll area, which the keyboard reaches when they hold nothing focusable or scroll. A component's own node does the same when its manifest marks it `focusable`. Every element a visitor can focus takes **Outline style**, **Outline width**, **Outline offset** and **Outline colour**. **Outline offset**, until now **Outline inset**, also draws the outline outside the box with a gap, as a focus ring does.
+- **Scale, rotation and movement on Focus and Pressed,** and Scale at **97 %**, so a button can shrink a little while it's pressed.
+
 ### Changed
 - **The default Brand sets its headings tighter, with a letter spacing for each size.** Display takes a line height of 1 and -0.025em, Heading 1 1.08 and -0.02em, Heading 2 1.1 and -0.015em, Heading 3 1.15 and -0.01em, and running text and captions keep 1.6 at no letter spacing; sizes, weights and colours are as they were. A site whose Brand was never saved takes them at its next build (`npm run build`). A saved Brand keeps its own values ([Typography](docs/guide/brand/typography.md)).
 

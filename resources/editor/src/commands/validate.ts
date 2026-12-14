@@ -1,8 +1,8 @@
 import type { CommandContext } from './types';
 import { COMPONENT_HOVER, allowsComponentHover, allowsStyleHover, stateValues } from '../core/componentHover';
-import { ITEM_STATES, NOT_FIRST, POSITION_STATES, REF_STATES, STYLE_HOVER } from '../core/states';
+import { ITEM_FOCUS, ITEM_STATES, NOT_FIRST, POSITION_STATES, REF_STATES, STYLE_HOVER, STYLE_STATES } from '../core/states';
 import { ITEM_HOVER, itemLookup } from '../core/itemHover';
-import { CONTROL_STATES, FIELD_STATES, fieldLookup } from '../core/formStates';
+import { CONTROL_STATES, CONTROL_TAGS, FIELD_STATES, fieldLookup, takesControlState } from '../core/formStates';
 import { TEXT_TAGS, findNode, tagChoices, variantNodes } from '../core/manifest';
 import { InvalidValueError, normalizeStyle, parseStyleKey } from '../core/normalize';
 import { TABS_STATES, takesActiveState } from '../core/tabs';
@@ -41,14 +41,17 @@ function nodeProblem(id: string, node: NodeSettings, ctx: CommandContext): strin
     if (where !== undefined && !allowsComponentHover(ctx.manifest.category)) {
       return `nodes.${id}.style.${where}: The component hover is for modules and globals: a ${ctx.manifest.category} component cannot use it.`;
     }
-    const [inStyle] = stateValues(node.style, STYLE_HOVER);
-    if (inStyle !== undefined && !allowsStyleHover(ctx.manifest.category)) {
-      return `nodes.${id}.style.${inStyle}: The style hover is for the elements of a button or link style: a ${ctx.manifest.category} component cannot use it.`;
+    for (const state of STYLE_STATES) {
+      const [inStyle] = stateValues(node.style, state);
+      if (inStyle !== undefined && !allowsStyleHover(ctx.manifest.category)) {
+        const look = state === STYLE_HOVER ? 'The style hover' : 'The style focus';
+        return `nodes.${id}.style.${inStyle}: ${look} is for the elements of a button or link style: a ${ctx.manifest.category} component cannot use it.`;
+      }
     }
     for (const state of ITEM_STATES) {
       const [inItem] = stateValues(node.style, state);
       if (inItem !== undefined && itemLookup(variantNodes(ctx.manifest, ctx.variant))(id) === null) {
-        const look = state === ITEM_HOVER ? 'The item hover' : "The even item's look";
+        const look = state === ITEM_HOVER ? 'The item hover' : state === ITEM_FOCUS ? 'The item focus' : "The even item's look";
         return `nodes.${id}.style.${inItem}: ${look} is for nodes inside an item (a node the manifest marks item): this node is in none.`;
       }
     }
@@ -71,9 +74,10 @@ function nodeProblem(id: string, node: NodeSettings, ctx: CommandContext): strin
       }
     }
     for (const [state, profiles] of Object.entries(CONTROL_STATES)) {
-      const [control] = profiles.includes(def.profile) ? [] : stateValues(node.style, state);
+      const [control] = takesControlState(state, def.profile, def.tag, def.focusable === true) ? [] : stateValues(node.style, state);
       if (control !== undefined) {
-        return `nodes.${id}.style.${control}: The ${state} look is for the elements of profile ${profiles.join(', ')}: node '${id}' is none.`;
+        const elements = CONTROL_TAGS[state] === undefined ? '' : ` or the elements ${CONTROL_TAGS[state].join(', ')}`;
+        return `nodes.${id}.style.${control}: The ${state} look is for the elements of profile ${profiles.join(', ')}${elements}: node '${id}' is none.`;
       }
     }
     const [inField] = FIELD_STATES.flatMap((state) => stateValues(node.style, state));
@@ -97,8 +101,9 @@ function nodeProblem(id: string, node: NodeSettings, ctx: CommandContext): strin
     if (state === NOT_FIRST && def.item !== true) {
       return `nodes.${id}.stateRefs.${key}: A style after the first is for a list item (a node the manifest marks item): node '${id}' is none.`;
     }
-    if (state === ITEM_HOVER && itemLookup(variantNodes(ctx.manifest, ctx.variant))(id) === null) {
-      return `nodes.${id}.stateRefs.${key}: The item hover is for nodes inside an item (a node the manifest marks item): this node is in none.`;
+    if ((state === ITEM_HOVER || state === ITEM_FOCUS) && itemLookup(variantNodes(ctx.manifest, ctx.variant))(id) === null) {
+      const look = state === ITEM_HOVER ? 'The item hover' : 'The item focus';
+      return `nodes.${id}.stateRefs.${key}: ${look} is for nodes inside an item (a node the manifest marks item): this node is in none.`;
     }
     if (state === COMPONENT_HOVER && !allowsComponentHover(ctx.manifest.category)) {
       return `nodes.${id}.stateRefs.${key}: The component hover is for modules and globals: a ${ctx.manifest.category} component cannot use it.`;

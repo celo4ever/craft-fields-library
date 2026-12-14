@@ -134,3 +134,40 @@ describe('item hover (P10)', function () {
             ->and(RenderHarness::registry()->system()['itemGroup'])->toBe('group/item');
     });
 });
+
+// The item focus, the item hover's keyboard twin (the motion standard: a group's hover has its focus within the
+// group): a node's itemFocus value applies while the item around it, or anything inside it, has the focus.
+describe('item focus', function () {
+    it('writes it under group-focus-within/item:, and gives the item its group when it is the only item state used', function () {
+        $c = fl_ih_classes(['body' => ['style' => ['opacity' => ['base' => '100', 'itemFocus' => '60']]]]);
+
+        expect(Compiler::splitTokens($c->get('body')))->toBe(['opacity-100', 'group-focus-within/item:opacity-60'])
+            ->and(Compiler::splitTokens($c->get('card')))->toContain('group/item')
+            ->and(Compiler::splitTokens($c->get('root')))->not->toContain('group/item');
+    });
+
+    it('lets only a node inside an item use it, as the item hover', function () {
+        $codes = static fn (string $node): array => array_column(SettingsValidator::validate(fl_ih_demo(), 'default', ['nodes' => [$node => ['style' => ['textColor' => ['itemFocus' => 'white']]]]], RenderHarness::registry())->errors(), 'code');
+
+        expect($codes('body'))->toBe([])
+            ->and($codes('card'))->toBe(['state_not_allowed'])
+            ->and($codes('heading'))->toBe(['state_not_allowed']);
+    });
+
+    it('lets a styled node take another style preset on its item\'s focus, as on its hover', function () {
+        $registry = RenderHarness::registry();
+        $definition = (new ManifestLoader())->fromArray(fl_mf_with_nodes([
+            ['id' => 'root', 'label' => 'Root', 'tag' => 'div', 'children' => [
+                ['use' => 'button', 'id' => 'outside', 'label' => 'Outside'],
+                ['id' => 'card', 'label' => 'Card', 'tag' => 'div', 'item' => true, 'children' => [
+                    ['use' => 'button', 'id' => 'button', 'label' => 'Button'],
+                ]],
+            ]],
+        ]), $registry);
+        $codes = static fn (string $node, array $stateRefs): array => array_column(SettingsValidator::validate($definition, 'default', ['nodes' => [$node => ['stateRefs' => $stateRefs]]], $registry)->errors(), 'code');
+        $uid = '0b8d5a3e-6a3f-4c4a-9d6e-2f7a1b3c4d5e';
+
+        expect($codes('button', ['itemHover' => $uid, 'itemFocus' => $uid]))->toBe([])
+            ->and($codes('outside', ['itemFocus' => $uid]))->toBe(['state_not_allowed']);
+    });
+});

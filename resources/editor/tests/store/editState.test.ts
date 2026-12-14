@@ -97,6 +97,8 @@ describe('stateTabs and tabOf', () => {
         label: 'Focus',
         states: [
           { state: 'focus', label: 'This element' },
+          { state: 'itemFocus', label: 'The item' },
+          { state: 'styleFocus', label: 'The element' },
           { state: 'fieldFocus', label: 'Its field' },
         ],
       },
@@ -183,6 +185,8 @@ describe('stateTabs and tabOf', () => {
       ['active', 'Active', ['Active']],
       ['activeTab', 'Inside the active tab', ['Inside the active tab']],
       ['focus', 'Focus', ['Focus']],
+      ['itemFocus', 'Item focus', ['Item focus']],
+      ['styleFocus', 'Style focus', ['Style focus']],
       ['fieldFocus', 'Field focus', ['Field focus']],
       ['invalid', 'Error', ['Error']],
       ['fieldInvalid', 'Field error', ['Field error']],
@@ -246,6 +250,14 @@ describe('the choice and its visibility rules', () => {
     expect(offersState('styleHover', ctx('hero', 'default', 'heading.title'))).toBe(false);
     // A root that holds style hover values keeps the choice, so they can move to This element.
     expect(offersState('styleHover', ctx('button-style', 'default', 'button', { style: { textColor: { styleHover: 'white' } } }))).toBe(true);
+  });
+
+  it('offers The button\'s keyboard focus (the style focus) where it offers its hover, beside the element\'s own focus', () => {
+    expect(offersState('styleFocus', ctx('button-style', 'default', 'icon'))).toBe(true);
+    expect(offersState('styleFocus', ctx('link-style', 'default', 'icon'))).toBe(true);
+    expect(offersState('styleFocus', ctx('button-style', 'default', 'button'))).toBe(false);
+    expect(offersState('styleFocus', ctx('hero', 'default', 'heading.title'))).toBe(false);
+    expect(offersState('focus', ctx('button-style', 'default', 'button'))).toBe(true);
   });
 
   it('keeps the choice on a root that holds component hover values, so they can move to This element', () => {

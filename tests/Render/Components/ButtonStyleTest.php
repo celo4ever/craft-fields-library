@@ -131,4 +131,19 @@ describe('style icons (P13)', function () {
             ->and(array_column($library->validate('cta', $cta->variant, $invalid)->errors(), 'code'))->toContain('state_not_allowed')
             ->and($primary->settings['nodes']['icon']['style']['visibility'])->toBe('hidden');
     });
+
+    it('moves the icon on the button\'s keyboard focus as on its hover, with the style group on the button (style focus)', function () {
+        $library = RenderHarness::library();
+        $moving = fl_bs_primary(['icon' => 'arrow-right'], ['style' => ['translateX' => ['styleFocus' => '1']]]);
+        $dom = fl_rd_dom((string) RenderHarness::make()->engine->renderPreset('button-style', $moving, ['mode' => 'preview']));
+        $cta = ShippedPresetSource::shipped()->byHandle('cta', 'text-left');
+        $title = array_key_first($cta->settings['nodes']);
+        $invalid = $cta->settings;
+        $invalid['nodes'][$title]['style']['textColor'] = ['styleFocus' => 'white'];
+
+        expect(explode(' ', $dom->query('//a[@data-fl-node="button"]')->item(0)->getAttribute('class')))->toContain('group/style')
+            ->and(explode(' ', $dom->query('//*[@data-fl-node="icon"]')->item(0)->getAttribute('class')))->toContain('group-focus-visible/style:translate-x-1')
+            ->and($library->validate('button-style', 'default', $moving->settings)->errors())->toBe([])
+            ->and(array_column($library->validate('cta', $cta->variant, $invalid)->errors(), 'code'))->toContain('state_not_allowed');
+    });
 });

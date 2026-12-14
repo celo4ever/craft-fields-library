@@ -31,7 +31,15 @@
 // Tailwind's default easing, which a transition without an ease class runs on.
 $defaultEase = 'cubic-bezier(0.4,0,0.2,1)';
 
-$hoverBundles = [
+// Pre:  $bundle is a hover animation's classes
+// Post: returns them with each hover: token followed by its focus-visible: twin, so the keyboard's focus plays the
+//       animation as the pointer does (WCAG 2.4.7; the motion standard: every hover look has a focus look)
+$withFocus = static fn (string $bundle): string => implode(' ', array_merge(...array_map(
+    static fn (string $token): array => str_starts_with($token, 'hover:') ? [$token, 'focus-visible:' . substr($token, strlen('hover:'))] : [$token],
+    explode(' ', $bundle),
+)));
+
+$hoverBundles = array_map($withFocus, [
     'fill-slide'      => "relative overflow-hidden isolate before:absolute before:inset-0 before:-z-10 before:origin-[var(--fl-fx-origin,left)] before:scale-x-0 before:bg-[var(--fl-fx-fill,var(--fl-primary-600))] hover:before:scale-x-100 motion-safe:before:transition-all motion-safe:before:duration-[var(--fl-fx-duration,300ms)] before:ease-[var(--fl-fx-ease,{$defaultEase})]",
     'icon-slide'      => "motion-safe:[&_svg]:transition-transform motion-safe:[&_svg]:duration-[var(--fl-fx-duration,200ms)] [&_svg]:ease-[var(--fl-fx-ease,{$defaultEase})] hover:[&_svg]:translate-x-[var(--fl-fx-distance,calc(var(--spacing)*1))]",
     // The runtime wraps the content in an out layer and a copy below it (data-fl-fx-layer) and measures the
@@ -39,7 +47,7 @@ $hoverBundles = [
     'text-swap'       => 'fx-text-swap relative overflow-hidden [&>[data-fl-fx-layer]]:inline-flex [&>[data-fl-fx-layer]]:items-center [&>[data-fl-fx-layer]]:justify-center [&>[data-fl-fx-layer]]:gap-[var(--fl-fx-gap,calc(var(--spacing)*2))] motion-safe:[&>[data-fl-fx-layer]]:transition-transform motion-safe:[&>[data-fl-fx-layer]]:duration-[var(--fl-fx-duration,350ms)] [&>[data-fl-fx-layer]]:ease-[var(--fl-fx-ease,cubic-bezier(0.65,0,0.35,1))] [&>[data-fl-fx-layer=in]]:absolute [&>[data-fl-fx-layer=in]]:inset-0 [&>[data-fl-fx-layer=in]]:translate-y-full hover:[&>[data-fl-fx-layer=in]]:translate-y-0 hover:[&>[data-fl-fx-layer=out]]:-translate-y-(--fl-fx-travel)',
     'underline-slide' => "relative after:content-[''] after:absolute after:left-0 after:w-full after:origin-[var(--fl-fx-origin,left)] after:scale-x-0 motion-safe:after:transition-transform motion-safe:after:duration-[var(--fl-fx-duration,300ms)] after:ease-[var(--fl-fx-ease,{$defaultEase})] hover:after:scale-x-100",
     'underline-rise'  => "relative after:content-[''] after:absolute after:left-0 after:w-full after:origin-[var(--fl-fx-origin,bottom)] after:scale-y-0 motion-safe:after:transition-transform motion-safe:after:duration-[var(--fl-fx-duration,300ms)] after:ease-[var(--fl-fx-ease,{$defaultEase})] hover:after:scale-y-100",
-];
+]);
 
 // Pre:  $key is a Tailwind spacing step, '-' for the other way
 // Post: returns its length as a CSS value of the spacing scale (calc(var(--spacing)*-1))
@@ -358,7 +366,7 @@ return [
         'widget'      => 'segmented',
         'responsive'  => true,
         'ranges'      => false,
-        'states'      => ['hover', 'itemHover', 'groupHover', 'styleHover', 'active', 'activeTab', 'focus', 'fieldFocus', 'invalid', 'fieldInvalid', 'disabled', 'pressed', 'currentSlide', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current'],
+        'states'      => ['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'active', 'activeTab', 'focus', 'fieldFocus', 'invalid', 'fieldInvalid', 'disabled', 'pressed', 'currentSlide', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current'],
         'appearance'  => false,
         'universal'   => false,
         'boxModel'    => null,
@@ -377,7 +385,7 @@ return [
         'widget'      => 'pills',
         'responsive'  => true,
         'ranges'      => false,
-        'states'      => ['hover', 'itemHover', 'groupHover', 'styleHover', 'active', 'activeTab', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current'],
+        'states'      => ['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'active', 'activeTab', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current'],
         'appearance'  => false,
         'universal'   => false,
         'boxModel'    => null,
@@ -393,7 +401,7 @@ return [
         'widget'      => 'pills',
         'responsive'  => true,
         'ranges'      => false,
-        'states'      => ['hover', 'itemHover', 'groupHover', 'styleHover', 'active', 'activeTab', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current'],
+        'states'      => ['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'active', 'activeTab', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current'],
         'appearance'  => false,
         'universal'   => false,
         'boxModel'    => null,
@@ -446,7 +454,7 @@ return [
         'widget'      => 'segmented',
         'responsive'  => false,
         'ranges'      => false,
-        'states'      => ['hover', 'itemHover', 'groupHover', 'styleHover', 'active', 'activeTab', 'currentSlide', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current'],
+        'states'      => ['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'active', 'activeTab', 'focus', 'pressed', 'currentSlide', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current'],
         'appearance'  => false,
         'universal'   => false,
         'boxModel'    => null,
@@ -456,7 +464,7 @@ return [
         'custom'      => null,
         'values'      => array_map(
             static fn (string $step): array => ['value' => $step, 'class' => "scale-{$step}"],
-            ['0', '50', '75', '90', '95', '100', '105', '110', '125', '150'],
+            ['0', '50', '75', '90', '95', '97', '100', '105', '110', '125', '150'],
         ),
     ],
     // P15: a mirror along one axis, per breakpoint, as Figma flips a layer in some versions.
@@ -504,7 +512,7 @@ return [
         'widget'      => 'segmented',
         'responsive'  => false,
         'ranges'      => false,
-        'states'      => ['hover', 'itemHover', 'groupHover', 'styleHover', 'active', 'activeTab', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current'],
+        'states'      => ['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'active', 'activeTab', 'focus', 'pressed', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current'],
         'appearance'  => false,
         'universal'   => false,
         'boxModel'    => null,
@@ -520,7 +528,7 @@ return [
         'widget'      => 'segmented',
         'responsive'  => true,
         'ranges'      => false,
-        'states'      => ['hover', 'itemHover', 'groupHover', 'styleHover', 'active', 'activeTab', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current', 'even', 'inEven'],
+        'states'      => ['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'active', 'activeTab', 'focus', 'pressed', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current', 'even', 'inEven'],
         'appearance'  => false,
         'universal'   => false,
         'boxModel'    => null,
@@ -536,7 +544,7 @@ return [
         'widget'      => 'segmented',
         'responsive'  => true,
         'ranges'      => false,
-        'states'      => ['hover', 'itemHover', 'groupHover', 'styleHover', 'active', 'activeTab', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current'],
+        'states'      => ['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'active', 'activeTab', 'focus', 'pressed', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current'],
         'appearance'  => false,
         'universal'   => false,
         'boxModel'    => null,
@@ -553,7 +561,7 @@ return [
         'widget'      => 'segmented',
         'responsive'  => true,
         'ranges'      => false,
-        'states'      => ['hover', 'itemHover', 'groupHover', 'styleHover', 'active', 'activeTab', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current'],
+        'states'      => ['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'active', 'activeTab', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current'],
         'appearance'  => false,
         'universal'   => false,
         'boxModel'    => null,
@@ -577,7 +585,7 @@ return [
         'widget'      => 'segmented',
         'responsive'  => true,
         'ranges'      => false,
-        'states'      => ['hover', 'itemHover', 'groupHover', 'styleHover', 'active', 'activeTab', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current'],
+        'states'      => ['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'active', 'activeTab', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current'],
         'appearance'  => false,
         'universal'   => false,
         'boxModel'    => null,
@@ -720,7 +728,7 @@ return [
         'widget'      => 'colorDots',
         'responsive'  => true,
         'ranges'      => false,
-        'states'      => ['hover', 'itemHover', 'groupHover', 'styleHover', 'active', 'activeTab', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current'],
+        'states'      => ['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'active', 'activeTab', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current'],
         'appearance'  => false,
         'universal'   => true,
         'boxModel'    => null,
@@ -743,7 +751,7 @@ return [
         'widget'      => 'colorDots',
         'responsive'  => true,
         'ranges'      => false,
-        'states'      => ['hover', 'itemHover', 'groupHover', 'styleHover', 'active', 'activeTab', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current'],
+        'states'      => ['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'active', 'activeTab', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current'],
         'appearance'  => false,
         'universal'   => true,
         'boxModel'    => null,
@@ -791,7 +799,7 @@ return [
         'widget'      => 'pills',
         'responsive'  => true,
         'ranges'      => false,
-        'states'      => ['hover', 'itemHover', 'groupHover', 'styleHover', 'active', 'activeTab', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current'],
+        'states'      => ['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'active', 'activeTab', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current'],
         'appearance'  => false,
         'universal'   => true,
         'boxModel'    => null,

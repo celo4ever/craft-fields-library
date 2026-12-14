@@ -44,7 +44,7 @@ it('has a link node that references nothing and takes no background, and its «I
 });
 
 it('curates its controls, the text colour hover being a state of its group, then the P7 and the J8 groups', function () {
-    expect(fl_link_style()->allowedGroups('default', 'link'))->toBe(fl_mf_with_universal([
+    expect(fl_link_style()->allowedGroups('default', 'link'))->toBe(fl_mf_focusable([
         'textColor', 'textDecoration', 'textDecorationThickness', 'textUnderlineOffset', 'textDecorationColor', 'gap', 'alignItems', 'textSize', 'fontWeight', 'linkHoverEffect', 'fxOrigin', 'fxDistance', 'fxGap', 'fxDuration', 'fxEase',
         'underlineThickness', 'underlineColor', 'underlinePosition', 'underlineOpacity',
         'opacity', 'scale', 'translateX', 'translateY',
@@ -53,7 +53,7 @@ it('curates its controls, the text colour hover being a state of its group, then
         'borderWidth', 'borderWidthY', 'borderWidthX', 'borderWidthTop', 'borderWidthRight', 'borderWidthBottom', 'borderWidthLeft',
         'borderStyle', 'borderColor',
     ]))
-        ->and(fl_mf_registry()->group('textColor')['states'])->toBe(['hover', 'itemHover', 'groupHover', 'styleHover', 'active', 'activeTab', 'focus', 'fieldFocus', 'invalid', 'fieldInvalid', 'disabled', 'pressed', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current']);
+        ->and(fl_mf_registry()->group('textColor')['states'])->toBe(['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'active', 'activeTab', 'focus', 'fieldFocus', 'invalid', 'fieldInvalid', 'disabled', 'pressed', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current']);
 });
 
 it('holds the shipped styles in its own groups, the underline offset its own too since 2.19.0', function () {

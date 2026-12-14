@@ -181,7 +181,7 @@ describe('normalization', function () {
             ->and($data['editor'])->toBe(['previewStates' => [], 'repeat' => null, 'variants' => [], 'serverNodes' => [], 'tabs' => false, 'active' => [], 'states' => []])
             ->and($data['variants']['default']['nodes'][0])->toBe([
                 'id' => 'root', 'label' => 'Root', 'tag' => 'div', 'profile' => 'tag:div', 'controls' => null, 'hidden' => false,
-                'initial' => null, 'background' => false, 'item' => false, 'field' => false, 'styleRef' => null, 'defaultStyle' => false, 'sample' => null, 'viewport' => null,
+                'initial' => null, 'background' => false, 'item' => false, 'field' => false, 'focusable' => false, 'styleRef' => null, 'defaultStyle' => false, 'sample' => null, 'viewport' => null,
                 'display' => null, 'fragment' => null, 'allowedGroups' => ['gap', 'paddingX', 'bgColor', 'alignSelf'],
                 'children' => $data['variants']['default']['nodes'][0]['children'],
             ]);
