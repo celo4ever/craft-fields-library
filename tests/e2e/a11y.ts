@@ -28,7 +28,6 @@ export interface Finding {
 
 const here = dirname(fileURLToPath(import.meta.url));
 const KNOWN: ReadonlyArray<Known> = JSON.parse(readFileSync(resolve(here, 'a11y-known.json'), 'utf8')).known;
-const REPORTS = resolve(here, 'test-results/a11y');
 
 /**
  * @pre finding is one element of an audit.
@@ -48,7 +47,7 @@ export interface Scope {
  * @pre page shows what to audit, settled; label names it uniquely ('site/area/375/menu', 'preset/hero/split').
  * @post Returns the findings of TAGS on the page, or on the part scope names (default: all of it), one per element,
  *       that a11y-known.json does not accept; every finding, the accepted ones included, is written to
- *       test-results/a11y/<label>.json.
+ *       a11y/<label>.json in the run's output folder.
  */
 export async function audit(page: Page, label: string, scope: Scope = {}): Promise<Finding[]> {
   let builder = new AxeBuilder({ page }).withTags(TAGS);
@@ -69,7 +68,7 @@ export async function audit(page: Page, label: string, scope: Scope = {}): Promi
     help: v.help,
     helpUrl: v.helpUrl,
   })));
-  const file = resolve(REPORTS, `${label.replaceAll('/', '__')}.json`);
+  const file = resolve(test.info().project.outputDir, 'a11y', `${label.replaceAll('/', '__')}.json`);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, JSON.stringify(findings, null, 2) + '\n');
 

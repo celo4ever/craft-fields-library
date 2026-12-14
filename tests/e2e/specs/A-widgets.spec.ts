@@ -102,7 +102,7 @@ test.describe('editor widgets (read-only)', () => {
     }
   });
 
-  test('the box model reads the border width domain: a side set alone, the others none (J8 S4)', async ({ page }) => {
+  test('the box model reads the border width domain: a side set alone, the others none (J8 S4)', async ({ page }, testInfo) => {
     // Footer «spacious»: its grid draws a 1 px bottom border (borderWidthBottom thin, borderSide before 2.5.0).
     await page.goto('/admin/fields-library/presets/footer/74885068-be7b-4a79-91a9-014f0e7f2935');
     await expect(page.locator('[data-fl-editor]')).toBeVisible();
@@ -112,10 +112,10 @@ test.describe('editor widgets (read-only)', () => {
     await expect(box).not.toHaveClass(/is-linked/);
     await expect(box.locator('[data-slot="bottom"] [data-select-trigger]')).toHaveAttribute('data-selected', 'thin');
     await expect(box.locator('[data-slot="top"] [data-select-trigger]')).toHaveAttribute('data-selected', '');
-    await box.screenshot({ path: 'test-results/border-box.png' });
+    await box.screenshot({ path: testInfo.outputPath('border-box.png') });
   });
 
-  test('the stroke widget reads a Figma stroke on one side, a half pixel in its brand colour, never a custom shadow (P14)', async ({ page }) => {
+  test('the stroke widget reads a Figma stroke on one side, a half pixel in its brand colour, never a custom shadow (P14)', async ({ page }, testInfo) => {
     // Area «Comparison»: each row draws a 0.5 px divider at its bottom, a stroke since 2.9.0 (a custom shadow before).
     await page.goto('/admin/fields-library/imports/KrkP1G5sLn8BNfmwEgMTyo/area-comparison/54b9cbe5-47e1-48d0-87c6-ce514e0119b4');
     await expect(page.locator('[data-fl-editor]')).toBeVisible();
@@ -128,7 +128,7 @@ test.describe('editor widgets (read-only)', () => {
     await expect(stroke.locator('[data-field="opacity"] input')).toHaveValue('100');
     await expect(stroke.locator('[data-field="colour"] [data-select-trigger]')).toHaveAttribute('data-selected', 'dividers-divider-1');
     await expect(page.locator('#fl-ed-panel [data-custom="shadow"]')).toHaveCount(0);
-    await stroke.screenshot({ path: 'test-results/stroke.png' });
+    await stroke.screenshot({ path: testInfo.outputPath('stroke.png') });
 
     // A new width shows in the preview at once; nothing is saved.
     const bottom = stroke.locator('[data-side="bottom"] input');
@@ -139,7 +139,7 @@ test.describe('editor widgets (read-only)', () => {
     expect(await row.evaluate((el) => getComputedStyle(el).boxShadow)).toMatch(/0px -2px 0px 0px inset/);
   });
 
-  test('the colour widgets list their colours in groups, the design\'s by their Brand names, and paint every one they offer (P7 §6g)', async ({ page }) => {
+  test('the colour widgets list their colours in groups, the design\'s by their Brand names, and paint every one they offer (P7 §6g)', async ({ page }, testInfo) => {
     // The colour list: the colours that follow the background, each Brand scale as a strip, the single colours by
     // their Brand names («navy / bg»), then the fixed ones; a colour the Brand does not write is not offered.
     const controls = (await (await page.request.get('/admin/fields-library/api/controls', { headers: { Accept: 'application/json' } })).json()).data as {
@@ -182,7 +182,7 @@ test.describe('editor widgets (read-only)', () => {
     expect(singles.map((row) => row.label)).toEqual(singles.map((row) => names[row.value]?.label ?? row.value));
     expect(singles.some((row) => / \/ /.test(row.label ?? ''))).toBe(true);
     expect(borders.filter((row) => row.value !== '' && row.value !== 'transparent' && row.paint === 'rgba(0, 0, 0, 0)')).toEqual([]);
-    await border.screenshot({ path: 'test-results/palette.png' });
+    await border.screenshot({ path: testInfo.outputPath('palette.png') });
     await page.keyboard.press('Escape');
 
     const outlines = await listed('outlineColor');

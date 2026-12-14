@@ -23,9 +23,10 @@
 # videos and the editor's budget failed on battery and passed on mains), so the suite refuses one (exit 75); host.log in
 # the run's folder holds the host's power and load at its start and end, however it ends.
 #
-# Each Playwright step writes its output to a folder of the run's (output.ts, FL_E2E_OUTPUT), outside the site's synced
-# tree: a step records a trace of every test until its worker stops (gigabytes, thousands of frames), which the site's
-# file watcher would otherwise scan, and a step's failed tests' traces stay for reading after the next step starts.
+# Each Playwright step writes its output to a folder of the run's (FL_E2E_OUTPUT, the config's outputDir), outside the
+# site's synced tree: a step records a trace of every test until its worker stops (gigabytes, thousands of frames),
+# which the site's file watcher would otherwise scan, and a step's failed tests' traces stay for reading after the next
+# step starts.
 #
 # Usage: FL_E2E_SITE_ROOT=/path/to/fields-library-e2e tests/e2e/scripts/release-suite.sh [--full]   (on the host, at the candidate)
 set -uo pipefail
