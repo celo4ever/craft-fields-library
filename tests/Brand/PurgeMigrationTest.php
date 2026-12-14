@@ -67,11 +67,12 @@ describe('moving the Brand', function () {
             ->and($partial['fonts'])->toBe([['slug' => 'principal', 'family' => 'Inter', 'source' => 'google', 'url' => '', 'assetUid' => null, 'fallback' => null]])
             ->and($partial['gradient'])->toBe(['enabled' => false, 'from' => 'primary-500', 'to' => null])
             ->and(BrandModel::values($partial, 'spacing')['xl'])->toBe('64px')
-            // A v1 Brand drew square corners, which the move keeps; every other value is today's default.
-            ->and(array_diff_key($none, ['radius' => true]))->toBe(array_diff_key(BrandModel::defaults(), ['radius' => true]))
+            // A v1 Brand drew square corners and schema 1's line heights and letter spacings, which the move keeps;
+            // every other value is today's default.
+            ->and(array_diff_key($none, ['radius' => true]))->toBe(array_diff_key(BrandHarness::schema1Defaults(), ['radius' => true]))
             ->and(BrandModel::values($none, 'radius'))->toBe(['sm' => '0px', 'md' => '0px', 'lg' => '0px', 'full' => '9999px'])
             // Unreadable roles are the default scale, at this site's letter spacing.
-            ->and($withoutSpacing($notJson))->toBe($withoutSpacing(BrandModel::defaults()['textStyles']))
+            ->and($withoutSpacing($notJson))->toBe($withoutSpacing(BrandHarness::schema1Defaults()['textStyles']))
             ->and(array_unique(array_column($notJson, 'letterSpacings'), SORT_REGULAR))->toBe([['base' => -0.01]]);
     });
 

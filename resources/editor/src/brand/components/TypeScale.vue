@@ -50,8 +50,9 @@ watch(
 
 const keys = computed(() => d.value.textStyles.map((style) => `textStyle:${style.slug}`));
 
-/** The letter spacing «Apply to all» sets, as typed; it starts as the first style's. */
-const allSpacing = ref(String(d.value.textStyles[0]?.letterSpacings.base ?? 0));
+/** The letter spacing «Apply to all» sets, as typed; it starts as the one every style shares, else empty («Mixed»). */
+const shared = [...new Set(d.value.textStyles.map((style) => style.letterSpacings.base ?? 0))];
+const allSpacing = ref(shared.length === 1 ? String(shared[0]) : '');
 // Read as the type scale's fields are: a CSS number, a typed comma taken as the point.
 const allSpacingValue = computed(() => (allSpacing.value.trim() === '' ? NaN : Number(allSpacing.value.replace(',', '.'))));
 </script>
@@ -70,7 +71,7 @@ const allSpacingValue = computed(() => (allSpacing.value.trim() === '' ? NaN : N
       </div>
       <div v-if="!disabled" class="fl-brand-scale__all">
         <label for="fl-brand-spacing-all">Letter spacing for every style (em)</label>
-        <input id="fl-brand-spacing-all" :value="allSpacing" type="text" inputmode="decimal" autocomplete="off" @input="allSpacing = ($event.target as HTMLInputElement).value" />
+        <input id="fl-brand-spacing-all" :value="allSpacing" type="text" inputmode="decimal" autocomplete="off" placeholder="Mixed" @input="allSpacing = ($event.target as HTMLInputElement).value" />
         <button type="button" class="btn small" :disabled="!Number.isFinite(allSpacingValue)" data-action="apply-letter-spacing" @click="brand.applyLetterSpacing(allSpacingValue)">Apply to all styles</button>
       </div>
     </div>

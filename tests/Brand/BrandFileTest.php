@@ -50,7 +50,7 @@ describe('a Brand file', function () {
     it('of schema fields-library-brand@1 is always upgraded, whatever its brand map says', function () {
         $model = BrandFile::read(['schema' => 'fields-library-brand@1', 'brand' => ['schema' => 2]])['model'];
 
-        expect(array_diff_key($model, ['radius' => true]))->toBe(array_diff_key(BrandModel::defaults(), ['radius' => true]))
+        expect(array_diff_key($model, ['radius' => true]))->toBe(array_diff_key(BrandHarness::schema1Defaults(), ['radius' => true]))
             ->and(BrandModel::values($model, 'radius'))->toBe(['sm' => '0px', 'md' => '0px', 'lg' => '0px', 'full' => '9999px']);
     });
 

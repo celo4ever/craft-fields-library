@@ -50,14 +50,13 @@ final class BrandModel
         'neutral' => ['Neutral', '', true, '#64748b'],
     ];
 
-    // The library's text styles: slug => [size in px, weight, line height]. The headings' are the bold and tight the
-    // shipped presets' titles set themselves before they followed the type scale (m261113_001600_fl_type_scale).
+    // The library's text styles: slug => [size in px, weight, line height, letter spacing in em]. The headings are
+    // bold, their lines and letters tighter the larger they are; running text keeps its natural spacing (the owner's
+    // proportion, 2026-12-14). A whole number is written whole: fromConfig() reads it back as an int.
     private const DEFAULT_STYLES = [
-        'display' => [72, 700, 1.25], 'h1' => [48, 700, 1.25], 'h2' => [36, 700, 1.25], 'h3' => [24, 700, 1.25],
-        'body-lg' => [18, 400, 1.6], 'body-md' => [16, 400, 1.6], 'body-sm' => [14, 400, 1.6], 'caption' => [12, 400, 1.6],
+        'display' => [72, 700, 1, -0.025], 'h1' => [48, 700, 1.08, -0.02], 'h2' => [36, 700, 1.1, -0.015], 'h3' => [24, 700, 1.15, -0.01],
+        'body-lg' => [18, 400, 1.6, 0], 'body-md' => [16, 400, 1.6, 0], 'body-sm' => [14, 400, 1.6, 0], 'caption' => [12, 400, 1.6, 0],
     ];
-
-    private const DEFAULT_LETTER_SPACING = -0.02;
 
     // The Google families the page offers before "Custom…".
     public const GOOGLE_FAMILIES = ['Inter', 'Geist', 'DM Sans', 'Playfair Display', 'Cal Sans', 'Source Serif 4'];
@@ -71,8 +70,8 @@ final class BrandModel
 
     // Pre:  none
     // Post: returns the Brand of a site with nothing stored at fieldsLibrary.brand (a fresh install): indigo, emerald
-    //       (off) and slate (DEFAULT_GROUPS, each its ColorScale), Inter with -0.02em letter spacing, the library's text
-    //       styles (DEFAULT_STYLES), a 4px spacing base, 80px/24px section padding, square corners, under defaultUid()
+    //       (off) and slate (DEFAULT_GROUPS, each its ColorScale), Inter, the library's text styles with their line
+    //       heights and letter spacings (DEFAULT_STYLES), a 4px spacing base, 80px/24px section padding, square corners, under defaultUid()
     public static function defaults(): array
     {
         $groups = [];
@@ -84,7 +83,7 @@ final class BrandModel
             }
         }
         $styles = [];
-        foreach (self::DEFAULT_STYLES as $slug => [$size, $weight, $lineHeight]) {
+        foreach (self::DEFAULT_STYLES as $slug => [$size, $weight, $lineHeight, $letterSpacing]) {
             $styles[] = [
                 'slug' => $slug,
                 'name' => BrandNames::TEXT_STYLE_NAMES[$slug],
@@ -95,7 +94,7 @@ final class BrandModel
                 'lineHeightUnit' => null,
                 'sizes' => ['base' => $size],
                 'lineHeights' => ['base' => $lineHeight],
-                'letterSpacings' => ['base' => self::DEFAULT_LETTER_SPACING],
+                'letterSpacings' => ['base' => $letterSpacing],
             ];
         }
         $list = static fn (array $values): array => array_map(static fn (string $slug, string $value): array => ['slug' => $slug, 'value' => $value, 'name' => ''], array_map('strval', array_keys($values)), $values);

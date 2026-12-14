@@ -322,6 +322,20 @@ describe('page', () => {
     expect((el.querySelector('[data-action="apply-letter-spacing"]') as HTMLButtonElement).disabled).toBe(true);
   });
 
+  it('starts the one letter spacing empty, «Mixed», when the styles differ, as the default Brand\'s do, and applies it to every style', async () => {
+    const { el, brand } = await page(brandData(siteModel('default')));
+    await openTab(el, 'Typography');
+    const field = el.querySelector('#fl-brand-spacing-all') as HTMLInputElement;
+    expect(new Set(brand.draft?.textStyles.map((s) => s.letterSpacings.base)).size).toBeGreaterThan(1);
+    expect(field.value).toBe('');
+    expect(field.placeholder).toBe('Mixed');
+    expect((el.querySelector('[data-action="apply-letter-spacing"]') as HTMLButtonElement).disabled).toBe(true);
+    await type(field, '-0.01');
+    (el.querySelector('[data-action="apply-letter-spacing"]') as HTMLButtonElement).click();
+    await flushPromises();
+    expect(brand.draft?.textStyles.map((s) => s.letterSpacings.base)).toEqual(Array(8).fill(-0.01));
+  });
+
   it('adds the secondary font, offers it to the text styles, and moves them back to principal when it goes', async () => {
     const { el, brand } = await page();
     await openTab(el, 'Typography');
