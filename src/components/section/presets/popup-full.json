@@ -32,6 +32,18 @@
                     "opacity": {
                         "closed": "0",
                         "starting": "0"
+                    },
+                    "outlineInset": {
+                        "focus": "medium"
+                    },
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
                     }
                 }
             },
@@ -58,7 +70,8 @@
                 "style": {
                     "textColor": "ink-soft",
                     "bgColor": {
-                        "hover": "ink-surface"
+                        "hover": "ink-surface",
+                        "focus": "ink-surface"
                     },
                     "imageWidth": "10",
                     "imageHeight": "10",
@@ -71,7 +84,19 @@
                     "alignItems": "center",
                     "borderRadius": "full",
                     "transition": "colors",
-                    "transitionDuration": "150"
+                    "transitionDuration": "150",
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    }
                 }
             },
             "closeIcon": {
@@ -103,7 +128,19 @@
                     "containerDisplay": "inline",
                     "justifyContent": "center",
                     "alignItems": "center",
-                    "borderRadius": "full"
+                    "borderRadius": "full",
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    }
                 }
             },
             "bgVideo.pauseIcon": {

@@ -172,14 +172,15 @@ describe('nav with samples', function () {
 });
 
 describe('nav on the site', function () {
-    it('renders the global nav with block-unique ids, the logo image without the link class (N18) and both dropdown headers', function () {
+    it('renders the global nav with block-unique ids, the logo image without the link\'s classes (N18) and both dropdown headers', function () {
         $h = RenderHarness::make(['globals' => fl_rc_nav_globals()]);
         $html = (string) $h->engine->renderGlobal('nav', ['preset' => '474c3672-3f18-4571-b84d-56c24fb407c5']);
         $x = fl_rd_dom($html);
         $logo = $x->query('//nav/div/a[@href="/"]')->item(0);
         $headerLink = $x->query('//ul/li[@data-fl-dropdown][2]/div[1]')->item(0);
 
-        expect($logo->hasAttribute('class'))->toBeFalse()
+        // The link draws the focus ring every focusable element shows; the image inside takes none of it.
+        expect($logo->getAttribute('class'))->toBe('focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fl-ink-accent)] focus-visible:outline-solid')
             ->and($x->query('//nav/div/a[@href="/"]/img')->item(0)->getAttribute('class'))->toBe('w-auto h-12')
             ->and($x->query('//nav/div/a[@href="/"]/img')->item(0)->getAttribute('alt'))->toBe('Logo')
             ->and($x->query('//ul/li/a')->length)->toBe(2)

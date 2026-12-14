@@ -47,6 +47,8 @@ A visitor who moves through the page with the Tab key sees the **Focus** look of
 
 A hover animation plays on the keyboard focus too.
 
+The shipped presets do this already: every button, link, tab, field and control draws a 2 px ring in the ground's accent ink, 2 px outside it, or just inside it in a row that scrolls sideways, and takes its hover look on the focus. A button style also shrinks to 97 % while pressed.
+
 ## Hover animations
 
 **Hover animation** adds an effect that no single property can make:

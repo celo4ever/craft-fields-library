@@ -93,7 +93,19 @@
                     "bgColor": "white",
                     "paddingY": "sm",
                     "paddingX": "3",
-                    "borderRadius": "md"
+                    "borderRadius": "md",
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    }
                 }
             },
             "form.textarea": {
@@ -104,7 +116,19 @@
                     "bgColor": "white",
                     "paddingY": "sm",
                     "paddingX": "3",
-                    "borderRadius": "md"
+                    "borderRadius": "md",
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    }
                 }
             },
             "form.select": {
@@ -114,7 +138,19 @@
                     "bgColor": "white",
                     "paddingY": "sm",
                     "paddingX": "3",
-                    "borderRadius": "md"
+                    "borderRadius": "md",
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    }
                 }
             },
             "form.options": {

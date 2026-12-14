@@ -112,10 +112,23 @@
                 "style": {
                     "textColor": {
                         "base": "ink-accent",
-                        "hover": "ink-accent-strong"
+                        "hover": "ink-accent-strong",
+                        "focus": "ink-accent-strong"
                     },
                     "textDecoration": "always",
-                    "textUnderlineOffset": "0.2em"
+                    "textUnderlineOffset": "0.2em",
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    }
                 }
             }
         },

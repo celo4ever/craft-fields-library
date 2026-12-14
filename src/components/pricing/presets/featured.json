@@ -76,7 +76,19 @@
             },
             "switchButton": {
                 "style": {
-                    "cursor": "pointer"
+                    "cursor": "pointer",
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    }
                 }
             },
             "plans": {

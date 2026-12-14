@@ -54,8 +54,9 @@ describe('carousel · default in preview mode', function () {
             ->and(array_values($controls))->toBe([...($t['autoPlay'] ? ['rotation'] : []), ...($shown('controls.prev') ? ['prev'] : []), ...($shown('controls.next') ? ['next'] : []), ...($shown('controls.dots') ? ['dots'] : [])])
             ->and($x->query('./*[@data-fl-carousel-control][not(@hidden)]', $slider)->length)->toBe(0)
             ->and($x->query('./*[@data-fl-carousel-control="dots"]/button', $slider)->length)->toBe($shown('controls.dots') ? 5 : 0)
-            // Each dot's button is its 24 px target and draws its focus ring; the mark inside is the preset's Dot.
-            ->and($x->query('./*[@data-fl-carousel-control="dots"]/button[@data-fl-node="controls.dotButton"][contains(@class, "size-6")][contains(@class, "focus-visible:shadow-")]/span[@data-fl-node="controls.dot"]', $slider)->length)->toBe($shown('controls.dots') ? 5 : 0)
+            // Each dot's button is its 24 px target and draws its focus ring, the outline a high-contrast mode keeps (a
+            // box shadow it drops); the mark inside is the preset's Dot.
+            ->and($x->query('./*[@data-fl-carousel-control="dots"]/button[@data-fl-node="controls.dotButton"][contains(@class, "size-6")][contains(concat(" ", @class, " "), " focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fl-ink-accent)] focus-visible:outline-solid ")][not(contains(@class, "focus-visible:shadow-"))]/span[@data-fl-node="controls.dot"]', $slider)->length)->toBe($shown('controls.dots') ? 5 : 0)
             ->and($cells->length)->toBe(5)
             ->and($cells->item(1)->getAttribute('role'))->toBe('group')
             ->and($cells->item(1)->getAttribute('aria-roledescription'))->toBe('slide')

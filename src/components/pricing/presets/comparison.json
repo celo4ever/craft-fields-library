@@ -75,7 +75,19 @@
                     "imageWidth": "full",
                     "overflowX": "auto",
                     "contain": "inline-size",
-                    "position": "relative"
+                    "position": "relative",
+                    "outlineInset": {
+                        "focus": "medium"
+                    },
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    }
                 }
             },
             "table": {

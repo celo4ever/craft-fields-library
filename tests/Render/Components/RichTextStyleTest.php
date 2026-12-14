@@ -46,7 +46,8 @@ it('gives each element of the text its node\'s classes, the stylesheet\'s look u
         ->and(fl_rts_classes($x, '//li'))->toBe(['first:mt-0', 'mt-[var(--fl-spacing-xs)]'])
         ->and(fl_rts_classes($x, '//blockquote'))->toBe(['border-[var(--fl-ink-accent)]', 'border-l-4', 'border-solid', 'first:mt-0', 'mt-[var(--fl-spacing-md)]', 'ps-[1em]', 'text-[var(--fl-ink-soft)]'])
         ->and(fl_rts_classes($x, '//blockquote/p'))->toBe(['first:mt-0', 'mt-[var(--fl-spacing-md)]'])
-        ->and(fl_rts_classes($x, '//a'))->toBe(['hover:text-[var(--fl-ink-accent-strong)]', 'text-[var(--fl-ink-accent)]', 'underline', 'underline-offset-[0.2em]']);
+        // A link shows the focus ring and its hover colour on focus.
+        ->and(fl_rts_classes($x, '//a'))->toBe(['focus-visible:outline-2', 'focus-visible:outline-[var(--fl-ink-accent)]', 'focus-visible:outline-offset-2', 'focus-visible:outline-solid', 'focus-visible:text-[var(--fl-ink-accent-strong)]', 'hover:text-[var(--fl-ink-accent-strong)]', 'text-[var(--fl-ink-accent)]', 'underline', 'underline-offset-[0.2em]']);
 });
 
 it('keeps the text, its links\' targets and its marks, and leaves an element of no node as it was', function () {

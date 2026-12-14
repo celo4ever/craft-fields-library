@@ -19,6 +19,7 @@
     { "file": "S-media-density.spec.ts", "why": "each srcset image loaded sharp at a phone's, a laptop's and a desktop's density" },
     { "file": "S-presets-own-type.spec.ts", "why": "every shipped preset's texts in their own type and ink" },
     { "file": "H-a11y-forms.spec.ts", "why": "forms by keyboard: labels, focus rings, field edges and errors" },
+    { "file": "H-focus.spec.ts", "why": "every shipped preset's focus ring by keyboard, in forced colours too, and a button's press" },
     { "file": "H-write-forms.spec.ts", "why": "a visitor's form sent by keyboard, announced and saved" },
     { "file": "smoke.spec.ts", "why": "the CP opens signed in" },
     { "file": "B-tree-panels.spec.ts", "why": "the editor's tree and panels by keyboard and pointer" },

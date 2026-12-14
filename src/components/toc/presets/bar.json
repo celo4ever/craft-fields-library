@@ -102,18 +102,32 @@
                     "textColor": {
                         "base": "ink-soft",
                         "hover": "ink-accent",
-                        "current": "ink-accent"
+                        "current": "ink-accent",
+                        "focus": "ink-accent"
                     },
                     "bgColor": {
                         "hover": "ink-surface",
-                        "current": "ink-surface-accent"
+                        "current": "ink-surface-accent",
+                        "focus": "ink-surface"
                     },
                     "paddingY": "1.5",
                     "paddingX": "3",
                     "containerDisplay": "block",
                     "borderRadius": "full",
                     "transition": "colors",
-                    "transitionDuration": "200"
+                    "transitionDuration": "200",
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    }
                 }
             }
         },
