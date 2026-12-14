@@ -14,6 +14,10 @@
 - **Every shipped element a visitor can focus shows one focus ring, with its hover look.** A visitor who moves through the page with the Tab key now sees a 2 px outline in the ground's accent ink, 2 px outside the element (inside it in a row that scrolls sideways, which would clip it), on every button, link, tab, tab panel, field and control of the shipped presets, and just inside the edge of a popup, which Firefox lets the keyboard reach when it scrolls, and of the comparison table's scroll area, together with the element's hover look; a card's hover look shows on the card's focus too. The carousel's arrows and dots, the pause controls and the FAQ's question drew a box-shadow ring, which a system's high-contrast mode removes, so they showed no focus there: they now draw the same outline. A button style also shrinks to 97 % while pressed. `presets/install` brings it to the shipped presets nobody has edited ([Hover](docs/guide/presets/hover.md#keyboard-focus)).
 - **The shipped presets balance their headings.** A title's lines come out of even length, with no word alone on its last line (**Line balance** › **Balance**); a one-line title doesn't change, and a longer one never takes an extra line. `presets/install` brings it to the shipped presets nobody has edited.
 
+### Fixed
+- **A video player in a tab or a popup that opens later plays the file its box needs.** A player with renditions chose its file as the page started, when a player in a closed tab, accordion or popup measured nothing, so it played the narrowest rendition however wide it then showed. It now chooses the first time it comes near the viewport, shown ([Videos](docs/guide/reference/videos.md)).
+- **A video player below the first block loads its poster as it comes into view.** Its poster downloaded with the page wherever the player was, as a loop's no longer does since 1.5.0. It is now in the page only in the first block, and elsewhere the runtime takes, as the player nears the viewport, the poster its box needs on that screen.
+
 ## 1.9.4 - 2026-12-14
 
 ### Changed

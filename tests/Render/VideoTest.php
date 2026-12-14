@@ -232,6 +232,31 @@ describe('the video fragment (HOOKS.md §video)', function () {
             ->and($video->getAttribute('data-fl-video-src'))->toBe('/uploads/loop.mp4');
     });
 
+    it('gives a player of an eagerly loaded block its poster in the page, and no candidates for the runtime', function () use ($transformed) {
+        $h = RenderHarness::make();
+        $vars = $h->engine->context('hero', $h->presets->byHandle('hero', 'split'), ['mode' => 'site'])['vars'];
+        $video = fl_rd_dom($h->templates->render('_fl/_fragments/video.twig', ['c' => $vars['c'], 'fl' => $vars['fl'], 'meta' => ['component' => 'teaser', 'blockId' => '7', 'mode' => 'site'], 'id' => 'image.video', 'name' => 'image', 'video' => AssetView::fromElement(fl_rd_video_asset()), 'poster' => $transformed(), 'mode' => 'player']))->query('//video')->item(0);
+
+        expect($video?->getAttribute('data-fl-video'))->toBe('player')
+            ->and($video->getAttribute('poster'))->toBe('/uploads/poster.jpg@1024.webp')
+            ->and([$video->hasAttribute('data-fl-video-poster'), $video->hasAttribute('data-fl-video-ratio')])->toBe([false, false])
+            ->and($video->getAttribute('src'))->toBe('/uploads/loop.mp4');
+    });
+
+    it('leaves the poster of a player its page loads lazily to the runtime, which downloads it only as the player nears the viewport', function () use ($transformed) {
+        $h = RenderHarness::make();
+        $split = $h->presets->byHandle('hero', 'split');
+        $vars = $h->engine->context('hero', $split, ['mode' => 'site', 'settings' => array_replace_recursive($split->settings, ['nodes' => ['image' => ['style' => ['visibility' => ['base' => 'hidden', 'md' => 'visible']]]]])])['vars'];
+        $video = fl_rd_dom($h->templates->render('_fl/_fragments/video.twig', ['c' => $vars['c'], 'fl' => $vars['fl'], 'meta' => ['component' => 'teaser', 'blockId' => '7', 'mode' => 'site'], 'id' => 'image.video', 'name' => 'image', 'video' => AssetView::fromElement(fl_rd_video_asset()), 'poster' => $transformed(), 'mode' => 'player']))->query('//video')->item(0);
+
+        // A player keeps its file as its src, which any browser plays without the runtime.
+        expect($video?->getAttribute('data-fl-video'))->toBe('player')
+            ->and($video->hasAttribute('poster'))->toBeFalse()
+            ->and($video->getAttribute('data-fl-video-poster'))->toStartWith('/uploads/poster.jpg@480.webp 480w,')
+            ->and($video->getAttribute('data-fl-video-ratio'))->toBe('1.7778')
+            ->and($video->getAttribute('src'))->toBe('/uploads/loop.mp4');
+    });
+
     it('gives a loop below the page\'s first block no poster in the page, and a loop with no poster no candidates', function () {
         $h = RenderHarness::make();
         $hero = static fn (): \celo4ever\fieldslibrary\tests\Render\Support\FakeElement => fl_rd_hero_block(background: ['fl_image_video' => new FakeQuery([fl_rd_video_asset()])], fields: ['fl_hero_dropdown' => '88dd1d99-290b-4047-9a83-bd755bce7b5e']);

@@ -10,7 +10,7 @@ The page lists the video and its renditions, and the front-end runtime picks one
 
 The codec comes first. An AV1 file is a third to almost half smaller than an H.264 file of the same quality, but a device without an AV1 decoder in its hardware decodes it in software, which drains a battery and can drop frames. So the runtime asks the browser, through `navigator.mediaCapabilities`, whether it decodes that file power-efficiently, and plays AV1 only where it does. Elsewhere it plays H.264, which every browser plays. A browser that plays no H.264, as some Linux browsers don't, plays AV1 anyway, and a browser that plays neither plays the video's own file.
 
-A video with no renditions plays its one file, as it always has. A player, the kind with play controls, keeps its own file in its HTML, so it plays even without the runtime, and the runtime gives it the chosen file before anything loads.
+A video with no renditions plays its one file, as it always has. A player, the kind with play controls, keeps its own file in its HTML, so it plays even without the runtime. The runtime gives it the chosen file as it first comes near the viewport, before anything loads. So a player in a tab or a popup that opens later chooses for the size it has once it shows.
 
 ## Name the renditions
 

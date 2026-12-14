@@ -19,8 +19,9 @@
 // - animations, /fixture-animation: a Content block and Features cards with a scene pasted in their Animation field,
 //   one on a Brand colour (S-animation);
 // - a video with renditions, /fixture-video-sources: a Hero's loop of fixtures/video-sources/clip.mp4, uploaded with
-//   its three renditions into one folder as fixture-clip.mp4 and fixture-clip.<codec>-<width>.mp4 (HOOKS.md §10,
-//   S-video-sources);
+//   its three renditions into one folder as fixture-clip.mp4 and fixture-clip.<codec>-<width>.mp4, and the same clip
+//   as a player of the home-teaser import, in a Centered popup its link opens and in a block far below the first, each
+//   with the sample photo as its poster (HOOKS.md §10, S-video-sources);
 // - popups: /fixture-popup (a Centered one and links to it and to the site-wide one), /fixture-popup-delay, -scroll and
 //   -exit (each on a fixture preset with that trigger), and the site-wide popup in «Library · Popups» (S-popup);
 // - both with the library's nav and footer (tests/e2e/fixtures/templates/library.twig), whatever the site's
@@ -702,7 +703,10 @@ $facts['animationBlockId'] = $animationPage->getFieldValue('fl_sections_engine')
 file_put_contents('/var/www/html/storage/e2e-fixture-site.json', json_encode($facts, JSON_PRETTY_PRINT) . "\n");
 
 // === /fixture-video-sources (S-video-sources, HOOKS.md §10): a Hero on Split whose video is fixtures/video-sources/clip.mp4,
-// its renditions uploaded beside it as fixture-clip.*, names its contract reads (docs/guide/reference/videos.md) ===
+// its renditions uploaded beside it as fixture-clip.*, names its contract reads (docs/guide/reference/videos.md); then
+// the clip as a player, which only an import's block holds (home-teaser's «Video plays as», Player when unset): in a
+// Centered popup a link opens, so the player has no box until it opens, and in a block below the page's long text, so
+// its poster waits for the visitor to scroll near it. The Hero stays the first block, whose loop's poster is eager ===
 $clips = [];
 foreach (['clip.mp4', 'clip.h264-480.mp4', 'clip.av1-960.mp4', 'clip.av1-480.mp4'] as $filename) {
     $clip = Asset::find()->folderId($imageFolder->id)->filename("fixture-{$filename}")->one();
@@ -718,8 +722,18 @@ foreach (['clip.mp4', 'clip.h264-480.mp4', 'clip.av1-960.mp4', 'clip.av1-480.mp4
     }
     $clips[$filename] = $clip;
 }
+$poster = Asset::find()->uid(SAMPLE_ASSET)->one();
+$teaserSection = static fn (string $preset, ?string $anchor, string $heading): array => ['type' => 'fl_section_module', 'enabled' => true, 'fields' => [
+    'fl_section_dropdown' => $preset,
+    'fl_anchor' => $anchor,
+    'fl_modules_engine' => ['sortOrder' => ['module'], 'entries' => ['module' => ['type' => 'fl_home_teaser_module', 'enabled' => true, 'fields' => [
+        'heading' => '<p>' . htmlspecialchars($heading, ENT_QUOTES) . '</p>',
+        'video' => [$clips['clip.mp4']->id],
+        'videoPoster' => [$poster->id],
+    ]]]],
+]];
 $sourcesPage = $fixturePage('fixtureVideoSources', 'Fixture: Video sources', 'fixture-video-sources', '_fixture/library.twig', 'Video sources');
-$sourcesPage->setFieldValue('fl_sections_engine', ['sortOrder' => ['hero'], 'entries' => [
+$sourcesPage->setFieldValue('fl_sections_engine', ['sortOrder' => ['hero', 'link', 'teaser', 'long', 'below'], 'entries' => [
     'hero' => ['type' => 'fl_section_module', 'enabled' => true, 'fields' => [
         'fl_section_dropdown' => $sectionPreset,
         'fl_modules_engine' => ['sortOrder' => ['module'], 'entries' => ['module' => ['type' => 'fl_hero_module', 'enabled' => true, 'fields' => [
@@ -728,6 +742,10 @@ $sourcesPage->setFieldValue('fl_sections_engine', ['sortOrder' => ['hero'], 'ent
             'fl_image_video' => [$clips['clip.mp4']->id],
         ]]]],
     ]],
+    'link' => $introSection('The teaser', '<p>Before you scroll, <a href="#teaser">watch the teaser</a>.</p>'),
+    'teaser' => $teaserSection($centered, 'teaser', 'The teaser'),
+    'long' => $introSection('The rest of the page', $long . $long . $long . $long),
+    'below' => $teaserSection($sectionPreset, null, 'The teaser again'),
 ]]);
 if (!Craft::$app->getElements()->saveElement($sourcesPage)) {
     echo 'ERROR saving the fixture video sources page: ' . json_encode($sourcesPage->getErrors()) . "\n";

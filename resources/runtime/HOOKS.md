@@ -396,7 +396,7 @@ The slot's media node renders one `<video>` with an id of its own, or, for a You
 <!-- player -->
 <video {media node} id="fl-{component}-{blockId}-{node}" data-fl-video="player" [data-fl-video-layer] src="{video}"
        [data-fl-video-sources='[{"src": …, "type": "video/mp4; codecs=\"…\"", "width": …, …}, …]']
-       poster="{poster}" controls preload="none" playsinline>
+       [poster="{poster}"] [data-fl-video-poster="{url} 480w, {url} 768w, …" data-fl-video-ratio="{width / height}"] controls preload="none" playsinline>
   <track kind="captions" src="{captions}" label="Captions" default>
 </video>
 <button type="button" {play control node} data-fl-video-play aria-controls="fl-{component}-{blockId}-{node}"
@@ -429,19 +429,20 @@ The slot's media node renders one `<video>` with an id of its own, or, for a You
 | `data-fl-video-play` | the slot's play control, a `<button type="button">`: the design's own drawing, or an embed's `{node}.play` inside its box | `aria-controls` = the video's or the embed's id and `aria-label="Play video"`. The design's is rendered only in player mode and, on the site, only with a video or a link. An embed's own is rendered where the design draws none, `hidden`, since it works only with the runtime. |
 | `data-fl-video-src` | an embed's box (`data-fl-video="embed"`), or a loop | An embed's: the provider's player URL in its privacy mode, playing at once: `https://www.youtube-nocookie.com/embed/{id}?autoplay=1&rel=0&playsinline=1[&start=]` or `https://player.vimeo.com/video/{id}?autoplay=1&dnt=1[&h=][#t=]` (`render\views\EmbedView`); the box holds the poster. A loop's: its video file's URL. |
 | `data-fl-video-sources` | a loop or a player whose video has renditions beside it (1.9.0) | The video and its renditions, the files of its folder named `<name>.<av1\|h264>-<width>.mp4` (`docs/guide/reference/videos.md`), as a JSON array: for each, `src`, `type` (`video/mp4; codecs="…"`, the exact codecs of its header: `avc1.PPCCLL`, `av01.P.LLT.DD`), `width` and `height` in pixels, `bitrate` in bits a second and `framerate`. Only files that start at once (their header before their media) and hold the codec their name says. None where the video has no rendition: it plays its one file. |
-| `poster` | a loop | Only where its block loads eagerly (the page's first content block, a global, a single component, and not hidden on some breakpoint: `fl.imageLoading()`, `docs/specs/PERFORMANCE.md`), so the first screen shows it before any script; the poster's `src()`. Elsewhere none, so no poster downloads with the page. |
-| `data-fl-video-poster` | a loop with a poster | The poster's candidates, as a `srcset`: `{url} {width}w` joined by `, ` (`AssetView::srcset()`), or one URL where Craft does not transform it. |
-| `data-fl-video-ratio` | a loop whose poster's size is known | The poster's width over its height, to four decimals: how wide its picture draws where it covers its box. |
+| `poster` | a loop or a player | Only where its block loads eagerly (the page's first content block, a global, a single component, and not hidden on some breakpoint: `fl.imageLoading()`, `docs/specs/PERFORMANCE.md`), so the first screen shows it before any script; the poster's `src()`. Elsewhere none, so no poster downloads with the page. |
+| `data-fl-video-poster` | a loop with a poster, or a player with one its block loads lazily | The poster's candidates, as a `srcset`: `{url} {width}w` joined by `, ` (`AssetView::srcset()`), or one URL where Craft does not transform it. |
+| `data-fl-video-ratio` | a video with `data-fl-video-poster` whose poster's size is known | The poster's width over its height, to four decimals: how wide its picture draws where it covers its box. |
 | `data-fl-video-title` | an embed's box | The iframe's `title`: the slot's label, else «YouTube video» or «Vimeo video». |
 | `data-fl-video-pause` | the pause control, the fragment's `{node}.pause` (`<button type="button">`); a slot's layer draws it dark and round (`size-10 rounded-full bg-black text-white`) | `aria-controls` = the video's id, `aria-pressed="false"`, `aria-label="Pause video"`, and `hidden`, since it works only with the runtime. Rendered only in loop mode with a video. |
 
 **Runtime behaviour.**
 - **At `init`:**
   - A player whose play control is in the document loses `controls`, so the design's control starts it. Without one it keeps the native controls.
-  - A player with `data-fl-video-sources` gets as its `src` the source chosen for it (below), unless the visitor has started it already; with `preload="none"` nothing loads until it plays.
+  - A player with `data-fl-video-sources` or `data-fl-video-poster` is watched by the same observer, and readied the first time it comes near (below); where the browser has no observer, at once. With `preload="none"` nothing loads until it plays.
   - An embed that holds no iframe yet shows its play controls (they lose `hidden`).
   - A loop's pause controls lose `hidden`. Under `prefers-reduced-motion: reduce` they get `aria-pressed="true"`. The loop is watched (an `IntersectionObserver`, half a viewport beyond it above and below); where the browser has none, it starts at once.
   - Calling `init` again changes nothing.
+- **A player near the viewport, the first time:** it takes its poster from its `data-fl-video-poster` candidates as a loop does (below), and with `data-fl-video-sources` gets as its `src` the source chosen for it (below), unless the visitor has started it already. It is then watched no more. A player in a panel hidden when the page starts (a tab not active, a closed popup) comes near only once the panel shows, so it chooses for the box it then has.
 - **A loop near the viewport:**
   - One its pause control holds paused (the visitor's, or reduced motion's) shows a still: its poster, downloading no video; else its first frame, its `data-fl-video-src` as `src` with `preload="metadata"`, for which Firefox and WebKit download the whole file.
   - Any other gets its poster, its `data-fl-video-src` as `src`, and plays.
