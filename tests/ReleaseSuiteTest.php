@@ -2,14 +2,15 @@
 
 // The release suite refuses a Mac on battery or in Low Power Mode, which slow it enough to miss its timeouts (1.9.4's
 // first gate), and writes the host's power and load to its run's host.log at the start and the end, however the run
-// ends; and each of its Playwright steps writes its output to a folder of its run's, outside the site's synced tree.
+// ends, sampling the load and the fixture's PHP-FPM workers every 5 s between; and each of its Playwright steps writes
+// its output to a folder of its run's, outside the site's synced tree.
 // Each case runs tests/e2e/scripts/release-suite.sh in a tree of its own under the system's temporary folder: a plugin
 // repository with the script, stubs of the reset, the seed and db.sh, a read spec, a write spec and the performance
 // spec, and engines.json listing the read one; a site whose plugin is a clone of it; and a PATH of only the commands the
-// script runs, with stubs of pmset and of npx, which records each step's output folder and reports no test, so no case
-// reaches a real site, a browser, ddev or docker.
+// script runs, with stubs of pmset, of docker, which prints one idle worker, and of npx, which records each step's
+// output folder and reports no test, so no case reaches a real site, a browser, ddev or docker.
 
-const FL_RS_COMMANDS = ['bash', 'dirname', 'git', 'python3', 'awk', 'date', 'mkdir', 'uptime', 'sed', 'ls', 'grep', 'tr'];
+const FL_RS_COMMANDS = ['bash', 'dirname', 'git', 'python3', 'awk', 'date', 'mkdir', 'uptime', 'sed', 'ls', 'grep', 'tr', 'sleep'];
 
 // Pre:  $command is a list of arguments; $env the whole environment, or null for this process's
 // Post: returns [exit code, stdout, stderr] of $command run in $cwd
@@ -43,7 +44,7 @@ function fl_rs_remove(string $path): void
 //       git repository at one commit holding release-suite.sh, a reset-fixture-site.sh that exits 0 when $resets
 //       else 1, a seed and a db.sh that exit 0, specs S-read, S-write-thing and P-performance, and engines.json listing
 //       S-read; the site its clone with the vendor link and a DDEV name; bin the PATH, with a pmset stub that prints
-//       $power and $lowPower unless $power is null, and an npx stub that appends FL_E2E_OUTPUT to outputs and writes a
+//       $power and $lowPower unless $power is null, a docker stub that prints one idle PHP-FPM worker, and an npx stub that appends FL_E2E_OUTPUT to outputs and writes a
 //       report of no test
 function fl_rs_tree(?string $power, int $lowPower = 0, bool $resets = false): array
 {
@@ -93,6 +94,8 @@ function fl_rs_tree(?string $power, int $lowPower = 0, bool $resets = false): ar
         file_put_contents("{$bin}/pmset", "#!/bin/sh\ncase \"\$*\" in\n  '-g batt') echo \"Now drawing from '{$power}'\"; echo ' -InternalBattery-0 (id=1)\t97%; charging; present: true' ;;\n  '-g') echo 'System-wide power settings:'; echo ' lowpowermode         {$lowPower}' ;;\nesac\n");
         chmod("{$bin}/pmset", 0755);
     }
+    file_put_contents("{$bin}/docker", "#!/bin/sh\necho '  PID STAT     ELAPSED     TIME WCHAN                    COMMAND'\necho '  101 S          00:10 00:00:01 skb_wait_for_more_packet php-fpm: pool www'\n");
+    chmod("{$bin}/docker", 0755);
     file_put_contents("{$bin}/npx", "#!/bin/sh\necho \"\$FL_E2E_OUTPUT\" >> '{$root}/outputs'\nprintf '{\"suites\": []}' > \"\$PLAYWRIGHT_JSON_OUTPUT_NAME\"\n");
     chmod("{$bin}/npx", 0755);
 
@@ -192,4 +195,26 @@ it('gives each Playwright step its own output folder in the run folder, outside 
             static fn (string $label): string => "{$runs[0]}/{$label}",
             ['read-chromium', 'read-firefox', 'read-webkit', 'write-chromium', 'performance'],
         ));
+});
+
+it('samples the load and the fixture\'s PHP-FPM workers while a run lasts, and stops sampling when it ends', function () {
+    $this->tree = fl_rs_tree('AC Power', 0, true);
+
+    [$code, $err] = fl_rs_suite($this->tree);
+    $runs = glob("{$this->tree['sites']}/browser-{$this->tree['sha']}/*-gate") ?: [];
+    $script = "{$this->tree['plugin']}/tests/e2e/scripts/release-suite.sh";
+    $left = [];
+    for ($try = 0; $try < 20; $try++) {
+        [, $processes] = fl_rs_run(['ps', '-eo', 'args'], $this->tree['root']);
+        $left = array_values(array_filter(explode("\n", $processes), static fn (string $line): bool => str_contains($line, $script)));
+        if ($left === []) {
+            break;
+        }
+        usleep(50_000);
+    }
+
+    expect($code)->toBe(0, $err)
+        ->and($runs)->toHaveCount(1)
+        ->and((string) @file_get_contents("{$runs[0]}/host-samples.log"))->toMatch('/^== \d\d:\d\d:\d\d .+\n +101 S .+skb_wait_for_more_packet php-fpm: pool www$/m')
+        ->and($left)->toBe([]);
 });
