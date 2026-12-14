@@ -6,16 +6,15 @@ import { expect, test, type Page } from '../test';
 
 // The performance budget (docs/specs/PERFORMANCE.md): each site page's server time, database queries, weight and Core
 // Web Vitals, and the editor's load, against tests/perf/budgets.json. Read-only. Chromium only: a phone's network and
-// CPU are emulated through CDP, which Firefox and WebKit do not have. Every run writes test-results/perf/report.json;
-// FL_PERF_MEASURE=1 only measures, to set the budgets from. Runs against the E2E fixture site (tests/e2e/README.md):
-// `questions()`'s `ddev mysql` assumes it is invoked from inside that site's own nested plugin checkout, same as
-// README.md's documented way to run this suite there.
+// CPU are emulated through CDP, which Firefox and WebKit do not have. Every run writes perf/report.json in its output
+// folder; FL_PERF_MEASURE=1 only measures, to set the budgets from. Runs against the E2E fixture site
+// (tests/e2e/README.md): `questions()`'s `ddev mysql` assumes it is invoked from inside that site's own nested plugin
+// checkout, same as README.md's documented way to run this suite there.
 const here = dirname(fileURLToPath(import.meta.url));
 // The site under test: the fixture checkout the run points at, else the one this plugin sits in.
 const siteRoot = process.env.FL_E2E_SITE_ROOT ?? resolve(here, '../../../../..');
 const BUDGETS = JSON.parse(readFileSync(resolve(here, '../../perf/budgets.json'), 'utf8'));
 const MEASURE_ONLY = process.env.FL_PERF_MEASURE === '1';
-const REPORT = resolve(here, '../test-results/perf/report.json');
 
 const PAGES = ['/fixture-kit'];
 const EDITORS: Readonly<Record<string, string>> = {
@@ -35,9 +34,10 @@ test.use({ googleFontsCopy: false });
 test.skip(({ browserName }) => browserName !== 'chromium', 'CDP emulation is Chromium only');
 test.describe.configure({ mode: 'serial' });
 
-test.afterAll(() => {
-  mkdirSync(dirname(REPORT), { recursive: true });
-  writeFileSync(REPORT, JSON.stringify(report, null, 2) + '\n');
+test.afterAll(({}, testInfo) => {
+  const file = resolve(testInfo.project.outputDir, 'perf', 'report.json');
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, JSON.stringify(report, null, 2) + '\n');
 });
 
 /**

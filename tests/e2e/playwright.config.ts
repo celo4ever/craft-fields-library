@@ -4,6 +4,10 @@ import { defineConfig, devices } from '@playwright/test';
 // DDEV site; global-setup.ts logs the single Craft Solo user in through an impersonation URL.
 export default defineConfig({
   testDir: './specs',
+  // Where a run writes (traces, the audits' reports, the performance report): FL_E2E_OUTPUT, a relative one from this
+  // folder, else test-results here. The release suite gives each of its steps a folder of its run's, outside the site's
+  // synced tree, whose watcher would otherwise take every frame of the traces a step records until its worker stops.
+  outputDir: process.env.FL_E2E_OUTPUT || undefined,
   fullyParallel: false,
   workers: 1,
   retries: 0,
