@@ -76,6 +76,7 @@ final class Compiler
             throw new InvalidValueException('style', 'The style must be a map of group => value.');
         }
         $emitted = [];
+        $animated = null;
         foreach ($this->normalizer->normalizeStyle($style) as $group => $value) {
             if ($skipAppearance && ($this->registry->group($group)['appearance'] ?? false)) {
                 continue;
@@ -90,6 +91,13 @@ final class Compiler
                 $class = $this->registry->classFor($group, $valueKey);
                 if ($class === null) {
                     throw new InvalidValueException("style.{$group}.{$key}", "Unknown value '{$valueKey}' for group '{$group}'.", (string) $valueKey);
+                }
+                if (str_contains($class, Registry::ANIMATED)) {
+                    $animated ??= $this->animated($node, $resolveRef, $chain);
+                    if ($animated === []) {
+                        continue;
+                    }
+                    $class = str_replace(Registry::ANIMATED, implode(',', $animated), $class);
                 }
                 $prefix = $this->registry->prefixFor((string) $key);
                 foreach (self::splitTokens($class) as $token) {
@@ -117,6 +125,60 @@ final class Compiler
         array_push($tokens, ...self::splitTokens(self::optionalString($node['extra'] ?? null, 'extra')));
 
         return implode(' ', array_unique($tokens, SORT_STRING));
+    }
+
+    // Pre:  $node is the node being compiled, its ref and stateRefs well formed (compile() checked them); $resolveRef and
+    //       $chain as compile()
+    // Post: returns the CSS properties the node's states change, in registry order, each once: the 'animates' of every
+    //       group a state value of the node sets (Registry::animatedBy()), its resolved ref's own, and each stateRefs
+    //       preset's appearance groups under its key; the node's own appearance groups count only while no ref
+    //       resolves, as compile() emits them
+    private function animated(array $node, ?callable $resolveRef, array $chain): array
+    {
+        $properties = [];
+        $groups = $this->animatedGroups($node, $resolveRef, $chain);
+        foreach ($this->registry->order() as $group) {
+            if (isset($groups[$group])) {
+                array_push($properties, ...($this->registry->group($group)['animates'] ?? []));
+            }
+        }
+
+        return array_values(array_unique($properties));
+    }
+
+    // Pre:  as animated()
+    // Post: returns group => true for each group whose values animate under a state the node or its ref sets
+    private function animatedGroups(array $node, ?callable $resolveRef, array $chain): array
+    {
+        $groups = [];
+        $mark = function (string $group, string $key) use (&$groups): void {
+            if ($this->registry->animatedBy($group, $key) !== []) {
+                $groups[$group] = true;
+            }
+        };
+        $ref = $node['ref'] ?? null;
+        $refNode = is_string($ref) && $ref !== '' && $resolveRef !== null && !in_array($ref, $chain, true) ? $resolveRef($ref) : null;
+        if (is_array($refNode)) {
+            $groups = $this->animatedGroups($refNode, $resolveRef, [...$chain, $ref]);
+            foreach (is_array($node['stateRefs'] ?? null) ? $node['stateRefs'] : [] as $key => $uid) {
+                $preset = is_string($uid) && $uid !== '' ? $resolveRef($uid) : null;
+                foreach (is_array($preset) && is_array($preset['style'] ?? null) ? $this->normalizer->normalizeStyle($preset['style']) : [] as $group => $value) {
+                    if ($this->registry->group($group)['appearance'] ?? false) {
+                        $mark($group, (string) $key);
+                    }
+                }
+            }
+        }
+        foreach ($this->normalizer->normalizeStyle(is_array($node['style'] ?? null) ? $node['style'] : []) as $group => $value) {
+            if (is_array($refNode) && ($this->registry->group($group)['appearance'] ?? false)) {
+                continue;
+            }
+            foreach (is_array($value) ? array_keys($value) : [] as $key) {
+                $mark($group, (string) $key);
+            }
+        }
+
+        return $groups;
     }
 
     // Pre:  $stateRefs is a node's stateRefs (style key of a container state => preset uid) or null; $base is

@@ -29,7 +29,7 @@ $popupOption = static fn (string $label, array $values, string $default, ?array 
 // A popup's starting look: the dialog is a layer over the whole screen, its own values replacing the browser's modal
 // ones, shown only while open (the runtime's data-fl-open), the overlay its background; the panel sits at its centre,
 // safe from clipping when taller than the screen. Both fade, the layer keeping its display until its fade has run.
-$fade = ['opacity' => ['closed' => '0', 'starting' => '0'], 'transition' => 'default', 'transitionDuration' => '200'];
+$fade = ['opacity' => ['closed' => '0', 'starting' => '0'], 'transition' => 'auto', 'transitionDuration' => 'base'];
 
 return [
     'handle' => 'section',

@@ -2,13 +2,15 @@
 import { computed, ref, watch } from 'vue';
 import TextField from './TextField.vue';
 import SelectMenu from '../../presets/ui/SelectMenu.vue';
-import { LIBRARY_MOTIONS, MOTION_EASINGS, MOTION_PROPERTIES, parseKeyframes, writeKeyframes } from '../motions';
+import { LIBRARY_MOTIONS, MOTION_DURATION_TOKENS, MOTION_EASINGS, MOTION_PROPERTIES, motionTiming, parseKeyframes, writeKeyframes } from '../motions';
 import { useBrandStore } from '../store';
-import type { BrandModel, BrandMotion, MotionKeyframe } from '../types';
+import type { BrandModel, BrandMotion, MotionDurationToken, MotionKeyframe } from '../types';
 
 /**
  * One Brand motion on the Motion tab (docs/specs/MOTION.md): its name, its specimen, which plays it with the Web Animations
  * API (so nothing it holds reaches the page's style sheet), its duration, easing and repeats, and its keyframes as CSS.
+ * The duration and the easing may follow the Brand's timing (fast, base, slow; brand-out, brand-in-out), so a change to
+ * the Timing card reaches the motion; the number then shows the Brand's and typing one makes it the motion's own.
  * Keyframes the parser refuses stay in the box with the reason and leave the draft as it was. A library motion is
  * edited but never removed.
  */
@@ -41,10 +43,29 @@ watch(() => motion.value.keyframes, (keyframes) => {
   }
 });
 
+const timing = computed(() => (brand.draft as BrandModel).timing);
+const played = computed(() => motionTiming(motion.value, timing.value));
+const BRAND_EASINGS = [
+  { value: 'brand-out', label: 'Brand ease out' },
+  { value: 'brand-in-out', label: 'Brand ease in and out' },
+];
 const easings = computed(() => [
-  ...(MOTION_EASINGS.includes(motion.value.easing) ? [] : [{ value: motion.value.easing, label: motion.value.easing }]),
+  ...BRAND_EASINGS,
+  ...(MOTION_EASINGS.includes(motion.value.easing) || BRAND_EASINGS.some((e) => e.value === motion.value.easing) ? [] : [{ value: motion.value.easing, label: motion.value.easing }]),
   ...MOTION_EASINGS.map((easing) => ({ value: easing, label: easing })),
 ]);
+const durationSources = computed(() => [
+  { value: 'own', label: 'Its own' },
+  ...MOTION_DURATION_TOKENS.map((token) => ({ value: token, label: `Brand ${token} · ${timing.value[token]} ms` })),
+]);
+
+/**
+ * @pre value is 'own' or a MotionDurationToken.
+ * @post The motion's duration follows that Brand duration, or for 'own' is the number it plays at now.
+ */
+function setDurationSource(value: string): void {
+  set('duration', value === 'own' ? played.value.duration : (value as MotionDurationToken));
+}
 
 /**
  * @pre field is a field of a motion.
@@ -95,13 +116,13 @@ function play(): void {
   el.getAnimations().forEach((a) => a.cancel());
   const iterations = motion.value.iterations === 'infinite' ? 3 : Number(motion.value.iterations);
   try {
-    el.animate(frames(motion.value.keyframes), { duration: motion.value.duration, easing: motion.value.easing, iterations, fill: 'both' });
+    el.animate(frames(motion.value.keyframes), { duration: played.value.duration, easing: played.value.easing, iterations, fill: 'both' });
   } catch {
     // A value the browser cannot animate leaves the specimen still; the server checks the motion on save.
   }
 }
 
-watch(() => [motion.value.keyframes, motion.value.duration, motion.value.easing, motion.value.iterations], play, { deep: true });
+watch(() => [motion.value.keyframes, played.value, motion.value.iterations], play, { deep: true });
 </script>
 
 <template>
@@ -123,6 +144,17 @@ watch(() => [motion.value.keyframes, motion.value.duration, motion.value.easing,
       <button v-if="!disabled && !library" type="button" class="fl-brand-motion__remove" :aria-label="`Remove motion ${motion.name}`" data-action="remove-motion" @click="brand.removeMotion(index)">✕</button>
     </div>
     <div class="fl-brand-motion__grid">
+      <div class="fl-brand-motion__select">
+        <label :id="id('duration-source-label')" :for="id('duration-source')">Duration from</label>
+        <SelectMenu
+          :id="id('duration-source')"
+          :model-value="typeof motion.duration === 'number' ? 'own' : motion.duration"
+          :options="durationSources"
+          :labelledby="id('duration-source-label')"
+          :disabled="disabled"
+          @update:model-value="(v) => v !== null && setDurationSource(v)"
+        />
+      </div>
       <TextField
         :id="id('duration')"
         label="Duration (ms)"
@@ -130,8 +162,8 @@ watch(() => [motion.value.keyframes, motion.value.duration, motion.value.easing,
         :min="50"
         :max="20000"
         :step="50"
-        :model-value="motion.duration"
-        :disabled="disabled"
+        :model-value="played.duration"
+        :disabled="disabled || typeof motion.duration !== 'number'"
         :error="brand.errorFor(`motions.${index}.duration`)"
         @update:model-value="(v) => set('duration', Number(v))"
       />
@@ -255,7 +287,7 @@ watch(() => [motion.value.keyframes, motion.value.duration, motion.value.easing,
 
 .fl-brand-motion__grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.625rem 0.75rem;
 }
 

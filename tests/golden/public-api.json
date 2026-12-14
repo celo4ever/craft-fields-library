@@ -241,6 +241,7 @@
             "actions": [
                 "export",
                 "load",
+                "motion",
                 "save"
             ],
             "default": "index",

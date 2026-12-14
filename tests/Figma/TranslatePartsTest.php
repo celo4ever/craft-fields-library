@@ -168,7 +168,7 @@ describe('looks (StateLook, States)', function () {
 
         expect($out->style)->toBe([
             'bgColor' => ['base' => 'c-ink', 'groupHover' => 'transparent'], 'opacity' => ['base' => '80', 'groupHover' => '100'], 'gap' => '4',
-            'textColor' => ['groupHover' => 'c-white'], 'transition' => 'all', 'transitionDuration' => '400ms', 'transitionEase' => 'out',
+            'textColor' => ['groupHover' => 'c-white'], 'transition' => 'auto', 'transitionDuration' => '400ms', 'transitionEase' => 'out',
         ])
             ->and(array_column($out->decisions, 'rule'))->toBe(['figma.variable', 'hover.reset', 'hover.reset', 'prototype.transition', 'prototype.transition', 'prototype.transition'])
             ->and(array_column($issues->all(), 'code'))->toBe(['translate.hover.unsupported'])
@@ -186,7 +186,8 @@ describe('looks (StateLook, States)', function () {
         $states($issues)->hoverOnly($node(), $shown, null);
 
         expect($out->stateRefs)->toBe(['lg:itemHover' => 'uid-light'])
-            ->and($out->style)->toBe(['transition' => 'all', 'transitionDuration' => '200'])
+            // No prototype: an item hover is a hover look, fast and easing out (Registry::STATE_TIMING).
+            ->and($out->style)->toBe(['transition' => 'auto', 'transitionDuration' => 'fast', 'transitionEase' => 'brand-out'])
             ->and(array_column($issues->all(), 'code'))->toBe(['translate.hover.style'])
             ->and($issues->all()[0]['message'])->toStartWith('On hover the button becomes')
             ->and($shown->style['opacity'])->toBe(['base' => '0', 'groupHover' => '90', 'lg:groupHover' => '60']);

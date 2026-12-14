@@ -1110,7 +1110,7 @@
                     "group": "transition",
                     "measure": null,
                     "rule": "prototype.transition",
-                    "value": "opacity"
+                    "value": "auto"
                 },
                 {
                     "breakpoint": null,
@@ -1190,7 +1190,7 @@
                 "position": "absolute",
                 "right": "0",
                 "top": "88px",
-                "transition": "opacity",
+                "transition": "auto",
                 "transitionBehavior": "discrete",
                 "transitionDuration": "200",
                 "transitionEase": "out",
@@ -1609,7 +1609,7 @@
                     "group": "transition",
                     "measure": null,
                     "rule": "hover.transition",
-                    "value": "all"
+                    "value": "auto"
                 },
                 {
                     "breakpoint": null,
@@ -1618,7 +1618,16 @@
                     "group": "transitionDuration",
                     "measure": null,
                     "rule": "hover.transition",
-                    "value": "200"
+                    "value": "base"
+                },
+                {
+                    "breakpoint": null,
+                    "delta": null,
+                    "figma": null,
+                    "group": "transitionEase",
+                    "measure": null,
+                    "rule": "hover.transition",
+                    "value": "brand-out"
                 },
                 {
                     "breakpoint": "scrolled",
@@ -1695,8 +1704,9 @@
                 },
                 "position": "fixed",
                 "top": "0",
-                "transition": "all",
-                "transitionDuration": "200",
+                "transition": "auto",
+                "transitionDuration": "base",
+                "transitionEase": "brand-out",
                 "translateY": {
                     "lg:scrolled": "-26px",
                     "scrolled": "-10px"
@@ -2850,7 +2860,7 @@
                             "group": "transition",
                             "measure": null,
                             "rule": "prototype.transition",
-                            "value": "opacity"
+                            "value": "auto"
                         },
                         {
                             "breakpoint": null,
@@ -2930,7 +2940,7 @@
                         "position": "absolute",
                         "right": "0",
                         "top": "78px",
-                        "transition": "opacity",
+                        "transition": "auto",
                         "transitionBehavior": "discrete",
                         "transitionDuration": "200",
                         "transitionEase": "out",

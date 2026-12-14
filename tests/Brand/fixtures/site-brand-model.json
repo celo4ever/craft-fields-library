@@ -1101,5 +1101,14 @@
             "iterations": "3"
         }
     ],
+    "timing": {
+        "fast": 200,
+        "base": 200,
+        "slow": 600,
+        "easeOut": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "easeInOut": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "stagger": 60,
+        "staggerSpan": 400
+    },
     "source": null
 }

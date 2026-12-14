@@ -18,6 +18,8 @@ return [
         'match'       => '^after:border-b(?:-(?:0|2|4|8|\[[^\]]+\]))?$',
         'visibleWhen' => ['self' => ['linkHoverEffect' => ['underline-slide', 'underline-rise']]],
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'thin',   'class' => 'after:border-b'],
@@ -38,6 +40,8 @@ return [
         'match'       => '^after:border-(?:inherit|current|transparent|black|white|[a-z]+-(?:50|[1-9]00|950)|\[(?:color:[^\]]+|var\(--[\w-]+\)|#[0-9a-fA-F]{3,8}|(?:rgba?|hsla?|oklch|oklab)\([^\]]*\))\])(?:\/(?:\d{1,3}|\[[^\]]+\]))?$',
         'visibleWhen' => ['self' => ['linkHoverEffect' => ['underline-slide', 'underline-rise']]],
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'white', 'class' => 'after:border-white'],
@@ -59,6 +63,8 @@ return [
         'match'       => '^after:-?bottom-(?:\d+(?:\.\d+)?|px|\[[^\]]+\])$',
         'visibleWhen' => ['self' => ['linkHoverEffect' => ['underline-slide', 'underline-rise']]],
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'below',    'class' => 'after:-bottom-0.5'],
@@ -79,6 +85,8 @@ return [
         'match'       => '^after:opacity-(?:\d+|\[[^\]]+\])$',
         'visibleWhen' => ['self' => ['linkHoverEffect' => ['underline-slide', 'underline-rise']]],
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'solid',  'class' => 'after:opacity-100'],

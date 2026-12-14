@@ -22,6 +22,8 @@ return [
         'match'       => '^max-w-(?:none|full|min|max|fit|prose|px|xs|sm|md|lg|xl|[2-7]xl|screen-(?:sm|md|lg|xl|2xl)|\d+(?:\.\d+)?|\d+\/\d+|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'length', 'class' => 'max-w-[{v}]'],
         'values'      => [
             // The Brand's content width (layout.sectionMax): the cap of every block's content, docs/specs/LAYOUT.md.
@@ -55,6 +57,8 @@ return [
         'match'       => '^mx-auto$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'auto', 'class' => 'mx-auto'],
@@ -73,6 +77,8 @@ return [
         'match'       => '^w-(?:\d+(?:\.\d+)?|\d+\/\d+|auto|full|screen|dvw|svw|lvw|px|min|max|fit|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'length', 'class' => 'w-[{v}]'],
         'values'      => [
             ['value' => 'auto',   'class' => 'w-auto'],
@@ -128,6 +134,8 @@ return [
         'match'       => '^h-(?:\d+(?:\.\d+)?|\d+\/\d+|auto|full|screen|dvh|svh|lvh|px|min|max|fit|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'length', 'class' => 'h-[{v}]'],
         'values'      => [
             ['value' => 'auto',   'class' => 'h-auto'],
@@ -184,6 +192,8 @@ return [
         'match'       => '^min-h-(?:\d+(?:\.\d+)?|\d+\/\d+|auto|full|screen|dvh|svh|lvh|px|min|max|fit|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'length', 'class' => 'min-h-[{v}]'],
         'values'      => [
             ['value' => 'auto',   'class' => 'min-h-auto'],
@@ -215,6 +225,8 @@ return [
         'match'       => '^min-w-(?:\d+(?:\.\d+)?|\d+\/\d+|auto|full|screen|dvw|svw|lvw|px|min|max|fit|xs|sm|md|lg|xl|[2-7]xl|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'length', 'class' => 'min-w-[{v}]'],
         'values'      => [
             ['value' => 'auto', 'class' => 'min-w-auto'],
@@ -248,6 +260,8 @@ return [
         'match'       => '^max-h-(?:\d+(?:\.\d+)?|\d+\/\d+|none|full|screen|dvh|svh|lvh|px|min|max|fit|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'length', 'class' => 'max-h-[{v}]'],
         'values'      => [
             ['value' => 'none',   'class' => 'max-h-none'],
@@ -279,6 +293,8 @@ return [
         'match'       => '^overflow-(?:auto|hidden|clip|visible|scroll)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'visible', 'class' => 'overflow-visible'],
@@ -304,6 +320,8 @@ return [
         'match'       => '^overflow-x-(?:auto|hidden|clip|visible|scroll)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'visible', 'class' => 'overflow-x-visible'],
@@ -328,6 +346,8 @@ return [
         'match'       => '^overflow-y-(?:auto|hidden|clip|visible|scroll)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'visible', 'class' => 'overflow-y-visible'],
@@ -350,6 +370,8 @@ return [
         'match'       => '^aspect-(?:auto|square|video|\d+\/\d+|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'ratio', 'class' => 'aspect-[{v}]'],
         'values'      => [
             ['value' => 'auto',   'class' => 'aspect-auto'],
@@ -373,6 +395,8 @@ return [
         'match'       => '^resize(?:-none|-y|-x)?$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'none', 'class' => 'resize-none'],
@@ -395,6 +419,8 @@ return [
         'match'       => '^size-(?:\d+(?:\.\d+)?|px|auto|full|min|max|fit|\d+\/\d+|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'length', 'class' => 'size-[{v}]'],
         'values'      => [
             ['value' => 'auto', 'class' => 'size-auto'],
@@ -426,6 +452,8 @@ return [
         'match'       => '^contain-(?:none|content|strict|size|inline-size|layout|paint|style)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'none', 'class' => 'contain-none'],
@@ -449,6 +477,8 @@ return [
         'match'       => '^@container(?:-normal)?$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'normal', 'class' => '@container-normal'],

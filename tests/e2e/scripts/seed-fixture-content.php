@@ -15,7 +15,8 @@
 // - a Contact form block alone, /fixture-contact;
 // - a Table of contents on its Bar preset in a Section on Sticky bar, over anchored Sections, /fixture-toc (S-toc);
 // - motions, /fixture-motions: a Features block below the fold on a fixture preset whose title fades in on load and
-//   whose items rise as they scroll into view, 100 ms apart, an item's title wiggling on its hover (S-motion);
+//   whose items rise as they scroll into view, 100 ms apart, an item's title wiggling on its hover; then one whose items
+//   and their titles change colour on the item's hover with the transition «Only what changes» (S-motion);
 // - animations, /fixture-animation: a Content block and Features cards with a scene pasted in their Animation field,
 //   one on a Brand colour (S-animation);
 // - a video with renditions, /fixture-video-sources: a Hero's loop of fixtures/video-sources/clip.mp4, uploaded with
@@ -618,12 +619,28 @@ if ($motionPreset === null) {
     }
     $motionPreset = $saved->preset->uid;
 }
+// A Features block whose item and title change colour on the item's hover, each transitioning only that colour at the
+// Brand's fast duration (transition auto, B5a): the hover look of a card the editor writes today.
+$transitionsPreset = $presets->getByHandle('feature', 'fixture-transitions')?->uid;
+if ($transitionsPreset === null) {
+    $from = $presets->getByHandle('feature', 'feature-grid');
+    $settings = $from->settings;
+    $timed = ['transition' => 'auto', 'transitionDuration' => 'fast', 'transitionEase' => 'brand-out'];
+    $settings['nodes']['item']['style'] = array_replace($settings['nodes']['item']['style'] ?? [], ['bgColor' => ['base' => 'white', 'hover' => 'neutral-100']], $timed);
+    $settings['nodes']['featureTitle']['style'] = array_replace($settings['nodes']['featureTitle']['style'] ?? [], ['textColor' => ['base' => 'neutral-800', 'itemHover' => 'primary-700']], $timed);
+    $saved = $presets->save(new Preset('', 'feature', $from->variant, 'fixture-transitions', 'Fixture: Transitions', 91, $settings));
+    if (!$saved->ok) {
+        echo 'ERROR saving the preset fixture-transitions: ' . json_encode($saved->errors) . "\n";
+        exit(1);
+    }
+    $transitionsPreset = $saved->preset->uid;
+}
 $featureItems = [];
 foreach (['Plan', 'Build', 'Launch'] as $i => $name) {
     $featureItems["item{$i}"] = ['type' => 'fl_feature', 'enabled' => true, 'fields' => ['fl_simpleLabel' => $name, 'fl_simple_rich_text' => "<p>{$name} a page with blocks that look like the brand.</p>"]];
 }
 $motionsPage = $fixturePage('fixtureMotions', 'Fixture: Motions', 'fixture-motions', '_fixture/library.twig', 'Motions');
-$motionsPage->setFieldValue('fl_sections_engine', ['sortOrder' => ['intro', 'features'], 'entries' => [
+$motionsPage->setFieldValue('fl_sections_engine', ['sortOrder' => ['intro', 'features', 'transitions'], 'entries' => [
     // Tall enough that the Features block starts below the fold of the suite's 1600 × 1000 viewport.
     'intro' => $introSection('Motions', str_repeat($long, 6)),
     'features' => ['type' => 'fl_section_module', 'enabled' => true, 'fields' => [
@@ -631,6 +648,14 @@ $motionsPage->setFieldValue('fl_sections_engine', ['sortOrder' => ['intro', 'fea
         'fl_modules_engine' => ['sortOrder' => ['module'], 'entries' => ['module' => ['type' => 'fl_features_module', 'enabled' => true, 'fields' => [
             'fl_feature_style' => $motionPreset,
             'fl_section_titles' => ['fields' => ['fl_title_field' => $inline('Three steps')]],
+            'fl_features' => ['sortOrder' => array_keys($featureItems), 'entries' => $featureItems],
+        ]]]],
+    ]],
+    'transitions' => ['type' => 'fl_section_module', 'enabled' => true, 'fields' => [
+        'fl_section_dropdown' => $sectionPreset,
+        'fl_modules_engine' => ['sortOrder' => ['module'], 'entries' => ['module' => ['type' => 'fl_features_module', 'enabled' => true, 'fields' => [
+            'fl_feature_style' => $transitionsPreset,
+            'fl_section_titles' => ['fields' => ['fl_title_field' => $inline('Three hovers')]],
             'fl_features' => ['sortOrder' => array_keys($featureItems), 'entries' => $featureItems],
         ]]]],
     ]],

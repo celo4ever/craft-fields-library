@@ -8,6 +8,8 @@ export default defineConfig({
   test: {
     include: ['resources/editor/tests/**/*.test.ts', 'tests/runtime/**/*.test.js', 'tests/build/**/*.test.js', 'tests/Figma/**/*.test.mjs'],
     globals: true,
+    // A cancelled animation's finished promise is handled, as the Web Animations spec has it (tests/setup/animation.ts).
+    setupFiles: ['resources/editor/tests/setup/animation.ts'],
     // Component tests never reach a server: the preview iframe gets a window of its own that only takes its URL
     // (iframe loading on, child frame navigation off), and a font stylesheet the page links is not fetched, its
     // disabled load counted as done.

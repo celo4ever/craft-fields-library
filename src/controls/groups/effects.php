@@ -77,11 +77,13 @@ $part = static fn (string $label, string $widget, string $variable, array $value
     'match'       => '^\\[' . $variable . ':[^\\]]+\\]$',
     'visibleWhen' => $visibleWhen,
     'aliases'     => [],
+    'animates'    => null,
+    'animatesIn'  => null,
     'custom'      => $custom === null ? null : ['kind' => $custom, 'class' => "[{$variable}:{v}]"],
     'values'      => $values,
 ];
 
-$animates = ['self' => ['transition' => ['default', 'colors', 'opacity', 'shadow', 'transform', 'all']]];
+$animates = ['self' => ['transition' => ['auto', 'default', 'colors', 'opacity', 'shadow', 'transform', 'all']]];
 // A motion's timing shows while the element plays one (2026-11-28): the follow-ups of Motion, whose values are the
 // Brand's motions, so the condition takes any value but none (Registry::CONDITION_ANY).
 $motionSet = ['self' => ['motion' => ['*']]];
@@ -110,6 +112,8 @@ $fade = static fn (string $side, string $label): array => [
     'match'       => "^mask-{$side}-from-\\[calc\\(100%-[^\\]]+\\)\\]$",
     'visibleWhen' => null,
     'aliases'     => [],
+    'animates'    => null,
+    'animatesIn'  => null,
     'custom'      => ['kind' => 'length', 'class' => "mask-{$side}-from-[calc(100%-{v})]"],
     'values'      => array_map(static fn (string $step): array => ['value' => $step, 'class' => "mask-{$side}-from-[calc(100%-var(--spacing)*{$step})]"], $fadeSteps),
 ];
@@ -140,6 +144,8 @@ return [
         'match'       => null,
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'fill-slide', 'class' => $hoverBundles['fill-slide']],
@@ -160,6 +166,8 @@ return [
         'match'       => null,
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'underline-slide', 'class' => $hoverBundles['underline-slide']],
@@ -211,9 +219,13 @@ return [
         'match'       => '^(?:motion-safe:)?transition(?:-(?:all|colors|opacity|shadow|transform|none|\[[^\]]+\]))?$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'none',      'class' => 'transition-none'],
+            // Only what changes: the properties the node's states change (Registry::ANIMATED, the motion standard's §4).
+            ['value' => 'auto',      'class' => 'motion-safe:transition-[' . \celo4ever\fieldslibrary\controls\Registry::ANIMATED . ']'],
             ['value' => 'default',   'class' => 'motion-safe:transition'],
             ['value' => 'colors',    'class' => 'motion-safe:transition-colors'],
             ['value' => 'opacity',   'class' => 'motion-safe:transition-opacity'],
@@ -235,8 +247,15 @@ return [
         'match'       => '^(?:motion-safe:)?duration-(?:\d+|initial|\[[^\]]+\])$',
         'visibleWhen' => $animates,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'ms', 'class' => 'motion-safe:duration-[{v}]'],
+        // The Brand's durations first (brand\BrandTiming): a site that changes its timing changes every preset that names
+        // one; the numbers stay for stored presets and an exact design.
         'values'      => [
+            ['value' => 'fast', 'class' => 'motion-safe:duration-[var(--fl-duration-fast)]'],
+            ['value' => 'base', 'class' => 'motion-safe:duration-[var(--fl-duration-base)]'],
+            ['value' => 'slow', 'class' => 'motion-safe:duration-[var(--fl-duration-slow)]'],
             ['value' => '75',   'class' => 'motion-safe:duration-75'],
             ['value' => '100',  'class' => 'motion-safe:duration-100'],
             ['value' => '150',  'class' => 'motion-safe:duration-150'],
@@ -260,8 +279,12 @@ return [
         'match'       => '^ease-(?:linear|in|out|in-out|initial|\[[^\]]+\])$',
         'visibleWhen' => $animates,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
+            ['value' => 'brand-out',    'class' => 'ease-[var(--fl-ease-out)]'],
+            ['value' => 'brand-in-out', 'class' => 'ease-[var(--fl-ease-in-out)]'],
             ['value' => 'linear', 'class' => 'ease-linear'],
             ['value' => 'in',     'class' => 'ease-in'],
             ['value' => 'out',    'class' => 'ease-out'],
@@ -281,6 +304,8 @@ return [
         'match'       => '^(?:motion-safe:)?delay-(?:\d+|initial|\[[^\]]+\])$',
         'visibleWhen' => $animates,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'ms', 'class' => 'motion-safe:delay-[{v}]'],
         'values'      => [
             ['value' => '0',    'class' => 'motion-safe:delay-0'],
@@ -310,6 +335,8 @@ return [
         'match'       => '^(?:motion-safe:)?transition-(?:normal|discrete)$',
         'visibleWhen' => $animates,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'normal',   'class' => 'transition-normal'],
@@ -332,6 +359,8 @@ return [
         'match'       => '^hidden!$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'visible', 'class' => ''],
@@ -353,6 +382,8 @@ return [
         'match'       => '^(?:visible|invisible|sr-only|not-sr-only)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => ['visibility'],
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'visible',   'class' => 'visible'],
@@ -373,6 +404,8 @@ return [
         'match'       => '^opacity-(?:\d+|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => ['opacity'],
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'percent', 'class' => 'opacity-[{v}]'],
         'values'      => array_map(
             static fn (string $step): array => ['value' => $step, 'class' => "opacity-{$step}"],
@@ -392,6 +425,8 @@ return [
         'match'       => '^blur(?:-(?:none|xs|sm|md|lg|xl|2xl|3xl|\[[^\]]+\]))?$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => ['filter'],
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'length', 'class' => 'blur-[{v}]'],
         'values'      => array_map(static fn (string $step): array => ['value' => $step, 'class' => "blur-{$step}"], $blurSteps),
     ],
@@ -408,6 +443,8 @@ return [
         'match'       => '^backdrop-blur(?:-(?:none|xs|sm|md|lg|xl|2xl|3xl|\[[^\]]+\]))?$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => ['backdrop-filter'],
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'length', 'class' => 'backdrop-blur-[{v}]'],
         'values'      => array_map(static fn (string $step): array => ['value' => $step, 'class' => "backdrop-blur-{$step}"], $blurSteps),
     ],
@@ -429,6 +466,8 @@ return [
         'match'       => '^fl-shape-[a-z-]+$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => array_map(static fn (string $slug): array => ['value' => $slug, 'class' => "fl-shape-{$slug}"], array_keys(\celo4ever\fieldslibrary\controls\Shapes::SHAPES)),
     ],
@@ -445,6 +484,8 @@ return [
         'match'       => '^\[--fl-shape-repeat:[1-6]\]$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => array_map(static fn (int $n): array => ['value' => (string) $n, 'class' => "[--fl-shape-repeat:{$n}]"], range(1, 6)),
     ],
@@ -461,6 +502,8 @@ return [
         'match'       => '^-?scale-(?:\d+|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => ['scale'],
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => array_map(
             static fn (string $step): array => ['value' => $step, 'class' => "scale-{$step}"],
@@ -481,6 +524,8 @@ return [
         'match'       => '^-?scale-x-100$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'normal', 'class' => 'scale-x-100'],
@@ -500,6 +545,8 @@ return [
         'match'       => '^-?scale-y-100$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'normal', 'class' => 'scale-y-100'],
@@ -519,6 +566,8 @@ return [
         'match'       => '^-?rotate-(?:\d+|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => ['rotate'],
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => $signed('rotate', ['-180', '-90', '-45', '-12', '-6', '-3', '-2', '-1', '0', '1', '2', '3', '6', '12', '45', '90', '180']),
     ],
@@ -535,6 +584,8 @@ return [
         'match'       => '^-?translate-x-(?:\d+(?:\.\d+)?|px|full|\d+\/\d+|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => ['translate'],
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'offset', 'class' => 'translate-x-[{v}]'],
         'values'      => $signed('translate-x', $translateSteps),
     ],
@@ -551,6 +602,8 @@ return [
         'match'       => '^-?translate-y-(?:\d+(?:\.\d+)?|px|full|\d+\/\d+|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => ['translate'],
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'offset', 'class' => 'translate-y-[{v}]'],
         'values'      => $signed('translate-y', $translateSteps),
     ],
@@ -568,6 +621,8 @@ return [
         'match'       => '^-?skew-x-(?:\d+|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => ['transform'],
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => '-12', 'class' => '-skew-x-12'],
@@ -592,6 +647,8 @@ return [
         'match'       => '^-?skew-y-(?:\d+|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => ['transform'],
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => '-12', 'class' => '-skew-y-12'],
@@ -616,6 +673,8 @@ return [
         'match'       => '^origin-(?:center|top|top-right|right|bottom-right|bottom|bottom-left|left|top-left|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'center', 'class' => 'origin-center'],
@@ -643,6 +702,8 @@ return [
         'match'       => '^will-change-(?:auto|scroll|contents|transform)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'auto', 'class' => 'will-change-auto'],
@@ -665,6 +726,8 @@ return [
         'match'       => '^animate-(?:none|marquee-x|marquee-y|spin|ping|pulse|bounce)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         // A marquee loops a strip whose items are listed twice (Brands › Scroll, Testimonials' rows and columns) by half
         // its length, linear and endless (resources/css/animations.css); its speed and way are Loop duration and
@@ -690,6 +753,8 @@ return [
         'match'       => '^\[animation-duration:[^\]]+\]$',
         'visibleWhen' => ['self' => ['animation' => ['marquee-x', 'marquee-y', 'spin', 'pulse']]],
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 's', 'class' => '[animation-duration:{v}]'],
         'values'      => [
             ['value' => '10s', 'class' => '[animation-duration:10s]'],
@@ -714,6 +779,8 @@ return [
         'match'       => '^\[animation-direction:(?:normal|reverse|alternate|alternate-reverse)\]$',
         'visibleWhen' => ['self' => ['animation' => ['marquee-x', 'marquee-y', 'spin', 'pulse']]],
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'normal', 'class' => '[animation-direction:normal]'],
@@ -735,6 +802,8 @@ return [
         'match'       => '^fill-(?:none|current|white|black|\[(?:color:[^\]]+|var\(--[\w-]+\)|#[0-9a-fA-F]{3,8})\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => ['fill'],
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'current', 'class' => 'fill-current'],
@@ -758,6 +827,8 @@ return [
         'match'       => '^stroke-(?:none|current|white|black|\[(?:color:[^\]]+|var\(--[\w-]+\)|#[0-9a-fA-F]{3,8})\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => ['stroke'],
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'current', 'class' => 'stroke-current'],
@@ -781,6 +852,8 @@ return [
         'match'       => '^stroke-(?:\d+(?:\.\d+)?|\[\d+(?:\.\d+)?(?:px)?\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'ratio', 'class' => 'stroke-[{v}]'],
         'values'      => [
             ['value' => '0', 'class' => 'stroke-0'],
@@ -806,6 +879,8 @@ return [
         'match'       => '^fl-motion-(?!on-view$|stagger-)[a-z0-9]+(?:-[a-z0-9]+)*$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => [],
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'none', 'class' => 'fl-motion-none'],
@@ -825,6 +900,8 @@ return [
         'match'       => '^fl-motion-on-view$',
         'visibleWhen' => $motionSet,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'view', 'class' => 'fl-motion-on-view'],
@@ -846,6 +923,8 @@ return [
         'match'       => '^fl-scene-on-(?:item-)?hover$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'hover', 'class' => 'fl-scene-on-hover'],
@@ -865,6 +944,8 @@ return [
         'match'       => '^\[--fl-motion-duration:\d+(?:\.\d+)?ms\]$',
         'visibleWhen' => $motionSet,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'ms', 'class' => '[--fl-motion-duration:{v}]'],
         'values'      => [
             ['value' => '150', 'class' => '[--fl-motion-duration:150ms]'],
@@ -890,6 +971,8 @@ return [
         'match'       => '^\[--fl-motion-delay:\d+(?:\.\d+)?ms\]$',
         'visibleWhen' => $motionSet,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'ms', 'class' => '[--fl-motion-delay:{v}]'],
         'values'      => [
             ['value' => '0', 'class' => '[--fl-motion-delay:0ms]'],
@@ -915,8 +998,12 @@ return [
         'match'       => '^\[--fl-motion-ease:[a-z0-9.,()-]+\]$',
         'visibleWhen' => $motionSet,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
+            ['value' => 'brand-out', 'class' => '[--fl-motion-ease:var(--fl-ease-out)]'],
+            ['value' => 'brand-in-out', 'class' => '[--fl-motion-ease:var(--fl-ease-in-out)]'],
             ['value' => 'linear', 'class' => '[--fl-motion-ease:linear]'],
             ['value' => 'out', 'class' => '[--fl-motion-ease:ease-out]'],
             ['value' => 'in-out', 'class' => '[--fl-motion-ease:ease-in-out]'],
@@ -937,6 +1024,8 @@ return [
         'match'       => '^\[--fl-motion-iterations:(?:[1-3]|infinite)\]$',
         'visibleWhen' => $motionSet,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => '1', 'class' => '[--fl-motion-iterations:1]'],
@@ -955,12 +1044,16 @@ return [
         'appearance'  => false,
         'universal'   => true,
         'boxModel'    => null,
-        'match'       => '^fl-motion-stagger-(?:50|100|150|200|300)$',
+        'match'       => '^fl-motion-stagger-(?:50|60|80|100|150|200|300)$',
         'visibleWhen' => $motionSet,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => '50', 'class' => 'fl-motion-stagger-50'],
+            ['value' => '60', 'class' => 'fl-motion-stagger-60'],
+            ['value' => '80', 'class' => 'fl-motion-stagger-80'],
             ['value' => '100', 'class' => 'fl-motion-stagger-100'],
             ['value' => '150', 'class' => 'fl-motion-stagger-150'],
             ['value' => '200', 'class' => 'fl-motion-stagger-200'],

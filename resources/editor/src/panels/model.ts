@@ -54,10 +54,10 @@ export interface GroupRowModel {
   /** True when the group holds a value at the row's state (none for Base and owned sections), at any breakpoint. */
   readonly isSet: boolean;
   /**
-   * Setting a value here also turns the default transition on (DEFAULT_TRANSITION), as one change: the row
-   * edits a state or a state tab's animation, the node takes a transition and sets none (P7).
+   * The state whose role times the default transition a value set here turns on (defaultTransition()), as one change:
+   * the row edits a state or a state tab's animation, the node takes a transition and sets none (P7); null otherwise.
    */
-  readonly startsTransition: boolean;
+  readonly startsTransition: string | null;
   /** The node's extra tokens that belong to the group (customTokens, E26 Custom chip), in order. */
   readonly custom: ReadonlyArray<string>;
   /**
@@ -178,12 +178,6 @@ export interface PanelInput {
   /** The node is inside a form field (a node the manifest marks `field`); false when absent. */
   readonly inField?: boolean;
 }
-
-/** The transition a node gets with its first value in a state or a hover animation, when it sets none (P7, P9). */
-export const DEFAULT_TRANSITION: ReadonlyArray<{ readonly group: string; readonly value: string }> = Object.freeze([
-  { group: 'transition', value: 'all' },
-  { group: 'transitionDuration', value: '200' },
-]);
 
 /** The section of the transition groups, which never start the default transition themselves. */
 export const TRANSITION_SECTION = 'transition';
@@ -510,7 +504,7 @@ export function buildPanel(input: PanelInput): PanelModel {
         value: ownValue(stored, scope),
         inherited: inheritedValue(stored, scope, registry),
         isSet,
-        startsTransition: transitionMissing && state !== null && section !== TRANSITION_SECTION,
+        startsTransition: transitionMissing && state !== null && section !== TRANSITION_SECTION ? state : null,
         custom: custom.get(group) ?? NO_TOKENS,
         textStyle: Object.hasOwn(STYLE_PARTS, group) ? textStyle : null,
         turned: crossTurned(display.groups[group]?.crossAxis, node.id, input),

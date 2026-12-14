@@ -21,6 +21,8 @@ return [
         'match'       => '^p-(?:\d+(?:\.\d+)?|px|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'length', 'class' => 'p-[{v}]'],
         'values'      => [
             ['@tokens' => 'spacing', 'class' => 'p-[var(--fl-spacing-{token})]'],
@@ -40,6 +42,8 @@ return [
         'match'       => '^py-(?:\d+(?:\.\d+)?|px|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'length', 'class' => 'py-[{v}]'],
         'values'      => [
             ['@tokens' => 'spacing', 'class' => 'py-[var(--fl-spacing-{token})]'],
@@ -60,6 +64,8 @@ return [
         'match'       => '^px-(?:\d+(?:\.\d+)?|px|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'length', 'class' => 'px-[{v}]'],
         'values'      => [
             ['@tokens' => 'spacing', 'class' => 'px-[var(--fl-spacing-{token})]'],
@@ -80,6 +86,8 @@ return [
         'match'       => '^pt-(?:\d+(?:\.\d+)?|px|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'length', 'class' => 'pt-[{v}]'],
         'values'      => [
             ['@tokens' => 'spacing', 'class' => 'pt-[var(--fl-spacing-{token})]'],
@@ -100,6 +108,8 @@ return [
         'match'       => '^pr-(?:\d+(?:\.\d+)?|px|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'length', 'class' => 'pr-[{v}]'],
         'values'      => [
             ['@tokens' => 'spacing', 'class' => 'pr-[var(--fl-spacing-{token})]'],
@@ -120,6 +130,8 @@ return [
         'match'       => '^pb-(?:\d+(?:\.\d+)?|px|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'length', 'class' => 'pb-[{v}]'],
         'values'      => [
             ['@tokens' => 'spacing', 'class' => 'pb-[var(--fl-spacing-{token})]'],
@@ -140,6 +152,8 @@ return [
         'match'       => '^pl-(?:\d+(?:\.\d+)?|px|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'length', 'class' => 'pl-[{v}]'],
         'values'      => [
             ['@tokens' => 'spacing', 'class' => 'pl-[var(--fl-spacing-{token})]'],
@@ -160,6 +174,8 @@ return [
         'match'       => '^-?m-(?:\d+(?:\.\d+)?|px|auto|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['@tokens' => 'spacing', 'class' => 'm-[var(--fl-spacing-{token})]'],
@@ -181,6 +197,8 @@ return [
         'match'       => '^-?my-(?:\d+(?:\.\d+)?|px|auto|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['@tokens' => 'spacing', 'class' => 'my-[var(--fl-spacing-{token})]'],
@@ -204,6 +222,8 @@ return [
         'match'       => '^-?mx-(?:\d+(?:\.\d+)?|px|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['@tokens' => 'spacing', 'class' => 'mx-[var(--fl-spacing-{token})]'],
@@ -224,6 +244,8 @@ return [
         'match'       => '^-?mt-(?:\d+(?:\.\d+)?|px|auto|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['@tokens' => 'spacing', 'class' => 'mt-[var(--fl-spacing-{token})]'],
@@ -245,6 +267,8 @@ return [
         'match'       => '^-?mr-(?:\d+(?:\.\d+)?|px|auto|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['@tokens' => 'spacing', 'class' => 'mr-[var(--fl-spacing-{token})]'],
@@ -267,6 +291,8 @@ return [
         'match'       => '^-?mb-(?:\d+(?:\.\d+)?|px|auto|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['@tokens' => 'spacing', 'class' => 'mb-[var(--fl-spacing-{token})]'],
@@ -289,6 +315,8 @@ return [
         'match'       => '^-?ml-(?:\d+(?:\.\d+)?|px|auto|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['@tokens' => 'spacing', 'class' => 'ml-[var(--fl-spacing-{token})]'],
@@ -315,6 +343,8 @@ return [
         'match'       => '^-?space-y-(?:\d+(?:\.\d+)?|px|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'offset', 'class' => 'space-y-[{v}]'],
         'values'      => [
             ['@tokens' => 'spacing', 'class' => 'space-y-[var(--fl-spacing-{token})]'],
@@ -335,6 +365,8 @@ return [
         'match'       => '^-?space-x-(?:\d+(?:\.\d+)?|px|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'offset', 'class' => 'space-x-[{v}]'],
         'values'      => [
             ['@tokens' => 'spacing', 'class' => 'space-x-[var(--fl-spacing-{token})]'],

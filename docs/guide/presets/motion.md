@@ -32,9 +32,9 @@ Each motion has its own duration, easing and number of runs. You change them for
 
 - **Duration** sets how long one run lasts, from 150 to 3000 ms, or any duration in **Exact**.
 - **Delay** sets how long the motion waits before it starts, from 0 to 1500 ms, or any delay in **Exact**.
-- **Easing** sets how it speeds up and slows down: **Linear**, **Ease out**, **Ease in and out**, **Spring** or **Overshoot**.
+- **Easing** sets how it speeds up and slows down: **Linear**, **Ease out**, **Ease in and out**, **Spring**, **Overshoot**, or the Brand's **Brand ease out** and **Brand ease in and out**, from the [Timing](../brand/motion.md#timing) card.
 - **Repeats** sets how many times it runs: **Once**, **Twice**, **3 times** or **Forever**.
-- **Stagger** delays each item of a list after the one before it, by 50 to 300 ms, from its place in the list.
+- **Stagger** delays each item of a list after the one before it, by 50 to 300 ms, from its place in the list. Keep a long list on the short steps, 50 to 80 ms, so its last item doesn't wait long; the longer steps suit a short list.
 
 These settings belong to the element alone. A card's stagger doesn't delay a motion inside the card, so its title can wiggle on hover without waiting for the card's turn.
 

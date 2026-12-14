@@ -21,6 +21,10 @@ return [
         'match'       => '^(?:block|inline-block|inline|flex|inline-flex|grid|inline-grid|hidden|contents|flow-root|table|table-row|table-cell|list-item)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        // Discrete: a node hidden under a state stays shown, and a dialog in the top layer, until its fade has run,
+        // where its transition behaviour allows it (transitionBehavior discrete, a popup's).
+        'animates'    => ['display', 'overlay'],
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'block',  'class' => 'block'],
@@ -54,6 +58,8 @@ return [
         'match'       => '^flex-(?:row|row-reverse|col|col-reverse)$',
         'visibleWhen' => ['self' => ['containerDisplay' => ['flex', 'inline']]],
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'row',    'class' => 'flex-row'],
@@ -73,6 +79,8 @@ return [
         'match'       => '^justify-(?:start|center|end|between|around|evenly|normal|stretch)$',
         'visibleWhen' => ['self' => ['containerDisplay' => ['flex', 'inline', 'grid']]],
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'start',   'class' => 'justify-start'],
@@ -96,6 +104,8 @@ return [
         'match'       => '^items-(?:start|center|end|stretch|baseline)$',
         'visibleWhen' => ['self' => ['containerDisplay' => ['flex', 'inline', 'grid']]],
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'left',   'class' => 'items-start'],
@@ -117,6 +127,8 @@ return [
         'match'       => '^gap-(?:\d+(?:\.\d+)?|px|\[[^\]]+\])$',
         'visibleWhen' => ['self' => ['containerDisplay' => ['flex', 'inline', 'grid']]],
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'length', 'class' => 'gap-[{v}]'],
         'values'      => [
             ['@tokens' => 'spacing', 'class' => 'gap-[var(--fl-spacing-{token})]'],
@@ -140,6 +152,8 @@ return [
             ['self' => ['containerDisplay' => ['flex', 'inline'], 'flexDirection' => ['row', null]]],
         ]],
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'length', 'class' => 'gap-x-[{v}]'],
         'values'      => [
             ['@tokens' => 'spacing', 'class' => 'gap-x-[var(--fl-spacing-{token})]'],
@@ -163,6 +177,8 @@ return [
             ['self' => ['containerDisplay' => ['flex', 'inline'], 'flexDirection' => ['column']]],
         ]],
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'length', 'class' => 'gap-y-[{v}]'],
         'values'      => [
             ['@tokens' => 'spacing', 'class' => 'gap-y-[var(--fl-spacing-{token})]'],
@@ -182,6 +198,8 @@ return [
         'match'       => '^flex-(?:wrap|wrap-reverse|nowrap)$',
         'visibleWhen' => ['self' => ['containerDisplay' => ['flex', 'inline']]],
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'nowrap', 'class' => 'flex-nowrap'],
@@ -201,6 +219,8 @@ return [
         'match'       => '^grid-cols-(?:\d+|none|subgrid|\[[^\]]+\])$',
         'visibleWhen' => ['self' => ['containerDisplay' => ['grid']]],
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => '1', 'class' => 'grid-cols-1'],
@@ -223,6 +243,8 @@ return [
         'match'       => '^self-(?:auto|start|center|end|stretch|baseline)$',
         'visibleWhen' => ['parent' => ['containerDisplay' => ['flex', 'inline', 'grid']]],
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'left',   'class' => 'self-start'],
@@ -244,6 +266,8 @@ return [
         'match'       => '^-?order-(?:first|last|none|\d+|\[[^\]]+\])$',
         'visibleWhen' => ['parent' => ['containerDisplay' => ['flex', 'inline', 'grid']]],
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'first', 'class' => 'order-first'],
@@ -276,6 +300,8 @@ return [
         'match'       => '^(?:flex-)?grow(?:-\d+|-\[[^\]]+\])?$|^flex-(?:1|auto|initial|none)$',
         'visibleWhen' => ['parent' => ['containerDisplay' => ['flex', 'inline']]],
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'grow', 'class' => 'grow'],
@@ -300,6 +326,8 @@ return [
         'match'       => '^(?:flex-)?shrink(?:-\d+|-\[[^\]]+\])?$',
         'visibleWhen' => ['parent' => ['containerDisplay' => ['flex', 'inline']]],
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'shrink-0', 'class' => 'shrink-0'],
@@ -321,6 +349,8 @@ return [
         'match'       => '^basis-(?:\d+(?:\.\d+)?|px|auto|full|\d+\/\d+|\[[^\]]+\])$',
         'visibleWhen' => ['parent' => ['containerDisplay' => ['flex', 'inline']]],
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'length', 'class' => 'basis-[{v}]'],
         'values'      => [
             ['value' => 'auto', 'class' => 'basis-auto'],
@@ -347,6 +377,8 @@ return [
         'match'       => '^place-items-(?:start|center|end|stretch|auto|baseline)$',
         'visibleWhen' => ['self' => ['containerDisplay' => ['grid', 'inline-grid']]],
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'start', 'class' => 'place-items-start'],
@@ -368,6 +400,8 @@ return [
         'match'       => '^justify-items-(?:start|center|end|stretch|auto|baseline)$',
         'visibleWhen' => ['self' => ['containerDisplay' => ['grid', 'inline-grid']]],
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'start', 'class' => 'justify-items-start'],
@@ -389,6 +423,8 @@ return [
         'match'       => '^place-self-(?:start|center|end|stretch|auto|baseline)$',
         'visibleWhen' => ['parent' => ['containerDisplay' => ['flex', 'inline', 'grid', 'inline-grid']]],
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'start', 'class' => 'place-self-start'],
@@ -411,6 +447,8 @@ return [
         'match'       => '^justify-self-(?:start|center|end|stretch|auto|baseline)$',
         'visibleWhen' => ['parent' => ['containerDisplay' => ['grid', 'inline-grid']]],
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'start', 'class' => 'justify-self-start'],
@@ -433,6 +471,8 @@ return [
         'match'       => '^place-content-(?:start|center|end|between|around|evenly|stretch)$',
         'visibleWhen' => ['self' => ['containerDisplay' => ['grid', 'inline-grid']]],
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'start', 'class' => 'place-content-start'],
@@ -457,6 +497,8 @@ return [
         'match'       => '^grid-rows-(?:\d+|none|subgrid|\[[^\]]+\])$',
         'visibleWhen' => ['self' => ['containerDisplay' => ['grid', 'inline-grid']]],
         'aliases'     => [],
+        'animates'    => ['grid-template-rows'],
+        'animatesIn'  => ['expanded', 'inExpanded', 'closed'],
         'custom'      => null,
         'values'      => [
             ['value' => '1', 'class' => 'grid-rows-1'],
@@ -485,6 +527,8 @@ return [
         'match'       => '^grid-flow-(?:row|col|dense|row-dense|col-dense)$',
         'visibleWhen' => ['self' => ['containerDisplay' => ['grid', 'inline-grid']]],
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'row', 'class' => 'grid-flow-row'],
@@ -507,6 +551,8 @@ return [
         'match'       => '^col-(?:span-(?:\d+|full)|auto)$',
         'visibleWhen' => ['parent' => ['containerDisplay' => ['grid', 'inline-grid']]],
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => '1', 'class' => 'col-span-1'],
@@ -538,6 +584,8 @@ return [
         'match'       => '^col-start-(?:\d+|auto)$',
         'visibleWhen' => ['parent' => ['containerDisplay' => ['grid', 'inline-grid']]],
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => '1', 'class' => 'col-start-1'],
@@ -569,6 +617,8 @@ return [
         'match'       => '^row-(?:span-(?:\d+|full)|auto)$',
         'visibleWhen' => ['parent' => ['containerDisplay' => ['grid', 'inline-grid']]],
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => '1', 'class' => 'row-span-1'],
@@ -594,6 +644,8 @@ return [
         'match'       => '^row-start-(?:\d+|auto)$',
         'visibleWhen' => ['parent' => ['containerDisplay' => ['grid', 'inline-grid']]],
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => '1', 'class' => 'row-start-1'],

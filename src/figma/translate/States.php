@@ -28,9 +28,6 @@ final class States
     // padding, so nothing moves), a removed underline is none.
     private const DROPS = ['borderColor' => 'transparent', 'outlineColor' => 'transparent', 'textDecoration' => 'none'];
 
-    // The transition a node gets with its first hover value, as the editor gives it (P7, panels/model.ts).
-    private const DEFAULT_TRANSITION = ['transition' => 'all', 'transitionDuration' => '200'];
-
     // Figma's prototype easings => the transitionEase value closest in shape: a spring settles as an ease out.
     private const EASINGS = [
         'LINEAR' => 'linear', 'EASE_IN' => 'in', 'EASE_OUT' => 'out', 'EASE_IN_AND_OUT' => 'in-out',
@@ -56,7 +53,7 @@ final class States
         if ($look->container() && is_string($preset)) {
             $out->stateRefs[$look->state] = $preset;
             $out->decide($look->state, 'stateRefs', $preset, 'map.component', Mapping::componentKey($instance));
-            $this->transition($out, $look->timing);
+            $this->transition($out, $look->timing, $look->bare());
         } elseif ($look->container()) {
             $this->issues->add('translate.hover.style', Issues::WARNING, $id, "On its container's hover the button becomes “{$what}”, which map.json does not map to a style preset (C5 · F2): import its set as style presets, or map it.", ['instance' => $instance]);
         } else {
@@ -90,7 +87,7 @@ final class States
             $kept++;
         }
         if ($kept > 0) {
-            $this->transition($out, $look->timing);
+            $this->transition($out, $look->timing, $look->bare());
         }
     }
 
@@ -98,7 +95,7 @@ final class States
     //       hide-on-scroll
     // Post: the root stays at the top of the page as the library's nav does (sticky, top 0, above the page at z 50);
     //       with $hide it also slides up out of view under Hidden on scroll (translateY -full) and its looks change
-    //       in 300 ms, the library nav's
+    //       with Only what changes at the Brand's base duration, easing out (the motion standard's Header)
     public function scrolling(NodeStyle $out, bool $hide): void
     {
         foreach (['position' => 'sticky', 'top' => '0', 'zIndex' => '50'] as $group => $value) {
@@ -110,7 +107,7 @@ final class States
         }
         $out->style['translateY'] = self::withState($out->style['translateY'] ?? null, 'scrollHidden', '-full');
         $out->decide('scrollHidden', 'translateY', '-full', 'scroll.hide');
-        foreach (['transition' => 'all', 'transitionDuration' => '300'] as $group => $value) {
+        foreach (['transition' => 'auto', 'transitionDuration' => 'base', 'transitionEase' => 'brand-out'] as $group => $value) {
             $out->style[$group] = $value;
             $out->decide(null, $group, $value, 'scroll.hide');
         }
@@ -153,7 +150,7 @@ final class States
         }
         $out->style['opacity'] = $opacity;
         $out->decide(Registry::COMPONENT_HOVER, 'opacity', $opacity[Registry::COMPONENT_HOVER], 'hover.appears', $node['figmaId']);
-        $this->transition($out, $timing);
+        $this->transition($out, $timing, Registry::COMPONENT_HOVER);
     }
 
     // Pre:  $node shows only on its item's hover (Interpret's itemHoverOnly, P10); $state is the item hover's style
@@ -176,20 +173,22 @@ final class States
         }
         $out->style['opacity'] = $opacity;
         $out->decide($state, 'opacity', $opacity[$state], 'hover.appears', $node['figmaId']);
-        $this->transition($out, $timing);
+        $this->transition($out, $timing, $bare);
     }
 
-    // Pre:  $out's style has a look's value; $declared is a prototype animation {ms, easing} or null
-    // Post: when the node sets no transition, it gets $declared's on $property: its duration exactly (the step that
-    //       is that many ms, else the exact ms) and its easing (EASINGS), rule prototype.transition; else
-    //       DEFAULT_TRANSITION, as the editor gives a first hover value (hover.transition)
-    public function transition(NodeStyle $out, ?array $declared, string $property = 'all'): void
+    // Pre:  $out's style has a look's value under $state, a bare state key; $declared is a prototype animation
+    //       {ms, easing} or null
+    // Post: when the node sets no transition, it gets Only what changes (the properties its looks change): with
+    //       $declared, its duration exactly (the step that is that many ms, else the exact ms) and its easing (EASINGS),
+    //       rule prototype.transition, the design's timing; else the timing of $state's role
+    //       (Registry::defaultTransition()), as the editor gives a first value (hover.transition)
+    public function transition(NodeStyle $out, ?array $declared, string $state): void
     {
         if (isset($out->style['transition'])) {
             return;
         }
         if ($declared === null) {
-            foreach (self::DEFAULT_TRANSITION as $group => $value) {
+            foreach (Registry::defaultTransition($state) as $group => $value) {
                 $out->style[$group] = $value;
                 $out->decide(null, $group, $value, 'hover.transition');
             }
@@ -197,7 +196,7 @@ final class States
             return;
         }
         $ms = (int) $declared['ms'];
-        $values = ['transition' => [$property, null, null]];
+        $values = ['transition' => ['auto', null, null]];
         $duration = $this->lengths->stepOrExact('transitionDuration', (string) $ms, $ms);
         if ($duration !== null) {
             $values['transitionDuration'] = [$duration, $ms, 0.0];

@@ -2310,7 +2310,7 @@ describe('hover (I4b)', function () use ($text) {
         $styles = fl_fg_styles((new Interpreter())->interpret($states(['fill' => $white, 'color' => $black, 'extra' => [$badge]], ['fill' => $white, 'color' => $black, 'extra' => [$glow]]), 'card', 'Card'));
 
         expect($styles['glow']['opacity'])->toBe(['base' => '0', 'groupHover' => '100'])
-            ->and($styles['glow']['transition'])->toBe('all')
+            ->and($styles['glow']['transition'])->toBe('auto')
             ->and($styles['badge']['opacity'])->toBe(['groupHover' => '0']);
     });
 
@@ -2330,9 +2330,9 @@ describe('hover (I4b)', function () use ($text) {
         $title = $translation['nodes']['title'];
 
         expect($root['style']['bgColor'])->toBe(['base' => 'white', 'hover' => 'neutral-100'])
-            ->and([$root['style']['transition'], $root['style']['transitionDuration']])->toBe(['all', '200'])
+            ->and([$root['style']['transition'], $root['style']['transitionDuration'], $root['style']['transitionEase']])->toBe(['auto', 'fast', 'brand-out'])
             ->and($title['style']['textColor'])->toBe(['base' => 'black', 'groupHover' => 'white'])
-            ->and($title['style']['transition'])->toBe('all')
+            ->and($title['style']['transition'])->toBe('auto')
             ->and(array_column($translation['issues'], 'code'))->not->toContain('translate.hover.group');
     });
 
@@ -2459,8 +2459,8 @@ describe('tabs (J6)', function () use ($text) {
         expect($structure['tabs']['activation'])->toBe('hover')
             ->and($structure['tabs']['transition'])->toBe(['type' => 'DISSOLVE', 'ms' => 300, 'easing' => 'EASE_OUT', 'fade' => true])
             ->and(in_array('interpret.tabs.activation', array_column($structure['issues'], 'code'), true))->toBeFalse()
-            ->and([$tab['transition'], $tab['transitionDuration'], $tab['transitionEase']])->toBe(['all', '300', 'out'])
-            ->and([$panel['transition'], $panel['transitionDuration'], $panel['transitionEase']])->toBe(['opacity', '300', 'out'])
+            ->and([$tab['transition'], $tab['transitionDuration'], $tab['transitionEase']])->toBe(['auto', '300', 'out'])
+            ->and([$panel['transition'], $panel['transitionDuration'], $panel['transitionEase']])->toBe(['auto', '300', 'out'])
             ->and($twig)->toContain("'data-fl-tabs': true, 'data-fl-tabs-activate': 'hover'")
             // Each panel starts transparent as it appears, its own Appearing value (P15).
             ->and($panel['opacity'])->toBe(['starting' => '0'])
@@ -2474,7 +2474,8 @@ describe('tabs (J6)', function () use ($text) {
         $twig = PackageBuilder::build($structure, $styles, (new Modeler())->model($structure), 'x')['templates/default.twig'];
 
         expect($structure['tabs'])->toBe(['property' => 'Active', 'options' => ['Monthly', 'Yearly'], 'activation' => 'click'])
-            ->and($styles['nodes']['tab']['style']['transitionDuration'])->toBe('200')
+            // No prototype animation: an active tab is a state change, at the Brand's base duration.
+            ->and($styles['nodes']['tab']['style']['transitionDuration'])->toBe('base')
             ->and($twig)->not->toContain('data-fl-tabs-activate')
             ->and($twig)->not->toContain('starting:opacity-0');
     });
@@ -2756,7 +2757,7 @@ describe('a menu on phones (C16)', function () use ($text) {
         [$slower, $slowerStyle] = $build(['type' => 'DISSOLVE', 'easing' => ['type' => 'LINEAR'], 'duration' => 0.5]);
         $warnings = static fn (array $structure): array => array_values(array_filter($structure['issues'], static fn (array $i): bool => $i['code'] === 'interpret.menu.transition'));
 
-        expect([$bothStyle['transition'], $bothStyle['transitionDuration'], $bothStyle['transitionEase']])->toBe(['opacity', '200', 'out'])
+        expect([$bothStyle['transition'], $bothStyle['transitionDuration'], $bothStyle['transitionEase']])->toBe(['auto', '200', 'out'])
             ->and([$bothStyle['opacity'], $bothStyle['transitionBehavior']])->toBe([['starting' => '0', 'closed' => '0'], 'discrete'])
             ->and($bothTwig)->not->toContain('data-fl-fade')
             ->and($warnings($both))->toBe([])
@@ -2916,11 +2917,11 @@ describe('a header that scrolls (C19)', function () use ($text) {
         $root = fl_fg_styles((new Interpreter())->interpret($header(), 'header', 'Header'))['section'];
         $hiding = fl_fg_styles((new Interpreter())->interpret($header(description: "CMS: global\nCMS: hide-on-scroll"), 'header', 'Header'))['section'];
 
-        expect($root)->toMatchArray(['position' => 'sticky', 'top' => '0', 'zIndex' => '50', 'transition' => 'all', 'transitionDuration' => '200'])
+        expect($root)->toMatchArray(['position' => 'sticky', 'top' => '0', 'zIndex' => '50', 'transition' => 'auto', 'transitionDuration' => 'base', 'transitionEase' => 'brand-out'])
             ->and($root['bgColor'])->toMatchArray(['scrolled' => 'white', 'lg:scrolled' => 'white'])
             ->and($root)->not->toHaveKey('translateY')
             ->and($hiding['translateY'])->toBe(['scrollHidden' => '-full'])
-            ->and($hiding)->toMatchArray(['transition' => 'all', 'transitionDuration' => '300']);
+            ->and($hiding)->toMatchArray(['transition' => 'auto', 'transitionDuration' => 'base', 'transitionEase' => 'brand-out']);
     });
 
     it('moves a header that sheds the space above its bar once scrolled up by it, at each version (C21)', function () use ($header, $errors) {

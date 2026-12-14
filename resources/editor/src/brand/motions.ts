@@ -3,7 +3,7 @@
  * checks again on save, CSS pasted from a design tool (Claude Design's @keyframes) read into motions, and each motion's
  * specimen CSS. A keyframe the parser refuses never reaches the page's style sheet.
  */
-import type { BrandModel, BrandMotion, MotionKeyframe } from './types';
+import type { BrandModel, BrandMotion, BrandTiming, MotionDurationToken, MotionKeyframe } from './types';
 
 /** The library's motions every Brand keeps (PHP BrandMotions::LIBRARY), which the page edits but never removes. */
 export const LIBRARY_MOTIONS: ReadonlyArray<string> = ['fade-in', 'rise', 'drop', 'slide-in-left', 'slide-in-right', 'pop', 'zoom-out', 'blur-in', 'reveal-up', 'typing', 'wiggle', 'shake', 'bounce', 'pulse', 'float', 'spin', 'blink'];
@@ -12,6 +12,12 @@ export const LIBRARY_MOTIONS: ReadonlyArray<string> = ['fade-in', 'rise', 'drop'
 export const MOTION_PROPERTIES: ReadonlyArray<string> = ['opacity', 'transform', 'translate', 'scale', 'rotate', 'filter', 'clip-path', 'background-position', 'letter-spacing', 'color', 'background-color', 'box-shadow'];
 
 /** The easings the page offers; any other cubic-bezier() or steps() is typed. */
+/** The Brand curves a motion's easing may name (PHP BrandMotions::EASING_TOKENS), each with the timing token it reads. */
+export const MOTION_EASING_TOKENS: Readonly<Record<string, 'easeOut' | 'easeInOut'>> = { 'brand-out': 'easeOut', 'brand-in-out': 'easeInOut' };
+
+/** The Brand durations a motion may follow (PHP BrandMotions::DURATION_TOKENS). */
+export const MOTION_DURATION_TOKENS: ReadonlyArray<MotionDurationToken> = ['fast', 'base', 'slow'];
+
 export const MOTION_EASINGS: ReadonlyArray<string> = ['linear', 'ease', 'ease-in', 'ease-out', 'ease-in-out', 'cubic-bezier(0.2, 0.8, 0.2, 1)', 'cubic-bezier(0.34, 1.56, 0.64, 1)'];
 
 const SELECTOR = /^(?:from|to|(?:100|[1-9]?\d)(?:\.\d+)?%)$/;
@@ -85,7 +91,26 @@ export function writeKeyframes(keyframes: ReadonlyArray<MotionKeyframe>): string
  * @post Returns whether easing is a CSS timing function the server accepts.
  */
 export function validEasing(easing: string): boolean {
-  return EASING.test(easing.trim());
+  return Object.hasOwn(MOTION_EASING_TOKENS, easing.trim()) || EASING.test(easing.trim());
+}
+
+/**
+ * @pre motion's duration and easing are valid.
+ * @post Returns its duration and easing as CSS values, a Brand token as its variable (PHP BrandMotions::timingCss()).
+ */
+export function motionTimingCss(motion: BrandMotion): [string, string] {
+  const duration = typeof motion.duration === 'number' ? `${motion.duration}ms` : `var(--fl-duration-${motion.duration})`;
+  const easing = Object.hasOwn(MOTION_EASING_TOKENS, motion.easing) ? `var(--fl-ease-${motion.easing.slice('brand-'.length)})` : motion.easing;
+  return [duration, easing];
+}
+
+/**
+ * @pre motion's duration and easing are valid; timing is the Brand's.
+ * @post Returns the ms and the CSS easing it plays with, a Brand token read from timing.
+ */
+export function motionTiming(motion: BrandMotion, timing: BrandTiming): { duration: number; easing: string } {
+  const token = MOTION_EASING_TOKENS[motion.easing];
+  return { duration: typeof motion.duration === 'number' ? motion.duration : timing[motion.duration], easing: token === undefined ? motion.easing : timing[token] };
 }
 
 /**
@@ -143,9 +168,9 @@ export function motionsFromCss(css: string): { motions: BrandMotion[]; skipped: 
  *       its element is drawn again.
  */
 export function specimenCss(motion: BrandMotion, name: string): string {
-  const easing = validEasing(motion.easing) ? motion.easing : 'ease-out';
+  const [duration, easing] = motionTimingCss({ ...motion, easing: validEasing(motion.easing) ? motion.easing : 'ease-out' });
   const iterations = /^(?:10|[1-9]|infinite)$/.test(motion.iterations) ? motion.iterations : '1';
-  return `@keyframes ${name} { ${writeKeyframes(motion.keyframes).replace(/\n/g, ' ')} }\n.${name} { animation: ${name} ${motion.duration}ms ${easing} 0ms ${iterations} both; }`;
+  return `@keyframes ${name} { ${writeKeyframes(motion.keyframes).replace(/\n/g, ' ')} }\n.${name} { animation: ${name} ${duration} ${easing} 0ms ${iterations} both; }`;
 }
 
 /**
@@ -158,7 +183,8 @@ export function motionsCss(model: BrandModel): string {
     .map((motion) => {
       const name = `fl-motion-${motion.slug}`;
       const frames = writeKeyframes(motion.keyframes).split('\n').map((line) => `  ${line}`).join('\n');
-      const timing = `var(--fl-motion-duration, ${motion.duration}ms) var(--fl-motion-ease, ${motion.easing}) calc(var(--fl-motion-delay, 0ms) + var(--fl-motion-index, 0) * var(--fl-motion-step, 0ms)) var(--fl-motion-iterations, ${motion.iterations}) both`;
+      const [duration, easing] = motionTimingCss(motion);
+      const timing = `var(--fl-motion-duration, ${duration}) var(--fl-motion-ease, ${easing}) calc(var(--fl-motion-delay, 0ms) + var(--fl-motion-index, 0) * var(--fl-motion-step, 0ms)) var(--fl-motion-iterations, ${motion.iterations}) both`;
       return `@keyframes ${name} {\n${frames}\n}\n.${name} {\n  @media (prefers-reduced-motion: no-preference) {\n    animation: ${name} ${timing};\n  }\n}`;
     })
     .join('\n\n');

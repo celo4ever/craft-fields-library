@@ -47,6 +47,8 @@ $corner = static fn (string $label, string $utility, string $slot): array => [
     'match'       => '^' . $utility . '(?:-(?:none|xs|sm|md|lg|xl|2xl|3xl|4xl|full|\\[[^\\]]+\\]))?$',
     'visibleWhen' => null,
     'aliases'     => [],
+    'animates'    => null,
+    'animatesIn'  => null,
     'custom'      => ['kind' => 'length', 'class' => "{$utility}-[{v}]"],
     'values'      => $radius($utility),
 ];
@@ -64,6 +66,8 @@ $width = static fn (string $label, string $utility, string $slot): array => [
     'match'       => '^' . $utility . '(?:-(?:0|2|4|8|\\[(?:length:[^\\]]+|\\d+(?:\\.\\d+)?(?:px|rem|em))\\]))?$',
     'visibleWhen' => null,
     'aliases'     => [],
+    'animates'    => null,
+    'animatesIn'  => null,
     'custom'      => ['kind' => 'length', 'class' => "{$utility}-[{v}]"],
     'values'      => [
         ['value' => 'none',   'class' => "{$utility}-0"],
@@ -87,6 +91,8 @@ return [
         'match'       => '^rounded(?:-(?:none|xs|sm|md|lg|xl|2xl|3xl|4xl|full|\[[^\]]+\]))?$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'length', 'class' => 'rounded-[{v}]'],
         'values'      => $radius('rounded'),
     ],
@@ -114,6 +120,8 @@ return [
         'match'       => '^border-(?:solid|dashed|dotted|double|hidden|none)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'solid',  'class' => 'border-solid'],
@@ -135,6 +143,8 @@ return [
         'match'       => '^border-(?:inherit|current|transparent|black|white|[a-z]+-(?:50|[1-9]00|950)|\[(?:color:[^\]]+|var\(--[\w-]+\)|#[0-9a-fA-F]{3,8}|(?:rgba?|hsla?|oklch|oklab)\([^\]]*\))\])(?:\/(?:\d{1,3}|\[[^\]]+\]))?$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => ['border-color'],
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             // White and black are keywords beside the Brand's colours: a Figma file's white and black are them
@@ -160,6 +170,8 @@ return [
         'match'       => '^outline(?:-(?:0|1|2|4|8|\\[(?:length:[^\\]]+|\\d+(?:\\.\\d+)?(?:px|rem|em))\\]))?$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => ['outline-width'],
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'length', 'class' => 'outline-[{v}]'],
         'values'      => [
             ['value' => 'none',   'class' => 'outline-0'],
@@ -181,6 +193,8 @@ return [
         'match'       => '^-?outline-offset-(?:0|1|2|4|8|\\[[^\\]]+\\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => ['outline-offset'],
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'length', 'class' => '-outline-offset-[{v}]'],
         'values'      => [
             ['value' => 'none',   'class' => 'outline-offset-0'],
@@ -206,6 +220,8 @@ return [
         'match'       => '^outline-(?:inherit|current|transparent|black|white|[a-z]+-(?:50|[1-9]00|950)|\\[(?:color:[^\\]]+|var\\(--[\\w-]+\\)|#[0-9a-fA-F]{3,8}|(?:rgba?|hsla?|oklch|oklab)\\([^\\]]*\\))\\])(?:\\/(?:\\d{1,3}|\\[[^\\]]+\\]))?$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => ['outline-color'],
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'white', 'class' => 'outline-white'],
@@ -231,6 +247,8 @@ return [
         'match'       => '^inset-shadow-(?:none|\\[[^\\]]+\\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => ['box-shadow'],
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'stroke', 'class' => 'inset-shadow-[{v}]'],
         'values'      => [
             ['value' => 'none', 'class' => 'inset-shadow-none'],
@@ -249,6 +267,8 @@ return [
         'match'       => '^shadow(?:-(?:2xs|xs|sm|md|lg|xl|2xl|inner|none|\[[^\]]+\]))?$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => ['box-shadow'],
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'shadow', 'class' => 'shadow-[{v}]'],
         'values'      => [
             ['value' => 'none', 'class' => 'shadow-none'],
@@ -273,6 +293,8 @@ return [
         'match'       => '^outline-(?:none|hidden|solid|dashed|dotted|double)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => [],
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'solid', 'class' => 'outline-solid'],
@@ -295,6 +317,8 @@ return [
         'match'       => '^border-(?:collapse|separate)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'collapse', 'class' => 'border-collapse'],
@@ -314,6 +338,8 @@ return [
         'match'       => '^table-(?:auto|fixed)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'auto', 'class' => 'table-auto'],

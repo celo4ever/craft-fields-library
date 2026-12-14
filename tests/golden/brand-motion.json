@@ -1,0 +1,334 @@
+{
+    "format": "fields-library-brand-motion@1",
+    "plugin": "1.10.0",
+    "timing": {
+        "fast": {
+            "ms": 200,
+            "variable": "--fl-duration-fast",
+            "set": false
+        },
+        "base": {
+            "ms": 200,
+            "variable": "--fl-duration-base",
+            "set": false
+        },
+        "slow": {
+            "ms": 600,
+            "variable": "--fl-duration-slow",
+            "set": false
+        },
+        "ease-out": {
+            "curve": "cubic-bezier(0.4, 0, 0.2, 1)",
+            "variable": "--fl-ease-out",
+            "set": false
+        },
+        "ease-in-out": {
+            "curve": "cubic-bezier(0.4, 0, 0.2, 1)",
+            "variable": "--fl-ease-in-out",
+            "set": false
+        },
+        "stagger": {
+            "ms": 60,
+            "variable": "--fl-stagger",
+            "set": false
+        },
+        "stagger-span": {
+            "ms": 400,
+            "variable": "--fl-stagger-span",
+            "set": false
+        }
+    },
+    "staggerSteps": [
+        50,
+        60,
+        80,
+        100,
+        150,
+        200,
+        300
+    ],
+    "motions": [
+        {
+            "slug": "fade-in",
+            "name": "Fade in",
+            "class": "entrance",
+            "source": "library",
+            "duration": {
+                "ms": 500,
+                "token": null
+            },
+            "easing": {
+                "curve": "ease-out",
+                "token": null
+            },
+            "iterations": 1,
+            "totalMs": 500
+        },
+        {
+            "slug": "rise",
+            "name": "Rise",
+            "class": "entrance",
+            "source": "library",
+            "duration": {
+                "ms": 600,
+                "token": null
+            },
+            "easing": {
+                "curve": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+                "token": null
+            },
+            "iterations": 1,
+            "totalMs": 600
+        },
+        {
+            "slug": "drop",
+            "name": "Drop",
+            "class": "entrance",
+            "source": "library",
+            "duration": {
+                "ms": 600,
+                "token": null
+            },
+            "easing": {
+                "curve": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+                "token": null
+            },
+            "iterations": 1,
+            "totalMs": 600
+        },
+        {
+            "slug": "slide-in-left",
+            "name": "Slide in from the left",
+            "class": "entrance",
+            "source": "library",
+            "duration": {
+                "ms": 600,
+                "token": null
+            },
+            "easing": {
+                "curve": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+                "token": null
+            },
+            "iterations": 1,
+            "totalMs": 600
+        },
+        {
+            "slug": "slide-in-right",
+            "name": "Slide in from the right",
+            "class": "entrance",
+            "source": "library",
+            "duration": {
+                "ms": 600,
+                "token": null
+            },
+            "easing": {
+                "curve": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+                "token": null
+            },
+            "iterations": 1,
+            "totalMs": 600
+        },
+        {
+            "slug": "pop",
+            "name": "Pop",
+            "class": "attention",
+            "source": "library",
+            "duration": {
+                "ms": 450,
+                "token": null
+            },
+            "easing": {
+                "curve": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+                "token": null
+            },
+            "iterations": 1,
+            "totalMs": 450
+        },
+        {
+            "slug": "zoom-out",
+            "name": "Zoom out",
+            "class": "entrance",
+            "source": "library",
+            "duration": {
+                "ms": 700,
+                "token": null
+            },
+            "easing": {
+                "curve": "ease-out",
+                "token": null
+            },
+            "iterations": 1,
+            "totalMs": 700
+        },
+        {
+            "slug": "blur-in",
+            "name": "Blur in",
+            "class": "entrance",
+            "source": "library",
+            "duration": {
+                "ms": 600,
+                "token": null
+            },
+            "easing": {
+                "curve": "ease-out",
+                "token": null
+            },
+            "iterations": 1,
+            "totalMs": 600
+        },
+        {
+            "slug": "reveal-up",
+            "name": "Reveal upward",
+            "class": "entrance",
+            "source": "library",
+            "duration": {
+                "ms": 700,
+                "token": null
+            },
+            "easing": {
+                "curve": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+                "token": null
+            },
+            "iterations": 1,
+            "totalMs": 700
+        },
+        {
+            "slug": "typing",
+            "name": "Typing",
+            "class": "stepped",
+            "source": "library",
+            "duration": {
+                "ms": 1600,
+                "token": null
+            },
+            "easing": {
+                "curve": "steps(24)",
+                "token": null
+            },
+            "iterations": 1,
+            "totalMs": 1600
+        },
+        {
+            "slug": "wiggle",
+            "name": "Wiggle",
+            "class": "attention",
+            "source": "library",
+            "duration": {
+                "ms": 600,
+                "token": null
+            },
+            "easing": {
+                "curve": "ease-in-out",
+                "token": null
+            },
+            "iterations": 1,
+            "totalMs": 600
+        },
+        {
+            "slug": "shake",
+            "name": "Shake",
+            "class": "attention",
+            "source": "library",
+            "duration": {
+                "ms": 500,
+                "token": null
+            },
+            "easing": {
+                "curve": "ease-in-out",
+                "token": null
+            },
+            "iterations": 1,
+            "totalMs": 500
+        },
+        {
+            "slug": "bounce",
+            "name": "Bounce",
+            "class": "attention",
+            "source": "library",
+            "duration": {
+                "ms": 900,
+                "token": null
+            },
+            "easing": {
+                "curve": "ease-out",
+                "token": null
+            },
+            "iterations": 1,
+            "totalMs": 900
+        },
+        {
+            "slug": "pulse",
+            "name": "Pulse",
+            "class": "loop",
+            "source": "library",
+            "duration": {
+                "ms": 1600,
+                "token": null
+            },
+            "easing": {
+                "curve": "ease-in-out",
+                "token": null
+            },
+            "iterations": 3,
+            "totalMs": 4800
+        },
+        {
+            "slug": "float",
+            "name": "Float",
+            "class": "loop",
+            "source": "library",
+            "duration": {
+                "ms": 2400,
+                "token": null
+            },
+            "easing": {
+                "curve": "ease-in-out",
+                "token": null
+            },
+            "iterations": 2,
+            "totalMs": 4800
+        },
+        {
+            "slug": "spin",
+            "name": "Spin",
+            "class": "loop",
+            "source": "library",
+            "duration": {
+                "ms": 1200,
+                "token": null
+            },
+            "easing": {
+                "curve": "linear",
+                "token": null
+            },
+            "iterations": 3,
+            "totalMs": 3600
+        },
+        {
+            "slug": "blink",
+            "name": "Blink",
+            "class": "loop",
+            "source": "library",
+            "duration": {
+                "ms": 1200,
+                "token": null
+            },
+            "easing": {
+                "curve": "ease-in-out",
+                "token": null
+            },
+            "iterations": 3,
+            "totalMs": 3600
+        }
+    ],
+    "reducedMotion": {
+        "transitions": "none",
+        "motions": "none",
+        "hoverAnimations": "none",
+        "loops": "paused",
+        "marquees": "paused",
+        "scenes": "paused",
+        "carousels": "stopped",
+        "anchorScroll": "jump"
+    }
+}

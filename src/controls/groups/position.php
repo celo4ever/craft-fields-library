@@ -24,6 +24,8 @@ $inset = static fn (string $label, string $slot, string $prefix): array => [
     'match'       => '^-?' . $prefix . '-(?:\d+(?:\.\d+)?|px|auto|full|\d+\/\d+|\[[^\]]+\])$',
     'visibleWhen' => null,
     'aliases'     => [],
+    'animates'    => null,
+    'animatesIn'  => null,
     'custom'      => ['kind' => 'place', 'class' => $prefix . '-[{v}]'],
     'values'      => [
         ['value' => 'auto', 'class' => "{$prefix}-auto"],
@@ -58,6 +60,8 @@ return [
         'match'       => '^(?:static|relative|absolute|fixed|sticky)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'static', 'class' => 'static'],
@@ -93,6 +97,8 @@ return [
         'match'       => '^-?z-(?:\d+|auto|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => '-10', 'class' => '-z-10'],
@@ -120,6 +126,8 @@ return [
         'match'       => '^(?:isolate|isolation-auto)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'isolate', 'class' => 'isolate'],

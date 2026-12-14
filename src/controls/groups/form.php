@@ -30,6 +30,8 @@ $theme = static fn (string $label, string $widget, string $variable, array $valu
     'match'       => '^\[' . $variable . ':[^\]]+\]$',
     'visibleWhen' => null,
     'aliases'     => [],
+    'animates'    => null,
+    'animatesIn'  => null,
     'custom'      => null,
     'values'      => $values,
 ];
