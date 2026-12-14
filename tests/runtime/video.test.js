@@ -146,6 +146,21 @@ describe('a player', () => {
     init(document);
     expect(video.hasAttribute('controls')).toBe(true);
   });
+
+  it('gives a player its page loads lazily the poster its box needs as it nears the viewport, and none before', () => {
+    Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: 2 });
+    mount(videoHtml('1', 'player', { poster: 'candidates' }));
+    const video = /** @type {HTMLVideoElement} */ ($('video'));
+    video.getBoundingClientRect = () => /** @type {DOMRect} */ ({ width: 400, height: 225, top: 0, left: 0, right: 400, bottom: 225, x: 0, y: 0, toJSON() {} });
+    stubMedia(video, true);
+    init(document);
+    expect(video.hasAttribute('poster')).toBe(false);
+
+    scroll(video, true);
+    expect(video.getAttribute('poster')).toBe('/uploads/poster@1024.webp');
+    expect(video.getAttribute('src'), 'a player keeps its file').toBe('/uploads/demo.webm');
+    Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: 1 });
+  });
 });
 
 describe('a loop', () => {
@@ -447,17 +462,49 @@ describe('a video with renditions (#316)', () => {
     expect(decodingInfo).toHaveBeenCalledTimes(1);
   });
 
-  it('gives a player the source it chose at init, before anything plays or loads', async () => {
+  it('gives a player the source its box needs when it first nears the viewport, before anything plays or loads', async () => {
     mount(videoHtml('1', 'player', { sources: true }));
     const video = /** @type {HTMLVideoElement} */ ($('video'));
-    device(video, { width: 400 });
+    // In a panel hidden when the page starts, its box measures nothing: it chooses only once it is shown and near.
+    device(video, { width: 0 });
     const { play } = stubMedia(video, true);
     init(document);
     await settle();
+    expect(video.getAttribute('src')).toBe('/uploads/clip.mp4');
 
+    device(video, { width: 400 });
+    scroll(video, true);
+    await settle();
     expect(video.getAttribute('src')).toBe('/uploads/clip.h264-960.mp4');
     expect(video.getAttribute('preload')).toBe('none');
     expect(play).not.toHaveBeenCalled();
+    expect(watching.has(video), 'chosen once, it is no longer watched').toBe(false);
+  });
+
+  it('keeps the file of a player the visitor started before it neared the viewport', async () => {
+    mount(videoHtml('1', 'player', { sources: true }));
+    const video = /** @type {HTMLVideoElement} */ ($('video'));
+    device(video, { width: 400 });
+    stubMedia(video, true);
+    init(document);
+    await video.play();
+    scroll(video, true);
+    await settle();
+
+    expect(video.getAttribute('src')).toBe('/uploads/clip.mp4');
+  });
+
+  it('chooses a player\'s source at init where the browser cannot watch the viewport', async () => {
+    const doc = document.implementation.createHTMLDocument('');
+    doc.body.innerHTML = videoHtml('1', 'player', { sources: true });
+    const video = /** @type {HTMLVideoElement} */ (doc.querySelector('video'));
+    device(video, { width: 800 });
+    stubMedia(video, true);
+    initVideos(doc);
+    await settle();
+
+    // Without a window to ask the density of, a box 800 px wide needs 800 px: the 960 rendition.
+    expect(video.getAttribute('src')).toBe('/uploads/clip.h264-960.mp4');
   });
 });
 

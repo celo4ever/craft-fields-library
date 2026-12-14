@@ -55,15 +55,16 @@ export function bindVideos(doc) {
 
 /**
  * @typedef {object} VideoState
- * @property {WeakSet<Element>} seen The loops set up, each once.
+ * @property {WeakSet<Element>} seen The loops and players set up, each once.
  * @property {IntersectionObserver | null} observer The observer that starts a loop near the viewport and pauses it out
- *           of it, null without one.
+ *           of it, and readies a player the first time it comes near; null without one.
  */
 
 /**
  * @pre doc is a document.
  * @post Returns doc's video state, created once with an observer that tells each loop it watches when it comes within
- *       half a viewport of it and when it leaves; null as the observer where the browser has no IntersectionObserver.
+ *       half a viewport of it and when it leaves, and readies each player it watches (ready()) the first time it comes
+ *       within it, watching it no more; null as the observer where the browser has no IntersectionObserver.
  * @param {Document} doc
  * @returns {VideoState}
  */
@@ -75,7 +76,13 @@ function stateOf(doc) {
     if (win !== null && typeof win.IntersectionObserver === 'function') {
       observer = new win.IntersectionObserver((entries) => {
         for (const entry of entries) {
-          near(doc, /** @type {HTMLVideoElement} */ (entry.target), entry.isIntersecting);
+          const video = /** @type {HTMLVideoElement} */ (entry.target);
+          if (video.getAttribute('data-fl-video') !== 'player') {
+            near(doc, video, entry.isIntersecting);
+          } else if (entry.isIntersecting) {
+            observer?.unobserve(video);
+            ready(doc, video);
+          }
         }
       }, { rootMargin: AHEAD });
     }
@@ -97,10 +104,13 @@ function controlsOf(doc, id) {
 
 /**
  * @pre root is a Document, or an Element or DocumentFragment owned by one, whose markup follows HOOKS.md §video.
- * @post Under root, a player whose play control is in the document has no native controls; an embed that is not
- *       playing shows its play controls; a loop's pause controls show, under prefers-reduced-motion pressed, and the
- *       loop is watched once, started as it nears the viewport (near()), at once where the browser cannot watch. A
- *       root with no loop creates no observer. Running it again changes nothing.
+ * @post Under root, a player whose play control is in the document has no native controls, and one with sources or
+ *       poster candidates is watched once, readied as it first nears the viewport (ready()): a player in a panel hidden
+ *       when the page starts measures nothing until the panel shows, so it chooses then; at once where the browser
+ *       cannot watch. An embed that is not playing shows its play controls; a loop's pause controls show, under
+ *       prefers-reduced-motion pressed, and the loop is watched once, started as it nears the viewport (near()), at
+ *       once where the browser cannot watch. A root with no loop and no such player creates no observer. Running it
+ *       again changes nothing.
  * @param {import('./dom.js').Root} root
  * @returns {void}
  */
@@ -121,14 +131,16 @@ export function initVideos(root) {
       if (controls.some((control) => control.matches(PLAY) && !(/** @type {HTMLElement} */ (control)).hidden)) {
         video.removeAttribute('controls');
       }
-      if (video.hasAttribute(SOURCES)) {
-        const player = /** @type {HTMLVideoElement} */ (video);
-        void pickSource(doc, player).then((src) => {
-          // A player the visitor has started keeps the file it plays.
-          if (player.paused && player.currentTime === 0 && player.readyState === 0) {
-            setSource(player, src);
+      if (video.hasAttribute(SOURCES) || video.hasAttribute('data-fl-video-poster')) {
+        const state = stateOf(doc);
+        if (!state.seen.has(video)) {
+          state.seen.add(video);
+          if (state.observer !== null) {
+            state.observer.observe(video);
+          } else {
+            ready(doc, /** @type {HTMLVideoElement} */ (video));
           }
-        });
+        }
       }
       continue;
     }
@@ -183,6 +195,27 @@ function near(doc, video, isNear) {
       video.setAttribute('src', video.getAttribute('data-fl-video-src') ?? '');
     }
   }
+}
+
+/**
+ * @pre player is a player <video> of doc, laid out.
+ * @post Where the page gave it no poster, it takes the one its box needs (setPoster()); with sources, it plays the one
+ *       pickSource() chooses, swapped in only while the visitor has not started it (paused, at 0, nothing loaded).
+ * @param {Document} doc
+ * @param {HTMLVideoElement} player
+ * @returns {void}
+ */
+function ready(doc, player) {
+  setPoster(doc, player, true);
+  if (!player.hasAttribute(SOURCES)) {
+    return;
+  }
+  void pickSource(doc, player).then((src) => {
+    // A player the visitor has started keeps the file it plays.
+    if (player.paused && player.currentTime === 0 && player.readyState === 0) {
+      setSource(player, src);
+    }
+  });
 }
 
 /**
@@ -343,7 +376,7 @@ function needed(doc, video, ratio) {
 }
 
 /**
- * @pre video is a loop of doc.
+ * @pre video is a loop or a player of doc.
  * @post The poster its box needs is, of its data-fl-video-poster candidates ('<url> <width>w' joined by ', ', or one
  *       URL), the narrowest at least as wide as its picture draws times the screen's density (at most MAX_DENSITY):
  *       its box's width, or under object-fit: cover the wider of that and its box's height times data-fl-video-ratio
