@@ -16,7 +16,8 @@
                     "textColor": "neutral-800",
                     "bgColor": {
                         "base": "white",
-                        "hover": "neutral-50"
+                        "hover": "neutral-50",
+                        "focus": "neutral-50"
                     },
                     "paddingY": "4",
                     "paddingX": "10",
@@ -25,7 +26,22 @@
                     "borderColor": "neutral-800",
                     "transition": "all",
                     "transitionDuration": "200",
-                    "cursor": "pointer"
+                    "cursor": "pointer",
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    },
+                    "scale": {
+                        "pressed": "97"
+                    }
                 }
             },
             "icon": {

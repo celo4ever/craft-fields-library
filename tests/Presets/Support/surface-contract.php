@@ -1,5 +1,9 @@
 <?php
 
+use celo4ever\fieldslibrary\controls\Registry;
+
+require_once dirname(__DIR__, 2) . '/Manifest/support.php';
+
 // The surfaces and corners standard as it reached the shipped presets (docs/specs/LAYOUT.md § Surfaces and corners,
 // 2026-11-29): a shipped design change presets/install brings, which no upgrade makes. The tests that replay how a
 // stored preset reaches today's shipped one apply it last.
@@ -107,9 +111,18 @@ const FL_SC_FRAMES = [
     'feature' => ['split-showcase' => ['imageCol' => [['aspectRatio' => '18/12'], []]]],
 ];
 
+// Press and keyboard focus (2026-12-14, the motion standard's press and focus, WCAG 2.4.7): every element a visitor
+// can focus whose look is its own draws this ring, an outline that follows the ground and stays in forced colours, in
+// place of the box-shadow rings forced colours drop, inside its box within a scroller, which clips what is drawn outside
+// its edges; each hover look takes its keyboard twin; and a button style shrinks to 97 % while pressed. A shipped
+// design change of the same kind.
+const FL_SC_RING = ['outlineStyle' => 'solid', 'outlineWidth' => 'medium', 'outlineInset' => 'out-medium', 'outlineColor' => 'ink-accent'];
+const FL_SC_TWINS = ['hover' => 'focus', 'itemHover' => 'itemFocus', 'styleHover' => 'styleFocus'];
+
 // Pre:  $settings are a preset's settings; $handle its current shipped handle
 // Post: returns them with the standard's, the review's and the frames' edits for that preset: each group set at rest
-//       (another breakpoint's or state's value kept, unless the value is a map), each removed group or reference gone
+//       (another breakpoint's or state's value kept, unless the value is a map), each removed group or reference gone;
+//       then with the focus ring, the hover looks' keyboard twins and the press (fl_sc_focus())
 function fl_sc_apply(string $component, string $handle, array $settings): array
 {
     foreach ([FL_SC_EDITS, FL_SC_REVIEW, FL_SC_FRAMES] as $edits) {
@@ -137,5 +150,101 @@ function fl_sc_apply(string $component, string $handle, array $settings): array
         }
     }
 
+    return fl_sc_focus($component, $handle, $settings);
+}
+
+// Pre:  $settings are a preset's settings; $handle its current shipped handle
+// Post: returns them with, on each node of the shipped preset's variant: every hover value's keyboard twin where the
+//       group takes it and the twin is unset (the Focus twin on elements a visitor can focus only); on every focusable
+//       node drawing its own look (no style preset picked or by default), the ring on Focus (offset inside when an
+//       ancestor scrolls, overflow auto or scroll at some breakpoint) and no box-shadow on Focus; on a button style's
+//       button, Scale 97 while pressed
+function fl_sc_focus(string $component, string $handle, array $settings): array
+{
+    $file = dirname(__DIR__, 3) . "/src/components/{$component}/presets/{$handle}.json";
+    $variant = json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR)['variant'];
+    $registry = fl_mf_registry();
+    $definition = fl_mf_library()->get($component);
+    $scrolled = fl_sc_scrolled($definition->toArray()['variants'][$variant]['nodes'], $settings, false);
+    foreach ($definition->nodes($variant) as $node) {
+        $id = $node['id'];
+        $own = $settings['nodes'][$id] ?? [];
+        $style = $own['style'] ?? [];
+        $focusable = Registry::takesControlState('focus', (string) $node['profile'], (string) $node['tag'], (bool) ($node['focusable'] ?? false));
+        foreach ($style as $group => $value) {
+            if (!is_array($value)) {
+                continue;
+            }
+            foreach ($value as $key => $hover) {
+                $bp = str_contains((string) $key, ':') ? strstr((string) $key, ':', true) . ':' : '';
+                $twin = FL_SC_TWINS[substr((string) $key, strlen($bp))] ?? null;
+                if ($twin !== null && ($twin !== 'focus' || $focusable) && in_array($twin, $registry->group($group)['states'] ?? [], true)) {
+                    $value[$bp . $twin] ??= $hover;
+                }
+            }
+            $style[$group] = $value;
+        }
+        $styled = ($node['styleRef'] ?? []) !== [] && (isset($own['ref']) || ($node['defaultStyle'] ?? false));
+        if ($focusable && !$styled) {
+            $shadow = array_filter((array) ($style['boxShadow'] ?? []), fn (string|int $key): bool => !str_ends_with((string) $key, 'focus'), ARRAY_FILTER_USE_KEY);
+            unset($style['boxShadow']);
+            if ($shadow !== []) {
+                $style['boxShadow'] = array_keys($shadow) === ['base'] ? $shadow['base'] : $shadow;
+            }
+            // Inside a scroller, which clips what is drawn outside it, on a scroller itself, whose ring would lie over
+            // what is beside it, and on a popup's dialog, whose edges may be the screen's, the ring sits just inside
+            // the element.
+            $inside = isset($scrolled[$id]) || fl_sc_scrolls($style) || $node['tag'] === 'dialog';
+            foreach ($inside ? ['outlineInset' => 'medium'] + FL_SC_RING : FL_SC_RING as $group => $ring) {
+                $style[$group] = fl_sc_state($style[$group] ?? null, 'focus', $ring);
+            }
+        }
+        if ($component === 'button-style' && $id === 'button') {
+            $style['scale'] = fl_sc_state($style['scale'] ?? null, 'pressed', '97');
+        }
+        if ($style !== []) {
+            $settings['nodes'][$id]['style'] = $style;
+        }
+    }
+
     return $settings;
+}
+
+// Pre:  $nodes is a manifest variant's node tree; $settings a preset's settings for it
+// Post: returns the ids of the nodes an ancestor of which scrolls in $settings (overflow auto or scroll at some
+//       breakpoint), as keys; $inside says whether $nodes are themselves within one
+function fl_sc_scrolled(array $nodes, array $settings, bool $inside): array
+{
+    $ids = [];
+    foreach ($nodes as $node) {
+        if ($inside) {
+            $ids[$node['id']] = true;
+        }
+        $ids += fl_sc_scrolled($node['children'] ?? [], $settings, $inside || fl_sc_scrolls($settings['nodes'][$node['id']]['style'] ?? []));
+    }
+
+    return $ids;
+}
+
+// Pre:  $style is a node's style map
+// Post: returns whether it scrolls (overflow auto or scroll at some breakpoint)
+function fl_sc_scrolls(array $style): bool
+{
+    foreach (['overflow', 'overflowX', 'overflowY'] as $group) {
+        if (array_intersect((array) ($style[$group] ?? []), ['auto', 'scroll']) !== []) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// Pre:  $current is a group's stored value or null; $key a state key
+// Post: returns it as a map (a value at rest under 'base') with $key set to $value, in place when it was set
+function fl_sc_state(mixed $current, string $key, string $value): array
+{
+    $map = is_array($current) ? $current : ($current === null ? [] : ['base' => $current]);
+    $map[$key] = $value;
+
+    return $map;
 }

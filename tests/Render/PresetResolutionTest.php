@@ -168,7 +168,8 @@ describe('block and global rendering', function () {
 
         expect($context['preset']->handle)->toBe('links-center')
             ->and($context['vars']['meta']['blockId'])->toBe(865)
-            ->and($html)->toContain('<a href="/">')
+            // The logo's link home, whatever its look (NavTest pins the look).
+            ->and($html)->toContain('<a href="/" ')
             ->and($html)->not->toContain('<!-- fl:')
             ->and((string) $h->engine->renderGlobal('hero'))->toBe('<!-- fl: hero is not a global component -->');
     });

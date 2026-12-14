@@ -15,17 +15,31 @@
                     "fontWeight": "medium",
                     "textColor": {
                         "base": "ink-muted",
-                        "hover": "ink"
+                        "hover": "ink",
+                        "focus": "ink"
                     },
                     "textDecoration": "always",
                     "textDecorationThickness": "thin",
                     "textUnderlineOffset": "4",
                     "textDecorationColor": {
                         "base": "neutral-300",
-                        "hover": "ink-muted"
+                        "hover": "ink-muted",
+                        "focus": "ink-muted"
                     },
                     "transition": "all",
-                    "transitionDuration": "200"
+                    "transitionDuration": "200",
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    }
                 }
             },
             "icon": {

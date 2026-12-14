@@ -6,6 +6,7 @@ use celo4ever\fieldslibrary\presets\SettingsUpgrades;
 use celo4ever\fieldslibrary\tests\Render\Support\RenderHarness;
 
 require_once dirname(__DIR__) . '/Render/support.php';
+require_once __DIR__ . '/Support/surface-contract.php';
 
 // The 2.24.0 animation slots (docs/specs/ANIMATIONS.md): a stored preset of a variant with an image slot that takes an
 // animation gets the slot's capsule and pause control with their starting values, and the slot's box a place for the
@@ -60,7 +61,8 @@ it('turns each shipped preset of 2.23.0, the same without its animation nodes, i
                 unset($before['nodes']["{$slot}.{$suffix}"]);
             }
         }
-        $upgraded = AnimationSlotsUpgrade::upgradeSettings($component, $variant, $before);
+        // The pause control's focus ring since then is a shipped design change, which no upgrade makes (fl_sc_focus()).
+        $upgraded = fl_sc_focus($component, explode('/', $key)[1], AnimationSlotsUpgrade::upgradeSettings($component, $variant, $before));
         ksort($upgraded['nodes']);
         $expected = $shipped['nodes'];
         ksort($expected);

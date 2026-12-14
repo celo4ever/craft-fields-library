@@ -66,13 +66,26 @@
                 "style": {
                     "textColor": {
                         "base": "ink-soft",
-                        "hover": "ink-accent"
+                        "hover": "ink-accent",
+                        "focus": "ink-accent"
                     },
                     "imageWidth": "6",
                     "imageHeight": "6",
                     "overflow": "hidden",
                     "containerDisplay": "inline",
-                    "transition": "colors"
+                    "transition": "colors",
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    }
                 }
             },
             "socialLabel": {
@@ -119,9 +132,22 @@
                 "style": {
                     "textColor": {
                         "base": "ink-muted",
-                        "hover": "ink-strong"
+                        "hover": "ink-strong",
+                        "focus": "ink-strong"
                     },
-                    "transition": "colors"
+                    "transition": "colors",
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    }
                 }
             },
             "formBox": {
@@ -208,7 +234,19 @@
                     "bgColor": "white",
                     "paddingY": "sm",
                     "paddingX": "3",
-                    "borderRadius": "md"
+                    "borderRadius": "md",
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    }
                 }
             },
             "form.textarea": {
@@ -219,7 +257,19 @@
                     "bgColor": "white",
                     "paddingY": "sm",
                     "paddingX": "3",
-                    "borderRadius": "md"
+                    "borderRadius": "md",
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    }
                 }
             },
             "form.select": {
@@ -229,7 +279,19 @@
                     "bgColor": "white",
                     "paddingY": "sm",
                     "paddingX": "3",
-                    "borderRadius": "md"
+                    "borderRadius": "md",
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    }
                 }
             },
             "form.options": {
@@ -284,9 +346,22 @@
                     "textStyle": "body-sm",
                     "textColor": {
                         "base": "ink-muted",
-                        "hover": "ink-strong"
+                        "hover": "ink-strong",
+                        "focus": "ink-strong"
                     },
-                    "transition": "colors"
+                    "transition": "colors",
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    }
                 }
             },
             "socialRowBottom": {

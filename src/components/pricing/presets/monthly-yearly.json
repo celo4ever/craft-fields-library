@@ -90,7 +90,8 @@
                     "textColor": {
                         "base": "ink-soft",
                         "hover": "ink-strong",
-                        "active": "white"
+                        "active": "white",
+                        "focus": "ink-strong"
                     },
                     "bgColor": {
                         "base": "transparent",
@@ -102,7 +103,19 @@
                     "transition": "colors",
                     "transitionDuration": "200",
                     "transitionEase": "out",
-                    "cursor": "pointer"
+                    "cursor": "pointer",
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    }
                 }
             },
             "switchNote": {

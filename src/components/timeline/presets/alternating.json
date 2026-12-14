@@ -218,7 +218,19 @@
                     "containerDisplay": "inline",
                     "justifyContent": "center",
                     "alignItems": "center",
-                    "borderRadius": "full"
+                    "borderRadius": "full",
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    }
                 }
             },
             "media.video.pauseIcon": {
@@ -254,7 +266,8 @@
                     "textColor": "ink-strong",
                     "bgColor": {
                         "base": "ink-surface",
-                        "hover": "ink-surface-accent"
+                        "hover": "ink-surface-accent",
+                        "focus": "ink-surface-accent"
                     },
                     "imageWidth": "32px",
                     "imageHeight": "32px",
@@ -265,15 +278,21 @@
                     "borderRadius": "full",
                     "borderWidth": "thin",
                     "borderColor": "ink-muted",
-                    "boxShadow": {
-                        "focus": "0px_0px_0px_3px_#1199ff"
-                    },
                     "outlineStyle": {
-                        "focus": "none"
+                        "focus": "solid"
                     },
                     "transition": "colors",
                     "transitionDuration": "200",
-                    "cursor": "pointer"
+                    "cursor": "pointer",
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    }
                 }
             },
             "media.animation.pauseIcon": {

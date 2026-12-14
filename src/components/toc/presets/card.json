@@ -95,7 +95,8 @@
                     "textColor": {
                         "base": "ink-soft",
                         "hover": "ink-accent",
-                        "current": "ink-accent"
+                        "current": "ink-accent",
+                        "focus": "ink-accent"
                     },
                     "paddingY": "1",
                     "paddingLeft": "3",
@@ -106,7 +107,19 @@
                         "current": "ink-accent"
                     },
                     "transition": "colors",
-                    "transitionDuration": "200"
+                    "transitionDuration": "200",
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    }
                 }
             }
         },

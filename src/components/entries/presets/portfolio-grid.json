@@ -96,7 +96,8 @@
                     "transition": "opacity",
                     "opacity": {
                         "base": "80",
-                        "itemHover": "60"
+                        "itemHover": "60",
+                        "itemFocus": "60"
                     }
                 }
             },

@@ -85,7 +85,8 @@
                     "textColor": "neutral-900",
                     "bgColor": {
                         "base": "white/75",
-                        "hover": "white"
+                        "hover": "white",
+                        "focus": "white"
                     },
                     "imageWidth": "44px",
                     "imageHeight": "44px",
@@ -94,11 +95,8 @@
                     "left": "2.5",
                     "zIndex": "10",
                     "borderRadius": "full",
-                    "boxShadow": {
-                        "focus": "0px_0px_0px_5px_#1199ff"
-                    },
                     "outlineStyle": {
-                        "focus": "none"
+                        "focus": "solid"
                     },
                     "opacity": {
                         "disabled": "30",
@@ -107,6 +105,15 @@
                     "cursor": "pointer",
                     "pointerEvents": {
                         "disabled": "none"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
                     }
                 }
             },
@@ -140,7 +147,8 @@
                     "textColor": "neutral-900",
                     "bgColor": {
                         "base": "white/75",
-                        "hover": "white"
+                        "hover": "white",
+                        "focus": "white"
                     },
                     "imageWidth": "44px",
                     "imageHeight": "44px",
@@ -149,11 +157,8 @@
                     "left": "2.5",
                     "zIndex": "10",
                     "borderRadius": "full",
-                    "boxShadow": {
-                        "focus": "0px_0px_0px_5px_#1199ff"
-                    },
                     "outlineStyle": {
-                        "focus": "none"
+                        "focus": "solid"
                     },
                     "opacity": {
                         "disabled": "30",
@@ -163,6 +168,15 @@
                     "cursor": "pointer",
                     "pointerEvents": {
                         "disabled": "none"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
                     }
                 }
             },
@@ -180,7 +194,8 @@
                     "textColor": "neutral-900",
                     "bgColor": {
                         "base": "white/75",
-                        "hover": "white"
+                        "hover": "white",
+                        "focus": "white"
                     },
                     "imageWidth": "44px",
                     "imageHeight": "44px",
@@ -189,11 +204,8 @@
                     "right": "2.5",
                     "zIndex": "10",
                     "borderRadius": "full",
-                    "boxShadow": {
-                        "focus": "0px_0px_0px_5px_#1199ff"
-                    },
                     "outlineStyle": {
-                        "focus": "none"
+                        "focus": "solid"
                     },
                     "opacity": {
                         "disabled": "30",
@@ -203,6 +215,15 @@
                     "cursor": "pointer",
                     "pointerEvents": {
                         "disabled": "none"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
                     }
                 }
             },
@@ -234,13 +255,19 @@
                     "containerDisplay": "grid",
                     "placeItems": "center",
                     "borderRadius": "full",
-                    "boxShadow": {
-                        "focus": "0px_0px_0px_2px_#1199ff"
-                    },
                     "outlineStyle": {
-                        "focus": "none"
+                        "focus": "solid"
                     },
-                    "cursor": "pointer"
+                    "cursor": "pointer",
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    }
                 }
             },
             "controls.dot": {

@@ -16,7 +16,8 @@
                     "textColor": "ink-accent",
                     "bgColor": {
                         "base": "transparent",
-                        "hover": "primary-500/10"
+                        "hover": "primary-500/10",
+                        "focus": "primary-500/10"
                     },
                     "paddingY": "4",
                     "paddingX": "10",
@@ -25,7 +26,22 @@
                     "borderColor": "ink-accent",
                     "transition": "all",
                     "transitionDuration": "200",
-                    "cursor": "pointer"
+                    "cursor": "pointer",
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    },
+                    "scale": {
+                        "pressed": "97"
+                    }
                 }
             },
             "icon": {

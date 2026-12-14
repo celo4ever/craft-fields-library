@@ -44,7 +44,19 @@
                     "containerDisplay": "inline",
                     "justifyContent": "center",
                     "alignItems": "center",
-                    "borderRadius": "full"
+                    "borderRadius": "full",
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    }
                 }
             },
             "bgVideo.pauseIcon": {

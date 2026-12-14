@@ -105,11 +105,20 @@
                     "imageWidth": "full",
                     "containerDisplay": "flex",
                     "alignItems": "center",
-                    "boxShadow": {
-                        "focus": "0px_0px_0px_2px_var(--fl-primary-500)"
+                    "outlineStyle": {
+                        "base": "none",
+                        "focus": "solid"
                     },
-                    "outlineStyle": "none",
-                    "cursor": "pointer"
+                    "cursor": "pointer",
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    }
                 }
             },
             "questionText": {

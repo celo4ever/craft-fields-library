@@ -11,6 +11,7 @@
 
 ### Changed
 - **The default Brand sets its headings tighter, with a letter spacing for each size.** Display takes a line height of 1 and -0.025em, Heading 1 1.08 and -0.02em, Heading 2 1.1 and -0.015em, Heading 3 1.15 and -0.01em, and running text and captions keep 1.6 at no letter spacing; sizes, weights and colours are as they were. A site whose Brand was never saved takes them at its next build (`npm run build`). A saved Brand keeps its own values ([Typography](docs/guide/brand/typography.md)).
+- **Every shipped element a visitor can focus shows one focus ring, with its hover look.** A visitor who moves through the page with the Tab key now sees a 2 px outline in the ground's accent ink, 2 px outside the element (inside it in a row that scrolls sideways, which would clip it), on every button, link, tab, tab panel, field and control of the shipped presets, and just inside the edge of a popup, which Firefox lets the keyboard reach when it scrolls, and of the comparison table's scroll area, together with the element's hover look; a card's hover look shows on the card's focus too. The carousel's arrows and dots, the pause controls and the FAQ's question drew a box-shadow ring, which a system's high-contrast mode removes, so they showed no focus there: they now draw the same outline. A button style also shrinks to 97 % while pressed. `presets/install` brings it to the shipped presets nobody has edited ([Hover](docs/guide/presets/hover.md#keyboard-focus)).
 
 ## 1.9.4 - 2026-12-14
 

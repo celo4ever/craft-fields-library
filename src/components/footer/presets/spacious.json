@@ -93,13 +93,26 @@
                 "style": {
                     "textColor": {
                         "base": "ink-soft",
-                        "hover": "ink-accent"
+                        "hover": "ink-accent",
+                        "focus": "ink-accent"
                     },
                     "imageWidth": "6",
                     "imageHeight": "6",
                     "overflow": "hidden",
                     "containerDisplay": "inline",
-                    "transition": "colors"
+                    "transition": "colors",
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    }
                 }
             },
             "socialLabel": {
@@ -147,9 +160,22 @@
                 "style": {
                     "textColor": {
                         "base": "ink-muted",
-                        "hover": "ink-strong"
+                        "hover": "ink-strong",
+                        "focus": "ink-strong"
                     },
-                    "transition": "colors"
+                    "transition": "colors",
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    }
                 }
             },
             "footerBottom": {
@@ -183,9 +209,22 @@
                     "textStyle": "body-sm",
                     "textColor": {
                         "base": "ink-muted",
-                        "hover": "ink-strong"
+                        "hover": "ink-strong",
+                        "focus": "ink-strong"
                     },
-                    "transition": "colors"
+                    "transition": "colors",
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    }
                 }
             },
             "socialRowBottom": {
@@ -193,6 +232,38 @@
                     "containerDisplay": "flex",
                     "alignItems": "center",
                     "gap": "3"
+                }
+            },
+            "phoneLink": {
+                "style": {
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    }
+                }
+            },
+            "emailLink": {
+                "style": {
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    }
                 }
             }
         },
