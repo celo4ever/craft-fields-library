@@ -2,7 +2,7 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
-## Unreleased
+## 1.9.4 - 2026-12-14
 
 ### Changed
 - **A visitor who asks for reduced motion sees a preset's changes at once.** A hover look, a panel that opens and the nav that hides as the page scrolls ran their preset's transition whatever the visitor's system asked. A preset's transitions and the hover animations now run only for visitors who don't ask for reduced motion (WCAG 2.3.3), as Appearing and Hide after already did ([Hover](docs/guide/presets/hover.md)). Build your site's CSS after updating (`npm run build`), as [After updating the plugin](docs/guide/getting-started/deploying.md#after-updating-the-plugin) says: the transitions' classes changed, so until that build no preset transition runs at all, and `css/verify` lists the classes the CSS lacks.
