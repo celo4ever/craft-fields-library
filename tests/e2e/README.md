@@ -112,7 +112,12 @@ sites. `release-suite.sh --full` runs every spec in every engine, about three ho
 go to the roadmap, and which no release waits on. A failure Playwright's own build causes, not the plugin, is listed
 with its cause in `known-failures.json`. The suite refuses a Mac on battery or in Low Power Mode (exit 75), which slow
 it enough to miss its timeouts, and writes the host's power and load at a run's start and end to `host.log` in its run
-folder.
+folder. Each Playwright step of the suite writes its output there too, in a folder of its own (`read-chromium/`,
+`performance/`…): its failed tests' traces, the audits' reports and the performance report, outside the site's
+synced tree, whose watcher would otherwise take every frame of the traces a step records until its worker stops. The
+folder is the config's `outputDir`, `FL_E2E_OUTPUT` (a relative one from this folder), else `test-results` as in a
+daily run. A step that is killed leaves Playwright's recordings (`.playwright-artifacts-*`, gigabytes) in its folder:
+move them to the Trash.
 
 ## Google Fonts from a copy on the disk
 

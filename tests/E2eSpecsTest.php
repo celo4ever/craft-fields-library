@@ -2,7 +2,9 @@
 
 // The browser specs take Playwright's test from tests/e2e/test.ts, whose fixture answers Google Fonts from a copy on
 // the disk, so a page's load never waits on the internet (the fixture site's Brand loads its fonts from Google); a
-// context a spec opens itself is not the fixture's, so it takes the same through serveGoogleFonts().
+// context a spec opens itself is not the fixture's, so it takes the same through serveGoogleFonts(). Every file a spec
+// or helper writes goes to the run's output folder (the config's outputDir, FL_E2E_OUTPUT, which the release suite
+// points outside the site's synced tree), never to a test-results path of its own.
 
 $specs = glob(__DIR__ . '/e2e/specs/*.spec.ts') ?: [];
 
@@ -25,4 +27,11 @@ it('has every context a spec opens itself serve Google Fonts from the copy', fun
     }));
 
     expect(array_map('basename', $unserved))->toBe([]);
+});
+
+it('writes into the run\'s output folder only, never a test-results path of its own', function () {
+    $files = [...(glob(__DIR__ . '/e2e/*.ts') ?: []), ...(glob(__DIR__ . '/e2e/specs/*.ts') ?: [])];
+    $literal = array_values(array_filter($files, static fn (string $file): bool => preg_match('#[\'"`](?:\.\./)*test-results#', (string) file_get_contents($file)) === 1));
+
+    expect(array_map('basename', $literal))->toBe([]);
 });
