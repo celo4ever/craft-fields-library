@@ -77,7 +77,8 @@ The service maps the v1 shape to this model and back; the API, the CSS and the p
   "spacing": {"base": "4px", "xs": "4px", "sm": "8px", "md": "16px", "lg": "32px", "xl": "80px", "2xl": "160px"},
   "layout": {"sectionPy": "120px", "sectionPx": "24px", "sectionMax": "1280px"},
   "radius": {"sm": "0px", "md": "0px", "lg": "0px", "full": "9999px"},
-  "marks": [{"uid": "…", "name": "Highlight", "slug": "highlight", "color": "primary-600", "weight": 600, "italic": false, "font": null, "decoration": null, "case": null}]
+  "marks": [{"uid": "…", "name": "Highlight", "slug": "highlight", "color": "primary-600", "weight": 600, "italic": false, "font": null, "decoration": null, "case": null}],
+  "timing": {"fast": 200, "base": 200, "slow": 600, "easeOut": "cubic-bezier(0.4, 0, 0.2, 1)", "easeInOut": "cubic-bezier(0.4, 0, 0.2, 1)", "stagger": 60, "staggerSpan": 400}
 }
 ```
 
@@ -99,6 +100,7 @@ The service maps the v1 shape to this model and back; the API, the CSS and the p
 | tracking | empty, `normal`, `0`, or a number with `em`, `rem` or `px` | `invalid_value` |
 | typeScale | exactly the 8 slots; size 1–400; weight 100–900 in steps of 100; line height 0.5–4; family `principal`/`secondary` | `invalid_value` |
 | spacing, layout, radius | required; `0` or a number with `px`, `rem`, `em` or `%` (the v1 audit's CSS length); the layout's `sectionMax` (the content width, 2026-11-10) above 0 | `required`, `invalid_value` |
+| timing (B5a, `docs/specs/MOTION.md` › Timing) | an object; each duration (`fast`, `base`, `slow`, `stagger`, `staggerSpan`) a whole number of ms, 0–5000; each curve (`easeOut`, `easeInOut`) `linear`, `ease`, `ease-in`, `ease-out`, `ease-in-out` or a `cubic-bezier()` whose x values lie in 0–1; a token left out takes its default. Project Config stores only the tokens that differ from the defaults | `invalid_type`, `invalid_value` |
 
 The design audits (colour, typography, spacing, E103/E106/E107) stay **advisory** and run in the page (TS twin of the v1 rules, same messages).
 

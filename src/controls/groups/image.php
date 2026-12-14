@@ -19,6 +19,8 @@ return [
         'match'       => '^object-(?:cover|contain|fill|none|scale-down)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'cover',   'class' => 'object-cover'],
@@ -40,6 +42,8 @@ return [
         'match'       => '^object-(?:bottom|center|left(?:-bottom|-top)?|right(?:-bottom|-top)?|top|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'center', 'class' => 'object-center'],
@@ -66,6 +70,8 @@ return [
         'match'       => '^bg-(?:auto|cover|contain)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'cover',   'class' => 'bg-cover'],
@@ -86,6 +92,8 @@ return [
         'match'       => '^bg-(?:center|top|bottom|left|right|top-left|top-right|bottom-left|bottom-right|left-top|left-bottom|right-top|right-bottom|position-\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'top-left',     'class' => 'bg-top-left'],
@@ -112,6 +120,8 @@ return [
         'match'       => '^bg-(?:repeat|no-repeat|repeat-x|repeat-y|repeat-round|repeat-space)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'no-repeat', 'class' => 'bg-no-repeat'],

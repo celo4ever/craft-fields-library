@@ -5,6 +5,7 @@ import type { SettingsDraft } from '../../src/types/settings';
 import { completeDisplay } from '../../src/store/boot';
 import type { Display } from '../../src/types/registry';
 import { registry } from '../core/support';
+import { AT_ONCE_STATES, STATE_TIMING } from '../../src/core/states';
 
 // How a panel clear becomes a command: the display data, not a group name in the code, says which groups
 // take their dependents with them (display.groups.<g>.clearsDependents, Q12).
@@ -48,15 +49,25 @@ describe('rowCommand (P7)', () => {
   }
 
   it('also sets the default transition at base when the row starts it, keeping the style command key', () => {
-    const command = rowCommand('title', hover, { group: 'scale', value: '105' }, display, true);
+    const command = rowCommand('title', hover, { group: 'scale', value: '105' }, display, 'hover');
     expect(command.key).toBe('style:title:scale:hover');
-    expect(applied(command).nodes.title?.style).toEqual({ scale: { hover: '105' }, transition: { base: 'all' }, transitionDuration: { base: '200' } });
+    expect(applied(command).nodes.title?.style).toEqual({ scale: { hover: '105' }, transition: { base: 'auto' }, transitionDuration: { base: 'fast' }, transitionEase: { base: 'brand-out' } });
+  });
+
+  it('times the default transition by the role of the state the first value goes into (the motion standard)', () => {
+    const style = (state: string): unknown => applied(rowCommand('title', { bp: 'base', state }, { group: 'opacity', value: '0' }, display, state)).nodes.title?.style;
+    expect(style('pressed')).toMatchObject({ transition: { base: 'auto' }, transitionDuration: { base: 'fast' }, transitionEase: { base: 'brand-out' } });
+    expect(style('expanded')).toMatchObject({ transition: { base: 'auto' }, transitionDuration: { base: 'base' }, transitionEase: { base: 'brand-in-out' } });
+    expect(style('starting')).toMatchObject({ transition: { base: 'auto' }, transitionDuration: { base: 'slow' }, transitionEase: { base: 'brand-out' } });
+    expect(style('first'), 'a place in a list applies at once').toEqual({ opacity: { first: '0' } });
+    expect(style('invalid'), 'an error applies at once').toEqual({ opacity: { invalid: '0' } });
+    expect(Object.keys(STATE_TIMING).sort()).toEqual(registry.states.map((s) => s.key).filter((key) => !AT_ONCE_STATES.includes(key)).sort());
   });
 
   it('is the plain style command when the row starts nothing, and for a clear', () => {
-    expect(applied(rowCommand('title', hover, { group: 'scale', value: '105' }, display, false)).nodes.title?.style).toEqual({ scale: { hover: '105' } });
-    expect(rowCommand('title', hover, { group: 'scale', value: null }, display, true).key).toBe('style:title:scale:hover');
-    expect(applied(rowCommand('title', hover, { group: 'scale', value: null }, display, true)).nodes.title?.style ?? {}).toEqual({});
+    expect(applied(rowCommand('title', hover, { group: 'scale', value: '105' }, display, null)).nodes.title?.style).toEqual({ scale: { hover: '105' } });
+    expect(rowCommand('title', hover, { group: 'scale', value: null }, display, 'hover').key).toBe('style:title:scale:hover');
+    expect(applied(rowCommand('title', hover, { group: 'scale', value: null }, display, 'hover')).nodes.title?.style ?? {}).toEqual({});
   });
 
   it('combines commands into one, covering every effect', () => {

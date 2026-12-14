@@ -113,6 +113,29 @@ final class Registry
     // the focus or is invalid; the field takes system.fieldGroup.
     public const FIELD_STATES = ['fieldFocus', 'fieldInvalid'];
 
+    // The states whose look applies at once, whatever transition the node sets (the motion standard's §4 and its
+    // States table): a place in a list and a video's loop, fixed as the page renders, and an error, which never
+    // animates.
+    public const AT_ONCE_STATES = ['first', 'last', 'notFirst', 'even', 'inEven', 'loop', 'invalid', 'fieldInvalid'];
+
+    // The timing a state's first value starts, [duration, curve] (the motion standard's §3 and its States table): a
+    // hover, a press or a focus look is fast and eases out, a state change takes the base duration and eases in and
+    // out, a header's scroll looks take it easing out (its Header row), an element that appears takes the slow one and
+    // eases out. AT_ONCE_STATES start none.
+    public const STATE_TIMING = [
+        'hover' => ['fast', 'brand-out'], 'itemHover' => ['fast', 'brand-out'], 'groupHover' => ['fast', 'brand-out'], 'styleHover' => ['fast', 'brand-out'],
+        'focus' => ['fast', 'brand-out'], 'itemFocus' => ['fast', 'brand-out'], 'styleFocus' => ['fast', 'brand-out'], 'fieldFocus' => ['fast', 'brand-out'], 'pressed' => ['fast', 'brand-out'],
+        'active' => ['base', 'brand-in-out'], 'activeTab' => ['base', 'brand-in-out'], 'disabled' => ['base', 'brand-in-out'], 'currentSlide' => ['base', 'brand-in-out'],
+        'expanded' => ['base', 'brand-in-out'], 'inExpanded' => ['base', 'brand-in-out'], 'closed' => ['base', 'brand-in-out'], 'paused' => ['base', 'brand-in-out'],
+        'inPaused' => ['base', 'brand-in-out'], 'scrolled' => ['base', 'brand-out'], 'scrollHidden' => ['base', 'brand-out'], 'stuck' => ['base', 'brand-out'],
+        'inStuck' => ['base', 'brand-out'], 'ended' => ['base', 'brand-in-out'], 'inEnded' => ['base', 'brand-in-out'], 'current' => ['base', 'brand-in-out'],
+        'starting' => ['slow', 'brand-out'],
+    ];
+
+    // What a value's class names for the properties the node's states change (Transition «Only what changes»): the
+    // compiler writes them there, comma-separated, and leaves the class out when they are none.
+    public const ANIMATED = '{animated}';
+
     public const WIDGETS = ['colorDots', 'alignButtons', 'textSizeList', 'focalGrid', 'toggle', 'sized', 'segmented', 'pills', 'boxModel', 'visibility', 'stroke'];
 
     public const BOX_DOMAINS = ['padding', 'margin', 'border', 'radius', 'inset'];
@@ -129,7 +152,7 @@ final class Registry
         'inset' => ['top', 'right', 'bottom', 'left', 'x', 'y', 'all'],
     ];
 
-    public const GROUP_KEYS = ['label', 'section', 'widget', 'responsive', 'ranges', 'states', 'appearance', 'universal', 'boxModel', 'match', 'visibleWhen', 'aliases', 'custom', 'values'];
+    public const GROUP_KEYS = ['label', 'section', 'widget', 'responsive', 'ranges', 'states', 'appearance', 'universal', 'boxModel', 'match', 'visibleWhen', 'aliases', 'animates', 'animatesIn', 'custom', 'values'];
 
     // The kinds of exact value a group may take besides its values (docs/figma/I3B-EXACT-VALUES.md): the
     // unit that ends the number and whether the number may be negative.
@@ -647,6 +670,31 @@ final class Registry
         return array_values(array_filter($this->keyOrder(), fn (string $key): bool => in_array($this->stateOf($key), self::REF_STATES, true)));
     }
 
+    // Pre:  $state is a bare state key, or null
+    // Post: returns the transition a node gets at base with its first value in $state when it sets none, group =>
+    //       value: Only what changes, timed by the state's role (STATE_TIMING); [] for a state of AT_ONCE_STATES, an
+    //       unknown one or null. The editor's twin is defaultTransition() in resources/editor/src/core/states.ts.
+    public static function defaultTransition(?string $state): array
+    {
+        $timing = $state === null ? null : (self::STATE_TIMING[$state] ?? null);
+
+        return $timing === null ? [] : ['transition' => 'auto', 'transitionDuration' => $timing[0], 'transitionEase' => $timing[1]];
+    }
+
+    // Pre:  $group is a group name; $key is a style key
+    // Post: returns the CSS properties a value of $group under $key animates: its 'animates' when $key is a state that
+    //       is not one of AT_ONCE_STATES and the group animates in it ('animatesIn', every state when null); [] otherwise
+    public function animatedBy(string $group, string $key): array
+    {
+        $def = $this->groups[$group] ?? null;
+        $state = $this->stateOf($key);
+        if ($def === null || $state === null || in_array($state, self::AT_ONCE_STATES, true) || ($def['animatesIn'] !== null && !in_array($state, $def['animatesIn'], true))) {
+            return [];
+        }
+
+        return $def['animates'] ?? [];
+    }
+
     // Pre:  $key is a style key ('base', 'md', 'hover', 'md:groupHover')
     // Post: returns its state ('hover', 'groupHover'), or null for a breakpoint key
     public function stateOf(string $key): ?string
@@ -1132,6 +1180,21 @@ final class Registry
             self::fail("{$at}.visibleWhen", 'must be null or a condition');
         }
 
+        foreach (['animates' => null, 'animatesIn' => $states] as $key => $allowed) {
+            $list = $group[$key];
+            if ($list === null) {
+                continue;
+            }
+            if (!is_array($list) || !array_is_list($list) || count(array_unique($list)) !== count($list)) {
+                self::fail("{$at}.{$key}", 'must be null or a list of unique names');
+            }
+            foreach ($list as $name) {
+                if (!is_string($name) || ($allowed === null ? preg_match('/^[a-z]+(?:-[a-z]+)*$/D', $name) !== 1 : !in_array($name, $allowed, true))) {
+                    self::fail("{$at}.{$key}", ($allowed === null ? 'not a CSS property ' : 'not a state of the group ') . json_encode($name));
+                }
+            }
+        }
+
         $values = self::readValues($group['values'], "{$at}.values", $group['ranges']);
         $aliases = self::readAliases($group['aliases'], "{$at}.aliases", array_column($values, 'value'));
         $custom = self::readCustom($group['custom'], "{$at}.custom", $group['match'], $group['ranges']);
@@ -1158,6 +1221,8 @@ final class Registry
             'match' => $group['match'],
             'visibleWhen' => $group['visibleWhen'],
             'aliases' => $aliases,
+            'animates' => $group['animates'],
+            'animatesIn' => $group['animatesIn'],
             'custom' => $custom,
             'values' => $values,
         ];

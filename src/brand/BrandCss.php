@@ -114,7 +114,8 @@ final class BrandCss
     // Post: returns [title, ('--fl-*' => value)] pairs in CSS order (a list, so a colour group's slug never collides
     //       with a section title): one per enabled colour group (its stops, --fl-<slug>), 'colors' (the colours of no
     //       group, --fl-c-<slug>, when there are any), 'keywords' (--fl-white and --fl-black), 'background tones' (each
-    //       tone's ink colours, BrandGrounds::declarations()), 'gradient' (when
+    //       tone's ink colours, BrandGrounds::declarations()), 'timing' (the motion timing's tokens,
+    //       BrandTiming::declarations()), 'gradient' (when
     //       enabled and both ends are colours it draws), 'typography' (each font's family), 'type scale' (each text style's base values, TextStyles::declarations()), 'text style
     //       values' (each value a style sets at a breakpoint, the overrides presets reference: TextStyles::constants()),
     //       'spacing' (all but its base), 'layout' and 'radius' (non-empty values only)
@@ -145,6 +146,7 @@ final class BrandCss
         $sections[] = ['keywords', ['--fl-white' => '#ffffff', '--fl-black' => '#000000']];
 
         $sections[] = ['background tones', BrandGrounds::declarations($model)];
+        $sections[] = ['timing', BrandTiming::declarations($model)];
 
         $gradient = $model['gradient'];
         $sections[] = ['gradient', BrandMarks::gradientActive($model) ? ['--fl-gradient' => 'linear-gradient(90deg, var(' . BrandModel::colorVar($model, (string) $gradient['from']) . '), var(' . BrandModel::colorVar($model, (string) $gradient['to']) . '))'] : []];

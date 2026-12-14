@@ -145,6 +145,20 @@ export type GroundTone = 'page' | 'tinted' | 'dark' | 'brand';
 /** An ink token a tone gives a colour (PHP BrandGrounds::INKS). */
 export type GroundInk = 'ink-strong' | 'ink' | 'ink-body' | 'ink-soft' | 'ink-muted' | 'ink-accent' | 'ink-accent-strong' | 'ink-surface' | 'ink-surface-accent';
 
+/** A motion timing token (PHP BrandTiming::DEFAULTS). */
+export type TimingToken = 'fast' | 'base' | 'slow' | 'easeOut' | 'easeInOut' | 'stagger' | 'staggerSpan';
+
+/** The motion timing (PHP BrandTiming): fast, base, slow, stagger and staggerSpan in ms, easeOut and easeInOut CSS easings. */
+export interface BrandTiming {
+  fast: number;
+  base: number;
+  slow: number;
+  easeOut: string;
+  easeInOut: string;
+  stagger: number;
+  staggerSpan: number;
+}
+
 export interface BrandModel {
   schema: 2;
   uid: string;
@@ -162,6 +176,8 @@ export interface BrandModel {
   marks: BrandMark[];
   /** The motions a preset's Motion plays: the library's, then the Brand's own (PHP BrandMotions). */
   motions: BrandMotion[];
+  /** The durations and curves transitions and motions follow when a preset names a token. */
+  timing: BrandTiming;
   /** The Figma file the Brand was last loaded from, or null. */
   source: BrandSource | null;
 }
@@ -172,13 +188,19 @@ export interface MotionKeyframe {
   declarations: Array<[string, string]>;
 }
 
-/** A Brand motion (PHP BrandMotions): its keyframes, its duration in ms, its CSS easing and its repeats, 1 to 10 or 'infinite'. */
+/** A Brand duration a motion may follow instead of its own ms (PHP BrandMotions::DURATION_TOKENS). */
+export type MotionDurationToken = 'fast' | 'base' | 'slow';
+
+/**
+ * A Brand motion (PHP BrandMotions): its keyframes, its duration in ms or a Brand duration, its CSS easing or a Brand curve
+ * (brand-out, brand-in-out) and its repeats, 1 to 10 or 'infinite'.
+ */
 export interface BrandMotion {
   /** Fixed when saved, '' for a new motion until then. */
   slug: string;
   name: string;
   keyframes: MotionKeyframe[];
-  duration: number;
+  duration: number | MotionDurationToken;
   easing: string;
   iterations: string;
 }

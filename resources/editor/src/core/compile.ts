@@ -1,6 +1,6 @@
 import { InvalidValueError, classFor, lookupGroup, neutralValue, normalizeStyle, parseStyleKey } from './normalize';
 import { registryPattern } from './pattern';
-import { REF_STATES } from './states';
+import { ANIMATED, AT_ONCE_STATES, REF_STATES } from './states';
 import { styleEntries } from './styleValue';
 import type { GroupDef, RefResolver, Registry, StyleNode, StyleValue } from './types';
 
@@ -143,6 +143,69 @@ function stateRefTokens(stateRefs: unknown, base: StyleNode, registry: Registry,
 }
 
 /**
+ * @pre groupName names a group of registry; key is a style key.
+ * @post Returns the CSS properties a value of the group under key animates, as PHP `Registry::animatedBy()`: its
+ *       `animates` when key is a state outside AT_ONCE_STATES that the group animates in; [] otherwise.
+ */
+function animatedBy(groupName: string, key: string, registry: Registry): ReadonlyArray<string> {
+  const group = lookupGroup(registry, groupName);
+  const state = parseStyleKey(key, registry)?.state?.key ?? null;
+  if (group === null || state === null || AT_ONCE_STATES.includes(state) || (group.animatesIn != null && !group.animatesIn.includes(state))) {
+    return [];
+  }
+  return group.animates ?? [];
+}
+
+/**
+ * @pre node's ref and stateRefs are well formed (compileInChain checked them); resolveRef and chain as compileInChain.
+ * @post Returns the groups whose values animate under a state the node or its resolved ref sets, as PHP
+ *       `Compiler::animatedGroups()`: the ref's, each stateRefs preset's appearance groups under its key, and the
+ *       node's own (its appearance groups only while no ref resolves).
+ */
+function animatedGroups(node: StyleNode, registry: Registry, resolveRef: RefResolver | null, chain: ReadonlyArray<string>): Set<string> {
+  let groups = new Set<string>();
+  const mark = (group: string, key: string): void => {
+    if (animatedBy(group, key, registry).length > 0) {
+      groups.add(group);
+    }
+  };
+  const ref = typeof node.ref === 'string' ? node.ref : '';
+  const refNode: unknown = ref !== '' && resolveRef !== null && !chain.includes(ref) ? resolveRef(ref) : null;
+  const resolved = refNode !== null && typeof refNode === 'object';
+  if (resolved && resolveRef !== null) {
+    groups = animatedGroups(refNode as StyleNode, registry, resolveRef, [...chain, ref]);
+    const stateRefs = node.stateRefs !== null && typeof node.stateRefs === 'object' ? (node.stateRefs as Record<string, unknown>) : {};
+    for (const [key, uid] of Object.entries(stateRefs)) {
+      const preset: unknown = typeof uid === 'string' && uid !== '' ? resolveRef(uid) : null;
+      const style = preset !== null && typeof preset === 'object' ? (preset as StyleNode).style : undefined;
+      for (const group of Object.keys(style ? normalizeStyle(style, registry) : {})) {
+        if (lookupGroup(registry, group)?.appearance === true) {
+          mark(group, key);
+        }
+      }
+    }
+  }
+  for (const [group, value] of Object.entries(normalizeStyle(node.style ?? {}, registry))) {
+    if (resolved && lookupGroup(registry, group)?.appearance === true) {
+      continue;
+    }
+    for (const [key] of styleEntries(value)) {
+      mark(group, key);
+    }
+  }
+  return groups;
+}
+
+/**
+ * @pre as animatedGroups.
+ * @post Returns the CSS properties the node's states change, in registry order, each once (PHP `Compiler::animated()`).
+ */
+function animated(node: StyleNode, registry: Registry, resolveRef: RefResolver | null, chain: ReadonlyArray<string>): string[] {
+  const groups = animatedGroups(node, registry, resolveRef, chain);
+  return [...new Set(registry.order.filter((group) => groups.has(group)).flatMap((group) => lookupGroup(registry, group)?.animates ?? []))];
+}
+
+/**
  * @pre chain lists the ref uids whose nodes are being compiled above node.
  * @post As compileNode; additionally throws InvalidValueError at `ref` when node.ref is already in chain.
  */
@@ -173,6 +236,7 @@ function compileInChain(
 
   const style = normalizeStyle(node.style ?? {}, registry);
   const emitted: string[] = [];
+  let changes: string[] | null = null;
   for (const groupName of registry.order) {
     const value = Object.hasOwn(style, groupName) ? style[groupName] : undefined;
     const group = lookupGroup(registry, groupName);
@@ -193,8 +257,16 @@ function compileInChain(
       if (parsed === null || cls === null) {
         throw new InvalidValueError(`style.${groupName}.${key}`, `No class for value "${valueKey}" of group "${groupName}".`);
       }
+      let own: string = cls;
+      if (own.includes(ANIMATED)) {
+        changes ??= animated(node, registry, resolveRef, chain);
+        if (changes.length === 0) {
+          continue;
+        }
+        own = own.split(ANIMATED).join(changes.join(','));
+      }
       const prefix = (parsed.breakpoint?.prefix ?? '') + (parsed.state?.prefix ?? '');
-      for (const token of splitTokens(cls)) {
+      for (const token of splitTokens(own)) {
         tokens.push(prefix + token);
       }
     }

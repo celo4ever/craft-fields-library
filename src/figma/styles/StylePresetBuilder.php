@@ -359,8 +359,8 @@ final class StylePresetBuilder
                     }
                 }
                 // The move takes as long as the button's hover: the set's prototype animation, the root's transition;
-                // a colour that changes with it moves as one.
-                $own['transition'] = is_array($own['textColor'] ?? null) ? 'all' : 'transform';
+                // a colour that changes with it moves as one, and Only what changes animates both.
+                $own['transition'] = 'auto';
                 foreach (['transitionDuration', 'transitionEase'] as $group) {
                     if (isset($root[$group])) {
                         $own[$group] = $root[$group];

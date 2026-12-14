@@ -23,6 +23,8 @@ return [
         'match'       => '^fl-text-[a-z0-9]+(?:-[a-z0-9]+)*$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['@tokens' => 'textStyles', 'class' => 'fl-text-{token}'],
@@ -43,6 +45,8 @@ return [
         'match'       => '^text-(?:xs|sm|base|lg|[2-9]?xl)$|^text-\[(?:length:[^\]]+|\d+(?:\.\d+)?(?:px|rem|em))\]$|^\[font-size:[^\]]+\]$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'length', 'class' => '[font-size:{v}]'],
         'values'      => [
             ['@tokens' => 'text', 'class' => '[font-size:var(--fl-text-{token})]'],
@@ -65,6 +69,8 @@ return [
         'match'       => '^\[font-size:\d+(?:\.\d+)?cqw\]$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'cqw', 'class' => '[font-size:{v}]'],
         'values'      => [
             // Keyed as the exact values they equal, so an exact 10cqw is the value 10cqw (I3b X4).
@@ -88,6 +94,8 @@ return [
         'match'       => '^font-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black)$|^font-\[(?:weight:[^\]]+|\d{3})\]$|^\[font-weight:[^\]]+\]$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'normal',   'class' => 'font-normal'],
@@ -109,6 +117,8 @@ return [
         'match'       => '^leading-(?:none|tight|snug|normal|relaxed|loose|\d+(?:\.\d+)?|\[[^\]]+\]|\(--[a-z0-9-]+\))$|^\[line-height:[^\]]+\]$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'ratio', 'class' => 'leading-[{v}]'],
         'values'      => [
             // A text style's line height at one breakpoint ('<style>--<bp>'); as Tailwind's leading utilities do, it
@@ -132,6 +142,8 @@ return [
         'match'       => '^(?:normal-case|uppercase|lowercase|capitalize)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'none',      'class' => 'normal-case'],
@@ -151,6 +163,8 @@ return [
         'match'       => '^-?tracking-(?:tighter|tight|normal|wide|wider|widest|\[[^\]]+\]|\(--[a-z0-9-]+\))$|^\[letter-spacing:[^\]]+\]$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'em', 'class' => 'tracking-[{v}]'],
         'values'      => [
             ['@tokens' => 'tracking', 'class' => 'tracking-(--fl-tracking-{token})'],
@@ -171,6 +185,8 @@ return [
         'match'       => '^text-(?:left|center|right|start|end|justify)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'left',   'class' => 'text-left'],
@@ -195,6 +211,8 @@ return [
         'match'       => '^content-(?:normal|start|center|end|between|around|evenly|baseline|stretch)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'top',    'class' => 'content-start'],
@@ -217,6 +235,8 @@ return [
         'match'       => '^whitespace-(?:normal|nowrap|pre|pre-line|pre-wrap|break-spaces)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'wrap',   'class' => 'whitespace-normal'],
@@ -239,6 +259,8 @@ return [
         'match'       => '^text-(?:inherit|current|transparent|black|white|[a-z]+-(?:50|[1-9]00|950)|\[(?:color:[^\]]+|var\(--[\w-]+\)|#[0-9a-fA-F]{3,8}|(?:rgba?|hsla?|oklch|oklab)\([^\]]*\))\])(?:\/(?:\d{1,3}|\[[^\]]+\]))?$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => ['color'],
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'white', 'class' => 'text-white'],
@@ -268,6 +290,8 @@ return [
         'match'       => '^placeholder-(?:inherit|current|transparent|black|white|[a-z]+-(?:50|[1-9]00|950)|\[(?:color:[^\]]+|var\(--[\w-]+\)|#[0-9a-fA-F]{3,8}|(?:rgba?|hsla?|oklch|oklab)\([^\]]*\))\])(?:\/(?:\d{1,3}|\[[^\]]+\]))?$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => [],
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'white', 'class' => 'placeholder-white'],
@@ -290,6 +314,8 @@ return [
         'match'       => '^caret-(?:inherit|current|transparent|black|white|[a-z]+-(?:50|[1-9]00|950)|\[(?:color:[^\]]+|var\(--[\w-]+\)|#[0-9a-fA-F]{3,8}|(?:rgba?|hsla?|oklch|oklab)\([^\]]*\))\])(?:\/(?:\d{1,3}|\[[^\]]+\]))?$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'white', 'class' => 'caret-white'],
@@ -311,6 +337,8 @@ return [
         'match'       => '^(?:no-underline|underline|overline|line-through)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'none',   'class' => 'no-underline'],
@@ -331,6 +359,8 @@ return [
         'match'       => '^decoration-(?:auto|from-font|\d+)$|^decoration-\[(?:length:[^\]]+|\d+(?:\.\d+)?(?:px|rem|em))\]$',
         'visibleWhen' => ['self' => ['textDecoration' => ['always', 'hover']]],
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'thin',   'class' => 'decoration-1'],
@@ -352,6 +382,8 @@ return [
         'match'       => '^underline-offset-(?:auto|\d+|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'em', 'class' => 'underline-offset-[{v}]'],
         'values'      => [
             ['value' => 'auto', 'class' => 'underline-offset-auto'],
@@ -375,6 +407,8 @@ return [
         'match'       => '^(?:normal-nums|tabular-nums|proportional-nums|lining-nums|oldstyle-nums|slashed-zero|ordinal)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'normal', 'class' => 'normal-nums'],
@@ -399,6 +433,8 @@ return [
         'match'       => '^decoration-(?:inherit|current|transparent|black|white|[a-z]+-(?:50|[1-9]00|950)|\[(?:color:[^\]]+|var\(--[\w-]+\)|#[0-9a-fA-F]{3,8}|(?:rgba?|hsla?|oklch|oklab)\([^\]]*\))\])(?:\/(?:\d{1,3}|\[[^\]]+\]))?$',
         'visibleWhen' => ['self' => ['textDecoration' => ['always', 'hover']]],
         'aliases'     => [],
+        'animates'    => ['text-decoration-color'],
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'white', 'class' => 'decoration-white'],
@@ -421,6 +457,8 @@ return [
         'match'       => '^(?:italic|not-italic)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'italic', 'class' => 'italic'],
@@ -440,6 +478,8 @@ return [
         'match'       => '^(?:truncate|text-ellipsis|text-clip)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'truncate', 'class' => 'truncate'],
@@ -460,6 +500,8 @@ return [
         'match'       => '^line-clamp-(?:\d+|none)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => '1', 'class' => 'line-clamp-1'],
@@ -484,6 +526,8 @@ return [
         'match'       => '^(?:break-(?:normal|words|all|keep)|wrap-(?:break-word|anywhere|normal))$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'normal', 'class' => 'break-normal'],
@@ -506,6 +550,8 @@ return [
         'match'       => '^text-(?:balance|pretty|wrap|nowrap)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'wrap', 'class' => 'text-wrap'],
@@ -526,6 +572,8 @@ return [
         'match'       => '^list-(?:none|disc|decimal|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'none', 'class' => 'list-none'],
@@ -546,6 +594,8 @@ return [
         'match'       => '^list-(?:inside|outside)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'outside', 'class' => 'list-outside'],
@@ -567,6 +617,8 @@ return [
         'match'       => '^ps-\[[^\]]+\]$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'em', 'class' => 'ps-[{v}]'],
         'values'      => [
             ['value' => '1em', 'class' => 'ps-[1em]'],
@@ -588,6 +640,8 @@ return [
         'match'       => '^align-(?:baseline|top|middle|bottom|text-top|text-bottom|sub|super)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'baseline', 'class' => 'align-baseline'],

@@ -20,6 +20,7 @@ use celo4ever\fieldslibrary\helpers\StableUid;
  *      AUTO: the font's own, CSS normal, its ratio unused) or null),
  *    spacing [{slug, value, name}], radius [{slug, value, name}], layout {sectionPy, sectionPx, sectionMax},
  *    marks [] (BrandMarks), motions [] (BrandMotions: the library's, then the site's own),
+ *    timing {fast, base, slow, easeOut, easeInOut, stagger, staggerSpan} (the motion timing, BrandTiming),
  *    source (the Figma file the Brand was last loaded from, FoundationsMerge: {fileKey, fileName, exportedAt,
  *      fingerprint, loadedAt, foundations (the FigmaFoundations section as loaded, without its source)}, or null)}.
  * Every list holds the library's names (BrandNames) and may hold more. Project Config stores each list keyed by slug,
@@ -115,6 +116,7 @@ final class BrandModel
             'layout' => ['sectionPy' => '80px', 'sectionPx' => '24px', 'sectionMax' => '1280px'],
             'marks' => [],
             'motions' => BrandMotions::library(),
+            'timing' => BrandTiming::DEFAULTS,
             'source' => null,
         ];
     }
@@ -207,6 +209,7 @@ final class BrandModel
             ],
             'marks' => BrandMarks::fromConfig($c['marks'] ?? null),
             'motions' => BrandMotions::fromConfig($c['motions'] ?? null),
+            'timing' => BrandTiming::read($c['timing'] ?? null),
             'source' => self::source($c['source'] ?? null),
         ];
 
@@ -237,7 +240,7 @@ final class BrandModel
     //       sortOrder (a property at its default left out: a colour's or length's empty name, a style's italic off, its
     //       case and line-height unit unset), the gradient, the Background tones' inks that differ from their defaults
     //       (BrandGrounds::changed(), none on a site that never edited them), the layout, the marks keyed by uid
-    //       (BrandMarks::toConfig()),
+    //       (BrandMarks::toConfig()), the timing tokens that differ from their defaults (BrandTiming::changed()),
     //       and the source when the Brand was loaded from Figma (its foundations as FigmaFoundations::toConfig() writes
     //       them)
     public static function toConfig(array $model): array
@@ -267,6 +270,7 @@ final class BrandModel
             'radius' => $keyed($model['radius'], static fn (array $entry): array => ['value' => $entry['value']] + $set(['name' => $entry['name']])),
             'layout' => $model['layout'],
             'marks' => BrandMarks::toConfig($model['marks'] ?? []),
+            'timing' => BrandTiming::changed($model['timing'] ?? null),
         ] + (($motions = BrandMotions::toConfig($model['motions'] ?? BrandMotions::library())) === [] ? [] : ['motions' => $motions]) + ($source === null ? [] : ['source' => array_filter(array_diff_key($source, ['foundations' => true]), static fn (mixed $v): bool => $v !== null) + [
             'foundations' => array_diff_key(FigmaFoundations::toConfig(['source' => ['fileKey' => $source['fileKey'], 'fileName' => $source['fileName'], 'exportedAt' => $source['exportedAt']]] + $source['foundations']), ['source' => true]),
         ]]));

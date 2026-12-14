@@ -127,7 +127,7 @@ describe('style presets (J8)', function () {
             ->and($preset['settings']['nodes']['icon']['style'])->toBe([
                 'flexShrink' => 'shrink-0', 'imageWidth' => '7px', 'alignSelf' => 'stretch', 'textColor' => 'text-on-accent-1',
                 'translateX' => ['styleHover' => '1px'], 'translateY' => ['styleHover' => '-6.99px'],
-                'transition' => 'transform', 'transitionDuration' => '894ms', 'transitionEase' => 'out',
+                'transition' => 'auto', 'transitionDuration' => '894ms', 'transitionEase' => 'out',
             ])
             ->and($codes)->not->toContain('styles.icon.hover')
             ->and($codes)->not->toContain('styles.layer.dropped')
@@ -162,7 +162,7 @@ describe('style presets (J8)', function () {
         $fill = $moved['presets'][0]['settings']['nodes']['button']['style']['bgColor'];
         $fill = is_array($fill) ? $fill['base'] : $fill;
 
-        expect($moved['presets'][0]['settings']['nodes']['icon']['style'])->toMatchArray(['textColor' => ['base' => 'text-on-accent-1', 'styleHover' => $fill], 'translateY' => ['styleHover' => '-6.99px'], 'transition' => 'all'])
+        expect($moved['presets'][0]['settings']['nodes']['icon']['style'])->toMatchArray(['textColor' => ['base' => 'text-on-accent-1', 'styleHover' => $fill], 'translateY' => ['styleHover' => '-6.99px'], 'transition' => 'auto'])
             ->and($recoloured['presets'][0]['settings']['nodes']['icon']['style']['textColor'])->toBe(['base' => 'text-on-accent-1', 'styleHover' => $fill])
             ->and($recoloured['presets'][0]['settings']['nodes']['icon']['style'])->not->toHaveKey('translateY')
             ->and(array_column([...$moved['issues'], ...$recoloured['issues']], 'code'))->not->toContain('styles.icon.hover')

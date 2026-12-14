@@ -17,6 +17,8 @@ return [
         'match'       => '^cursor-(?:[a-z]+(?:-[a-z]+)*|\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => [],
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'default',     'class' => 'cursor-default'],
@@ -42,6 +44,8 @@ return [
         'match'       => '^pointer-events-(?:none|auto)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => [],
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'auto', 'class' => 'pointer-events-auto'],
@@ -61,6 +65,8 @@ return [
         'match'       => '^select-(?:none|text|all|auto)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'auto', 'class' => 'select-auto'],
@@ -82,6 +88,8 @@ return [
         'match'       => '^touch-(?:auto|none|manipulation|pan-[xy]|pan-pinch-zoom|pinch-zoom|pan-y-pinch-zoom)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'auto',         'class' => 'touch-auto'],

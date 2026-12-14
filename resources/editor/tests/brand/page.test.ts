@@ -681,6 +681,44 @@ describe('Motion tab (docs/specs/MOTION.md)', () => {
     expect((server.requests.at(-1)?.body?.brand as BrandModel | undefined)?.motions.at(-1)?.name).toBe('Glow');
   });
 
+  it('lets a motion follow the Brand\'s duration and curve, showing the Brand\'s number, and take its own again', async () => {
+    const { el, brand } = await page();
+    await openMotion(el);
+
+    await type(el.querySelector('#fl-brand-motion-1-duration-source'), 'slow');
+    expect(brand.draft?.motions[1]?.duration).toBe('slow');
+    const ms = el.querySelector('#fl-brand-motion-1-duration') as HTMLInputElement;
+    expect([ms.value, ms.disabled]).toEqual([String(brand.draft?.timing.slow), true]);
+    await type(el.querySelector('#fl-brand-motion-1-easing'), 'brand-out');
+    expect(brand.draft?.motions[1]?.easing).toBe('brand-out');
+
+    await type(el.querySelector('#fl-brand-motion-1-duration-source'), 'own');
+    expect(brand.draft?.motions[1]?.duration).toBe(brand.draft?.timing.slow);
+    expect((el.querySelector('#fl-brand-motion-1-duration') as HTMLInputElement).disabled).toBe(false);
+  });
+
+  it('edits the timing tokens, says which follow the library, and saves only the Brand\'s own', async () => {
+    const { el, brand } = await page();
+    await openMotion(el);
+    const rows = el.querySelectorAll('[data-timing] [data-timing-token]');
+
+    expect([...rows].map((row) => row.getAttribute('data-timing-token'))).toEqual(['fast', 'base', 'slow', 'easeOut', 'easeInOut', 'stagger', 'staggerSpan']);
+    expect(el.querySelectorAll('[data-timing] [data-timing-library]')).toHaveLength(7);
+
+    await type(el.querySelector('#fl-brand-timing-base'), '220');
+    expect(brand.draft?.timing.base).toBe(220);
+    expect(el.querySelector('[data-timing-token="base"] [data-timing-library]')).toBeNull();
+    await type(el.querySelector('#fl-brand-timing-easeOut'), 'cubic-bezier(0.22, 1, 0.36, 1)');
+    expect(brand.draft?.timing.easeOut).toBe('cubic-bezier(0.22, 1, 0.36, 1)');
+
+    (el.querySelector('[data-timing-token="easeOut"] [data-action="timing-library"]') as HTMLButtonElement).click();
+    await flushPromises();
+    expect(brand.draft?.timing.easeOut).toBe('cubic-bezier(0.4, 0, 0.2, 1)');
+    (el.querySelector('[data-action="save"]') as HTMLButtonElement).click();
+    await flushPromises();
+    expect((server.requests.at(-1)?.body?.brand as BrandModel | undefined)?.timing).toMatchObject({ base: 220, easeOut: 'cubic-bezier(0.4, 0, 0.2, 1)' });
+  });
+
   it('shows the motions read-only without a way to add, paste or remove one', async () => {
     const { el } = await page({ canEdit: false });
     await openMotion(el);

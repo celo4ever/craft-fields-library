@@ -92,7 +92,7 @@ A nav, the library's or an imported header, can stay at the top of the page, cha
 
 1. Under **Position**, choose **Sticky**, with a **Top** of 0 and a **Stack order** such as 50, so it stays above the page.
 2. Open the **Scrolled** tab and set how it looks once the page has scrolled, such as a solid **Background** or a **Shadow** under **Effects**.
-3. Open the **Hidden on scroll** tab and, under **Transform**, set **Move Y** to **−100%**. In the same tab, under **Transition**, choose **Transform** with a **Duration** such as 300 ms, so it slides instead of jumping.
+3. Open the **Hidden on scroll** tab and, under **Transform**, set **Move Y** to **−100%**. In the same tab, under **Transition**, choose **Only what changes** with the **Brand base** duration, so it slides instead of jumping.
 4. Under **Interactions**, **Scrolled after** and **Hide on scroll after** set how far the page scrolls before each look starts, 20 px and 80 px by default.
 
 The preview shows each look while its tab is open.

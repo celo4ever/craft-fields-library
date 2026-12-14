@@ -806,7 +806,7 @@
                     "group": "transition",
                     "measure": null,
                     "rule": "prototype.transition",
-                    "value": "opacity"
+                    "value": "auto"
                 },
                 {
                     "breakpoint": null,
@@ -886,7 +886,7 @@
                 "position": "absolute",
                 "right": "0",
                 "top": "71px",
-                "transition": "opacity",
+                "transition": "auto",
                 "transitionBehavior": "discrete",
                 "transitionDuration": "200",
                 "transitionEase": "out",

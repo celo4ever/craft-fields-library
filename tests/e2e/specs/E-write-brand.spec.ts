@@ -75,6 +75,25 @@ test('saves a colour, clears dirty only after the response, and writes the CSS w
   expect(brandCss()).not.toMatch(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}/);
 });
 
+test('saves a timing token from the Motion tab\'s Timing card and writes it to the CSS, which an «Only what changes» node reads', async ({ page }) => {
+  await page.goto(PAGE);
+  await expect(page.locator('[data-fl-brand]')).toBeVisible();
+  original ??= (await boot(page)).brand;
+
+  await page.getByRole('tab', { name: 'Motion' }).click();
+  await page.locator('#fl-brand-timing-fast').fill('120');
+  await expect(page.locator('[data-timing-token="fast"] [data-action="timing-library"]')).toBeVisible();
+  const response = page.waitForResponse((r) => r.url().endsWith('/api/brand') && r.request().method() === 'POST');
+  await page.locator('[data-action="save"]').click();
+  expect((await (await response).json()).ok).toBe(true);
+
+  await page.reload();
+  await page.getByRole('tab', { name: 'Motion' }).click();
+  await expect(page.locator('#fl-brand-timing-fast')).toHaveValue('120');
+  // The variable the transition «Only what changes» names at Brand fast (S-motion's /fixture-motions hover).
+  await expect.poll(() => brandCss()).toContain('--fl-duration-fast: 120ms;');
+});
+
 test('a linked font is measured when the Brand is saved: its fallback face is Arial sized to it, near what Capsize gives', async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto(PAGE);

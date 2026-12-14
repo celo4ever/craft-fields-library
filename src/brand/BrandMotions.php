@@ -10,8 +10,8 @@ use celo4ever\fieldslibrary\helpers\Slug;
  * - keyframes a list of {at [selectors: 'from', 'to' or a percentage], declarations [[property, value]]}, parsed from CSS
  *   and written back by this class only, so a pasted motion (Claude Design's @keyframes) can neither leave its block nor
  *   fetch anything;
- * - duration in ms, 50 to 20000; easing a CSS timing function (a keyword, cubic-bezier() or steps()); iterations 1 to 10
- *   or 'infinite'.
+ * - duration in ms, 50 to 20000, or a Brand duration (DURATION_TOKENS); easing a CSS timing function (a keyword,
+ *   cubic-bezier() or steps()) or a Brand curve (EASING_TOKENS); iterations 1 to 10 or 'infinite'.
  * The library's motions (LIBRARY) are in every Brand, editable and never removed, so a preset that names one always
  * draws. Its class is fl-motion-<slug>, the slug fixed when the motion is made, since presets store it. Pure: no Craft.
  *
@@ -41,6 +41,20 @@ final class BrandMotions
         'spin' => ['Spin', 'from { transform: rotate(0deg) } to { transform: rotate(360deg) }', 1200, 'linear', '3'],
         'blink' => ['Blink', '0%, 100% { opacity: 1 } 50% { opacity: 0.35 }', 1200, 'ease-in-out', '3'],
     ];
+
+    // The motion standard's class of each library motion (its part 2): what the motion is for, which
+    // fields-library/brand/motion reports; a site's own motion is 'own'.
+    public const CLASSES = [
+        'fade-in' => 'entrance', 'rise' => 'entrance', 'drop' => 'entrance', 'slide-in-left' => 'entrance', 'slide-in-right' => 'entrance',
+        'pop' => 'attention', 'zoom-out' => 'entrance', 'blur-in' => 'entrance', 'reveal-up' => 'entrance', 'typing' => 'stepped',
+        'wiggle' => 'attention', 'shake' => 'attention', 'bounce' => 'attention', 'pulse' => 'loop', 'float' => 'loop', 'spin' => 'loop', 'blink' => 'loop',
+    ];
+
+    // The Brand timing (BrandTiming) a motion's duration or easing may name instead of a value, so a site that changes its
+    // timing changes every motion that follows it: the name => its BrandTiming token.
+    public const DURATION_TOKENS = ['fast' => 'fast', 'base' => 'base', 'slow' => 'slow'];
+
+    public const EASING_TOKENS = ['brand-out' => 'easeOut', 'brand-in-out' => 'easeInOut'];
 
     // The properties a keyframe may animate: what composites cheaply or reads as motion, never layout or a resource.
     public const PROPERTIES = ['opacity', 'transform', 'translate', 'scale', 'rotate', 'filter', 'clip-path', 'background-position', 'letter-spacing', 'color', 'background-color', 'box-shadow'];
@@ -140,10 +154,28 @@ final class BrandMotions
     }
 
     // Pre:  none
-    // Post: returns whether $easing is a CSS timing function this class writes (a keyword, cubic-bezier() or steps())
+    // Post: returns whether $easing is a CSS timing function this class writes (a keyword, cubic-bezier() or steps()) or a
+    //       Brand curve (EASING_TOKENS)
     public static function easing(mixed $easing): bool
     {
-        return is_string($easing) && preg_match(self::EASING, trim($easing)) === 1;
+        return is_string($easing) && (isset(self::EASING_TOKENS[trim($easing)]) || preg_match(self::EASING, trim($easing)) === 1);
+    }
+
+    // Pre:  none
+    // Post: returns whether $duration is 50 to 20000 ms or a Brand duration (DURATION_TOKENS)
+    public static function duration(mixed $duration): bool
+    {
+        return (is_int($duration) && $duration >= 50 && $duration <= 20000) || (is_string($duration) && isset(self::DURATION_TOKENS[$duration]));
+    }
+
+    // Pre:  $motion is a model's motion
+    // Post: returns its duration and easing as CSS values: a Brand token as its variable (BrandTiming::declarations())
+    public static function timingCss(array $motion): array
+    {
+        $duration = is_int($motion['duration']) ? "{$motion['duration']}ms" : 'var(--fl-duration-' . $motion['duration'] . ')';
+        $easing = isset(self::EASING_TOKENS[$motion['easing']]) ? 'var(--fl-ease-' . substr($motion['easing'], strlen('brand-')) . ')' : $motion['easing'];
+
+        return [$duration, $easing];
     }
 
     // Pre:  none
@@ -215,7 +247,8 @@ final class BrandMotions
         foreach ($model['motions'] ?? [] as $motion) {
             $name = self::CLASS_PREFIX . $motion['slug'];
             $frames = implode("\n", array_map(static fn (string $line): string => "  {$line}", explode("\n", self::write($motion['keyframes']))));
-            $timing = "var(--fl-motion-duration, {$motion['duration']}ms) var(--fl-motion-ease, {$motion['easing']}) calc(var(--fl-motion-delay, 0ms) + var(--fl-motion-index, 0) * var(--fl-motion-step, 0ms)) var(--fl-motion-iterations, {$motion['iterations']}) both";
+            [$duration, $easing] = self::timingCss($motion);
+            $timing = "var(--fl-motion-duration, {$duration}) var(--fl-motion-ease, {$easing}) calc(var(--fl-motion-delay, 0ms) + var(--fl-motion-index, 0) * var(--fl-motion-step, 0ms)) var(--fl-motion-iterations, {$motion['iterations']}) both";
             $rule = $utilities ? "@utility {$name}" : ".{$name}";
             $blocks[] = "@keyframes {$name} {\n{$frames}\n}\n{$rule} {\n  @media (prefers-reduced-motion: no-preference) {\n    animation: {$name} {$timing};\n  }\n}";
         }
@@ -224,8 +257,8 @@ final class BrandMotions
     }
 
     // Pre:  $base is a motion; $entry its stored map, or anything else for none
-    // Post: returns $base with each property the entry sets validly: its name, keyframes that parse, a duration of 50 to
-    //       20000 ms, a timing function easing() accepts, iterations() iterations
+    // Post: returns $base with each property the entry sets validly: its name, keyframes that parse, a duration()
+    //       duration, a timing function easing() accepts, iterations() iterations
     private static function stored(array $base, mixed $entry): array
     {
         if (!is_array($entry)) {
@@ -238,7 +271,7 @@ final class BrandMotions
             'slug' => $base['slug'],
             'name' => is_string($entry['name'] ?? null) && trim($entry['name']) !== '' ? trim($entry['name']) : $base['name'],
             'keyframes' => $keyframes ?? $base['keyframes'],
-            'duration' => is_int($duration) && $duration >= 50 && $duration <= 20000 ? $duration : $base['duration'],
+            'duration' => self::duration($duration) ? $duration : $base['duration'],
             'easing' => self::easing($entry['easing'] ?? null) ? trim((string) $entry['easing']) : $base['easing'],
             'iterations' => self::iterations($entry['iterations'] ?? null) ? $entry['iterations'] : $base['iterations'],
         ];

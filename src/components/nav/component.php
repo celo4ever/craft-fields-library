@@ -86,7 +86,7 @@ $dropdownItem = [
             'id' => 'dropdownPanel', 'label' => 'Dropdown panel', 'tag' => 'div', 'viewport' => 'desktop',
             'controls' => ['+zIndex'],
             'initial' => ['style' => [
-                'position' => 'absolute', 'top' => 'full', 'left' => '0', 'transition' => 'all', 'transitionDuration' => '200',
+                'position' => 'absolute', 'top' => 'full', 'left' => '0', 'transition' => 'auto', 'transitionDuration' => 'base',
                 'opacity' => ['closed' => '0'], 'cssVisibility' => ['closed' => 'invisible'],
             ]],
             'children' => [

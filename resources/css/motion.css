@@ -22,6 +22,8 @@
 }
 
 .fl-motion-stagger-50 { --fl-motion-step: 50ms; }
+.fl-motion-stagger-60 { --fl-motion-step: 60ms; }
+.fl-motion-stagger-80 { --fl-motion-step: 80ms; }
 .fl-motion-stagger-100 { --fl-motion-step: 100ms; }
 .fl-motion-stagger-150 { --fl-motion-step: 150ms; }
 .fl-motion-stagger-200 { --fl-motion-step: 200ms; }

@@ -2,6 +2,18 @@
 
 The Brand holds the motions a preset can give an element, as it holds the colours and text styles. Because every preset picks from the same set, a site moves in one way: a change to **Rise** here changes every card that rises. You can tune the library's motions and add your own, by hand or from the CSS a design tool exports.
 
+## Timing
+
+The **Timing** card at the top of the **Motion** tab holds the durations and curves your site moves at. A preset's transition, and a motion, can follow one of these tokens instead of a number of their own. Change a token here, and everything that follows it changes with it.
+
+- **Fast** is for what a person starts, such as a hover, a press or a focus ring. The library's value is 200 ms.
+- **Base** is for a change of state, such as a tab becoming active or a panel opening. The library's value is 200 ms.
+- **Slow** is for something that appears, such as an entrance. The library's value is 600 ms.
+- **Ease out** and **Ease in and out** are the two curves. The library's value for both is `cubic-bezier(0.4, 0, 0.2, 1)`.
+- **Stagger** is the delay between the items of a list, 60 ms in the library. **Stagger span** is the longest the whole list may take to start, 400 ms in the library.
+
+A duration is a whole number of milliseconds, from 0 to 5000. A curve is `linear`, `ease`, `ease-in`, `ease-out`, `ease-in-out` or a `cubic-bezier()`. A token you change shows **Use the library's**, which takes it back to the library's value. The Brand saves only the tokens you change, so if the library improves a value, your site gets the new one for every token you left alone.
+
 ## The library's motions
 
 The Brand's **Motion** tab lists the library's seventeen motions first: entrances such as **Fade in**, **Rise** and **Typing**, attention seekers such as **Wiggle** and **Shake**, and loops such as **Pulse** and **Float**. Each row shows the motion's name, a specimen and its timing. Click **Play** on a row to play its specimen.
@@ -9,8 +21,9 @@ The Brand's **Motion** tab lists the library's seventeen motions first: entrance
 You can change a library motion but not remove it, because a preset that names it would otherwise lose its motion. Each row has these fields:
 
 - **Name** is the name the preset editor shows. The motion's class, shown under it, never changes, so renaming a motion keeps every preset that uses it.
-- **Duration (ms)** is how long one run lasts.
-- **Easing** is how it speeds up and slows down, such as `ease-out` or `cubic-bezier(0.2, 0.8, 0.2, 1)`.
+- **Duration from** says where the duration comes from: the motion's own number, or one of the Brand's **Fast**, **Base** and **Slow** durations from the Timing card.
+- **Duration (ms)** is how long one run lasts. While the motion follows a Brand duration, this field shows the Brand's value and you can't type in it. Choose **Its own** in **Duration from** to set a number again.
+- **Easing** is how it speeds up and slows down, such as `ease-out` or `cubic-bezier(0.2, 0.8, 0.2, 1)`. **Brand ease out** and **Brand ease in and out** follow the Brand's curves.
 - **Repeats** is how many times it runs, from **Once** to **Forever**.
 - **Keyframes** holds the motion's CSS keyframes, one per line.
 

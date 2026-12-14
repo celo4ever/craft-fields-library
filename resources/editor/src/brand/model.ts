@@ -3,7 +3,7 @@
  * §2, §4), and the page's rule for the slug of a colour group it creates.
  */
 import { STOP_NAMES, normalizeHex } from './scale';
-import type { BrandColor, BrandFont, BrandModel, ColorGroup, GroundInk, GroundTone, TextStyle } from './types';
+import type { BrandColor, BrandFont, BrandModel, ColorGroup, GroundInk, GroundTone, TextStyle, TimingToken } from './types';
 
 /** The library's colour groups (PHP BrandNames::COLOR_GROUPS): always there, never renamed or removed. */
 export const LIBRARY_GROUPS: ReadonlyArray<string> = ['primary', 'secondary', 'neutral'];
@@ -63,6 +63,39 @@ export const GROUND_DEFAULTS: Readonly<Record<GroundTone, Readonly<Record<Ground
     'ink-accent': 'white', 'ink-accent-strong': 'primary-50', 'ink-surface': 'white/12', 'ink-surface-accent': 'white/20',
   },
 };
+
+/**
+ * The timing tokens, as the Motion tab lists them (PHP BrandTiming::DEFAULTS' order): each with its label, its CSS
+ * variable, whether it is a duration in ms or a curve, and the library's value (PHP BrandTiming::DEFAULTS).
+ */
+export const TIMING_TOKENS: ReadonlyArray<{ readonly token: TimingToken; readonly label: string; readonly variable: string; readonly kind: 'ms' | 'curve'; readonly library: number | string }> = [
+  { token: 'fast', label: 'Fast', variable: '--fl-duration-fast', kind: 'ms', library: 200 },
+  { token: 'base', label: 'Base', variable: '--fl-duration-base', kind: 'ms', library: 200 },
+  { token: 'slow', label: 'Slow', variable: '--fl-duration-slow', kind: 'ms', library: 600 },
+  { token: 'easeOut', label: 'Ease out', variable: '--fl-ease-out', kind: 'curve', library: 'cubic-bezier(0.4, 0, 0.2, 1)' },
+  { token: 'easeInOut', label: 'Ease in-out', variable: '--fl-ease-in-out', kind: 'curve', library: 'cubic-bezier(0.4, 0, 0.2, 1)' },
+  { token: 'stagger', label: 'Stagger step', variable: '--fl-stagger', kind: 'ms', library: 60 },
+  { token: 'staggerSpan', label: 'Stagger span', variable: '--fl-stagger-span', kind: 'ms', library: 400 },
+];
+
+const TIMING_KEYWORDS: ReadonlyArray<string> = ['linear', 'ease', 'ease-in', 'ease-out', 'ease-in-out'];
+const TIMING_BEZIER = /^cubic-bezier\(\s*([0-9]*\.?[0-9]+)\s*,\s*(-?[0-9]*\.?[0-9]+)\s*,\s*([0-9]*\.?[0-9]+)\s*,\s*(-?[0-9]*\.?[0-9]+)\s*\)$/;
+
+/**
+ * @pre kind is a timing token's kind.
+ * @post Returns whether value is a value of it, as PHP BrandTiming::valid(): a duration a whole number of 0–5000 ms, a
+ *       curve a CSS easing keyword or a cubic-bezier() whose x values lie in 0–1.
+ */
+export function timingValid(kind: 'ms' | 'curve', value: unknown): boolean {
+  if (kind === 'ms') {
+    return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 5000;
+  }
+  if (typeof value !== 'string') {
+    return false;
+  }
+  const m = TIMING_BEZIER.exec(value);
+  return TIMING_KEYWORDS.includes(value) || (m !== null && parseFloat(m[1] ?? '') <= 1 && parseFloat(m[3] ?? '') <= 1);
+}
 
 /** The colours a tone may name besides the Brand's (PHP BrandGrounds: the keywords every Brand draws). */
 const GROUND_KEYWORDS: Readonly<Record<string, string>> = { white: '#ffffff', black: '#000000' };

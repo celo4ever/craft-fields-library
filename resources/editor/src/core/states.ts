@@ -38,5 +38,45 @@ export const STYLE_STATES: ReadonlyArray<string> = Object.freeze([STYLE_HOVER, S
 /** The states whose appearance values a styled node keeps (`Registry::CONTAINER_STATES`). */
 export const CONTAINER_STATES: ReadonlyArray<string> = Object.freeze([ITEM_HOVER, ITEM_FOCUS, COMPONENT_HOVER]);
 
+/**
+ * The states whose look applies at once, whatever the node's transition (`Registry::AT_ONCE_STATES`): a place in a
+ * list and a video's loop, fixed as the page renders, and an error, which never animates.
+ */
+export const AT_ONCE_STATES: ReadonlyArray<string> = Object.freeze(['first', 'last', 'notFirst', 'even', 'inEven', 'loop', 'invalid', 'fieldInvalid']);
+
+/**
+ * The timing a state's first value starts, [duration, curve] (`Registry::STATE_TIMING`, the motion standard's §3 and
+ * its States table): a hover, a press or a focus look is fast and eases out, a state change takes the base duration and
+ * eases in and out, a header's scroll looks take it easing out (its Header row), an element that appears takes the
+ * slow one and eases out. AT_ONCE_STATES start none.
+ */
+export const STATE_TIMING: Readonly<Record<string, readonly [string, string]>> = Object.freeze({
+  hover: ['fast', 'brand-out'], itemHover: ['fast', 'brand-out'], groupHover: ['fast', 'brand-out'], styleHover: ['fast', 'brand-out'],
+  focus: ['fast', 'brand-out'], itemFocus: ['fast', 'brand-out'], styleFocus: ['fast', 'brand-out'], fieldFocus: ['fast', 'brand-out'], pressed: ['fast', 'brand-out'],
+  active: ['base', 'brand-in-out'], activeTab: ['base', 'brand-in-out'], disabled: ['base', 'brand-in-out'], currentSlide: ['base', 'brand-in-out'],
+  expanded: ['base', 'brand-in-out'], inExpanded: ['base', 'brand-in-out'], closed: ['base', 'brand-in-out'], paused: ['base', 'brand-in-out'],
+  inPaused: ['base', 'brand-in-out'], scrolled: ['base', 'brand-out'], scrollHidden: ['base', 'brand-out'], stuck: ['base', 'brand-out'],
+  inStuck: ['base', 'brand-out'], ended: ['base', 'brand-in-out'], inEnded: ['base', 'brand-in-out'], current: ['base', 'brand-in-out'],
+  starting: ['slow', 'brand-out'],
+});
+
+/**
+ * @pre none.
+ * @post Returns the transition a node gets at base with its first value in state when it sets none
+ *       (`Registry::defaultTransition()`): Only what changes, timed by the state's role (STATE_TIMING); none for a
+ *       state of AT_ONCE_STATES or an unknown one.
+ */
+export function defaultTransition(state: string | null): ReadonlyArray<{ readonly group: string; readonly value: string }> {
+  const timing = state === null ? undefined : STATE_TIMING[state];
+  return timing === undefined ? [] : [
+    { group: 'transition', value: 'auto' },
+    { group: 'transitionDuration', value: timing[0] },
+    { group: 'transitionEase', value: timing[1] },
+  ];
+}
+
+/** What a value's class names for the properties the node's states change (`Registry::ANIMATED`). */
+export const ANIMATED = '{animated}';
+
 /** The states under which a styled node may take another style preset, stateRefs (`Registry::REF_STATES`). */
 export const REF_STATES: ReadonlyArray<string> = Object.freeze([...CONTAINER_STATES, NOT_FIRST]);

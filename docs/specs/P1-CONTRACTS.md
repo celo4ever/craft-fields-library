@@ -44,6 +44,8 @@ The **file order** across domains, followed by the **key order** inside each fil
     'match'      => '^text-(?:xs|sm|base|lg|[2-9]?xl)$|^\[font-size:[^\]]+\]$', // see §1.3
     'visibleWhen'=> null,                      // see §1.4
     'aliases'    => [],                        // ['oldValueKey' => 'newValueKey']
+    'animates'   => null,                      // see amendment 15: the CSS properties its state values change
+    'animatesIn' => null,                      // see amendment 15: the states it animates in, null for every one
     'values'     => [                          // ordered; expanded by B
         ['@tokens' => 'text', 'class' => '[font-size:var(--fl-text-{token})]'],
         ['value' => 'sm', 'class' => 'text-sm'],
@@ -293,3 +295,4 @@ export function compileNode(node: StyleNode, registry: Registry, resolveRef?: (u
     - **§4.** The class of a custom value is the template with `{v}` replaced by the canonical form, prefixed like any value.
     - **§5.** The fixture covers, per group taking custom values, every key kind it allows, a spelling, a value key spelled otherwise, and the malformed-value errors.
     - **§7.** A token the template gives back for a canonical custom value that is no value key is a single-token candidate of the group, ranked after its values; any other spelling stays in `extra`.
+15. **What a group animates (B5a, the motion standard's §4).** A group holds the keys `animates` and `animatesIn` after `aliases` (default `null`). `animates` is null or a list of unique CSS property names (`^[a-z]+(?:-[a-z]+)*$`), the properties a state value of the group changes; `[]` for a stateful group whose change never animates (a cursor, a placeholder's colour), null for a group with no states. `animatesIn` is null (every state it takes) or the states it animates in, a subset of its `states`; `gridRows` animates only in `expanded`, `inExpanded` and `closed`, the one layout change the standard allows. `transition` value `auto` compiles `motion-safe:transition-[<properties>]` from them: the properties of every state value of the node outside `Registry::AT_ONCE_STATES`, its resolved style ref's and its `stateRefs` presets' included, in registry order (`Registry::ANIMATED`, `Compiler::animated()`, `compile.ts`).

@@ -311,6 +311,27 @@ If you want to see what loading the file would change first, add the `--dry-run`
 > [!WARNING]
 > Loading a file replaces your Brand as a whole. Save the current one with `brand/save` first if you might want it back.
 
+### `brand/motion`
+
+The `brand/motion` command prints your Brand's motion as JSON, for a script that checks your site's motion. It only reads, so you can run it in any environment:
+
+```bash
+php craft fields-library/brand/motion
+```
+
+It prints:
+
+- `timing`: each timing token from the Motion tab's Timing card, with its value, its CSS variable and whether your Brand sets it (`set`) or keeps the library's. The tokens are `fast`, `base`, `slow`, `ease-out`, `ease-in-out`, `stagger` and `stagger-span`.
+- `staggerSteps`: the steps a preset's Stagger can take, in milliseconds.
+- `motions`: every motion of the Motion tab. Each one has:
+  - its kind: `entrance`, `attention`, `loop`, `stepped`, or `own` for one you added;
+  - whether it is the library's as shipped (`library`), one you changed (`changed`) or your own (`own`);
+  - its duration and its easing. Where one follows a timing token, `token` names it;
+  - how many times it repeats, and how long it runs in all (`totalMs`, which is `null` for one that repeats forever).
+- `reducedMotion`: what each moving part does for a visitor who asks for reduced motion.
+
+The `format` line says which version of this output you have, `fields-library-brand-motion@1`. Later versions of the plugin may add keys, but they never rename or remove one, so a script should ignore keys it doesn't know.
+
 ## Import from Figma
 
 These commands run the importer step by step, which is what Claude Code does for you when you [import a component with it](../figma/importing.md). [How importing works](../figma/overview.md) explains what each step makes, and [When an import stops](../figma/messages.md) what each message means.

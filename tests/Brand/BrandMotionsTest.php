@@ -140,3 +140,33 @@ it('answers the shared keyframe cases as the editor does', function () {
     expect(array_map(static fn (array $case): bool => BrandMotions::parse($case['css']) !== null, $shared['cases']))->toBe(array_column($shared['cases'], 'valid'))
         ->and(BrandMotions::parse('from { opacity: 0 } ' . str_repeat('50% { opacity: .5 } ', 500) . 'to { opacity: 1 }'))->toBeNull();
 });
+
+it('lets a motion follow the Brand\'s timing: a duration fast, base or slow, an easing brand-out or brand-in-out', function () {
+    $stored = ['rise' => ['name' => 'Rise', 'keyframes' => 'from { opacity: 0 } to { opacity: 1 }', 'duration' => 'slow', 'easing' => 'brand-out', 'iterations' => '1', 'sortOrder' => 0]];
+    $model = ['motions' => BrandMotions::fromConfig($stored)];
+    $rise = array_values(array_filter($model['motions'], static fn (array $m): bool => $m['slug'] === 'rise'))[0];
+    $posted = static function (mixed $duration, mixed $easing): array {
+        $h = BrandHarness::site();
+        $brand = json_decode(json_encode($h->brand->current(), JSON_THROW_ON_ERROR), true);
+        $brand['motions'][1]['duration'] = $duration;
+        $brand['motions'][1]['easing'] = $easing;
+
+        return (new BrandValidator($h->brand->current(), $h, static fn (): string => 'cccccccc-0000-4000-8000-000000000001'))->validate($brand);
+    };
+
+    expect([$rise['duration'], $rise['easing']])->toBe(['slow', 'brand-out'])
+        ->and(BrandMotions::toConfig($model['motions'])['rise'])->toMatchArray(['duration' => 'slow', 'easing' => 'brand-out'])
+        ->and(BrandMotions::css($model))->toContain('animation: fl-motion-rise var(--fl-motion-duration, var(--fl-duration-slow)) var(--fl-motion-ease, var(--fl-ease-out))')
+        ->and(BrandMotions::fromConfig(['rise' => ['duration' => 'quick', 'easing' => 'brand-up'] + $stored['rise']])[1])->toMatchArray(['duration' => 600, 'easing' => 'cubic-bezier(0.2, 0.8, 0.2, 1)'])
+        ->and($posted('base', 'brand-in-out')['errors'])->toBe([])
+        ->and(array_column($posted('quick', 'brand-up')['errors'], 'path'))->toBe(['brand.motions.1.duration', 'brand.motions.1.easing']);
+});
+
+it('sorts the library by the motion standard\'s classes', function () {
+    expect(BrandMotions::CLASSES)->toBe([
+        'fade-in' => 'entrance', 'rise' => 'entrance', 'drop' => 'entrance', 'slide-in-left' => 'entrance', 'slide-in-right' => 'entrance',
+        'pop' => 'attention', 'zoom-out' => 'entrance', 'blur-in' => 'entrance', 'reveal-up' => 'entrance', 'typing' => 'stepped',
+        'wiggle' => 'attention', 'shake' => 'attention', 'bounce' => 'attention', 'pulse' => 'loop', 'float' => 'loop', 'spin' => 'loop', 'blink' => 'loop',
+    ])
+        ->and(array_keys(BrandMotions::CLASSES))->toBe(array_keys(BrandMotions::LIBRARY));
+});

@@ -162,7 +162,7 @@
                     "position": "absolute",
                     "right": "0",
                     "top": "78px",
-                    "transition": "opacity",
+                    "transition": "auto",
                     "transitionBehavior": "discrete",
                     "transitionDuration": "200",
                     "transitionEase": "out",
