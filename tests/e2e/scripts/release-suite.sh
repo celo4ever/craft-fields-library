@@ -21,7 +21,8 @@
 #
 # A Mac on battery or in Low Power Mode slows the suite enough to miss its timeouts (1.9.4's first gate: WebKit's
 # videos and the editor's budget failed on battery and passed on mains), so the suite refuses one (exit 75); host.log in
-# the run's folder holds the host's power and load at its start and end, however it ends.
+# the run's folder holds the host's power and load at its start and end, however it ends, and host-samples.log the load
+# and the fixture's PHP-FPM workers every 5 s between them.
 #
 # Each Playwright step writes its output to a folder of the run's (FL_E2E_OUTPUT, the config's outputDir), outside the
 # site's synced tree: a step records a trace of every test until its worker stops (gigabytes, thousands of frames),
@@ -103,8 +104,21 @@ host() {
   fi
   echo "$1 $(date +%Y-%m-%dT%H:%M:%S) power: $power, lowpowermode $lpm, load $(uptime | sed 's/.*load averages*: //')" >>"$out/host.log"
 }
+# Every 5 s the load and the fixture's PHP-FPM workers, each with its wait channel: a CP page that stalls in a step is
+# read against a busy or locked worker, or an idle server.
+sampler() {
+  while :; do
+    {
+      echo "== $(date +%H:%M:%S) $(uptime | sed 's/.*load averages*: //')"
+      docker exec "ddev-$name-web" ps -C php-fpm -o pid,stat,etime,time,wchan:24,args 2>&1 | sed 1d
+    } >>"$out/host-samples.log"
+    sleep 5
+  done
+}
 host start
-trap 'host end' EXIT
+sampler </dev/null &
+sampler_pid=$!
+trap 'kill "$sampler_pid" 2>/dev/null; host end' EXIT
 [ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh" >/dev/null && nvm use 26 >/dev/null 2>&1
 
 echo "== the fixture site from clean at ${sha:0:7}, the $mode run =="
