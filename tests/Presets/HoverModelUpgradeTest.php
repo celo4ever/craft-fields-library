@@ -209,8 +209,8 @@ describe('import', function () {
             $shipped = json_decode(file_get_contents(Harness::shippedComponentsDir() . "/{$component}/presets/{$handle}.json"), true, 512, JSON_THROW_ON_ERROR);
             $looks = TemplateLooksUpgrade::upgradeSettings($component, 'default', fl_ink_apply($component, 'default', $h->manager()->byHandle($component, $handle)->settings));
             $looks = RunningTextUpgrade::upgradeSettings($component, 'default', $looks) ?? $looks;
-            // The focus ring and the press are a shipped design change, which no upgrade makes (fl_sc_focus()).
-            $looks = fl_sc_focus($component, $handle, $looks);
+            // The focus ring and the press are a shipped design change, which no upgrade makes (fl_sc_apply()).
+            $looks = fl_sc_apply($component, $handle, $looks);
             // A link style's underline offset was a free token, and a button style's padding a size bundle, until
             // 2.19.0 (FreeTokensUpgrade, BundlesUpgrade).
             expect(array_column($report->items()[$n]['warnings'] ?? [], 'code'))->toBe([PresetManager::W_HOVER_MODEL_UPGRADED, PresetManager::W_STYLE_ICON_UPGRADED, $component === 'link-style' ? PresetManager::W_FREE_TOKENS_LIFTED : PresetManager::W_BUNDLES_EXPANDED], "{$component}/{$handle}")

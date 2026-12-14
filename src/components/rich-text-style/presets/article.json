@@ -29,7 +29,8 @@
                     "marginTop": {
                         "base": "xl",
                         "first": "0"
-                    }
+                    },
+                    "textBalance": "balance"
                 }
             },
             "heading3": {
@@ -39,7 +40,8 @@
                     "marginTop": {
                         "base": "xl",
                         "first": "0"
-                    }
+                    },
+                    "textBalance": "balance"
                 }
             },
             "heading4": {
@@ -50,7 +52,8 @@
                     "marginTop": {
                         "base": "xl",
                         "first": "0"
-                    }
+                    },
+                    "textBalance": "balance"
                 }
             },
             "list": {

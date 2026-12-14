@@ -66,7 +66,8 @@ describe('component hover (P9)', function () {
         $c = fl_ch_cta(['textColor' => ['groupHover' => 'white', 'base' => 'neutral-800', 'hover' => 'black']]);
 
         expect(array_values(array_filter(Compiler::splitTokens($c->get('heading.title')), static fn (string $t): bool => str_contains($t, 'text-') && !str_contains($t, 'font-size') && !str_contains($t, 'fl-text-'))))
-            ->toBe(['text-[var(--fl-neutral-800)]', 'hover:text-black', 'group-hover/fl:text-white']);
+            // The CTA's title balances its lines, as every shipped heading does.
+            ->toBe(['text-[var(--fl-neutral-800)]', 'hover:text-black', 'group-hover/fl:text-white', 'text-balance']);
     });
 
     it('refuses the component hover in a section and a style preset, and accepts it in a module', function () {

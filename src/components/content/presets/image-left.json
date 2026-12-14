@@ -270,7 +270,8 @@
                         "md": "h2"
                     },
                     "textColor": "ink",
-                    "marginBottom": "lg"
+                    "marginBottom": "lg",
+                    "textBalance": "balance"
                 }
             },
             "heading.subtitle": {

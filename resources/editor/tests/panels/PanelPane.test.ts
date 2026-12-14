@@ -183,7 +183,8 @@ describe('PanelPane: empty states and the settings of the selected element (E17,
     expect(heads.length).toBeGreaterThan(3);
     expect(heads.every((head) => head.attributes('aria-expanded') === 'false')).toBe(true);
     expect(wrapper!.findAllComponents(GroupRow)).toHaveLength(0);
-    expect(section('typography').find('.fl-psec__badge').text()).toContain('• 3');
+    // Text style, weight, colour and line balance.
+    expect(section('typography').find('.fl-psec__badge').text()).toContain('• 4');
     await openSection('typography');
     editor.select('heading.subtitle');
     await nextTick();

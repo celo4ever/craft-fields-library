@@ -52,7 +52,8 @@
             "heading.title": {
                 "style": {
                     "textStyle": "h2",
-                    "textColor": "ink-strong"
+                    "textColor": "ink-strong",
+                    "textBalance": "balance"
                 }
             },
             "heading.subtitle": {
@@ -131,7 +132,8 @@
             "name": {
                 "style": {
                     "textStyle": "h3",
-                    "textColor": "ink-strong"
+                    "textColor": "ink-strong",
+                    "textBalance": "balance"
                 }
             },
             "description": {
@@ -274,7 +276,8 @@
             "featuredName": {
                 "style": {
                     "textStyle": "h3",
-                    "textColor": "ink-strong"
+                    "textColor": "ink-strong",
+                    "textBalance": "balance"
                 }
             },
             "featuredDescription": {

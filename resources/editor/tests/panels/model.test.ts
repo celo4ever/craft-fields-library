@@ -206,8 +206,9 @@ describe('buildPanel: sections and groups (E18, E19)', () => {
   it('counts set groups in the section badge and marks set rows', () => {
     const panel = buildPanel(input('hero', 'default', 'heading.title', split));
     const typography = panel.sections.find((section) => section.id === 'typography')!;
-    // Text style, weight and colour: the line height is the Brand text style's (plugin schema 2.13.0).
-    expect(typography.badge).toBe(3);
+    // Text style, weight, colour and line balance: the line height is the Brand text style's (plugin schema 2.13.0).
+    expect(typography.badge).toBe(4);
+    expect((typography.rows.find((row) => row.kind === 'group' && row.group === 'textBalance') as GroupRowModel).value).toBe('balance');
     const textStyle = typography.rows.find((row) => row.kind === 'group' && row.group === 'textStyle') as GroupRowModel;
     expect(textStyle.isSet).toBe(true);
     expect(textStyle.value).toBe('h2');

@@ -39,7 +39,7 @@ it('gives each element of the text its node\'s classes, the stylesheet\'s look u
 
     expect(fl_rts_classes($x, '//div[@id="r"]/div'))->toBe(['fl-text-body-md', 'text-[var(--fl-ink-body)]'])
         ->and(fl_rts_classes($x, '//div[@id="r"]/div/p[1]'))->toBe(['first:mt-0', 'mt-[var(--fl-spacing-md)]'])
-        ->and(fl_rts_classes($x, '//h2'))->toBe(['first:mt-0', 'fl-text-h2', 'mt-[var(--fl-spacing-xl)]', 'text-[var(--fl-ink-strong)]'])
+        ->and(fl_rts_classes($x, '//h2'))->toBe(['first:mt-0', 'fl-text-h2', 'mt-[var(--fl-spacing-xl)]', 'text-[var(--fl-ink-strong)]', 'text-balance'])
         ->and(fl_rts_classes($x, '//div[@id="r"]/div/ul'))->toBe(['first:mt-0', 'list-disc', 'mt-[var(--fl-spacing-md)]', 'ps-[1.5em]'])
         ->and(fl_rts_classes($x, '//li/ul'))->toBe(['list-disc', 'mt-[var(--fl-spacing-xs)]', 'ps-[1.5em]'])
         ->and(fl_rts_classes($x, '//ol'))->toBe(['first:mt-0', 'list-decimal', 'mt-[var(--fl-spacing-md)]', 'ps-[1.5em]'])

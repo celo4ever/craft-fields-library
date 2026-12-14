@@ -311,7 +311,8 @@
                         "md": "display"
                     },
                     "textColor": "white",
-                    "marginBottom": "sm"
+                    "marginBottom": "sm",
+                    "textBalance": "balance"
                 }
             },
             "heading.subtitle": {

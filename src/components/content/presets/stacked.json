@@ -258,7 +258,8 @@
                         "md": "h2"
                     },
                     "textColor": "ink",
-                    "marginBottom": "md"
+                    "marginBottom": "md",
+                    "textBalance": "balance"
                 }
             },
             "heading.subtitle": {

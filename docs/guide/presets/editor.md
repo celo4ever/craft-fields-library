@@ -41,7 +41,7 @@ The panel groups the settings into sections, and shows only the ones that make s
 
 To find a setting without knowing its section, type its name in **Search properties**, under the element's name. Type `padding` and only the padding shows. Type `colour` or `color` and you get every colour the element takes, from its text to its border, each in its section and already open. Two words narrow it down: `border color`. The search stays as you select other elements, so you can compare one setting across them. **Escape** clears it and gives the panel back as it was. When the element's style preset sets what you looked for, as a button's background, the panel says so.
 
-- **Typography**: text style, text size, weight, italic, colour, alignment, line height, letter spacing and case, then **Underline**, **Text flow** (wrapping, line balance, truncation, the number of lines shown and word breaks) and, on a list, **Lists**.
+- **Typography**: text style, text size, weight, italic, colour, alignment, line height, letter spacing and case, then **Underline**, **Text flow** (wrapping, line balance, truncation, the number of lines shown and word breaks) and, on a list, **Lists**. The shipped presets set **Line balance** to **Balance** on every heading, so a title's lines come out of even length.
 - **Spacing**: padding and margin.
 - **Flex / Grid** and **Layout**: how an element lays out its children (flex or grid, its columns, rows, flow and alignment), its width, height and size, and how its overflow scrolls or clips.
 - **Position**: how an element is placed, static, relative, absolute, fixed or sticky, its insets from each side, its stack order and whether it isolates what's inside it.

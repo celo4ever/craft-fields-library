@@ -101,8 +101,9 @@ it('upgrades a stored preset in the migration as an import does: the upgrades ev
     $migrated = SettingsUpgrades::apply('carousel', $old['variant'], TemplateLooks::upgrade($stored))['settings'];
 
     expect($migrated['nodes']['controls.prev']['style']['bgColor'])->toBe(['base' => 'white/75', 'hover' => 'white'])
-        // The arrows' focus ring since then is a shipped design change, which no upgrade makes (fl_sc_focus()).
-        ->and(fl_tl_canonical('carousel', $old['variant'], fl_sc_focus('carousel', 'standard', $migrated)))->toBe(fl_tl_canonical('carousel', $shipped['variant'], $shipped['settings']));
+        // The arrows' focus ring and the balanced heading since then are shipped design changes, which no upgrade
+        // makes (fl_sc_apply()).
+        ->and(fl_tl_canonical('carousel', $old['variant'], fl_sc_apply('carousel', 'standard', $migrated)))->toBe(fl_tl_canonical('carousel', $shipped['variant'], $shipped['settings']));
 });
 
 it('runs as the 2.19.0 migration, which the plugin declares, refusing to go down', function () {

@@ -49,7 +49,8 @@
             "heading.title": {
                 "style": {
                     "textStyle": "h2",
-                    "textColor": "ink"
+                    "textColor": "ink",
+                    "textBalance": "balance"
                 }
             },
             "heading.subtitle": {
@@ -128,7 +129,8 @@
                     "position": "absolute",
                     "right": "0",
                     "bottom": "0",
-                    "left": "0"
+                    "left": "0",
+                    "textBalance": "balance"
                 }
             },
             "button": {
