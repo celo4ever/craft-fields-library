@@ -2,6 +2,13 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
+## 1.9.4 — 2026-12-14
+
+A preset's transitions run only for visitors who don't ask for reduced motion. Build your site's CSS after updating: until you do, no preset transition runs.
+
+- **A visitor who asks for reduced motion sees a preset's changes at once.** A hover look, a panel that opens and the nav that hides as the page scrolls ran their preset's transition whatever the visitor's system asked. They now run only for visitors who don't ask for reduced motion (WCAG 2.3.3), as the **Appearing** look and **Hide after** already did. See [Hover](../presets/hover.md).
+- **Build your site's CSS after updating.** The transitions' classes changed, so until `npm run build` runs, no preset transition runs at all, and `css/verify` lists the classes your CSS lacks. See [After updating the plugin](../getting-started/deploying.md#after-updating-the-plugin).
+
 ## 1.9.3 — 2026-12-13
 
 An import says how a Figma link keeps its underline, an icon from a Figma team library imports with its drawing, and a Figma webhook whose check fails for a moment is retried.
