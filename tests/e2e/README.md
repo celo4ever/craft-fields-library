@@ -110,7 +110,9 @@ preset, behave the same in every engine, so they run in Chromium only.
 split, the write specs between `scripts/db.sh snapshot` and `restore`, and `browser-<sha>.json` beside the test
 sites. `release-suite.sh --full` runs every spec in every engine, about three hours: the weekly run, whose failures
 go to the roadmap, and which no release waits on. A failure Playwright's own build causes, not the plugin, is listed
-with its cause in `known-failures.json`.
+with its cause in `known-failures.json`. The suite refuses a Mac on battery or in Low Power Mode (exit 75), which slow
+it enough to miss its timeouts, and writes the host's power and load at a run's start and end to `host.log` in its run
+folder.
 
 ## Google Fonts from a copy on the disk
 

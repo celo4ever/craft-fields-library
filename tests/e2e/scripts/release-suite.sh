@@ -19,6 +19,10 @@
 # reported with them. The result is browser-<sha>.json beside the test sites, with its mode, which bin/release reads;
 # the exit code is 1 when a spec still fails.
 #
+# A Mac on battery or in Low Power Mode slows the suite enough to miss its timeouts (1.9.4's first gate: WebKit's
+# videos and the editor's budget failed on battery and passed on mains), so the suite refuses one (exit 75); host.log in
+# the run's folder holds the host's power and load at its start and end, however it ends.
+#
 # Usage: FL_E2E_SITE_ROOT=/path/to/fields-library-e2e tests/e2e/scripts/release-suite.sh [--full]   (on the host, at the candidate)
 set -uo pipefail
 mode=gate
@@ -27,6 +31,16 @@ case "${1:-}" in
   --full) mode=full ;;
   *) echo "usage: release-suite.sh [--full]" >&2; exit 64 ;;
 esac
+if command -v pmset >/dev/null; then
+  batt="$(pmset -g batt)"
+  case "${batt%%$'\n'*}" in
+    *"'AC Power'"*) ;;
+    *) echo "The Mac is on battery: plug it in. On battery the suite runs slow enough to miss its timeouts (pmset -g batt)." >&2; exit 75 ;;
+  esac
+  if [[ "$(pmset -g)" =~ lowpowermode[[:space:]]+1 ]]; then
+    echo "Low Power Mode is on: turn it off (System Settings › Battery, or sudo pmset -a lowpowermode 0). It slows the suite the same way." >&2; exit 75
+  fi
+fi
 e2e="$(cd "$(dirname "$0")/.." && pwd)"
 plugin="$(cd "$e2e/../.." && pwd)"
 site_root="${FL_E2E_SITE_ROOT:?set FL_E2E_SITE_ROOT to the E2E fixture site checkout}"
@@ -72,6 +86,20 @@ base="https://$name.ddev.site"
 # Each run its own folder, so a run again at the same commit never reads an earlier run's reports.
 out="$sites/browser-$sha/$(date +%Y%m%d-%H%M%S)-$mode"
 mkdir -p "$out"
+# One line of the host's power and load: where pmset is missing (not macOS), its power is unknown.
+host() {
+  local power=unknown lpm=unknown batt
+  if command -v pmset >/dev/null; then
+    batt="$(pmset -g batt)"
+    batt="${batt%%$'\n'*}"
+    power="${batt#*\'}"
+    power="${power%%\'*}"
+    [[ "$(pmset -g)" =~ lowpowermode[[:space:]]+([01]) ]] && lpm="${BASH_REMATCH[1]}"
+  fi
+  echo "$1 $(date +%Y-%m-%dT%H:%M:%S) power: $power, lowpowermode $lpm, load $(uptime | sed 's/.*load averages*: //')" >>"$out/host.log"
+}
+host start
+trap 'host end' EXIT
 [ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh" >/dev/null && nvm use 26 >/dev/null 2>&1
 
 echo "== the fixture site from clean at ${sha:0:7}, the $mode run =="
