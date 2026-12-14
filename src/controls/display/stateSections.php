@@ -17,6 +17,8 @@ return [
     'activeTab' => ['transition'],
     // A control's focus is timed like a hover; an error or a disabled look shows at once.
     'focus' => ['transition'],
+    'itemFocus' => ['transition'],
+    'styleFocus' => ['transition'],
     'fieldFocus' => ['transition'],
     // A press is timed like a hover.
     'pressed' => ['transition'],

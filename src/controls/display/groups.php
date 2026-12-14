@@ -72,7 +72,7 @@ return [
     'textWrap' => ['help' => 'No wrap keeps each line whole, however narrow the box; a line break still starts a new one.'],
     'overflowX' => ['help' => 'Auto lets the content scroll sideways when it is wider than the element, such as a row of cards on phones.'],
     'outlineWidth' => ['help' => 'A line drawn over the edge of the content, taking no room, like a Figma stroke inside a frame.'],
-    'outlineInset' => ['help' => 'How far inside the box the outline is drawn: its own width puts it just inside the edge.'],
+    'outlineInset' => ['help' => 'Where the outline is drawn: inside the box, its own width putting it just inside the edge, or outside it with a gap, as a focus ring.'],
     'stroke' => ['help' => 'A line inside the edge on the sides you choose, taking no room, like a Figma stroke on some sides or under a pixel. It is drawn under the content, over the background.'],
     'flexGrow' => ['help' => 'Grow takes the free space; Fill shares it evenly with siblings.'],
     'flexShrink' => ['help' => 'Keeps the element at its own size when space runs out.'],

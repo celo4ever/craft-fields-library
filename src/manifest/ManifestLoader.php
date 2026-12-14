@@ -26,7 +26,8 @@ use celo4ever\fieldslibrary\manifest\fragments\VideoFragment;
 // only registry groups, in base order. A group marked '?' ('?textStyle', '+?textStyle') is one only some
 // registries have, as the Figma text styles exist only while the Brand has Figma foundations (J3): it is left
 // out where the registry lacks it, as the profiles leave it out, instead of failing as an unknown group.
-// The registry's universal groups (P8: visibility) are appended to every node that allows any group.
+// The registry's universal groups (P8: visibility) are appended to every node that allows any group, and after its own
+// groups the focus ring's (Registry::FOCUS_RING_GROUPS) to every node a visitor can focus (WCAG 2.4.7).
 //
 // Fragment-declared toggles join the component's toggles unless the manifest declares that name itself,
 // in which case the manifest's definition wins; the first fragment declaration wins among fragments.
@@ -38,7 +39,8 @@ use celo4ever\fieldslibrary\manifest\fragments\VideoFragment;
 // new preset starts with on a node (ComponentDefinition::initialSettings()), the look a template would
 // otherwise draw itself; its groups must be the node's. 'item' marks
 // a node that hovers as one, a list's item or a card (P10): the nodes inside it may use the item hover, and the
-// renderer gives it system.itemGroup when they do. 'display' declares the layout its template always draws it with
+// renderer gives it system.itemGroup when they do. 'focusable' marks a node its template or runtime puts in the tab
+// order by a tabindex (a tab panel, a scroll area), which takes the focus look and the ring's groups as a button does. 'display' declares the layout its template always draws it with
 // (a containerDisplay value: the button fragment's inline flex row, P13), which the editor reads as the node's own
 // containerDisplay while its settings leave it unset, so the controls that layout takes (the gap) show; a template
 // that only makes a node flex for itself declares nothing, and offers none of them (P11).
@@ -88,7 +90,7 @@ final class ManifestLoader
 
     private const CRAFT_KEYS = ['entryType', 'engine', 'presetField', 'global'];
 
-    private const NODE_KEYS = ['id', 'label', 'tag', 'profile', 'controls', 'hidden', 'initial', 'background', 'item', 'field', 'styleRef', 'defaultStyle', 'sample', 'viewport', 'display', 'children'];
+    private const NODE_KEYS = ['id', 'label', 'tag', 'profile', 'controls', 'hidden', 'initial', 'background', 'item', 'field', 'focusable', 'styleRef', 'defaultStyle', 'sample', 'viewport', 'display', 'children'];
 
     private const INITIAL_KEYS = ['style', 'extra'];
 
@@ -868,6 +870,7 @@ final class ManifestLoader
             'background' => $this->bool($spec['background'] ?? false, "{$path}.background"),
             'item' => $this->bool($spec['item'] ?? false, "{$path}.item"),
             'field' => $this->bool($spec['field'] ?? false, "{$path}.field"),
+            'focusable' => $this->bool($spec['focusable'] ?? false, "{$path}.focusable"),
             'styleRef' => $styleRef,
             'defaultStyle' => $defaultStyle,
             'sample' => $sample,
@@ -944,8 +947,8 @@ final class ManifestLoader
     }
 
     // Pre:  $spec is the raw node; $tag its validated tag (null if invalid)
-    // Post: returns [profile name or null, allowed groups] per the rules in the class comment (the universal
-    //       groups last, unless already allowed); the profile
+    // Post: returns [profile name or null, allowed groups] per the rules in the class comment (the focus ring's groups
+    //       then the universal groups last, unless already allowed); the profile
     //       is null when it was only defaulted from the tag, the registry lacks it and 'controls' is an
     //       explicit list; records errors
     private function allowedGroups(?string $tag, array $spec, string $path): array
@@ -1025,7 +1028,10 @@ final class ManifestLoader
             return [$profile, []];
         }
 
-        return [$profile, array_values(array_unique([...$allowed, ...$this->registry->universalGroups()]))];
+        $focusable = $tag !== null && Registry::takesControlState('focus', (string) $profile, $tag, ($spec['focusable'] ?? false) === true);
+        $ring = $focusable ? array_filter(Registry::FOCUS_RING_GROUPS, fn (string $g): bool => $this->registry->group($g) !== null) : [];
+
+        return [$profile, array_values(array_unique([...$allowed, ...$ring, ...$this->registry->universalGroups()]))];
     }
 
     // Pre:  $samples are the normalized samples

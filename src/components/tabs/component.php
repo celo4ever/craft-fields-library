@@ -126,7 +126,7 @@ return [
                                                     ],
                                                 ],
                                                 [
-                                                    'id' => 'panel', 'label' => 'Panel', 'tag' => 'div', 'initial' => ['style' => ['opacity' => ['starting' => '0']]],
+                                                    'id' => 'panel', 'label' => 'Panel', 'tag' => 'div', 'focusable' => true, 'initial' => ['style' => ['opacity' => ['starting' => '0']]],
                                                     'children' => [
                                                         ['use' => 'image', 'id' => 'media', 'label' => 'Image', 'sample' => 'tabImage', 'video' => true, 'animation' => true],
                                                         [

@@ -114,7 +114,7 @@ it('marks the question open, what sits in it following it, and the answer panel 
 it('styles the question with the link profile and no style preset', function () {
     foreach (fl_faqs()->variantNames() as $variant) {
         expect(fl_faqs()->node($variant, 'question'))->toMatchArray(['tag' => 'button', 'profile' => 'link', 'controls' => null, 'styleRef' => null, 'defaultStyle' => false])
-            ->and(fl_faqs()->allowedGroups($variant, 'question'))->toBe(fl_mf_with_universal([...fl_mf_registry()->profile('link')]));
+            ->and(fl_faqs()->allowedGroups($variant, 'question'))->toBe(fl_mf_focusable([...fl_mf_registry()->profile('link')]));
     }
 });
 

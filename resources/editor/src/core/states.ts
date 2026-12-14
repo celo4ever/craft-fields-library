@@ -20,14 +20,23 @@ export const NOT_FIRST = 'notFirst';
 /** The state key of the look of a node inside an even item (`Registry::IN_EVEN`, docs/specs/TIMELINE.md). */
 export const IN_EVEN = 'inEven';
 
-/** The states a node takes from the item around it (`Registry::ITEM_STATES`): its hover and its even position. */
-export const ITEM_STATES: ReadonlyArray<string> = Object.freeze([ITEM_HOVER, IN_EVEN]);
+/** The state key of the item focus (`Registry::ITEM_FOCUS`), the item hover's keyboard twin: the item, or anything in it, has the focus. */
+export const ITEM_FOCUS = 'itemFocus';
+
+/** The states a node takes from the item around it (`Registry::ITEM_STATES`): its hover, its focus and its even position. */
+export const ITEM_STATES: ReadonlyArray<string> = Object.freeze([ITEM_HOVER, ITEM_FOCUS, IN_EVEN]);
 
 /** The state key of the style hover (`Registry::STYLE_HOVER`, P13): inside a button or link style, the button's hover. */
 export const STYLE_HOVER = 'styleHover';
 
+/** The state key of the style focus (`Registry::STYLE_FOCUS`), the style hover's keyboard twin: the button's keyboard focus. */
+export const STYLE_FOCUS = 'styleFocus';
+
+/** The states a style's elements take from the button or link it dresses (`Registry::STYLE_STATES`). */
+export const STYLE_STATES: ReadonlyArray<string> = Object.freeze([STYLE_HOVER, STYLE_FOCUS]);
+
 /** The states whose appearance values a styled node keeps (`Registry::CONTAINER_STATES`). */
-export const CONTAINER_STATES: ReadonlyArray<string> = Object.freeze([ITEM_HOVER, COMPONENT_HOVER]);
+export const CONTAINER_STATES: ReadonlyArray<string> = Object.freeze([ITEM_HOVER, ITEM_FOCUS, COMPONENT_HOVER]);
 
 /** The states under which a styled node may take another style preset, stateRefs (`Registry::REF_STATES`). */
 export const REF_STATES: ReadonlyArray<string> = Object.freeze([...CONTAINER_STATES, NOT_FIRST]);

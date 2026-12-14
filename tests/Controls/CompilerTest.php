@@ -514,6 +514,8 @@ describe('conformance fixture (tests/fixtures/compile-vocabulary.json)', functio
         expect($cases)->toBe([
             "stateRefs: itemHover gives the preset's appearance under its prefix, without its other groups" => 'text-white group-hover/item:text-[var(--fl-primary-50)]',
             'stateRefs: md:itemHover puts the breakpoint before the state' => 'text-white md:group-hover/item:text-[var(--fl-primary-50)]',
+            "stateRefs: itemFocus gives the preset's appearance under its prefix, without its other groups" => 'text-white group-focus-within/item:text-[var(--fl-primary-50)]',
+            'stateRefs: md:itemFocus puts the breakpoint before the state' => 'text-white md:group-focus-within/item:text-[var(--fl-primary-50)]',
             "stateRefs: groupHover gives the preset's appearance under its prefix, without its other groups" => 'text-white group-hover/fl:text-[var(--fl-primary-50)]',
             'stateRefs: md:groupHover puts the breakpoint before the state' => 'text-white md:group-hover/fl:text-[var(--fl-primary-50)]',
             "stateRefs: notFirst gives the preset's appearance under its prefix, without its other groups" => 'text-white not-first:text-[var(--fl-primary-50)]',

@@ -15,7 +15,7 @@ Set a value here as you would on **Base**. It applies while the pointer is over 
 
 The first hover value you set also adds a transition, so the change animates instead of jumping. The transition covers all properties, over 200 ms. Change it in the **Transition** section, with **Transition**, **Duration**, **Easing** and **Delay**. A visitor who asks their system for reduced motion sees every change at once: the transition runs only for the others.
 
-A button has three more tabs, **Focus**, **Disabled** and **Pressed**, for its look while it has the keyboard focus, is turned off or is being pressed. A form's fields have states of their own too. A tab of the Tabs block has **Active**, its look while its panel shows, and so do the buttons of the Pricing block's billing switch, while their prices show. A carousel's dot has **Current slide**, its look while its slide is in view.
+A button or a link has three more tabs, **Focus**, **Disabled** and **Pressed**, for its look while it has the keyboard focus, is turned off or is being pressed. So does every button and link of a block, such as a tab of the Tabs block or a table of contents link. Scale, rotation and movement change there too, so a button can shrink a little while it's pressed. A form's fields have states of their own too. A tab of the Tabs block has **Active**, its look while its panel shows, and so do the buttons of the Pricing block's billing switch, while their prices show. A carousel's dot has **Current slide**, its look while its slide is in view.
 
 Other elements have a tab for each look the page's script gives them: **Open** on a FAQ's question or the nav's menu button, **Paused** on a pause control, **Scrolled** and **Hidden on scroll** on the nav, **Ended** on a countdown and **Current** on a table of contents link. Each tab shows only on the elements that take it, and [The runtime](../reference/runtime.md) describes what sets each look.
 
@@ -36,6 +36,16 @@ So a card's image can zoom when the visitor points anywhere on the card, or a He
 ## Buttons on a hovered card
 
 A button or a link takes its whole look from its style preset, as [Style presets](style-presets.md) explains, so you don't recolour it on a card's hover. You swap its style instead. Under **The item** or **The component**, **Style preset while hovered** gives it another style while its card or block is hovered. For example, a dark button can turn light when the visitor points at its card. **Keep its own style** leaves it as it is.
+
+## Keyboard focus
+
+A visitor who moves through the page with the Tab key sees the **Focus** look of the element they reach, so give each hover look its focus look:
+
+- **Focus** › **This element** styles a button or a link while it has the keyboard focus. Every element a visitor can focus has **Outline style**, **Outline width**, **Outline offset** and **Outline colour** to draw a focus ring, and **Outline offset** puts the ring inside the box or outside it with a gap. Unlike a shadow, an outline stays visible in a system's high-contrast mode.
+- **Focus** › **The item** styles an element while its card, or anything in the card, has the focus, as **Hover** › **The item** does for the pointer. A button there takes **Style preset while focused**.
+- In a button or link style, **Focus** › **The button** (or **The link**) moves or colours the style's icon while the button has the keyboard focus, as **Hover** › **The button** does.
+
+A hover animation plays on the keyboard focus too.
 
 ## Hover animations
 

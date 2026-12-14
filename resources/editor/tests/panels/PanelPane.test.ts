@@ -464,7 +464,8 @@ describe('PanelPane: Activates on, This element | The component (P9 §2.4)', () 
 describe('PanelPane: the Active tab of a tabs component (docs/specs/TABS.md)', () => {
   it('offers Active on a tab and on what its tab holds, worded for the open tab and how to open another', async () => {
     const { view } = await mountPanel('tabs', 'underline', 'tab');
-    expect(wrapper!.findAll('.fl-panel__state').map((button) => button.text())).toEqual(['Base', 'Hover', 'Active']);
+    // A tab is a <button>: it takes Focus and Pressed by its element, whatever its profile.
+    expect(wrapper!.findAll('.fl-panel__state').map((button) => button.text())).toEqual(['Base', 'Hover', 'Active', 'Focus', 'Pressed']);
     await wrapper!.find('.fl-panel__state[data-state="active"]').trigger('click');
     expect(view.state).toBe('active');
     expect(wrapper!.find('[data-fl-state-note]').text()).toBe('Active values apply while this element is open; the preview shows them. Click a tab in the preview to open it.');

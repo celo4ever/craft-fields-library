@@ -161,6 +161,11 @@ export interface ManifestNode {
   readonly item: boolean;
   /** The node is a form field: the parts inside it may use the field states. Absent in a manifest exported before it. */
   readonly field?: boolean;
+  /**
+   * The node's template or runtime puts it in the tab order by a tabindex (a tab panel, a scroll area): it takes the
+   * focus look and the ring's groups. Absent in a manifest exported before it.
+   */
+  readonly focusable?: boolean;
   readonly styleRef: ReadonlyArray<string> | null;
   readonly defaultStyle: boolean;
   readonly sample: string | null;

@@ -179,7 +179,7 @@ interface Fragment {
 
 A fragment's optional `serverNodes` lists nodes whose markup depends on their own compiled classes. The loader adds them to the manifest's `editor.serverNodes`, after the manifest's own. Its optional `previewStates` join the manifest's `editor.previewStates` the same way.
 
-A node may be marked `field` (a form field, like `item` for a card), so the parts inside it may use the field states. A preview state may name `states`, the edit states whose editing turns it on, as `reveals` names the nodes whose selection does.
+A node may be marked `field` (a form field, like `item` for a card), so the parts inside it may use the field states. A node its template or runtime puts in the tab order by a `tabindex` (a tab panel, a scroll area) is marked `focusable`, so it takes the Focus look and the focus ring's groups as a button or a link does; `tests/Render/FocusAndPressTest.php` refuses a render whose element with a tabindex of 0 or more belongs to a node that takes no focus. A preview state may name `states`, the edit states whose editing turns it on, as `reveals` names the nodes whose selection does.
 
 | Fragment | What it covers |
 |---|---|

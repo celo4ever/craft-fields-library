@@ -161,7 +161,7 @@ describe('useViewStore: the edit state (P9 §2.4)', () => {
       ['base', 'Base', []],
       ['hover', 'Hover', ['This element', 'The item', 'The component', 'The section']],
     ]);
-    expect(view.states.map((st) => st.key)).toEqual(['base', 'hover', 'itemHover', 'groupHover', 'styleHover', 'active', 'activeTab', 'focus', 'fieldFocus', 'invalid', 'fieldInvalid', 'disabled', 'pressed', 'first', 'last', 'notFirst', 'even', 'inEven', 'currentSlide', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current', 'loop']);
+    expect(view.states.map((st) => st.key)).toEqual(['base', 'hover', 'itemHover', 'groupHover', 'styleHover', 'active', 'activeTab', 'focus', 'itemFocus', 'styleFocus', 'fieldFocus', 'invalid', 'fieldInvalid', 'disabled', 'pressed', 'first', 'last', 'notFirst', 'even', 'inEven', 'currentSlide', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current', 'loop']);
     expect(view.setTab('groupHover')).toBe(false);
     expect(view.setTab('nope')).toBe(false);
     expect(view.setTab('hover')).toBe(true);
@@ -169,6 +169,23 @@ describe('useViewStore: the edit state (P9 §2.4)', () => {
     editor.select('heading.title');
     expect(view.state).toBe('hover');
     expect(view.stateTab.key).toBe('hover');
+  });
+
+  it('adds the Focus tab only where the element takes one of its states: inside an item, below a style\'s root, a button by its element', () => {
+    const tabKeys = (view: { stateTabs: ReadonlyArray<{ key: string }> }): string[] => view.stateTabs.map((tab) => tab.key);
+    const feature = setupStores(shipped('feature', 'feature-grid'));
+    feature.editor.select('featureTitle');
+    expect(tabKeys(feature.view)).toEqual(['base', 'hover', 'focus', 'even']);
+    expect(feature.view.setTab('focus')).toBe(true);
+    expect(feature.view.stateChoices.map((choice) => choice.state)).toEqual(['itemFocus']);
+    feature.editor.select('heading.title');
+    expect(tabKeys(feature.view), 'a heading outside the cards takes no focus').toEqual(['base', 'hover']);
+    const style = setupStores(shipped('button-style', 'primary'));
+    style.editor.select('icon');
+    expect(tabKeys(style.view)).toContain('focus');
+    const tabs = setupStores(shipped('tabs', 'underline'));
+    tabs.editor.select('tab');
+    expect(tabKeys(tabs.view), 'a tab is a button, focused and pressed by its element').toEqual(['base', 'hover', 'active', 'focus', 'pressed']);
   });
 
   it('offers the choice on a module element and remembers it per element until its first value', () => {

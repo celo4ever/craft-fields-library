@@ -149,8 +149,11 @@ const FL_RDT_STATEFUL = ['motion', 'textColor', 'textDecorationColor', 'placehol
 // inside, besides the position states' spacing and borders (and translateX, beside its hover and runtime states).
 const FL_RDT_EVEN_STATEFUL = ['flexDirection', 'justifyContent', 'alignItems', 'alignSelf', 'order', 'colStart', 'textAlign', 'insetAll', 'insetY', 'insetX', 'top', 'right', 'bottom', 'left'];
 
-// P15: a control's pointer events are off while it is disabled, and a carousel's viewport takes its pressed cursor.
-const FL_RDT_OWN_STATES = ['pointerEvents' => ['disabled'], 'cursor' => ['pressed']];
+// P15: a control's pointer events are off while it is disabled, and a carousel's viewport takes its pressed cursor. A
+// button shrinks while pressed, and a control's icon may move on its keyboard focus as on its hover (the motion
+// standard's press and focus): the transforms take Focus and Pressed, and a link's underline colour takes Focus as it
+// takes Hover.
+const FL_RDT_OWN_STATES = ['pointerEvents' => ['disabled'], 'cursor' => ['pressed'], 'scale' => ['focus', 'pressed'], 'rotate' => ['focus', 'pressed'], 'translateX' => ['focus', 'pressed'], 'translateY' => ['focus', 'pressed'], 'textDecorationColor' => ['focus']];
 
 // The runtime states (P15): every group that takes the hover, and the display, CSS visibility, grid rows and pointer
 // events a panel closes or appears with.
@@ -554,7 +557,7 @@ it('makes visibility the only range group, and gives every node its placement, o
         ->and($groups['visibility']['values'])->toBe([['value' => 'visible', 'class' => ''], ['value' => 'hidden', 'class' => 'hidden!']])
         ->and([$groups['visibility']['section'], $groups['visibility']['widget'], $groups['visibility']['responsive'], $groups['visibility']['states']])->toBe(['visibility', 'visibility', true, []])
         ->and($groups['opacity']['section'])->toBe('visibility')
-        ->and($groups['opacity']['states'])->toBe(['hover', 'itemHover', 'groupHover', 'styleHover', 'active', 'activeTab', 'focus', 'fieldFocus', 'invalid', 'fieldInvalid', 'disabled', 'pressed', 'currentSlide', ...FL_RDT_RUNTIME_STATES]);
+        ->and($groups['opacity']['states'])->toBe(['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'active', 'activeTab', 'focus', 'fieldFocus', 'invalid', 'fieldInvalid', 'disabled', 'pressed', 'currentSlide', ...FL_RDT_RUNTIME_STATES]);
 });
 
 it('makes the border width a box-model domain: borderWidth on every side, a group per axis and side (J8 S4)', function () {
@@ -667,7 +670,7 @@ it('marks the appearance, fixed and stateful groups', function () {
             expect($groups[$name]['states'])->toBe(['even', 'inEven'], $name);
             continue;
         }
-        $hover = in_array($name, ['outlineWidth', 'outlineInset', 'outlineStyle', 'placeholderColor', 'cursor', ...FL_RDT_RUNTIME_ONLY], true) ? [] : ['hover', 'itemHover', 'groupHover', 'styleHover', 'active', 'activeTab'];
+        $hover = in_array($name, ['outlineWidth', 'outlineInset', 'outlineStyle', 'placeholderColor', 'cursor', ...FL_RDT_RUNTIME_ONLY], true) ? [] : ['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'active', 'activeTab'];
         $runtime = $hover !== [] || in_array($name, FL_RDT_RUNTIME_ONLY, true) ? FL_RDT_RUNTIME_STATES : [];
         expect($groups[$name]['states'])->toBe([...$hover, ...(FL_RDT_OWN_STATES[$name] ?? []), ...(in_array($name, FL_RDT_FORM_STATEFUL, true) ? [...FL_RDT_FORM_STATES, ...($name === 'placeholderColor' ? [] : ['pressed'])] : []), ...(in_array($name, FL_RDT_CURRENT_SLIDE_STATEFUL, true) ? ['currentSlide'] : []), ...$runtime, ...($name === 'pointerEvents' ? ['loop'] : []), ...($name === 'translateX' ? ['even', 'inEven'] : [])], $name);
     }
@@ -973,6 +976,8 @@ it('declares breakpoints, states and system bundles as the contract specifies', 
         ['key' => 'active', 'prefix' => 'data-active:', 'label' => 'Active'],
         ['key' => 'activeTab', 'prefix' => 'in-data-active:', 'label' => 'Inside the active tab'],
         ['key' => 'focus', 'prefix' => 'focus-visible:', 'label' => 'Focus'],
+        ['key' => 'itemFocus', 'prefix' => 'group-focus-within/item:', 'label' => 'Item focus'],
+        ['key' => 'styleFocus', 'prefix' => 'group-focus-visible/style:', 'label' => 'Style focus'],
         ['key' => 'fieldFocus', 'prefix' => 'group-focus-within/field:', 'label' => 'Field focus'],
         ['key' => 'invalid', 'prefix' => 'aria-[invalid=true]:', 'label' => 'Error'],
         ['key' => 'fieldInvalid', 'prefix' => 'group-has-[[aria-invalid=true]]/field:', 'label' => 'Field error'],
@@ -1108,4 +1113,28 @@ it('compiles the text box and width groups (textAlignY, textWrap, minHeight) to 
 
     expect($compiler->compileNode(['style' => ['textAlignY' => ['lg' => 'center'], 'textWrap' => 'nowrap', 'minHeight' => ['lg' => '85px']]]))->toBe('lg:content-center whitespace-nowrap lg:min-h-[85px]')
         ->and($compiler->compileNode(['style' => ['textAlignY' => ['base' => 'bottom', 'md' => 'top'], 'textWrap' => ['base' => 'nowrap', 'lg' => 'wrap']]]))->toBe('content-end md:content-start whitespace-nowrap lg:whitespace-normal');
+});
+
+it('lets a button shrink to 97 % while pressed and an outline sit outside the box, as a focus ring does (the motion standard)', function () {
+    $groups = fl_rdt_sources()['groups'];
+    $classes = static fn (string $name): array => array_column($groups[$name]['values'], 'class', 'value');
+
+    expect($classes('scale')['97'])->toBe('scale-97')
+        ->and(array_slice($classes('outlineInset'), 4, null, true))->toBe(['out-thin' => 'outline-offset-1', 'out-medium' => 'outline-offset-2', 'out-thick' => 'outline-offset-4'])
+        ->and($groups['outlineInset']['label'])->toBe('Outline offset');
+});
+
+it('plays every hover animation on the keyboard focus too (WCAG 2.4.7, the motion standard)', function () {
+    $groups = fl_rdt_sources()['groups'];
+
+    foreach (['hoverEffect', 'linkHoverEffect'] as $name) {
+        foreach ($groups[$name]['values'] as $entry) {
+            $tokens = preg_split('/\s+/', $entry['class'], -1, PREG_SPLIT_NO_EMPTY);
+            foreach ($tokens as $token) {
+                if (str_starts_with($token, 'hover:')) {
+                    expect(in_array('focus-visible:' . substr($token, strlen('hover:')), $tokens, true))->toBeTrue("{$name}.{$entry['value']}: {$token}");
+                }
+            }
+        }
+    }
 });

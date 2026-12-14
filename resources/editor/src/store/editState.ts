@@ -11,8 +11,8 @@
 import { splitTokens } from '../core/compile';
 import { COMPONENT_HOVER, allowsComponentHover, allowsStyleHover, stateValues } from '../core/componentHover';
 import { ITEM_STATES } from '../core/states';
-import { CONTROL_STATES, FIELD_STATES } from '../core/formStates';
-import { POSITION_STATES, STYLE_HOVER } from '../core/states';
+import { CONTROL_STATES, FIELD_STATES, takesControlState } from '../core/formStates';
+import { POSITION_STATES, STYLE_STATES } from '../core/states';
 import { isTabsState } from '../core/tabs';
 import { isRuntimeState } from '../core/runtimeStates';
 import { hasStateVariant } from '../core/extraConflicts';
@@ -44,7 +44,7 @@ export interface ChoiceContext {
   readonly category: string;
   /** The first node of the edited variant, or null. */
   readonly rootId: string | null;
-  readonly node: Pick<FlatNode, 'id'> & Partial<Pick<FlatNode, 'profile'>> | null;
+  readonly node: Pick<FlatNode, 'id'> & Partial<Pick<FlatNode, 'profile' | 'tag' | 'focusable'>> | null;
   /** The node's own settings, or undefined when it sets nothing. */
   readonly settings: NodeSettings | undefined;
   /** The active look's states the node may take (manifest `editor.tabs`, `editor.active`, J6); none when absent. */
@@ -124,9 +124,10 @@ export function holdsState(settings: NodeSettings | undefined, state: string, re
  *       root's own hover already is the component's, and `group-hover` never styles the group's own element);
  *       a root that holds component hover values keeps the choice, so they can be moved to This element. A runtime
  *       state (open, closed, appearing, paused, scrolled) needs a node the manifest's editor.states names. The
- *       active look (J6) needs a node that takes it (any in a tabs component, a pricing switch's buttons), the item hover (P10) and the even item's look a node inside an item, the first, last and even item looks an item itself, and the style hover
- *       (P13) a node of a button or link style below its root (the button whose hover it is), or a node that
- *       already holds such values, so they can be cleared or moved.
+ *       active look (J6) needs a node that takes it (any in a tabs component, a pricing switch's buttons), the item hover (P10), its focus and the even item's look a node inside an item, the first, last and even item looks an item itself, a
+ *       control's focus and pressed looks a node whose profile or element takes them (takesControlState()), and the style hover
+ *       and focus (P13) a node of a button or link style below its root (the button whose hover or focus it is), or a node
+ *       that already holds such values, so they can be cleared or moved.
  */
 export function offersState(state: string, ctx: ChoiceContext): boolean {
   if (isTabsState(state)) {
@@ -141,14 +142,13 @@ export function offersState(state: string, ctx: ChoiceContext): boolean {
   if (POSITION_STATES.includes(state)) {
     return ctx.node !== null && (ctx.isItem === true || holdsState(ctx.settings, state, ctx.registry));
   }
-  const profiles = CONTROL_STATES[state];
-  if (profiles !== undefined) {
-    return ctx.node !== null && (profiles.includes(ctx.node.profile ?? '') || holdsState(ctx.settings, state, ctx.registry));
+  if (CONTROL_STATES[state] !== undefined) {
+    return ctx.node !== null && (takesControlState(state, ctx.node.profile ?? '', ctx.node.tag ?? '', ctx.node.focusable === true) || holdsState(ctx.settings, state, ctx.registry));
   }
   if (FIELD_STATES.includes(state)) {
     return ctx.node !== null && (ctx.inField === true || holdsState(ctx.settings, state, ctx.registry));
   }
-  if (state === STYLE_HOVER) {
+  if (STYLE_STATES.includes(state)) {
     return ctx.node !== null && ((allowsStyleHover(ctx.category) && ctx.node.id !== ctx.rootId) || holdsState(ctx.settings, state, ctx.registry));
   }
   if (state !== COMPONENT_HOVER) {

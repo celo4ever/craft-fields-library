@@ -50,7 +50,7 @@ const appliesWhile = computed(() => {
     case 'active':
       return boot.manifest.editor.tabs === true ? `while ${pointerTarget.value} is open` : `while ${pointerTarget.value} is pressed`;
     case 'focus':
-      return `while ${pointerTarget.value} has the keyboard focus`;
+      return view.state === 'itemFocus' ? 'while the item around it, or anything inside it, has the focus' : `while ${pointerTarget.value} has the keyboard focus`;
     case 'invalid':
       return `while ${pointerTarget.value} shows an error`;
     case 'disabled':

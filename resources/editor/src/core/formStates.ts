@@ -21,6 +21,26 @@ export const CONTROL_STATES: Readonly<Record<string, ReadonlyArray<string>>> = O
   currentSlide: Object.freeze(['carousel:dot']),
 });
 
+/**
+ * The elements that take a control state whatever their profile (`Registry::CONTROL_TAGS`): a button or a link drawn
+ * with a span's or a div's groups (a tab, a pricing switch's button, a table of contents' link) is still focused and pressed,
+ * and a dialog focused (a popup scrolls, and Firefox puts a scroller in the tab order).
+ */
+export const CONTROL_TAGS: Readonly<Record<string, ReadonlyArray<string>>> = Object.freeze({
+  focus: Object.freeze(['a', 'button', 'dialog']),
+  pressed: Object.freeze(['a', 'button']),
+});
+
+/**
+ * @pre state is a key of CONTROL_STATES; focusable is the node's manifest `focusable`.
+ * @post Returns whether a node of profile whose element is tag takes the control state (`Registry::takesControlState()`):
+ *       by its profile, or for the focus and pressed looks by its element too, and for the focus look by its manifest's
+ *       declaring it focusable (a tab panel, a scroll area the keyboard reaches by its tabindex).
+ */
+export function takesControlState(state: string, profile: string, tag: string, focusable = false): boolean {
+  return (CONTROL_STATES[state] ?? []).includes(profile) || (CONTROL_TAGS[state] ?? []).includes(tag) || (state === 'focus' && focusable);
+}
+
 /** The field states (`Registry::FIELD_STATES`): a part's look while a control of its field has the focus or is invalid. */
 export const FIELD_STATES: ReadonlyArray<string> = Object.freeze(['fieldFocus', 'fieldInvalid']);
 

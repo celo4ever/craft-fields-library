@@ -135,13 +135,13 @@ it('has none of the 2.6.0 newsletter\'s ids, and starts a new preset with the va
 });
 
 it('curates the social icon controls, the colour hovers being states of their groups', function () {
-    expect(fl_footer()->allowedGroups('default', 'socialIcon'))->toBe(fl_mf_with_universal([
+    expect(fl_footer()->allowedGroups('default', 'socialIcon'))->toBe(fl_mf_focusable([
         'containerDisplay', 'textColor', 'bgColor', 'borderRadius', 'borderWidth', 'borderColor', 'hoverEffect', 'imageWidth', 'imageHeight',
         'borderStyle', 'boxShadow', 'opacity', 'scale', 'rotate', 'translateY',
         'transition', 'transitionDuration', 'transitionEase', 'transitionDelay',
     ]))
-        ->and(fl_mf_registry()->group('bgColor')['states'])->toBe(['hover', 'itemHover', 'groupHover', 'styleHover', 'active', 'activeTab', 'focus', 'fieldFocus', 'invalid', 'fieldInvalid', 'disabled', 'pressed', 'currentSlide', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current'])
-        ->and(fl_mf_registry()->group('borderColor')['states'])->toBe(['hover', 'itemHover', 'groupHover', 'styleHover', 'active', 'activeTab', 'focus', 'fieldFocus', 'invalid', 'fieldInvalid', 'disabled', 'pressed', 'currentSlide', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current']);
+        ->and(fl_mf_registry()->group('bgColor')['states'])->toBe(['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'active', 'activeTab', 'focus', 'fieldFocus', 'invalid', 'fieldInvalid', 'disabled', 'pressed', 'currentSlide', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current'])
+        ->and(fl_mf_registry()->group('borderColor')['states'])->toBe(['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'active', 'activeTab', 'focus', 'fieldFocus', 'invalid', 'fieldInvalid', 'disabled', 'pressed', 'currentSlide', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current']);
 });
 
 it('lets the links reference a style preset, with no default style', function () {
