@@ -49,7 +49,8 @@
             "heading.title": {
                 "style": {
                     "textStyle": "h2",
-                    "textColor": "ink"
+                    "textColor": "ink",
+                    "textBalance": "balance"
                 }
             },
             "heading.subtitle": {
@@ -110,7 +111,8 @@
             "featuredTitle": {
                 "style": {
                     "textStyle": "h2",
-                    "marginBottom": "md"
+                    "marginBottom": "md",
+                    "textBalance": "balance"
                 }
             },
             "featuredDescription": {
@@ -202,7 +204,8 @@
                     "fontWeight": "semibold",
                     "textColor": "neutral-800",
                     "paddingX": "section",
-                    "marginTop": "3"
+                    "marginTop": "3",
+                    "textBalance": "balance"
                 }
             },
             "button": {

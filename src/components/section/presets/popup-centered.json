@@ -204,7 +204,8 @@
             "heading.title": {
                 "style": {
                     "textStyle": "h3",
-                    "textColor": "ink"
+                    "textColor": "ink",
+                    "textBalance": "balance"
                 }
             },
             "heading.subtitle": {

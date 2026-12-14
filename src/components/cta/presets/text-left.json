@@ -258,7 +258,8 @@
                         "base": "h2",
                         "lg": "h1"
                     },
-                    "textColor": "ink"
+                    "textColor": "ink",
+                    "textBalance": "balance"
                 }
             },
             "heading.description": {

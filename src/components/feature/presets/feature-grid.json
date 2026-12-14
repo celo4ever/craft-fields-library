@@ -49,7 +49,8 @@
             "heading.title": {
                 "style": {
                     "textStyle": "h2",
-                    "textColor": "ink"
+                    "textColor": "ink",
+                    "textBalance": "balance"
                 }
             },
             "heading.subtitle": {
@@ -175,7 +176,8 @@
                     "textStyle": "body-md",
                     "fontWeight": "semibold",
                     "textColor": "neutral-800",
-                    "marginBottom": "sm"
+                    "marginBottom": "sm",
+                    "textBalance": "balance"
                 }
             },
             "featureDescription": {

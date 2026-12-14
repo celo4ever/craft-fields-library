@@ -119,10 +119,15 @@ const FL_SC_FRAMES = [
 const FL_SC_RING = ['outlineStyle' => 'solid', 'outlineWidth' => 'medium', 'outlineInset' => 'out-medium', 'outlineColor' => 'ink-accent'];
 const FL_SC_TWINS = ['hover' => 'focus', 'itemHover' => 'itemFocus', 'styleHover' => 'styleFocus'];
 
+// Balanced headings (2026-12-14, the motion layer's base level): every heading node, its manifest tag h1 to h4, sets
+// Line balance › Balance at rest. A shipped design change of the same kind.
+const FL_SC_HEADINGS = ['h1', 'h2', 'h3', 'h4'];
+
 // Pre:  $settings are a preset's settings; $handle its current shipped handle
 // Post: returns them with the standard's, the review's and the frames' edits for that preset: each group set at rest
 //       (another breakpoint's or state's value kept, unless the value is a map), each removed group or reference gone;
-//       then with the focus ring, the hover looks' keyboard twins and the press (fl_sc_focus())
+//       then with the focus ring, the hover looks' keyboard twins and the press (fl_sc_focus()), and the balanced
+//       headings (fl_sc_balance())
 function fl_sc_apply(string $component, string $handle, array $settings): array
 {
     foreach ([FL_SC_EDITS, FL_SC_REVIEW, FL_SC_FRAMES] as $edits) {
@@ -150,7 +155,31 @@ function fl_sc_apply(string $component, string $handle, array $settings): array
         }
     }
 
-    return fl_sc_focus($component, $handle, $settings);
+    return fl_sc_balance($component, $handle, fl_sc_focus($component, $handle, $settings));
+}
+
+// Pre:  $component and $handle name a shipped preset file
+// Post: returns that file's variant
+function fl_sc_variant(string $component, string $handle): string
+{
+    $file = dirname(__DIR__, 3) . "/src/components/{$component}/presets/{$handle}.json";
+
+    return json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR)['variant'];
+}
+
+// Pre:  $settings are a preset's settings; $handle its current shipped handle
+// Post: returns them with Line balance › Balance at rest on every heading node of the shipped preset's variant (its
+//       other breakpoints' values kept)
+function fl_sc_balance(string $component, string $handle, array $settings): array
+{
+    foreach (fl_mf_library()->get($component)->nodes(fl_sc_variant($component, $handle)) as $node) {
+        if (in_array($node['tag'], FL_SC_HEADINGS, true)) {
+            $current = $settings['nodes'][$node['id']]['style']['textBalance'] ?? null;
+            $settings['nodes'][$node['id']]['style']['textBalance'] = is_array($current) ? fl_sc_state($current, 'base', 'balance') : 'balance';
+        }
+    }
+
+    return $settings;
 }
 
 // Pre:  $settings are a preset's settings; $handle its current shipped handle
@@ -161,8 +190,7 @@ function fl_sc_apply(string $component, string $handle, array $settings): array
 //       button, Scale 97 while pressed
 function fl_sc_focus(string $component, string $handle, array $settings): array
 {
-    $file = dirname(__DIR__, 3) . "/src/components/{$component}/presets/{$handle}.json";
-    $variant = json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR)['variant'];
+    $variant = fl_sc_variant($component, $handle);
     $registry = fl_mf_registry();
     $definition = fl_mf_library()->get($component);
     $scrolled = fl_sc_scrolled($definition->toArray()['variants'][$variant]['nodes'], $settings, false);

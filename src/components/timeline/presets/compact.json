@@ -58,7 +58,8 @@
                         "base": "h2",
                         "lg": "h2"
                     },
-                    "textColor": "ink-accent"
+                    "textColor": "ink-accent",
+                    "textBalance": "balance"
                 }
             },
             "heading.subtitle": {
@@ -145,7 +146,8 @@
                 "style": {
                     "textStyle": "body-md",
                     "fontWeight": "semibold",
-                    "textColor": "ink-strong"
+                    "textColor": "ink-strong",
+                    "textBalance": "balance"
                 }
             },
             "text": {

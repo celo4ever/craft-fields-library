@@ -207,7 +207,8 @@ describe('compileNodeClasses: the component group on the variant root (P9, PHP N
   it('compiles the component hover after the element hover, in canonical key order', () => {
     const settings = withTitle({ textColor: { groupHover: 'white', base: 'neutral-800', hover: 'black' } });
     const colours = tokens(compileNodeClasses(titleNode, settings, ctxOf()).classes).filter((token) => token.includes('text-') && !token.includes('font-size') && !token.includes('fl-text-'));
-    expect(colours).toEqual(['text-[var(--fl-neutral-800)]', 'hover:text-black', 'group-hover/fl:text-white']);
+    // The CTA's title balances its lines, as every shipped heading does.
+    expect(colours).toEqual(['text-[var(--fl-neutral-800)]', 'hover:text-black', 'group-hover/fl:text-white', 'text-balance']);
   });
 
   it('adds the group for an Advanced class alone, and nothing outside modules and globals or without the component', () => {

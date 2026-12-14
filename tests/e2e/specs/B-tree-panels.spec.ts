@@ -128,8 +128,8 @@ test.describe('tree and panels (read-only)', () => {
     await row(page, 'heading.title').click();
     const typography = page.locator('#fl-ed-panel button[aria-controls="fl-panel-section-typography"]');
     await expect(typography).toHaveAttribute('aria-expanded', 'false');
-    // Text style, weight and colour: the line height is the Brand text style's (plugin schema 2.13.0).
-    await expect(typography.locator('.fl-psec__badge')).toContainText('3');
+    // Text style, weight, colour and balance: the line height is the Brand text style's (plugin schema 2.13.0).
+    await expect(typography.locator('.fl-psec__badge')).toContainText('4');
     await expand(page, 'typography');
     await expect(page.locator('#fl-panel-section-typography [data-group="textStyle"]').first()).toBeVisible();
 

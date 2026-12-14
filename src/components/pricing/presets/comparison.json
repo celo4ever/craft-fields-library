@@ -53,7 +53,8 @@
             "heading.title": {
                 "style": {
                     "textStyle": "h2",
-                    "textColor": "ink-strong"
+                    "textColor": "ink-strong",
+                    "textBalance": "balance"
                 }
             },
             "heading.subtitle": {

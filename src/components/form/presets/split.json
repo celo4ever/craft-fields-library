@@ -40,7 +40,8 @@
                         "base": "h1",
                         "lg": "display"
                     },
-                    "textColor": "ink"
+                    "textColor": "ink",
+                    "textBalance": "balance"
                 }
             },
             "heading.description": {

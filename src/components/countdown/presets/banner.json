@@ -63,7 +63,8 @@
                         "base": "h2",
                         "lg": "h2"
                     },
-                    "textColor": "ink-accent"
+                    "textColor": "ink-accent",
+                    "textBalance": "balance"
                 }
             },
             "heading.subtitle": {

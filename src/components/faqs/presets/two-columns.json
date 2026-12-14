@@ -49,7 +49,8 @@
             "heading.title": {
                 "style": {
                     "textStyle": "h2",
-                    "textColor": "ink"
+                    "textColor": "ink",
+                    "textBalance": "balance"
                 }
             },
             "heading.subtitle": {
@@ -174,6 +175,11 @@
                     "textStyle": "body-md",
                     "lineHeight": "relaxed",
                     "textColor": "neutral-500"
+                }
+            },
+            "questionHeading": {
+                "style": {
+                    "textBalance": "balance"
                 }
             }
         },

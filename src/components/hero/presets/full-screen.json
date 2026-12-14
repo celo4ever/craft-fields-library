@@ -126,7 +126,8 @@
                         "md": "display"
                     },
                     "fontWeight": "semibold",
-                    "textColor": "ink"
+                    "textColor": "ink",
+                    "textBalance": "balance"
                 }
             },
             "heading.subtitle": {

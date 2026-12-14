@@ -61,8 +61,8 @@ it('turns each shipped preset of 2.23.0, the same without its animation nodes, i
                 unset($before['nodes']["{$slot}.{$suffix}"]);
             }
         }
-        // The pause control's focus ring since then is a shipped design change, which no upgrade makes (fl_sc_focus()).
-        $upgraded = fl_sc_focus($component, explode('/', $key)[1], AnimationSlotsUpgrade::upgradeSettings($component, $variant, $before));
+        // The pause control's focus ring since then is a shipped design change, which no upgrade makes (fl_sc_apply()).
+        $upgraded = fl_sc_apply($component, explode('/', $key)[1], AnimationSlotsUpgrade::upgradeSettings($component, $variant, $before));
         ksort($upgraded['nodes']);
         $expected = $shipped['nodes'];
         ksort($expected);
