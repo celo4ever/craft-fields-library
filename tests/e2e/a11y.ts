@@ -91,8 +91,9 @@ const CONTRAST_PER_PRESET_MS = 1_000;
 
 /**
  * @pre page shows the Brand page with its contrast card, its check not running.
- * @post The check has run over every preset it checks and stopped, waited for in proportion to their number (never
- *       under 90 s), and the test's timeout has grown by that wait.
+ * @post The check has run over every preset it checks and stopped without an error, waited for in proportion to their
+ *       number (never under 90 s), and the test's timeout has grown by that wait; a check that stopped early fails
+ *       with the card's own reason (the preview did not load or could not be read, axe-core did not load).
  */
 export async function checkContrast(page: Page): Promise<void> {
   const button = page.locator('[data-action="check-contrast"]');
@@ -102,4 +103,5 @@ export async function checkContrast(page: Page): Promise<void> {
   const wait = Math.max(90_000, total * CONTRAST_PER_PRESET_MS);
   test.info().setTimeout(test.info().timeout + wait);
   await expect(button).not.toContainText('Checking', { timeout: wait });
+  expect(await page.locator('.fl-brand-cc__error').allTextContents()).toEqual([]);
 }
