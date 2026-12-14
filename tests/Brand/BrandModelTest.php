@@ -66,8 +66,14 @@ describe('reading fieldsLibrary.brand', function () {
             ->and($model['fonts'])->toBe([['slug' => 'principal', 'family' => 'Inter', 'source' => 'google', 'url' => '', 'assetUid' => null, 'fallback' => null]])
             ->and(BrandModel::values($model, 'spacing')['xl'])->toBe('64px')
             ->and($model['layout'])->toBe(['sectionPy' => '80px', 'sectionPx' => '24px', 'sectionMax' => '1280px'])
-            ->and($model['textStyles'][0])->toBe(['slug' => 'display', 'name' => 'Display', 'font' => 'principal', 'weight' => 700, 'italic' => false, 'case' => null, 'lineHeightUnit' => null, 'sizes' => ['base' => 72], 'lineHeights' => ['base' => 1.25], 'letterSpacings' => ['base' => -0.02]])
-            ->and($model['textStyles'][5])->toBe(['slug' => 'body-md', 'name' => 'Body', 'font' => 'principal', 'weight' => 400, 'italic' => false, 'case' => null, 'lineHeightUnit' => null, 'sizes' => ['base' => 16], 'lineHeights' => ['base' => 1.6], 'letterSpacings' => ['base' => -0.02]]);
+            ->and($model['textStyles'][0])->toBe(['slug' => 'display', 'name' => 'Display', 'font' => 'principal', 'weight' => 700, 'italic' => false, 'case' => null, 'lineHeightUnit' => null, 'sizes' => ['base' => 72], 'lineHeights' => ['base' => 1], 'letterSpacings' => ['base' => -0.025]])
+            ->and($model['textStyles'][5])->toBe(['slug' => 'body-md', 'name' => 'Body', 'font' => 'principal', 'weight' => 400, 'italic' => false, 'case' => null, 'lineHeightUnit' => null, 'sizes' => ['base' => 16], 'lineHeights' => ['base' => 1.6], 'letterSpacings' => ['base' => 0]])
+            // The owner's proportion (2026-12-14): the larger the heading, the tighter its lines and letters; running
+            // text at its natural spacing.
+            ->and(array_map(static fn (array $style): array => [$style['slug'], $style['sizes']['base'], $style['weight'], $style['lineHeights']['base'], $style['letterSpacings']['base']], $model['textStyles']))->toBe([
+                ['display', 72, 700, 1, -0.025], ['h1', 48, 700, 1.08, -0.02], ['h2', 36, 700, 1.1, -0.015], ['h3', 24, 700, 1.15, -0.01],
+                ['body-lg', 18, 400, 1.6, 0], ['body-md', 16, 400, 1.6, 0], ['body-sm', 14, 400, 1.6, 0], ['caption', 12, 400, 1.6, 0],
+            ]);
     });
 
     it('fills a schema-1 map\'s missing keys and slots with the defaults and normalizes what is stored', function () {
@@ -224,7 +230,7 @@ describe('writing fieldsLibrary.brand', function () {
         $model['gradient']['to'] = null;
         $config = BrandModel::toConfig($model);
 
-        expect($config['textStyles']['h1'])->toBe(['font' => 'secondary', 'letterSpacings' => ['base' => -0.02, 'lg' => 0], 'lineHeights' => ['base' => 1.25], 'name' => 'Heading 1', 'sizes' => ['base' => 48, 'md' => 64], 'sortOrder' => 1, 'weight' => 700])
+        expect($config['textStyles']['h1'])->toBe(['font' => 'secondary', 'letterSpacings' => ['base' => -0.02, 'lg' => 0], 'lineHeights' => ['base' => 1.08], 'name' => 'Heading 1', 'sizes' => ['base' => 48, 'md' => 64], 'sortOrder' => 1, 'weight' => 700])
             ->and($config['fonts']['secondary'])->toBe(['assetUid' => null, 'fallback' => null, 'family' => 'Playfair Display', 'sortOrder' => 1, 'source' => 'google', 'url' => ''])
             ->and($config['gradient'])->toBe(['enabled' => false, 'from' => 'primary-500', 'to' => null])
             ->and(BrandModel::fromConfig($config))->toBe($model);

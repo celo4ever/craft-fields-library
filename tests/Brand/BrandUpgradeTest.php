@@ -156,8 +156,14 @@ describe('the CSS', function () {
             ->and(array_keys($added))->toBe(['--fl-white', '--fl-black', ...BrandGrounds::variables(), ...array_map(static fn (string $s): string => "--fl-text-{$s}--base", BrandNames::TEXT_STYLES)]);
     })->with([
         // The defaults' and the site's letter spacing was in em already. Nothing stored draws today's defaults, whose
-        // corners are the presets' since 2026-11-29 (docs/specs/LAYOUT.md § Surfaces and corners).
-        'the defaults' => ['default', ['--fl-radius-sm' => '4px', '--fl-radius-md' => '8px', '--fl-radius-lg' => '12px']],
+        // corners are the presets' since 2026-11-29 (docs/specs/LAYOUT.md § Surfaces and corners), and whose headings'
+        // line heights and every style's letter spacing the owner's proportion since 2026-12-14.
+        'the defaults' => ['default', [
+            '--fl-radius-sm' => '4px', '--fl-radius-md' => '8px', '--fl-radius-lg' => '12px',
+            '--fl-text-display-leading' => '1', '--fl-text-display-tracking' => '-0.025em', '--fl-text-h1-leading' => '1.08',
+            '--fl-text-h2-leading' => '1.1', '--fl-text-h2-tracking' => '-0.015em', '--fl-text-h3-leading' => '1.15', '--fl-text-h3-tracking' => '-0.01em',
+            '--fl-text-body-lg-tracking' => '0em', '--fl-text-body-md-tracking' => '0em', '--fl-text-body-sm-tracking' => '0em', '--fl-text-caption-tracking' => '0em',
+        ]],
         'this site' => ['site', []],
         // -0.5px and 0.05rem at each style's size (h1 40px, h2 36px, caption 10px).
         'px and rem, a secondary font, extra colours, a gradient' => ['wide', [
@@ -184,10 +190,11 @@ describe('the CSS', function () {
 });
 
 describe('the defaults', function () {
-    it('are what an empty schema-1 map upgrades to, but for the corners, which a site upgraded from schema 1 keeps square', function () {
+    it('are what an empty schema-1 map upgrades to, but for the corners, which a site upgraded from schema 1 keeps square, and the text styles\' line heights and letter spacings, which it keeps as schema 1 drew them', function () {
         $upgraded = BrandModel::fromConfig(BrandUpgrade::config(['uid' => BrandModel::defaultUid()]));
 
-        expect(array_diff_key(BrandModel::defaults(), ['radius' => true]))->toBe(array_diff_key($upgraded, ['radius' => true]))
+        expect(array_diff_key(BrandHarness::schema1Defaults(), ['radius' => true]))->toBe(array_diff_key($upgraded, ['radius' => true]))
+            ->and(array_diff_key(BrandHarness::schema1Defaults(), ['textStyles' => true]))->toBe(array_diff_key(BrandModel::defaults(), ['textStyles' => true]))
             ->and(BrandModel::values($upgraded, 'radius'))->toBe(['sm' => '0px', 'md' => '0px', 'lg' => '0px', 'full' => '9999px'])
             ->and(BrandModel::values(BrandModel::defaults(), 'radius'))->toBe(['sm' => '4px', 'md' => '8px', 'lg' => '12px', 'full' => '9999px']);
     });

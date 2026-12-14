@@ -2,6 +2,11 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Changed
+- **The default Brand sets its headings tighter, with a letter spacing for each size.** Display takes a line height of 1 and -0.025em, Heading 1 1.08 and -0.02em, Heading 2 1.1 and -0.015em, Heading 3 1.15 and -0.01em, and running text and captions keep 1.6 at no letter spacing; sizes, weights and colours are as they were. A site whose Brand was never saved takes them at its next build (`npm run build`). A saved Brand keeps its own values ([Typography](docs/guide/brand/typography.md)).
+
 ## 1.9.4 - 2026-12-14
 
 ### Changed

@@ -73,6 +73,22 @@ describe('the utilities', function () {
 });
 
 describe('the values', function () {
+    it('writes the default Brand at base only: the headings tighter as they grow, running text at no letter spacing', function () {
+        $declarations = TextStyles::declarations(BrandModel::defaults());
+
+        expect(array_keys($declarations))->toBe(['base'])
+            ->and(array_intersect_key($declarations['base'], array_flip(['--fl-text-display-leading', '--fl-text-h1-leading', '--fl-text-h2-leading', '--fl-text-h3-leading', '--fl-text-display-tracking', '--fl-text-h3-tracking', '--fl-text-body-md-tracking', '--fl-text-caption-tracking'])))->toBe([
+                '--fl-text-display-leading' => '1',
+                '--fl-text-display-tracking' => '-0.025em',
+                '--fl-text-h1-leading' => '1.08',
+                '--fl-text-h2-leading' => '1.1',
+                '--fl-text-h3-leading' => '1.15',
+                '--fl-text-h3-tracking' => '-0.01em',
+                '--fl-text-body-md-tracking' => '0em',
+                '--fl-text-caption-tracking' => '0em',
+            ]);
+    });
+
     it('gives each style its size, weight, line height, family and letter spacing at base', function () {
         $model = BrandEdits::styleFont(BrandEdits::font(fl_tsc_lead(), ['slug' => 'serif', 'family' => 'Lora']), ['lead'], 'serif');
         $base = TextStyles::declarations($model)['base'];
@@ -80,9 +96,9 @@ describe('the values', function () {
         expect(array_slice($base, 0, 5))->toBe([
             '--fl-text-display' => '72px',
             '--fl-text-display-weight' => '700',
-            '--fl-text-display-leading' => '1.25',
+            '--fl-text-display-leading' => '1',
             '--fl-text-display-family' => "'Inter', 'Inter Fallback', sans-serif",
-            '--fl-text-display-tracking' => '-0.02em',
+            '--fl-text-display-tracking' => '-0.025em',
         ])
             ->and(array_slice($base, -5))->toBe([
                 '--fl-text-lead' => '20px',

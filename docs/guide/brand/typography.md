@@ -40,7 +40,7 @@ Each style is a row that shows its name in its own type, with its size, line hei
 - **Font** (one of the Brand's fonts), **Weight**, **Case** and **Italic**;
 - **Size (px)**, **Line height** and **Letter spacing** (in em, such as `-0.02`, which tightens it).
 
-Rows open independently. When a save is refused because of a style's value, that style's row opens by itself. **Apply to all styles**, under the list, sets one letter spacing on every style at once.
+Rows open independently. When a save is refused because of a style's value, that style's row opens by itself. **Apply to all styles**, under the list, sets one letter spacing on every style at once. Its field shows the spacing the styles share, or **Mixed** when they differ, as the default Brand's do.
 
 **Editing at**, above the list, chooses the screen width whose size, line height and letter spacing the rows show and you edit. The widths are **Base**, **SM**, **MD**, **LG** and **XL**. If you leave a value empty above **Base**, it's inherited from the next smaller width. The field shows the inherited value in grey, with a note such as **Inherits 32 from Base**. A style loaded from Figma keeps the file's line height unit, which its fields explain under the line height.
 

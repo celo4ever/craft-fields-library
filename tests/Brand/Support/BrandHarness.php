@@ -5,6 +5,7 @@ namespace celo4ever\fieldslibrary\tests\Brand\Support;
 use craft\helpers\ProjectConfig as ProjectConfigHelper;
 use celo4ever\fieldslibrary\brand\Brand;
 use celo4ever\fieldslibrary\brand\BrandAssets;
+use celo4ever\fieldslibrary\brand\BrandModel;
 use celo4ever\fieldslibrary\presets\ConfigStore;
 
 /**
@@ -90,6 +91,21 @@ final class BrandHarness implements ConfigStore, BrandAssets
     public static function schema1(string $case): array
     {
         return self::fixture('schema1-brands.json')[$case];
+    }
+
+    // Pre:  none
+    // Post: returns BrandModel::defaults() with the text styles' line heights and letter spacings of schema 1's defaults
+    //       (BrandUpgrade's V1_SLOTS and V1_TRACKING, the library's until 2026-12-14): what a Brand upgraded from schema
+    //       1 keeps where its map left them out, as it keeps its square corners
+    public static function schema1Defaults(): array
+    {
+        $model = BrandModel::defaults();
+        foreach ($model['textStyles'] as $i => $style) {
+            $model['textStyles'][$i]['lineHeights'] = ['base' => in_array($style['slug'], ['display', 'h1', 'h2', 'h3'], true) ? 1.25 : 1.6];
+            $model['textStyles'][$i]['letterSpacings'] = ['base' => -0.02];
+        }
+
+        return $model;
     }
 
     // Pre:  none
