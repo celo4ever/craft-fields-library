@@ -5,7 +5,7 @@
  */
 import fontAxes from '../../../../src/brand/font-axes.json';
 import { motionsCss } from './motions';
-import { GROUND_DEFAULTS, GROUND_INKS, GROUND_TONES, activeColors, activeGroups, colorVar, fontOf, groundParts, styleFont } from './model';
+import { GROUND_DEFAULTS, GROUND_INKS, GROUND_TONES, TIMING_TOKENS, activeColors, activeGroups, colorVar, fontOf, groundParts, styleFont, timingValid } from './model';
 import type { BrandAsset, BrandMark, BrandModel, BrandTab, Breakpoint, FontFallbackModel, MarkSpecimen, PerBreakpoint, TextStyle } from './types';
 
 /** The breakpoints a text style may set a value at, base first (PHP BrandModel::BREAKPOINTS). */
@@ -211,9 +211,23 @@ export function groundDeclarations(model: BrandModel): Array<readonly [string, s
 
 /**
  * @pre model is a Brand model.
+ * @post Returns each timing token's CSS variable and value in order, as PHP BrandTiming::declarations(): a duration in
+ *       ms; a value that is no value of its token (timingValid()) takes the library's.
+ */
+export function timingDeclarations(model: BrandModel): Array<readonly [string, string]> {
+  return TIMING_TOKENS.map(({ token, variable, kind, library }) => {
+    const own: unknown = model.timing?.[token];
+    const value = timingValid(kind, own) ? (own as number | string) : library;
+    return [variable, kind === 'ms' ? `${value}ms` : String(value)] as const;
+  });
+}
+
+/**
+ * @pre model is a Brand model.
  * @post Returns the sections of the :root rule in CSS order, as PHP BrandCss::sections(): one per enabled colour group
  *       (its colours, --fl-<slug>), 'colors' (the colours of no group, --fl-c-<slug>, when there are any), 'keywords'
- *       (--fl-white and --fl-black), 'background tones' (groundDeclarations()), 'gradient' (when drawn), 'typography'
+ *       (--fl-white and --fl-black), 'background tones' (groundDeclarations()), 'timing' (timingDeclarations()),
+ *       'gradient' (when drawn), 'typography'
  *       (each font with a family), 'type scale' (the
  *       text styles' base values), 'text style values' (each value a style sets at a breakpoint,
  *       textStyleConstants()), 'spacing' (all but base), 'layout' and 'radius' (non-empty values only); an empty
@@ -232,6 +246,7 @@ export function cssSections(model: BrandModel): CssSection[] {
   }
   sections.push({ title: 'keywords', tab: 'colors', declarations: KEYWORDS });
   sections.push({ title: 'background tones', tab: 'colors', declarations: groundDeclarations(model) });
+  sections.push({ title: 'timing', tab: 'motion', declarations: timingDeclarations(model) });
 
   const { from, to } = model.gradient;
   sections.push({ title: 'gradient', tab: 'colors', declarations: gradientActive(model) ? [['--fl-gradient', `linear-gradient(90deg, var(${colorVar(model, from ?? '')}), var(${colorVar(model, to ?? '')}))`]] : [] });

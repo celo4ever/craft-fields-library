@@ -291,7 +291,7 @@ describe('PanelPane: hover state (N9, E42)', () => {
     row('textColor').findComponent(widgetFor('colorDots')).vm.$emit('change', 'primary-500');
     const style = editor.settings?.nodes['heading.title']?.style;
     expect(style?.textColor).toEqual({ base: 'ink', hover: 'primary-500' });
-    expect([style?.transition, style?.transitionDuration]).toEqual(['all', '200']);
+    expect([style?.transition, style?.transitionDuration, style?.transitionEase]).toEqual(['auto', 'fast', 'brand-out']);
     editor.undo();
     const undone = editor.settings?.nodes['heading.title']?.style;
     expect(undone?.textColor).toBe('ink');
@@ -390,7 +390,7 @@ describe('PanelPane: Activates on, This element | The component (P9 §2.4)', () 
     row('textColor').findComponent(widgetFor('colorDots')).vm.$emit('change', 'primary-500');
     const style = editor.settings?.nodes['heading.title']?.style;
     expect(style?.textColor).toEqual({ base: 'ink', groupHover: 'primary-500' });
-    expect([style?.transition, style?.transitionDuration]).toEqual(['all', '200']);
+    expect([style?.transition, style?.transitionDuration, style?.transitionEase]).toEqual(['auto', 'fast', 'brand-out']);
     editor.undo();
     expect(editor.settings?.nodes['heading.title']?.style?.transition).toBeUndefined();
   });

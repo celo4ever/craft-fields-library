@@ -97,6 +97,9 @@ final class BrandValidator
         }
         $model['marks'] = $this->marks($input['marks'] ?? [], $model);
         $model['motions'] = array_key_exists('motions', $input) ? $this->motions($input['motions']) : ($this->current['motions'] ?? BrandMotions::library());
+        $model['timing'] = $this->timing($input['timing'] ?? null);
+        // The source stays last, as the model writes it.
+        $model = array_diff_key($model, ['source' => true]) + ['source' => $model['source']];
         $this->cssNames($model);
 
         return $this->result($this->errors === [] ? $model : null);
@@ -115,6 +118,9 @@ final class BrandValidator
         }
         foreach (BrandGrounds::variables() as $name) {
             $owners[$name] = 'grounds';
+        }
+        foreach (BrandTiming::variables() as $name) {
+            $owners[$name] = 'timing';
         }
         // The colours go last: a stop's variable is its bare slug (a named colour's --fl-c-<slug>), so it is the one
         // renamed when it meets a font's, a text style's, a spacing's or a radius's.
@@ -392,6 +398,27 @@ final class BrandValidator
         return $grounds;
     }
 
+    // Pre:  $value is the posted timing, or null when none is posted
+    // Post: returns every token (BrandTiming): one left out takes its default, and a duration that is no whole number
+    //       of 0 to 5000 ms or a curve that is no CSS easing keyword or cubic-bezier() of x in 0 to 1 is an E_INVALID at
+    //       timing.<token>
+    private function timing(mixed $value): array
+    {
+        if ($value !== null && !is_array($value)) {
+            $this->error('timing', PresetManager::E_INVALID_TYPE, 'The timing must be an object.');
+        }
+        $posted = is_array($value) ? $value : [];
+        foreach (BrandTiming::DEFAULTS as $token => $default) {
+            if (array_key_exists($token, $posted) && !BrandTiming::valid($token, $posted[$token])) {
+                $this->error("timing.{$token}", PresetManager::E_INVALID, in_array($token, BrandTiming::DURATIONS, true)
+                    ? 'A duration is a whole number of milliseconds, from 0 to ' . BrandTiming::MAX_MS . '.'
+                    : 'A curve is linear, ease, ease-in, ease-out, ease-in-out or a cubic-bezier() whose x values lie from 0 to 1.');
+            }
+        }
+
+        return BrandTiming::read($posted);
+    }
+
     // Pre:  $value is the posted motion list
     // Post: returns the motions (BrandMotions): every library motion, a row of its slug edited and the library's own where
     //       none names it, then each row of the site's own, a stored slug kept and a new one made from its name, unique.
@@ -430,17 +457,17 @@ final class BrandValidator
                 $this->error("{$path}.keyframes", PresetManager::E_INVALID, 'Keyframes are from, to or percentages, each animating ' . implode(', ', BrandMotions::PROPERTIES) . ' with plain values: no url(), quotes or braces.');
             }
             $duration = $row['duration'] ?? null;
-            if (!is_int($duration) || $duration < 50 || $duration > 20000) {
-                $this->error("{$path}.duration", PresetManager::E_INVALID, 'A duration is 50 to 20000 ms.');
+            if (!BrandMotions::duration($duration)) {
+                $this->error("{$path}.duration", PresetManager::E_INVALID, 'A duration is 50 to 20000 ms, or the Brand\'s fast, base or slow.');
             }
             if (!BrandMotions::easing($row['easing'] ?? null)) {
-                $this->error("{$path}.easing", PresetManager::E_INVALID, 'An easing is linear, ease, ease-in, ease-out, ease-in-out, a cubic-bezier() or steps().');
+                $this->error("{$path}.easing", PresetManager::E_INVALID, 'An easing is linear, ease, ease-in, ease-out, ease-in-out, a cubic-bezier(), steps() or the Brand\'s brand-out or brand-in-out.');
             }
             if (!BrandMotions::iterations($row['iterations'] ?? null)) {
                 $this->error("{$path}.iterations", PresetManager::E_INVALID, 'A motion repeats 1 to 10 times, or infinite.');
             }
             $slug = is_string($row['slug'] ?? null) ? $row['slug'] : '';
-            $motion = ['slug' => $slug, 'name' => $name, 'keyframes' => $parsed ?? [], 'duration' => is_int($duration) ? $duration : 600, 'easing' => trim((string) ($row['easing'] ?? 'ease-out')), 'iterations' => (string) ($row['iterations'] ?? '1')];
+            $motion = ['slug' => $slug, 'name' => $name, 'keyframes' => $parsed ?? [], 'duration' => BrandMotions::duration($duration) ? $duration : 600, 'easing' => trim((string) ($row['easing'] ?? 'ease-out')), 'iterations' => (string) ($row['iterations'] ?? '1')];
             if (isset($library[$slug])) {
                 $edited[$slug] = $motion;
                 continue;

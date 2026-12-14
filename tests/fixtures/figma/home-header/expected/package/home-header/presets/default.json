@@ -162,7 +162,7 @@
                     "position": "absolute",
                     "right": "0",
                     "top": "88px",
-                    "transition": "opacity",
+                    "transition": "auto",
                     "transitionBehavior": "discrete",
                     "transitionDuration": "200",
                     "transitionEase": "out",
@@ -211,8 +211,9 @@
                     },
                     "position": "fixed",
                     "top": "0",
-                    "transition": "all",
-                    "transitionDuration": "200",
+                    "transition": "auto",
+                    "transitionDuration": "base",
+                    "transitionEase": "brand-out",
                     "translateY": {
                         "lg:scrolled": "-26px",
                         "scrolled": "-10px"

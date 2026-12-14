@@ -20,6 +20,8 @@ return [
         'match'       => '^w-(?:fit|full)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'auto', 'class' => 'w-fit'],
@@ -39,6 +41,8 @@ return [
         'match'       => '^justify-(?:start|center|end|between)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'start',  'class' => 'justify-start'],

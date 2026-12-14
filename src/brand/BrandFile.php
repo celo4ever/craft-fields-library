@@ -87,6 +87,9 @@ final class BrandFile
         if (BrandGrounds::read($current['grounds'] ?? null) != BrandGrounds::read($next['grounds'] ?? null)) {
             $lines[] = 'Background tones';
         }
+        if (BrandTiming::read($current['timing'] ?? null) != BrandTiming::read($next['timing'] ?? null)) {
+            $lines[] = 'Timing';
+        }
         foreach (['fonts' => ['Fonts', 'family'], 'textStyles' => ['Text styles', 'name']] as $list => [$label, $nameKey]) {
             $was = array_column($current[$list], null, 'slug');
             $will = array_column($next[$list], null, 'slug');

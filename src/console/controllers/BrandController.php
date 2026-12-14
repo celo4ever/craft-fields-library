@@ -4,9 +4,11 @@ namespace celo4ever\fieldslibrary\console\controllers;
 
 use Craft;
 use craft\console\Controller;
+use celo4ever\fieldslibrary\BaseFields;
 use celo4ever\fieldslibrary\brand\Brand;
 use celo4ever\fieldslibrary\brand\BrandFile;
 use celo4ever\fieldslibrary\brand\BrandModel;
+use celo4ever\fieldslibrary\brand\BrandMotionReport;
 use celo4ever\fieldslibrary\brand\BrandNames;
 use celo4ever\fieldslibrary\console\InertOutput;
 use celo4ever\fieldslibrary\presets\PresetManager;
@@ -24,6 +26,8 @@ use yii\helpers\Console;
  *   (`fields-library-brand@2`, brand\BrandFile), so it can be set aside and loaded back.
  * - `fields-library/brand/load <file> [--dry-run]` prints what loading a Brand file changes and, without
  *   --dry-run, makes it the Brand (Project Config) and exports its CSS; `npm run build` then compiles it.
+ * - `fields-library/brand/motion` prints the Brand's motion as JSON (brand\BrandMotionReport, format
+ *   fields-library-brand-motion@1) for a script that checks a site against the motion standard; it only reads.
  *
  * @internal
  */
@@ -80,6 +84,16 @@ class BrandController extends Controller
         } else {
             $this->stdout("{$path} is up to date\n");
         }
+
+        return ExitCode::OK;
+    }
+
+    // Pre:  Project Config is loaded
+    // Post: prints the stored Brand's motion report (BrandMotionReport::of()) as pretty JSON; writes nothing
+    public function actionMotion(): int
+    {
+        $report = BrandMotionReport::of(Brand::service()->current(), BaseFields::instance()->getVersion());
+        $this->stdout(json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) . "\n");
 
         return ExitCode::OK;
     }

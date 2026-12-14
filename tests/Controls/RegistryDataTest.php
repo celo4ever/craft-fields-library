@@ -16,7 +16,7 @@ use celo4ever\fieldslibrary\presets\HoverModelUpgrade;
 
 const FL_RDT_DOMAINS = ['typography', 'color', 'spacing', 'layout', 'position', 'flex', 'border', 'image', 'effects', 'button', 'link', 'interaction', 'form'];
 
-const FL_RDT_GROUP_KEYS = ['label', 'section', 'widget', 'responsive', 'ranges', 'states', 'appearance', 'universal', 'boxModel', 'match', 'visibleWhen', 'aliases', 'custom', 'values'];
+const FL_RDT_GROUP_KEYS = ['label', 'section', 'widget', 'responsive', 'ranges', 'states', 'appearance', 'universal', 'boxModel', 'match', 'visibleWhen', 'aliases', 'animates', 'animatesIn', 'custom', 'values'];
 
 // The groups that take an exact value besides their values (docs/figma/I3B-EXACT-VALUES.md), with its kind and
 // class template.
@@ -190,8 +190,8 @@ const FL_RDT_P7_CORNERS = ['borderRadiusTopLeft', 'borderRadiusTopRight', 'borde
 // Owner decision R3 (docs/internal/records/P1-RESIDUE-DECISIONS.md): groups new in v2, with their metadata. P7 moved
 // transition and transitionDuration to the Transition section and gave transition its 'none'.
 const FL_RDT_R3_GROUPS = [
-    'transition'         => ['section' => 'transition', 'widget' => 'segmented', 'responsive' => false, 'appearance' => false, 'values' => ['none' => 'transition-none', 'default' => 'motion-safe:transition', 'colors' => 'motion-safe:transition-colors', 'opacity' => 'motion-safe:transition-opacity', 'shadow' => 'motion-safe:transition-shadow', 'transform' => 'motion-safe:transition-transform', 'all' => 'motion-safe:transition-all']],
-    'transitionDuration' => ['section' => 'transition', 'widget' => 'pills', 'responsive' => false, 'appearance' => false, 'values' => ['75' => 'motion-safe:duration-75', '100' => 'motion-safe:duration-100', '150' => 'motion-safe:duration-150', '200' => 'motion-safe:duration-200', '300' => 'motion-safe:duration-300', '500' => 'motion-safe:duration-500', '700' => 'motion-safe:duration-700', '1000' => 'motion-safe:duration-1000']],
+    'transition'         => ['section' => 'transition', 'widget' => 'segmented', 'responsive' => false, 'appearance' => false, 'values' => ['none' => 'transition-none', 'auto' => 'motion-safe:transition-[{animated}]', 'default' => 'motion-safe:transition', 'colors' => 'motion-safe:transition-colors', 'opacity' => 'motion-safe:transition-opacity', 'shadow' => 'motion-safe:transition-shadow', 'transform' => 'motion-safe:transition-transform', 'all' => 'motion-safe:transition-all']],
+    'transitionDuration' => ['section' => 'transition', 'widget' => 'pills', 'responsive' => false, 'appearance' => false, 'values' => ['fast' => 'motion-safe:duration-[var(--fl-duration-fast)]', 'base' => 'motion-safe:duration-[var(--fl-duration-base)]', 'slow' => 'motion-safe:duration-[var(--fl-duration-slow)]', '75' => 'motion-safe:duration-75', '100' => 'motion-safe:duration-100', '150' => 'motion-safe:duration-150', '200' => 'motion-safe:duration-200', '300' => 'motion-safe:duration-300', '500' => 'motion-safe:duration-500', '700' => 'motion-safe:duration-700', '1000' => 'motion-safe:duration-1000']],
     'aspectRatio'        => ['section' => 'layout', 'widget' => 'pills', 'responsive' => true, 'appearance' => false, 'values' => ['auto' => 'aspect-auto', 'square' => 'aspect-square', 'video' => 'aspect-video', '4/3' => 'aspect-[4/3]', '18/12' => 'aspect-[18/12]']],
     'spaceY'             => ['section' => 'spacing', 'widget' => 'segmented', 'responsive' => true, 'appearance' => false, 'values' => null],
     'spaceX'             => ['section' => 'spacing', 'widget' => 'segmented', 'responsive' => true, 'appearance' => false, 'values' => null],
@@ -272,8 +272,8 @@ const FL_RDT_MATCH_SAMPLES = [
     'buttonWidth'         => [['w-fit', 'w-full'], ['w-auto']],
     'contentAlign'        => [['justify-center', 'justify-between'], ['justify-around']],
     'cursor'              => [['cursor-wait', 'cursor-not-allowed'], ['pointer-events-none']],
-    'transition'          => [['transition', 'transition-colors', 'transition-none', 'transition-[height]', 'motion-safe:transition-all'], ['duration-200', 'transition-discrete', 'transition-behavior']],
-    'transitionDuration'  => [['duration-300', 'duration-1000', 'duration-[250ms]', 'motion-safe:duration-300'], ['delay-200', 'transition']],
+    'transition'          => [['transition', 'transition-colors', 'transition-none', 'transition-[height]', 'motion-safe:transition-all', 'motion-safe:transition-[color,background-color]'], ['duration-200', 'transition-discrete', 'transition-behavior']],
+    'transitionDuration'  => [['duration-300', 'duration-1000', 'duration-[250ms]', 'motion-safe:duration-300', 'motion-safe:duration-[var(--fl-duration-fast)]'], ['delay-200', 'transition']],
     'aspectRatio'         => [['aspect-square', 'aspect-video', 'aspect-3/2', 'aspect-[18/12]'], ['aspect']],
     'borderWidthTop'      => [['border-t', 'border-t-2', 'border-t-[3px]', 'border-t-[length:var(--x)]'], ['border', 'border-2', 'border-b', 'border-t-[var(--fl-neutral-200)]', 'border-white']],
     'borderWidthX'        => [['border-x', 'border-x-4', 'border-x-[1.5px]'], ['border-s', 'border-y', 'border-x-[var(--fl-neutral-200)]']],
@@ -929,10 +929,10 @@ it('encodes visibleWhen with valid conditions for the seven v1 visibility rules 
         'colStart'                => ['parent' => ['containerDisplay' => ['grid', 'inline-grid']]],
         'rowSpan'                 => ['parent' => ['containerDisplay' => ['grid', 'inline-grid']]],
         'rowStart'                => ['parent' => ['containerDisplay' => ['grid', 'inline-grid']]],
-        'transitionDuration'      => ['self' => ['transition' => ['default', 'colors', 'opacity', 'shadow', 'transform', 'all']]],
-        'transitionEase'          => ['self' => ['transition' => ['default', 'colors', 'opacity', 'shadow', 'transform', 'all']]],
-        'transitionDelay'         => ['self' => ['transition' => ['default', 'colors', 'opacity', 'shadow', 'transform', 'all']]],
-        'transitionBehavior'      => ['self' => ['transition' => ['default', 'colors', 'opacity', 'shadow', 'transform', 'all']]],
+        'transitionDuration'      => ['self' => ['transition' => ['auto', 'default', 'colors', 'opacity', 'shadow', 'transform', 'all']]],
+        'transitionEase'          => ['self' => ['transition' => ['auto', 'default', 'colors', 'opacity', 'shadow', 'transform', 'all']]],
+        'transitionDelay'         => ['self' => ['transition' => ['auto', 'default', 'colors', 'opacity', 'shadow', 'transform', 'all']]],
+        'transitionBehavior'      => ['self' => ['transition' => ['auto', 'default', 'colors', 'opacity', 'shadow', 'transform', 'all']]],
         // P15: a hover animation's parts show while an animation that draws with them is chosen.
         'fxFill'                  => ['any' => [['self' => ['hoverEffect' => ['fill-slide']]]]],
         'fxOrigin'                => ['any' => [['self' => ['hoverEffect' => ['fill-slide']]], ['self' => ['linkHoverEffect' => ['underline-slide', 'underline-rise']]]]],

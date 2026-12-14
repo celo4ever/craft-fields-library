@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "registryHash": "89eeec9029da5675c5a34c92d3a4a36fcc265960",
+    "registryHash": "b3632e6fb0b73b29e323b93dae130a976a80e42d",
     "components": {
         "brands": {
             "handle": "brands",
@@ -72657,8 +72657,8 @@
                                                                                     "position": "absolute",
                                                                                     "top": "full",
                                                                                     "left": "0",
-                                                                                    "transition": "all",
-                                                                                    "transitionDuration": "200",
+                                                                                    "transition": "auto",
+                                                                                    "transitionDuration": "base",
                                                                                     "cssVisibility": {
                                                                                         "closed": "invisible"
                                                                                     },
@@ -77504,8 +77504,8 @@
                                                                             "position": "absolute",
                                                                             "top": "full",
                                                                             "left": "0",
-                                                                            "transition": "all",
-                                                                            "transitionDuration": "200",
+                                                                            "transition": "auto",
+                                                                            "transitionDuration": "base",
                                                                             "cssVisibility": {
                                                                                 "closed": "invisible"
                                                                             },
@@ -82349,8 +82349,8 @@
                                                                             "position": "absolute",
                                                                             "top": "full",
                                                                             "left": "0",
-                                                                            "transition": "all",
-                                                                            "transitionDuration": "200",
+                                                                            "transition": "auto",
+                                                                            "transitionDuration": "base",
                                                                             "cssVisibility": {
                                                                                 "closed": "invisible"
                                                                             },
@@ -105028,8 +105028,8 @@
                                         "base": "flex",
                                         "closed": "none"
                                     },
-                                    "transition": "default",
-                                    "transitionDuration": "200",
+                                    "transition": "auto",
+                                    "transitionDuration": "base",
                                     "transitionBehavior": "discrete",
                                     "opacity": {
                                         "closed": "0",
@@ -105230,8 +105230,8 @@
                                             "bgSize": "cover",
                                             "bgPosition": "center",
                                             "bgRepeat": "no-repeat",
-                                            "transition": "default",
-                                            "transitionDuration": "200",
+                                            "transition": "auto",
+                                            "transitionDuration": "base",
                                             "opacity": {
                                                 "closed": "0",
                                                 "starting": "0"

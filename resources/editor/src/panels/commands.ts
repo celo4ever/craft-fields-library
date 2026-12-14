@@ -2,7 +2,8 @@
  * How panel edits become commands (P4 §5.3): a widget's value change at a scope, a list of box-model
  * edits and the Clear of an inactive value. The panel never changes the settings any other way.
  */
-import { DEFAULT_TRANSITION, type InactiveModel } from './model';
+import { type InactiveModel } from './model';
+import { defaultTransition } from '../core/states';
 import { type Command, clearStyle, clearStyleKeys, clearWithDependentsAt, combine, setStyle, setStyles } from '../commands';
 import type { Display } from '../types/registry';
 import type { StyleScope } from '../types/settings';
@@ -31,16 +32,18 @@ export function styleCommand(nodeId: string, scope: StyleScope, edit: StyleEdit,
 }
 
 /**
- * @pre the node allows the DEFAULT_TRANSITION groups when startsTransition is true.
- * @post Returns styleCommand for edit; when startsTransition and edit sets a value, one command (one undo
- *       entry, same key) that also sets DEFAULT_TRANSITION at base (P7: a first hover value animates).
+ * @pre the node allows the transition groups when startsTransition is a state.
+ * @post Returns styleCommand for edit; when edit sets a value and startsTransition is a state that starts one, one
+ *       command (one undo entry, same key) that also sets defaultTransition(startsTransition) at base (P7: a first
+ *       hover value animates, timed by its state's role).
  */
-export function rowCommand(nodeId: string, scope: StyleScope, edit: StyleEdit, display: Display, startsTransition: boolean): Command {
+export function rowCommand(nodeId: string, scope: StyleScope, edit: StyleEdit, display: Display, startsTransition: string | null): Command {
   const command = styleCommand(nodeId, scope, edit, display);
-  if (!startsTransition || edit.value === null) {
+  const transition = defaultTransition(startsTransition);
+  if (edit.value === null || transition.length === 0) {
     return command;
   }
-  return combine(command.key, command.label, [command, setStyles(nodeId, { bp: 'base', state: null }, DEFAULT_TRANSITION)]);
+  return combine(command.key, command.label, [command, setStyles(nodeId, { bp: 'base', state: null }, transition)]);
 }
 
 /**

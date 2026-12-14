@@ -5,7 +5,9 @@ import { expect, test, type Locator, type Page } from '../test';
 
 // Motion (docs/specs/MOTION.md, resources/runtime/HOOKS.md §19) on the fixture site's /fixture-motions: a Features block
 // below the fold on a fixture preset whose title fades in on load, whose items rise as they scroll into view, 100 ms
-// apart, and whose item titles wiggle while their item is hovered; and no motion at all under reduced motion. A preset's
+// apart, and whose item titles wiggle while their item is hovered; and no motion at all under reduced motion. Below it, a
+// Features block whose items and their titles change colour on the item's hover with the transition «Only what changes»
+// at the Brand's fast duration (B5a): each transitions only its colour. A preset's
 // transitions (docs/specs/A11Y.md) run on the guide's live previews of the shipped presets, and none runs under reduced
 // motion.
 // READ-ONLY.
@@ -66,6 +68,18 @@ async function transitions(page: Page): Promise<string[]> {
   return page.evaluate(() =>
     document.getAnimations().filter((animation) => animation instanceof CSSTransition)
       .map((animation) => `${(animation as CSSTransition).transitionProperty} ${String(animation.effect?.getComputedTiming().duration)}`),
+  );
+}
+
+/**
+ * @pre block is attached.
+ * @post Returns the CSS transitions running on block and its descendants, each as '<property> <duration in ms>', sorted.
+ */
+async function transitionsIn(block: Locator): Promise<string[]> {
+  return block.evaluate((root) =>
+    document.getAnimations().filter((animation) => animation instanceof CSSTransition && animation.effect instanceof KeyframeEffect && animation.effect.target !== null && root.contains(animation.effect.target))
+      .map((animation) => `${(animation as CSSTransition).transitionProperty} ${String(animation.effect?.getComputedTiming().duration)}`)
+      .sort(),
   );
 }
 
@@ -200,6 +214,34 @@ test('a button\'s hover colour fades in, and changes at once under reduced motio
       expect(running).toEqual([]);
     } else {
       expect(running).toContain('background-color 200');
+    }
+  }
+});
+
+test('an «Only what changes» transition runs only on what the hover changes, at the Brand\'s fast duration, and at once under reduced motion', async ({ page }) => {
+  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    await page.emulateMedia({ reducedMotion });
+    await page.goto('/fixture-motions');
+    // The site's markup carries no editor hooks: the block is the Section around its heading.
+    const block = page.locator('section', { has: page.getByRole('heading', { name: 'Three hovers', exact: true }) }).last();
+    const item = block.getByText('Plan', { exact: true }).locator('xpath=ancestor::*[contains(@class, "group/item")][1]');
+    await item.scrollIntoViewIfNeeded();
+    await page.mouse.move(0, 0);
+    // The Brand's fast duration, which the preset names (--fl-duration-fast), in ms: the built stylesheet may write it
+    // in seconds, as its minifier turns 200ms into .2s.
+    const fast = await page.evaluate(() => {
+      const value = getComputedStyle(document.documentElement).getPropertyValue('--fl-duration-fast').trim();
+      return value.endsWith('ms') ? parseFloat(value) : parseFloat(value) * 1000;
+    });
+    await item.hover();
+
+    const running = await transitionsIn(block);
+    if (reducedMotion === 'reduce') {
+      expect(running).toEqual([]);
+    } else {
+      expect(fast).toBeGreaterThan(0);
+      expect(running).toEqual([`background-color ${fast}`, `color ${fast}`]);
+      expect(await item.evaluate((el) => getComputedStyle(el).transitionProperty)).toBe('background-color');
     }
   }
 });

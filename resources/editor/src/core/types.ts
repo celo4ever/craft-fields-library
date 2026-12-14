@@ -104,6 +104,10 @@ export interface GroupDef {
   readonly match: string | null;
   readonly visibleWhen: VisibleWhen;
   readonly aliases: Readonly<Record<string, string>>;
+  /** The CSS properties a value of the group animates under a state ([] for at once); null when it takes no changing state. */
+  readonly animates?: ReadonlyArray<string> | null;
+  /** The states it animates in, every state when null. */
+  readonly animatesIn?: ReadonlyArray<string> | null;
   /** The exact values the group takes besides its values; null or absent when it takes none. */
   readonly custom?: CustomDef | null;
   readonly values: ReadonlyArray<ValueDef>;

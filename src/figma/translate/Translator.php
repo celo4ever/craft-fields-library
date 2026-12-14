@@ -546,8 +546,9 @@ final class Translator
         $fade = $this->fadeOf($node);
         if ($fade !== null) {
             // The prototype dissolves into what the panel shows, so the panel fades by its opacity: a tab's starts
-            // transparent as it appears, a menu's by its own Appearing and Closed looks (menuPanel()).
-            $this->states->transition($out, $fade, 'opacity');
+            // transparent as it appears, a menu's by its own Appearing and Closed looks (menuPanel()); it opens and
+            // closes as a state change does (Closed's role).
+            $this->states->transition($out, $fade, 'closed');
             if (isset($node['tab']['panel'])) {
                 $opacity = $out->style['opacity'] ?? null;
                 $out->style['opacity'] = [...(is_array($opacity) ? $opacity : ($opacity === null ? [] : ['base' => $opacity])), 'starting' => '0'];

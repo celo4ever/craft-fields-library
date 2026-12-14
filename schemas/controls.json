@@ -1300,7 +1300,7 @@
                 "widget": "focalGrid"
             },
             "transition": {
-                "help": "Which properties animate when they change. None turns animation off. A visitor who asks for reduced motion sees the change at once.",
+                "help": "Which properties animate when they change. Only what changes animates the colours, opacity, shadow and movement the element's states set, and the height an accordion opens to, never another size or spacing. None turns animation off. A visitor who asks for reduced motion sees the change at once.",
                 "label": "Transition",
                 "widget": "segmented"
             },
@@ -13586,6 +13586,12 @@
                 }
             },
             "motionEase": {
+                "brand-in-out": {
+                    "label": "Brand ease in and out"
+                },
+                "brand-out": {
+                    "label": "Brand ease out"
+                },
                 "in-out": {
                     "label": "Ease in and out"
                 },
@@ -13631,6 +13637,12 @@
                 },
                 "50": {
                     "label": "50 ms"
+                },
+                "60": {
+                    "label": "60 ms"
+                },
+                "80": {
+                    "label": "80 ms"
                 }
             },
             "motionTrigger": {
@@ -20975,6 +20987,9 @@
                 "all": {
                     "label": "All"
                 },
+                "auto": {
+                    "label": "Only what changes"
+                },
                 "colors": {
                     "label": "Colors"
                 },
@@ -21055,9 +21070,24 @@
                 },
                 "75": {
                     "label": "75 ms"
+                },
+                "base": {
+                    "label": "Brand base"
+                },
+                "fast": {
+                    "label": "Brand fast"
+                },
+                "slow": {
+                    "label": "Brand slow"
                 }
             },
             "transitionEase": {
+                "brand-in-out": {
+                    "label": "Brand ease in and out"
+                },
+                "brand-out": {
+                    "label": "Brand ease out"
+                },
                 "in": {
                     "label": "Ease in"
                 },
@@ -21518,6 +21548,8 @@
     "groups": {
         "alignItems": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -21562,6 +21594,8 @@
         },
         "alignSelf": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -21606,6 +21640,8 @@
         },
         "animation": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -21643,6 +21679,8 @@
         },
         "animationDirection": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -21681,6 +21719,8 @@
         },
         "animationDuration": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -21738,6 +21778,8 @@
         },
         "aspectRatio": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -21778,6 +21820,10 @@
         },
         "backdropBlur": {
             "aliases": {},
+            "animates": [
+                "backdrop-filter"
+            ],
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -21852,6 +21898,10 @@
         },
         "bgColor": {
             "aliases": {},
+            "animates": [
+                "background-color"
+            ],
+            "animatesIn": null,
             "appearance": true,
             "boxModel": null,
             "custom": {
@@ -22085,6 +22135,8 @@
         },
         "bgPosition": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -22138,6 +22190,8 @@
         },
         "bgRepeat": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -22171,6 +22225,8 @@
         },
         "bgSize": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -22200,6 +22256,10 @@
         },
         "blur": {
             "aliases": {},
+            "animates": [
+                "filter"
+            ],
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -22274,6 +22334,8 @@
         },
         "borderCollapse": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -22299,6 +22361,10 @@
         },
         "borderColor": {
             "aliases": {},
+            "animates": [
+                "border-color"
+            ],
+            "animatesIn": null,
             "appearance": true,
             "boxModel": null,
             "custom": null,
@@ -22509,6 +22575,8 @@
         },
         "borderRadius": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": true,
             "boxModel": {
                 "domain": "radius",
@@ -22568,6 +22636,8 @@
         },
         "borderRadiusBottomLeft": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": true,
             "boxModel": {
                 "domain": "radius",
@@ -22627,6 +22697,8 @@
         },
         "borderRadiusBottomRight": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": true,
             "boxModel": {
                 "domain": "radius",
@@ -22686,6 +22758,8 @@
         },
         "borderRadiusTopLeft": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": true,
             "boxModel": {
                 "domain": "radius",
@@ -22745,6 +22819,8 @@
         },
         "borderRadiusTopRight": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": true,
             "boxModel": {
                 "domain": "radius",
@@ -22804,6 +22880,8 @@
         },
         "borderStyle": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": true,
             "boxModel": null,
             "custom": null,
@@ -22837,6 +22915,8 @@
         },
         "borderWidth": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": true,
             "boxModel": {
                 "domain": "border",
@@ -22881,6 +22961,8 @@
         },
         "borderWidthBottom": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": true,
             "boxModel": {
                 "domain": "border",
@@ -22925,6 +23007,8 @@
         },
         "borderWidthLeft": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": true,
             "boxModel": {
                 "domain": "border",
@@ -22969,6 +23053,8 @@
         },
         "borderWidthRight": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": true,
             "boxModel": {
                 "domain": "border",
@@ -23013,6 +23099,8 @@
         },
         "borderWidthTop": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": true,
             "boxModel": {
                 "domain": "border",
@@ -23057,6 +23145,8 @@
         },
         "borderWidthX": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": true,
             "boxModel": {
                 "domain": "border",
@@ -23101,6 +23191,8 @@
         },
         "borderWidthY": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": true,
             "boxModel": {
                 "domain": "border",
@@ -23145,6 +23237,8 @@
         },
         "bottom": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": {
                 "domain": "inset",
@@ -23655,6 +23749,10 @@
         },
         "boxShadow": {
             "aliases": {},
+            "animates": [
+                "box-shadow"
+            ],
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -23732,6 +23830,8 @@
         },
         "buttonWidth": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -23757,6 +23857,8 @@
         },
         "caretColor": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": true,
             "boxModel": null,
             "custom": null,
@@ -23930,6 +24032,8 @@
         },
         "centerX": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -23951,6 +24055,8 @@
         },
         "colSpan": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -24031,6 +24137,8 @@
         },
         "colStart": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -24114,6 +24222,8 @@
         },
         "contain": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -24151,6 +24261,11 @@
         },
         "containerDisplay": {
             "aliases": {},
+            "animates": [
+                "display",
+                "overlay"
+            ],
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -24238,6 +24353,8 @@
         },
         "containerType": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -24263,6 +24380,8 @@
         },
         "contentAlign": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -24296,6 +24415,10 @@
         },
         "cssVisibility": {
             "aliases": {},
+            "animates": [
+                "visibility"
+            ],
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -24339,6 +24462,8 @@
         },
         "cursor": {
             "aliases": {},
+            "animates": [],
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -24390,6 +24515,8 @@
         },
         "fadeLeft": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -24450,6 +24577,8 @@
         },
         "fadeRight": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -24510,6 +24639,8 @@
         },
         "flexBasis": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -24997,6 +25128,8 @@
         },
         "flexDirection": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -25032,6 +25165,8 @@
         },
         "flexGrow": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -25076,6 +25211,8 @@
         },
         "flexShrink": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -25108,6 +25245,8 @@
         },
         "flexWrap": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -25140,6 +25279,8 @@
         },
         "fontStyle": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -25165,6 +25306,8 @@
         },
         "fontVariantNumeric": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -25210,6 +25353,8 @@
         },
         "fontWeight": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -25243,6 +25388,8 @@
         },
         "formAccent": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -25424,6 +25571,8 @@
         },
         "formAccentHover": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -25605,6 +25754,8 @@
         },
         "formButtonText": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -25778,6 +25929,8 @@
         },
         "formEdge": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -25959,6 +26112,8 @@
         },
         "formFocus": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -26140,6 +26295,8 @@
         },
         "formHeading": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -26313,6 +26470,8 @@
         },
         "formLink": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -26486,6 +26645,8 @@
         },
         "formLinkHover": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -26659,6 +26820,8 @@
         },
         "formMuted": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -26832,6 +26995,8 @@
         },
         "formRadius": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -26869,6 +27034,8 @@
         },
         "formText": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -27042,6 +27209,8 @@
         },
         "formTextStyle": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -27091,6 +27260,8 @@
         },
         "fxDistance": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": true,
             "boxModel": null,
             "custom": {
@@ -27164,6 +27335,8 @@
         },
         "fxDuration": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": true,
             "boxModel": null,
             "custom": {
@@ -27242,6 +27415,8 @@
         },
         "fxEase": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": true,
             "boxModel": null,
             "custom": null,
@@ -27301,6 +27476,8 @@
         },
         "fxFill": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": true,
             "boxModel": null,
             "custom": null,
@@ -27492,6 +27669,8 @@
         },
         "fxGap": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": true,
             "boxModel": null,
             "custom": {
@@ -27557,6 +27736,8 @@
         },
         "fxOrigin": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": true,
             "boxModel": null,
             "custom": null,
@@ -27612,6 +27793,8 @@
         },
         "gap": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -28072,6 +28255,8 @@
         },
         "gapX": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -28557,6 +28742,8 @@
         },
         "gapY": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -29041,6 +29228,8 @@
         },
         "gridCols": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -29084,6 +29273,8 @@
         },
         "gridFlow": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -29128,6 +29319,14 @@
         },
         "gridRows": {
             "aliases": {},
+            "animates": [
+                "grid-template-rows"
+            ],
+            "animatesIn": [
+                "expanded",
+                "inExpanded",
+                "closed"
+            ],
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -29202,6 +29401,8 @@
         },
         "ground": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": true,
             "boxModel": null,
             "custom": null,
@@ -29235,6 +29436,8 @@
         },
         "hoverEffect": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -29264,6 +29467,8 @@
         },
         "imageHeight": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -29440,6 +29645,8 @@
         },
         "imageWidth": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -29612,6 +29819,8 @@
         },
         "indent": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -29644,6 +29853,8 @@
         },
         "insetAll": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": {
                 "domain": "inset",
@@ -30154,6 +30365,8 @@
         },
         "insetX": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": {
                 "domain": "inset",
@@ -30664,6 +30877,8 @@
         },
         "insetY": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": {
                 "domain": "inset",
@@ -31174,6 +31389,8 @@
         },
         "isolation": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -31199,6 +31416,8 @@
         },
         "justifyContent": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -31251,6 +31470,8 @@
         },
         "justifyItems": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -31291,6 +31512,8 @@
         },
         "justifySelf": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -31335,6 +31558,8 @@
         },
         "left": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": {
                 "domain": "inset",
@@ -31845,6 +32070,8 @@
         },
         "letterSpacing": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -31873,6 +32100,8 @@
         },
         "lineClamp": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -31918,6 +32147,8 @@
         },
         "lineHeight": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -31950,6 +32181,8 @@
         },
         "linkHoverEffect": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": true,
             "boxModel": null,
             "custom": null,
@@ -31983,6 +32216,8 @@
         },
         "listStylePosition": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -32008,6 +32243,8 @@
         },
         "listStyleType": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -32037,6 +32274,8 @@
         },
         "marginAll": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": {
                 "domain": "margin",
@@ -32498,6 +32737,8 @@
         },
         "marginBottom": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": {
                 "domain": "margin",
@@ -32963,6 +33204,8 @@
         },
         "marginLeft": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": {
                 "domain": "margin",
@@ -33432,6 +33675,8 @@
         },
         "marginRight": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": {
                 "domain": "margin",
@@ -33897,6 +34142,8 @@
         },
         "marginTop": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": {
                 "domain": "margin",
@@ -34362,6 +34609,8 @@
         },
         "marginX": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": {
                 "domain": "margin",
@@ -34823,6 +35072,8 @@
         },
         "marginY": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": {
                 "domain": "margin",
@@ -35292,6 +35543,8 @@
         },
         "maxHeight": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -35368,6 +35621,8 @@
         },
         "maxWidth": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -35448,6 +35703,8 @@
         },
         "minHeight": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -35524,6 +35781,8 @@
         },
         "minWidth": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -35608,6 +35867,8 @@
         },
         "motion": {
             "aliases": {},
+            "animates": [],
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -35719,6 +35980,8 @@
         },
         "motionDelay": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -35777,6 +36040,8 @@
         },
         "motionDuration": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -35835,6 +36100,8 @@
         },
         "motionEase": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -35846,6 +36113,14 @@
             "states": [],
             "universal": true,
             "values": [
+                {
+                    "class": "[--fl-motion-ease:var(--fl-ease-out)]",
+                    "value": "brand-out"
+                },
+                {
+                    "class": "[--fl-motion-ease:var(--fl-ease-in-out)]",
+                    "value": "brand-in-out"
+                },
                 {
                     "class": "[--fl-motion-ease:linear]",
                     "value": "linear"
@@ -35878,6 +36153,8 @@
         },
         "motionIterations": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -35917,11 +36194,13 @@
         },
         "motionStagger": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
             "label": "Stagger",
-            "match": "^fl-motion-stagger-(?:50|100|150|200|300)$",
+            "match": "^fl-motion-stagger-(?:50|60|80|100|150|200|300)$",
             "ranges": false,
             "responsive": false,
             "section": "motion",
@@ -35931,6 +36210,14 @@
                 {
                     "class": "fl-motion-stagger-50",
                     "value": "50"
+                },
+                {
+                    "class": "fl-motion-stagger-60",
+                    "value": "60"
+                },
+                {
+                    "class": "fl-motion-stagger-80",
+                    "value": "80"
                 },
                 {
                     "class": "fl-motion-stagger-100",
@@ -35960,6 +36247,8 @@
         },
         "motionTrigger": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -35987,6 +36276,8 @@
         },
         "objectFit": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -36020,6 +36311,8 @@
         },
         "objectPosition": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -36073,6 +36366,10 @@
         },
         "opacity": {
             "aliases": {},
+            "animates": [
+                "opacity"
+            ],
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -36182,6 +36479,8 @@
         },
         "order": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -36270,6 +36569,10 @@
         },
         "outlineColor": {
             "aliases": {},
+            "animates": [
+                "outline-color"
+            ],
+            "animatesIn": null,
             "appearance": true,
             "boxModel": null,
             "custom": null,
@@ -36475,6 +36778,10 @@
         },
         "outlineInset": {
             "aliases": {},
+            "animates": [
+                "outline-offset"
+            ],
+            "animatesIn": null,
             "appearance": true,
             "boxModel": null,
             "custom": {
@@ -36530,6 +36837,8 @@
         },
         "outlineStyle": {
             "aliases": {},
+            "animates": [],
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -36574,6 +36883,10 @@
         },
         "outlineWidth": {
             "aliases": {},
+            "animates": [
+                "outline-width"
+            ],
+            "animatesIn": null,
             "appearance": true,
             "boxModel": null,
             "custom": {
@@ -36617,6 +36930,8 @@
         },
         "overflow": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -36654,6 +36969,8 @@
         },
         "overflowX": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -36691,6 +37008,8 @@
         },
         "overflowY": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -36728,6 +37047,8 @@
         },
         "paddingAll": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": {
                 "domain": "padding",
@@ -37188,6 +37509,8 @@
         },
         "paddingBottom": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": {
                 "domain": "padding",
@@ -37652,6 +37975,8 @@
         },
         "paddingLeft": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": {
                 "domain": "padding",
@@ -38116,6 +38441,8 @@
         },
         "paddingRight": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": {
                 "domain": "padding",
@@ -38580,6 +38907,8 @@
         },
         "paddingTop": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": {
                 "domain": "padding",
@@ -39044,6 +39373,8 @@
         },
         "paddingX": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": {
                 "domain": "padding",
@@ -39508,6 +39839,8 @@
         },
         "paddingY": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": {
                 "domain": "padding",
@@ -39972,6 +40305,8 @@
         },
         "placeContent": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -40024,6 +40359,8 @@
         },
         "placeItems": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -40064,6 +40401,8 @@
         },
         "placeSelf": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -40110,6 +40449,8 @@
         },
         "placeholderColor": {
             "aliases": {},
+            "animates": [],
+            "animatesIn": null,
             "appearance": true,
             "boxModel": null,
             "custom": null,
@@ -40289,6 +40630,8 @@
         },
         "pointerEvents": {
             "aliases": {},
+            "animates": [],
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -40330,6 +40673,8 @@
         },
         "position": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -40367,6 +40712,8 @@
         },
         "resize": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -40400,6 +40747,8 @@
         },
         "right": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": {
                 "domain": "inset",
@@ -40910,6 +41259,10 @@
         },
         "rotate": {
             "aliases": {},
+            "animates": [
+                "rotate"
+            ],
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -41019,6 +41372,8 @@
         },
         "rowSpan": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -41075,6 +41430,8 @@
         },
         "rowStart": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -41131,6 +41488,10 @@
         },
         "scale": {
             "aliases": {},
+            "animates": [
+                "scale"
+            ],
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -41217,6 +41578,8 @@
         },
         "scaleX": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -41242,6 +41605,8 @@
         },
         "scaleY": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -41267,6 +41632,8 @@
         },
         "sceneTrigger": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -41292,6 +41659,8 @@
         },
         "shape": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": true,
             "boxModel": null,
             "custom": null,
@@ -41357,6 +41726,8 @@
         },
         "shapeRepeat": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": true,
             "boxModel": null,
             "custom": null,
@@ -41398,6 +41769,8 @@
         },
         "size": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -41894,6 +42267,10 @@
         },
         "skewX": {
             "aliases": {},
+            "animates": [
+                "transform"
+            ],
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -41961,6 +42338,10 @@
         },
         "skewY": {
             "aliases": {},
+            "animates": [
+                "transform"
+            ],
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -42028,6 +42409,8 @@
         },
         "spaceX": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -42484,6 +42867,8 @@
         },
         "spaceY": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -42940,6 +43325,10 @@
         },
         "stroke": {
             "aliases": {},
+            "animates": [
+                "box-shadow"
+            ],
+            "animatesIn": null,
             "appearance": true,
             "boxModel": null,
             "custom": {
@@ -42986,6 +43375,10 @@
         },
         "svgFill": {
             "aliases": {},
+            "animates": [
+                "fill"
+            ],
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -43189,6 +43582,10 @@
         },
         "svgStroke": {
             "aliases": {},
+            "animates": [
+                "stroke"
+            ],
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -43392,6 +43789,8 @@
         },
         "svgStrokeWidth": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -43432,6 +43831,8 @@
         },
         "tableLayout": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -43457,6 +43858,8 @@
         },
         "textAlign": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -43493,6 +43896,8 @@
         },
         "textAlignY": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -43522,6 +43927,8 @@
         },
         "textBalance": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -43551,6 +43958,10 @@
         },
         "textColor": {
             "aliases": {},
+            "animates": [
+                "color"
+            ],
+            "animatesIn": null,
             "appearance": true,
             "boxModel": null,
             "custom": null,
@@ -43780,6 +44191,8 @@
         },
         "textDecoration": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -43809,6 +44222,10 @@
         },
         "textDecorationColor": {
             "aliases": {},
+            "animates": [
+                "text-decoration-color"
+            ],
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -44012,6 +44429,8 @@
         },
         "textDecorationThickness": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -44048,6 +44467,8 @@
         },
         "textOverflow": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -44077,6 +44498,8 @@
         },
         "textScale": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -44117,6 +44540,8 @@
         },
         "textSize": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -44177,6 +44602,8 @@
         },
         "textStyle": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -44226,6 +44653,8 @@
         },
         "textTransform": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -44251,6 +44680,8 @@
         },
         "textUnderlineOffset": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -44291,6 +44722,8 @@
         },
         "textWrap": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -44328,6 +44761,8 @@
         },
         "top": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": {
                 "domain": "inset",
@@ -44842,6 +45277,8 @@
         },
         "touchAction": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -44883,6 +45320,8 @@
         },
         "transformOrigin": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -44936,6 +45375,8 @@
         },
         "transition": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -44950,6 +45391,10 @@
                 {
                     "class": "transition-none",
                     "value": "none"
+                },
+                {
+                    "class": "motion-safe:transition-[{animated}]",
+                    "value": "auto"
                 },
                 {
                     "class": "motion-safe:transition",
@@ -44981,6 +45426,8 @@
         },
         "transitionBehavior": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -45004,6 +45451,7 @@
             "visibleWhen": {
                 "self": {
                     "transition": [
+                        "auto",
                         "default",
                         "colors",
                         "opacity",
@@ -45017,6 +45465,8 @@
         },
         "transitionDelay": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -45071,6 +45521,7 @@
             "visibleWhen": {
                 "self": {
                     "transition": [
+                        "auto",
                         "default",
                         "colors",
                         "opacity",
@@ -45084,6 +45535,8 @@
         },
         "transitionDuration": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -45098,6 +45551,18 @@
             "states": [],
             "universal": false,
             "values": [
+                {
+                    "class": "motion-safe:duration-[var(--fl-duration-fast)]",
+                    "value": "fast"
+                },
+                {
+                    "class": "motion-safe:duration-[var(--fl-duration-base)]",
+                    "value": "base"
+                },
+                {
+                    "class": "motion-safe:duration-[var(--fl-duration-slow)]",
+                    "value": "slow"
+                },
                 {
                     "class": "motion-safe:duration-75",
                     "value": "75"
@@ -45134,6 +45599,7 @@
             "visibleWhen": {
                 "self": {
                     "transition": [
+                        "auto",
                         "default",
                         "colors",
                         "opacity",
@@ -45147,6 +45613,8 @@
         },
         "transitionEase": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -45158,6 +45626,14 @@
             "states": [],
             "universal": false,
             "values": [
+                {
+                    "class": "ease-[var(--fl-ease-out)]",
+                    "value": "brand-out"
+                },
+                {
+                    "class": "ease-[var(--fl-ease-in-out)]",
+                    "value": "brand-in-out"
+                },
                 {
                     "class": "ease-linear",
                     "value": "linear"
@@ -45178,6 +45654,7 @@
             "visibleWhen": {
                 "self": {
                     "transition": [
+                        "auto",
                         "default",
                         "colors",
                         "opacity",
@@ -45191,6 +45668,10 @@
         },
         "translateX": {
             "aliases": {},
+            "animates": [
+                "translate"
+            ],
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -45337,6 +45818,10 @@
         },
         "translateY": {
             "aliases": {},
+            "animates": [
+                "translate"
+            ],
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -45481,6 +45966,8 @@
         },
         "underlineColor": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": true,
             "boxModel": null,
             "custom": null,
@@ -45661,6 +46148,8 @@
         },
         "underlineOpacity": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": true,
             "boxModel": null,
             "custom": null,
@@ -45701,6 +46190,8 @@
         },
         "underlinePosition": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": true,
             "boxModel": null,
             "custom": null,
@@ -45737,6 +46228,8 @@
         },
         "underlineThickness": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": true,
             "boxModel": null,
             "custom": null,
@@ -45773,6 +46266,8 @@
         },
         "userSelect": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -45806,6 +46301,8 @@
         },
         "verticalAlign": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -45847,6 +46344,8 @@
         },
         "visibility": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -45872,6 +46371,8 @@
         },
         "willChange": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -45905,6 +46406,8 @@
         },
         "wordBreak": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -45942,6 +46445,8 @@
         },
         "zIndex": {
             "aliases": {},
+            "animates": null,
+            "animatesIn": null,
             "appearance": false,
             "boxModel": null,
             "custom": null,
@@ -45994,7 +46499,7 @@
             "widget": "pills"
         }
     },
-    "hash": "89eeec9029da5675c5a34c92d3a4a36fcc265960",
+    "hash": "b3632e6fb0b73b29e323b93dae130a976a80e42d",
     "order": [
         "textStyle",
         "textSize",

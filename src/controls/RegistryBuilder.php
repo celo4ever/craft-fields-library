@@ -56,6 +56,8 @@ final class RegistryBuilder
         'match' => null,
         'visibleWhen' => null,
         'aliases' => [],
+        'animates' => null,
+        'animatesIn' => null,
     ];
 
     // Pre:  $dir is the source root (src/controls) holding groups/<domain>.php for every DOMAINS entry

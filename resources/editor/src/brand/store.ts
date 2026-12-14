@@ -14,7 +14,7 @@ import { LIBRARY_MOTIONS } from './motions';
 import { pendingUrls } from './liveFrame';
 import { BASE_STOP, LIBRARY_GROUPS, PRINCIPAL_FONT, RESERVED_COLORS, SECONDARY_FONT, fontOf, groundParts, groundValue, groupOf, groupSlug, slugify, uniqueSlug } from './model';
 import { STOP_NAMES, colorScale, normalizeHex } from './scale';
-import type { BrandAsset, BrandData, BrandFile, BrandFont, BrandMark, BrandModel, BrandMotion, BrandTab, ColorGroup, GroundInk, GroundTone, MarkSpecimen, Provenance } from './types';
+import type { BrandAsset, BrandData, BrandFile, BrandFont, BrandMark, BrandModel, BrandMotion, BrandTab, ColorGroup, GroundInk, GroundTone, MarkSpecimen, BrandTiming, Provenance, TimingToken } from './types';
 import type { ApiMessage } from '../types/api';
 import { ErrorCode } from '../types/api';
 
@@ -460,6 +460,16 @@ export const useBrandStore = defineStore('fl-brand', () => {
   }
 
   /**
+   * @pre init() ran; value is a duration in ms for a duration token, a CSS easing for a curve (PHP BrandTiming).
+   * @post The token holds value; the server refuses one out of range when the Brand is saved.
+   */
+  function setTiming<K extends TimingToken>(token: K, value: BrandTiming[K]): void {
+    edit((d) => {
+      d.timing[token] = value;
+    });
+  }
+
+  /**
    * @pre init() ran; motions are motions without slugs (a new one, or those pasted CSS declares).
    * @post Each is appended to the Brand's own motions, named apart from the others by a number when its name is taken;
    *       its slug is made when the Brand is saved.
@@ -899,6 +909,7 @@ export const useBrandStore = defineStore('fl-brand', () => {
     removeMark,
     addMotions,
     removeMotion,
+    setTiming,
     recalculate,
     setSecondaryFont,
     applyLetterSpacing,

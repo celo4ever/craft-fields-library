@@ -4,6 +4,7 @@ use celo4ever\fieldslibrary\brand\BrandCss;
 use celo4ever\fieldslibrary\brand\BrandGrounds;
 use celo4ever\fieldslibrary\brand\BrandModel;
 use celo4ever\fieldslibrary\brand\BrandNames;
+use celo4ever\fieldslibrary\brand\BrandTiming;
 use celo4ever\fieldslibrary\brand\BrandUpgrade;
 use celo4ever\fieldslibrary\brand\ColorScale;
 use celo4ever\fieldslibrary\tests\Brand\Support\BrandHarness;
@@ -148,12 +149,13 @@ describe('the CSS', function () {
         $expected = array_replace(array_diff_key($v1, array_flip($fontTracking)), $changed);
         $model = BrandModel::fromConfig($config);
         // The keywords and each style's value at a breakpoint are constants the overrides and custom values name; the
-        // Background tones are the colours the ink tokens took from a stylesheet until 2.19.0 (BrandGrounds).
-        $added = array_merge(...array_column(array_filter(BrandCss::sections($model), static fn (array $s): bool => in_array($s[0], ['keywords', 'background tones', 'text style values'], true)), 1));
+        // Background tones are the colours the ink tokens took from a stylesheet until 2.19.0 (BrandGrounds); the timing is
+        // the motion tokens schema 1 had none of (BrandTiming).
+        $added = array_merge(...array_column(array_filter(BrandCss::sections($model), static fn (array $s): bool => in_array($s[0], ['keywords', 'background tones', 'timing', 'text style values'], true)), 1));
 
         expect($fontTracking)->not->toBe([])
             ->and(array_diff_key(BrandCss::vars($model), $added))->toBe($expected)
-            ->and(array_keys($added))->toBe(['--fl-white', '--fl-black', ...BrandGrounds::variables(), ...array_map(static fn (string $s): string => "--fl-text-{$s}--base", BrandNames::TEXT_STYLES)]);
+            ->and(array_keys($added))->toBe(['--fl-white', '--fl-black', ...BrandGrounds::variables(), ...BrandTiming::variables(), ...array_map(static fn (string $s): string => "--fl-text-{$s}--base", BrandNames::TEXT_STYLES)]);
     })->with([
         // The defaults' and the site's letter spacing was in em already. Nothing stored draws today's defaults, whose
         // corners are the presets' since 2026-11-29 (docs/specs/LAYOUT.md § Surfaces and corners), and whose headings'

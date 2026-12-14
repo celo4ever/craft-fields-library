@@ -1,0 +1,104 @@
+<?php
+
+use celo4ever\fieldslibrary\controls\Compiler;
+use celo4ever\fieldslibrary\controls\Registry;
+use celo4ever\fieldslibrary\controls\RegistryBuilder;
+use celo4ever\fieldslibrary\controls\TokenSets;
+
+// Transition «Only what changes» (the motion standard's §4): a node's transition names the properties its states
+// change and nothing else, so a hover that changes a colour never animates the box, and layout (sizes, spacing, type
+// sizes) changes at once. Each group that takes a state declares what it animates (Registry 'animates'); a state of
+// place (first, even…) or an error applies at once.
+
+// Pre:  none
+// Post: returns the real registry built from src/controls
+function fl_at_registry(): Registry
+{
+    static $registry = null;
+
+    return $registry ??= RegistryBuilder::build(RegistryBuilder::loadSources(dirname(__DIR__, 2) . '/src/controls'), TokenSets::defaults());
+}
+
+// Pre:  $style is a node's style without its transition; $resolve maps a ref uid to a node, or is null
+// Post: returns the node's class string with transition auto
+function fl_at_compile(array $style, array $node = [], ?Closure $resolve = null): string
+{
+    return (new Compiler(fl_at_registry()))->compileNode(['style' => ['transition' => 'auto'] + $style] + $node, $resolve);
+}
+
+// Pre:  $classes is a class string
+// Post: returns its transition tokens
+function fl_at_transitions(string $classes): array
+{
+    return array_values(preg_grep('/^motion-safe:transition/', Compiler::splitTokens($classes)));
+}
+
+describe('a node with transition auto', function () {
+    it('transitions the properties its states change', function () {
+        expect(fl_at_transitions(fl_at_compile(['textColor' => ['base' => 'ink', 'hover' => 'ink-accent']])))->toBe(['motion-safe:transition-[color]'])
+            ->and(fl_at_transitions(fl_at_compile(['bgColor' => ['base' => 'white', 'hover' => 'ink-surface'], 'scale' => ['base' => '100', 'pressed' => '97']])))->toBe(['motion-safe:transition-[background-color,scale]'])
+            ->and(fl_at_transitions(fl_at_compile(['opacity' => ['base' => '100', 'starting' => '0', 'closed' => '0']])))->toBe(['motion-safe:transition-[opacity]']);
+    });
+
+    it('transitions nothing for layout, a place, an error or a breakpoint', function () {
+        expect(fl_at_compile(['paddingY' => ['base' => '4', 'first' => '0'], 'textColor' => ['base' => 'ink', 'md' => 'ink-soft', 'invalid' => 'ink-accent']]))
+            ->not->toContain('transition');
+    });
+
+    it('keeps a node hidden under a state shown until its fade has run, a dialog in the top layer', function () {
+        expect(fl_at_transitions(fl_at_compile(['opacity' => ['closed' => '0'], 'containerDisplay' => ['base' => 'flex', 'closed' => 'none'], 'transitionBehavior' => 'discrete'])))
+            ->toBe(['motion-safe:transition-[display,overlay,opacity]', 'motion-safe:transition-discrete']);
+    });
+
+    it('hides it at once under reduced motion: what keeps it shown waits for motion-safe with its duration', function () {
+        $classes = fl_at_compile(['opacity' => ['closed' => '0'], 'containerDisplay' => ['base' => 'flex', 'closed' => 'none'], 'transitionBehavior' => 'discrete', 'transitionDuration' => 'base']);
+        $timed = array_values(preg_grep('/(^|:)(transition|duration|delay)-/', Compiler::splitTokens($classes)));
+
+        expect($timed)->toBe(['motion-safe:transition-[display,overlay,opacity]', 'motion-safe:duration-[var(--fl-duration-base)]', 'motion-safe:transition-discrete']);
+    });
+
+    it('animates a disclosure\'s rows only as it opens and closes', function () {
+        expect(fl_at_transitions(fl_at_compile(['gridRows' => ['base' => '1fr', 'closed' => '0fr']])))->toBe(['motion-safe:transition-[grid-template-rows]'])
+            ->and(fl_at_compile(['gridRows' => ['base' => '1fr', 'scrolled' => '0fr']]))->not->toContain('transition');
+    });
+
+    it('counts what a style preset picked for a state changes', function () {
+        $presets = [
+            'base-style' => ['style' => ['bgColor' => 'white']],
+            'hover-style' => ['style' => ['bgColor' => 'ink-surface', 'textColor' => 'ink-accent', 'paddingY' => '4']],
+        ];
+        $resolve = static fn (string $uid): ?array => $presets[$uid] ?? null;
+
+        expect(fl_at_transitions(fl_at_compile([], ['ref' => 'base-style', 'stateRefs' => ['itemHover' => 'hover-style']], $resolve)))
+            ->toBe(['motion-safe:transition-[color,background-color]']);
+    });
+
+    it('is offered as «Only what changes» and lets the duration and curve show', function () {
+        $values = array_column(fl_at_registry()->group('transition')['values'], 'class', 'value');
+
+        expect($values)->toHaveKey('auto')
+            ->and(fl_at_registry()->group('transitionDuration')['visibleWhen']['self']['transition'])->toContain('auto')
+            ->and(fl_at_registry()->group('transitionEase')['visibleWhen']['self']['transition'])->toContain('auto');
+    });
+});
+
+describe('the registry', function () {
+    it('says what each group that takes a changing state animates', function () {
+        $registry = fl_at_registry();
+        $states = array_column($registry->states(), 'key');
+        foreach ($registry->order() as $group) {
+            $def = $registry->group($group);
+            $changing = array_diff($def['states'], Registry::AT_ONCE_STATES);
+            if ($changing === []) {
+                expect($def['animates'])->toBeNull("{$group} takes no state that changes");
+                continue;
+            }
+            expect($def['animates'])->toBeArray("{$group} declares what it animates, [] for at once");
+            foreach ($def['animates'] as $property) {
+                expect($property)->toMatch('/^[a-z]+(?:-[a-z]+)*$/');
+            }
+            expect(array_diff($def['animatesIn'] ?? [], $def['states']))->toBe([], "{$group} animates in states it takes")
+                ->and(array_diff(Registry::AT_ONCE_STATES, $states))->toBe([]);
+        }
+    });
+});

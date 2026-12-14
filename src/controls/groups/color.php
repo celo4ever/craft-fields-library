@@ -25,6 +25,8 @@ return [
         'match'       => '^fl-ground-(?:page|tinted|dark|brand)$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
         'custom'      => null,
         'values'      => [
             ['value' => 'page', 'class' => 'fl-ground-page'],
@@ -46,6 +48,8 @@ return [
         'match'       => '^bg-(?:inherit|current|transparent|black|white|[a-z]+-(?:50|[1-9]00|950)|\[(?:color:[^\]]+|var\(--[\w-]+\)|#[0-9a-fA-F]{3,8}|(?:rgba?|hsla?|oklch|oklab)\([^\]]*\)|(?:linear|radial|conic)-gradient\([^\]]*\))\])(?:\/(?:\d{1,3}|\[[^\]]+\]))?$|^bg-(?:linear|gradient)-to-(?:t|tr|r|br|b|bl|l|tl)$|^bg-(?:linear|radial|conic)(?:-\d+|-\[[^\]]+\])?$|^(?:from|via|to)-(?:inherit|current|transparent|black|white|[a-z]+-(?:50|[1-9]00|950)|\[[^\]]+\])(?:\/(?:\d{1,3}|\[[^\]]+\]))?$',
         'visibleWhen' => null,
         'aliases'     => [],
+        'animates'    => ['background-color'],
+        'animatesIn'  => null,
         'custom'      => ['kind' => 'gradient', 'class' => 'bg-[{v}]'],
         'values'      => [
             ['value' => 'white', 'class' => 'bg-white'],

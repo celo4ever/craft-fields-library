@@ -89,6 +89,15 @@
   --fl-ground-brand-ink-surface: color-mix(in srgb, var(--fl-white) 12%, transparent);
   --fl-ground-brand-ink-surface-accent: color-mix(in srgb, var(--fl-white) 20%, transparent);
 
+  /* timing */
+  --fl-duration-fast: 200ms;
+  --fl-duration-base: 200ms;
+  --fl-duration-slow: 600ms;
+  --fl-ease-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --fl-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --fl-stagger: 60ms;
+  --fl-stagger-span: 400ms;
+
   /* typography */
   --fl-font-principal: 'Manrope', 'Manrope Fallback', sans-serif;
 
