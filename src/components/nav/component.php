@@ -43,7 +43,7 @@
 $link = [
     'id' => 'link', 'label' => 'Link', 'tag' => 'a', 'profile' => 'link',
     'styleRef' => ['button-style', 'link-style'], 'viewport' => 'desktop',
-    'initial' => ['style' => ['textStyle' => 'body-md']],
+    'initial' => ['style' => ['textStyle' => 'body-md'], 'focusRing' => 'outside'],
 ];
 
 $linkItem = ['id' => 'linkItem', 'label' => 'Link item', 'tag' => 'li', 'profile' => 'tag:div', 'viewport' => 'desktop', 'children' => [$link]];
@@ -68,17 +68,18 @@ $dropdownItem = [
                 [
                     'id' => 'dropdownHeaderLink', 'label' => 'Dropdown header link', 'tag' => 'a', 'profile' => 'link',
                     'styleRef' => ['button-style', 'link-style'], 'viewport' => 'desktop',
+                    'initial' => ['focusRing' => 'outside'],
                 ],
                 [
                     'id' => 'dropdownToggle', 'label' => 'Dropdown toggle', 'tag' => 'button', 'profile' => 'tag:div', 'viewport' => 'desktop',
-                    'initial' => ['style' => ['paddingAll' => '1', 'cursor' => 'pointer']],
+                    'initial' => ['style' => ['paddingAll' => '1', 'cursor' => 'pointer'], 'focusRing' => 'outside'],
                 ],
             ],
         ],
         [
             'id' => 'dropdown', 'label' => 'Dropdown trigger', 'tag' => 'button', 'profile' => 'link',
             'styleRef' => ['button-style', 'link-style'], 'viewport' => 'desktop', 'controls' => ['+gap'],
-            'initial' => ['style' => ['textStyle' => 'body-md', 'containerDisplay' => 'inline', 'alignItems' => 'center', 'gap' => '1', 'paddingY' => '2', 'cursor' => 'pointer']],
+            'initial' => ['style' => ['textStyle' => 'body-md', 'containerDisplay' => 'inline', 'alignItems' => 'center', 'gap' => '1', 'paddingY' => '2', 'cursor' => 'pointer'], 'focusRing' => 'outside'],
             'children' => [$chevron('dropdownChevron', 'desktop')],
         ],
         [
@@ -93,6 +94,7 @@ $dropdownItem = [
                 [
                     'id' => 'dropdownLink', 'label' => 'Dropdown link', 'tag' => 'a', 'profile' => 'link',
                     'styleRef' => ['button-style', 'link-style'], 'viewport' => 'desktop',
+                    'initial' => ['focusRing' => 'outside'],
                 ],
             ],
         ],
@@ -111,6 +113,7 @@ $ctaWrap = [
 // The logo: a link to the home page holding the logo image, which takes its own classes, never the link's (N18).
 $logo = [
     'id' => 'logoLink', 'label' => 'Logo link', 'tag' => 'a', 'profile' => 'tag:a',
+    'initial' => ['focusRing' => 'outside'],
     'children' => [[
         'id' => 'logo', 'label' => 'Logo', 'tag' => 'img', 'sample' => 'logo',
         'controls' => ['imageHeight', 'imageWidth', 'maxWidth', 'objectFit', 'opacity', 'scale', 'transition', 'transitionDuration', 'transitionEase', 'transitionDelay'],
@@ -127,14 +130,14 @@ $mobileMenu = [
         [
             'id' => 'mobileLink', 'label' => 'Mobile link', 'tag' => 'a', 'profile' => 'link',
             'styleRef' => ['button-style', 'link-style'], 'viewport' => 'mobile',
-            'initial' => ['style' => ['textStyle' => 'body-md']],
+            'initial' => ['style' => ['textStyle' => 'body-md'], 'focusRing' => 'outside'],
         ],
         [
             // The <button> that opens its sub-list, with the div controls plus cursor (curated): a row of the
             // menu, not a styled button.
             'id' => 'mobileDropdown', 'label' => 'Mobile dropdown', 'tag' => 'button', 'profile' => 'tag:div', 'viewport' => 'mobile',
             'controls' => ['+cursor'],
-            'initial' => ['style' => ['textStyle' => 'body-md']],
+            'initial' => ['style' => ['textStyle' => 'body-md'], 'focusRing' => 'outside'],
             'children' => [$chevron('mobileDropdownChevron', 'mobile')],
         ],
         [
@@ -144,7 +147,7 @@ $mobileMenu = [
                 [
                     'id' => 'mobileDropdownLink', 'label' => 'Mobile dropdown link', 'tag' => 'a', 'profile' => 'link',
                     'styleRef' => ['button-style', 'link-style'], 'viewport' => 'mobile',
-                    'initial' => ['style' => ['textStyle' => 'body-md']],
+                    'initial' => ['style' => ['textStyle' => 'body-md'], 'focusRing' => 'outside'],
                 ],
             ],
         ],
@@ -163,7 +166,7 @@ $mobileToggle = [
     'initial' => ['style' => [
         'containerDisplay' => ['base' => 'inline', 'md' => 'none'], 'size' => '10', 'flexShrink' => 'shrink-0', 'flexDirection' => 'column',
         'alignItems' => 'center', 'justifyContent' => 'center', 'gap' => '1.5', 'cursor' => 'pointer',
-    ]],
+    ], 'focusRing' => 'outside'],
     'children' => [
         $bar('barTop', 'Top bar', ['translateY' => ['inExpanded' => '2'], 'rotate' => ['inExpanded' => '45']]),
         $bar('barMiddle', 'Middle bar', ['opacity' => ['inExpanded' => '0']]),

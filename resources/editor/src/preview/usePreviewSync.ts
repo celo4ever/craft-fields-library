@@ -3,7 +3,7 @@ import { clientNodeClasses, compareRenderedClasses, serverNodesIn } from './reco
 import { buildUrl } from '../api/http';
 import { canonicalJson } from '../core/canonicalize';
 import { COMPONENT_HOVER, allowsStyleHover, usesComponentHover, usesState } from '../core/componentHover';
-import { IN_EVEN, ITEM_FOCUS, POSITION_STATES, STYLE_FOCUS, STYLE_HOVER, STYLE_STATES } from '../core/states';
+import { FOCUS_INSIDE, IN_EVEN, ITEM_FOCUS, POSITION_STATES, STYLE_FOCUS, STYLE_HOVER, STYLE_STATES } from '../core/states';
 import { ITEM_HOVER, groupedItems } from '../core/itemHover';
 import { CONTROL_STATES, FIELD_STATES, groupedFields } from '../core/formStates';
 import { isTabsState } from '../core/tabs';
@@ -126,8 +126,8 @@ export interface ForceTarget {
  *       slide, which the dot of the slide in view carries (docs/specs/CAROUSEL.md), and for the first, last and even item
  *       looks and an even item's inside, which the preview's first, last and second items show; the
  *       selection's focus, disabled or pressed look for a control's; the focus inside the selection's field for the field
- *       focus, and inside the selection's item (the selection itself when it is in none) for the item focus; the variant
- *       root's focus for the style focus, whose focus is the button's; else the hover of the variant root for the component hover, whose hover is the component's, and for
+ *       focus, and inside the selection's item (the selection itself when it is in none) for the item focus, and inside the
+ *       selection for Focus inside; the variant root's focus for the style focus, whose focus is the button's; else the hover of the variant root for the component hover, whose hover is the component's, and for
  *       the style hover, whose hover is the button's, of the selection's item for the item hover (the selection
  *       itself when it is in none), and of the selected node for any other state; a runtime state on the selection,
  *       which the frame forces by its runtime mark (frame/bridge.ts RUNTIME_MARKS).
@@ -150,6 +150,9 @@ export function forceTarget(state: string, selection: string | null, rootId: str
   }
   if (state === STYLE_FOCUS) {
     return { nodeId: rootId, kind: 'focus' };
+  }
+  if (state === FOCUS_INSIDE) {
+    return { nodeId: selection, kind: 'focusWithin' };
   }
   return { nodeId: state === COMPONENT_HOVER || state === STYLE_HOVER ? rootId : selection, kind: 'hover' };
 }

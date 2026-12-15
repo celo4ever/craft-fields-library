@@ -7,6 +7,7 @@
 import { usesState } from './componentHover';
 import { markLookup, type ItemLookup, type ItemNode } from './itemHover';
 import type { Registry } from './types';
+import type { FlatNode } from '../types/manifest';
 import type { Settings } from '../types/settings';
 
 /**
@@ -39,6 +40,26 @@ export const CONTROL_TAGS: Readonly<Record<string, ReadonlyArray<string>>> = Obj
  */
 export function takesControlState(state: string, profile: string, tag: string, focusable = false): boolean {
   return (CONTROL_STATES[state] ?? []).includes(profile) || (CONTROL_TAGS[state] ?? []).includes(tag) || (state === 'focus' && focusable);
+}
+
+/**
+ * @pre nodes are one variant's flattened nodes.
+ * @post Returns the ids of the nodes that take no focus themselves and hold one a visitor can focus (takesControlState
+ *       focus): the boxes Focus inside, the hover's keyboard twin there (`Registry::FOCUS_INSIDE`), fits.
+ */
+export function focusHolders(nodes: ReadonlyArray<Pick<FlatNode, 'id' | 'parent' | 'profile' | 'tag' | 'focusable'>>): ReadonlySet<string> {
+  const byId = new Map(nodes.map((node) => [node.id, node]));
+  const takes = (node: Pick<FlatNode, 'profile' | 'tag' | 'focusable'>): boolean => takesControlState('focus', node.profile, node.tag, node.focusable === true);
+  const holders = new Set<string>();
+  for (const node of nodes.filter(takes)) {
+    for (let at = node.parent; at !== null; at = byId.get(at)?.parent ?? null) {
+      const holder = byId.get(at);
+      if (holder !== undefined && !takes(holder)) {
+        holders.add(at);
+      }
+    }
+  }
+  return holders;
 }
 
 /** The field states (`Registry::FIELD_STATES`): a part's look while a control of its field has the focus or is invalid. */

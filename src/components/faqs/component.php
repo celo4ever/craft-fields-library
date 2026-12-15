@@ -23,6 +23,7 @@ $question = [
     'children' => [
         [
             'id' => 'question', 'label' => 'Question button', 'tag' => 'button', 'profile' => 'link',
+            'initial' => ['focusRing' => 'outside'],
             'children' => [
                 ['id' => 'questionText', 'label' => 'Question text', 'tag' => 'span', 'initial' => ['style' => ['marginRight' => '4']]],
                 [

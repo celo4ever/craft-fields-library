@@ -12,7 +12,7 @@ import { splitTokens } from '../core/compile';
 import { COMPONENT_HOVER, allowsComponentHover, allowsStyleHover, stateValues } from '../core/componentHover';
 import { ITEM_STATES } from '../core/states';
 import { CONTROL_STATES, FIELD_STATES, takesControlState } from '../core/formStates';
-import { POSITION_STATES, STYLE_STATES } from '../core/states';
+import { FOCUS_INSIDE, POSITION_STATES, STYLE_STATES } from '../core/states';
 import { isTabsState } from '../core/tabs';
 import { isRuntimeState } from '../core/runtimeStates';
 import { hasStateVariant } from '../core/extraConflicts';
@@ -55,6 +55,8 @@ export interface ChoiceContext {
   readonly isItem?: boolean;
   /** Whether the node is inside a form field (a node the manifest marks `field`); false when absent. */
   readonly inField?: boolean;
+  /** Whether the node takes no focus itself and holds an element that does (core/formStates.ts focusHolders); false when absent. */
+  readonly holdsFocus?: boolean;
   /** The runtime states the node may take (manifest `editor.states`, core/runtimeStates.ts); none when absent. */
   readonly runtimeStates?: ReadonlyArray<string>;
 }
@@ -150,6 +152,9 @@ export function offersState(state: string, ctx: ChoiceContext): boolean {
   }
   if (STYLE_STATES.includes(state)) {
     return ctx.node !== null && ((allowsStyleHover(ctx.category) && ctx.node.id !== ctx.rootId) || holdsState(ctx.settings, state, ctx.registry));
+  }
+  if (state === FOCUS_INSIDE) {
+    return ctx.node !== null && (ctx.holdsFocus === true || holdsState(ctx.settings, state, ctx.registry));
   }
   if (state !== COMPONENT_HOVER) {
     return true;

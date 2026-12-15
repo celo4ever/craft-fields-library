@@ -35,6 +35,12 @@ export const STYLE_FOCUS = 'styleFocus';
 /** The states a style's elements take from the button or link it dresses (`Registry::STYLE_STATES`). */
 export const STYLE_STATES: ReadonlyArray<string> = Object.freeze([STYLE_HOVER, STYLE_FOCUS]);
 
+/**
+ * The state key of Focus inside (`Registry::FOCUS_INSIDE`), the hover's keyboard twin on a box that takes no focus
+ * itself and holds an element that does: something inside it has the focus.
+ */
+export const FOCUS_INSIDE = 'focusInside';
+
 /** The states whose appearance values a styled node keeps (`Registry::CONTAINER_STATES`). */
 export const CONTAINER_STATES: ReadonlyArray<string> = Object.freeze([ITEM_HOVER, ITEM_FOCUS, COMPONENT_HOVER]);
 
@@ -52,7 +58,8 @@ export const AT_ONCE_STATES: ReadonlyArray<string> = Object.freeze(['first', 'la
  */
 export const STATE_TIMING: Readonly<Record<string, readonly [string, string]>> = Object.freeze({
   hover: ['fast', 'brand-out'], itemHover: ['fast', 'brand-out'], groupHover: ['fast', 'brand-out'], styleHover: ['fast', 'brand-out'],
-  focus: ['fast', 'brand-out'], itemFocus: ['fast', 'brand-out'], styleFocus: ['fast', 'brand-out'], fieldFocus: ['fast', 'brand-out'], pressed: ['fast', 'brand-out'],
+  focus: ['fast', 'brand-out'], itemFocus: ['fast', 'brand-out'], styleFocus: ['fast', 'brand-out'], focusInside: ['fast', 'brand-out'], fieldFocus: ['fast', 'brand-out'],
+  pressed: ['fast', 'brand-out'],
   active: ['base', 'brand-in-out'], activeTab: ['base', 'brand-in-out'], disabled: ['base', 'brand-in-out'], currentSlide: ['base', 'brand-in-out'],
   expanded: ['base', 'brand-in-out'], inExpanded: ['base', 'brand-in-out'], closed: ['base', 'brand-in-out'], paused: ['base', 'brand-in-out'],
   inPaused: ['base', 'brand-in-out'], scrolled: ['base', 'brand-out'], scrollHidden: ['base', 'brand-out'], stuck: ['base', 'brand-out'],

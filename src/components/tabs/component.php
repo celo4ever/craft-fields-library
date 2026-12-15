@@ -103,7 +103,7 @@ return [
                                 [
                                     'id' => 'tabList', 'label' => 'Tab list', 'tag' => 'div',
                                     'children' => [
-                                        ['id' => 'tab', 'label' => 'Tab', 'tag' => 'button', 'profile' => 'tag:span', 'initial' => ['style' => ['cursor' => 'pointer']]],
+                                        ['id' => 'tab', 'label' => 'Tab', 'tag' => 'button', 'profile' => 'tag:span', 'initial' => ['style' => ['cursor' => 'pointer'], 'focusRing' => 'outside']],
                                     ],
                                 ],
                                 [
@@ -116,7 +116,7 @@ return [
                                                     'id' => 'header', 'label' => 'Accordion header', 'tag' => 'h3', 'hidden' => true,
                                                     'children' => [
                                                         [
-                                                            'id' => 'headerButton', 'label' => 'Header button', 'tag' => 'button', 'profile' => 'tag:div', 'initial' => ['style' => ['cursor' => 'pointer']],
+                                                            'id' => 'headerButton', 'label' => 'Header button', 'tag' => 'button', 'profile' => 'tag:div', 'initial' => ['style' => ['cursor' => 'pointer'], 'focusRing' => 'outside'],
                                                             'children' => [
                                                                 ['id' => 'headerLabel', 'label' => 'Header text', 'tag' => 'span'],
                                                                 // The chevron, drawn in currentColor; the preset turns it on its tab's Active look.
@@ -126,7 +126,7 @@ return [
                                                     ],
                                                 ],
                                                 [
-                                                    'id' => 'panel', 'label' => 'Panel', 'tag' => 'div', 'focusable' => true, 'initial' => ['style' => ['opacity' => ['starting' => '0']]],
+                                                    'id' => 'panel', 'label' => 'Panel', 'tag' => 'div', 'focusable' => true, 'initial' => ['style' => ['opacity' => ['starting' => '0']], 'focusRing' => 'outside'],
                                                     'children' => [
                                                         ['use' => 'image', 'id' => 'media', 'label' => 'Image', 'sample' => 'tabImage', 'video' => true, 'animation' => true],
                                                         [

@@ -283,12 +283,12 @@ describe('video', function () {
             ->and(fl_ft_shape($definition))->toBe(['video' => ['video', false, 'root'], 'video.pause' => ['button', false, 'root'], 'video.play' => ['button', false, 'root']]);
     });
 
-    it('starts its pause control as a round, dark 40 px button and its play control as a 64 px one, with a white icon', function () {
+    it('starts its pause control as a round, dark 40 px button and its play control as a 64 px one, with a white icon and the focus ring', function () {
         $definition = fl_ft_load([['use' => 'video', 'id' => 'video']]);
 
-        expect($definition->node('default', 'video.pause')['initial']['style'])->toEqual(['bgColor' => 'black', 'textColor' => 'white', 'borderRadius' => 'full', 'imageWidth' => '10', 'imageHeight' => '10'])
+        expect($definition->node('default', 'video.pause')['initial']['style'])->toEqual(['bgColor' => 'black', 'textColor' => 'white', 'borderRadius' => 'full', 'imageWidth' => '10', 'imageHeight' => '10'] + fl_mf_ring())
             ->and($definition->node('default', 'video.pause')['initial']['extra'])->toBeNull()
-            ->and($definition->node('default', 'video.play')['initial']['style'])->toEqual(['bgColor' => 'black', 'textColor' => 'white', 'borderRadius' => 'full', 'imageWidth' => '16', 'imageHeight' => '16']);
+            ->and($definition->node('default', 'video.play')['initial']['style'])->toEqual(['bgColor' => 'black', 'textColor' => 'white', 'borderRadius' => 'full', 'imageWidth' => '16', 'imageHeight' => '16'] + fl_mf_ring());
     });
 
     it('provides the slot\'s props: its video, poster, captions, «Plays as» and link, read beside the use\'s source', function () {

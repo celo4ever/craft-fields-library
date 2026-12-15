@@ -8,7 +8,8 @@ use celo4ever\fieldslibrary\manifest\InvalidParamException;
 // A call-to-action element (Hero, CTA, Columns, Content, Feature, Entries, Nav CTA). One node '<id>' with the
 // registry 'button' profile, which may reference a button-style or link-style preset and falls back to the
 // default button style unless the use sets defaultStyle false; 'initial' gives the values a new preset starts
-// with on it; 'item' marks a button drawn once per link of a list (a CTA's buttons), which then takes the list item
+// with on it, and without the default style the focus ring every focusable element starts with (Registry::FOCUS_RING),
+// since its look is then its own; 'item' marks a button drawn once per link of a list (a CTA's buttons), which then takes the list item
 // looks and a style after the first (Registry::NOT_FIRST). As a prop it is a single link.
 /** @internal */
 final class ButtonFragment implements Fragment
@@ -58,7 +59,7 @@ final class ButtonFragment implements Fragment
                 'styleRef' => $params['styleRef'],
                 'defaultStyle' => $params['defaultStyle'],
                 'viewport' => FragmentParams::viewport($params['viewport']),
-                'initial' => $params['initial'],
+                'initial' => $params['defaultStyle'] === true ? $params['initial'] : ($params['initial'] ?? []) + ['focusRing' => 'outside'],
                 'item' => $params['item'] === true,
             ]],
             'toggles' => [],

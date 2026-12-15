@@ -3,6 +3,7 @@
 use celo4ever\fieldslibrary\brand\BrandModel;
 use celo4ever\fieldslibrary\brand\BrandNames;
 use celo4ever\fieldslibrary\controls\Compiler;
+use celo4ever\fieldslibrary\controls\Registry;
 use celo4ever\fieldslibrary\controls\RegistryBuilder;
 use celo4ever\fieldslibrary\controls\TokenSets;
 use celo4ever\fieldslibrary\presets\BorderSidesUpgrade;
@@ -560,7 +561,7 @@ it('makes visibility the only range group, and gives every node its placement, o
         ->and($groups['visibility']['values'])->toBe([['value' => 'visible', 'class' => ''], ['value' => 'hidden', 'class' => 'hidden!']])
         ->and([$groups['visibility']['section'], $groups['visibility']['widget'], $groups['visibility']['responsive'], $groups['visibility']['states']])->toBe(['visibility', 'visibility', true, []])
         ->and($groups['opacity']['section'])->toBe('visibility')
-        ->and($groups['opacity']['states'])->toBe(['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'active', 'activeTab', 'focus', 'fieldFocus', 'invalid', 'fieldInvalid', 'disabled', 'pressed', 'currentSlide', ...FL_RDT_RUNTIME_STATES]);
+        ->and($groups['opacity']['states'])->toBe(['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'focusInside', 'active', 'activeTab', 'focus', 'fieldFocus', 'invalid', 'fieldInvalid', 'disabled', 'pressed', 'currentSlide', ...FL_RDT_RUNTIME_STATES]);
 });
 
 it('makes the border width a box-model domain: borderWidth on every side, a group per axis and side (J8 S4)', function () {
@@ -676,7 +677,7 @@ it('marks the appearance, fixed and stateful groups', function () {
             expect($groups[$name]['states'])->toBe(['even', 'inEven'], $name);
             continue;
         }
-        $hover = in_array($name, ['outlineWidth', 'outlineInset', 'outlineStyle', 'placeholderColor', 'cursor', ...FL_RDT_RUNTIME_ONLY], true) ? [] : ['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'active', 'activeTab'];
+        $hover = in_array($name, ['outlineWidth', 'outlineInset', 'outlineStyle', 'placeholderColor', 'cursor', ...FL_RDT_RUNTIME_ONLY], true) ? [] : ['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'focusInside', 'active', 'activeTab'];
         $runtime = $hover !== [] || in_array($name, FL_RDT_RUNTIME_ONLY, true) ? FL_RDT_RUNTIME_STATES : [];
         expect($groups[$name]['states'])->toBe([...$hover, ...(FL_RDT_OWN_STATES[$name] ?? []), ...(in_array($name, FL_RDT_FORM_STATEFUL, true) ? [...FL_RDT_FORM_STATES, ...($name === 'placeholderColor' ? [] : ['pressed'])] : []), ...(in_array($name, FL_RDT_CURRENT_SLIDE_STATEFUL, true) ? ['currentSlide'] : []), ...$runtime, ...($name === 'pointerEvents' ? ['loop'] : []), ...($name === 'translateX' ? ['even', 'inEven'] : [])], $name);
     }
@@ -984,6 +985,7 @@ it('declares breakpoints, states and system bundles as the contract specifies', 
         ['key' => 'focus', 'prefix' => 'focus-visible:', 'label' => 'Focus'],
         ['key' => 'itemFocus', 'prefix' => 'group-focus-within/item:', 'label' => 'Item focus'],
         ['key' => 'styleFocus', 'prefix' => 'group-focus-visible/style:', 'label' => 'Style focus'],
+        ['key' => 'focusInside', 'prefix' => 'focus-within:', 'label' => 'Focus inside'],
         ['key' => 'fieldFocus', 'prefix' => 'group-focus-within/field:', 'label' => 'Field focus'],
         ['key' => 'invalid', 'prefix' => 'aria-[invalid=true]:', 'label' => 'Error'],
         ['key' => 'fieldInvalid', 'prefix' => 'group-has-[[aria-invalid=true]]/field:', 'label' => 'Field error'],
@@ -1143,4 +1145,13 @@ it('plays every hover animation on the keyboard focus too (WCAG 2.4.7, the motio
             }
         }
     }
+});
+
+it('gives every hover look its keyboard twin on a box that takes no focus: Focus inside, while something inside it has the focus', function () {
+    $groups = fl_rdt_sources()['groups'];
+    $hover = array_keys(array_filter($groups, fn (array $d): bool => in_array('hover', $d['states'], true)));
+
+    expect(Registry::FOCUS_INSIDE)->toBe('focusInside')
+        ->and(Registry::STATE_TIMING['focusInside'])->toBe(['fast', 'brand-out'])
+        ->and(array_keys(array_filter($groups, fn (array $d): bool => in_array('focusInside', $d['states'], true))))->toBe($hover);
 });

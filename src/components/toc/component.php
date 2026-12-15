@@ -80,7 +80,7 @@ return [
                                             'children' => [
                                                 // A text link with a box of its own (padding, a rule, a pill's
                                                 // background), so it takes an inline text's groups.
-                                                ['id' => 'link', 'label' => 'Link', 'tag' => 'a', 'profile' => 'tag:span'],
+                                                ['id' => 'link', 'label' => 'Link', 'tag' => 'a', 'profile' => 'tag:span', 'initial' => ['focusRing' => 'outside']],
                                             ],
                                         ],
                                     ],

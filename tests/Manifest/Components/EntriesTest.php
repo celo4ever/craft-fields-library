@@ -86,7 +86,7 @@ it('styles every button, the link row\'s included, with the button profile, a st
         ->and(fl_entries()->node('featured', 'loadMoreRow'))->toBeNull();
 });
 
-it('declares no toggle, and starts a new preset with the chip icon at its size, each card a column that clips and its body filling it, the link row hidden at its margin and alignment, and the section CTA hidden with its pill in featured (P8)', function () {
+it('declares no toggle, and starts a new preset with the chip icon at its size, each card a column that clips and its body filling it, the link row hidden at its margin and alignment, and the section CTA hidden with its pill and the focus ring of a button with no style preset in featured (P8)', function () {
     $icon = ['heading.chipIcon' => ['style' => ['imageWidth' => '3.5', 'imageHeight' => '3.5']]];
     // P15: a card's button and a link button are the inline flex rows their templates drew, a card the column that
     // clips its image, its body the part that fills it, so its button sits at its foot.
@@ -94,7 +94,7 @@ it('declares no toggle, and starts a new preset with the chip icon at its size, 
     $card = ['item' => ['style' => ['overflow' => 'hidden', 'containerDisplay' => 'flex', 'flexDirection' => 'column']], 'body' => ['style' => ['flexGrow' => 'fill']]];
     $button = ['button' => ['style' => $row + ['alignSelf' => 'left']]];
     $loadMore = ['loadMoreRow' => ['style' => ['textAlign' => 'center', 'marginTop' => '10', 'visibility' => 'hidden']], 'loadMore' => ['style' => $row]];
-    $pill = ['textStyle' => 'body-md', 'textSize' => 'text-sm', 'fontWeight' => 'semibold', 'textColor' => 'white', 'bgColor' => 'primary-500', 'paddingY' => '3', 'paddingX' => '8', ...$row, 'borderRadius' => 'full'];
+    $pill = ['textStyle' => 'body-md', 'textSize' => 'text-sm', 'fontWeight' => 'semibold', 'textColor' => 'white', 'bgColor' => 'primary-500', 'paddingY' => '3', 'paddingX' => '8', ...$row, 'borderRadius' => 'full', ...fl_mf_ring()];
     // Portfolio lays its meta and title over the image.
     $overlay = [
         'item' => ['style' => ['overflow' => 'hidden', 'position' => 'relative', 'containerDisplay' => 'flex', 'flexDirection' => 'column']],

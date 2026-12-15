@@ -37,7 +37,8 @@ use celo4ever\fieldslibrary\manifest\fragments\VideoFragment;
 // offers it only while one of them is selected. A node shows or hides through its own visibility group;
 // 'hidden' marks the nodes a new preset starts hidden, and 'initial' gives the style values and extra tokens a
 // new preset starts with on a node (ComponentDefinition::initialSettings()), the look a template would
-// otherwise draw itself; its groups must be the node's. 'item' marks
+// otherwise draw itself; its groups must be the node's, and its 'focusRing' ('outside' or 'inside') the focus ring of
+// a node a visitor can focus, from Registry::FOCUS_RING, so every manifest states the same ring once. 'item' marks
 // a node that hovers as one, a list's item or a card (P10): the nodes inside it may use the item hover, and the
 // renderer gives it system.itemGroup when they do. 'focusable' marks a node its template or runtime puts in the tab
 // order by a tabindex (a tab panel, a scroll area), which takes the focus look and the ring's groups as a button does. 'display' declares the layout its template always draws it with
@@ -92,7 +93,7 @@ final class ManifestLoader
 
     private const NODE_KEYS = ['id', 'label', 'tag', 'profile', 'controls', 'hidden', 'initial', 'background', 'item', 'field', 'focusable', 'styleRef', 'defaultStyle', 'sample', 'viewport', 'display', 'children'];
 
-    private const INITIAL_KEYS = ['style', 'extra'];
+    private const INITIAL_KEYS = ['style', 'extra', 'focusRing'];
 
     private const PROP_KEYS = ['type', 'label', 'source', 'placeholder', 'sample', 'resolver', 'node'];
 
@@ -866,7 +867,7 @@ final class ManifestLoader
             'profile' => $profile,
             'controls' => is_array($spec['controls'] ?? null) ? array_values($spec['controls']) : null,
             'hidden' => $this->bool($spec['hidden'] ?? false, "{$path}.hidden"),
-            'initial' => $this->initial($spec['initial'] ?? null, $allowed, "{$path}.initial"),
+            'initial' => $this->initial($spec['initial'] ?? null, $allowed, $tag !== null && Registry::takesControlState('focus', (string) $profile, $tag, ($spec['focusable'] ?? false) === true), "{$path}.initial"),
             'background' => $this->bool($spec['background'] ?? false, "{$path}.background"),
             'item' => $this->bool($spec['item'] ?? false, "{$path}.item"),
             'field' => $this->bool($spec['field'] ?? false, "{$path}.field"),
@@ -882,11 +883,13 @@ final class ManifestLoader
         ];
     }
 
-    // Pre:  $allowed are the node's allowed groups
+    // Pre:  $allowed are the node's allowed groups; $focusable says whether a visitor can focus the node
     // Post: returns null for null, else ['style' => the style map in canonical form, 'extra' => the extra
-    //       tokens or null]: what a new preset starts with on the node; records errors for a group the node
-    //       does not allow (disallowed_group) and a value the registry rejects (invalid_value)
-    private function initial(mixed $spec, array $allowed, string $path): ?array
+    //       tokens or null]: what a new preset starts with on the node, its focusRing's values set in the focus state;
+    //       records errors for a focusRing that is not a ring's name or is on a node no visitor can focus
+    //       (invalid_value), a group the node does not allow (disallowed_group) and a value the registry rejects
+    //       (invalid_value)
+    private function initial(mixed $spec, array $allowed, bool $focusable, string $path): ?array
     {
         if ($spec === null) {
             return null;
@@ -898,6 +901,17 @@ final class ManifestLoader
         $style = $spec['style'] ?? [];
         if (!$this->isMap($style, "{$path}.style")) {
             $style = [];
+        }
+        $ring = $spec['focusRing'] ?? null;
+        if ($ring !== null && (!is_string($ring) || !isset(Registry::FOCUS_RING[$ring]))) {
+            $this->error("{$path}.focusRing", 'invalid_value', "Expected 'outside' or 'inside'.");
+        } elseif ($ring !== null && !$focusable) {
+            $this->error("{$path}.focusRing", 'invalid_value', 'A focus ring is for a node a visitor can focus: a link, a button or a node marked focusable.');
+        } elseif ($ring !== null) {
+            foreach (Registry::FOCUS_RING[$ring] as $group => $value) {
+                $own = $style[$group] ?? [];
+                $style[$group] = (is_array($own) ? $own : ['base' => $own]) + ['focus' => $value];
+            }
         }
         foreach (array_keys($style) as $group) {
             if (!in_array((string) $group, $allowed, true)) {

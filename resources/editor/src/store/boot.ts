@@ -3,7 +3,7 @@ import { computed, markRaw, shallowRef } from 'vue';
 import { type ApiClient, createApiClient } from '../api/client';
 import type { FetchLike } from '../api/http';
 import { type ItemLookup, itemLookup } from '../core/itemHover';
-import { fieldLookup } from '../core/formStates';
+import { fieldLookup, focusHolders } from '../core/formStates';
 import { editorFor, referencedComponents, variantNames, variantNodes } from '../core/manifest';
 import type { VisibilityContext } from '../core/visibleWhen';
 import { gridUrl, type ImportMap, inSection, presetEditorUrl, type SectionUrls, sectionUrls } from '../presets/imports';
@@ -92,6 +92,7 @@ export const useBootStore = defineStore('fl-boot', () => {
   }));
   const itemOfNode = computed<ItemLookup>(() => itemLookup(nodes.value));
   const fieldOfNode = computed<ItemLookup>(() => fieldLookup(nodes.value));
+  const focusHolderIds = computed<ReadonlySet<string>>(() => focusHolders(nodes.value));
 
   /**
    * @pre none.
@@ -115,6 +116,14 @@ export const useBootStore = defineStore('fl-boot', () => {
    */
   function fieldOf(id: string): string | null {
     return fieldOfNode.value(id);
+  }
+
+  /**
+   * @pre none.
+   * @post Returns whether node `id` takes no focus itself and holds an element that does: a box Focus inside fits.
+   */
+  function holdsFocus(id: string): boolean {
+    return focusHolderIds.value.has(id);
   }
 
   /**
@@ -267,6 +276,7 @@ export const useBootStore = defineStore('fl-boot', () => {
     node,
     itemOf,
     fieldOf,
+    holdsFocus,
     presetUrl,
     contextUrl,
     firstNodeId,

@@ -143,7 +143,7 @@ return [
                         'position' => 'fixed', 'insetAll' => '0', 'imageWidth' => 'full', 'imageHeight' => 'full', 'maxWidth' => 'none', 'maxHeight' => 'none',
                         'overflowY' => 'auto', 'zIndex' => '50', 'containerDisplay' => ['base' => 'flex', 'closed' => 'none'], 'paddingAll' => '4',
                         'bgColor' => 'black/40', 'textColor' => 'ink-body', 'transitionBehavior' => 'discrete',
-                    ]],
+                    ], 'focusRing' => 'inside'],
                     'children' => [
                         [
                             'id' => 'panel', 'label' => 'Panel', 'tag' => 'div', 'background' => true,
@@ -165,12 +165,12 @@ return [
                                         'position' => 'absolute', 'top' => '3', 'right' => '3', 'zIndex' => '10', 'containerDisplay' => 'inline', 'alignItems' => 'center', 'justifyContent' => 'center',
                                         'imageWidth' => '10', 'imageHeight' => '10', 'borderRadius' => 'full', 'textColor' => 'ink-soft', 'bgColor' => ['hover' => 'ink-surface'],
                                         'transition' => 'auto', 'transitionDuration' => 'fast', 'transitionEase' => 'brand-out',
-                                    ]],
+                                    ], 'focusRing' => 'inside'],
                                     'children' => [
                                         ['id' => 'closeIcon', 'label' => 'Close icon', 'tag' => 'svg', 'controls' => ['containerDisplay', 'textColor', 'opacity', 'size', 'svgFill'], 'initial' => ['style' => ['size' => '4', 'svgFill' => 'current']]],
                                     ],
                                 ],
-                                ['use' => 'backgroundVideo', 'id' => 'bgVideo'],
+                                ['use' => 'backgroundVideo', 'id' => 'bgVideo', 'focusRing' => 'inside'],
                                 ['use' => 'heading', 'id' => 'heading', 'label' => 'Titles'],
                                 ['id' => 'modules', 'label' => 'Modules', 'tag' => 'div'],
                             ],

@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { CONTROL_STATES, CONTROL_TAGS, FIELD_STATES, fieldLookup, takesControlState, usesFieldState } from '../../src/core/formStates';
+import { CONTROL_STATES, CONTROL_TAGS, FIELD_STATES, fieldLookup, focusHolders, takesControlState, usesFieldState } from '../../src/core/formStates';
+import { variantNodes } from '../../src/core/manifest';
+import { FOCUS_INSIDE } from '../../src/core/states';
 import { compileNodeClasses } from '../../src/core/styleRefs';
 import { forceTarget } from '../../src/preview/usePreviewSync';
 import { offersState, type ChoiceContext } from '../../src/store/editState';
 import { completeDisplay } from '../../src/store/boot';
 import type { Settings } from '../../src/types/settings';
-import { registry } from './support';
+import { manifest, registry } from './support';
 
 // A form's parts (docs/integrations/FORMS-PRESET-LOOK.md): form > rows > field (a form field) > label, input, error.
 const nodes = [
@@ -22,10 +24,11 @@ const settingsWith = (nodesSettings: Settings['nodes']): Settings => ({ nodes: n
 describe('form states (PHP Registry::CONTROL_STATES, FIELD_STATES, ComponentDefinition::fieldOf, NodeClasses)', () => {
   it('names the states with the browser\'s own marks and the field group', () => {
     const at = registry.states.findIndex((state) => state.key === 'focus');
-    expect(registry.states.slice(at, at + 7)).toEqual([
+    expect(registry.states.slice(at, at + 8)).toEqual([
       { key: 'focus', prefix: 'focus-visible:', label: 'Focus' },
       { key: 'itemFocus', prefix: 'group-focus-within/item:', label: 'Item focus' },
       { key: 'styleFocus', prefix: 'group-focus-visible/style:', label: 'Style focus' },
+      { key: 'focusInside', prefix: 'focus-within:', label: 'Focus inside' },
       { key: 'fieldFocus', prefix: 'group-focus-within/field:', label: 'Field focus' },
       { key: 'invalid', prefix: 'aria-[invalid=true]:', label: 'Error' },
       { key: 'fieldInvalid', prefix: 'group-has-[[aria-invalid=true]]/field:', label: 'Field error' },
@@ -37,6 +40,14 @@ describe('form states (PHP Registry::CONTROL_STATES, FIELD_STATES, ComponentDefi
     expect(CONTROL_STATES.currentSlide).toEqual(['carousel:dot']);
     expect(CONTROL_TAGS).toEqual({ focus: ['a', 'button', 'dialog'], pressed: ['a', 'button'] });
     expect(FIELD_STATES).toEqual(['fieldFocus', 'fieldInvalid']);
+  });
+
+  it('finds the boxes Focus inside fits: each holds an element a visitor can focus and takes no focus itself', () => {
+    expect(FOCUS_INSIDE).toBe('focusInside');
+    expect(focusHolders(variantNodes(manifest('faqs'), 'columns'))).toEqual(new Set(['section', 'list', 'item', 'questionHeading']));
+    expect(focusHolders(variantNodes(manifest('button-style'), 'default'))).toEqual(new Set());
+    // A scroll area the keyboard reaches takes the focus itself; the box around it holds it.
+    expect(focusHolders(variantNodes(manifest('pricing'), 'table')).has('scroller')).toBe(false);
   });
 
   it('finds the form field a node is in: the closest field strictly above it', () => {

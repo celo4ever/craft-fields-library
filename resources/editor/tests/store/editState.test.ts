@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { canonicalize } from '../../src/core/canonicalize';
+import { focusHolders } from '../../src/core/formStates';
 import { variantNodes, findNode } from '../../src/core/manifest';
 import { type EditableInput, editableStates } from '../../src/panels/model';
 import { completeDisplay } from '../../src/store/boot';
@@ -27,10 +28,12 @@ function ctx(component: string, variant: string, nodeId: string, settings?: Node
     rootId: variantNodes(def, variant)[0]?.id ?? null,
     node: findNode(def, variant, nodeId),
     settings,
+    holdsFocus: focusHolders(variantNodes(def, variant)).has(nodeId),
   };
 }
 
 const hoverTab = stateTabs(registry, display).find((tab) => tab.key === 'hover')!;
+const focusTab = stateTabs(registry, display).find((tab) => tab.key === 'focus')!;
 
 /**
  * @pre component/variant are known; nodeId is a node of it, or node replaces it.
@@ -51,6 +54,7 @@ function editable(component: string, variant: string, nodeId: string, settings?:
     breakpoint: 'base',
     refApplies: false,
     visibility: { registry, parentOf: (id) => nodes.find((item) => item.id === id)?.parent ?? null },
+    holdsFocus: focusHolders(nodes).has(nodeId),
   };
 }
 
@@ -99,6 +103,7 @@ describe('stateTabs and tabOf', () => {
           { state: 'focus', label: 'This element' },
           { state: 'itemFocus', label: 'The item' },
           { state: 'styleFocus', label: 'The element' },
+          { state: 'focusInside', label: 'Something inside' },
           { state: 'fieldFocus', label: 'Its field' },
         ],
       },
@@ -187,6 +192,7 @@ describe('stateTabs and tabOf', () => {
       ['focus', 'Focus', ['Focus']],
       ['itemFocus', 'Item focus', ['Item focus']],
       ['styleFocus', 'Style focus', ['Style focus']],
+      ['focusInside', 'Focus inside', ['Focus inside']],
       ['fieldFocus', 'Field focus', ['Field focus']],
       ['invalid', 'Error', ['Error']],
       ['fieldInvalid', 'Field error', ['Field error']],
@@ -258,6 +264,16 @@ describe('the choice and its visibility rules', () => {
     expect(offersState('styleFocus', ctx('button-style', 'default', 'button'))).toBe(false);
     expect(offersState('styleFocus', ctx('hero', 'default', 'heading.title'))).toBe(false);
     expect(offersState('focus', ctx('button-style', 'default', 'button'))).toBe(true);
+  });
+
+  it('offers Something inside (Focus inside, the hover\'s keyboard twin) on a box that holds an element a visitor can focus, not on that element', () => {
+    expect(offersState('focusInside', ctx('faqs', 'columns', 'item'))).toBe(true);
+    expect(offersState('focusInside', ctx('faqs', 'columns', 'question'))).toBe(false);
+    expect(offersState('focusInside', ctx('faqs', 'columns', 'questionText'))).toBe(false);
+    expect(offersState('focusInside', ctx('hero', 'default', 'heading.title'))).toBe(false);
+    expect(nodeChoices(focusTab, editableStates(editable('faqs', 'columns', 'item'))).map((choice) => choice.state)).toEqual(['focusInside']);
+    // A node that holds Focus inside values keeps the choice, so they can be cleared.
+    expect(offersState('focusInside', ctx('faqs', 'columns', 'questionText', { style: { bgColor: { focusInside: 'ink-surface' } } }))).toBe(true);
   });
 
   it('keeps the choice on a root that holds component hover values, so they can move to This element', () => {

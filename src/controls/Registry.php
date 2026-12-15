@@ -42,6 +42,11 @@ final class Registry
     public const ITEM_FOCUS = 'itemFocus';
     public const STYLE_FOCUS = 'styleFocus';
 
+    // The keyboard's twin of a hover look on a box a visitor cannot focus, such as a FAQ's item around its question:
+    // while the box, or anything inside it, has the focus. It follows the focus as the item focus does (focus-within),
+    // so the two never part ways.
+    public const FOCUS_INSIDE = 'focusInside';
+
     // The states a style's elements take from the button or link it dresses, on system.styleGroup.
     public const STYLE_STATES = [self::STYLE_HOVER, self::STYLE_FOCUS];
 
@@ -81,6 +86,15 @@ final class Registry
     // What a focus ring is drawn with. Every element a visitor can focus may draw one (WCAG 2.4.7), whatever its profile
     // or its controls list, so the manifest loader adds them to its groups.
     public const FOCUS_RING_GROUPS = ['outlineStyle', 'outlineWidth', 'outlineInset', 'outlineColor'];
+
+    // The focus ring an element a visitor can focus starts with in a new preset, by the manifest's initial 'focusRing'
+    // (the shipped presets' own, WCAG 2.4.7): an outline in the ink accent, which follows the ground and stays in forced
+    // colours, where box shadows are dropped. 'inside' draws it just inside the element, for a scroller, what a scroller
+    // holds and a dialog, whose edges clip it or are the screen's.
+    public const FOCUS_RING = [
+        'outside' => ['outlineStyle' => 'solid', 'outlineWidth' => 'medium', 'outlineInset' => 'out-medium', 'outlineColor' => 'ink-accent'],
+        'inside' => ['outlineStyle' => 'solid', 'outlineWidth' => 'medium', 'outlineInset' => 'medium', 'outlineColor' => 'ink-accent'],
+    ];
 
     // A list item's place among its siblings (states.php), for the nodes the manifest marks item.
     public const POSITION_STATES = ['first', 'last', 'notFirst', 'even'];
@@ -124,7 +138,7 @@ final class Registry
     // eases out. AT_ONCE_STATES start none.
     public const STATE_TIMING = [
         'hover' => ['fast', 'brand-out'], 'itemHover' => ['fast', 'brand-out'], 'groupHover' => ['fast', 'brand-out'], 'styleHover' => ['fast', 'brand-out'],
-        'focus' => ['fast', 'brand-out'], 'itemFocus' => ['fast', 'brand-out'], 'styleFocus' => ['fast', 'brand-out'], 'fieldFocus' => ['fast', 'brand-out'], 'pressed' => ['fast', 'brand-out'],
+        'focus' => ['fast', 'brand-out'], 'itemFocus' => ['fast', 'brand-out'], 'styleFocus' => ['fast', 'brand-out'], 'focusInside' => ['fast', 'brand-out'], 'fieldFocus' => ['fast', 'brand-out'], 'pressed' => ['fast', 'brand-out'],
         'active' => ['base', 'brand-in-out'], 'activeTab' => ['base', 'brand-in-out'], 'disabled' => ['base', 'brand-in-out'], 'currentSlide' => ['base', 'brand-in-out'],
         'expanded' => ['base', 'brand-in-out'], 'inExpanded' => ['base', 'brand-in-out'], 'closed' => ['base', 'brand-in-out'], 'paused' => ['base', 'brand-in-out'],
         'inPaused' => ['base', 'brand-in-out'], 'scrolled' => ['base', 'brand-out'], 'scrollHidden' => ['base', 'brand-out'], 'stuck' => ['base', 'brand-out'],

@@ -9,7 +9,8 @@ use celo4ever\fieldslibrary\manifest\Fragment;
 // layer: it fills the node that holds it, behind its children (that node's stacking context), and lets clicks through.
 // The entry's background image is drawn there too, as an <img>, where that node covers its box with it once
 // (NodeClasses::bgLayer(), docs/specs/PERFORMANCE.md §4).
-// '$id.pause' is the pause control WCAG 2.2.2 asks for, dark and round at the bottom-right corner, and
+// '$id.pause' is the pause control WCAG 2.2.2 asks for, dark and round at the bottom-right corner, with the focus ring
+// every focusable element starts with, its 'focusRing' ('inside' where the block's edges may be the screen's), and
 // '$id.pauseIcon' and '$id.resumeIcon' its icons, which show by the mark the runtime sets on a pressed control
 // (data-fl-paused).
 /** @internal */
@@ -34,10 +35,12 @@ final class BackgroundVideoFragment implements Fragment
     }
 
     // Pre:  none
-    // Post: returns the parameter defaults: none
+    // Post: returns the parameter defaults: the pause control's ring outside it
     public static function params(): array
     {
-        return [];
+        return [
+            'focusRing' => 'outside',   // the pause control's focus ring (Registry::FOCUS_RING)
+        ];
     }
 
     // Pre:  as Fragment::expand()
@@ -59,7 +62,7 @@ final class BackgroundVideoFragment implements Fragment
                     'initial' => ['style' => [
                         'position' => 'absolute', 'bottom' => '3', 'right' => '3', 'zIndex' => '10', 'containerDisplay' => 'inline', 'alignItems' => 'center', 'justifyContent' => 'center',
                         'imageWidth' => '10', 'imageHeight' => '10', 'borderRadius' => 'full', 'bgColor' => 'black', 'textColor' => 'white',
-                    ]],
+                    ], 'focusRing' => $params['focusRing']],
                     'children' => [
                         ['id' => "{$id}.pauseIcon", 'label' => 'Pause icon', 'tag' => 'svg', 'controls' => ['containerDisplay', 'textColor', 'opacity'], 'initial' => ['style' => $icon + ['containerDisplay' => ['inPaused' => 'none']]]],
                         ['id' => "{$id}.resumeIcon", 'label' => 'Play icon', 'tag' => 'svg', 'controls' => ['containerDisplay', 'textColor', 'opacity'], 'initial' => ['style' => $icon + ['containerDisplay' => ['base' => 'none', 'inPaused' => 'block']]]],

@@ -89,7 +89,8 @@
                     "ground": "page",
                     "bgColor": {
                         "base": "white",
-                        "hover": "ink-surface"
+                        "hover": "ink-surface",
+                        "focusInside": "ink-surface"
                     },
                     "paddingY": "md",
                     "paddingX": "md",
