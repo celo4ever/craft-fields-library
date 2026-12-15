@@ -3,6 +3,7 @@ import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, firefox, webkit, type BrowserType, type FullConfig } from '@playwright/test';
+import { retryNetworkChange } from './network-change';
 
 const here = dirname(fileURLToPath(import.meta.url));
 // FL_E2E_SITE_ROOT points this at a different DDEV project's checkout (its own git worktree), so the suite can
@@ -33,6 +34,9 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
     const browser = await ENGINES[project.use.browserName ?? 'chromium'].launch();
     const context = await browser.newContext({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch, ignoreHTTPSErrors: true, baseURL });
     const page = await context.newPage();
+    // A run's sign-in lost to the host's network change would lose the whole run: its retry is printed in the run's
+    // log, which scripts/release-suite.sh lists with the specs' own.
+    retryNetworkChange(page, (event) => console.log(`environment, global setup in ${project.name}: ${event}`));
     await page.goto(url.replace(/^https?:\/\/[^/]+/, baseURL));
     await page.goto('/admin/dashboard');
     if (page.url().includes('/login')) {

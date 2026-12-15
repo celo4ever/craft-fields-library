@@ -3,8 +3,10 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test as base, type BrowserContext, type Route } from '@playwright/test';
+import { retryNetworkChanges } from './network-change';
 
 export * from '@playwright/test';
+export { retryNetworkChanges };
 
 // Two things a page loads from the internet would fail a spec for the network's sake: the fixture site's Brand loads its
 // fonts from Google, as a customer's site does, and a page's load event waits for them, so a stalled connection holds
@@ -73,13 +75,15 @@ async function answer(route: Route, folder: string, id: string): Promise<void> {
 
 // Playwright's test, every context of it answering Google Fonts and the preview's script from the copy unless a spec
 // sets remoteCopies to false: one that measures what a visitor downloads, since a copy arrives uncompressed (no engine
-// decodes a fulfilled body's content-encoding), the font stylesheet 35 KB where Google sends 1.4 KB.
+// decodes a fulfilled body's content-encoding), the font stylesheet 35 KB where Google sends 1.4 KB. Each of its pages
+// retries once a navigation the host's network change aborts, whatever remoteCopies says (network-change.ts).
 export const test = base.extend<{ remoteCopies: boolean }>({
   remoteCopies: [true, { option: true }],
   context: async ({ context, remoteCopies }, use) => {
     if (remoteCopies) {
       await serveRemoteCopies(context);
     }
+    retryNetworkChanges(context);
     await use(context);
   },
 });

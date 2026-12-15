@@ -5,7 +5,10 @@ use celo4ever\fieldslibrary\controllers\PreviewController;
 // The browser specs take Playwright's test from tests/e2e/test.ts, whose fixture answers Google Fonts and the CP
 // preview's Tailwind script from a copy on the disk, so a page never waits on the internet nor loses its looks to it
 // (the fixture site's Brand loads its fonts from Google, the preview its script from jsdelivr); a context a spec opens
-// itself is not the fixture's, so it takes the same through serveRemoteCopies(). Every file a spec or helper writes
+// itself is not the fixture's, so it takes the same through serveRemoteCopies(). Every page a spec opens, and the global
+// setup's sign-in, retries once a navigation Chromium aborts when the host's network changes (network-change.ts), so a
+// Wi-Fi roam fails no spec: the fixture's context does it, and a context a spec opens itself through
+// retryNetworkChanges(). Every file a spec or helper writes
 // goes to the run's output folder (the config's outputDir, FL_E2E_OUTPUT, which the release suite points outside the
 // site's synced tree), never to a test-results path of its own.
 
@@ -21,15 +24,19 @@ it('has every browser spec take Playwright from tests/e2e/test.ts', function () 
     expect(array_map('basename', $direct))->toBe([]);
 });
 
-it('has every context a spec opens itself serve the remote files from the copy', function () use ($specs) {
+it('has every context a spec opens itself serve the remote files from the copy and retry a network change', function () use ($specs) {
     $unserved = array_values(array_filter($specs, static function (string $spec): bool {
         $source = (string) file_get_contents($spec);
         $opened = preg_match_all('/\bbrowser\.new(?:Context|Page)\(/', $source);
 
-        return $opened > 0 && substr_count($source, 'serveRemoteCopies(') < $opened;
+        return $opened > 0 && min(substr_count($source, 'serveRemoteCopies('), substr_count($source, 'retryNetworkChanges(')) < $opened;
     }));
 
     expect(array_map('basename', $unserved))->toBe([]);
+});
+
+it('has the global setup\'s sign-in retry a network change', function () {
+    expect((string) file_get_contents(__DIR__ . '/e2e/global-setup.ts'))->toContain('retryNetworkChange(page, ');
 });
 
 it('copies the Tailwind script the CP preview loads, at its version', function () {

@@ -1,4 +1,4 @@
-import { expect, serveRemoteCopies, test, type Browser, type Locator } from '../test';
+import { expect, retryNetworkChanges, serveRemoteCopies, test, type Browser, type Locator } from '../test';
 
 // A video with renditions as each screen gets it (resources/runtime/HOOKS.md §10, docs/guide/reference/videos.md), in
 // each engine: /fixture-video-sources holds a Hero whose loop is fixture-clip.mp4, H.264 at 960 × 540, uploaded beside
@@ -47,6 +47,7 @@ interface Seen {
 async function visit(browser: Browser, screen: (typeof SCREENS)[number]): Promise<{ seen: Seen; fetched: string[] }> {
   const context = await browser.newContext({ viewport: { width: screen.width, height: screen.height }, deviceScaleFactor: screen.dpr });
   await serveRemoteCopies(context);
+  retryNetworkChanges(context);
   const page = await context.newPage();
   const fetched = new Set<string>();
   page.on('request', (request) => {
@@ -137,6 +138,7 @@ test.describe('a player', () => {
     test(`in a closed popup keeps its own file until the popup opens, then plays the rendition its box calls for, at ${screen.name}`, async ({ browser }) => {
       const context = await browser.newContext({ viewport: { width: screen.width, height: screen.height }, deviceScaleFactor: screen.dpr });
       await serveRemoteCopies(context);
+      retryNetworkChanges(context);
       const page = await context.newPage();
       await page.goto(PAGE);
       const player = page.locator('dialog#teaser video[data-fl-video="player"]');
@@ -157,6 +159,7 @@ test.describe('a player', () => {
   test('far below the first block asks for no poster until the visitor scrolls near it, then the one its box needs', async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 });
     await serveRemoteCopies(context);
+    retryNetworkChanges(context);
     const page = await context.newPage();
     const requested: string[] = [];
     page.on('request', (request) => requested.push(new URL(request.url()).pathname));
