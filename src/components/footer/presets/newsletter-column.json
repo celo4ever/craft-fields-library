@@ -76,7 +76,7 @@
                     "imageHeight": "6",
                     "overflow": "hidden",
                     "containerDisplay": "inline",
-                    "transition": "colors",
+                    "transition": "auto",
                     "outlineStyle": {
                         "focus": "solid"
                     },
@@ -88,7 +88,9 @@
                     },
                     "outlineColor": {
                         "focus": "ink-accent"
-                    }
+                    },
+                    "transitionDuration": "fast",
+                    "transitionEase": "brand-out"
                 }
             },
             "socialLabel": {
@@ -136,7 +138,7 @@
                         "hover": "ink-strong",
                         "focus": "ink-strong"
                     },
-                    "transition": "colors",
+                    "transition": "auto",
                     "outlineStyle": {
                         "focus": "solid"
                     },
@@ -148,7 +150,9 @@
                     },
                     "outlineColor": {
                         "focus": "ink-accent"
-                    }
+                    },
+                    "transitionDuration": "fast",
+                    "transitionEase": "brand-out"
                 }
             },
             "formBox": {
@@ -349,7 +353,7 @@
                         "hover": "ink-strong",
                         "focus": "ink-strong"
                     },
-                    "transition": "colors",
+                    "transition": "auto",
                     "outlineStyle": {
                         "focus": "solid"
                     },
@@ -361,7 +365,9 @@
                     },
                     "outlineColor": {
                         "focus": "ink-accent"
-                    }
+                    },
+                    "transitionDuration": "fast",
+                    "transitionEase": "brand-out"
                 }
             },
             "socialRowBottom": {

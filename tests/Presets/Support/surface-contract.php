@@ -123,11 +123,56 @@ const FL_SC_TWINS = ['hover' => 'focus', 'itemHover' => 'itemFocus', 'styleHover
 // Line balance › Balance at rest. A shipped design change of the same kind.
 const FL_SC_HEADINGS = ['h1', 'h2', 'h3', 'h4'];
 
+// The motion standard's state rows (its part 2): each role's transition, its Brand duration and curve, and its duration
+// while closing where it closes faster.
+const FL_SC_TIMING_ROLES = [
+    // a hover, focus or press look: a button, a link, a control, a box's own hover
+    'hover' => ['fast', 'brand-out', null],
+    // a card's picture on the card's hover
+    'picture' => ['base', 'brand-out', null],
+    // what opens in place and turns back: the FAQ's answer, a chevron, the menu button's bars
+    'disclosure' => ['base', 'brand-in-out', null],
+    // a tab's indicator, its active look, and the billing switch's, which moves between two places
+    'tab' => ['base', 'brand-in-out', null],
+    // a tab panel fading in
+    'panel' => ['base', 'brand-out', null],
+    // a popup opening, and closing faster
+    'dialog' => ['base', 'brand-out', 'fast'],
+    // the header: its hide on scroll, its menu panel, the sticky bar's shadow
+    'header' => ['base', 'brand-out', null],
+];
+
+// Every shipped node that transitions, by its role (2026-12-15, the motion standard's numbers): component => node => role.
+const FL_SC_TIMING = [
+    'brands' => ['marquee.pause' => 'hover'],
+    'button-style' => ['button' => 'hover'],
+    'content' => ['image.animation.pause' => 'hover'],
+    'countdown' => ['countdown.pause' => 'hover'],
+    'cta' => ['image.animation.pause' => 'hover'],
+    'entries' => ['image' => 'picture'],
+    'faqs' => ['answerWrap' => 'disclosure', 'item' => 'hover'],
+    'feature' => ['image.animation.pause' => 'hover'],
+    'footer' => ['columnList.link' => 'hover', 'privacyNav.link' => 'hover', 'socialIcon' => 'hover'],
+    'hero' => ['image.animation.pause' => 'hover'],
+    'link-style' => ['link' => 'hover'],
+    'nav' => [
+        'barTop' => 'disclosure', 'barMiddle' => 'disclosure', 'barBottom' => 'disclosure', 'dropdownChevron' => 'disclosure',
+        'mobileDropdownChevron' => 'disclosure', 'dropdown' => 'hover', 'dropdownHeaderLink' => 'hover', 'dropdownLink' => 'hover',
+        'link' => 'hover', 'dropdownPanel' => 'header', 'nav' => 'header',
+    ],
+    'pricing' => ['switchButton' => 'tab'],
+    'section' => ['close' => 'hover', 'panel' => 'dialog', 'popup' => 'dialog', 'section' => 'header'],
+    'tabs' => ['headerButton' => 'tab', 'headerIcon' => 'disclosure', 'media.animation.pause' => 'hover', 'panel' => 'panel', 'tab' => 'tab'],
+    'testimonials' => ['marquee.pause' => 'hover'],
+    'timeline' => ['media.animation.pause' => 'hover'],
+    'toc' => ['link' => 'hover'],
+];
+
 // Pre:  $settings are a preset's settings; $handle its current shipped handle
 // Post: returns them with the standard's, the review's and the frames' edits for that preset: each group set at rest
 //       (another breakpoint's or state's value kept, unless the value is a map), each removed group or reference gone;
-//       then with the focus ring, the hover looks' keyboard twins and the press (fl_sc_focus()), and the balanced
-//       headings (fl_sc_balance())
+//       then with the focus ring, the hover looks' keyboard twins and the press (fl_sc_focus()), the balanced
+//       headings (fl_sc_balance()) and the transitions' Brand timing (fl_sc_timing())
 function fl_sc_apply(string $component, string $handle, array $settings): array
 {
     foreach ([FL_SC_EDITS, FL_SC_REVIEW, FL_SC_FRAMES] as $edits) {
@@ -155,7 +200,29 @@ function fl_sc_apply(string $component, string $handle, array $settings): array
         }
     }
 
-    return fl_sc_balance($component, $handle, fl_sc_focus($component, $handle, $settings));
+    return fl_sc_timing($component, $handle, fl_sc_balance($component, $handle, fl_sc_focus($component, $handle, $settings)));
+}
+
+// Pre:  $settings are a preset's settings
+// Post: returns them with every node that transitions (its Transition or Duration set) on Only what changes (auto) at
+//       its role's Brand duration and curve (FL_SC_TIMING), a dialog closing at its own; throws for a node that
+//       transitions with no role, so a new one is placed in the standard's rows
+function fl_sc_timing(string $component, string $handle, array $settings): array
+{
+    foreach ($settings['nodes'] ?? [] as $id => $node) {
+        $style = $node['style'] ?? [];
+        if (!isset($style['transition']) && !isset($style['transitionDuration'])) {
+            continue;
+        }
+        $role = FL_SC_TIMING[$component][$id] ?? throw new LogicException("{$component}/{$handle}.{$id} transitions with no timing role.");
+        [$duration, $ease, $closed] = FL_SC_TIMING_ROLES[$role];
+        $style['transition'] = 'auto';
+        $style['transitionDuration'] = $closed === null ? $duration : ['base' => $duration, 'closed' => $closed];
+        $style['transitionEase'] = $ease;
+        $settings['nodes'][$id]['style'] = $style;
+    }
+
+    return $settings;
 }
 
 // Pre:  $component and $handle name a shipped preset file

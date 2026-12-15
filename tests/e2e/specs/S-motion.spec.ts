@@ -72,6 +72,18 @@ async function transitions(page: Page): Promise<string[]> {
 }
 
 /**
+ * @pre page shows a page that loads the Brand CSS.
+ * @post Returns the Brand's duration variable on the root, in ms: the built stylesheet may write it in seconds, as its
+ *       minifier turns 200ms into .2s.
+ */
+async function brandMs(page: Page, variable: string): Promise<number> {
+  return page.evaluate((name) => {
+    const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return value.endsWith('ms') ? parseFloat(value) : parseFloat(value) * 1000;
+  }, variable);
+}
+
+/**
  * @pre block is attached.
  * @post Returns the CSS transitions running on block and its descendants, each as '<property> <duration in ms>', sorted.
  */
@@ -166,6 +178,25 @@ test('under reduced motion nothing moves and nothing waits hidden', async ({ pag
   }
 });
 
+test('a long list played on load without the runtime starts its last item within the Brand\'s stagger span', async ({ page }) => {
+  // Without the runtime's script the stylesheet's place in the list (:nth-child) staggers the items, as on a page whose
+  // script hasn't arrived; the motion's delay stops at the span, so the twelfth item of a 60 ms list waits 400 ms, not 660.
+  await page.route(/\.js(\?|$)/, (route) => route.abort());
+  await page.goto('/fixture-motions');
+  const delays = await page.evaluate(() => {
+    const list = document.createElement('ul');
+    list.innerHTML = Array.from({ length: 12 }, (_, i) => `<li class="fl-motion-rise fl-motion-stagger-60">${i}</li>`).join('');
+    document.body.append(list);
+    return [...list.children].map((item) => parseFloat(getComputedStyle(item).animationDelay) * 1000);
+  });
+  const span = await brandMs(page, '--fl-stagger-span');
+
+  expect(span).toBeGreaterThan(0);
+  expect(delays.slice(0, 3).map(Math.round)).toEqual([0, 60, 120]);
+  expect(Math.round(delays[11])).toBe(Math.min(660, span));
+  expect(Math.max(...delays)).toBeLessThanOrEqual(span);
+});
+
 test('under reduced motion no shipped preset transitions a change, and without it they do', async ({ page }) => {
   test.setTimeout(300_000);
   const moving: string[] = [];
@@ -197,7 +228,8 @@ test('a FAQ answer opens with its preset\'s transition, and at once under reduce
     if (reducedMotion === 'reduce') {
       expect(running).toEqual([]);
     } else {
-      expect(running).toContain('grid-template-rows 300');
+      // An answer opens at the Brand's base duration (the standard's disclosure row).
+      expect(running).toContain(`grid-template-rows ${await brandMs(page, '--fl-duration-base')}`);
     }
   }
 });
@@ -213,7 +245,8 @@ test('a button\'s hover colour fades in, and changes at once under reduced motio
     if (reducedMotion === 'reduce') {
       expect(running).toEqual([]);
     } else {
-      expect(running).toContain('background-color 200');
+      // A hover at the Brand's fast duration (the standard's hover row).
+      expect(running).toContain(`background-color ${await brandMs(page, '--fl-duration-fast')}`);
     }
   }
 });
@@ -227,12 +260,8 @@ test('an «Only what changes» transition runs only on what the hover changes, a
     const item = block.getByText('Plan', { exact: true }).locator('xpath=ancestor::*[contains(@class, "group/item")][1]');
     await item.scrollIntoViewIfNeeded();
     await page.mouse.move(0, 0);
-    // The Brand's fast duration, which the preset names (--fl-duration-fast), in ms: the built stylesheet may write it
-    // in seconds, as its minifier turns 200ms into .2s.
-    const fast = await page.evaluate(() => {
-      const value = getComputedStyle(document.documentElement).getPropertyValue('--fl-duration-fast').trim();
-      return value.endsWith('ms') ? parseFloat(value) : parseFloat(value) * 1000;
-    });
+    // The Brand's fast duration, which the preset names.
+    const fast = await brandMs(page, '--fl-duration-fast');
     await item.hover();
 
     const running = await transitionsIn(block);

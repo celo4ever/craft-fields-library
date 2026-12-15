@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "registryHash": "b3632e6fb0b73b29e323b93dae130a976a80e42d",
+    "registryHash": "40fc2bf6b7fa281a5a7eb2058a98a8aa84898af6",
     "components": {
         "brands": {
             "handle": "brands",
@@ -1442,8 +1442,9 @@
                                                     "outlineStyle": {
                                                         "focus": "none"
                                                     },
-                                                    "transition": "colors",
-                                                    "transitionDuration": "200",
+                                                    "transition": "auto",
+                                                    "transitionDuration": "fast",
+                                                    "transitionEase": "brand-out",
                                                     "cursor": "pointer"
                                                 },
                                                 "extra": null
@@ -13777,8 +13778,9 @@
                                                                             "outlineStyle": {
                                                                                 "focus": "none"
                                                                             },
-                                                                            "transition": "colors",
-                                                                            "transitionDuration": "200",
+                                                                            "transition": "auto",
+                                                                            "transitionDuration": "fast",
+                                                                            "transitionEase": "brand-out",
                                                                             "cursor": "pointer"
                                                                         },
                                                                         "extra": null
@@ -18882,8 +18884,9 @@
                                                     "outlineStyle": {
                                                         "focus": "none"
                                                     },
-                                                    "transition": "colors",
-                                                    "transitionDuration": "200",
+                                                    "transition": "auto",
+                                                    "transitionDuration": "fast",
+                                                    "transitionEase": "brand-out",
                                                     "cursor": "pointer"
                                                 },
                                                 "extra": null
@@ -21579,8 +21582,9 @@
                                                                             "outlineStyle": {
                                                                                 "focus": "none"
                                                                             },
-                                                                            "transition": "colors",
-                                                                            "transitionDuration": "200",
+                                                                            "transition": "auto",
+                                                                            "transitionDuration": "fast",
+                                                                            "transitionEase": "brand-out",
                                                                             "cursor": "pointer"
                                                                         },
                                                                         "extra": null
@@ -41506,8 +41510,9 @@
                                                                     "outlineStyle": {
                                                                         "focus": "none"
                                                                     },
-                                                                    "transition": "colors",
-                                                                    "transitionDuration": "200",
+                                                                    "transition": "auto",
+                                                                    "transitionDuration": "fast",
+                                                                    "transitionEase": "brand-out",
                                                                     "cursor": "pointer"
                                                                 },
                                                                 "extra": null
@@ -47939,8 +47944,9 @@
                                                                     "outlineStyle": {
                                                                         "focus": "none"
                                                                     },
-                                                                    "transition": "colors",
-                                                                    "transitionDuration": "200",
+                                                                    "transition": "auto",
+                                                                    "transitionDuration": "fast",
+                                                                    "transitionEase": "brand-out",
                                                                     "cursor": "pointer"
                                                                 },
                                                                 "extra": null
@@ -69352,8 +69358,9 @@
                                                                     "outlineStyle": {
                                                                         "focus": "none"
                                                                     },
-                                                                    "transition": "colors",
-                                                                    "transitionDuration": "200",
+                                                                    "transition": "auto",
+                                                                    "transitionDuration": "fast",
+                                                                    "transitionEase": "brand-out",
                                                                     "cursor": "pointer"
                                                                 },
                                                                 "extra": null
@@ -72566,7 +72573,9 @@
                                                                                         "style": {
                                                                                             "imageWidth": "10px",
                                                                                             "imageHeight": "6px",
-                                                                                            "transition": "transform",
+                                                                                            "transition": "auto",
+                                                                                            "transitionDuration": "base",
+                                                                                            "transitionEase": "brand-in-out",
                                                                                             "rotate": {
                                                                                                 "inExpanded": "180"
                                                                                             }
@@ -72659,6 +72668,7 @@
                                                                                     "left": "0",
                                                                                     "transition": "auto",
                                                                                     "transitionDuration": "base",
+                                                                                    "transitionEase": "brand-out",
                                                                                     "cssVisibility": {
                                                                                         "closed": "invisible"
                                                                                     },
@@ -73920,7 +73930,9 @@
                                                             "initial": {
                                                                 "style": {
                                                                     "containerDisplay": "block",
-                                                                    "transition": "transform",
+                                                                    "transition": "auto",
+                                                                    "transitionDuration": "base",
+                                                                    "transitionEase": "brand-in-out",
                                                                     "rotate": {
                                                                         "inExpanded": "45"
                                                                     },
@@ -74025,7 +74037,9 @@
                                                             "initial": {
                                                                 "style": {
                                                                     "containerDisplay": "block",
-                                                                    "transition": "opacity",
+                                                                    "transition": "auto",
+                                                                    "transitionDuration": "base",
+                                                                    "transitionEase": "brand-in-out",
                                                                     "opacity": {
                                                                         "inExpanded": "0"
                                                                     }
@@ -74127,7 +74141,9 @@
                                                             "initial": {
                                                                 "style": {
                                                                     "containerDisplay": "block",
-                                                                    "transition": "transform",
+                                                                    "transition": "auto",
+                                                                    "transitionDuration": "base",
+                                                                    "transitionEase": "brand-in-out",
                                                                     "rotate": {
                                                                         "inExpanded": "-45"
                                                                     },
@@ -74749,7 +74765,9 @@
                                                         "style": {
                                                             "imageWidth": "10px",
                                                             "imageHeight": "6px",
-                                                            "transition": "transform",
+                                                            "transition": "auto",
+                                                            "transitionDuration": "base",
+                                                            "transitionEase": "brand-in-out",
                                                             "rotate": {
                                                                 "inExpanded": "180"
                                                             }
@@ -77413,7 +77431,9 @@
                                                                                 "style": {
                                                                                     "imageWidth": "10px",
                                                                                     "imageHeight": "6px",
-                                                                                    "transition": "transform",
+                                                                                    "transition": "auto",
+                                                                                    "transitionDuration": "base",
+                                                                                    "transitionEase": "brand-in-out",
                                                                                     "rotate": {
                                                                                         "inExpanded": "180"
                                                                                     }
@@ -77506,6 +77526,7 @@
                                                                             "left": "0",
                                                                             "transition": "auto",
                                                                             "transitionDuration": "base",
+                                                                            "transitionEase": "brand-out",
                                                                             "cssVisibility": {
                                                                                 "closed": "invisible"
                                                                             },
@@ -78765,7 +78786,9 @@
                                                             "initial": {
                                                                 "style": {
                                                                     "containerDisplay": "block",
-                                                                    "transition": "transform",
+                                                                    "transition": "auto",
+                                                                    "transitionDuration": "base",
+                                                                    "transitionEase": "brand-in-out",
                                                                     "rotate": {
                                                                         "inExpanded": "45"
                                                                     },
@@ -78870,7 +78893,9 @@
                                                             "initial": {
                                                                 "style": {
                                                                     "containerDisplay": "block",
-                                                                    "transition": "opacity",
+                                                                    "transition": "auto",
+                                                                    "transitionDuration": "base",
+                                                                    "transitionEase": "brand-in-out",
                                                                     "opacity": {
                                                                         "inExpanded": "0"
                                                                     }
@@ -78972,7 +78997,9 @@
                                                             "initial": {
                                                                 "style": {
                                                                     "containerDisplay": "block",
-                                                                    "transition": "transform",
+                                                                    "transition": "auto",
+                                                                    "transitionDuration": "base",
+                                                                    "transitionEase": "brand-in-out",
                                                                     "rotate": {
                                                                         "inExpanded": "-45"
                                                                     },
@@ -79594,7 +79621,9 @@
                                                         "style": {
                                                             "imageWidth": "10px",
                                                             "imageHeight": "6px",
-                                                            "transition": "transform",
+                                                            "transition": "auto",
+                                                            "transitionDuration": "base",
+                                                            "transitionEase": "brand-in-out",
                                                             "rotate": {
                                                                 "inExpanded": "180"
                                                             }
@@ -82258,7 +82287,9 @@
                                                                                 "style": {
                                                                                     "imageWidth": "10px",
                                                                                     "imageHeight": "6px",
-                                                                                    "transition": "transform",
+                                                                                    "transition": "auto",
+                                                                                    "transitionDuration": "base",
+                                                                                    "transitionEase": "brand-in-out",
                                                                                     "rotate": {
                                                                                         "inExpanded": "180"
                                                                                     }
@@ -82351,6 +82382,7 @@
                                                                             "left": "0",
                                                                             "transition": "auto",
                                                                             "transitionDuration": "base",
+                                                                            "transitionEase": "brand-out",
                                                                             "cssVisibility": {
                                                                                 "closed": "invisible"
                                                                             },
@@ -83610,7 +83642,9 @@
                                                             "initial": {
                                                                 "style": {
                                                                     "containerDisplay": "block",
-                                                                    "transition": "transform",
+                                                                    "transition": "auto",
+                                                                    "transitionDuration": "base",
+                                                                    "transitionEase": "brand-in-out",
                                                                     "rotate": {
                                                                         "inExpanded": "45"
                                                                     },
@@ -83715,7 +83749,9 @@
                                                             "initial": {
                                                                 "style": {
                                                                     "containerDisplay": "block",
-                                                                    "transition": "opacity",
+                                                                    "transition": "auto",
+                                                                    "transitionDuration": "base",
+                                                                    "transitionEase": "brand-in-out",
                                                                     "opacity": {
                                                                         "inExpanded": "0"
                                                                     }
@@ -83817,7 +83853,9 @@
                                                             "initial": {
                                                                 "style": {
                                                                     "containerDisplay": "block",
-                                                                    "transition": "transform",
+                                                                    "transition": "auto",
+                                                                    "transitionDuration": "base",
+                                                                    "transitionEase": "brand-in-out",
                                                                     "rotate": {
                                                                         "inExpanded": "-45"
                                                                     },
@@ -84439,7 +84477,9 @@
                                                         "style": {
                                                             "imageWidth": "10px",
                                                             "imageHeight": "6px",
-                                                            "transition": "transform",
+                                                            "transition": "auto",
+                                                            "transitionDuration": "base",
+                                                            "transitionEase": "brand-in-out",
                                                             "rotate": {
                                                                 "inExpanded": "180"
                                                             }
@@ -105029,7 +105069,11 @@
                                         "closed": "none"
                                     },
                                     "transition": "auto",
-                                    "transitionDuration": "base",
+                                    "transitionDuration": {
+                                        "base": "base",
+                                        "closed": "fast"
+                                    },
+                                    "transitionEase": "brand-out",
                                     "transitionBehavior": "discrete",
                                     "opacity": {
                                         "closed": "0",
@@ -105231,7 +105275,11 @@
                                             "bgPosition": "center",
                                             "bgRepeat": "no-repeat",
                                             "transition": "auto",
-                                            "transitionDuration": "base",
+                                            "transitionDuration": {
+                                                "base": "base",
+                                                "closed": "fast"
+                                            },
+                                            "transitionEase": "brand-out",
                                             "opacity": {
                                                 "closed": "0",
                                                 "starting": "0"
@@ -105452,8 +105500,9 @@
                                                     "justifyContent": "center",
                                                     "alignItems": "center",
                                                     "borderRadius": "full",
-                                                    "transition": "colors",
-                                                    "transitionDuration": "150"
+                                                    "transition": "auto",
+                                                    "transitionDuration": "fast",
+                                                    "transitionEase": "brand-out"
                                                 },
                                                 "extra": null
                                             },
@@ -110939,8 +110988,9 @@
                                                                                     "outlineStyle": {
                                                                                         "focus": "none"
                                                                                     },
-                                                                                    "transition": "colors",
-                                                                                    "transitionDuration": "200",
+                                                                                    "transition": "auto",
+                                                                                    "transitionDuration": "fast",
+                                                                                    "transitionEase": "brand-out",
                                                                                     "cursor": "pointer"
                                                                                 },
                                                                                 "extra": null
@@ -118420,8 +118470,9 @@
                                                     "outlineStyle": {
                                                         "focus": "none"
                                                     },
-                                                    "transition": "colors",
-                                                    "transitionDuration": "200",
+                                                    "transition": "auto",
+                                                    "transitionDuration": "fast",
+                                                    "transitionEase": "brand-out",
                                                     "cursor": "pointer"
                                                 },
                                                 "extra": null
@@ -120225,8 +120276,9 @@
                                                     "outlineStyle": {
                                                         "focus": "none"
                                                     },
-                                                    "transition": "colors",
-                                                    "transitionDuration": "200",
+                                                    "transition": "auto",
+                                                    "transitionDuration": "fast",
+                                                    "transitionEase": "brand-out",
                                                     "cursor": "pointer"
                                                 },
                                                 "extra": null
@@ -124688,8 +124740,9 @@
                                                                                     "outlineStyle": {
                                                                                         "focus": "none"
                                                                                     },
-                                                                                    "transition": "colors",
-                                                                                    "transitionDuration": "200",
+                                                                                    "transition": "auto",
+                                                                                    "transitionDuration": "fast",
+                                                                                    "transitionEase": "brand-out",
                                                                                     "cursor": "pointer"
                                                                                 },
                                                                                 "extra": null

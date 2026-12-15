@@ -82,6 +82,11 @@ it('gives a stored preset what a new preset starts with, and runs as the 2.24.0 
             $initial = RenderHarness::library()->get($component)?->initialSettings($variant)['nodes'];
             foreach ($slots as $slot) {
                 foreach (AnimationSlotsUpgrade::NODES as $suffix => $values) {
+                    // The pause control's transition takes the Brand's timing since 1.10.0, a shipped design change no
+                    // upgrade makes.
+                    if ($suffix === 'animation.pause') {
+                        $values['style'] = array_replace($values['style'], ['transition' => 'auto', 'transitionDuration' => 'fast', 'transitionEase' => 'brand-out']);
+                    }
                     expect($initial["{$slot}.{$suffix}"] ?? null)->toEqual($values, "{$component}/{$variant}/{$slot}.{$suffix}");
                 }
             }

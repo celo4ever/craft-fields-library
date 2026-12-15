@@ -66,17 +66,28 @@ it('keeps every number and curve a stored preset holds', function () {
         ->toBe('motion-safe:transition-colors motion-safe:duration-200 ease-out');
 });
 
-it('staggers by the standard\'s 50, 60 and 80 ms beside the steps stored presets hold', function () {
+it('staggers by the Brand\'s step and the standard\'s 50, 60 and 80 ms beside the steps stored presets hold', function () {
     $css = (string) file_get_contents(dirname(__DIR__, 2) . '/resources/css/motion.css');
 
     expect(fl_tmv_classes('motionStagger'))->toBe([
-        '50' => 'fl-motion-stagger-50', '60' => 'fl-motion-stagger-60', '80' => 'fl-motion-stagger-80',
+        'brand' => 'fl-motion-stagger-brand', '50' => 'fl-motion-stagger-50', '60' => 'fl-motion-stagger-60', '80' => 'fl-motion-stagger-80',
         '100' => 'fl-motion-stagger-100', '150' => 'fl-motion-stagger-150', '200' => 'fl-motion-stagger-200', '300' => 'fl-motion-stagger-300',
     ]);
-    // fields-library/brand/motion reports the steps from BrandTiming (BrandMotionReport).
-    expect(array_keys(fl_tmv_classes('motionStagger')))->toBe(BrandTiming::STAGGER_STEPS);
+    // fields-library/brand/motion reports the steps from BrandTiming (BrandMotionReport); Brand is its stagger token.
+    expect(array_slice(array_keys(fl_tmv_classes('motionStagger')), 1))->toBe(BrandTiming::STAGGER_STEPS)
+        ->and($css)->toContain('.fl-motion-stagger-brand { --fl-motion-step: var(--fl-stagger); }');
     foreach (fl_tmv_classes('motionStagger') as $value => $class) {
-        expect($css)->toContain(".{$class} { --fl-motion-step: {$value}ms; }")
+        expect($css)->toContain($value === 'brand' ? ".{$class} { --fl-motion-step: var(--fl-stagger); }" : ".{$class} { --fl-motion-step: {$value}ms; }")
             ->and(preg_match('/' . fl_tmv_registry()->group('motionStagger')['match'] . '/', $class))->toBe(1);
     }
+});
+
+it('gives a transition its own duration and curve while closed, so a popup opens at base and closes at fast', function () {
+    $classes = explode(' ', (new Compiler(fl_tmv_registry()))->compileNode(['style' => [
+        'transition' => 'opacity', 'transitionDuration' => ['base' => 'base', 'closed' => 'fast'], 'transitionEase' => ['base' => 'brand-out', 'closed' => 'brand-in-out'],
+    ]]));
+
+    expect(fl_tmv_registry()->group('transitionDuration')['states'])->toBe(['closed'])
+        ->and(fl_tmv_registry()->group('transitionEase')['states'])->toBe(['closed'])
+        ->and($classes)->toContain('motion-safe:duration-[var(--fl-duration-base)]', 'not-data-fl-open:motion-safe:duration-[var(--fl-duration-fast)]', 'ease-[var(--fl-ease-out)]', 'not-data-fl-open:ease-[var(--fl-ease-in-out)]');
 });

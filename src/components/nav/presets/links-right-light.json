@@ -16,7 +16,9 @@
                     "imageWidth": "full",
                     "position": "relative",
                     "zIndex": "20",
-                    "transition": "all"
+                    "transition": "auto",
+                    "transitionDuration": "base",
+                    "transitionEase": "brand-out"
                 }
             },
             "container": {
@@ -66,7 +68,7 @@
                         "hover": "primary-500",
                         "focus": "primary-500"
                     },
-                    "transition": "default",
+                    "transition": "auto",
                     "outlineStyle": {
                         "focus": "solid"
                     },
@@ -78,7 +80,9 @@
                     },
                     "outlineColor": {
                         "focus": "ink-accent"
-                    }
+                    },
+                    "transitionDuration": "fast",
+                    "transitionEase": "brand-out"
                 }
             },
             "dropdownItem": {
@@ -100,7 +104,7 @@
                         "hover": "primary-500",
                         "focus": "primary-500"
                     },
-                    "transition": "all",
+                    "transition": "auto",
                     "outlineStyle": {
                         "focus": "solid"
                     },
@@ -112,7 +116,9 @@
                     },
                     "outlineColor": {
                         "focus": "ink-accent"
-                    }
+                    },
+                    "transitionDuration": "fast",
+                    "transitionEase": "brand-out"
                 }
             },
             "dropdownToggle": {
@@ -145,7 +151,7 @@
                     "containerDisplay": "inline",
                     "alignItems": "center",
                     "gap": "1",
-                    "transition": "all",
+                    "transition": "auto",
                     "cursor": "pointer",
                     "outlineStyle": {
                         "focus": "solid"
@@ -158,17 +164,21 @@
                     },
                     "outlineColor": {
                         "focus": "ink-accent"
-                    }
+                    },
+                    "transitionDuration": "fast",
+                    "transitionEase": "brand-out"
                 }
             },
             "dropdownChevron": {
                 "style": {
                     "imageWidth": "10px",
                     "imageHeight": "6px",
-                    "transition": "transform",
+                    "transition": "auto",
                     "rotate": {
                         "inExpanded": "180"
-                    }
+                    },
+                    "transitionDuration": "base",
+                    "transitionEase": "brand-in-out"
                 }
             },
             "dropdownPanel": {
@@ -185,14 +195,15 @@
                     "borderWidth": "thin",
                     "borderColor": "neutral-200",
                     "boxShadow": "lg",
-                    "transition": "all",
-                    "transitionDuration": "200",
+                    "transition": "auto",
+                    "transitionDuration": "base",
                     "cssVisibility": {
                         "closed": "invisible"
                     },
                     "opacity": {
                         "closed": "0"
-                    }
+                    },
+                    "transitionEase": "brand-out"
                 }
             },
             "dropdownLink": {
@@ -209,7 +220,7 @@
                     "paddingY": "sm",
                     "paddingX": "md",
                     "containerDisplay": "block",
-                    "transition": "all",
+                    "transition": "auto",
                     "outlineStyle": {
                         "focus": "solid"
                     },
@@ -221,7 +232,9 @@
                     },
                     "outlineColor": {
                         "focus": "ink-accent"
-                    }
+                    },
+                    "transitionDuration": "fast",
+                    "transitionEase": "brand-out"
                 }
             },
             "ctaWrap": {
@@ -289,13 +302,15 @@
                     "imageWidth": "6",
                     "imageHeight": "0.5",
                     "containerDisplay": "block",
-                    "transition": "transform",
+                    "transition": "auto",
                     "rotate": {
                         "inExpanded": "45"
                     },
                     "translateY": {
                         "inExpanded": "2"
-                    }
+                    },
+                    "transitionDuration": "base",
+                    "transitionEase": "brand-in-out"
                 }
             },
             "barMiddle": {
@@ -304,10 +319,12 @@
                     "imageWidth": "6",
                     "imageHeight": "0.5",
                     "containerDisplay": "block",
-                    "transition": "opacity",
+                    "transition": "auto",
                     "opacity": {
                         "inExpanded": "0"
-                    }
+                    },
+                    "transitionDuration": "base",
+                    "transitionEase": "brand-in-out"
                 }
             },
             "barBottom": {
@@ -316,13 +333,15 @@
                     "imageWidth": "6",
                     "imageHeight": "0.5",
                     "containerDisplay": "block",
-                    "transition": "transform",
+                    "transition": "auto",
                     "rotate": {
                         "inExpanded": "-45"
                     },
                     "translateY": {
                         "inExpanded": "-2"
-                    }
+                    },
+                    "transitionDuration": "base",
+                    "transitionEase": "brand-in-out"
                 }
             },
             "mobileMenu": {
@@ -396,10 +415,12 @@
                 "style": {
                     "imageWidth": "10px",
                     "imageHeight": "6px",
-                    "transition": "transform",
+                    "transition": "auto",
                     "rotate": {
                         "inExpanded": "180"
-                    }
+                    },
+                    "transitionDuration": "base",
+                    "transitionEase": "brand-in-out"
                 }
             },
             "mobileDropdownList": {

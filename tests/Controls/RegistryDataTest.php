@@ -161,6 +161,9 @@ const FL_RDT_RUNTIME_STATES = ['expanded', 'inExpanded', 'closed', 'starting', '
 // A layer video lets clicks through while it plays as a loop: the loop state is the pointer events' only.
 const FL_RDT_RUNTIME_ONLY = ['containerDisplay', 'cssVisibility', 'gridRows', 'pointerEvents'];
 
+// The timing a node takes of its own while closed (a popup that closes faster than it opens).
+const FL_RDT_CLOSED_STATEFUL = ['transitionDuration', 'transitionEase'];
+
 // docs/integrations/FORMS-PRESET-LOOK.md: the form states, on the colours, the outline, the shadow and the opacity a
 // control's focus, error or disabled look takes; the outline's width and inset take only them. A button's or a link's
 // pressed look takes the same groups (P15).
@@ -584,7 +587,7 @@ it('defines the R3 groups with their section, widget, flags, match and values', 
         foreach (['section', 'widget', 'responsive', 'appearance'] as $key) {
             expect($def[$key])->toBe($spec[$key], "{$name}.{$key}");
         }
-        expect($def['states'])->toBe([], "{$name}.states");
+        expect($def['states'])->toBe(in_array($name, FL_RDT_CLOSED_STATEFUL, true) ? ['closed'] : [], "{$name}.states");
         expect($def['boxModel'])->toBeNull("{$name}.boxModel");
         expect($def['match'])->toBeString("{$name}: needs a match");
         if ($spec['values'] !== null) {
@@ -660,7 +663,10 @@ it('marks the appearance, fixed and stateful groups', function () {
 
     expect($sorted($pick(fn (array $d) => $d['appearance'])))->toBe($sorted(FL_RDT_APPEARANCE))
         ->and($sorted($pick(fn (array $d) => !$d['responsive'])))->toBe($sorted(FL_RDT_FIXED))
-        ->and($sorted($pick(fn (array $d) => $d['states'] !== [])))->toBe($sorted(FL_RDT_STATEFUL));
+        ->and($sorted($pick(fn (array $d) => $d['states'] !== [])))->toBe($sorted([...FL_RDT_STATEFUL, ...FL_RDT_CLOSED_STATEFUL]));
+    foreach (FL_RDT_CLOSED_STATEFUL as $name) {
+        expect($groups[$name]['states'])->toBe(['closed'], $name);
+    }
     foreach (FL_RDT_STATEFUL as $name) {
         if (in_array($name, FL_RDT_POSITION_STATEFUL, true)) {
             expect($groups[$name]['states'])->toBe(['first', 'last', 'even', 'inEven'], $name);

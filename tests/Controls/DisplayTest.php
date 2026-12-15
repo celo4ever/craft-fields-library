@@ -14,7 +14,7 @@ use celo4ever\fieldslibrary\controls\TokenSets;
 // root's layout groups since 2026-11-16; the Brand text style in textStyle and the overrides in textSize since plugin
 // schema 2.16.0; the stuck states and the top inset below the header since 2026-11-25; a scene's Animation plays since
 // 2026-11-29; a transition's classes under motion-safe: since 2026-12-13): building with or without display gives it.
-const FL_DT_HASH = 'b3632e6fb0b73b29e323b93dae130a976a80e42d';
+const FL_DT_HASH = '40fc2bf6b7fa281a5a7eb2058a98a8aa84898af6';
 
 // Pre:  none
 // Post: returns the plugin root

@@ -2,7 +2,8 @@
    fl-motion-<slug> utility are the Brand's (_fl-brand.css); here are the parts every motion shares: none, which cancels a
    motion at a breakpoint or in a state; an element that plays When in view, held at its first keyframe until the runtime
    marks it in view (only once the runtime runs, so a page without it plays every motion on load); and a staggered item's
-   step and its place among its siblings, which delay it after the one before.
+   step and its place among its siblings, which delay it after the one before (the runtime gives an item played When in
+   view its place among those entering with it instead; the motion's delay stops at the Brand's stagger span).
    The timing variables a preset sets on an element are that element's alone: registered not to inherit, so a card's
    stagger or duration never reaches a motion inside it. With no initial value (syntax *), an unset one leaves each
    motion its own default, var()'s fallback. */
@@ -21,6 +22,7 @@
   animation-play-state: paused;
 }
 
+.fl-motion-stagger-brand { --fl-motion-step: var(--fl-stagger); }
 .fl-motion-stagger-50 { --fl-motion-step: 50ms; }
 .fl-motion-stagger-60 { --fl-motion-step: 60ms; }
 .fl-motion-stagger-80 { --fl-motion-step: 80ms; }

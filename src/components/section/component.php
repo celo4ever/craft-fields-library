@@ -29,7 +29,7 @@ $popupOption = static fn (string $label, array $values, string $default, ?array 
 // A popup's starting look: the dialog is a layer over the whole screen, its own values replacing the browser's modal
 // ones, shown only while open (the runtime's data-fl-open), the overlay its background; the panel sits at its centre,
 // safe from clipping when taller than the screen. Both fade, the layer keeping its display until its fade has run.
-$fade = ['opacity' => ['closed' => '0', 'starting' => '0'], 'transition' => 'auto', 'transitionDuration' => 'base'];
+$fade = ['opacity' => ['closed' => '0', 'starting' => '0'], 'transition' => 'auto', 'transitionDuration' => ['base' => 'base', 'closed' => 'fast'], 'transitionEase' => 'brand-out'];
 
 return [
     'handle' => 'section',
@@ -164,7 +164,7 @@ return [
                                     'initial' => ['style' => [
                                         'position' => 'absolute', 'top' => '3', 'right' => '3', 'zIndex' => '10', 'containerDisplay' => 'inline', 'alignItems' => 'center', 'justifyContent' => 'center',
                                         'imageWidth' => '10', 'imageHeight' => '10', 'borderRadius' => 'full', 'textColor' => 'ink-soft', 'bgColor' => ['hover' => 'ink-surface'],
-                                        'transition' => 'colors', 'transitionDuration' => '150',
+                                        'transition' => 'auto', 'transitionDuration' => 'fast', 'transitionEase' => 'brand-out',
                                     ]],
                                     'children' => [
                                         ['id' => 'closeIcon', 'label' => 'Close icon', 'tag' => 'svg', 'controls' => ['containerDisplay', 'textColor', 'opacity', 'size', 'svgFill'], 'initial' => ['style' => ['size' => '4', 'svgFill' => 'current']]],

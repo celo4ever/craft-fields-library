@@ -24,8 +24,8 @@
                     "borderRadius": "full",
                     "borderWidth": "thin",
                     "borderColor": "ink-accent",
-                    "transition": "all",
-                    "transitionDuration": "200",
+                    "transition": "auto",
+                    "transitionDuration": "fast",
                     "cursor": "pointer",
                     "outlineStyle": {
                         "focus": "solid"
@@ -41,7 +41,8 @@
                     },
                     "scale": {
                         "pressed": "97"
-                    }
+                    },
+                    "transitionEase": "brand-out"
                 }
             },
             "icon": {

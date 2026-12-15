@@ -8,9 +8,9 @@ const FL_P15_RUNTIME_INVENTORY = __DIR__ . '/../fixtures/p15/runtime-looks.json'
 
 // The measured values the runtime may write: a sticky nav's height, kept out of anchor jumps and given to sticky
 // elements below the header (on <html>, scroll-padding-top and --fl-header-offset), the offset that lines a form's
-// inline submit up with its field, and the height a text swap's layers travel; dom.js's inlineStyle() is the helper
-// the first two write through.
-const FL_P15_MECHANISMS = ["'scroll-padding-top'", 'inlineStyle(doc.documentElement)', '(HEADER_OFFSET', '(OFFSET', 'export function inlineStyle(', 'setProperty(TRAVEL'];
+// inline submit up with its field, the height a text swap's layers travel, and a staggered item's place among those
+// that come into view with it (motion.js); dom.js's inlineStyle() is the helper the first two write through.
+const FL_P15_MECHANISMS = ["'scroll-padding-top'", 'inlineStyle(doc.documentElement)', '(HEADER_OFFSET', '(OFFSET', 'export function inlineStyle(', 'setProperty(TRAVEL', 'setProperty(INDEX'];
 
 // Pre:  none
 // Post: returns 'file: code' => count for every class or inline style the runtime writes (classList add, remove,

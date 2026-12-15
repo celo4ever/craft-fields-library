@@ -6,17 +6,19 @@ The Brand holds the motions a preset can give an element, as it holds the colour
 
 The **Timing** card at the top of the **Motion** tab holds the durations and curves your site moves at. A preset's transition, and a motion, can follow one of these tokens instead of a number of their own. Change a token here, and everything that follows it changes with it.
 
-- **Fast** is for what a person starts, such as a hover, a press or a focus ring. The library's value is 200 ms.
-- **Base** is for a change of state, such as a tab becoming active or a panel opening. The library's value is 200 ms.
-- **Slow** is for something that appears, such as an entrance. The library's value is 600 ms.
-- **Ease out** and **Ease in and out** are the two curves. The library's value for both is `cubic-bezier(0.4, 0, 0.2, 1)`.
-- **Stagger** is the delay between the items of a list, 60 ms in the library. **Stagger span** is the longest the whole list may take to start, 400 ms in the library.
+- **Fast** is for what a person starts, such as a hover, a press or a focus ring. The library's value is 120 ms.
+- **Base** is for a change of state, such as a tab becoming active or a panel opening. The library's value is 220 ms.
+- **Slow** is for something that appears, such as an entrance. The library's value is 450 ms.
+- **Ease out** and **Ease in and out** are the two curves. **Ease out** starts quickly and settles into place, `cubic-bezier(0.22, 1, 0.36, 1)` in the library, for what appears or answers a person. **Ease in and out** speeds up and slows down evenly, `cubic-bezier(0.65, 0, 0.35, 1)`, for what moves from one place to another, such as a tab's underline.
+- **Stagger** is the delay between the items of a list, 60 ms in the library. **Stagger span** is the longest the whole list may take to start, 400 ms in the library: the items past it start together.
 
 A duration is a whole number of milliseconds, from 0 to 5000. A curve is `linear`, `ease`, `ease-in`, `ease-out`, `ease-in-out` or a `cubic-bezier()`. A token you change shows **Use the library's**, which takes it back to the library's value. The Brand saves only the tokens you change, so if the library improves a value, your site gets the new one for every token you left alone.
 
 ## The library's motions
 
 The Brand's **Motion** tab lists the library's seventeen motions first: entrances such as **Fade in**, **Rise** and **Typing**, attention seekers such as **Wiggle** and **Shake**, and loops such as **Pulse** and **Float**. Each row shows the motion's name, a specimen and its timing. Click **Play** on a row to play its specimen.
+
+The entrances follow the Brand's **Slow** duration and **Ease out** curve, and the attention seekers **Slow** and **Ease in and out**, so a change to the Timing card moves them all. **Pop** keeps a curve of its own that overshoots a little, which is what it is for. The loops keep their own durations, each ending within five seconds, and **Typing** its steps.
 
 You can change a library motion but not remove it, because a preset that names it would otherwise lose its motion. Each row has these fields:
 

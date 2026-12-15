@@ -83,7 +83,9 @@ describe('nav in preview mode', function () {
             ->and($panel->getAttribute('data-fl-node'))->toBe('dropdownPanel')
             ->and($panel->hasAttribute('data-fl-open'))->toBeFalse()
             ->and($panel->hasAttribute('data-fl-closed'))->toBeFalse()
-            ->and(fl_rc_nav_tokens($panel->getAttribute('class')))->toContain('absolute', 'top-full', 'left-0', 'motion-safe:transition-all', 'motion-safe:duration-200', ...FL_RC_NAV_CLOSED)
+            // The panel opens at the Brand's base duration with its ease out (the motion standard's header row).
+            ->and(fl_rc_nav_tokens($panel->getAttribute('class')))->toContain('absolute', 'top-full', 'left-0', 'motion-safe:duration-[var(--fl-duration-base)]', 'ease-[var(--fl-ease-out)]', ...FL_RC_NAV_CLOSED)
+            ->and(preg_grep('/^motion-safe:transition-\[[a-z,-]*\bopacity\b/', fl_rc_nav_tokens($panel->getAttribute('class'))))->not->toBe([])
             ->and($x->query('//div[@data-fl-dropdown-panel]/a[@data-fl-node="dropdownLink"]')->length)->toBe(3)
             ->and($x->query("//{$ctaParent}/div[@data-fl-node='ctaWrap']/a[@data-fl-node='cta']")->length)->toBe(1)
             ->and($node('ctaWrap'))->toContain('hidden', 'md:flex')

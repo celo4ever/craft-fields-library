@@ -120,9 +120,9 @@
                         "base": "transparent",
                         "active": "ink-accent"
                     },
-                    "transition": "colors",
-                    "transitionDuration": "200",
-                    "transitionEase": "out",
+                    "transition": "auto",
+                    "transitionDuration": "base",
+                    "transitionEase": "brand-in-out",
                     "cursor": "pointer",
                     "outlineStyle": {
                         "focus": "solid"
@@ -172,9 +172,9 @@
                     "justifyContent": "between",
                     "alignItems": "center",
                     "gap": "sm",
-                    "transition": "colors",
-                    "transitionDuration": "200",
-                    "transitionEase": "out",
+                    "transition": "auto",
+                    "transitionDuration": "base",
+                    "transitionEase": "brand-in-out",
                     "cursor": "pointer",
                     "outlineStyle": {
                         "focus": "solid"
@@ -195,9 +195,9 @@
                     "imageWidth": "4",
                     "imageHeight": "4",
                     "flexShrink": "shrink-0",
-                    "transition": "transform",
-                    "transitionDuration": "200",
-                    "transitionEase": "out",
+                    "transition": "auto",
+                    "transitionDuration": "base",
+                    "transitionEase": "brand-in-out",
                     "rotate": {
                         "activeTab": "180"
                     }
@@ -219,9 +219,9 @@
                         "base": "lg",
                         "md": "xl"
                     },
-                    "transition": "opacity",
-                    "transitionDuration": "300",
-                    "transitionEase": "out",
+                    "transition": "auto",
+                    "transitionDuration": "base",
+                    "transitionEase": "brand-out",
                     "opacity": {
                         "starting": "0"
                     },
@@ -335,8 +335,8 @@
                     "outlineStyle": {
                         "focus": "solid"
                     },
-                    "transition": "colors",
-                    "transitionDuration": "200",
+                    "transition": "auto",
+                    "transitionDuration": "fast",
                     "cursor": "pointer",
                     "outlineWidth": {
                         "focus": "medium"
@@ -346,7 +346,8 @@
                     },
                     "outlineColor": {
                         "focus": "ink-accent"
-                    }
+                    },
+                    "transitionEase": "brand-out"
                 }
             },
             "media.animation.pauseIcon": {

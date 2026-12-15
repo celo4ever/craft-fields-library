@@ -831,7 +831,7 @@
                 "widget": "pills"
             },
             "motionStagger": {
-                "help": "On a list's items: each starts this much after the one before it, from its place in the list.",
+                "help": "On a list's items: each starts this much after the one before it, among those that come into view together when it plays When in view, else by its place in the list; none waits longer than the Brand's stagger span. Brand follows the Brand's stagger step.",
                 "label": "Stagger",
                 "widget": "pills"
             },
@@ -13643,6 +13643,9 @@
                 },
                 "80": {
                     "label": "80 ms"
+                },
+                "brand": {
+                    "label": "Brand"
                 }
             },
             "motionTrigger": {
@@ -36200,13 +36203,17 @@
             "boxModel": null,
             "custom": null,
             "label": "Stagger",
-            "match": "^fl-motion-stagger-(?:50|60|80|100|150|200|300)$",
+            "match": "^fl-motion-stagger-(?:brand|50|60|80|100|150|200|300)$",
             "ranges": false,
             "responsive": false,
             "section": "motion",
             "states": [],
             "universal": true,
             "values": [
+                {
+                    "class": "fl-motion-stagger-brand",
+                    "value": "brand"
+                },
                 {
                     "class": "fl-motion-stagger-50",
                     "value": "50"
@@ -45535,7 +45542,7 @@
         },
         "transitionDuration": {
             "aliases": {},
-            "animates": null,
+            "animates": [],
             "animatesIn": null,
             "appearance": false,
             "boxModel": null,
@@ -45548,7 +45555,9 @@
             "ranges": false,
             "responsive": false,
             "section": "transition",
-            "states": [],
+            "states": [
+                "closed"
+            ],
             "universal": false,
             "values": [
                 {
@@ -45613,7 +45622,7 @@
         },
         "transitionEase": {
             "aliases": {},
-            "animates": null,
+            "animates": [],
             "animatesIn": null,
             "appearance": false,
             "boxModel": null,
@@ -45623,7 +45632,9 @@
             "ranges": false,
             "responsive": false,
             "section": "transition",
-            "states": [],
+            "states": [
+                "closed"
+            ],
             "universal": false,
             "values": [
                 {
@@ -46499,7 +46510,7 @@
             "widget": "pills"
         }
     },
-    "hash": "b3632e6fb0b73b29e323b93dae130a976a80e42d",
+    "hash": "40fc2bf6b7fa281a5a7eb2058a98a8aa84898af6",
     "order": [
         "textStyle",
         "textSize",

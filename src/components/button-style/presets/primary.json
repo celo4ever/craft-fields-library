@@ -23,8 +23,8 @@
                     "paddingX": "5",
                     "borderRadius": "full",
                     "borderWidth": "none",
-                    "transition": "all",
-                    "transitionDuration": "200",
+                    "transition": "auto",
+                    "transitionDuration": "fast",
                     "cursor": "pointer",
                     "outlineStyle": {
                         "focus": "solid"
@@ -40,7 +40,8 @@
                     },
                     "scale": {
                         "pressed": "97"
-                    }
+                    },
+                    "transitionEase": "brand-out"
                 }
             },
             "icon": {
