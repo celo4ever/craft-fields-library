@@ -12,7 +12,7 @@ Select the element in the preset editor and open the **Motion** section of the p
 4. In **Stagger**, choose **Brand**.
 5. Click **Play the motion** to see it again in the preview.
 
-Each card now waits at the start of its motion until it scrolls into view, and then rises 100 ms after the card before it.
+Each card now waits at the start of its motion until it scrolls into view, and then rises one stagger step after the card before it: 60 ms, unless you change **Stagger** on the Brand's [Timing](../brand/motion.md#timing) card.
 
 The **Motion** list offers the Brand's motions:
 
