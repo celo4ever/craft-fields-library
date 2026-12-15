@@ -8,17 +8,21 @@ import { retryNetworkChanges } from './network-change';
 export * from '@playwright/test';
 export { retryNetworkChanges };
 
-// Two things a page loads from the internet would fail a spec for the network's sake: the fixture site's Brand loads its
-// fonts from Google, as a customer's site does, and a page's load event waits for them, so a stalled connection holds
-// every spec's page for minutes; and the CP preview compiles a preset's classes in the browser with Tailwind's browser
-// build from jsdelivr, so a dropped one leaves a preview with none of its preset's looks. Every context answers both
-// from a copy on the disk instead, which fills itself the first time a file is fetched; a file that is neither there
-// nor reachable within 10 seconds is aborted, so the page loads without it and a spec that watches failed resources
-// says so.
+// Three things a page loads from the internet would fail a spec for the network's sake: the fixture site's Brand loads
+// its fonts from Google, as a customer's site does, and a page's load event waits for them, so a stalled connection
+// holds every spec's page for minutes; the CP preview compiles a preset's classes in the browser with Tailwind's
+// browser build from jsdelivr, so a dropped one leaves a preview with none of its preset's looks; and Craft's CKEditor
+// field loads its import-map shim from jspm, asynchronously, so a stalled one holds an entry editor's load event. Every
+// context answers them from a copy on the disk instead, which fills itself the first time a file is fetched; a file
+// that is neither there nor reachable within 10 seconds is aborted, so the page loads without it and a spec that
+// watches failed resources says so.
 const GOOGLE_FONTS = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 // The preview's script at the version PreviewController::TAILWIND_BROWSER names (tests/E2eSpecsTest.php holds the
 // two equal): a versioned file never changes, so the copy keeps it once.
 export const TAILWIND_BROWSER = 'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5';
+// A package file from jspm at the exact version its address names (CKEditor's es-module-shims@2.0.10 today): a
+// versioned file never changes, so the copy keeps it once, whichever version a CKEditor update asks for.
+const JSPM_PACKAGE = /^https:\/\/ga\.jspm\.io\/npm:(@[^/]+\/)?[^/@]+@\d+\.\d+\.\d+[^/]*\//;
 const COPY = fileURLToPath(new URL('./.cache/', import.meta.url));
 // What a font or a script needs of the answer: its type, and the header that lets the page's origin use it.
 const KEPT_HEADERS = ['content-type', 'access-control-allow-origin'];
@@ -26,9 +30,10 @@ const KEPT_HEADERS = ['content-type', 'access-control-allow-origin'];
 /**
  * @pre context belongs to a browser (not a persistent context's).
  * @post Every request of context to fonts.googleapis.com or fonts.gstatic.com is answered from the copy in
- *       tests/e2e/.cache/google-fonts/, and to TAILWIND_BROWSER from tests/e2e/.cache/tailwind/; a request the copy
- *       lacks is fetched and, answered 200, kept there first; one that can be neither is aborted. A font stylesheet is
- *       kept per engine, since Google may write it for the browser that asks; a font file and the script once.
+ *       tests/e2e/.cache/google-fonts/, to TAILWIND_BROWSER from tests/e2e/.cache/tailwind/, and to a versioned
+ *       package file of ga.jspm.io from tests/e2e/.cache/jspm/; a request the copy lacks is fetched and, answered 200,
+ *       kept there first; one that can be neither is aborted. A font stylesheet is kept per engine, since Google may
+ *       write it for the browser that asks; a font file and a script once.
  */
 export async function serveRemoteCopies(context: BrowserContext): Promise<void> {
   const engine = context.browser()?.browserType().name() ?? '';
@@ -37,6 +42,7 @@ export async function serveRemoteCopies(context: BrowserContext): Promise<void> 
     return answer(route, 'google-fonts', url.startsWith('https://fonts.gstatic.com/') ? url : `${engine} ${url}`);
   });
   await context.route(TAILWIND_BROWSER, (route) => answer(route, 'tailwind', route.request().url()));
+  await context.route(JSPM_PACKAGE, (route) => answer(route, 'jspm', route.request().url()));
 }
 
 /**
