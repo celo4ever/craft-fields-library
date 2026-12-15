@@ -15,8 +15,8 @@ it('names the timing tokens by the standard\'s kebab names, never the Brand\'s s
         ->and($report['format'])->toBe('fields-library-brand-motion@1')
         ->and($report['plugin'])->toBe('1.10.0')
         ->and(array_keys($report['timing']))->toBe(['fast', 'base', 'slow', 'ease-out', 'ease-in-out', 'stagger', 'stagger-span'])
-        ->and($report['timing']['fast'])->toBe(['ms' => 200, 'variable' => '--fl-duration-fast', 'set' => false])
-        ->and($report['timing']['ease-out'])->toBe(['curve' => 'cubic-bezier(0.4, 0, 0.2, 1)', 'variable' => '--fl-ease-out', 'set' => false])
+        ->and($report['timing']['fast'])->toBe(['ms' => 120, 'variable' => '--fl-duration-fast', 'set' => false])
+        ->and($report['timing']['ease-out'])->toBe(['curve' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'variable' => '--fl-ease-out', 'set' => false])
         ->and($report['timing']['stagger-span'])->toBe(['ms' => 400, 'variable' => '--fl-stagger-span', 'set' => false])
         ->and($report['staggerSteps'])->toBe([50, 60, 80, 100, 150, 200, 300])
         ->and($report['reducedMotion'])->toBe(['transitions' => 'none', 'motions' => 'none', 'hoverAnimations' => 'none', 'loops' => 'paused', 'marquees' => 'paused', 'scenes' => 'paused', 'carousels' => 'stopped', 'anchorScroll' => 'jump']);
@@ -24,17 +24,17 @@ it('names the timing tokens by the standard\'s kebab names, never the Brand\'s s
 
 it('reports each motion\'s class, source and resolved timing, a token by its standard name', function () {
     $model = BrandModel::defaults();
-    $model['timing'] = array_replace($model['timing'], ['slow' => 450, 'easeOut' => 'cubic-bezier(0.2, 0, 0, 1)']);
-    $model['motions'][1] = array_replace($model['motions'][1], ['duration' => 'slow', 'easing' => 'brand-out']);
+    $model['timing'] = array_replace($model['timing'], ['slow' => 600, 'easeOut' => 'cubic-bezier(0.2, 0, 0, 1)']);
+    $model['motions'][1] = array_replace($model['motions'][1], ['duration' => 'base', 'easing' => 'brand-in-out']);
     $model['motions'][] = ['slug' => 'glow', 'name' => 'Glow', 'keyframes' => BrandMotions::parse('from { opacity: .6 } to { opacity: 1 }'), 'duration' => 1200, 'easing' => 'ease-in-out', 'iterations' => 'infinite'];
     $motions = array_column(BrandMotionReport::of($model, '1.10.0')['motions'], null, 'slug');
 
-    expect($motions['fade-in'])->toBe(['slug' => 'fade-in', 'name' => 'Fade in', 'class' => 'entrance', 'source' => 'library', 'duration' => ['ms' => 500, 'token' => null], 'easing' => ['curve' => 'ease-out', 'token' => null], 'iterations' => 1, 'totalMs' => 500])
-        ->and($motions['rise'])->toMatchArray(['class' => 'entrance', 'source' => 'changed', 'duration' => ['ms' => 450, 'token' => 'slow'], 'easing' => ['curve' => 'cubic-bezier(0.2, 0, 0, 1)', 'token' => 'ease-out'], 'totalMs' => 450])
+    expect($motions['fade-in'])->toBe(['slug' => 'fade-in', 'name' => 'Fade in', 'class' => 'entrance', 'source' => 'library', 'duration' => ['ms' => 600, 'token' => 'slow'], 'easing' => ['curve' => 'cubic-bezier(0.2, 0, 0, 1)', 'token' => 'ease-out'], 'iterations' => 1, 'totalMs' => 600])
+        ->and($motions['rise'])->toMatchArray(['class' => 'entrance', 'source' => 'changed', 'duration' => ['ms' => 220, 'token' => 'base'], 'easing' => ['curve' => 'cubic-bezier(0.65, 0, 0.35, 1)', 'token' => 'ease-in-out'], 'totalMs' => 220])
         ->and($motions['pulse'])->toMatchArray(['class' => 'loop', 'iterations' => 3, 'totalMs' => 4800])
         ->and($motions['typing']['class'])->toBe('stepped')
         ->and($motions['glow'])->toMatchArray(['class' => 'own', 'source' => 'own', 'iterations' => 'infinite', 'totalMs' => null])
-        ->and(BrandMotionReport::of($model, '1.10.0')['timing']['slow'])->toBe(['ms' => 450, 'variable' => '--fl-duration-slow', 'set' => true]);
+        ->and(BrandMotionReport::of($model, '1.10.0')['timing']['slow'])->toBe(['ms' => 600, 'variable' => '--fl-duration-slow', 'set' => true]);
 });
 
 it('prints the default Brand\'s report byte for byte as pinned', function () {

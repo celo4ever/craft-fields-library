@@ -104,8 +104,8 @@
                     "outlineStyle": {
                         "focus": "solid"
                     },
-                    "transition": "colors",
-                    "transitionDuration": "200",
+                    "transition": "auto",
+                    "transitionDuration": "fast",
                     "cursor": "pointer",
                     "outlineWidth": {
                         "focus": "medium"
@@ -115,7 +115,8 @@
                     },
                     "outlineColor": {
                         "focus": "ink-accent"
-                    }
+                    },
+                    "transitionEase": "brand-out"
                 }
             },
             "marquee.pauseIcon": {

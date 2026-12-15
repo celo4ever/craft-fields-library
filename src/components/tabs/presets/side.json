@@ -144,9 +144,9 @@
                         "base": "transparent",
                         "active": "ink-accent"
                     },
-                    "transition": "colors",
-                    "transitionDuration": "200",
-                    "transitionEase": "out",
+                    "transition": "auto",
+                    "transitionDuration": "base",
+                    "transitionEase": "brand-in-out",
                     "cursor": "pointer",
                     "outlineStyle": {
                         "focus": "solid"
@@ -203,9 +203,9 @@
                     "flexDirection": "column",
                     "alignItems": "left",
                     "gap": "lg",
-                    "transition": "opacity",
-                    "transitionDuration": "300",
-                    "transitionEase": "out",
+                    "transition": "auto",
+                    "transitionDuration": "base",
+                    "transitionEase": "brand-out",
                     "opacity": {
                         "starting": "0"
                     },
@@ -316,8 +316,8 @@
                     "outlineStyle": {
                         "focus": "solid"
                     },
-                    "transition": "colors",
-                    "transitionDuration": "200",
+                    "transition": "auto",
+                    "transitionDuration": "fast",
                     "cursor": "pointer",
                     "outlineWidth": {
                         "focus": "medium"
@@ -327,7 +327,8 @@
                     },
                     "outlineColor": {
                         "focus": "ink-accent"
-                    }
+                    },
+                    "transitionEase": "brand-out"
                 }
             },
             "media.animation.pauseIcon": {

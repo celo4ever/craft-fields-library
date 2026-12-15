@@ -26,8 +26,8 @@
                         "hover": "ink-muted",
                         "focus": "ink-muted"
                     },
-                    "transition": "all",
-                    "transitionDuration": "200",
+                    "transition": "auto",
+                    "transitionDuration": "fast",
                     "outlineStyle": {
                         "focus": "solid"
                     },
@@ -39,7 +39,8 @@
                     },
                     "outlineColor": {
                         "focus": "ink-accent"
-                    }
+                    },
+                    "transitionEase": "brand-out"
                 }
             },
             "icon": {

@@ -38,8 +38,9 @@ final class MarqueeControlFragment implements Fragment
         'borderColor' => 'ink-muted',
         'boxShadow' => ['focus' => '0px_0px_0px_3px_#1199ff'],
         'outlineStyle' => ['focus' => 'none'],
-        'transition' => 'colors',
-        'transitionDuration' => '200',
+        'transition' => 'auto',
+        'transitionDuration' => 'fast',
+        'transitionEase' => 'brand-out',
     ]];
 
     // An icon fills the middle half of the control.

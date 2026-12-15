@@ -101,8 +101,9 @@
                     "outlineStyle": {
                         "focus": "none"
                     },
-                    "transition": "colors",
-                    "transitionDuration": "200",
+                    "transition": "auto",
+                    "transitionDuration": "fast",
+                    "transitionEase": "brand-out",
                     "cursor": "pointer"
                 }
             },

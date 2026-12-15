@@ -69,11 +69,11 @@ export const GROUND_DEFAULTS: Readonly<Record<GroundTone, Readonly<Record<Ground
  * variable, whether it is a duration in ms or a curve, and the library's value (PHP BrandTiming::DEFAULTS).
  */
 export const TIMING_TOKENS: ReadonlyArray<{ readonly token: TimingToken; readonly label: string; readonly variable: string; readonly kind: 'ms' | 'curve'; readonly library: number | string }> = [
-  { token: 'fast', label: 'Fast', variable: '--fl-duration-fast', kind: 'ms', library: 200 },
-  { token: 'base', label: 'Base', variable: '--fl-duration-base', kind: 'ms', library: 200 },
-  { token: 'slow', label: 'Slow', variable: '--fl-duration-slow', kind: 'ms', library: 600 },
-  { token: 'easeOut', label: 'Ease out', variable: '--fl-ease-out', kind: 'curve', library: 'cubic-bezier(0.4, 0, 0.2, 1)' },
-  { token: 'easeInOut', label: 'Ease in-out', variable: '--fl-ease-in-out', kind: 'curve', library: 'cubic-bezier(0.4, 0, 0.2, 1)' },
+  { token: 'fast', label: 'Fast', variable: '--fl-duration-fast', kind: 'ms', library: 120 },
+  { token: 'base', label: 'Base', variable: '--fl-duration-base', kind: 'ms', library: 220 },
+  { token: 'slow', label: 'Slow', variable: '--fl-duration-slow', kind: 'ms', library: 450 },
+  { token: 'easeOut', label: 'Ease out', variable: '--fl-ease-out', kind: 'curve', library: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+  { token: 'easeInOut', label: 'Ease in-out', variable: '--fl-ease-in-out', kind: 'curve', library: 'cubic-bezier(0.65, 0, 0.35, 1)' },
   { token: 'stagger', label: 'Stagger step', variable: '--fl-stagger', kind: 'ms', library: 60 },
   { token: 'staggerSpan', label: 'Stagger span', variable: '--fl-stagger-span', kind: 'ms', library: 400 },
 ];

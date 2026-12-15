@@ -24,8 +24,9 @@
                     "bgSize": "cover",
                     "bgPosition": "center",
                     "bgRepeat": "no-repeat",
-                    "transition": "shadow",
-                    "transitionDuration": "200"
+                    "transition": "auto",
+                    "transitionDuration": "base",
+                    "transitionEase": "brand-out"
                 }
             },
             "bgVideo": {
