@@ -8,6 +8,13 @@ import type { GroupDef, RefResolver, Registry, StyleNode, StyleValue } from './t
 const ASCII_WHITESPACE_RUN = /[\t\n\f\r ]+/;
 
 /**
+ * The groups that time a transition (PHP `Compiler::TIMING_GROUPS`). A node whose transition is «Only what changes» while
+ * its states change nothing takes none of them: a duration alone transitions every property (transition-property's
+ * initial value is all).
+ */
+const TIMING_GROUPS: ReadonlyArray<string> = ['transitionDuration', 'transitionEase', 'transitionDelay'];
+
+/**
  * @pre none.
  * @post Returns the substrings of value separated by runs of ASCII whitespace (TAB, LF, FF, CR, SPACE), in order,
  *       with empty strings removed.
@@ -206,6 +213,22 @@ function animated(node: StyleNode, registry: Registry, resolveRef: RefResolver |
 }
 
 /**
+ * @pre as animatedGroups.
+ * @post Returns whether the node's transition is «Only what changes» (ANIMATED): its own value, else the one its
+ *       resolved ref draws with; false when neither sets one (PHP `Compiler::changesOnly()`).
+ */
+function changesOnly(node: StyleNode, registry: Registry, resolveRef: RefResolver | null, chain: ReadonlyArray<string>): boolean {
+  const own = normalizeStyle(node.style ?? {}, registry).transition;
+  const group = lookupGroup(registry, 'transition');
+  if (own !== undefined) {
+    return group !== null && styleEntries(own).some(([, valueKey]) => (classFor(group, valueKey) ?? '').includes(ANIMATED));
+  }
+  const ref = typeof node.ref === 'string' ? node.ref : '';
+  const refNode: unknown = ref !== '' && resolveRef !== null && !chain.includes(ref) ? resolveRef(ref) : null;
+  return refNode !== null && typeof refNode === 'object' && changesOnly(refNode as StyleNode, registry, resolveRef, [...chain, ref]);
+}
+
+/**
  * @pre chain lists the ref uids whose nodes are being compiled above node.
  * @post As compileNode; additionally throws InvalidValueError at `ref` when node.ref is already in chain.
  */
@@ -237,6 +260,7 @@ function compileInChain(
   const style = normalizeStyle(node.style ?? {}, registry);
   const emitted: string[] = [];
   let changes: string[] | null = null;
+  let untimed: boolean | null = null;
   for (const groupName of registry.order) {
     const value = Object.hasOwn(style, groupName) ? style[groupName] : undefined;
     const group = lookupGroup(registry, groupName);
@@ -245,6 +269,12 @@ function compileInChain(
     }
     if (skipAppearance && group.appearance) {
       continue;
+    }
+    if (TIMING_GROUPS.includes(groupName)) {
+      untimed ??= changesOnly(node, registry, resolveRef, chain) && (changes ??= animated(node, registry, resolveRef, chain)).length === 0;
+      if (untimed) {
+        continue;
+      }
     }
     emitted.push(groupName);
     if (group.ranges) {
@@ -294,7 +324,8 @@ function compileInChain(
  *       1. the resolved ref's compiled tokens, then each stateRefs preset's appearance tokens under its key's
  *          prefix (stateRefTokens(), P10); once a ref resolves, the node's appearance groups are skipped;
  *       2. each style group in registry.order, with every token of the value's class prefixed by its breakpoint
- *          and/or state prefix (a range group as rangeTokens);
+ *          and/or state prefix (a range group as rangeTokens); the timing groups (TIMING_GROUPS) left out while
+ *          the transition is «Only what changes» (changesOnly()) and the node's states change nothing;
  *       3. the system bg classes, leaving out a bgImage token that the match of a group emitted in step 2
  *          accepts (bgSize, bgPosition and bgRepeat replace the bundle's defaults);
  *       4. `extra`.

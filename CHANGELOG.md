@@ -2,6 +2,11 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Fixed
+- **An element whose transition is Only what changes, while its states change nothing, no longer transitions every property.** The Nav presets **Links Center**, **Links Right**, **Links Right Dark** and **Links Right Light**, and **Popup: Full screen**'s panel, gave their element a duration and an easing with nothing to transition, so the browser transitioned any property that changed on it over the Brand's base duration. Such an element now takes no transition until a state look, such as Scrolled or Closed, gives it one. A page cache, such as Craft's `{% cache %}` tag or Blitz, keeps serving the old header until it is cleared.
+
 ## 1.10.0 - 2026-12-15
 
 ### Added

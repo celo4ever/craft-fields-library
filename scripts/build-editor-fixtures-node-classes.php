@@ -108,6 +108,10 @@ $synthetic = [
     ['name' => 'component hover and size container together', 'definition' => $library->get('cta'), 'variant' => $cta->variant, 'settings' => $with($cta->settings, $title(['style' => ['textColor' => ['groupHover' => 'white'], 'textScale' => '10cqw']]))],
     // A button style whose icon moves on the button's hover gives its button the style group (P13).
     ['name' => 'style hover from the icon of a button style', 'definition' => $library->get('button-style'), 'variant' => 'default', 'settings' => $with($source->byHandle('button-style', 'primary')->settings, ['icon' => ['style' => ['translateX' => ['styleHover' => '1']]]])],
+    // A transition «Only what changes» times nothing while the node's states change nothing, and its timing over a style
+    // preset that transitions stays.
+    ['name' => 'timing with nothing to transition', 'definition' => $library->get('cta'), 'variant' => $cta->variant, 'settings' => $with($cta->settings, $title(['style' => ['transition' => 'auto', 'transitionDuration' => 'base', 'transitionEase' => 'brand-out', 'transitionDelay' => '75'] + $cta->settings['nodes']['heading.title']['style']]))],
+    ['name' => 'own timing over a style preset that transitions', 'definition' => $library->get('cta'), 'variant' => $cta->variant, 'settings' => $with($cta->settings, ['button' => ['ref' => $base, 'style' => ['transitionDuration' => 'slow']]])],
     // A chosen tag is semantics only: the classes are the shipped preset's.
     ['name' => 'a chosen tag', 'definition' => $library->get('hero'), 'variant' => $hero->variant, 'settings' => $with($hero->settings, ['heading.title' => ['tag' => 'h2'], 'heading.subtitle' => ['tag' => 'h3']])],
 ];

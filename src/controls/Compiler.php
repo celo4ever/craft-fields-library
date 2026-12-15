@@ -9,6 +9,10 @@ final class Compiler
 {
     private const WHITESPACE = '/[\t\n\f\r ]+/';
 
+    // The groups that time a transition. A node whose transition is «Only what changes» while its states change nothing
+    // takes none of them: a duration alone transitions every property (transition-property's initial value is all).
+    private const TIMING_GROUPS = ['transitionDuration', 'transitionEase', 'transitionDelay'];
+
     private readonly Normalizer $normalizer;
 
     // Pre:  none
@@ -38,7 +42,8 @@ final class Compiler
     //       ref uid to a node array or null
     // Post: returns the §4 class string: ref tokens, then each stateRefs preset's appearance tokens under its
     //       key's prefix (stateRefTokens(), P10), then style tokens in registry order (appearance groups skipped
-    //       when a ref resolved; a range group as rangeTokens()), then bg tokens (a bgImage token left out when the match of a group
+    //       when a ref resolved; a range group as rangeTokens(); the TIMING_GROUPS skipped while the transition is
+    //       «Only what changes», changesOnly(), and the node's states change nothing), then bg tokens (a bgImage token left out when the match of a group
     //       the node emitted accepts it, so bgSize, bgPosition and bgRepeat replace the bundle's defaults),
     //       then extra tokens, joined by one space with the
     //       first occurrence of each token kept; throws InvalidValueException for a style the registry
@@ -77,9 +82,16 @@ final class Compiler
         }
         $emitted = [];
         $animated = null;
+        $untimed = null;
         foreach ($this->normalizer->normalizeStyle($style) as $group => $value) {
             if ($skipAppearance && ($this->registry->group($group)['appearance'] ?? false)) {
                 continue;
+            }
+            if (in_array($group, self::TIMING_GROUPS, true)) {
+                $untimed ??= $this->changesOnly($node, $resolveRef, $chain) && ($animated ??= $this->animated($node, $resolveRef, $chain)) === [];
+                if ($untimed) {
+                    continue;
+                }
             }
             $emitted[] = $group;
             $entries = is_array($value) ? $value : [Registry::BASE => $value];
@@ -125,6 +137,28 @@ final class Compiler
         array_push($tokens, ...self::splitTokens(self::optionalString($node['extra'] ?? null, 'extra')));
 
         return implode(' ', array_unique($tokens, SORT_STRING));
+    }
+
+    // Pre:  $node is the node being compiled, its ref and style well formed (compile() checked them); $resolveRef and
+    //       $chain as compile()
+    // Post: returns whether the node's transition is «Only what changes» (Registry::ANIMATED): its own value, else the
+    //       one its resolved ref draws with; false when neither sets one
+    private function changesOnly(array $node, ?callable $resolveRef, array $chain): bool
+    {
+        $own = $this->normalizer->normalizeStyle(is_array($node['style'] ?? null) ? $node['style'] : [])['transition'] ?? null;
+        if ($own !== null) {
+            foreach (is_array($own) ? $own : [$own] as $valueKey) {
+                if (str_contains((string) $this->registry->classFor('transition', $valueKey), Registry::ANIMATED)) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+        $ref = $node['ref'] ?? null;
+        $refNode = is_string($ref) && $ref !== '' && $resolveRef !== null && !in_array($ref, $chain, true) ? $resolveRef($ref) : null;
+
+        return is_array($refNode) && $this->changesOnly($refNode, $resolveRef, [...$chain, $ref]);
     }
 
     // Pre:  $node is the node being compiled, its ref and stateRefs well formed (compile() checked them); $resolveRef and
