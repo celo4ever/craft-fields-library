@@ -127,6 +127,11 @@ final class Registry
     // the focus or is invalid; the field takes system.fieldGroup.
     public const FIELD_STATES = ['fieldFocus', 'fieldInvalid'];
 
+    // The states the keyboard focus sets (states.php: each a focus-visible or focus-within mark). A focus indicator shows
+    // at once, at its full size and in its colour (the motion standard), so a focus ring's colour fades in none of them
+    // (groups/border.php, outlineColor's animatesIn).
+    public const FOCUS_STATES = ['focus', 'itemFocus', 'styleFocus', 'focusInside', 'fieldFocus'];
+
     // The states whose look applies at once, whatever transition the node sets (the motion standard's §4 and its
     // States table): a place in a list and a video's loop, fixed as the page renders, and an error, which never
     // animates.

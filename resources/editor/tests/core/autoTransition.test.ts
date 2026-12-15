@@ -64,6 +64,12 @@ describe('a node with transition auto', () => {
     ]);
   });
 
+  it('draws a focus ring at once, at its size and in its colour, and fades an outline colour between two looks', () => {
+    const ring = { outlineStyle: { focus: 'solid' }, outlineWidth: { focus: 'medium' }, outlineInset: { focus: 'out-medium' }, outlineColor: { focus: 'ink-accent' } };
+    expect(transitions({ bgColor: { base: 'white', hover: 'ink-surface', focus: 'ink-surface' }, ...ring })).toEqual(['motion-safe:transition-[background-color]']);
+    expect(transitions({ ...ring, outlineColor: { base: 'neutral-300', hover: 'ink-accent', focus: 'ink-accent' } })).toEqual(['motion-safe:transition-[outline-color]']);
+  });
+
   it('times nothing through a style preset whose own states change nothing, its timing nor the node\'s', () => {
     const presets: Record<string, StyleNode> = {
       still: { style: { transition: 'auto', bgColor: 'white', ...TIMING } },

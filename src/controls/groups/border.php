@@ -21,6 +21,10 @@
 // the box by a length. A Figma frame's stroke is one, inside by its width, where the padding is narrower than the
 // stroke: Figma draws it over the children, while a border would move them in by its width (docs/figma/CONTRACTS.md
 // §4, Stroke → border).
+//
+// A focus ring shows at once, at its full size and in its colour (the motion standard): the outline's width and offset
+// change at once in every state, as a border's width does, and its colour fades only between two looks of a state the
+// keyboard focus does not set (Registry::FOCUS_STATES). Set only under the focus, it would fade from the text colour.
 
 $radius = static fn (string $utility): array => [
     ['value' => 'none', 'class' => "{$utility}-none"],
@@ -76,6 +80,8 @@ $width = static fn (string $label, string $utility, string $slot): array => [
         ['value' => 'thick',  'class' => "{$utility}-4"],
     ],
 ];
+
+$outlineColorStates = ['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'focusInside', 'active', 'activeTab', 'focus', 'fieldFocus', 'invalid', 'fieldInvalid', 'disabled', 'pressed', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current'];
 
 return [
     'borderRadius' => [
@@ -170,7 +176,7 @@ return [
         'match'       => '^outline(?:-(?:0|1|2|4|8|\\[(?:length:[^\\]]+|\\d+(?:\\.\\d+)?(?:px|rem|em))\\]))?$',
         'visibleWhen' => null,
         'aliases'     => [],
-        'animates'    => ['outline-width'],
+        'animates'    => [],
         'animatesIn'  => null,
         'custom'      => ['kind' => 'length', 'class' => 'outline-[{v}]'],
         'values'      => [
@@ -193,7 +199,7 @@ return [
         'match'       => '^-?outline-offset-(?:0|1|2|4|8|\\[[^\\]]+\\])$',
         'visibleWhen' => null,
         'aliases'     => [],
-        'animates'    => ['outline-offset'],
+        'animates'    => [],
         'animatesIn'  => null,
         'custom'      => ['kind' => 'length', 'class' => '-outline-offset-[{v}]'],
         'values'      => [
@@ -213,7 +219,7 @@ return [
         'widget'      => 'colorDots',
         'responsive'  => true,
         'ranges'      => false,
-        'states'      => ['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'focusInside', 'active', 'activeTab', 'focus', 'fieldFocus', 'invalid', 'fieldInvalid', 'disabled', 'pressed', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current'],
+        'states'      => $outlineColorStates,
         'appearance'  => true,
         'universal'   => false,
         'boxModel'    => null,
@@ -221,7 +227,7 @@ return [
         'visibleWhen' => null,
         'aliases'     => [],
         'animates'    => ['outline-color'],
-        'animatesIn'  => null,
+        'animatesIn'  => array_values(array_diff($outlineColorStates, \celo4ever\fieldslibrary\controls\Registry::FOCUS_STATES)),
         'custom'      => null,
         'values'      => [
             ['value' => 'white', 'class' => 'outline-white'],
