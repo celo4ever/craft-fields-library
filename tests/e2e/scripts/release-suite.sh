@@ -204,7 +204,7 @@ echo "== performance budgets, measured apart =="
 suite performance --project=chromium --workers=1 specs/P-performance.spec.ts
 
 python3 - "$out" "$sites/browser-$sha.json" "$sha" "$e2e/known-failures.json" "$mode" "$cross" "$skipped" <<'PY'
-import datetime, json, os, sys
+import datetime, json, os, re, sys
 out, target, sha, known_file, mode, cross, skipped = sys.argv[1:]
 skipped = skipped.split()
 def load(name):
@@ -273,10 +273,28 @@ for engine in ('chromium', 'firefox', 'webkit'):
                 measured[(engine, spec['file'], spec['title'], t.get('what'))] = {'engine': engine, 'test': spec['title'], **t}
 over = sorted((t for t in measured.values() if t.get('ms', 0) >= t.get('limit', 0)), key=lambda t: -t.get('ms', 0))
 timings = {'measured': len(measured), 'over': over}
+# Every navigation a run retried once because the host's network changed under Chromium (network-change.ts): a spec's
+# from its test's annotations, which the report holds on the test and on its result alike, and the global setup's from
+# its run's log, which names the engine it signed in. Each is the environment's, and listed so a pass says what it needed.
+environment = []
+for name in [f'{kind}-{engine}' for kind in ('read', 'read-again', 'write', 'write-again') for engine in ('chromium', 'firefox', 'webkit')] + ['performance']:
+    engine = name.rsplit('-', 1)[-1] if name != 'performance' else 'chromium'
+    for spec, test in tests(load(name), engine):
+        notes = list(test.get('annotations', [])) + [a for r in test.get('results', []) for a in r.get('annotations', [])]
+        for description in dict.fromkeys(n.get('description', '') for n in notes if n.get('type') == 'environment'):
+            environment.append({'run': name, 'engine': engine, 'file': os.path.basename(spec['file']), 'test': spec['title'], 'description': description})
+    try:
+        log = open(os.path.join(out, name + '.log'), errors='replace').read().splitlines()
+    except OSError:
+        log = []
+    for line in log:
+        match = re.match(r'environment, global setup in (\w+): (.*)$', line)
+        if match:
+            environment.append({'run': name, 'engine': match[1], 'file': 'global-setup.ts', 'test': 'global setup', 'description': match[2]})
 ok = all(r['unexpected'] == 0 and not r['missing'] for r in engines.values())
 specs = {'chromium': 'every spec', **{e: 'every spec' if mode == 'full' else cross.split() for e in ('firefox', 'webkit')}}
 json.dump({'sha': sha, 'date': datetime.datetime.now().isoformat(timespec='seconds'), 'ok': ok, 'mode': mode, 'specs': specs, 'engines': engines,
-           'performance': budgets, 'timings': timings}, open(target, 'w'), indent=1)
+           'performance': budgets, 'timings': timings, 'environment': environment}, open(target, 'w'), indent=1)
 print(f"the {mode} run: Chromium every spec, Firefox and WebKit " + ('every spec' if mode == 'full' else f"the {len(specs['firefox'])} spec files of engines.json"))
 for engine, r in engines.items():
     print(f"{engine}: {r['expected']} passed ({r['passedAgain']} on their second run), {r['unexpected']} failed, {len(r['known'])} known, {r['flaky']} flaky, {r['skipped']} skipped"
@@ -289,6 +307,9 @@ print('performance budgets: ' + ('not measured' if budgets is None else f"{budge
     '; '.join(o['error'] for o in budgets['overBudget']) or 'none over')))
 print(f"timings, not a gate: {timings['measured']} measured, {len(over)} over" + (
     f" (the worst: {over[0]['what']}, {over[0]['ms']} ms against {over[0]['limit']} ms in {over[0]['engine']})" if over else ''))
+print(f"environment, not a gate: {len(environment)} events" + ''.join(
+    f"\n  {e['run']}: {e['file']} › {e['test']}" + (f" in {e['engine']}" if e['file'] == 'global-setup.ts' else '') + f": {e['description']}"
+    for e in environment))
 print(target)
 sys.exit(0 if ok else 1)
 PY
