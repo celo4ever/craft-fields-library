@@ -134,6 +134,16 @@ it. A context a spec opens itself (`browser.newContext()`, `browser.newPage()`) 
 since no engine decodes a fulfilled body's `content-encoding`. To fetch the files again, move the folder to the
 Trash; the next run with a connection fills it.
 
+## A navigation the host's network change aborts
+
+Chromium aborts every request in flight when the host's network changes, as when the Wi-Fi roams, one to this machine
+included, and a navigation it aborts fails with `net::ERR_NETWORK_CHANGED`. `network-change.ts` retries a page's
+`goto` and `reload` once on that error alone, and records it: every page of `test.ts`'s context does, a context a spec
+opens itself through `retryNetworkChanges(context)` beside `serveRemoteCopies(context)`, and the global setup's
+sign-in. A click or a submit is never retried, since it may post twice; the release suite runs a failed spec file
+again once. A spec's retry is an `environment` annotation of its test, the global setup's a line of its run's log, and
+`scripts/release-suite.sh` lists both in `browser-<sha>.json` › `environment` and in its output, as no gate.
+
 ## Extending the seed
 
 Add a `handle fileKey` line to `seed-fixture-site.sh`'s `HANDLES`, and a `fileKey export-file` line to

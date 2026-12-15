@@ -3,14 +3,16 @@
 // The release suite refuses a Mac on battery or in Low Power Mode, which slow it enough to miss its timeouts (1.9.4's
 // first gate), and writes the host's power and load to its run's host.log at the start and the end, however the run
 // ends, sampling the load and the fixture's PHP-FPM workers every 5 s between; and each of its Playwright steps writes
-// its output to a folder of its run's, outside the site's synced tree.
+// its output to a folder of its run's, outside the site's synced tree; its summary lists every navigation a run retried
+// after the host's network changed, from the specs' reports and the global setup's log.
 // Each case runs tests/e2e/scripts/release-suite.sh in a tree of its own under the system's temporary folder: a plugin
 // repository with the script, stubs of the reset, the seed and db.sh, a read spec, a write spec and the performance
 // spec, and engines.json listing the read one; a site whose plugin is a clone of it; and a PATH of only the commands the
 // script runs, with stubs of pmset, of docker, which prints one idle worker, and of npx, which records each step's
-// output folder and reports no test, so no case reaches a real site, a browser, ddev or docker.
+// output folder and gives the report and the log the case left for it under reports/, else a report of no test, so no
+// case reaches a real site, a browser, ddev or docker.
 
-const FL_RS_COMMANDS = ['bash', 'dirname', 'git', 'python3', 'awk', 'date', 'mkdir', 'uptime', 'sed', 'ls', 'grep', 'tr', 'sleep'];
+const FL_RS_COMMANDS = ['bash', 'dirname', 'git', 'python3', 'awk', 'date', 'mkdir', 'uptime', 'sed', 'ls', 'grep', 'tr', 'sleep', 'cat'];
 
 // Pre:  $command is a list of arguments; $env the whole environment, or null for this process's
 // Post: returns [exit code, stdout, stderr] of $command run in $cwd
@@ -40,12 +42,12 @@ function fl_rs_remove(string $path): void
 
 // Pre:  $power is pmset's power source ('AC Power', 'Battery Power'), or null for a host without pmset; $lowPower
 //       is its lowpowermode; $resets says whether the reset succeeds
-// Post: returns the tree's paths (root, plugin, site, sites, bin, outputs) and the plugin's commit (sha): the plugin a
+// Post: returns the tree's paths (root, plugin, site, sites, bin, outputs, reports) and the plugin's commit (sha): the plugin a
 //       git repository at one commit holding release-suite.sh, a reset-fixture-site.sh that exits 0 when $resets
 //       else 1, a seed and a db.sh that exit 0, specs S-read, S-write-thing and P-performance, and engines.json listing
 //       S-read; the site its clone with the vendor link and a DDEV name; bin the PATH, with a pmset stub that prints
-//       $power and $lowPower unless $power is null, a docker stub that prints one idle PHP-FPM worker, and an npx stub that appends FL_E2E_OUTPUT to outputs and writes a
-//       report of no test
+//       $power and $lowPower unless $power is null, a docker stub that prints one idle PHP-FPM worker, and an npx stub that appends FL_E2E_OUTPUT to outputs and writes
+//       reports/<step>.json as the step's report, else a report of no test, and prints reports/<step>.log when there is one
 function fl_rs_tree(?string $power, int $lowPower = 0, bool $resets = false): array
 {
     $root = sys_get_temp_dir() . '/fl-release-suite-' . bin2hex(random_bytes(6));
@@ -96,24 +98,33 @@ function fl_rs_tree(?string $power, int $lowPower = 0, bool $resets = false): ar
     }
     file_put_contents("{$bin}/docker", "#!/bin/sh\necho '  PID STAT     ELAPSED     TIME WCHAN                    COMMAND'\necho '  101 S          00:10 00:00:01 skb_wait_for_more_packet php-fpm: pool www'\n");
     chmod("{$bin}/docker", 0755);
-    file_put_contents("{$bin}/npx", "#!/bin/sh\necho \"\$FL_E2E_OUTPUT\" >> '{$root}/outputs'\nprintf '{\"suites\": []}' > \"\$PLAYWRIGHT_JSON_OUTPUT_NAME\"\n");
+    mkdir("{$root}/reports");
+    file_put_contents("{$bin}/npx", <<<SH
+        #!/bin/sh
+        echo "\$FL_E2E_OUTPUT" >> '{$root}/outputs'
+        step="\${FL_E2E_OUTPUT##*/}"
+        if [ -f "{$root}/reports/\$step.json" ]; then cat "{$root}/reports/\$step.json"; else printf '{"suites": []}'; fi > "\$PLAYWRIGHT_JSON_OUTPUT_NAME"
+        if [ -f "{$root}/reports/\$step.log" ]; then cat "{$root}/reports/\$step.log"; fi
+        exit 0
+
+        SH);
     chmod("{$bin}/npx", 0755);
 
-    return ['root' => $root, 'plugin' => $plugin, 'site' => $site, 'sites' => "{$root}/sites", 'bin' => $bin, 'outputs' => "{$root}/outputs", 'sha' => trim($sha)];
+    return ['root' => $root, 'plugin' => $plugin, 'site' => $site, 'sites' => "{$root}/sites", 'bin' => $bin, 'outputs' => "{$root}/outputs", 'reports' => "{$root}/reports", 'sha' => trim($sha)];
 }
 
 // Pre:  $tree is fl_rs_tree()'s
-// Post: returns [exit code, stderr] of the tree's release-suite.sh, run by the tree's bash with only the tree's PATH
+// Post: returns [exit code, stderr, stdout] of the tree's release-suite.sh, run by the tree's bash with only the tree's PATH
 function fl_rs_suite(array $tree): array
 {
-    [$code, , $err] = fl_rs_run(["{$tree['bin']}/bash", "{$tree['plugin']}/tests/e2e/scripts/release-suite.sh"], $tree['root'], [
+    [$code, $out, $err] = fl_rs_run(["{$tree['bin']}/bash", "{$tree['plugin']}/tests/e2e/scripts/release-suite.sh"], $tree['root'], [
         'PATH' => $tree['bin'],
         'HOME' => $tree['root'],
         'FL_E2E_SITE_ROOT' => $tree['site'],
         'FL_TEST_SITES_ROOT' => $tree['sites'],
     ]);
 
-    return [$code, $err];
+    return [$code, $err, $out];
 }
 
 // Pre:  $tree is fl_rs_tree()'s, its suite run
@@ -217,4 +228,31 @@ it('samples the load and the fixture\'s PHP-FPM workers while a run lasts, and s
         ->and($runs)->toHaveCount(1)
         ->and((string) @file_get_contents("{$runs[0]}/host-samples.log"))->toMatch('/^== \d\d:\d\d:\d\d .+\n +101 S .+skb_wait_for_more_packet php-fpm: pool www$/m')
         ->and($left)->toBe([]);
+});
+
+it('lists every navigation a run retried after the host\'s network changed, from the reports and the global setup\'s log', function () {
+    $this->tree = fl_rs_tree('AC Power', 0, true);
+    $retried = 'net::ERR_NETWORK_CHANGED on /docs: the navigation was retried once';
+    $report = ['suites' => [['title' => 'smoke.spec.ts', 'file' => 'smoke.spec.ts', 'specs' => [[
+        'title' => 'the CP opens logged in',
+        'file' => 'smoke.spec.ts',
+        'tests' => [[
+            'projectName' => 'chromium',
+            'status' => 'expected',
+            'annotations' => [['type' => 'environment', 'description' => $retried]],
+            'results' => [['status' => 'passed', 'annotations' => [['type' => 'environment', 'description' => $retried]]]],
+        ]],
+    ]], 'suites' => []]]];
+    file_put_contents("{$this->tree['reports']}/read-chromium.json", json_encode($report));
+    file_put_contents("{$this->tree['reports']}/write-chromium.log", "environment, global setup in firefox: net::ERR_NETWORK_CHANGED on /admin/dashboard: the navigation was retried once\n");
+
+    [$code, $err, $out] = fl_rs_suite($this->tree);
+    $record = json_decode((string) @file_get_contents("{$this->tree['sites']}/browser-{$this->tree['sha']}.json"), true);
+
+    expect($code)->toBe(0, $err)
+        ->and($record['environment'] ?? null)->toBe([
+            ['run' => 'read-chromium', 'engine' => 'chromium', 'file' => 'smoke.spec.ts', 'test' => 'the CP opens logged in', 'description' => $retried],
+            ['run' => 'write-chromium', 'engine' => 'firefox', 'file' => 'global-setup.ts', 'test' => 'global setup', 'description' => 'net::ERR_NETWORK_CHANGED on /admin/dashboard: the navigation was retried once'],
+        ])
+        ->and($out)->toContain("environment, not a gate: 2 events\n  read-chromium: smoke.spec.ts › the CP opens logged in: {$retried}\n  write-chromium: global-setup.ts › global setup in firefox: net::ERR_NETWORK_CHANGED on /admin/dashboard");
 });
