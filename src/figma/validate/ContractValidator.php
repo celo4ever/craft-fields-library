@@ -863,8 +863,8 @@ final class ContractValidator
     // Pre:  $snapshot is a component set's snapshot
     // Post: records contract.hover (C9 · S8), a warning, for a hover variant whose Default has no prototype into it
     //       (While hovering or Mouse enter → Change to it, Looks::prototype()): the section's State=Hover, and a card's
-    //       (snapshot itemHovers). C9 times a hover by that prototype; without it, the import gives the editor's
-    //       200 ms
+    //       (snapshot itemHovers). C9 times a hover by that prototype; without it, the import gives the hover role's
+    //       Brand timing (fast, ease out)
     private function hovers(array $snapshot): void
     {
         $name = (string) $snapshot['root']['name'];
@@ -873,7 +873,7 @@ final class ContractValidator
             $version = $versions[$bp] ?? null;
             if ($version !== null && Looks::prototype($version['tree']['interactions'] ?? [], (string) $hover['nodeId']) === null) {
                 $this->add('hover', 'C9', 'S8', Issues::WARNING, (string) $hover['nodeId'],
-                    "The hover of “{$name}” has no prototype from its Default (While hovering → Change to the hover variant): it takes the editor's 200 ms, not Figma's timing.",
+                    "The hover of “{$name}” has no prototype from its Default (While hovering → Change to the hover variant): it takes the Brand's fast duration and its ease out, not Figma's timing.",
                     "Give the Default variant of “{$name}” the prototype interaction While hovering → Change to its State=Hover variant, with the animation the hover should have.");
             }
         }
@@ -884,7 +884,7 @@ final class ContractValidator
                 $set = $snapshot['components'][$component]['set'] ?? null;
                 $card = (string) (is_string($set) ? ($snapshot['componentSets'][$set]['name'] ?? $set) : ($snapshot['components'][$component]['name'] ?? $component));
                 $this->add('hover', 'C9', 'S8', Issues::WARNING, (string) $hover['nodeId'],
-                    "The card “{$card}” has a hover variant and no prototype into it (While hovering → Change to it): it takes the editor's 200 ms, not Figma's timing.",
+                    "The card “{$card}” has a hover variant and no prototype into it (While hovering → Change to it): it takes the Brand's fast duration and its ease out, not Figma's timing.",
                     "Give the card's variant “{$card}” the prototype interaction While hovering → Change to its State=Hover variant, with the animation the hover should have.");
             }
         }

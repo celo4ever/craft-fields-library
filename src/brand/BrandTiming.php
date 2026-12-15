@@ -13,11 +13,12 @@ namespace celo4ever\fieldslibrary\brand;
  */
 final class BrandTiming
 {
-    // The library's timing, the values the shipped presets and motions run today: a hover's and a state's 200 ms, an
-    // entrance's 600 ms, and Tailwind's default curve, which the shipped transitions use.
+    // The library's timing, the motion standard's: a hover's, a press's and a focus's 120 ms, a state change's 220 ms, an
+    // entrance's 450 ms; an ease out that decelerates into place and an ease in-out for what moves between two places; a
+    // list's items 60 ms apart, those past 400 ms starting together.
     public const DEFAULTS = [
-        'fast' => 200, 'base' => 200, 'slow' => 600,
-        'easeOut' => 'cubic-bezier(0.4, 0, 0.2, 1)', 'easeInOut' => 'cubic-bezier(0.4, 0, 0.2, 1)',
+        'fast' => 120, 'base' => 220, 'slow' => 450,
+        'easeOut' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'easeInOut' => 'cubic-bezier(0.65, 0, 0.35, 1)',
         'stagger' => 60, 'staggerSpan' => 400,
     ];
 

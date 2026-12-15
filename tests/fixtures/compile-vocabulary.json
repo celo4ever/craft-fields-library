@@ -14682,13 +14682,17 @@
                 "boxModel": null,
                 "custom": null,
                 "label": "Stagger",
-                "match": "^fl-motion-stagger-(?:50|60|80|100|150|200|300)$",
+                "match": "^fl-motion-stagger-(?:brand|50|60|80|100|150|200|300)$",
                 "ranges": false,
                 "responsive": false,
                 "section": "motion",
                 "states": [],
                 "universal": true,
                 "values": [
+                    {
+                        "class": "fl-motion-stagger-brand",
+                        "value": "brand"
+                    },
                     {
                         "class": "fl-motion-stagger-50",
                         "value": "50"
@@ -24017,7 +24021,7 @@
             },
             "transitionDuration": {
                 "aliases": {},
-                "animates": null,
+                "animates": [],
                 "animatesIn": null,
                 "appearance": false,
                 "boxModel": null,
@@ -24030,7 +24034,9 @@
                 "ranges": false,
                 "responsive": false,
                 "section": "transition",
-                "states": [],
+                "states": [
+                    "closed"
+                ],
                 "universal": false,
                 "values": [
                     {
@@ -24095,7 +24101,7 @@
             },
             "transitionEase": {
                 "aliases": {},
-                "animates": null,
+                "animates": [],
                 "animatesIn": null,
                 "appearance": false,
                 "boxModel": null,
@@ -24105,7 +24111,9 @@
                 "ranges": false,
                 "responsive": false,
                 "section": "transition",
-                "states": [],
+                "states": [
+                    "closed"
+                ],
                 "universal": false,
                 "values": [
                     {
@@ -24981,7 +24989,7 @@
                 "widget": "pills"
             }
         },
-        "hash": "b3632e6fb0b73b29e323b93dae130a976a80e42d",
+        "hash": "40fc2bf6b7fa281a5a7eb2058a98a8aa84898af6",
         "order": [
             "textStyle",
             "textSize",
@@ -67640,6 +67648,15 @@
                 }
             },
             "expected": "[--fl-motion-iterations:infinite]"
+        },
+        {
+            "name": "motionStagger=brand@base",
+            "node": {
+                "style": {
+                    "motionStagger": "brand"
+                }
+            },
+            "expected": "fl-motion-stagger-brand"
         },
         {
             "name": "motionStagger=50@base",
@@ -277273,6 +277290,193 @@
             "expected": "active:outline-none"
         },
         {
+            "name": "transitionDuration=fast@closed",
+            "node": {
+                "style": {
+                    "transitionDuration": {
+                        "closed": "fast"
+                    }
+                }
+            },
+            "expected": "not-data-fl-open:motion-safe:duration-[var(--fl-duration-fast)]"
+        },
+        {
+            "name": "transitionDuration=base@closed",
+            "node": {
+                "style": {
+                    "transitionDuration": {
+                        "closed": "base"
+                    }
+                }
+            },
+            "expected": "not-data-fl-open:motion-safe:duration-[var(--fl-duration-base)]"
+        },
+        {
+            "name": "transitionDuration=slow@closed",
+            "node": {
+                "style": {
+                    "transitionDuration": {
+                        "closed": "slow"
+                    }
+                }
+            },
+            "expected": "not-data-fl-open:motion-safe:duration-[var(--fl-duration-slow)]"
+        },
+        {
+            "name": "transitionDuration=75@closed",
+            "node": {
+                "style": {
+                    "transitionDuration": {
+                        "closed": "75"
+                    }
+                }
+            },
+            "expected": "not-data-fl-open:motion-safe:duration-75"
+        },
+        {
+            "name": "transitionDuration=100@closed",
+            "node": {
+                "style": {
+                    "transitionDuration": {
+                        "closed": "100"
+                    }
+                }
+            },
+            "expected": "not-data-fl-open:motion-safe:duration-100"
+        },
+        {
+            "name": "transitionDuration=150@closed",
+            "node": {
+                "style": {
+                    "transitionDuration": {
+                        "closed": "150"
+                    }
+                }
+            },
+            "expected": "not-data-fl-open:motion-safe:duration-150"
+        },
+        {
+            "name": "transitionDuration=200@closed",
+            "node": {
+                "style": {
+                    "transitionDuration": {
+                        "closed": "200"
+                    }
+                }
+            },
+            "expected": "not-data-fl-open:motion-safe:duration-200"
+        },
+        {
+            "name": "transitionDuration=300@closed",
+            "node": {
+                "style": {
+                    "transitionDuration": {
+                        "closed": "300"
+                    }
+                }
+            },
+            "expected": "not-data-fl-open:motion-safe:duration-300"
+        },
+        {
+            "name": "transitionDuration=500@closed",
+            "node": {
+                "style": {
+                    "transitionDuration": {
+                        "closed": "500"
+                    }
+                }
+            },
+            "expected": "not-data-fl-open:motion-safe:duration-500"
+        },
+        {
+            "name": "transitionDuration=700@closed",
+            "node": {
+                "style": {
+                    "transitionDuration": {
+                        "closed": "700"
+                    }
+                }
+            },
+            "expected": "not-data-fl-open:motion-safe:duration-700"
+        },
+        {
+            "name": "transitionDuration=1000@closed",
+            "node": {
+                "style": {
+                    "transitionDuration": {
+                        "closed": "1000"
+                    }
+                }
+            },
+            "expected": "not-data-fl-open:motion-safe:duration-1000"
+        },
+        {
+            "name": "transitionEase=brand-out@closed",
+            "node": {
+                "style": {
+                    "transitionEase": {
+                        "closed": "brand-out"
+                    }
+                }
+            },
+            "expected": "not-data-fl-open:ease-[var(--fl-ease-out)]"
+        },
+        {
+            "name": "transitionEase=brand-in-out@closed",
+            "node": {
+                "style": {
+                    "transitionEase": {
+                        "closed": "brand-in-out"
+                    }
+                }
+            },
+            "expected": "not-data-fl-open:ease-[var(--fl-ease-in-out)]"
+        },
+        {
+            "name": "transitionEase=linear@closed",
+            "node": {
+                "style": {
+                    "transitionEase": {
+                        "closed": "linear"
+                    }
+                }
+            },
+            "expected": "not-data-fl-open:ease-linear"
+        },
+        {
+            "name": "transitionEase=in@closed",
+            "node": {
+                "style": {
+                    "transitionEase": {
+                        "closed": "in"
+                    }
+                }
+            },
+            "expected": "not-data-fl-open:ease-in"
+        },
+        {
+            "name": "transitionEase=out@closed",
+            "node": {
+                "style": {
+                    "transitionEase": {
+                        "closed": "out"
+                    }
+                }
+            },
+            "expected": "not-data-fl-open:ease-out"
+        },
+        {
+            "name": "transitionEase=in-out@closed",
+            "node": {
+                "style": {
+                    "transitionEase": {
+                        "closed": "in-out"
+                    }
+                }
+            },
+            "expected": "not-data-fl-open:ease-in-out"
+        },
+        {
             "name": "cssVisibility=visible@expanded",
             "node": {
                 "style": {
@@ -338515,6 +338719,17 @@
             "expected": "motion-safe:duration-[400ms]"
         },
         {
+            "name": "custom: transitionDuration=400ms@closed",
+            "node": {
+                "style": {
+                    "transitionDuration": {
+                        "closed": "400ms"
+                    }
+                }
+            },
+            "expected": "not-data-fl-open:motion-safe:duration-[400ms]"
+        },
+        {
             "name": "custom: transitionDuration=0450.0ms compiles as its canonical form",
             "node": {
                 "style": {
@@ -340462,6 +340677,26 @@
             },
             "expected": null,
             "errorPath": "style.textDecorationColor.md:hover"
+        },
+        {
+            "name": "error: md:closed on non-responsive transitionDuration",
+            "input": {
+                "transitionDuration": {
+                    "md:closed": "fast"
+                }
+            },
+            "expected": null,
+            "errorPath": "style.transitionDuration.md:closed"
+        },
+        {
+            "name": "error: md:closed on non-responsive transitionEase",
+            "input": {
+                "transitionEase": {
+                    "md:closed": "brand-out"
+                }
+            },
+            "expected": null,
+            "errorPath": "style.transitionEase.md:closed"
         },
         {
             "name": "error: md:hover on non-responsive scale",

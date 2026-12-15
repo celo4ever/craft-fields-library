@@ -96,7 +96,9 @@
                     "borderRadius": "lg",
                     "borderWidth": "thin",
                     "borderColor": "neutral-200",
-                    "transition": "all"
+                    "transition": "auto",
+                    "transitionDuration": "fast",
+                    "transitionEase": "brand-out"
                 }
             },
             "question": {
@@ -153,11 +155,12 @@
                         "base": "1fr",
                         "closed": "0fr"
                     },
-                    "transition": "all",
-                    "transitionDuration": "300",
+                    "transition": "auto",
+                    "transitionDuration": "base",
                     "cssVisibility": {
                         "closed": "invisible"
-                    }
+                    },
+                    "transitionEase": "brand-in-out"
                 }
             },
             "answerClip": {

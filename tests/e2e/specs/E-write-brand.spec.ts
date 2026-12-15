@@ -81,7 +81,7 @@ test('saves a timing token from the Motion tab\'s Timing card and writes it to t
   original ??= (await boot(page)).brand;
 
   await page.getByRole('tab', { name: 'Motion' }).click();
-  await page.locator('#fl-brand-timing-fast').fill('120');
+  await page.locator('#fl-brand-timing-fast').fill('150');
   await expect(page.locator('[data-timing-token="fast"] [data-action="timing-library"]')).toBeVisible();
   const response = page.waitForResponse((r) => r.url().endsWith('/api/brand') && r.request().method() === 'POST');
   await page.locator('[data-action="save"]').click();
@@ -89,9 +89,9 @@ test('saves a timing token from the Motion tab\'s Timing card and writes it to t
 
   await page.reload();
   await page.getByRole('tab', { name: 'Motion' }).click();
-  await expect(page.locator('#fl-brand-timing-fast')).toHaveValue('120');
+  await expect(page.locator('#fl-brand-timing-fast')).toHaveValue('150');
   // The variable the transition «Only what changes» names at Brand fast (S-motion's /fixture-motions hover).
-  await expect.poll(() => brandCss()).toContain('--fl-duration-fast: 120ms;');
+  await expect.poll(() => brandCss()).toContain('--fl-duration-fast: 150ms;');
 });
 
 test('a linked font is measured when the Brand is saved: its fallback face is Arial sized to it, near what Capsize gives', async ({ page }) => {

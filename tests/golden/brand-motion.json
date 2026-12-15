@@ -3,27 +3,27 @@
     "plugin": "1.10.0",
     "timing": {
         "fast": {
-            "ms": 200,
+            "ms": 120,
             "variable": "--fl-duration-fast",
             "set": false
         },
         "base": {
-            "ms": 200,
+            "ms": 220,
             "variable": "--fl-duration-base",
             "set": false
         },
         "slow": {
-            "ms": 600,
+            "ms": 450,
             "variable": "--fl-duration-slow",
             "set": false
         },
         "ease-out": {
-            "curve": "cubic-bezier(0.4, 0, 0.2, 1)",
+            "curve": "cubic-bezier(0.22, 1, 0.36, 1)",
             "variable": "--fl-ease-out",
             "set": false
         },
         "ease-in-out": {
-            "curve": "cubic-bezier(0.4, 0, 0.2, 1)",
+            "curve": "cubic-bezier(0.65, 0, 0.35, 1)",
             "variable": "--fl-ease-in-out",
             "set": false
         },
@@ -54,15 +54,15 @@
             "class": "entrance",
             "source": "library",
             "duration": {
-                "ms": 500,
-                "token": null
+                "ms": 450,
+                "token": "slow"
             },
             "easing": {
-                "curve": "ease-out",
-                "token": null
+                "curve": "cubic-bezier(0.22, 1, 0.36, 1)",
+                "token": "ease-out"
             },
             "iterations": 1,
-            "totalMs": 500
+            "totalMs": 450
         },
         {
             "slug": "rise",
@@ -70,15 +70,15 @@
             "class": "entrance",
             "source": "library",
             "duration": {
-                "ms": 600,
-                "token": null
+                "ms": 450,
+                "token": "slow"
             },
             "easing": {
-                "curve": "cubic-bezier(0.2, 0.8, 0.2, 1)",
-                "token": null
+                "curve": "cubic-bezier(0.22, 1, 0.36, 1)",
+                "token": "ease-out"
             },
             "iterations": 1,
-            "totalMs": 600
+            "totalMs": 450
         },
         {
             "slug": "drop",
@@ -86,15 +86,15 @@
             "class": "entrance",
             "source": "library",
             "duration": {
-                "ms": 600,
-                "token": null
+                "ms": 450,
+                "token": "slow"
             },
             "easing": {
-                "curve": "cubic-bezier(0.2, 0.8, 0.2, 1)",
-                "token": null
+                "curve": "cubic-bezier(0.22, 1, 0.36, 1)",
+                "token": "ease-out"
             },
             "iterations": 1,
-            "totalMs": 600
+            "totalMs": 450
         },
         {
             "slug": "slide-in-left",
@@ -102,15 +102,15 @@
             "class": "entrance",
             "source": "library",
             "duration": {
-                "ms": 600,
-                "token": null
+                "ms": 450,
+                "token": "slow"
             },
             "easing": {
-                "curve": "cubic-bezier(0.2, 0.8, 0.2, 1)",
-                "token": null
+                "curve": "cubic-bezier(0.22, 1, 0.36, 1)",
+                "token": "ease-out"
             },
             "iterations": 1,
-            "totalMs": 600
+            "totalMs": 450
         },
         {
             "slug": "slide-in-right",
@@ -118,15 +118,15 @@
             "class": "entrance",
             "source": "library",
             "duration": {
-                "ms": 600,
-                "token": null
+                "ms": 450,
+                "token": "slow"
             },
             "easing": {
-                "curve": "cubic-bezier(0.2, 0.8, 0.2, 1)",
-                "token": null
+                "curve": "cubic-bezier(0.22, 1, 0.36, 1)",
+                "token": "ease-out"
             },
             "iterations": 1,
-            "totalMs": 600
+            "totalMs": 450
         },
         {
             "slug": "pop",
@@ -135,7 +135,7 @@
             "source": "library",
             "duration": {
                 "ms": 450,
-                "token": null
+                "token": "slow"
             },
             "easing": {
                 "curve": "cubic-bezier(0.34, 1.56, 0.64, 1)",
@@ -150,15 +150,15 @@
             "class": "entrance",
             "source": "library",
             "duration": {
-                "ms": 700,
-                "token": null
+                "ms": 450,
+                "token": "slow"
             },
             "easing": {
-                "curve": "ease-out",
-                "token": null
+                "curve": "cubic-bezier(0.22, 1, 0.36, 1)",
+                "token": "ease-out"
             },
             "iterations": 1,
-            "totalMs": 700
+            "totalMs": 450
         },
         {
             "slug": "blur-in",
@@ -166,15 +166,15 @@
             "class": "entrance",
             "source": "library",
             "duration": {
-                "ms": 600,
-                "token": null
+                "ms": 450,
+                "token": "slow"
             },
             "easing": {
-                "curve": "ease-out",
-                "token": null
+                "curve": "cubic-bezier(0.22, 1, 0.36, 1)",
+                "token": "ease-out"
             },
             "iterations": 1,
-            "totalMs": 600
+            "totalMs": 450
         },
         {
             "slug": "reveal-up",
@@ -182,15 +182,15 @@
             "class": "entrance",
             "source": "library",
             "duration": {
-                "ms": 700,
-                "token": null
+                "ms": 450,
+                "token": "slow"
             },
             "easing": {
-                "curve": "cubic-bezier(0.2, 0.8, 0.2, 1)",
-                "token": null
+                "curve": "cubic-bezier(0.22, 1, 0.36, 1)",
+                "token": "ease-out"
             },
             "iterations": 1,
-            "totalMs": 700
+            "totalMs": 450
         },
         {
             "slug": "typing",
@@ -214,15 +214,15 @@
             "class": "attention",
             "source": "library",
             "duration": {
-                "ms": 600,
-                "token": null
+                "ms": 450,
+                "token": "slow"
             },
             "easing": {
-                "curve": "ease-in-out",
-                "token": null
+                "curve": "cubic-bezier(0.65, 0, 0.35, 1)",
+                "token": "ease-in-out"
             },
             "iterations": 1,
-            "totalMs": 600
+            "totalMs": 450
         },
         {
             "slug": "shake",
@@ -230,15 +230,15 @@
             "class": "attention",
             "source": "library",
             "duration": {
-                "ms": 500,
-                "token": null
+                "ms": 450,
+                "token": "slow"
             },
             "easing": {
-                "curve": "ease-in-out",
-                "token": null
+                "curve": "cubic-bezier(0.65, 0, 0.35, 1)",
+                "token": "ease-in-out"
             },
             "iterations": 1,
-            "totalMs": 500
+            "totalMs": 450
         },
         {
             "slug": "bounce",
@@ -246,15 +246,15 @@
             "class": "attention",
             "source": "library",
             "duration": {
-                "ms": 900,
-                "token": null
+                "ms": 450,
+                "token": "slow"
             },
             "easing": {
-                "curve": "ease-out",
-                "token": null
+                "curve": "cubic-bezier(0.65, 0, 0.35, 1)",
+                "token": "ease-in-out"
             },
             "iterations": 1,
-            "totalMs": 900
+            "totalMs": 450
         },
         {
             "slug": "pulse",
@@ -266,8 +266,8 @@
                 "token": null
             },
             "easing": {
-                "curve": "ease-in-out",
-                "token": null
+                "curve": "cubic-bezier(0.65, 0, 0.35, 1)",
+                "token": "ease-in-out"
             },
             "iterations": 3,
             "totalMs": 4800
@@ -282,8 +282,8 @@
                 "token": null
             },
             "easing": {
-                "curve": "ease-in-out",
-                "token": null
+                "curve": "cubic-bezier(0.65, 0, 0.35, 1)",
+                "token": "ease-in-out"
             },
             "iterations": 2,
             "totalMs": 4800
@@ -314,8 +314,8 @@
                 "token": null
             },
             "easing": {
-                "curve": "ease-in-out",
-                "token": null
+                "curve": "cubic-bezier(0.65, 0, 0.35, 1)",
+                "token": "ease-in-out"
             },
             "iterations": 3,
             "totalMs": 3600

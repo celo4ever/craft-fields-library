@@ -21,25 +21,29 @@ final class BrandMotions
 {
     public const CLASS_PREFIX = 'fl-motion-';
 
-    // slug => [name, keyframes CSS, duration ms, easing, iterations]; the loops repeat within five seconds (WCAG 2.2.2).
+    // slug => [name, keyframes CSS, duration (ms, or a Brand duration), easing (a Brand curve or a CSS one), iterations];
+    // the entrances at the Brand's slow duration and ease out, the attention motions at slow and ease in-out (the motion
+    // standard's classes, CLASSES); the loops repeat within five seconds (WCAG 2.2.2).
     public const LIBRARY = [
-        'fade-in' => ['Fade in', 'from { opacity: 0 } to { opacity: 1 }', 500, 'ease-out', '1'],
-        'rise' => ['Rise', 'from { opacity: 0; transform: translateY(24px) } to { opacity: 1; transform: none }', 600, 'cubic-bezier(0.2, 0.8, 0.2, 1)', '1'],
-        'drop' => ['Drop', 'from { opacity: 0; transform: translateY(-24px) } to { opacity: 1; transform: none }', 600, 'cubic-bezier(0.2, 0.8, 0.2, 1)', '1'],
-        'slide-in-left' => ['Slide in from the left', 'from { opacity: 0; transform: translateX(-32px) } to { opacity: 1; transform: none }', 600, 'cubic-bezier(0.2, 0.8, 0.2, 1)', '1'],
-        'slide-in-right' => ['Slide in from the right', 'from { opacity: 0; transform: translateX(32px) } to { opacity: 1; transform: none }', 600, 'cubic-bezier(0.2, 0.8, 0.2, 1)', '1'],
-        'pop' => ['Pop', 'from { opacity: 0; transform: scale(0.92) } to { opacity: 1; transform: none }', 450, 'cubic-bezier(0.34, 1.56, 0.64, 1)', '1'],
-        'zoom-out' => ['Zoom out', 'from { opacity: 0; transform: scale(1.08) } to { opacity: 1; transform: none }', 700, 'ease-out', '1'],
-        'blur-in' => ['Blur in', 'from { opacity: 0; filter: blur(8px) } to { opacity: 1; filter: none }', 600, 'ease-out', '1'],
-        'reveal-up' => ['Reveal upward', 'from { clip-path: inset(100% 0 0 0) } to { clip-path: inset(0 0 0 0) }', 700, 'cubic-bezier(0.2, 0.8, 0.2, 1)', '1'],
+        'fade-in' => ['Fade in', 'from { opacity: 0 } to { opacity: 1 }', 'slow', 'brand-out', '1'],
+        'rise' => ['Rise', 'from { opacity: 0; transform: translateY(24px) } to { opacity: 1; transform: none }', 'slow', 'brand-out', '1'],
+        'drop' => ['Drop', 'from { opacity: 0; transform: translateY(-24px) } to { opacity: 1; transform: none }', 'slow', 'brand-out', '1'],
+        'slide-in-left' => ['Slide in from the left', 'from { opacity: 0; transform: translateX(-32px) } to { opacity: 1; transform: none }', 'slow', 'brand-out', '1'],
+        'slide-in-right' => ['Slide in from the right', 'from { opacity: 0; transform: translateX(32px) } to { opacity: 1; transform: none }', 'slow', 'brand-out', '1'],
+        // An attention motion chosen on purpose: its overshoot is what it is for.
+        'pop' => ['Pop', 'from { opacity: 0; transform: scale(0.92) } to { opacity: 1; transform: none }', 'slow', 'cubic-bezier(0.34, 1.56, 0.64, 1)', '1'],
+        'zoom-out' => ['Zoom out', 'from { opacity: 0; transform: scale(1.08) } to { opacity: 1; transform: none }', 'slow', 'brand-out', '1'],
+        'blur-in' => ['Blur in', 'from { opacity: 0; filter: blur(8px) } to { opacity: 1; filter: none }', 'slow', 'brand-out', '1'],
+        'reveal-up' => ['Reveal upward', 'from { clip-path: inset(100% 0 0 0) } to { clip-path: inset(0 0 0 0) }', 'slow', 'brand-out', '1'],
         'typing' => ['Typing', 'from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0 0 0 0) }', 1600, 'steps(24)', '1'],
-        'wiggle' => ['Wiggle', '0%, 100% { transform: rotate(0deg) } 25% { transform: rotate(-6deg) } 75% { transform: rotate(6deg) }', 600, 'ease-in-out', '1'],
-        'shake' => ['Shake', '0%, 100% { transform: translateX(0) } 20%, 60% { transform: translateX(-6px) } 40%, 80% { transform: translateX(6px) }', 500, 'ease-in-out', '1'],
-        'bounce' => ['Bounce', '0%, 100% { transform: translateY(0) } 40% { transform: translateY(-12px) } 60% { transform: translateY(-6px) }', 900, 'ease-out', '1'],
-        'pulse' => ['Pulse', '0%, 100% { transform: scale(1) } 50% { transform: scale(1.04) }', 1600, 'ease-in-out', '3'],
-        'float' => ['Float', '0%, 100% { transform: translateY(0) } 50% { transform: translateY(-8px) }', 2400, 'ease-in-out', '2'],
+        'wiggle' => ['Wiggle', '0%, 100% { transform: rotate(0deg) } 25% { transform: rotate(-6deg) } 75% { transform: rotate(6deg) }', 'slow', 'brand-in-out', '1'],
+        'shake' => ['Shake', '0%, 100% { transform: translateX(0) } 20%, 60% { transform: translateX(-6px) } 40%, 80% { transform: translateX(6px) }', 'slow', 'brand-in-out', '1'],
+        'bounce' => ['Bounce', '0%, 100% { transform: translateY(0) } 40% { transform: translateY(-12px) } 60% { transform: translateY(-6px) }', 'slow', 'brand-in-out', '1'],
+        // The loops keep their own cycles, each ending within 5 s; a spin turns at an even speed.
+        'pulse' => ['Pulse', '0%, 100% { transform: scale(1) } 50% { transform: scale(1.04) }', 1600, 'brand-in-out', '3'],
+        'float' => ['Float', '0%, 100% { transform: translateY(0) } 50% { transform: translateY(-8px) }', 2400, 'brand-in-out', '2'],
         'spin' => ['Spin', 'from { transform: rotate(0deg) } to { transform: rotate(360deg) }', 1200, 'linear', '3'],
-        'blink' => ['Blink', '0%, 100% { opacity: 1 } 50% { opacity: 0.35 }', 1200, 'ease-in-out', '3'],
+        'blink' => ['Blink', '0%, 100% { opacity: 1 } 50% { opacity: 0.35 }', 1200, 'brand-in-out', '3'],
     ];
 
     // The motion standard's class of each library motion (its part 2): what the motion is for, which
@@ -240,7 +244,8 @@ final class BrandMotions
     //       Hover and breakpoints reach it; else a plain rule, for a page the site build does not compile), which plays
     //       it only where reduced motion is not asked for: the motion's duration, easing and iterations unless a preset's
     //       Duration, Easing or Repeats sets them (--fl-motion-duration, -ease, -iterations), after the preset's Delay
-    //       and an item's Stagger (--fl-motion-delay, --fl-motion-index × --fl-motion-step); '' without motions
+    //       and an item's Stagger (--fl-motion-delay, --fl-motion-index × --fl-motion-step, never more than the Brand's
+    //       stagger span, so the items past it start together); '' without motions
     public static function css(array $model, bool $utilities = true): string
     {
         $blocks = [];
@@ -248,7 +253,7 @@ final class BrandMotions
             $name = self::CLASS_PREFIX . $motion['slug'];
             $frames = implode("\n", array_map(static fn (string $line): string => "  {$line}", explode("\n", self::write($motion['keyframes']))));
             [$duration, $easing] = self::timingCss($motion);
-            $timing = "var(--fl-motion-duration, {$duration}) var(--fl-motion-ease, {$easing}) calc(var(--fl-motion-delay, 0ms) + var(--fl-motion-index, 0) * var(--fl-motion-step, 0ms)) var(--fl-motion-iterations, {$motion['iterations']}) both";
+            $timing = "var(--fl-motion-duration, {$duration}) var(--fl-motion-ease, {$easing}) calc(var(--fl-motion-delay, 0ms) + min(var(--fl-motion-index, 0) * var(--fl-motion-step, 0ms), var(--fl-stagger-span, 400ms))) var(--fl-motion-iterations, {$motion['iterations']}) both";
             $rule = $utilities ? "@utility {$name}" : ".{$name}";
             $blocks[] = "@keyframes {$name} {\n{$frames}\n}\n{$rule} {\n  @media (prefers-reduced-motion: no-preference) {\n    animation: {$name} {$timing};\n  }\n}";
         }

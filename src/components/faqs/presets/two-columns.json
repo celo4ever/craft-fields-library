@@ -151,11 +151,12 @@
                         "base": "1fr",
                         "closed": "0fr"
                     },
-                    "transition": "all",
-                    "transitionDuration": "300",
+                    "transition": "auto",
+                    "transitionDuration": "base",
                     "cssVisibility": {
                         "closed": "invisible"
-                    }
+                    },
+                    "transitionEase": "brand-in-out"
                 }
             },
             "answerClip": {

@@ -107,8 +107,8 @@
                         "base": "transparent",
                         "current": "ink-accent"
                     },
-                    "transition": "colors",
-                    "transitionDuration": "200",
+                    "transition": "auto",
+                    "transitionDuration": "fast",
                     "outlineStyle": {
                         "focus": "solid"
                     },
@@ -120,7 +120,8 @@
                     },
                     "outlineColor": {
                         "focus": "ink-accent"
-                    }
+                    },
+                    "transitionEase": "brand-out"
                 }
             }
         },

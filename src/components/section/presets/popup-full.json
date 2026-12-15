@@ -26,8 +26,11 @@
                         "base": "flex",
                         "closed": "none"
                     },
-                    "transition": "default",
-                    "transitionDuration": "200",
+                    "transition": "auto",
+                    "transitionDuration": {
+                        "base": "base",
+                        "closed": "fast"
+                    },
                     "transitionBehavior": "discrete",
                     "opacity": {
                         "closed": "0",
@@ -44,7 +47,8 @@
                     },
                     "outlineColor": {
                         "focus": "ink-accent"
-                    }
+                    },
+                    "transitionEase": "brand-out"
                 }
             },
             "panel": {
@@ -62,8 +66,12 @@
                     "bgSize": "cover",
                     "bgPosition": "center",
                     "bgRepeat": "no-repeat",
-                    "transition": "default",
-                    "transitionDuration": "200"
+                    "transition": "auto",
+                    "transitionDuration": {
+                        "base": "base",
+                        "closed": "fast"
+                    },
+                    "transitionEase": "brand-out"
                 }
             },
             "close": {
@@ -83,8 +91,8 @@
                     "justifyContent": "center",
                     "alignItems": "center",
                     "borderRadius": "full",
-                    "transition": "colors",
-                    "transitionDuration": "150",
+                    "transition": "auto",
+                    "transitionDuration": "fast",
                     "outlineStyle": {
                         "focus": "solid"
                     },
@@ -96,7 +104,8 @@
                     },
                     "outlineColor": {
                         "focus": "ink-accent"
-                    }
+                    },
+                    "transitionEase": "brand-out"
                 }
             },
             "closeIcon": {

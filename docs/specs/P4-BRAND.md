@@ -78,7 +78,7 @@ The service maps the v1 shape to this model and back; the API, the CSS and the p
   "layout": {"sectionPy": "120px", "sectionPx": "24px", "sectionMax": "1280px"},
   "radius": {"sm": "0px", "md": "0px", "lg": "0px", "full": "9999px"},
   "marks": [{"uid": "…", "name": "Highlight", "slug": "highlight", "color": "primary-600", "weight": 600, "italic": false, "font": null, "decoration": null, "case": null}],
-  "timing": {"fast": 200, "base": 200, "slow": 600, "easeOut": "cubic-bezier(0.4, 0, 0.2, 1)", "easeInOut": "cubic-bezier(0.4, 0, 0.2, 1)", "stagger": 60, "staggerSpan": 400}
+  "timing": {"fast": 120, "base": 220, "slow": 450, "easeOut": "cubic-bezier(0.22, 1, 0.36, 1)", "easeInOut": "cubic-bezier(0.65, 0, 0.35, 1)", "stagger": 60, "staggerSpan": 400}
 }
 ```
 

@@ -11,7 +11,8 @@ use celo4ever\fieldslibrary\tests\Brand\Support\BrandHarness;
 // motion can follow, as the Brand's own settings. A site stores only the tokens it changed, so a better default the
 // library ships reaches every site that kept it, and a Brand stored before them reads the defaults.
 
-const FL_BT_DEFAULTS = ['fast' => 200, 'base' => 200, 'slow' => 600, 'easeOut' => 'cubic-bezier(0.4, 0, 0.2, 1)', 'easeInOut' => 'cubic-bezier(0.4, 0, 0.2, 1)', 'stagger' => 60, 'staggerSpan' => 400];
+// The motion standard's tokens (its §3).
+const FL_BT_DEFAULTS = ['fast' => 120, 'base' => 220, 'slow' => 450, 'easeOut' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'easeInOut' => 'cubic-bezier(0.65, 0, 0.35, 1)', 'stagger' => 60, 'staggerSpan' => 400];
 
 // Pre:  $timing is a posted timing map
 // Post: returns the validate() result of this site's Brand with it
@@ -24,20 +25,20 @@ function fl_bt_validate(mixed $timing): array
 }
 
 describe('the model', function () {
-    it('starts at today\'s timing and stores only the tokens a site changed', function () {
+    it('starts at the motion standard\'s timing and stores only the tokens a site changed', function () {
         $changed = BrandModel::defaults();
-        $changed['timing']['fast'] = 120;
-        $changed['timing']['easeOut'] = 'cubic-bezier(0.22, 1, 0.36, 1)';
+        $changed['timing']['fast'] = 150;
+        $changed['timing']['easeOut'] = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
 
         expect(BrandModel::defaults()['timing'])->toBe(FL_BT_DEFAULTS)
             ->and(BrandTiming::DEFAULTS)->toBe(FL_BT_DEFAULTS)
             ->and(BrandModel::toConfig(BrandModel::defaults()))->not->toHaveKey('timing')
             // Key-sorted, as Project Config stores a map.
-            ->and(BrandModel::toConfig($changed)['timing'])->toBe(['easeOut' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'fast' => 120])
+            ->and(BrandModel::toConfig($changed)['timing'])->toBe(['easeOut' => 'cubic-bezier(0.2, 0.8, 0.2, 1)', 'fast' => 150])
             ->and(BrandModel::fromConfig(BrandModel::toConfig($changed)))->toBe($changed)
             // A Brand stored before the timing reads the defaults.
             ->and(BrandModel::fromConfig(BrandModel::toConfig(BrandHarness::siteModel()))['timing'])->toBe(FL_BT_DEFAULTS)
-            ->and(BrandTiming::read(['fast' => 'quick', 'slow' => 450, 'stagger' => -1]))->toBe(array_replace(FL_BT_DEFAULTS, ['slow' => 450]));
+            ->and(BrandTiming::read(['fast' => 'quick', 'slow' => 600, 'stagger' => -1]))->toBe(array_replace(FL_BT_DEFAULTS, ['slow' => 600]));
     });
 });
 
@@ -57,14 +58,14 @@ describe('a posted timing', function () {
 describe('the CSS', function () {
     it('writes each token on :root, a duration in ms', function () {
         $model = BrandModel::defaults();
-        $model['timing']['base'] = 220;
+        $model['timing']['base'] = 300;
 
         expect(array_values(array_filter(BrandCss::sections($model), static fn (array $s): bool => $s[0] === 'timing'))[0][1])->toBe([
-            '--fl-duration-fast' => '200ms',
-            '--fl-duration-base' => '220ms',
-            '--fl-duration-slow' => '600ms',
-            '--fl-ease-out' => 'cubic-bezier(0.4, 0, 0.2, 1)',
-            '--fl-ease-in-out' => 'cubic-bezier(0.4, 0, 0.2, 1)',
+            '--fl-duration-fast' => '120ms',
+            '--fl-duration-base' => '300ms',
+            '--fl-duration-slow' => '450ms',
+            '--fl-ease-out' => 'cubic-bezier(0.22, 1, 0.36, 1)',
+            '--fl-ease-in-out' => 'cubic-bezier(0.65, 0, 0.35, 1)',
             '--fl-stagger' => '60ms',
             '--fl-stagger-span' => '400ms',
         ])
@@ -73,7 +74,7 @@ describe('the CSS', function () {
 
     it('says a file changes the timing', function () {
         $next = BrandModel::defaults();
-        $next['timing']['slow'] = 450;
+        $next['timing']['slow'] = 600;
 
         expect(BrandFile::changes(BrandModel::defaults(), $next))->toContain('Timing')
             ->and(BrandFile::changes(BrandModel::defaults(), BrandModel::defaults()))->not->toContain('Timing');

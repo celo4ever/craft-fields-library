@@ -94,12 +94,14 @@
                     "aspectRatio": "4/3",
                     "objectFit": "cover",
                     "objectPosition": "center",
-                    "transition": "opacity",
+                    "transition": "auto",
                     "opacity": {
                         "base": "80",
                         "itemHover": "60",
                         "itemFocus": "60"
-                    }
+                    },
+                    "transitionDuration": "base",
+                    "transitionEase": "brand-out"
                 }
             },
             "body": {

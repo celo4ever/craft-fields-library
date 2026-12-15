@@ -2,6 +2,7 @@
 
 use celo4ever\fieldslibrary\brand\BrandModel;
 use celo4ever\fieldslibrary\brand\BrandMotions;
+use celo4ever\fieldslibrary\brand\BrandTiming;
 use celo4ever\fieldslibrary\brand\BrandValidator;
 use celo4ever\fieldslibrary\tests\Brand\Support\BrandHarness;
 
@@ -15,7 +16,8 @@ it('keeps a library of motions whose keyframes all parse, entrances, attention a
         ->and(array_filter($library, static fn (array $m): bool => $m['keyframes'] === []))->toBe([]);
     foreach ($library as $motion) {
         $runs = $motion['iterations'] === 'infinite' ? INF : (int) $motion['iterations'];
-        expect($motion['duration'] * $runs)->toBeLessThanOrEqual(5000, $motion['slug']);
+        $ms = is_int($motion['duration']) ? $motion['duration'] : BrandTiming::DEFAULTS[$motion['duration']];
+        expect($ms * $runs)->toBeLessThanOrEqual(5000, $motion['slug']);
     }
 });
 
@@ -49,7 +51,7 @@ it('writes each motion\'s keyframes and a utility that plays it only without red
     $plain = BrandMotions::css($model, false);
 
     expect($css)->toContain("@keyframes fl-motion-rise {\n  from { opacity: 0; transform: translateY(24px) }\n  to { opacity: 1; transform: none }\n}")
-        ->and($css)->toContain("@utility fl-motion-rise {\n  @media (prefers-reduced-motion: no-preference) {\n    animation: fl-motion-rise var(--fl-motion-duration, 600ms) var(--fl-motion-ease, cubic-bezier(0.2, 0.8, 0.2, 1)) calc(var(--fl-motion-delay, 0ms) + var(--fl-motion-index, 0) * var(--fl-motion-step, 0ms)) var(--fl-motion-iterations, 1) both;")
+        ->and($css)->toContain("@utility fl-motion-rise {\n  @media (prefers-reduced-motion: no-preference) {\n    animation: fl-motion-rise var(--fl-motion-duration, var(--fl-duration-slow)) var(--fl-motion-ease, var(--fl-ease-out)) calc(var(--fl-motion-delay, 0ms) + min(var(--fl-motion-index, 0) * var(--fl-motion-step, 0ms), var(--fl-stagger-span, 400ms))) var(--fl-motion-iterations, 1) both;")
         ->and($plain)->toContain(".fl-motion-rise {\n  @media (prefers-reduced-motion: no-preference) {")
         ->and($plain)->not->toContain('@utility');
 });
@@ -157,9 +159,23 @@ it('lets a motion follow the Brand\'s timing: a duration fast, base or slow, an 
     expect([$rise['duration'], $rise['easing']])->toBe(['slow', 'brand-out'])
         ->and(BrandMotions::toConfig($model['motions'])['rise'])->toMatchArray(['duration' => 'slow', 'easing' => 'brand-out'])
         ->and(BrandMotions::css($model))->toContain('animation: fl-motion-rise var(--fl-motion-duration, var(--fl-duration-slow)) var(--fl-motion-ease, var(--fl-ease-out))')
-        ->and(BrandMotions::fromConfig(['rise' => ['duration' => 'quick', 'easing' => 'brand-up'] + $stored['rise']])[1])->toMatchArray(['duration' => 600, 'easing' => 'cubic-bezier(0.2, 0.8, 0.2, 1)'])
+        ->and(BrandMotions::fromConfig(['rise' => ['duration' => 'quick', 'easing' => 'brand-up'] + $stored['rise']])[1])->toMatchArray(['duration' => 'slow', 'easing' => 'brand-out'])
         ->and($posted('base', 'brand-in-out')['errors'])->toBe([])
         ->and(array_column($posted('quick', 'brand-up')['errors'], 'path'))->toBe(['brand.motions.1.duration', 'brand.motions.1.easing']);
+});
+
+it('times the library by the motion standard\'s classes: no keyword curve, the loops their own cycles', function () {
+    $timing = array_map(static fn (array $m): array => [$m[2], $m[3]], BrandMotions::LIBRARY);
+
+    expect(array_intersect_key($timing, array_filter(BrandMotions::CLASSES, static fn (string $c): bool => $c === 'entrance')))
+        ->each->toBe(['slow', 'brand-out'])
+        ->and(array_intersect_key($timing, array_flip(['wiggle', 'shake', 'bounce'])))->each->toBe(['slow', 'brand-in-out'])
+        // Pop's overshoot is the attention it is for; a spin turns evenly; typing steps.
+        ->and($timing['pop'])->toBe(['slow', 'cubic-bezier(0.34, 1.56, 0.64, 1)'])
+        ->and(array_intersect_key($timing, array_flip(['pulse', 'float', 'blink'])))->toBe(['pulse' => [1600, 'brand-in-out'], 'float' => [2400, 'brand-in-out'], 'blink' => [1200, 'brand-in-out']])
+        ->and($timing['spin'])->toBe([1200, 'linear'])
+        ->and($timing['typing'])->toBe([1600, 'steps(24)'])
+        ->and(array_filter($timing, static fn (array $t): bool => in_array($t[1], ['ease', 'ease-in', 'ease-out', 'ease-in-out'], true)))->toBe([]);
 });
 
 it('sorts the library by the motion standard\'s classes', function () {

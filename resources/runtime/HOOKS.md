@@ -258,8 +258,10 @@ Everything else the runtime sets is an inline style, or an attribute:
 - **The active look** comes from the template's `data-active` variants, which `css/export` and `css/verify` cover like any other preset class.
 - **An inline submit (§12)** gets a custom property and an attribute value; the layout rule that reads them is the forms adapter's own stylesheet.
 - **A pricing switch (§13)** adds no class either: it sets `hidden` on the prices and `aria-pressed` and `data-active` on its buttons, whose pressed look is the preset's `data-active` variants.
-- **A motion played When in view (§19)** adds no class: it sets `data-fl-in-view`, which `resources/css/motion.css` reads;
-  that file also gives a staggered item its place (`--fl-motion-index`) and cancels a motion (`fl-motion-none`).
+- **A motion played When in view (§19)** adds no class: it sets `data-fl-in-view`, which `resources/css/motion.css` reads,
+  and a staggered item's place among those entering with it (`--fl-motion-index`), a count no designer chooses; that
+  file gives a staggered item its place in the whole list where the runtime does not, and cancels a motion
+  (`fl-motion-none`).
 - **A popup (§18)** adds no class: it opens the dialog and sets `data-fl-open`. Two rules of `resources/css/popup.css`,
   which `css/export`'s sources import, are behaviour rather than a look:
   - while a popup is open as a modal the page keeps still, `:root:has(dialog[data-fl-popup][open]:modal) { overflow:
@@ -669,6 +671,12 @@ hook. One played **When in view** waits for the visitor to scroll to it (`resour
 - **`data-fl-in-view`** on it once it has first scrolled into view (a sixth of it showing, above the viewport's lowest
   tenth), set by the runtime, which then stops watching it. Without an IntersectionObserver it is set at once.
 - **`data-fl-motion-ready`** on the root element once the runtime runs.
+- **`--fl-motion-index`**, inline, on a staggered item (its preset's Stagger, a `fl-motion-stagger-*` class) as it comes
+  into view: its place among the items of its list the same observer report finds entering with it, from 0, so a list
+  scrolled to partway starts at its first visible item and the items past the Brand's stagger span start together
+  (`min(index × step, --fl-stagger-span)`). It is the one custom property the runtime writes for a motion; the
+  stylesheet's place in the whole list (`:nth-child`) stays for a motion played on load and for a page without the
+  runtime.
 - **CSS the runtime relies on** (`resources/css/motion.css`, §7): `:root[data-fl-motion-ready]
   .fl-motion-on-view:not([data-fl-in-view])` holds the motion at its first keyframe. So a page without the runtime plays
   every motion on load, and none ever stays hidden. The stylesheet may start a motion before the runtime runs (a deferred

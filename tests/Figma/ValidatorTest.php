@@ -143,8 +143,8 @@ describe('C1 versions', function () use ($heading, $fields) {
         $issues = array_values(array_filter((new ContractValidator())->validate($snapshot), static fn (array $i): bool => $i['code'] === 'contract.hover'));
 
         expect(array_column($issues, 'message'))->toBe([
-            'C9 · S8: The hover of “Hero” has no prototype from its Default (While hovering → Change to the hover variant): it takes the editor\'s 200 ms, not Figma\'s timing.',
-            'C9 · S8: The card “Card / Service” has a hover variant and no prototype into it (While hovering → Change to it): it takes the editor\'s 200 ms, not Figma\'s timing.',
+            'C9 · S8: The hover of “Hero” has no prototype from its Default (While hovering → Change to the hover variant): it takes the Brand\'s fast duration and its ease out, not Figma\'s timing.',
+            'C9 · S8: The card “Card / Service” has a hover variant and no prototype into it (While hovering → Change to it): it takes the Brand\'s fast duration and its ease out, not Figma\'s timing.',
         ])
             ->and(array_column($issues, 'severity'))->each->toBe(Issues::WARNING);
         $snapshot['variants'][0]['tree']['interactions'] = $prototype('8:1');

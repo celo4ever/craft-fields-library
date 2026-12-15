@@ -169,7 +169,7 @@ return [
     'animation' => ['none' => ['label' => 'None'], 'marquee-x' => ['label' => 'Scroll sideways'], 'marquee-y' => ['label' => 'Scroll up'], 'spin' => ['label' => 'Spin'], 'pulse' => ['label' => 'Pulse']],
     'animationDuration' => ['10s' => ['label' => '10 s'], '15s' => ['label' => '15 s'], '20s' => ['label' => '20 s'], '25s' => ['label' => '25 s'], '30s' => ['label' => '30 s'], '40s' => ['label' => '40 s'], '60s' => ['label' => '60 s']],
     'animationDirection' => ['normal' => ['label' => 'Normal'], 'reverse' => ['label' => 'Reverse'], 'alternate' => ['label' => 'Back and forth']],
-    'motionStagger' => ['50' => ['label' => '50 ms'], '60' => ['label' => '60 ms'], '80' => ['label' => '80 ms'], '100' => ['label' => '100 ms'], '150' => ['label' => '150 ms'], '200' => ['label' => '200 ms'], '300' => ['label' => '300 ms']],
+    'motionStagger' => ['brand' => ['label' => 'Brand'], '50' => ['label' => '50 ms'], '60' => ['label' => '60 ms'], '80' => ['label' => '80 ms'], '100' => ['label' => '100 ms'], '150' => ['label' => '150 ms'], '200' => ['label' => '200 ms'], '300' => ['label' => '300 ms']],
     'textSize' => [
         'text-sm' => ['label' => 'Small'],
         'text-base' => ['label' => 'Base'],

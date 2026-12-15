@@ -137,5 +137,5 @@ return [
     'motionDelay' => ['help' => 'Wait before the motion starts.'],
     'motionEase' => ['help' => 'How the motion speeds up and slows down, unset the motion\'s own.'],
     'motionIterations' => ['help' => 'Forever keeps it moving: WCAG 2.2.2 asks for a way to pause motion that runs over five seconds beside other content, so give Forever to a Hover look or to a block with a pause control.'],
-    'motionStagger' => ['help' => 'On a list\'s items: each starts this much after the one before it, from its place in the list.'],
+    'motionStagger' => ['help' => 'On a list\'s items: each starts this much after the one before it, among those that come into view together when it plays When in view, else by its place in the list; none waits longer than the Brand\'s stagger span. Brand follows the Brand\'s stagger step.'],
 ];

@@ -127,7 +127,7 @@ function fl_mf_animation_slot(string $id): array
             'bgColor' => ['base' => 'ink-surface', 'hover' => 'ink-surface-accent'], 'textColor' => 'ink-strong',
             'imageWidth' => '32px', 'imageHeight' => '32px', 'borderRadius' => 'full', 'borderWidth' => 'thin', 'borderColor' => 'ink-muted',
             'boxShadow' => ['focus' => '0px_0px_0px_3px_#1199ff'], 'outlineStyle' => ['focus' => 'none'],
-            'transition' => 'colors', 'transitionDuration' => '200', 'bottom' => '3', 'right' => '3',
+            'transition' => 'auto', 'transitionDuration' => 'fast', 'transitionEase' => 'brand-out', 'bottom' => '3', 'right' => '3',
         ]],
         "{$id}.animation.pauseIcon" => ['style' => $icon + ['containerDisplay' => ['inPaused' => 'none']]],
         "{$id}.animation.playIcon" => ['style' => $icon + ['containerDisplay' => ['base' => 'none', 'inPaused' => 'block']]],

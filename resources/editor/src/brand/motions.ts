@@ -184,7 +184,7 @@ export function motionsCss(model: BrandModel): string {
       const name = `fl-motion-${motion.slug}`;
       const frames = writeKeyframes(motion.keyframes).split('\n').map((line) => `  ${line}`).join('\n');
       const [duration, easing] = motionTimingCss(motion);
-      const timing = `var(--fl-motion-duration, ${duration}) var(--fl-motion-ease, ${easing}) calc(var(--fl-motion-delay, 0ms) + var(--fl-motion-index, 0) * var(--fl-motion-step, 0ms)) var(--fl-motion-iterations, ${motion.iterations}) both`;
+      const timing = `var(--fl-motion-duration, ${duration}) var(--fl-motion-ease, ${easing}) calc(var(--fl-motion-delay, 0ms) + min(var(--fl-motion-index, 0) * var(--fl-motion-step, 0ms), var(--fl-stagger-span, 400ms))) var(--fl-motion-iterations, ${motion.iterations}) both`;
       return `@keyframes ${name} {\n${frames}\n}\n.${name} {\n  @media (prefers-reduced-motion: no-preference) {\n    animation: ${name} ${timing};\n  }\n}`;
     })
     .join('\n\n');

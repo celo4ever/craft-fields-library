@@ -52,7 +52,7 @@ $linkItem = ['id' => 'linkItem', 'label' => 'Link item', 'tag' => 'li', 'profile
 $chevron = static fn (string $id, string $viewport): array => [
     'id' => $id, 'label' => 'Chevron', 'tag' => 'svg', 'viewport' => $viewport,
     'controls' => ['imageWidth', 'imageHeight', 'textColor', 'opacity', 'rotate', 'scale', 'translateX', 'translateY', 'transition', 'transitionDuration', 'transitionEase', 'transitionDelay'],
-    'initial' => ['style' => ['imageWidth' => '10px', 'imageHeight' => '6px', 'transition' => 'transform', 'rotate' => ['inExpanded' => '180']]],
+    'initial' => ['style' => ['imageWidth' => '10px', 'imageHeight' => '6px', 'transition' => 'auto', 'transitionDuration' => 'base', 'transitionEase' => 'brand-in-out', 'rotate' => ['inExpanded' => '180']]],
 ];
 
 // A dropdown item: the trigger, a <button> holding the label and the chevron, or, when the dropdown header is a link,
@@ -86,7 +86,7 @@ $dropdownItem = [
             'id' => 'dropdownPanel', 'label' => 'Dropdown panel', 'tag' => 'div', 'viewport' => 'desktop',
             'controls' => ['+zIndex'],
             'initial' => ['style' => [
-                'position' => 'absolute', 'top' => 'full', 'left' => '0', 'transition' => 'auto', 'transitionDuration' => 'base',
+                'position' => 'absolute', 'top' => 'full', 'left' => '0', 'transition' => 'auto', 'transitionDuration' => 'base', 'transitionEase' => 'brand-out',
                 'opacity' => ['closed' => '0'], 'cssVisibility' => ['closed' => 'invisible'],
             ]],
             'children' => [
@@ -153,10 +153,10 @@ $mobileMenu = [
 ];
 
 // The hamburger: a button of three bars that turn into a cross while the menu is open (each bar's Open look).
-$bar = static fn (string $id, string $label, array $open, string $transition): array => [
+$bar = static fn (string $id, string $label, array $open): array => [
     'id' => $id, 'label' => $label, 'tag' => 'span', 'viewport' => 'mobile',
     'controls' => ['containerDisplay', 'bgColor', 'borderRadius', 'imageWidth', 'imageHeight', 'opacity', 'rotate', 'translateX', 'translateY', 'scale', 'transition', 'transitionDuration', 'transitionEase', 'transitionDelay'],
-    'initial' => ['style' => ['containerDisplay' => 'block', 'transition' => $transition, ...$open]],
+    'initial' => ['style' => ['containerDisplay' => 'block', 'transition' => 'auto', 'transitionDuration' => 'base', 'transitionEase' => 'brand-in-out', ...$open]],
 ];
 $mobileToggle = [
     'id' => 'mobileToggle', 'label' => 'Menu button', 'tag' => 'button', 'profile' => 'tag:div', 'viewport' => 'mobile',
@@ -165,9 +165,9 @@ $mobileToggle = [
         'alignItems' => 'center', 'justifyContent' => 'center', 'gap' => '1.5', 'cursor' => 'pointer',
     ]],
     'children' => [
-        $bar('barTop', 'Top bar', ['translateY' => ['inExpanded' => '2'], 'rotate' => ['inExpanded' => '45']], 'transform'),
-        $bar('barMiddle', 'Middle bar', ['opacity' => ['inExpanded' => '0']], 'opacity'),
-        $bar('barBottom', 'Bottom bar', ['translateY' => ['inExpanded' => '-2'], 'rotate' => ['inExpanded' => '-45']], 'transform'),
+        $bar('barTop', 'Top bar', ['translateY' => ['inExpanded' => '2'], 'rotate' => ['inExpanded' => '45']]),
+        $bar('barMiddle', 'Middle bar', ['opacity' => ['inExpanded' => '0']]),
+        $bar('barBottom', 'Bottom bar', ['translateY' => ['inExpanded' => '-2'], 'rotate' => ['inExpanded' => '-45']]),
     ],
 ];
 

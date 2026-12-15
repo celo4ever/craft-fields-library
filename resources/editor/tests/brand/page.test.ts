@@ -705,18 +705,18 @@ describe('Motion tab (docs/specs/MOTION.md)', () => {
     expect([...rows].map((row) => row.getAttribute('data-timing-token'))).toEqual(['fast', 'base', 'slow', 'easeOut', 'easeInOut', 'stagger', 'staggerSpan']);
     expect(el.querySelectorAll('[data-timing] [data-timing-library]')).toHaveLength(7);
 
-    await type(el.querySelector('#fl-brand-timing-base'), '220');
-    expect(brand.draft?.timing.base).toBe(220);
+    await type(el.querySelector('#fl-brand-timing-base'), '250');
+    expect(brand.draft?.timing.base).toBe(250);
     expect(el.querySelector('[data-timing-token="base"] [data-timing-library]')).toBeNull();
-    await type(el.querySelector('#fl-brand-timing-easeOut'), 'cubic-bezier(0.22, 1, 0.36, 1)');
-    expect(brand.draft?.timing.easeOut).toBe('cubic-bezier(0.22, 1, 0.36, 1)');
+    await type(el.querySelector('#fl-brand-timing-easeOut'), 'cubic-bezier(0.2, 0, 0, 1)');
+    expect(brand.draft?.timing.easeOut).toBe('cubic-bezier(0.2, 0, 0, 1)');
 
     (el.querySelector('[data-timing-token="easeOut"] [data-action="timing-library"]') as HTMLButtonElement).click();
     await flushPromises();
-    expect(brand.draft?.timing.easeOut).toBe('cubic-bezier(0.4, 0, 0.2, 1)');
+    expect(brand.draft?.timing.easeOut).toBe('cubic-bezier(0.22, 1, 0.36, 1)');
     (el.querySelector('[data-action="save"]') as HTMLButtonElement).click();
     await flushPromises();
-    expect((server.requests.at(-1)?.body?.brand as BrandModel | undefined)?.timing).toMatchObject({ base: 220, easeOut: 'cubic-bezier(0.4, 0, 0.2, 1)' });
+    expect((server.requests.at(-1)?.body?.brand as BrandModel | undefined)?.timing).toMatchObject({ base: 250, easeOut: 'cubic-bezier(0.22, 1, 0.36, 1)' });
   });
 
   it('shows the motions read-only without a way to add, paste or remove one', async () => {

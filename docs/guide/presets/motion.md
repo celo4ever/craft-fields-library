@@ -9,7 +9,7 @@ Select the element in the preset editor and open the **Motion** section of the p
 1. Select the card element, **Item**.
 2. In **Motion**, choose **Rise**.
 3. In **Plays**, choose **When in view**.
-4. In **Stagger**, choose **100 ms**.
+4. In **Stagger**, choose **Brand**.
 5. Click **Play the motion** to see it again in the preview.
 
 Each card now waits at the start of its motion until it scrolls into view, and then rises 100 ms after the card before it.
@@ -34,7 +34,7 @@ Each motion has its own duration, easing and number of runs. You change them for
 - **Delay** sets how long the motion waits before it starts, from 0 to 1500 ms, or any delay in **Exact**.
 - **Easing** sets how it speeds up and slows down: **Linear**, **Ease out**, **Ease in and out**, **Spring**, **Overshoot**, or the Brand's **Brand ease out** and **Brand ease in and out**, from the [Timing](../brand/motion.md#timing) card.
 - **Repeats** sets how many times it runs: **Once**, **Twice**, **3 times** or **Forever**.
-- **Stagger** delays each item of a list after the one before it, by 50 to 300 ms, from its place in the list. Keep a long list on the short steps, 50 to 80 ms, so its last item doesn't wait long; the longer steps suit a short list.
+- **Stagger** delays each item of a list after the one before it: **Brand** follows the Brand's stagger step, or choose 50 to 300 ms. The items that come into view together count from the first of them, wherever the list was scrolled to; an item played as the page loads counts from its place in the list. No item waits longer than the Brand's stagger span, so the rest of a long list starts together.
 
 These settings belong to the element alone. A card's stagger doesn't delay a motion inside the card, so its title can wiggle on hover without waiting for the card's turn.
 

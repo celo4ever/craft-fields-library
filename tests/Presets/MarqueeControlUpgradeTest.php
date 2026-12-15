@@ -35,7 +35,7 @@ it('leaves a preset that holds the control as it is, and every variant that does
         ->and(MarqueeControlUpgrade::upgradeSettings('testimonials', 'vertical', ['nodes' => []])['nodes'])->toBe([MarqueeControlUpgrade::NODE => MarqueeControlUpgrade::VALUES]);
 });
 
-it('gives a stored preset the look a new preset started with, which a new one still starts with, and runs as the 2.18.0 migration, which the plugin declares, refusing to go down', function () {
+it('gives a stored preset the look a new preset started with, which a new one still starts with at the motion standard\'s timing, and runs as the 2.18.0 migration, which the plugin declares, refusing to go down', function () {
     $initial = null;
     foreach (MarqueeControlFragment::expand('marquee', MarqueeControlFragment::params())['nodes'] as $node) {
         $initial = $node['id'] === MarqueeControlUpgrade::NODE ? $node['initial'] : $initial;
@@ -44,7 +44,9 @@ it('gives a stored preset the look a new preset started with, which a new one st
     $plugin = (string) file_get_contents(dirname(__DIR__, 2) . '/src/BaseFields.php');
     $source = (string) file_get_contents(dirname(__DIR__, 2) . '/src/migrations/m261124_002100_fl_marquee_control.php');
 
-    expect(array_intersect_key($initial['style'], MarqueeControlUpgrade::VALUES['style']))->toEqual(MarqueeControlUpgrade::VALUES['style'])
+    // The control's transition takes the Brand's timing since 1.10.0, a shipped design change no upgrade makes.
+    expect(array_intersect_key($initial['style'], MarqueeControlUpgrade::VALUES['style']))->toEqual(array_replace(MarqueeControlUpgrade::VALUES['style'], ['transition' => 'auto', 'transitionDuration' => 'fast']))
+        ->and($initial['style']['transitionEase'])->toBe('brand-out')
         ->and(MarqueeControl::SCHEMA_VERSION)->toBe('2.18.0')
         ->and(preg_match("/public string \\\$schemaVersion = '([0-9.]+)';/", $plugin, $declared))->toBe(1)
         ->and(version_compare($declared[1], '2.18.0', '>='))->toBeTrue()

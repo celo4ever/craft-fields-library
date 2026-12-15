@@ -25,7 +25,7 @@
         "warning": null
     },
     "contract.hover": {
-        "what": "A hover variant has no prototype from its Default into it, so the site doesn't know how to time the change and uses 200 ms.",
+        "what": "A hover variant has no prototype from its Default into it, so the site doesn't know how to time the change and uses the Brand's Fast duration and Ease out curve.",
         "fix": "Give the Default a `While hovering → Change to` prototype into its hover, with the animation it should have (step S8).",
         "warning": null
     },

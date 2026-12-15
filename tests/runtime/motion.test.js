@@ -83,4 +83,31 @@ describe('a motion played When in view (HOOKS.md §19)', () => {
     observers.at(-1)?.([{ target: below, isIntersecting: false }]);
     expect(belowMotion.currentTime).toBe(120);
   });
+
+  it('counts a staggered item from the first of its list to come into view with it, and leaves an unstaggered one unindexed', () => {
+    mount(`
+      <ul><li class="fl-motion-stagger-brand" data-fl-motion>1</li><li class="fl-motion-stagger-brand" data-fl-motion>2</li>
+        <li class="fl-motion-stagger-brand" data-fl-motion>3</li><li class="fl-motion-stagger-brand" data-fl-motion>4</li></ul>
+      <ol><li class="fl-motion-stagger-60" data-fl-motion>a</li><li class="fl-motion-stagger-60" data-fl-motion>b</li></ol>
+      <p data-fl-motion>Alone</p>`);
+    init();
+    const [one, two, three, four] = document.querySelectorAll('ul > li');
+    const [a, b] = document.querySelectorAll('ol > li');
+    const alone = $('p');
+    const index = (/** @type {Element} */ el) => /** @type {HTMLElement} */ (el).style.getPropertyValue('--fl-motion-index');
+
+    // A list scrolled to partway: its third and fourth items enter first, each list counted on its own.
+    observers.at(-1)?.([
+      { target: one, isIntersecting: false }, { target: two, isIntersecting: false }, { target: three, isIntersecting: true },
+      { target: four, isIntersecting: true }, { target: a, isIntersecting: true }, { target: b, isIntersecting: true },
+      { target: alone, isIntersecting: true },
+    ]);
+    expect([index(three), index(four), index(a), index(b)]).toEqual(['0', '1', '0', '1']);
+    expect(index(alone)).toBe('');
+    expect(alone.getAttribute('style')).toBeNull();
+
+    // Scrolled back up, the first two enter together and count from 0 again.
+    observers.at(-1)?.([{ target: one, isIntersecting: true }, { target: two, isIntersecting: true }]);
+    expect([index(one), index(two)]).toEqual(['0', '1']);
+  });
 });
