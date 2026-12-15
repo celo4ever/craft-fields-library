@@ -2,6 +2,11 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Changed
+- **The `figma-prepare` skill notes where a design's motion and type differ from the plugin's defaults.** It reads the prototype's durations and curves, the text styles and, where the project has the plugin, the Brand's own timing and motions (`brand/motion`), and compares them with the plugin's default timing (Fast 120 ms, Base 220 ms, Slow 450 ms, its two curves, a 60 ms stagger) and the default Brand's type. Each difference is a note to the designer in the job's survey and in a fourth list of its report, never a change. `skills/install` updates a copy you haven't edited.
+
 ## 1.10.1 - 2026-12-16
 
 ### Fixed
