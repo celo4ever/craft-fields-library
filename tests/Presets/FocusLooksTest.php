@@ -1,7 +1,11 @@
 <?php
 
+use celo4ever\fieldslibrary\controls\Compiler;
 use celo4ever\fieldslibrary\controls\Registry;
 use celo4ever\fieldslibrary\presets\ShippedPresets;
+use celo4ever\fieldslibrary\render\NodeClasses;
+use celo4ever\fieldslibrary\render\StyleRefs;
+use celo4ever\fieldslibrary\tests\Render\Support\ShippedPresetSource;
 
 require_once dirname(__DIR__) . '/Manifest/support.php';
 
@@ -92,6 +96,27 @@ it('draws the focus ring on every shipped element a visitor can focus, and no bo
             'section/popup-full.close', 'section/popup-full.bgVideo.pause', 'section/popup-side.popup', 'section/popup-side.close',
             'section/popup-side.bgVideo.pause', 'tabs/accordion.tab', 'tabs/side.tab', 'tabs/underline.tab', 'toc/bar.link',
         ]);
+});
+
+it('draws every shipped focus ring at once: no shipped transition names the outline\'s width, offset or colour', function () {
+    $library = fl_mf_library();
+    $source = ShippedPresetSource::shipped();
+    $compiler = new Compiler(fl_mf_registry());
+    $refs = new StyleRefs($library, $source);
+    $fading = [];
+    foreach ($source->all() as $preset) {
+        $definition = $library->get($preset->component);
+        $classes = new NodeClasses($definition, $preset->variant, $preset->settings, $compiler, $refs, [], false);
+        foreach ($definition->nodeIds($preset->variant) as $id) {
+            foreach (Compiler::splitTokens($classes->get($id)) as $token) {
+                if (preg_match('/transition-\[([^\]]*)\]/', $token, $list) === 1 && array_intersect(explode(',', $list[1]), ['outline-width', 'outline-offset', 'outline-color']) !== []) {
+                    $fading[] = "{$preset->component}/{$preset->handle}.{$id}";
+                }
+            }
+        }
+    }
+
+    expect($fading)->toBe([]);
 });
 
 it('gives every shipped hover look its keyboard twin', function () {

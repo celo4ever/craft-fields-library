@@ -107,6 +107,15 @@ describe('a node with transition auto', function () {
             ]);
     });
 
+    it('draws a focus ring at once, at its size and in its colour, and fades an outline colour between two looks', function () {
+        $ring = array_map(static fn (string $value): array => ['focus' => $value], Registry::FOCUS_RING['outside']);
+        $hover = ['bgColor' => ['base' => 'white', 'hover' => 'ink-surface', 'focus' => 'ink-surface']];
+        $between = ['outlineColor' => ['base' => 'neutral-300', 'hover' => 'ink-accent', 'focus' => 'ink-accent']] + $ring;
+
+        expect(fl_at_transitions(fl_at_compile($hover + $ring)))->toBe(['motion-safe:transition-[background-color]'])
+            ->and(fl_at_transitions(fl_at_compile($between)))->toBe(['motion-safe:transition-[outline-color]']);
+    });
+
     it('is offered as «Only what changes» and lets the duration and curve show', function () {
         $values = array_column(fl_at_registry()->group('transition')['values'], 'class', 'value');
 
@@ -117,6 +126,23 @@ describe('a node with transition auto', function () {
 });
 
 describe('the registry', function () {
+    it('names the keyboard focus states once: every state the keyboard focus sets', function () {
+        $focus = array_values(array_filter(fl_at_registry()->states(), static fn (array $state): bool => str_contains($state['prefix'], 'focus')));
+
+        expect(array_column($focus, 'key'))->toEqualCanonicalizing(Registry::FOCUS_STATES);
+    });
+
+    it('draws a focus ring at once: its width and offset animate nothing, its colour in no focus state', function () {
+        $registry = fl_at_registry();
+        $color = $registry->group('outlineColor');
+
+        expect($registry->group('outlineWidth')['animates'])->toBe([])
+            ->and($registry->group('outlineInset')['animates'])->toBe([])
+            ->and($color['animates'])->toBe(['outline-color'])
+            ->and($color['animatesIn'])->toBe(array_values(array_diff($color['states'], Registry::FOCUS_STATES)))
+            ->and(array_intersect($color['animatesIn'], Registry::FOCUS_STATES))->toBe([]);
+    });
+
     it('says what each group that takes a changing state animates', function () {
         $registry = fl_at_registry();
         $states = array_column($registry->states(), 'key');

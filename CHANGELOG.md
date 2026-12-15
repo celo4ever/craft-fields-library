@@ -6,6 +6,7 @@
 
 ### Fixed
 - **An element whose transition is Only what changes, while its states change nothing, no longer transitions every property.** The Nav presets **Links Center**, **Links Right**, **Links Right Dark** and **Links Right Light**, and **Popup: Full screen**'s panel, gave their element a duration and an easing with nothing to transition, so the browser transitioned any property that changed on it over the Brand's base duration. Such an element now takes no transition until a state look, such as Scrolled or Closed, gives it one. A page cache, such as Craft's `{% cache %}` tag or Blitz, keeps serving the old header until it is cleared.
+- **A focus ring appears at once, at its full size and in its colour.** Since 1.10.0 a focused button, link or field grew its ring over the Brand's fast duration, from 3 px at no offset in the text colour to 2 px, 2 px outside, in the accent. A ring's width and offset now change at once in every state, and its colour fades only between two looks of a state the keyboard focus doesn't set, such as Hover. Build your site's CSS after updating (`npm run build`), as [After updating the plugin](docs/guide/getting-started/deploying.md#after-updating-the-plugin) says: those elements' transitions changed class, and until that build they transition every property. A page cache, such as Craft's `{% cache %}` tag or Blitz, keeps serving the old pages until it is cleared.
 
 ## 1.10.0 - 2026-12-15
 

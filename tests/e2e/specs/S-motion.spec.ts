@@ -9,7 +9,7 @@ import { expect, test, type Locator, type Page } from '../test';
 // Features block whose items and their titles change colour on the item's hover with the transition «Only what changes»
 // at the Brand's fast duration (B5a): each transitions only its colour. A preset's
 // transitions (docs/specs/A11Y.md) run on the guide's live previews of the shipped presets, none runs under reduced
-// motion, and none transitions every property.
+// motion, and none transitions every property. A focus ring shows at once, at its full size and in its colour.
 // READ-ONLY.
 
 const plugin = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -255,6 +255,41 @@ test('no shipped preset transitions every property: a duration times only the pr
   }
 
   expect(timingAll).toEqual([]);
+});
+
+test('a focus ring shows at once, at its full size and in its colour, on a button, a link and a field', async ({ page, browserName }) => {
+  const key = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+  const ring = (): Promise<{ look: string; fading: string[] }> => page.evaluate(() => {
+    const el = document.activeElement as Element;
+    const style = getComputedStyle(el);
+    return {
+      look: `${style.outlineStyle} ${style.outlineWidth} ${style.outlineOffset} ${style.outlineColor}`,
+      fading: document.getAnimations().filter((animation) => animation instanceof CSSTransition && animation.effect instanceof KeyframeEffect && animation.effect.target === el)
+        .map((animation) => (animation as CSSTransition).transitionProperty).filter((property) => property.startsWith('outline')),
+    };
+  });
+  for (const [preset, path, selector] of [
+    ['button-style/primary', '/docs/preview/button-style/primary', 'body a[href]'],
+    ['link-style/primary', '/docs/preview/link-style/primary', 'body a[href]'],
+    // Formie's script adds a spam trap, a text field no visitor reaches, before the form's own fields.
+    ['a Formie field', '/fixture-contact', 'form[data-formie-form] input.formie-input[type="text"]'],
+  ] as const) {
+    await page.goto(path);
+    const target = page.locator(selector).first();
+    await expect(target, preset).toBeAttached();
+    for (let i = 0; i < 30 && !(await target.evaluate((el) => el === document.activeElement)); i++) {
+      await page.keyboard.press(key);
+    }
+    await expect(target).toBeFocused();
+
+    const first = await ring();
+    await page.waitForTimeout(500);
+    const settled = await ring();
+
+    expect(first.fading, preset).toEqual([]);
+    expect(first.look, preset).toBe(settled.look);
+    expect(settled.look, preset).toMatch(/^solid 2px 2px /);
+  }
 });
 
 test('a FAQ answer opens with its preset\'s transition, and at once under reduced motion', async ({ page }) => {

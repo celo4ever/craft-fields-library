@@ -15065,7 +15065,31 @@
                 "animates": [
                     "outline-color"
                 ],
-                "animatesIn": null,
+                "animatesIn": [
+                    "hover",
+                    "itemHover",
+                    "groupHover",
+                    "styleHover",
+                    "active",
+                    "activeTab",
+                    "invalid",
+                    "fieldInvalid",
+                    "disabled",
+                    "pressed",
+                    "expanded",
+                    "inExpanded",
+                    "closed",
+                    "starting",
+                    "paused",
+                    "inPaused",
+                    "scrolled",
+                    "scrollHidden",
+                    "stuck",
+                    "inStuck",
+                    "ended",
+                    "inEnded",
+                    "current"
+                ],
                 "appearance": true,
                 "boxModel": null,
                 "custom": null,
@@ -15272,9 +15296,7 @@
             },
             "outlineInset": {
                 "aliases": {},
-                "animates": [
-                    "outline-offset"
-                ],
+                "animates": [],
                 "animatesIn": null,
                 "appearance": true,
                 "boxModel": null,
@@ -15377,9 +15399,7 @@
             },
             "outlineWidth": {
                 "aliases": {},
-                "animates": [
-                    "outline-width"
-                ],
+                "animates": [],
                 "animatesIn": null,
                 "appearance": true,
                 "boxModel": null,
@@ -25008,7 +25028,7 @@
                 "widget": "pills"
             }
         },
-        "hash": "1d3e74d2aa631b79c37f6407363bfd5f4b7c7552",
+        "hash": "6721ac6d5689d0ac119537efd13eb021efb0a770",
         "order": [
             "textStyle",
             "textSize",
