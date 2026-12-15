@@ -16,9 +16,9 @@ A duration is a whole number of milliseconds, from 0 to 5000. A curve is `linear
 
 ## The library's motions
 
-The Brand's **Motion** tab lists the library's seventeen motions first: entrances such as **Fade in**, **Rise** and **Typing**, attention seekers such as **Wiggle** and **Shake**, and loops such as **Pulse** and **Float**. Each row shows the motion's name, a specimen and its timing. Click **Play** on a row to play its specimen.
+The Brand's **Motion** tab lists the library's seventeen motions first: entrances such as **Fade in** and **Rise**, attention seekers such as **Wiggle** and **Shake**, loops such as **Pulse** and **Float**, and **Typing**, which reveals a text a step at a time. Each row shows the motion's name, a specimen and its timing. Click **Play** on a row to play its specimen.
 
-The entrances follow the Brand's **Slow** duration and **Ease out** curve, and the attention seekers **Slow** and **Ease in and out**, so a change to the Timing card moves them all. **Pop** keeps a curve of its own that overshoots a little, which is what it is for. The loops keep their own durations, each ending within five seconds, and **Typing** its steps.
+The entrances follow the Brand's **Slow** duration and **Ease out** curve, and the attention seekers **Slow** and **Ease in and out**, so a change to the Timing card moves them all. **Pop** keeps a curve of its own that overshoots a little, which is what it is for. The loops keep their own durations, each ending within five seconds, and **Typing** keeps its own timing, 1.6 s in 24 steps.
 
 You can change a library motion but not remove it, because a preset that names it would otherwise lose its motion. Each row has these fields:
 

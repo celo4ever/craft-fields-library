@@ -116,7 +116,7 @@ A few more rules apply:
 The `component.php` file returns plain PHP data that tells the plugin what content the component shows, and which elements the editor can select and style.
 
 - **Props** are the content. Each prop reads one field, named by its handle in `source`, and has a `placeholder` that the editor's preview shows.
-- **Elements** are listed in `variants.default.nodes`. Each has an `id`, the `label` the editor's tree shows, and a `tag`. A text tag (`h1`–`h6`, `p`, `span`) gives the element the type controls, and a `div` the layout ones. `heading` names the element whose tag the **Title tag** field chooses.
+- **Elements** are listed in `variants.default.nodes`. Each has an `id`, the `label` the editor's tree shows, and a `tag`. A text tag (`h1`–`h6`, `p`, `span`) gives the element the type controls, and a `div` the layout ones. `heading` names the element whose tag the **Title tag** field chooses. Mark `focusable` an element your template or script puts in the tab order with a `tabindex`, such as a panel or a scroll area, so a preset can give it a **Focus** look and a focus ring, as it can a button or a link.
 - **A list** is a prop of type `blocks` whose `source` is its Matrix field. Each field of its items is a prop named after it, such as `stores.city`.
 - **A prop that reads an image, a list or a global** can name, in `node`, the elements that render it. While a preset hides all of them on every screen size, the site skips reading it. Name every element that shows it, or leave `node` out. Text props need none.
 
