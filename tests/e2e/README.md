@@ -119,18 +119,20 @@ folder is the config's `outputDir`, `FL_E2E_OUTPUT` (a relative one from this fo
 daily run. A step that is killed leaves Playwright's recordings (`.playwright-artifacts-*`, gigabytes) in its folder:
 move them to the Trash.
 
-## Google Fonts from a copy on the disk
+## Remote files from a copy on the disk
 
 The fixture site's Brand loads its fonts from Google, as a customer's site does, and a page's load event waits for
-them. So the suite never asks Google during a run: every spec takes Playwright's `test` from `test.ts`, whose
-`context` answers `fonts.googleapis.com` and `fonts.gstatic.com` from `.cache/google-fonts/` (gitignored). The copy
-fills itself the first time a file is fetched, a stylesheet per engine and a font file once; a file that is neither
-there nor reachable within 10 seconds is aborted, so the page loads with its fallback fonts and a spec watching failed
-resources reports it. A context a spec opens itself (`browser.newContext()`, `browser.newPage()`) calls
-`serveGoogleFonts(context)`. `tests/E2eSpecsTest.php` holds both. `P-performance` alone sets `googleFontsCopy` to
-false and asks Google: it measures what a phone downloads, and the copy's stylesheet arrives uncompressed, since no
-engine decodes a fulfilled body's `content-encoding`. To fetch the files again, move the folder to the Trash; the
-next run with a connection fills it.
+them; the CP preview loads Tailwind's browser build from jsdelivr (`PreviewController::TAILWIND_BROWSER`), which draws
+a preset's looks. So the suite never asks either during a run: every spec takes Playwright's `test` from `test.ts`,
+whose `context` answers `fonts.googleapis.com` and `fonts.gstatic.com` from `.cache/google-fonts/` and the preview's
+script, at the version `test.ts` names, from `.cache/tailwind/` (both gitignored). The copy fills itself the first
+time a file is fetched, a font stylesheet per engine and a font file or the script once; a file that is neither there
+nor reachable within 10 seconds is aborted, so the page loads without it and a spec watching failed resources reports
+it. A context a spec opens itself (`browser.newContext()`, `browser.newPage()`) calls `serveRemoteCopies(context)`.
+`tests/E2eSpecsTest.php` holds both, and the script's version to the preview's. `P-performance` alone sets
+`remoteCopies` to false and asks the internet: it measures what a phone downloads, and a copy arrives uncompressed,
+since no engine decodes a fulfilled body's `content-encoding`. To fetch the files again, move the folder to the
+Trash; the next run with a connection fills it.
 
 ## Extending the seed
 

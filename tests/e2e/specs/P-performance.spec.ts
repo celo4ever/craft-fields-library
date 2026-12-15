@@ -27,9 +27,9 @@ const RUNS = 5;
 
 const report: Record<string, Record<string, unknown>> = {};
 
-// It measures what a phone downloads, Google's compressed font stylesheet included, so it asks Google itself
-// (test.ts).
-test.use({ googleFontsCopy: false });
+// It measures what a phone downloads, Google's compressed font stylesheet included, and the editor's preview with the
+// script it loads, so it asks the internet itself (test.ts).
+test.use({ remoteCopies: false });
 
 test.skip(({ browserName }) => browserName !== 'chromium', 'CDP emulation is Chromium only');
 test.describe.configure({ mode: 'serial' });
