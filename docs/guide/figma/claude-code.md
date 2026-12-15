@@ -21,7 +21,7 @@ The `figma-prepare` skill works through Figma's own MCP server, so that server m
 - In a real project file, it lists the changes it means to make and asks you to confirm them first.
 - It keeps the design's intent. What looks like a mistake is reported, not changed, and copy, placeholders and typos are left to the designer.
 - It proves its work with pixel comparisons rather than a glance. They show that Desktop renders as it did before, and that each version holds across its widths.
-- It ends with three lists. They say what changed, what isn't met and why, and which decisions it leaves to you.
+- It ends with four lists. They say what changed, what isn't met and why, which decisions it leaves to you, and its notes to the designer, where the design's motion or type differs from the plugin's defaults.
 
 The `figma-import` skill never changes a design file and never edits the files the importer writes. It backs up the database before it runs `craft up`, and it sends a comment to Figma only when you ask it to.
 

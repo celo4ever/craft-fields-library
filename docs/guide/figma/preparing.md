@@ -17,7 +17,7 @@ It follows strict rules, because it changes design files:
 - **It confirms the scope first.** When what you asked for and what the file holds don't match, such as a section you named that isn't there, it stops and asks instead of inventing it.
 - **It keeps the design's intent.** What looks like a mistake is reported, not changed, and copy, placeholders and typos are left to the designer.
 - **It proves its work with pixel comparisons,** not a glance. They show that Desktop renders as it did before, and that each version holds across its widths.
-- **It ends with three lists:** what changed, what isn't met and why, and the decisions it leaves to you.
+- **It ends with four lists:** what changed, what isn't met and why, the decisions it leaves to you, and its notes to the designer, where the design's motion or type differs from the plugin's defaults.
 
 The rest of this page is the method it follows, so a designer can apply it too, and anyone can see why each rule exists.
 
@@ -165,7 +165,7 @@ A design that wasn't built this way can almost always be prepared without changi
 1. List the components, and sort them into base components, repeated items and sections. Components that differ only in content become one component with properties.
 2. Create the foundations, then bind the existing raw values to them.
 3. Take each component through the steps above without changing how Desktop looks. A Mobile drawn separately, or captured from a website, shows the intent. Rebuild it from Desktop with step 9, then archive the old one.
-4. Keep the intent. What looks like a mistake is noted for the designer, not changed. Content, placeholders and typos are the designer's.
+4. Keep the intent. What looks like a mistake is noted for the designer, not changed. Content, placeholders and typos are the designer's. So are a prototype's timing and a text style that differ from the plugin's defaults: the design keeps them, with a note.
 
 These are the problems to look for most often:
 
