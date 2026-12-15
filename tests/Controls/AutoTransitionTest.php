@@ -33,6 +33,16 @@ function fl_at_transitions(string $classes): array
     return array_values(preg_grep('/^motion-safe:transition/', Compiler::splitTokens($classes)));
 }
 
+// Pre:  $classes is a class string
+// Post: returns its transition and timing tokens: the property, the duration, the curve and the delay, at any key
+function fl_at_timed(string $classes): array
+{
+    return array_values(preg_grep('/(^|:)(transition|duration|ease|delay)-/', Compiler::splitTokens($classes)));
+}
+
+// The timing a node starts with in the shipped presets: the Brand's base duration and its curve, and a delay.
+const FL_AT_TIMING = ['transitionDuration' => 'base', 'transitionEase' => 'brand-out', 'transitionDelay' => '75'];
+
 describe('a node with transition auto', function () {
     it('transitions the properties its states change', function () {
         expect(fl_at_transitions(fl_at_compile(['textColor' => ['base' => 'ink', 'hover' => 'ink-accent']])))->toBe(['motion-safe:transition-[color]'])
@@ -71,6 +81,30 @@ describe('a node with transition auto', function () {
 
         expect(fl_at_transitions(fl_at_compile([], ['ref' => 'base-style', 'stateRefs' => ['itemHover' => 'hover-style']], $resolve)))
             ->toBe(['motion-safe:transition-[color,background-color]']);
+    });
+
+    it('times nothing while its states change nothing: a duration alone would transition every property', function () {
+        expect(fl_at_timed(fl_at_compile(FL_AT_TIMING)))->toBe([])
+            ->and(fl_at_timed(fl_at_compile(['transitionDuration' => ['base' => 'base', 'closed' => 'fast'], 'transitionEase' => 'brand-out', 'containerDisplay' => 'flex'])))->toBe([])
+            ->and(fl_at_timed(fl_at_compile(['textColor' => ['base' => 'ink', 'hover' => 'ink-accent']] + FL_AT_TIMING)))->toBe([
+                'motion-safe:transition-[color]', 'motion-safe:duration-[var(--fl-duration-base)]', 'ease-[var(--fl-ease-out)]', 'motion-safe:delay-75',
+            ]);
+    });
+
+    it('times nothing through a style preset whose own states change nothing, its timing nor the node\'s', function () {
+        $presets = [
+            'still' => ['style' => ['transition' => 'auto', 'bgColor' => 'white'] + FL_AT_TIMING],
+            'hovered' => ['style' => ['transition' => 'auto', 'bgColor' => ['base' => 'white', 'hover' => 'ink-surface']] + FL_AT_TIMING],
+        ];
+        $resolve = static fn (string $uid): ?array => $presets[$uid] ?? null;
+        $compiler = new Compiler(fl_at_registry());
+
+        expect(fl_at_timed($compiler->compileNode(['ref' => 'still'], $resolve)))->toBe([])
+            ->and(fl_at_timed($compiler->compileNode(['ref' => 'still', 'style' => ['transitionDuration' => 'slow']], $resolve)))->toBe([])
+            ->and(fl_at_timed($compiler->compileNode(['ref' => 'hovered', 'style' => ['transitionDuration' => 'slow']], $resolve)))->toBe([
+                'motion-safe:transition-[background-color]', 'motion-safe:duration-[var(--fl-duration-base)]', 'ease-[var(--fl-ease-out)]', 'motion-safe:delay-75',
+                'motion-safe:duration-[var(--fl-duration-slow)]',
+            ]);
     });
 
     it('is offered as «Only what changes» and lets the duration and curve show', function () {

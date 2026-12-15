@@ -8,8 +8,8 @@ import { expect, test, type Locator, type Page } from '../test';
 // apart, and whose item titles wiggle while their item is hovered; and no motion at all under reduced motion. Below it, a
 // Features block whose items and their titles change colour on the item's hover with the transition «Only what changes»
 // at the Brand's fast duration (B5a): each transitions only its colour. A preset's
-// transitions (docs/specs/A11Y.md) run on the guide's live previews of the shipped presets, and none runs under reduced
-// motion.
+// transitions (docs/specs/A11Y.md) run on the guide's live previews of the shipped presets, none runs under reduced
+// motion, and none transitions every property.
 // READ-ONLY.
 
 const plugin = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -57,6 +57,32 @@ async function transitioning(page: Page): Promise<number> {
       }
     }
     return count;
+  });
+}
+
+/**
+ * @pre page shows a page.
+ * @post Returns its elements, and their ::before and ::after, that would transition every property of a change (a
+ *       transition duration above 0 with transition-property all, its initial value), each as '<tag>[<classes>]',
+ *       leaving out Formie's own fields as transitioning() does.
+ */
+async function transitioningAll(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const running = (values: string): boolean => values.split(',').some((value) => parseFloat(value) > 0);
+    const found: string[] = [];
+    for (const el of document.querySelectorAll('body *')) {
+      if ([...el.classList].some((name) => name.startsWith('formie-') || name.startsWith('fui-'))) {
+        continue;
+      }
+      for (const pseudo of [null, '::before', '::after']) {
+        const style = getComputedStyle(el, pseudo);
+        const all = style.transitionProperty.split(',').some((property) => property.trim() === 'all');
+        if ((pseudo === null || style.content !== 'none') && all && running(style.transitionDuration)) {
+          found.push(`${el.tagName.toLowerCase()}${pseudo ?? ''}[${el.getAttribute('class') ?? ''}]`);
+        }
+      }
+    }
+    return found;
   });
 }
 
@@ -216,6 +242,19 @@ test('under reduced motion no shipped preset transitions a change, and without i
 
   expect(moving).toEqual([]);
   expect(withMotion).toBeGreaterThan(0);
+});
+
+test('no shipped preset transitions every property: a duration times only the properties its element\'s states change', async ({ page }) => {
+  test.setTimeout(300_000);
+  const timingAll: string[] = [];
+  for (const preset of shipped()) {
+    await page.goto(`/docs/preview/${preset}`);
+    for (const element of await transitioningAll(page)) {
+      timingAll.push(`${preset}: ${element}`);
+    }
+  }
+
+  expect(timingAll).toEqual([]);
 });
 
 test('a FAQ answer opens with its preset\'s transition, and at once under reduced motion', async ({ page }) => {
