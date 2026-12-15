@@ -146,6 +146,7 @@ Selected in Figma, every layer must sit inside its parent, with nothing poking o
 - **Keep the intent.** What looks wrong is reported, not changed: a sans period after a serif word was intended.
 - **Read a reference for its intent** (a Mobile drawn apart, a capture of the live site): heading presence, air, alignment. Never copy its structure.
 - **Report off-scale values, near-duplicate colours, typos and placeholder content**; do not fix content.
+- **A motion or a type that differs from the plugin's defaults is a note to the designer** (`designer-notes.md`): the design wins and is kept as designed.
 
 - **A device mockup's screen is its image field.** Bake stacked fills and status-bar vectors into one image.
 - **A size any version fixes needs an explicit value in every version.** Otherwise the importer warns `translate.responsive.no_reset` and the Tablet's value carries up to Desktop.

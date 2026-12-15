@@ -1,0 +1,88 @@
+# Notes to the designer: motion and type
+
+Where a design's prototype or text styles differ from the plugin's defaults, the job writes a note to the designer. It never changes the design for it.
+
+- **The design wins.** The importer keeps a prototype's own duration and curve (plugin `docs/figma/DESIGN-CONTRACT.md`), and the Brand mirrors the file's text styles, so a note is the only place a difference shows.
+- **One difference, one note.** Each says where it is, what the design does, what the default is, and «Kept as designed.»: «Card / Service › Hover: Smart animate 300 ms, ease out. The plugin's default for a hover is Fast, 120 ms (100–150 ms). Kept as designed.»
+- **A note never stops the job.** It is no Scope & Plan mismatch, no «not met» line and never one of the owner's decisions. It goes into `SURVEY.md`'s «Notes to the designer» table (`survey.md`) and into the report's fourth list (SKILL.md, Record and report).
+- **Every rule below runs on every set the survey reads**, and a rule that finds nothing writes «none» in the table, so the read is recorded, not assumed.
+
+## The plugin's default timing
+
+The durations and curves a site moves at. A site's Brand can change each one (the Brand's **Motion** tab, **Timing**). A design is compared with these defaults, and a project's own Brand with their ranges (B1).
+
+| Token | Default | Range for a design | For |
+|---|---|---|---|
+| Fast | 120 ms | 100–150 ms | a hover or a press |
+| Base | 220 ms | 200–300 ms | a change of state: a tab, a menu, a disclosure or a popup opening |
+| Slow | 450 ms | 300–500 ms | what appears: an entrance or an attention motion |
+| Ease out | `cubic-bezier(0.22, 1, 0.36, 1)` | the same curve to 2 decimals | what appears or answers a person: a hover, a press, a popup opening |
+| Ease in and out | `cubic-bezier(0.65, 0, 0.35, 1)` | the same curve to 2 decimals | what moves from one place to another and stays: a tab, a menu, a disclosure |
+| Stagger | 60 ms | 50, 60 or 80 ms | the delay between a list's items |
+| Stagger span | 400 ms | at most 400 ms | the longest a list takes to start: the items past it start together |
+
+The motion defaults beyond the tokens:
+
+- **A page change** is a crossfade at 300 ms (250–400 ms), when a project turns page changes on.
+- **Nothing that answers or appears runs longer than 600 ms.** A loop, a stepped reveal such as typing, and a scroll-linked effect have no such ceiling.
+- **A loop ends within 5 s, or has a pause control** (WCAG 2.2.2; plugin `docs/specs/MOTION.md`).
+- **The curves:** never an ease in for what appears; linear only for progress, scrubbing or a spin; an overshoot only in an attention motion chosen on purpose.
+- **A section's motion that starts by itself** (an attention motion or a loop): at most one per section, and none in the page's first section, whose content is the page's first paint (plugin `docs/specs/MOTION.md`).
+- **A card on hover** zooms its picture to 1.04 at Base and colours its title at Fast. It never lifts or takes a shadow: a shadow is a floating panel's and the featured plan's (plugin `docs/specs/LAYOUT.md`).
+- **A press** shrinks a button to 97 % at Fast.
+
+## The default Brand's type
+
+The text styles a site without a Brand of its own draws with. The larger a heading, the tighter its lines and letters; running text keeps its natural spacing. Every style is upright, in one family.
+
+| Style | Size | Line height | Letter spacing |
+|---|---|---|---|
+| `display` | 72 px | 1 | `-0.025em` |
+| `h1` | 48 px | 1.08 | `-0.02em` |
+| `h2` | 36 px | 1.1 | `-0.015em` |
+| `h3` | 24 px | 1.15 | `-0.01em` |
+| `body-lg` | 18 px | 1.6 | `0em` |
+| `body-md` | 16 px | 1.6 | `0em` |
+| `body-sm` | 14 px | 1.6 | `0em` |
+| `caption` | 12 px | 1.6 | `0em` |
+
+## How to read the design
+
+Read-only `use_figma` calls (`plugin-api.md`, Prototype, and Text and component properties), on every variant of each set the survey reads:
+
+- **A prototype** is each node's `reactions`: its `trigger.type`, and per action its `navigation`, `destinationId` and `transition` (`type`, `duration` in seconds, `easing.type`, and `easing.easingFunctionCubicBezier` for a custom curve). Its duration in ms is `duration × 1000`. A reaction with no transition (Instant) has no timing to compare.
+- **What a `CHANGE_TO` does** is the variant property that differs between its source and its destination: `State=Hover` or `State=Pressed` is a hover or a press; any other (`Active`, `Menu=Open`, a tab) is a change of state. An `OVERLAY` is a popup opening.
+- **A text style** comes from `getLocalTextStylesAsync()`: its size per version is its bound Font Size variable's value in that version's mode (`design-rules.md`, Type), its line height a ratio of that size (a `PERCENT` over 100, `PIXELS` over the size), its letter spacing in em (a `PERCENT` over 100, `PIXELS` over the size). A heading style is one a `#h1`–`#h6` layer uses; a body style is any other but a `Marks/` style.
+
+## Motion notes
+
+| # | Finds | A note when | The default it follows |
+|---|---|---|---|
+| M1 | each hover or press: a `CHANGE_TO` into `State=Hover` or `State=Pressed` (from `ON_HOVER`, `MOUSE_ENTER`, `ON_PRESS` or `MOUSE_DOWN`) | its duration is outside Fast's range | Fast |
+| M2 | each change of state: a `CHANGE_TO` on any other property, or an `OVERLAY` | its duration is outside Base's range | Base |
+| M3 | what starts by itself: an `AFTER_TIMEOUT` reaction, a layer marked `#video`, counted per section in page order | the page's first section has one, or a section has more than one | a section's motion that starts by itself |
+| M4 | each page change: a `NAVIGATE` with a transition | it is not a `DISSOLVE` within the page change's range | a page change |
+| M5 | every transition's duration | it passes 600 ms | the 600 ms ceiling |
+| M6 | every transition's curve | a hover, a press or a popup opening is not `EASE_OUT`, or a change of state on a tab, a menu or a disclosure is not `EASE_IN_AND_OUT` (a `CUSTOM_CUBIC_BEZIER` equal to the token's curve to 2 decimals counts as it). The note says why for an `EASE_IN` (never for what appears), a `LINEAR` (only for progress, scrubbing or a spin) and an overshoot, `*_BACK`, `BOUNCY` or `CUSTOM_SPRING` (only in an attention motion chosen on purpose) | Ease out, Ease in and out, the curves |
+| M7 | each card's `State=Hover` variant (C9) | it adds or changes a `DROP_SHADOW` against its default variant | a card on hover |
+
+## Type notes
+
+Each per version, at that version's Font Size mode.
+
+| # | Finds | A note when | The default it follows |
+|---|---|---|---|
+| T1 | every text style of the version | two of them are within 2 px of each other in size and differ in nothing else: weight, line height, letter spacing, family and case | `design-rules.md`, Intent: near-duplicates and off-scale values are reported |
+| T2 | each section's `#h2` and the `#h3` of a card in it | the card's `#h3` is as large as the section's `#h2`, or larger | `design-rules.md`, Type: headings declare their level, the page's outline |
+| T3 | every heading style | it is italic | the default Brand's type: every style upright |
+| T4 | the heading styles, ordered by size | a larger one has a taller line height, or a looser letter spacing, than a smaller one | the default Brand's type: the larger, the tighter |
+| T5 | the families of the heading styles, and of the body styles | the headings use more than one family, or the body styles do | the default Brand's type: one family |
+
+## Brand notes
+
+Where the project has the plugin, read its Brand with `php craft fields-library/brand/motion` (`ddev craft …` in DDEV). Only what the site sets is noted: a token with `set: false` and a motion with `source: library` are the plugin's own values.
+
+| # | Finds | A note when | The default it follows |
+|---|---|---|---|
+| B1 | each `timing` token with `set: true` | its `ms` is outside the token's range, or its `curve` is not the token's to 2 decimals | the plugin's default timing |
+| B2 | each motion with `source: own` or `changed` | an `entrance` or `attention` motion's `duration.ms` is outside Slow's range; any motion that plays once runs past 600 ms; an `entrance` eases in; a motion's `iterations` is `infinite`, or its `totalMs` passes 5000 | Slow, the 600 ms ceiling, the curves, a loop |

@@ -62,6 +62,14 @@ Not a glance at the render: open each candidate section in Figma and read its ac
 - Shared elements across sections: …
 - Assets to export as images (not rebuilt): …
 - Risks — things not to miss once building starts: …
+
+## Notes to the designer
+(`designer-notes.md`: every rule, M1–M7, T1–T5, B1–B2, a row each difference or «none»)
+
+| # | Where | The design | The default | Note |
+|---|---|---|---|---|
+| M1 | Card / Service › Hover | Smart animate 300 ms, ease out | Fast, 120 ms (100–150 ms) | Kept as designed. |
+| M2 | none | | | |
 ```
 
 ## A worked example (the "Web" landing, 2026-11)

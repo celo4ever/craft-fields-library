@@ -23,7 +23,8 @@
     "figma-prepare": {
         "SKILL.md": [
             "6dfef4dee504e594bd6008003261726ede10e973",
-            "e066d9e0a76983489da78406ab13d490e021ed3e"
+            "e066d9e0a76983489da78406ab13d490e021ed3e",
+            "ac420233f857165b840d818a77e983618e4e5260"
         ],
         "references/design-rules.md": [
             "df9dd1740bf5f2b339ff368d034702c2bc306684",
@@ -33,7 +34,11 @@
             "bbb0df5b70f1384f63141ee6306f50d07815db13",
             "a47a7ba1e345bec316348135b876f99e8898b7f9",
             "6408ae3c125a5238f5a4c38c825a02e73e574b9a",
-            "8e1d43e4309d5a1795da3e8217119e4b748215eb"
+            "8e1d43e4309d5a1795da3e8217119e4b748215eb",
+            "da62db913a9292b2ea0576d297f90201011ad5e0"
+        ],
+        "references/designer-notes.md": [
+            "692d4713f8cdf9d377b5a585e8d92566b7a65318"
         ],
         "references/existing-design-checklist.md": [
             "cae8af1eea1fcaa1ab6eb9341033ab23bbbeb9d7",
@@ -47,14 +52,16 @@
         "references/plugin-api.md": [
             "5e3b94926699da9964be846d4f36f39dcad09aea",
             "85add4a80e257d30bca652273bc9b7f74ac8161b",
-            "bfece4be37b51e2fef8c8e5052cd72f74f51bc22"
+            "bfece4be37b51e2fef8c8e5052cd72f74f51bc22",
+            "e7d83621dbb58f64a95e07a91830997f6a443b42"
         ],
         "references/snippets.js": [
             "1f0c98ba6b7869a2dca42a587a64e7dee999c184"
         ],
         "references/survey.md": [
             "4b77910207adab61bf1940af45fd3755f592f0cc",
-            "62c6ce69ae9329408ae05f97eba667804990dcd6"
+            "62c6ce69ae9329408ae05f97eba667804990dcd6",
+            "f95e77dccbb44c0fbb7c0f120d6e170555b5e1da"
         ],
         "references/verification.md": [
             "2323e5d08ec2672d6f545299ce4e36bf1b94b28c"

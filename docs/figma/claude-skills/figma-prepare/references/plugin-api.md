@@ -13,6 +13,7 @@ Found while preparing Ilumnia (2026-10-20). Each entry: what happens, and what t
 
 ## Text and component properties
 
+- **Reading a text style's values per version:** `getLocalTextStylesAsync()` gives each style's `fontName`, `fontSize`, `lineHeight` and `letterSpacing` at the default mode. A size bound to a variable is in `style.boundVariables.fontSize`: read that variable's `valuesByMode` for each version's mode. A `lineHeight` or `letterSpacing` is `{ unit, value }`, a `PERCENT` or `PIXELS` (`lineHeight` may be `{ unit: 'AUTO' }`).
 - **`clone()` of a variant loses its `componentPropertyReferences`.** Reconnect them with a parallel walk of the source and the clone (`copyRefs` in `snippets.js`). Do not descend into nested instances.
 - **Property references can be set only on the variant's own layers.** Setting them on a nested instance's sublayer throws ("Cannot set component property references on instance sublayer"). A nested instance's texts belong to its own component.
 - **Connecting a TEXT property re-applies the text as plain text.**
@@ -95,6 +96,7 @@ Found while preparing Ilumnia (2026-10-20). Each entry: what happens, and what t
 
 ## Prototype
 
+- **Reading a prototype:** `node.reactions` is a list of `{ trigger, actions }`. `trigger.type` is `ON_CLICK`, `ON_HOVER`, `ON_PRESS`, `MOUSE_ENTER`, `MOUSE_DOWN`, `AFTER_TIMEOUT` (its `timeout`) and others (a mouse trigger has a `delay`). Each action of `type: 'NODE'` has a `navigation` (`NAVIGATE`, `CHANGE_TO`, `OVERLAY`, `SWAP`, `SCROLL_TO`), a `destinationId` and a `transition`, `null` for Instant, else `{ type, duration, easing }`: `duration` in seconds, `easing.type` (`EASE_OUT`, `EASE_IN_AND_OUT`, `LINEAR`, `CUSTOM_CUBIC_BEZIER` with `easingFunctionCubicBezier { x1, y1, x2, y2 }`, the springs). REST names the same list `interactions`.
 - **A menu's toggle** (C16) is a reaction on the icon instance in each Mobile variant: Closed `ON_CLICK` → `CHANGE_TO` the `Menu=Open` variant (a `DISSOLVE` of 0.2 s reads well), and in the Open variant the close icon's `ON_CLICK` back to Closed. Set them on the instances inside the variants, never on a page's instance.
 - **Interactions are reactions.** `await node.setReactionsAsync([{ trigger: { type: 'MOUSE_ENTER', delay: 0 }, actions: [{ type: 'NODE', destinationId: <variant id>, navigation: 'CHANGE_TO', transition: { type: 'DISSOLVE', easing: { type: 'EASE_OUT' }, duration: 0.3 }, resetVideoPosition: false }] }])`; `[]` clears them. REST reads them back as `interactions`.
 - **`CHANGE_TO` needs the variants in one set first.** `setReactionsAsync` rejects a destination that is a component not yet combined with the source's ("destination … was rejected"): build the variants, `combineAsVariants`, then set each trigger's reaction (the kit's Tab switches, 2026-11-10).
