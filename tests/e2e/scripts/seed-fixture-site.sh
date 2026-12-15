@@ -127,6 +127,18 @@ FORM_PLACES="
 area-footer content start
 "
 
+# Two packages of the reference site's own design system are detached imports, its own components (no lock): they
+# validate against this site's Brand instead of waiting for theirs, and use these tokens, which the default Brand lacks.
+# The seed carries each over from the reference site's Brand file, so the presets' install takes them; a line retires
+# itself once its package is no longer in the checkout.
+SITE_TOKENS="
+home-nav spacing space-53
+home-nav spacing space-35
+home-pricing textStyles h4
+home-pricing textStyles relaxed
+home-pricing textStyles body-md-loose
+"
+
 #  < /dev/null: a ddev/craft command must never read the surrounding `while read` loop's own piped stdin —
 #  nested "echo ... | while read" loops lose sync and stop after one iteration the moment anything inside
 #  them touches that pipe.
@@ -136,11 +148,20 @@ ddev() { (cd "$SITE_ROOT" && command ddev "$@" < /dev/null); }
 # replace it, a preset of the site's own design system (fields-library-web's home imports and their button and link styles)
 # waits for its Brand («Brand not active») instead of failing css/export. Then the plugin's default Brand replaces
 # it, since a foundations load keeps the tokens the Brand already has: the fixtures' foundations then lie over the
-# default Brand alone, and a change to fields-library-web's Brand never moves what the specs measure here.
+# default Brand alone, and a change to fields-library-web's Brand never moves what the specs measure here. Only the
+# detached packages' tokens come over (SITE_TOKENS), as those packages do not wait for their Brand.
 echo "== setting the site's own Brand aside =="
 ddev craft fields-library/brand/save @root/fields-library/brands/site.json
 echo "== starting from the default Brand =="
 ddev craft fields-library/brand/save /var/www/html/storage/fields-library/brand-default.json --defaults
+carried="$(echo "$SITE_TOKENS" | while read -r handle kind slug; do
+  if [ -n "$handle" ] && [ -d "$SITE_ROOT/fields-library/components/$handle" ]; then echo "$kind/$slug"; fi
+done | tr '\n' ' ')"
+if [ -n "$carried" ]; then
+  echo "== carrying the detached packages' tokens: $carried=="
+  ddev exec php /var/www/html/plugins/fields-library/tests/e2e/scripts/carry-brand-tokens.php \
+    /var/www/html/fields-library/brands/site.json /var/www/html/storage/fields-library/brand-default.json $carried
+fi
 ddev craft fields-library/brand/load /var/www/html/storage/fields-library/brand-default.json
 
 echo "$FOUNDATIONS" | while read -r fileKey export; do
@@ -251,6 +272,11 @@ cp "$PLUGIN_ROOT/docs/internal/fixtures/e2e/templates/area.twig" "$SITE_ROOT/tem
 cp "$PLUGIN_ROOT/tests/e2e/fixtures/templates/library.twig" "$SITE_ROOT/templates/_fixture/library.twig"
 ddev exec php "/var/www/html/plugins/fields-library/tests/e2e/scripts/seed-fixture-content.php"
 
+# The version's shipped presets, as a site that updates installs them: what the specs read is what such a site gets,
+# not the presets the fixture's Project Config was last written with. Before css/export and the build, which take
+# their classes.
+echo "== installing the shipped presets =="
+ddev craft fields-library/presets/install
 ddev craft project-config/diff
 ddev craft fields-library/css/export
 ddev npm run build
