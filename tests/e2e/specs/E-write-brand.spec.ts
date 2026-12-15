@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, serveGoogleFonts, test, type Page } from '../test';
+import { expect, serveRemoteCopies, test, type Page } from '../test';
 import { pick } from '../select-menu';
 
 // Brand v2 save (docs/specs/P4-BRAND.md §5, §7), WRITES: it saves a brand change through the page, checks it
@@ -40,7 +40,7 @@ test.afterAll(async ({ browser }) => {
     return;
   }
   const page = await browser.newPage();
-  await serveGoogleFonts(page.context());
+  await serveRemoteCopies(page.context());
   await page.goto(PAGE);
   const data = await boot(page);
   const status = await page.evaluate(

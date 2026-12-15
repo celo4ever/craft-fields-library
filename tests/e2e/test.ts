@@ -6,37 +6,47 @@ import { test as base, type BrowserContext, type Route } from '@playwright/test'
 
 export * from '@playwright/test';
 
-// The fixture site's Brand loads its fonts from Google, as a customer's site does, and a page's load event waits for
-// them, so a stalled connection would hold every spec's page for minutes and fail it for the network's sake. Every
-// context answers Google Fonts from a copy on the disk instead, which fills itself the first time a file is fetched; a
-// file that is neither there nor reachable within 10 seconds is aborted, so the page loads with its fallback fonts and
-// a spec that watches failed resources says so.
+// Two things a page loads from the internet would fail a spec for the network's sake: the fixture site's Brand loads its
+// fonts from Google, as a customer's site does, and a page's load event waits for them, so a stalled connection holds
+// every spec's page for minutes; and the CP preview compiles a preset's classes in the browser with Tailwind's browser
+// build from jsdelivr, so a dropped one leaves a preview with none of its preset's looks. Every context answers both
+// from a copy on the disk instead, which fills itself the first time a file is fetched; a file that is neither there
+// nor reachable within 10 seconds is aborted, so the page loads without it and a spec that watches failed resources
+// says so.
 const GOOGLE_FONTS = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
-const COPY = fileURLToPath(new URL('./.cache/google-fonts/', import.meta.url));
-// What a font needs of the answer: its type, and the header that lets the page's origin use it.
+// The preview's script at the version PreviewController::TAILWIND_BROWSER names (tests/E2eSpecsTest.php holds the
+// two equal): a versioned file never changes, so the copy keeps it once.
+export const TAILWIND_BROWSER = 'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5';
+const COPY = fileURLToPath(new URL('./.cache/', import.meta.url));
+// What a font or a script needs of the answer: its type, and the header that lets the page's origin use it.
 const KEPT_HEADERS = ['content-type', 'access-control-allow-origin'];
 
 /**
  * @pre context belongs to a browser (not a persistent context's).
  * @post Every request of context to fonts.googleapis.com or fonts.gstatic.com is answered from the copy in
- *       tests/e2e/.cache/google-fonts/; a request it lacks is fetched and, answered 200, kept there first; one that can
- *       be neither is aborted. A stylesheet is kept per engine, since Google may write it for the browser that asks; a
- *       font file once.
+ *       tests/e2e/.cache/google-fonts/, and to TAILWIND_BROWSER from tests/e2e/.cache/tailwind/; a request the copy
+ *       lacks is fetched and, answered 200, kept there first; one that can be neither is aborted. A font stylesheet is
+ *       kept per engine, since Google may write it for the browser that asks; a font file and the script once.
  */
-export async function serveGoogleFonts(context: BrowserContext): Promise<void> {
+export async function serveRemoteCopies(context: BrowserContext): Promise<void> {
   const engine = context.browser()?.browserType().name() ?? '';
-  await context.route(GOOGLE_FONTS, (route) => answer(route, engine));
+  await context.route(GOOGLE_FONTS, (route) => {
+    const url = route.request().url();
+    return answer(route, 'google-fonts', url.startsWith('https://fonts.gstatic.com/') ? url : `${engine} ${url}`);
+  });
+  await context.route(TAILWIND_BROWSER, (route) => answer(route, 'tailwind', route.request().url()));
 }
 
 /**
- * @pre route is a request to Google Fonts made in the engine named engine.
+ * @pre route is a request serveRemoteCopies() answers; folder is its copy's folder under tests/e2e/.cache/; id says
+ *      which file it asks for.
  * @post It is fulfilled from the copy, or from the network (kept in the copy when 200), or aborted.
  */
-async function answer(route: Route, engine: string): Promise<void> {
+async function answer(route: Route, folder: string, id: string): Promise<void> {
   const url = route.request().url();
-  const key = createHash('sha1').update(url.startsWith('https://fonts.gstatic.com/') ? url : `${engine} ${url}`).digest('hex');
-  const body = join(COPY, `${key}.body`);
-  const head = join(COPY, `${key}.json`);
+  const key = createHash('sha1').update(id).digest('hex');
+  const body = join(COPY, folder, `${key}.body`);
+  const head = join(COPY, folder, `${key}.json`);
   if (existsSync(head)) {
     const { status, headers } = JSON.parse(readFileSync(head, 'utf8'));
     await route.fulfill({ status, headers, body: readFileSync(body) });
@@ -52,7 +62,7 @@ async function answer(route: Route, engine: string): Promise<void> {
   if (response.status() === 200) {
     const headers = Object.fromEntries(Object.entries(response.headers()).filter(([name]) => KEPT_HEADERS.includes(name)));
     // The head is written last, each file whole through a rename, so another worker never reads half an entry.
-    mkdirSync(COPY, { recursive: true });
+    mkdirSync(join(COPY, folder), { recursive: true });
     writeFileSync(`${body}.${process.pid}`, await response.body());
     renameSync(`${body}.${process.pid}`, body);
     writeFileSync(`${head}.${process.pid}`, JSON.stringify({ status: 200, headers, url }));
@@ -61,14 +71,14 @@ async function answer(route: Route, engine: string): Promise<void> {
   await route.fulfill({ response });
 }
 
-// Playwright's test, every context of it answering Google Fonts from the copy unless a spec sets googleFontsCopy to
-// false: one that measures what a visitor downloads, since the copy's stylesheet arrives uncompressed (no engine
-// decodes a fulfilled body's content-encoding), 35 KB where Google sends 1.4 KB.
-export const test = base.extend<{ googleFontsCopy: boolean }>({
-  googleFontsCopy: [true, { option: true }],
-  context: async ({ context, googleFontsCopy }, use) => {
-    if (googleFontsCopy) {
-      await serveGoogleFonts(context);
+// Playwright's test, every context of it answering Google Fonts and the preview's script from the copy unless a spec
+// sets remoteCopies to false: one that measures what a visitor downloads, since a copy arrives uncompressed (no engine
+// decodes a fulfilled body's content-encoding), the font stylesheet 35 KB where Google sends 1.4 KB.
+export const test = base.extend<{ remoteCopies: boolean }>({
+  remoteCopies: [true, { option: true }],
+  context: async ({ context, remoteCopies }, use) => {
+    if (remoteCopies) {
+      await serveRemoteCopies(context);
     }
     await use(context);
   },
