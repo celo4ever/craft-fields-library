@@ -60,9 +60,10 @@ final class FormFragment implements Fragment
             $node('input', 'Text field', 'input', 'form:control', ['initial' => ['focusRing' => 'outside']]),
             $node('textarea', 'Text area', 'textarea', 'form:control', ['controls' => ['+resize'], 'initial' => ['focusRing' => 'outside']]),
             $node('select', 'Select', 'select', 'form:control', ['initial' => ['focusRing' => 'outside']]),
-            // The forms plugin draws a choice's box at the top of its label, so the label takes no line height.
+            // The forms plugin draws a choice's box at the top of its label, so the label takes no line height; it may
+            // hide the choice's own control, so the option draws its focus ring (Option focus).
             $node('options', 'Options', 'div', 'form:layout', ['children' => [
-                $node('option', 'Option', 'label', 'form:text', ['controls' => ['-lineHeight']]),
+                $node('option', 'Option', 'label', 'form:option', ['controls' => ['-lineHeight'], 'initial' => ['focusRing' => 'outside']]),
             ]]),
             $node('error', 'Field error', 'div', 'form:text'),
         ]]);

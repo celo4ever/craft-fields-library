@@ -10,8 +10,8 @@ import { expect, test, type Page } from '../test';
 // focus (Focus inside), read on a FAQ item. The presets are the files of the plugin the fixture site runs, rendered by
 // the CP's preview from a POST (the editor's own render, which writes nothing); a style they refer to (a button's) is
 // the stored one, so run it with that plugin's presets installed (presets/install between db.sh snapshot and restore),
-// as a site that updates gets them. The forms provider's own controls, which no preset draws, are left to a later
-// change. READ-ONLY.
+// as a site that updates gets them. A checkbox or a radio the forms plugin hides is read on the label that draws it,
+// whose Option focus shows its focus, and a link in an option's text on itself. READ-ONLY.
 
 const here = dirname(fileURLToPath(import.meta.url));
 const plugin = resolve(here, '../../..');
@@ -60,10 +60,6 @@ async function servePreviews(page: Page, presets: Shipped[]): Promise<void> {
   });
 }
 
-// The forms provider's own controls inside a form's parts, with no node a preset styles: an option's radio or checkbox
-// and a link in its label. Their focus ring is left to a later change.
-const PROVIDER_CONTROLS = [/^form\/[^ ]+( \(forced colours\))? › form\.options <input> /, /^form\/[^ ]+( \(forced colours\))? › form\.option <a> /];
-
 type Stop = { name: string; style: string; width: number; offset: number; rest: string; clipped: string | null };
 
 /**
@@ -71,7 +67,8 @@ type Stop = { name: string; style: string; width: number; offset: number; rest: 
  * @post Tabs from the top of the document through every element the keyboard reaches (a scene's shadow root and an
  *       embedded frame left out, being their own documents) and returns, for each, its node and text, its outline
  *       once its transition is done, its outline style at rest (read once the focus has moved on), and the first
- *       ancestor that clips its outline, if any.
+ *       ancestor that clips its outline, if any; a control the forms plugin hides and draws on its label (a checkbox's
+ *       or a radio's clipped 1 px input) is read on that label.
  */
 async function tabThrough(page: Page, key: string): Promise<Stop[]> {
   await page.evaluate(() => {
@@ -101,16 +98,19 @@ async function tabThrough(page: Page, key: string): Promise<Stop[]> {
       if (el === null || el === document.body || el.hasAttribute('data-fl-h-focus-seen')) return { rest, stop: null, done: true };
       el.setAttribute('data-fl-h-focus-seen', '');
       if (el.tagName === 'IFRAME' || el.shadowRoot !== null) return { rest, stop: null, done: false };
-      el.setAttribute('data-fl-h-focus-last', '');
-      const style = getComputedStyle(el);
+      const hidden = el.getBoundingClientRect();
+      const label = (el as HTMLInputElement).labels?.[0];
+      const shown = label !== undefined && (hidden.width <= 1 || hidden.height <= 1) ? label : el;
+      shown.setAttribute('data-fl-h-focus-last', '');
+      const style = getComputedStyle(shown);
       const width = parseFloat(style.outlineWidth);
       const offset = parseFloat(style.outlineOffset);
       // A negative offset draws the ring inside the box: only what passes its edge can be clipped.
       const reach = style.outlineStyle === 'none' ? 0 : Math.max(0, offset + width);
-      const box = el.getBoundingClientRect();
+      const box = shown.getBoundingClientRect();
       const ring = { left: box.left - reach, right: box.right + reach, top: box.top - reach, bottom: box.bottom + reach };
       let clipped: string | null = null;
-      for (let a = el.parentElement; a !== null && clipped === null; a = a.parentElement) {
+      for (let a = shown.parentElement; a !== null && clipped === null; a = a.parentElement) {
         const s = getComputedStyle(a);
         const r = a.getBoundingClientRect();
         const inner = { left: r.left + parseFloat(s.borderLeftWidth), right: r.right - parseFloat(s.borderRightWidth), top: r.top + parseFloat(s.borderTopWidth), bottom: r.bottom - parseFloat(s.borderBottomWidth) };
@@ -119,8 +119,9 @@ async function tabThrough(page: Page, key: string): Promise<Stop[]> {
         if (x || y) clipped = a.closest('[data-fl-node]')?.getAttribute('data-fl-node') ?? a.tagName.toLowerCase();
       }
       const node = el.closest('[data-fl-node]')?.getAttribute('data-fl-node') ?? el.tagName.toLowerCase();
-      const text = (el.textContent ?? '').trim() || (el.getAttribute('aria-label') ?? '');
-      return { rest, stop: { name: `${node} <${el.tagName.toLowerCase()}> «${text.slice(0, 30)}»`, style: style.outlineStyle, width, offset, rest: '', clipped }, done: false };
+      const text = (el.textContent ?? '').trim() || (el.getAttribute('aria-label') ?? '') || (shown.textContent ?? '').trim();
+      const name = `${node} <${el.tagName.toLowerCase()}>${shown === el ? '' : ' › label'} «${text.slice(0, 30)}»`;
+      return { rest, stop: { name, style: style.outlineStyle, width, offset, rest: '', clipped }, done: false };
     });
     if (step.rest !== null && stops.length > 0) stops[stops.length - 1].rest = step.rest;
     if (step.done) break;
@@ -137,9 +138,6 @@ async function tabThrough(page: Page, key: string): Promise<Stop[]> {
 function faults(preset: string, stops: Stop[]): string[] {
   return stops.flatMap((stop) => {
     const where = `${preset} › ${stop.name}`;
-    if (PROVIDER_CONTROLS.some((pattern) => pattern.test(where))) {
-      return [];
-    }
     const out: string[] = [];
     if (stop.style !== 'solid' || stop.width < 2) out.push(`${where}: focus outline ${stop.style} ${stop.width}px`);
     if (stop.rest === 'solid') out.push(`${where}: the same outline at rest`);

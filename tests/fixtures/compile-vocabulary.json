@@ -15110,6 +15110,7 @@
                     "activeTab",
                     "focus",
                     "fieldFocus",
+                    "optionFocus",
                     "invalid",
                     "fieldInvalid",
                     "disabled",
@@ -15312,6 +15313,7 @@
                 "states": [
                     "focus",
                     "fieldFocus",
+                    "optionFocus",
                     "invalid",
                     "fieldInvalid",
                     "disabled",
@@ -15366,6 +15368,7 @@
                 "states": [
                     "focus",
                     "fieldFocus",
+                    "optionFocus",
                     "invalid",
                     "fieldInvalid",
                     "disabled",
@@ -15415,6 +15418,7 @@
                 "states": [
                     "focus",
                     "fieldFocus",
+                    "optionFocus",
                     "invalid",
                     "fieldInvalid",
                     "disabled",
@@ -25028,7 +25032,7 @@
                 "widget": "pills"
             }
         },
-        "hash": "6721ac6d5689d0ac119537efd13eb021efb0a770",
+        "hash": "8c3424e93d500ae149d4cb136211d1aa7c6fc315",
         "order": [
             "textStyle",
             "textSize",
@@ -25545,6 +25549,15 @@
                 "gap",
                 "gapX",
                 "gapY"
+            ],
+            "form:option": [
+                "textStyle",
+                "textSize",
+                "fontWeight",
+                "lineHeight",
+                "letterSpacing",
+                "textTransform",
+                "textColor"
             ],
             "form:text": [
                 "textStyle",
@@ -27419,6 +27432,11 @@
                 "key": "fieldFocus",
                 "label": "Field focus",
                 "prefix": "group-focus-within/field:"
+            },
+            {
+                "key": "optionFocus",
+                "label": "Option focus",
+                "prefix": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:"
             },
             {
                 "key": "invalid",
@@ -263991,6 +264009,50 @@
             "expected": "group-focus-within/field:outline-4"
         },
         {
+            "name": "outlineWidth=none@optionFocus",
+            "node": {
+                "style": {
+                    "outlineWidth": {
+                        "optionFocus": "none"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-0"
+        },
+        {
+            "name": "outlineWidth=thin@optionFocus",
+            "node": {
+                "style": {
+                    "outlineWidth": {
+                        "optionFocus": "thin"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-1"
+        },
+        {
+            "name": "outlineWidth=medium@optionFocus",
+            "node": {
+                "style": {
+                    "outlineWidth": {
+                        "optionFocus": "medium"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-2"
+        },
+        {
+            "name": "outlineWidth=thick@optionFocus",
+            "node": {
+                "style": {
+                    "outlineWidth": {
+                        "optionFocus": "thick"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-4"
+        },
+        {
             "name": "outlineWidth=none@invalid",
             "node": {
                 "style": {
@@ -264319,6 +264381,83 @@
                 }
             },
             "expected": "group-focus-within/field:outline-offset-4"
+        },
+        {
+            "name": "outlineInset=none@optionFocus",
+            "node": {
+                "style": {
+                    "outlineInset": {
+                        "optionFocus": "none"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-offset-0"
+        },
+        {
+            "name": "outlineInset=thin@optionFocus",
+            "node": {
+                "style": {
+                    "outlineInset": {
+                        "optionFocus": "thin"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:-outline-offset-1"
+        },
+        {
+            "name": "outlineInset=medium@optionFocus",
+            "node": {
+                "style": {
+                    "outlineInset": {
+                        "optionFocus": "medium"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:-outline-offset-2"
+        },
+        {
+            "name": "outlineInset=thick@optionFocus",
+            "node": {
+                "style": {
+                    "outlineInset": {
+                        "optionFocus": "thick"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:-outline-offset-4"
+        },
+        {
+            "name": "outlineInset=out-thin@optionFocus",
+            "node": {
+                "style": {
+                    "outlineInset": {
+                        "optionFocus": "out-thin"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-offset-1"
+        },
+        {
+            "name": "outlineInset=out-medium@optionFocus",
+            "node": {
+                "style": {
+                    "outlineInset": {
+                        "optionFocus": "out-medium"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-offset-2"
+        },
+        {
+            "name": "outlineInset=out-thick@optionFocus",
+            "node": {
+                "style": {
+                    "outlineInset": {
+                        "optionFocus": "out-thick"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-offset-4"
         },
         {
             "name": "outlineInset=none@invalid",
@@ -269467,6 +269606,446 @@
                 }
             },
             "expected": "group-focus-within/field:outline-transparent"
+        },
+        {
+            "name": "outlineColor=white@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "white"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-white"
+        },
+        {
+            "name": "outlineColor=black@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "black"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-black"
+        },
+        {
+            "name": "outlineColor=primary-50@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "primary-50"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-primary-50)]"
+        },
+        {
+            "name": "outlineColor=primary-100@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "primary-100"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-primary-100)]"
+        },
+        {
+            "name": "outlineColor=primary-200@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "primary-200"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-primary-200)]"
+        },
+        {
+            "name": "outlineColor=primary-300@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "primary-300"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-primary-300)]"
+        },
+        {
+            "name": "outlineColor=primary-400@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "primary-400"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-primary-400)]"
+        },
+        {
+            "name": "outlineColor=primary-500@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "primary-500"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-primary-500)]"
+        },
+        {
+            "name": "outlineColor=primary-600@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "primary-600"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-primary-600)]"
+        },
+        {
+            "name": "outlineColor=primary-700@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "primary-700"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-primary-700)]"
+        },
+        {
+            "name": "outlineColor=primary-800@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "primary-800"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-primary-800)]"
+        },
+        {
+            "name": "outlineColor=primary-900@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "primary-900"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-primary-900)]"
+        },
+        {
+            "name": "outlineColor=secondary-50@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "secondary-50"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-secondary-50)]"
+        },
+        {
+            "name": "outlineColor=secondary-100@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "secondary-100"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-secondary-100)]"
+        },
+        {
+            "name": "outlineColor=secondary-200@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "secondary-200"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-secondary-200)]"
+        },
+        {
+            "name": "outlineColor=secondary-300@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "secondary-300"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-secondary-300)]"
+        },
+        {
+            "name": "outlineColor=secondary-400@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "secondary-400"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-secondary-400)]"
+        },
+        {
+            "name": "outlineColor=secondary-500@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "secondary-500"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-secondary-500)]"
+        },
+        {
+            "name": "outlineColor=secondary-600@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "secondary-600"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-secondary-600)]"
+        },
+        {
+            "name": "outlineColor=secondary-700@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "secondary-700"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-secondary-700)]"
+        },
+        {
+            "name": "outlineColor=secondary-800@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "secondary-800"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-secondary-800)]"
+        },
+        {
+            "name": "outlineColor=secondary-900@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "secondary-900"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-secondary-900)]"
+        },
+        {
+            "name": "outlineColor=neutral-50@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "neutral-50"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-neutral-50)]"
+        },
+        {
+            "name": "outlineColor=neutral-100@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "neutral-100"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-neutral-100)]"
+        },
+        {
+            "name": "outlineColor=neutral-200@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "neutral-200"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-neutral-200)]"
+        },
+        {
+            "name": "outlineColor=neutral-300@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "neutral-300"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-neutral-300)]"
+        },
+        {
+            "name": "outlineColor=neutral-400@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "neutral-400"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-neutral-400)]"
+        },
+        {
+            "name": "outlineColor=neutral-500@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "neutral-500"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-neutral-500)]"
+        },
+        {
+            "name": "outlineColor=neutral-600@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "neutral-600"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-neutral-600)]"
+        },
+        {
+            "name": "outlineColor=neutral-700@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "neutral-700"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-neutral-700)]"
+        },
+        {
+            "name": "outlineColor=neutral-800@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "neutral-800"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-neutral-800)]"
+        },
+        {
+            "name": "outlineColor=neutral-900@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "neutral-900"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-neutral-900)]"
+        },
+        {
+            "name": "outlineColor=ink-strong@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "ink-strong"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-ink-strong)]"
+        },
+        {
+            "name": "outlineColor=ink@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "ink"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-ink)]"
+        },
+        {
+            "name": "outlineColor=ink-body@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "ink-body"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-ink-body)]"
+        },
+        {
+            "name": "outlineColor=ink-soft@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "ink-soft"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-ink-soft)]"
+        },
+        {
+            "name": "outlineColor=ink-muted@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "ink-muted"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-ink-muted)]"
+        },
+        {
+            "name": "outlineColor=ink-accent@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "ink-accent"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-ink-accent)]"
+        },
+        {
+            "name": "outlineColor=ink-accent-strong@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "ink-accent-strong"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[var(--fl-ink-accent-strong)]"
+        },
+        {
+            "name": "outlineColor=transparent@optionFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "optionFocus": "transparent"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-transparent"
         },
         {
             "name": "outlineColor=white@invalid",
@@ -279532,6 +280111,61 @@
                 }
             },
             "expected": "group-focus-within/field:outline-none"
+        },
+        {
+            "name": "outlineStyle=solid@optionFocus",
+            "node": {
+                "style": {
+                    "outlineStyle": {
+                        "optionFocus": "solid"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-solid"
+        },
+        {
+            "name": "outlineStyle=dashed@optionFocus",
+            "node": {
+                "style": {
+                    "outlineStyle": {
+                        "optionFocus": "dashed"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-dashed"
+        },
+        {
+            "name": "outlineStyle=dotted@optionFocus",
+            "node": {
+                "style": {
+                    "outlineStyle": {
+                        "optionFocus": "dotted"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-dotted"
+        },
+        {
+            "name": "outlineStyle=hidden@optionFocus",
+            "node": {
+                "style": {
+                    "outlineStyle": {
+                        "optionFocus": "hidden"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-hidden"
+        },
+        {
+            "name": "outlineStyle=none@optionFocus",
+            "node": {
+                "style": {
+                    "outlineStyle": {
+                        "optionFocus": "none"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-none"
         },
         {
             "name": "outlineStyle=solid@invalid",
@@ -342795,6 +343429,17 @@
             "expected": "group-focus-within/field:outline-[547px]"
         },
         {
+            "name": "custom: outlineWidth=547px@optionFocus",
+            "node": {
+                "style": {
+                    "outlineWidth": {
+                        "optionFocus": "547px"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[547px]"
+        },
+        {
             "name": "custom: outlineWidth=547px@invalid",
             "node": {
                 "style": {
@@ -342899,6 +343544,17 @@
                 }
             },
             "expected": "group-focus-within/field:-outline-offset-[547px]"
+        },
+        {
+            "name": "custom: outlineInset=547px@optionFocus",
+            "node": {
+                "style": {
+                    "outlineInset": {
+                        "optionFocus": "547px"
+                    }
+                }
+            },
+            "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:-outline-offset-[547px]"
         },
         {
             "name": "custom: outlineInset=547px@invalid",

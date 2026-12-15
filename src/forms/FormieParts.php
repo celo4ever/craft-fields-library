@@ -77,7 +77,9 @@ final class FormieParts
     // Post: returns the theme config of $parts: every slot of a part with classes takes them (after Formie's own for a
     //       MIRRORED slot) and, for a PLUGIN_LEADING part whose classes carry a Brand text style, fl-plugin-leading,
     //       and its attributes when it takes them; a slot with neither is left out, but rowSubmitButton, which always
-    //       takes the hook data-fl-form-inline (FormieTheme::styles() lines it up once the runtime has placed it)
+    //       takes the hook data-fl-form-inline (FormieTheme::styles() lines it up once the runtime has placed it), and
+    //       each CHOICE_TYPES field's fieldInput, which always takes FormProvider::CHOICE_MARK (Formie renders it just
+    //       before the option's label, fieldOptionLabel)
     public static function themeConfig(array $parts): array
     {
         $config = [];
@@ -101,6 +103,9 @@ final class FormieParts
             }
         }
         $config['rowSubmitButton'] = ($config['rowSubmitButton'] ?? []) + ['data-fl-form-inline' => true];
+        foreach (self::CHOICE_TYPES as $type) {
+            $config[$type]['fieldInput'] = ($config[$type]['fieldInput'] ?? []) + [FormProvider::CHOICE_MARK => true];
+        }
 
         return $config;
     }

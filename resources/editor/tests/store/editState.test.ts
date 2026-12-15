@@ -105,6 +105,7 @@ describe('stateTabs and tabOf', () => {
           { state: 'styleFocus', label: 'The element' },
           { state: 'focusInside', label: 'Something inside' },
           { state: 'fieldFocus', label: 'Its field' },
+          { state: 'optionFocus', label: 'Its control' },
         ],
       },
       {
@@ -194,6 +195,7 @@ describe('stateTabs and tabOf', () => {
       ['styleFocus', 'Style focus', ['Style focus']],
       ['focusInside', 'Focus inside', ['Focus inside']],
       ['fieldFocus', 'Field focus', ['Field focus']],
+      ['optionFocus', 'Option focus', ['Option focus']],
       ['invalid', 'Error', ['Error']],
       ['fieldInvalid', 'Field error', ['Field error']],
       ['disabled', 'Disabled', ['Disabled']],

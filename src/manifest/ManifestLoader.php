@@ -867,7 +867,7 @@ final class ManifestLoader
             'profile' => $profile,
             'controls' => is_array($spec['controls'] ?? null) ? array_values($spec['controls']) : null,
             'hidden' => $this->bool($spec['hidden'] ?? false, "{$path}.hidden"),
-            'initial' => $this->initial($spec['initial'] ?? null, $allowed, $tag !== null && Registry::takesControlState('focus', (string) $profile, $tag, ($spec['focusable'] ?? false) === true), "{$path}.initial"),
+            'initial' => $this->initial($spec['initial'] ?? null, $allowed, self::ringState($tag, $profile, $spec), "{$path}.initial"),
             'background' => $this->bool($spec['background'] ?? false, "{$path}.background"),
             'item' => $this->bool($spec['item'] ?? false, "{$path}.item"),
             'field' => $this->bool($spec['field'] ?? false, "{$path}.field"),
@@ -883,13 +883,14 @@ final class ManifestLoader
         ];
     }
 
-    // Pre:  $allowed are the node's allowed groups; $focusable says whether a visitor can focus the node
+    // Pre:  $allowed are the node's allowed groups; $ringState is the state its focus ring answers (ringState()), null
+    //       when it draws none
     // Post: returns null for null, else ['style' => the style map in canonical form, 'extra' => the extra
-    //       tokens or null]: what a new preset starts with on the node, its focusRing's values set in the focus state;
-    //       records errors for a focusRing that is not a ring's name or is on a node no visitor can focus
+    //       tokens or null]: what a new preset starts with on the node, its focusRing's values set in $ringState;
+    //       records errors for a focusRing that is not a ring's name or is on a node that draws no ring
     //       (invalid_value), a group the node does not allow (disallowed_group) and a value the registry rejects
     //       (invalid_value)
-    private function initial(mixed $spec, array $allowed, bool $focusable, string $path): ?array
+    private function initial(mixed $spec, array $allowed, ?string $ringState, string $path): ?array
     {
         if ($spec === null) {
             return null;
@@ -905,12 +906,12 @@ final class ManifestLoader
         $ring = $spec['focusRing'] ?? null;
         if ($ring !== null && (!is_string($ring) || !isset(Registry::FOCUS_RING[$ring]))) {
             $this->error("{$path}.focusRing", 'invalid_value', "Expected 'outside' or 'inside'.");
-        } elseif ($ring !== null && !$focusable) {
-            $this->error("{$path}.focusRing", 'invalid_value', 'A focus ring is for a node a visitor can focus: a link, a button or a node marked focusable.');
+        } elseif ($ring !== null && $ringState === null) {
+            $this->error("{$path}.focusRing", 'invalid_value', 'A focus ring is for a node a visitor can focus: a link, a button, a node marked focusable or a form option.');
         } elseif ($ring !== null) {
             foreach (Registry::FOCUS_RING[$ring] as $group => $value) {
                 $own = $style[$group] ?? [];
-                $style[$group] = (is_array($own) ? $own : ['base' => $own]) + ['focus' => $value];
+                $style[$group] = (is_array($own) ? $own : ['base' => $own]) + [$ringState => $value];
             }
         }
         foreach (array_keys($style) as $group) {
@@ -1042,10 +1043,26 @@ final class ManifestLoader
             return [$profile, []];
         }
 
-        $focusable = $tag !== null && Registry::takesControlState('focus', (string) $profile, $tag, ($spec['focusable'] ?? false) === true);
-        $ring = $focusable ? array_filter(Registry::FOCUS_RING_GROUPS, fn (string $g): bool => $this->registry->group($g) !== null) : [];
+        $ring = self::ringState($tag, $profile, $spec) !== null ? array_filter(Registry::FOCUS_RING_GROUPS, fn (string $g): bool => $this->registry->group($g) !== null) : [];
 
         return [$profile, array_values(array_unique([...$allowed, ...$ring, ...$this->registry->universalGroups()]))];
+    }
+
+    // Pre:  $tag is the node's validated tag (null if invalid); $profile its profile name or null; $spec the raw node
+    // Post: returns the state the node's focus ring answers: 'focus' for a node a visitor can focus, 'optionFocus' for a
+    //       form option, whose own control the forms plugin may hide; null for a node that draws no ring
+    private static function ringState(?string $tag, ?string $profile, array $spec): ?string
+    {
+        if ($tag === null) {
+            return null;
+        }
+        foreach (['focus', 'optionFocus'] as $state) {
+            if (Registry::takesControlState($state, (string) $profile, $tag, ($spec['focusable'] ?? false) === true)) {
+                return $state;
+            }
+        }
+
+        return null;
     }
 
     // Pre:  $samples are the normalized samples

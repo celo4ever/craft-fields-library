@@ -12,10 +12,12 @@ import type { Settings } from '../types/settings';
 
 /**
  * A control's own states, each with the profiles whose nodes may use it (`Registry::CONTROL_STATES`): the form
- * states, a button's or a link's pressed look, and a carousel dot's current slide (docs/specs/CAROUSEL.md).
+ * states, a form option's look while its own control has the keyboard focus, a button's or a link's pressed look, and
+ * a carousel dot's current slide (docs/specs/CAROUSEL.md).
  */
 export const CONTROL_STATES: Readonly<Record<string, ReadonlyArray<string>>> = Object.freeze({
   focus: Object.freeze(['form:control', 'button', 'link', 'tag:a', 'tag:button']),
+  optionFocus: Object.freeze(['form:option']),
   invalid: Object.freeze(['form:control']),
   disabled: Object.freeze(['form:control', 'button', 'link', 'tag:a', 'tag:button']),
   pressed: Object.freeze(['button', 'link', 'tag:a', 'tag:button', 'carousel:viewport']),

@@ -292,6 +292,8 @@ $padding = ['paddingAll', 'paddingX', 'paddingY', 'paddingTop', 'paddingRight', 
 $profiles['form:layout'] = ['gap', 'gapX', 'gapY'];
 $profiles['form:buttons'] = ['alignSelf', 'justifyContent', 'paddingTop', 'marginTop'];
 $profiles['form:text'] = ['textStyle', 'textSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'textTransform', 'textColor'];
+// An option is a text whose own control the forms plugin may hide: it takes the control's focus ring (Option focus).
+$profiles['form:option'] = $profiles['form:text'];
 $profiles['form:control'] = [
     'textStyle', 'textSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'textColor', 'placeholderColor', 'caretColor', 'bgColor', ...$padding, ...$sides,
     'boxShadow', 'outlineWidth', 'outlineInset', 'outlineColor', 'minHeight', 'opacity', 'transition', 'transitionDuration', 'transitionEase', 'transitionDelay',
