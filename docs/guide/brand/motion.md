@@ -6,7 +6,7 @@ The Brand holds the motions a preset can give an element, as it holds the colour
 
 The **Timing** card at the top of the **Motion** tab holds the durations and curves your site moves at. A preset's transition, and a motion, can follow one of these tokens instead of a number of their own. Change a token here, and everything that follows it changes with it.
 
-- **Fast** is for what a person starts, such as a hover, a press or a focus ring. The library's value is 120 ms.
+- **Fast** is for what a person starts, such as a hover or a press. The library's value is 120 ms. A focus ring takes no timing: it appears at once.
 - **Base** is for a change of state, such as a tab becoming active or a panel opening. The library's value is 220 ms.
 - **Slow** is for something that appears, such as an entrance. The library's value is 450 ms.
 - **Ease out** and **Ease in and out** are the two curves. **Ease out** starts quickly and settles into place, `cubic-bezier(0.22, 1, 0.36, 1)` in the library, for what appears or answers a person. **Ease in and out** speeds up and slows down evenly, `cubic-bezier(0.65, 0, 0.35, 1)`, for what moves from one place to another, such as a tab's underline.
