@@ -66,10 +66,18 @@ recreate() {
   mkdir -p "$root/.made" "$dir" && echo "$dir" >"$marker"
 }
 
+# A file this script writes on the host reaches the container only once Mutagen syncs it (DDEV's default on macOS),
+# which can take seconds while the container's own writes sync back, as a create-project's vendor: each host write a
+# container command reads next is synced first. Where Mutagen is off, `ddev mutagen sync` says so and exits 0.
+synced() { ddev mutagen sync; }
+
 # Composer's create-project without the project's scripts: its post-create `craft install` asks for an account, which
 # craft_install gives; its other script only copies .env.example.dev, which env-file does.
 ddev_config() { ddev config --project-name="$site" --project-type=craftcms --docroot=web --php-version="$1" --database="$2" --nodejs-version=26; }
-env_lines() { printf '\nLOCAL_ASSETS_URL="@web/uploads"\nLOCAL_ASSETS_PATH="@webroot/uploads"\n' >>.env; }
+# .env comes from the container (create-project's .env.example.dev, the keys setup/keys writes) and is then written on the
+# host, so it is synced before each host write as well as after.
+env_file() { synced && cp -n .env.example.dev .env && synced; }
+env_lines() { synced && printf '\nLOCAL_ASSETS_URL="@web/uploads"\nLOCAL_ASSETS_PATH="@webroot/uploads"\n' >>.env && synced; }
 craft_install() {
   local password
   password="$(openssl rand -base64 18)"
@@ -78,7 +86,7 @@ craft_install() {
 }
 # The candidate as a customer's Composer sees a package: its archive, copied (not linked) into vendor.
 archive() {
-  rm -rf .fl-archive && mkdir .fl-archive && git -C "$plugin" archive "$sha" | tar -x -C .fl-archive &&
+  rm -rf .fl-archive && mkdir .fl-archive && git -C "$plugin" archive "$sha" | tar -x -C .fl-archive && synced &&
     ddev composer config repositories.fields-library \
       '{"type": "path", "url": ".fl-archive", "options": {"symlink": false, "versions": {"celo4ever/craft-fields-library": "dev-candidate"}}}'
 }
@@ -91,7 +99,7 @@ craft_lowest() {
 }
 # Before the plugins, as a multilingual project does: the plugin's install enables its sections on the sites that exist.
 add_sites() {
-  cp "$plugin/bin/test-sites-sites.php" .fl-test-sites.php && ddev exec php .fl-test-sites.php "$@" &&
+  cp "$plugin/bin/test-sites-sites.php" .fl-test-sites.php && synced && ddev exec php .fl-test-sites.php "$@" &&
     ddev craft project-config/write
 }
 install_plugins() {
@@ -121,7 +129,7 @@ smoke() {
 }
 content() {
   local status
-  cp "$plugin/bin/test-sites-content.php" .fl-test-content.php &&
+  cp "$plugin/bin/test-sites-content.php" .fl-test-content.php && synced &&
     ddev exec php .fl-test-content.php >"$logs/content.json"; status=$?
   cat "$logs/content.json"
   [ "$status" = 0 ]
@@ -142,7 +150,7 @@ build() {
   step recreate recreate || return 1
   cd "$dir" || return 1
   step ddev-config ddev_config "$php" "$database" && step ddev-start ddev start -y &&
-    step craft-project ddev composer create-project craftcms/craft --no-interaction --no-scripts && step env-file cp -n .env.example.dev .env &&
+    step craft-project ddev composer create-project craftcms/craft --no-interaction --no-scripts && step env-file env_file &&
     { [ "$craft" != lowest ] || step craft-lowest craft_lowest; } && step craft-version ddev composer show craftcms/cms &&
     step craft-keys ddev craft setup/keys --interactive=0 && step env env_lines && step craft-install craft_install &&
     { [ ${#languages[@]} = 0 ] || step sites add_sites "${languages[@]}"; } || return 1
