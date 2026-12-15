@@ -83,6 +83,13 @@ it('previews the form its form sample names, which the form node is', function (
         ->and(fl_form()->node('default', 'form.input')['sample'])->toBeNull();
 });
 
+it('rings an option while its control or a link in its text has the keyboard focus, from a new preset on, and no label', function () {
+    expect(fl_form()->node('default', 'form.option')['profile'])->toBe('form:option')
+        ->and(fl_form()->allowedGroups('default', 'form.option'))->toBe(fl_mf_focusable(['textStyle', 'textSize', 'fontWeight', 'letterSpacing', 'textTransform', 'textColor']))
+        ->and(fl_form()->initialSettings('default')['nodes']['form.option'] ?? null)->toBe(['style' => fl_mf_ring('outside', 'optionFocus')])
+        ->and(fl_form()->allowedGroups('default', 'form.label'))->not->toContain('outlineStyle');
+});
+
 it('previews its placeholders, the form by a handle the preview never renders', function () {
     expect(fl_mf_placeholders(fl_form()))->toBe([
         'heading.title' => 'Get in touch',

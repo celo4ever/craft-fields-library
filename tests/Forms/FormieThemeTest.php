@@ -16,6 +16,20 @@ function fl_formie_theme_css(): string
     return (string) file_get_contents(dirname(__DIR__, 2) . '/vendor/verbb/formie/src/web/assets/frontend/dist/css/formie-theme.css');
 }
 
+// Pre:  none
+// Post: returns the theme config every render passes: the Brand's variables on the form, the inline submit's hook, and
+//       the mark on each checkbox's, radio's and agree field's own control, which its option's Option focus follows
+function fl_ft_config(): array
+{
+    return [
+        'form' => ['cssVars' => FormieTheme::cssVars()],
+        'rowSubmitButton' => ['data-fl-form-inline' => true],
+        'checkboxes' => ['fieldInput' => ['data-fl-choice' => true]],
+        'radioButtons' => ['fieldInput' => ['data-fl-choice' => true]],
+        'agree' => ['fieldInput' => ['data-fl-choice' => true]],
+    ];
+}
+
 describe('FormieTheme', function () {
     it('sets only variables that Formie\'s installed theme declares or reads', function () {
         $css = fl_formie_theme_css();
@@ -204,13 +218,13 @@ describe('FormieProvider::renderOptions', function () {
             ->and($css)->toContain('--formie-color-heading:var(--formie-neutral-900)', '--formie-color-text:var(--formie-neutral-700)', '--formie-color-text-muted:var(--formie-neutral-600)');
     });
 
-    it('passes the Brand as the form slot\'s cssVars on every render, and the inline submit\'s hook', function () {
-        expect(FormieProvider::renderOptions(false))->toBe(['themeConfig' => ['form' => ['cssVars' => FormieTheme::cssVars()], 'rowSubmitButton' => ['data-fl-form-inline' => true]]]);
+    it('passes the Brand as the form slot\'s cssVars on every render, the inline submit\'s hook and each choice\'s mark', function () {
+        expect(FormieProvider::renderOptions(false))->toBe(['themeConfig' => fl_ft_config()]);
     });
 
     it('carries the stylesheets beside the form and no script for the preview', function () {
         expect(FormieProvider::renderOptions(true))->toBe([
-            'themeConfig' => ['form' => ['cssVars' => FormieTheme::cssVars()], 'rowSubmitButton' => ['data-fl-form-inline' => true]],
+            'themeConfig' => fl_ft_config(),
             'outputCssLocation' => 'inside-form',
             'outputJs' => false,
         ]);

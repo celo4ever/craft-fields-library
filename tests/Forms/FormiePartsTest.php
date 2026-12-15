@@ -150,7 +150,30 @@ describe('FormieParts', function () {
             ->and($config['dropdown'])->toBe(['fieldInput' => ['class' => 'rounded-none']])
             ->and($config['addressCountry']['fieldInput'])->toBe(['class' => 'rounded-none'])
             ->and($config)->not->toHaveKey('fieldRequired')
-            ->and(FormieParts::themeConfig([]))->toBe(['rowSubmitButton' => ['data-fl-form-inline' => true]]);
+            ->and(FormieParts::themeConfig([]))->toBe([
+                'rowSubmitButton' => ['data-fl-form-inline' => true],
+                'checkboxes' => ['fieldInput' => ['data-fl-choice' => true]],
+                'radioButtons' => ['fieldInput' => ['data-fl-choice' => true]],
+                'agree' => ['fieldInput' => ['data-fl-choice' => true]],
+            ]);
+    });
+
+    it('marks a choice\'s own control, which Formie renders right before the option\'s label, whatever the preset styles', function () {
+        $config = FormieParts::themeConfig(['option' => ['classes' => 'fl-text-body-sm', 'attributes' => ['data-fl-node' => 'form.option']]]);
+
+        foreach (FormieParts::CHOICE_TYPES as $type) {
+            expect($config[$type]['fieldInput'])->toBe([FormProvider::CHOICE_MARK => true], $type)
+                ->and($config[$type]['fieldOptionLabel'])->toBe(['class' => 'fl-text-body-sm fl-plugin-leading', 'data-fl-node' => 'form.option'], $type);
+        }
+        // The option's look under Option focus reads the control just before it (FormProvider::CHOICE_MARK): in each of
+        // Formie's choice templates (radioButtons' is radio.html), every option holds its control, then its label.
+        foreach (['radio', 'checkboxes', 'agree'] as $template) {
+            $source = (string) file_get_contents(fl_fp_formie() . "/templates/_special/form-template/fields/{$template}.html");
+            $options = preg_match_all("/\\{%\\s*fieldtag 'fieldOption'\\s*%\\}/", $source);
+            $ordered = preg_match_all("/\\{%\\s*fieldtag 'fieldOption'\\s*%\\}\\s*\\{\\{\\s*fieldtag\\('fieldInput'(?:,\\s*\\{[^}]*\\})?\\)\\s*\\}\\}\\s*\\{%\\s*fieldtag 'fieldOptionLabel'\\s*%\\}/", $source);
+            expect($options)->toBeGreaterThan(0, $template)
+                ->and($ordered)->toBe($options, $template);
+        }
     });
 
     it('marks the inline submit for the runtime to line up with its field, whether or not the preset styles it', function () {
@@ -192,7 +215,7 @@ describe('FormieParts', function () {
     it('merges the parts\' slots beside the Brand on the form slot', function () {
         $options = FormieProvider::renderOptions(false, ['submit' => ['classes' => 'px-6', 'attributes' => []]]);
 
-        expect(array_keys($options['themeConfig']))->toBe(['form', 'submitButton', 'rowSubmitButton'])
+        expect(array_keys($options['themeConfig']))->toBe(['form', 'submitButton', 'rowSubmitButton', 'checkboxes', 'radioButtons', 'agree'])
             ->and($options['themeConfig']['submitButton'])->toBe(['class' => 'px-6'])
             ->and($options['themeConfig']['form'])->toHaveKey('cssVars');
     });

@@ -166,12 +166,13 @@ function fl_mf_focusable(array $groups): array
     return fl_mf_with_universal([...$groups, ...Registry::FOCUS_RING_GROUPS]);
 }
 
-// Pre:  $ring is a key of Registry::FOCUS_RING
-// Post: returns that focus ring as a node's initial style holds it: each of its values in the focus state, in the
-//       registry's order as ManifestLoader normalizes it
-function fl_mf_ring(string $ring = 'outside'): array
+// Pre:  $ring is a key of Registry::FOCUS_RING; $state is the state the node's ring answers (focus, or optionFocus for
+//       a form option)
+// Post: returns that focus ring as a node's initial style holds it: each of its values in $state, in the registry's
+//       order as ManifestLoader normalizes it
+function fl_mf_ring(string $ring = 'outside', string $state = 'focus'): array
 {
-    return (new Normalizer(fl_mf_registry()))->normalizeStyle(array_map(static fn (string $value): array => ['focus' => $value], Registry::FOCUS_RING[$ring]));
+    return (new Normalizer(fl_mf_registry()))->normalizeStyle(array_map(static fn (string $value): array => [$state => $value], Registry::FOCUS_RING[$ring]));
 }
 
 // Pre:  src/components/<component>/presets/<handle>.json exists

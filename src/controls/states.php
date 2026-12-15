@@ -16,6 +16,11 @@
 //
 // Pressed is a button's or a link's look while the pointer holds it down (:active), such as a carousel control's.
 //
+// Option focus is a form option's look while the keyboard focus is on its own control, which a forms plugin may draw on
+// the option and hide (Formie's checkbox and radio), or on a link inside its text: the adapter marks that control
+// (FormProvider::CHOICE_MARK) and renders it just before the option, so the option can show the focus the control cannot.
+// Like Focus, it follows the keyboard alone (:focus-visible).
+//
 // Item focus and Style focus are the keyboard's twins of Item hover and Style hover (the motion standard: every hover look
 // has a focus look of the same care): Item focus applies while the item around the node, or anything inside it, has the
 // focus (:focus-within, so a card whose link is focused shows its hover look, and an item that is itself the button too);
@@ -53,6 +58,7 @@ return [
     ['key' => 'styleFocus', 'prefix' => 'group-focus-visible/style:', 'label' => 'Style focus'],
     ['key' => 'focusInside', 'prefix' => 'focus-within:', 'label' => 'Focus inside'],
     ['key' => 'fieldFocus', 'prefix' => 'group-focus-within/field:', 'label' => 'Field focus'],
+    ['key' => 'optionFocus', 'prefix' => '[[data-fl-choice]:focus-visible+&,&_:focus-visible]:', 'label' => 'Option focus'],
     ['key' => 'invalid', 'prefix' => 'aria-[invalid=true]:', 'label' => 'Error'],
     ['key' => 'fieldInvalid', 'prefix' => 'group-has-[[aria-invalid=true]]/field:', 'label' => 'Field error'],
     ['key' => 'disabled', 'prefix' => 'disabled:', 'label' => 'Disabled'],

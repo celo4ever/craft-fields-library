@@ -138,6 +138,11 @@ it('has none of the 2.6.0 newsletter\'s ids, and starts a new preset with the va
         ]]);
 });
 
+it('rings a form option of the footer with a form as the Form module does', function () {
+    expect(fl_footer()->node('form', 'form.option')['profile'])->toBe('form:option')
+        ->and(fl_footer()->initialSettings('form')['nodes']['form.option'] ?? null)->toBe(['style' => fl_mf_ring('outside', 'optionFocus')]);
+});
+
 it('curates the social icon controls, the colour hovers being states of their groups', function () {
     expect(fl_footer()->allowedGroups('default', 'socialIcon'))->toBe(fl_mf_focusable([
         'containerDisplay', 'textColor', 'bgColor', 'borderRadius', 'borderWidth', 'borderColor', 'hoverEffect', 'imageWidth', 'imageHeight',

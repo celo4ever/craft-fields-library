@@ -68,10 +68,12 @@ final class Registry
 
     // A control's own states, each for the node profiles that draw such a control: the form states
     // (docs/integrations/FORMS-PRESET-LOOK.md), the keyboard focus and the disabled look of a form control, a button or
-    // a link, the invalid look of a form control; the pressed look of a button, a link or a carousel's viewport, which
-    // the visitor drags; and a carousel dot's current slide (docs/specs/CAROUSEL.md).
+    // a link, the invalid look of a form control; a form option's look while its own control has the keyboard focus;
+    // the pressed look of a button, a link or a carousel's viewport, which the visitor drags; and a carousel dot's
+    // current slide (docs/specs/CAROUSEL.md).
     public const CONTROL_STATES = [
         'focus' => ['form:control', 'button', 'link', 'tag:a', 'tag:button'],
+        'optionFocus' => ['form:option'],
         'invalid' => ['form:control'],
         'disabled' => ['form:control', 'button', 'link', 'tag:a', 'tag:button'],
         'pressed' => ['button', 'link', 'tag:a', 'tag:button', 'carousel:viewport'],
@@ -130,7 +132,7 @@ final class Registry
     // The states the keyboard focus sets (states.php: each a focus-visible or focus-within mark). A focus indicator shows
     // at once, at its full size and in its colour (the motion standard), so a focus ring's colour fades in none of them
     // (groups/border.php, outlineColor's animatesIn).
-    public const FOCUS_STATES = ['focus', 'itemFocus', 'styleFocus', 'focusInside', 'fieldFocus'];
+    public const FOCUS_STATES = ['focus', 'itemFocus', 'styleFocus', 'focusInside', 'fieldFocus', 'optionFocus'];
 
     // The states whose look applies at once, whatever transition the node sets (the motion standard's §4 and its
     // States table): a place in a list and a video's loop, fixed as the page renders, and an error, which never
@@ -143,7 +145,7 @@ final class Registry
     // eases out. AT_ONCE_STATES start none.
     public const STATE_TIMING = [
         'hover' => ['fast', 'brand-out'], 'itemHover' => ['fast', 'brand-out'], 'groupHover' => ['fast', 'brand-out'], 'styleHover' => ['fast', 'brand-out'],
-        'focus' => ['fast', 'brand-out'], 'itemFocus' => ['fast', 'brand-out'], 'styleFocus' => ['fast', 'brand-out'], 'focusInside' => ['fast', 'brand-out'], 'fieldFocus' => ['fast', 'brand-out'], 'pressed' => ['fast', 'brand-out'],
+        'focus' => ['fast', 'brand-out'], 'itemFocus' => ['fast', 'brand-out'], 'styleFocus' => ['fast', 'brand-out'], 'focusInside' => ['fast', 'brand-out'], 'fieldFocus' => ['fast', 'brand-out'], 'optionFocus' => ['fast', 'brand-out'], 'pressed' => ['fast', 'brand-out'],
         'active' => ['base', 'brand-in-out'], 'activeTab' => ['base', 'brand-in-out'], 'disabled' => ['base', 'brand-in-out'], 'currentSlide' => ['base', 'brand-in-out'],
         'expanded' => ['base', 'brand-in-out'], 'inExpanded' => ['base', 'brand-in-out'], 'closed' => ['base', 'brand-in-out'], 'paused' => ['base', 'brand-in-out'],
         'inPaused' => ['base', 'brand-in-out'], 'scrolled' => ['base', 'brand-out'], 'scrollHidden' => ['base', 'brand-out'], 'stuck' => ['base', 'brand-out'],

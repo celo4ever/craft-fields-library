@@ -159,7 +159,19 @@
             },
             "form.option": {
                 "style": {
-                    "textStyle": "body-sm"
+                    "textStyle": "body-sm",
+                    "outlineStyle": {
+                        "optionFocus": "solid"
+                    },
+                    "outlineWidth": {
+                        "optionFocus": "medium"
+                    },
+                    "outlineInset": {
+                        "optionFocus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "optionFocus": "ink-accent"
+                    }
                 }
             },
             "form.submit": {

@@ -1953,6 +1953,10 @@
                 "label": "The item",
                 "tab": "hover"
             },
+            "optionFocus": {
+                "label": "Its control",
+                "tab": "focus"
+            },
             "paused": {
                 "label": "This element",
                 "tab": "paused"
@@ -36638,6 +36642,7 @@
                 "activeTab",
                 "focus",
                 "fieldFocus",
+                "optionFocus",
                 "invalid",
                 "fieldInvalid",
                 "disabled",
@@ -36840,6 +36845,7 @@
             "states": [
                 "focus",
                 "fieldFocus",
+                "optionFocus",
                 "invalid",
                 "fieldInvalid",
                 "disabled",
@@ -36894,6 +36900,7 @@
             "states": [
                 "focus",
                 "fieldFocus",
+                "optionFocus",
                 "invalid",
                 "fieldInvalid",
                 "disabled",
@@ -36943,6 +36950,7 @@
             "states": [
                 "focus",
                 "fieldFocus",
+                "optionFocus",
                 "invalid",
                 "fieldInvalid",
                 "disabled",
@@ -46556,7 +46564,7 @@
             "widget": "pills"
         }
     },
-    "hash": "6721ac6d5689d0ac119537efd13eb021efb0a770",
+    "hash": "8c3424e93d500ae149d4cb136211d1aa7c6fc315",
     "order": [
         "textStyle",
         "textSize",
@@ -47073,6 +47081,15 @@
             "gap",
             "gapX",
             "gapY"
+        ],
+        "form:option": [
+            "textStyle",
+            "textSize",
+            "fontWeight",
+            "lineHeight",
+            "letterSpacing",
+            "textTransform",
+            "textColor"
         ],
         "form:text": [
             "textStyle",
@@ -48947,6 +48964,11 @@
             "key": "fieldFocus",
             "label": "Field focus",
             "prefix": "group-focus-within/field:"
+        },
+        {
+            "key": "optionFocus",
+            "label": "Option focus",
+            "prefix": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:"
         },
         {
             "key": "invalid",

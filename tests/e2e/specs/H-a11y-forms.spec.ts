@@ -75,13 +75,20 @@ function install(): void {
     }
     return bands;
   };
+  // A control the forms plugin hides and draws on its label (a checkbox's or a radio's clipped 1 px input) shows its
+  // focus on that label.
+  const drawnBy = (el: Element): Element => {
+    const box = el.getBoundingClientRect();
+    const label = (el as HTMLInputElement).labels?.[0];
+    return label !== undefined && (box.width <= 1 || box.height <= 1) ? label : el;
+  };
   const tabbable = (el: Element): boolean => {
     const control = el as HTMLInputElement;
     return control.tabIndex >= 0 && !control.disabled && control.type !== 'hidden' && el.getClientRects().length > 0
       && getComputedStyle(el).visibility !== 'hidden';
   };
   const tabbables = (root: ParentNode): Element[] => [...root.querySelectorAll('a[href], button, input, select, textarea, [tabindex]')].filter(tabbable);
-  (window as unknown as { flForms: unknown }).flForms = { rgba, over, ratio, behind, indicator, tabbables };
+  (window as unknown as { flForms: unknown }).flForms = { rgba, over, ratio, behind, indicator, drawnBy, tabbables };
 }
 
 interface Measures {
@@ -90,6 +97,7 @@ interface Measures {
   ratio(a: number[], b: number[]): number;
   behind(el: Element | null): [number, number, number, number];
   indicator(el: Element): Array<[number, number, number, number]>;
+  drawnBy(el: Element): Element;
   tabbables(root: ParentNode): Element[];
 }
 
@@ -163,11 +171,13 @@ function edges(form: Locator): Promise<string[]> {
 /**
  * @pre page has the focus on a control.
  * @post Returns, once the control's transitions are done, its step (data-fl-step, -1 without one), its name and the
- *       best contrast a band of its focus indicator has on the colour around it.
+ *       best contrast a band of its focus indicator has on the colour around it, drawn on its label where the forms
+ *       plugin hides the control.
  */
 async function focused(page: Page): Promise<{ step: number; name: string; ratio: number }> {
   const wait = await page.evaluate(() => {
-    const style = getComputedStyle(document.activeElement ?? document.body);
+    const m = (window as unknown as { flForms: Measures }).flForms;
+    const style = getComputedStyle(m.drawnBy(document.activeElement ?? document.body));
     const times = (list: string) => list.split(',').map((t) => parseFloat(t) * (t.trim().endsWith('ms') ? 1 : 1000));
     return Math.max(0, ...times(style.transitionDuration).map((d, k) => d + (times(style.transitionDelay)[k] ?? 0)));
   });
@@ -175,11 +185,12 @@ async function focused(page: Page): Promise<{ step: number; name: string; ratio:
   return page.evaluate(() => {
     const m = (window as unknown as { flForms: Measures }).flForms;
     const el = document.activeElement ?? document.body;
-    const outside = m.behind(el.parentElement);
+    const shown = m.drawnBy(el);
+    const outside = m.behind(shown.parentElement);
     return {
       step: el.hasAttribute('data-fl-step') ? Number(el.getAttribute('data-fl-step')) : -1,
       name: (el as HTMLInputElement).name || el.getAttribute('aria-label') || el.textContent?.trim() || el.tagName,
-      ratio: Math.max(0, ...m.indicator(el).map((band) => m.ratio(m.over(band, outside), outside))),
+      ratio: Math.max(0, ...m.indicator(shown).map((band) => m.ratio(m.over(band, outside), outside))),
     };
   });
 }

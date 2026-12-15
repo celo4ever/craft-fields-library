@@ -2,6 +2,11 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Fixed
+- **A form's checkbox, radio and agree options show the focus ring.** Formie hides the real checkbox or radio and draws its box on the option's text, so its keyboard focus showed only as Formie's box shadow, which a system's high-contrast mode drops, and a link in an option's text had only the browser's outline. The new state **Option focus**, the Focus tab's **Its control** on a form's **Option**, styles the option while its control or a link in its text has the keyboard focus, and the Form presets and the footers with a form draw the Brand's focus ring there ([Formie](docs/guide/integrations/formie.md#focus-errors-and-disabled)). Run `presets/install` and build your site's CSS after updating, as [After updating the plugin](docs/guide/getting-started/deploying.md#after-updating-the-plugin) says: a shipped preset you haven't edited takes the ring, and the ring's classes are new to your CSS.
+
 ## 1.10.1 - 2026-12-16
 
 ### Fixed

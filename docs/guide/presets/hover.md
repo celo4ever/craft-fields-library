@@ -45,10 +45,11 @@ A visitor who moves through the page with the Tab key sees the **Focus** look of
 - **Focus** › **The item** styles an element while its card, or anything in the card, has the focus, as **Hover** › **The item** does for the pointer. A button there takes **Style preset while focused**.
 - **Focus** › **Something inside** styles a box while a button or link inside it has the keyboard focus. Give it the box's own hover look, so a visitor on the keyboard sees what one with a pointer sees: a FAQ's question box, for example, takes its hover background while its question has the focus.
 - In a button or link style, **Focus** › **The button** (or **The link**) moves or colours the style's icon while the button has the keyboard focus, as **Hover** › **The button** does.
+- In a form, **Focus** › **Its control** styles an option while its checkbox or radio has the keyboard focus, or a link in its text does ([Formie](../integrations/formie.md#focus-errors-and-disabled)).
 
 A hover animation plays on the keyboard focus too.
 
-The shipped presets do this already: every button, link, tab, field and control draws a 2 px ring in the ground's accent ink, 2 px outside it, or just inside it where an edge would clip it (in a row that scrolls sideways, in a popup and in the comparison table's scroll area), and takes its hover look on the focus. A new preset starts with that ring on every element a visitor can focus. A button style also shrinks to 97 % while pressed.
+The shipped presets do this already: every button, link, tab, field, control and form option draws a 2 px ring in the ground's accent ink, 2 px outside it, or just inside it where an edge would clip it (in a row that scrolls sideways, in a popup and in the comparison table's scroll area), and takes its hover look on the focus. A new preset starts with that ring on every element a visitor can focus. A button style also shrinks to 97 % while pressed.
 
 ## Hover animations
 

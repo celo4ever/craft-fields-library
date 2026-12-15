@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "registryHash": "6721ac6d5689d0ac119537efd13eb021efb0a770",
+    "registryHash": "8c3424e93d500ae149d4cb136211d1aa7c6fc315",
     "components": {
         "brands": {
             "handle": "brands",
@@ -57948,12 +57948,28 @@
                                                                                                     "id": "form.option",
                                                                                                     "label": "Option",
                                                                                                     "tag": "label",
-                                                                                                    "profile": "form:text",
+                                                                                                    "profile": "form:option",
                                                                                                     "controls": [
                                                                                                         "-lineHeight"
                                                                                                     ],
                                                                                                     "hidden": false,
-                                                                                                    "initial": null,
+                                                                                                    "initial": {
+                                                                                                        "style": {
+                                                                                                            "outlineWidth": {
+                                                                                                                "optionFocus": "medium"
+                                                                                                            },
+                                                                                                            "outlineInset": {
+                                                                                                                "optionFocus": "out-medium"
+                                                                                                            },
+                                                                                                            "outlineColor": {
+                                                                                                                "optionFocus": "ink-accent"
+                                                                                                            },
+                                                                                                            "outlineStyle": {
+                                                                                                                "optionFocus": "solid"
+                                                                                                            }
+                                                                                                        },
+                                                                                                        "extra": null
+                                                                                                    },
                                                                                                     "background": false,
                                                                                                     "item": false,
                                                                                                     "field": false,
@@ -57971,6 +57987,10 @@
                                                                                                         "letterSpacing",
                                                                                                         "textTransform",
                                                                                                         "textColor",
+                                                                                                        "outlineStyle",
+                                                                                                        "outlineWidth",
+                                                                                                        "outlineInset",
+                                                                                                        "outlineColor",
                                                                                                         "listStyleType",
                                                                                                         "listStylePosition",
                                                                                                         "indent",
@@ -61896,12 +61916,28 @@
                                                                                     "id": "form.option",
                                                                                     "label": "Option",
                                                                                     "tag": "label",
-                                                                                    "profile": "form:text",
+                                                                                    "profile": "form:option",
                                                                                     "controls": [
                                                                                         "-lineHeight"
                                                                                     ],
                                                                                     "hidden": false,
-                                                                                    "initial": null,
+                                                                                    "initial": {
+                                                                                        "style": {
+                                                                                            "outlineWidth": {
+                                                                                                "optionFocus": "medium"
+                                                                                            },
+                                                                                            "outlineInset": {
+                                                                                                "optionFocus": "out-medium"
+                                                                                            },
+                                                                                            "outlineColor": {
+                                                                                                "optionFocus": "ink-accent"
+                                                                                            },
+                                                                                            "outlineStyle": {
+                                                                                                "optionFocus": "solid"
+                                                                                            }
+                                                                                        },
+                                                                                        "extra": null
+                                                                                    },
                                                                                     "background": false,
                                                                                     "item": false,
                                                                                     "field": false,
@@ -61919,6 +61955,10 @@
                                                                                         "letterSpacing",
                                                                                         "textTransform",
                                                                                         "textColor",
+                                                                                        "outlineStyle",
+                                                                                        "outlineWidth",
+                                                                                        "outlineInset",
+                                                                                        "outlineColor",
                                                                                         "listStyleType",
                                                                                         "listStylePosition",
                                                                                         "indent",

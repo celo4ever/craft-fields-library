@@ -24,18 +24,20 @@ const settingsWith = (nodesSettings: Settings['nodes']): Settings => ({ nodes: n
 describe('form states (PHP Registry::CONTROL_STATES, FIELD_STATES, ComponentDefinition::fieldOf, NodeClasses)', () => {
   it('names the states with the browser\'s own marks and the field group', () => {
     const at = registry.states.findIndex((state) => state.key === 'focus');
-    expect(registry.states.slice(at, at + 8)).toEqual([
+    expect(registry.states.slice(at, at + 9)).toEqual([
       { key: 'focus', prefix: 'focus-visible:', label: 'Focus' },
       { key: 'itemFocus', prefix: 'group-focus-within/item:', label: 'Item focus' },
       { key: 'styleFocus', prefix: 'group-focus-visible/style:', label: 'Style focus' },
       { key: 'focusInside', prefix: 'focus-within:', label: 'Focus inside' },
       { key: 'fieldFocus', prefix: 'group-focus-within/field:', label: 'Field focus' },
+      { key: 'optionFocus', prefix: '[[data-fl-choice]:focus-visible+&,&_:focus-visible]:', label: 'Option focus' },
       { key: 'invalid', prefix: 'aria-[invalid=true]:', label: 'Error' },
       { key: 'fieldInvalid', prefix: 'group-has-[[aria-invalid=true]]/field:', label: 'Field error' },
       { key: 'disabled', prefix: 'disabled:', label: 'Disabled' },
     ]);
     expect(registry.system.fieldGroup).toBe('group/field');
-    expect(Object.keys(CONTROL_STATES)).toEqual(['focus', 'invalid', 'disabled', 'pressed', 'currentSlide']);
+    expect(Object.keys(CONTROL_STATES)).toEqual(['focus', 'optionFocus', 'invalid', 'disabled', 'pressed', 'currentSlide']);
+    expect(CONTROL_STATES.optionFocus).toEqual(['form:option']);
     expect(CONTROL_STATES.pressed).toEqual(['button', 'link', 'tag:a', 'tag:button', 'carousel:viewport']);
     expect(CONTROL_STATES.currentSlide).toEqual(['carousel:dot']);
     expect(CONTROL_TAGS).toEqual({ focus: ['a', 'button', 'dialog'], pressed: ['a', 'button'] });
@@ -84,6 +86,9 @@ describe('form states (PHP Registry::CONTROL_STATES, FIELD_STATES, ComponentDefi
     expect(offersState('focus', ctx('form:text', false, { style: { textColor: { focus: 'neutral-900' } } }))).toBe(true);
     expect(FIELD_STATES.map((state) => offersState(state, ctx('form:text', true)))).toEqual([true, true]);
     expect(FIELD_STATES.map((state) => offersState(state, ctx('form:text', false)))).toEqual([false, false]);
+    // A form option takes its control's focus (Option focus), and no other part does.
+    expect(['optionFocus', 'focus'].map((state) => offersState(state, ctx('form:option', true)))).toEqual([true, false]);
+    expect(['form:text', 'form:control'].map((profile) => offersState('optionFocus', ctx(profile, true)))).toEqual([false, false]);
   });
 
   it('lets a button or a link take its focus and pressed looks by its element, whatever its profile (Registry::takesControlState)', () => {
@@ -105,6 +110,8 @@ describe('form states (PHP Registry::CONTROL_STATES, FIELD_STATES, ComponentDefi
     expect(forceTarget('fieldFocus', 'form.label', 'form', undefined, fieldOf)).toEqual({ nodeId: 'form.field', kind: 'focusWithin' });
     expect(forceTarget('invalid', 'form.input', 'form', undefined, fieldOf)).toEqual({ nodeId: null, kind: 'hover' });
     expect(forceTarget('fieldInvalid', 'form.label', 'form', undefined, fieldOf)).toEqual({ nodeId: null, kind: 'hover' });
+    // An option's look follows its control's real keyboard focus, which the preview cannot force.
+    expect(forceTarget('optionFocus', 'form.option', 'form', undefined, fieldOf)).toEqual({ nodeId: null, kind: 'hover' });
     expect(forceTarget('hover', 'form.input', 'form')).toEqual({ nodeId: 'form.input', kind: 'hover' });
   });
 });

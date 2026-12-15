@@ -119,6 +119,29 @@ it('draws every shipped focus ring at once: no shipped transition names the outl
     expect($fading)->toBe([]);
 });
 
+it('rings every shipped form option while its control or a link in its text has the keyboard focus (Option focus)', function () {
+    $ringed = [];
+    $missing = [];
+    foreach (fl_fl_nodes() as [$entry, $node, $settings]) {
+        if (!Registry::takesControlState('optionFocus', (string) $node['profile'], (string) $node['tag'])) {
+            continue;
+        }
+        $where = "{$entry['component']}/{$entry['handle']}.{$node['id']}";
+        $ringed[] = $where;
+        foreach (FL_FL_RING as $group => $value) {
+            if (((($settings['style'] ?? [])[$group] ?? [])['optionFocus'] ?? null) !== $value) {
+                $missing[] = "{$where} {$group}";
+            }
+        }
+    }
+
+    expect($ringed)->toBe([
+        'footer/newsletter-band.form.option', 'footer/newsletter-column.form.option', 'footer/newsletter-top.form.option',
+        'form/split.form.option', 'form/stacked.form.option',
+    ])
+        ->and($missing)->toBe([]);
+});
+
 it('gives every shipped hover look its keyboard twin', function () {
     $registry = fl_mf_registry();
     $missing = [];
