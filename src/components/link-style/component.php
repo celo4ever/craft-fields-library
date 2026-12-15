@@ -58,7 +58,7 @@ return [
                 [
                     'id' => 'link', 'label' => 'Link', 'tag' => 'a', 'profile' => 'link',
                     // The Brand's running text, which its own size and weight override (2.20.0).
-                    'initial' => ['style' => ['textStyle' => 'body-md']],
+                    'initial' => ['style' => ['textStyle' => 'body-md'], 'focusRing' => 'outside'],
                     'controls' => [
                         'textColor', 'textDecoration', 'textDecorationThickness', 'textUnderlineOffset', 'textDecorationColor', 'gap', 'alignItems',
                         'textSize', 'fontWeight', 'linkHoverEffect', 'fxOrigin', 'fxDistance', 'fxGap', 'fxDuration', 'fxEase',

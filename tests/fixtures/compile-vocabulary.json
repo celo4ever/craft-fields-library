@@ -324,6 +324,7 @@
                     "styleHover",
                     "itemFocus",
                     "styleFocus",
+                    "focusInside",
                     "active",
                     "activeTab",
                     "expanded",
@@ -402,6 +403,7 @@
                     "styleHover",
                     "itemFocus",
                     "styleFocus",
+                    "focusInside",
                     "active",
                     "activeTab",
                     "focus",
@@ -760,6 +762,7 @@
                     "styleHover",
                     "itemFocus",
                     "styleFocus",
+                    "focusInside",
                     "active",
                     "activeTab",
                     "expanded",
@@ -862,6 +865,7 @@
                     "styleHover",
                     "itemFocus",
                     "styleFocus",
+                    "focusInside",
                     "active",
                     "activeTab",
                     "focus",
@@ -2253,6 +2257,7 @@
                     "styleHover",
                     "itemFocus",
                     "styleFocus",
+                    "focusInside",
                     "active",
                     "activeTab",
                     "focus",
@@ -14366,6 +14371,7 @@
                     "styleHover",
                     "itemFocus",
                     "styleFocus",
+                    "focusInside",
                     "active",
                     "activeTab",
                     "expanded",
@@ -14874,6 +14880,7 @@
                     "styleHover",
                     "itemFocus",
                     "styleFocus",
+                    "focusInside",
                     "active",
                     "activeTab",
                     "focus",
@@ -15074,6 +15081,7 @@
                     "styleHover",
                     "itemFocus",
                     "styleFocus",
+                    "focusInside",
                     "active",
                     "activeTab",
                     "focus",
@@ -19764,6 +19772,7 @@
                     "styleHover",
                     "itemFocus",
                     "styleFocus",
+                    "focusInside",
                     "active",
                     "activeTab",
                     "focus",
@@ -19993,6 +20002,7 @@
                     "styleHover",
                     "itemFocus",
                     "styleFocus",
+                    "focusInside",
                     "active",
                     "activeTab",
                     "focus",
@@ -20772,6 +20782,7 @@
                     "styleHover",
                     "itemFocus",
                     "styleFocus",
+                    "focusInside",
                     "active",
                     "activeTab",
                     "expanded",
@@ -20843,6 +20854,7 @@
                     "styleHover",
                     "itemFocus",
                     "styleFocus",
+                    "focusInside",
                     "active",
                     "activeTab",
                     "expanded",
@@ -21833,6 +21845,7 @@
                     "styleHover",
                     "itemFocus",
                     "styleFocus",
+                    "focusInside",
                     "active",
                     "activeTab",
                     "expanded",
@@ -21880,6 +21893,7 @@
                     "styleHover",
                     "itemFocus",
                     "styleFocus",
+                    "focusInside",
                     "active",
                     "activeTab",
                     "expanded",
@@ -22087,6 +22101,7 @@
                     "styleHover",
                     "itemFocus",
                     "styleFocus",
+                    "focusInside",
                     "active",
                     "activeTab",
                     "expanded",
@@ -22463,6 +22478,7 @@
                     "styleHover",
                     "itemFocus",
                     "styleFocus",
+                    "focusInside",
                     "active",
                     "activeTab",
                     "focus",
@@ -22727,6 +22743,7 @@
                     "styleHover",
                     "itemFocus",
                     "styleFocus",
+                    "focusInside",
                     "active",
                     "activeTab",
                     "focus",
@@ -24180,6 +24197,7 @@
                     "styleHover",
                     "itemFocus",
                     "styleFocus",
+                    "focusInside",
                     "active",
                     "activeTab",
                     "focus",
@@ -24330,6 +24348,7 @@
                     "styleHover",
                     "itemFocus",
                     "styleFocus",
+                    "focusInside",
                     "active",
                     "activeTab",
                     "focus",
@@ -24989,7 +25008,7 @@
                 "widget": "pills"
             }
         },
-        "hash": "40fc2bf6b7fa281a5a7eb2058a98a8aa84898af6",
+        "hash": "1d3e74d2aa631b79c37f6407363bfd5f4b7c7552",
         "order": [
             "textStyle",
             "textSize",
@@ -27370,6 +27389,11 @@
                 "key": "styleFocus",
                 "label": "Style focus",
                 "prefix": "group-focus-visible/style:"
+            },
+            {
+                "key": "focusInside",
+                "label": "Focus inside",
+                "prefix": "focus-within:"
             },
             {
                 "key": "fieldFocus",
@@ -122905,6 +122929,512 @@
             "expected": "group-focus-visible/style:text-[var(--fl-neutral-500)]/80"
         },
         {
+            "name": "textColor=white@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "white"
+                    }
+                }
+            },
+            "expected": "focus-within:text-white"
+        },
+        {
+            "name": "textColor=primary-50@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "primary-50"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-primary-50)]"
+        },
+        {
+            "name": "textColor=primary-100@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "primary-100"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-primary-100)]"
+        },
+        {
+            "name": "textColor=primary-200@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "primary-200"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-primary-200)]"
+        },
+        {
+            "name": "textColor=primary-300@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "primary-300"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-primary-300)]"
+        },
+        {
+            "name": "textColor=primary-400@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "primary-400"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-primary-400)]"
+        },
+        {
+            "name": "textColor=primary-500@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "primary-500"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-primary-500)]"
+        },
+        {
+            "name": "textColor=primary-600@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "primary-600"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-primary-600)]"
+        },
+        {
+            "name": "textColor=primary-700@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "primary-700"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-primary-700)]"
+        },
+        {
+            "name": "textColor=primary-800@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "primary-800"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-primary-800)]"
+        },
+        {
+            "name": "textColor=primary-900@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "primary-900"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-primary-900)]"
+        },
+        {
+            "name": "textColor=secondary-50@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "secondary-50"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-secondary-50)]"
+        },
+        {
+            "name": "textColor=secondary-100@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "secondary-100"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-secondary-100)]"
+        },
+        {
+            "name": "textColor=secondary-200@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "secondary-200"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-secondary-200)]"
+        },
+        {
+            "name": "textColor=secondary-300@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "secondary-300"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-secondary-300)]"
+        },
+        {
+            "name": "textColor=secondary-400@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "secondary-400"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-secondary-400)]"
+        },
+        {
+            "name": "textColor=secondary-500@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "secondary-500"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-secondary-500)]"
+        },
+        {
+            "name": "textColor=secondary-600@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "secondary-600"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-secondary-600)]"
+        },
+        {
+            "name": "textColor=secondary-700@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "secondary-700"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-secondary-700)]"
+        },
+        {
+            "name": "textColor=secondary-800@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "secondary-800"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-secondary-800)]"
+        },
+        {
+            "name": "textColor=secondary-900@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "secondary-900"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-secondary-900)]"
+        },
+        {
+            "name": "textColor=neutral-50@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "neutral-50"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-neutral-50)]"
+        },
+        {
+            "name": "textColor=neutral-100@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "neutral-100"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-neutral-100)]"
+        },
+        {
+            "name": "textColor=neutral-200@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "neutral-200"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-neutral-200)]"
+        },
+        {
+            "name": "textColor=neutral-300@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "neutral-300"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-neutral-300)]"
+        },
+        {
+            "name": "textColor=neutral-400@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "neutral-400"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-neutral-400)]"
+        },
+        {
+            "name": "textColor=neutral-500@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "neutral-500"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-neutral-500)]"
+        },
+        {
+            "name": "textColor=neutral-600@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "neutral-600"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-neutral-600)]"
+        },
+        {
+            "name": "textColor=neutral-700@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "neutral-700"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-neutral-700)]"
+        },
+        {
+            "name": "textColor=neutral-800@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "neutral-800"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-neutral-800)]"
+        },
+        {
+            "name": "textColor=neutral-900@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "neutral-900"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-neutral-900)]"
+        },
+        {
+            "name": "textColor=ink-strong@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "ink-strong"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-ink-strong)]"
+        },
+        {
+            "name": "textColor=ink@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "ink"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-ink)]"
+        },
+        {
+            "name": "textColor=ink-body@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "ink-body"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-ink-body)]"
+        },
+        {
+            "name": "textColor=ink-soft@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "ink-soft"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-ink-soft)]"
+        },
+        {
+            "name": "textColor=ink-muted@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "ink-muted"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-ink-muted)]"
+        },
+        {
+            "name": "textColor=ink-accent@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "ink-accent"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-ink-accent)]"
+        },
+        {
+            "name": "textColor=ink-accent-strong@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "ink-accent-strong"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-ink-accent-strong)]"
+        },
+        {
+            "name": "textColor=black@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "black"
+                    }
+                }
+            },
+            "expected": "focus-within:text-black"
+        },
+        {
+            "name": "textColor=amber-400@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "amber-400"
+                    }
+                }
+            },
+            "expected": "focus-within:text-amber-400"
+        },
+        {
+            "name": "textColor=white/60@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "white/60"
+                    }
+                }
+            },
+            "expected": "focus-within:text-white/60"
+        },
+        {
+            "name": "textColor=white/70@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "white/70"
+                    }
+                }
+            },
+            "expected": "focus-within:text-white/70"
+        },
+        {
+            "name": "textColor=white/75@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "white/75"
+                    }
+                }
+            },
+            "expected": "focus-within:text-white/75"
+        },
+        {
+            "name": "textColor=white/80@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "white/80"
+                    }
+                }
+            },
+            "expected": "focus-within:text-white/80"
+        },
+        {
+            "name": "textColor=white/90@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "white/90"
+                    }
+                }
+            },
+            "expected": "focus-within:text-white/90"
+        },
+        {
+            "name": "textColor=neutral-500/80@focusInside",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "focusInside": "neutral-500/80"
+                    }
+                }
+            },
+            "expected": "focus-within:text-[var(--fl-neutral-500)]/80"
+        },
+        {
             "name": "textColor=white@fieldFocus",
             "node": {
                 "style": {
@@ -138019,6 +138549,435 @@
             "expected": "group-focus-visible/style:decoration-[var(--fl-ink-accent-strong)]"
         },
         {
+            "name": "textDecorationColor=white@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "white"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-white"
+        },
+        {
+            "name": "textDecorationColor=black@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "black"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-black"
+        },
+        {
+            "name": "textDecorationColor=primary-50@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "primary-50"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-primary-50)]"
+        },
+        {
+            "name": "textDecorationColor=primary-100@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "primary-100"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-primary-100)]"
+        },
+        {
+            "name": "textDecorationColor=primary-200@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "primary-200"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-primary-200)]"
+        },
+        {
+            "name": "textDecorationColor=primary-300@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "primary-300"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-primary-300)]"
+        },
+        {
+            "name": "textDecorationColor=primary-400@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "primary-400"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-primary-400)]"
+        },
+        {
+            "name": "textDecorationColor=primary-500@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "primary-500"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-primary-500)]"
+        },
+        {
+            "name": "textDecorationColor=primary-600@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "primary-600"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-primary-600)]"
+        },
+        {
+            "name": "textDecorationColor=primary-700@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "primary-700"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-primary-700)]"
+        },
+        {
+            "name": "textDecorationColor=primary-800@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "primary-800"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-primary-800)]"
+        },
+        {
+            "name": "textDecorationColor=primary-900@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "primary-900"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-primary-900)]"
+        },
+        {
+            "name": "textDecorationColor=secondary-50@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "secondary-50"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-secondary-50)]"
+        },
+        {
+            "name": "textDecorationColor=secondary-100@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "secondary-100"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-secondary-100)]"
+        },
+        {
+            "name": "textDecorationColor=secondary-200@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "secondary-200"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-secondary-200)]"
+        },
+        {
+            "name": "textDecorationColor=secondary-300@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "secondary-300"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-secondary-300)]"
+        },
+        {
+            "name": "textDecorationColor=secondary-400@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "secondary-400"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-secondary-400)]"
+        },
+        {
+            "name": "textDecorationColor=secondary-500@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "secondary-500"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-secondary-500)]"
+        },
+        {
+            "name": "textDecorationColor=secondary-600@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "secondary-600"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-secondary-600)]"
+        },
+        {
+            "name": "textDecorationColor=secondary-700@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "secondary-700"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-secondary-700)]"
+        },
+        {
+            "name": "textDecorationColor=secondary-800@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "secondary-800"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-secondary-800)]"
+        },
+        {
+            "name": "textDecorationColor=secondary-900@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "secondary-900"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-secondary-900)]"
+        },
+        {
+            "name": "textDecorationColor=neutral-50@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "neutral-50"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-neutral-50)]"
+        },
+        {
+            "name": "textDecorationColor=neutral-100@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "neutral-100"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-neutral-100)]"
+        },
+        {
+            "name": "textDecorationColor=neutral-200@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "neutral-200"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-neutral-200)]"
+        },
+        {
+            "name": "textDecorationColor=neutral-300@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "neutral-300"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-neutral-300)]"
+        },
+        {
+            "name": "textDecorationColor=neutral-400@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "neutral-400"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-neutral-400)]"
+        },
+        {
+            "name": "textDecorationColor=neutral-500@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "neutral-500"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-neutral-500)]"
+        },
+        {
+            "name": "textDecorationColor=neutral-600@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "neutral-600"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-neutral-600)]"
+        },
+        {
+            "name": "textDecorationColor=neutral-700@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "neutral-700"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-neutral-700)]"
+        },
+        {
+            "name": "textDecorationColor=neutral-800@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "neutral-800"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-neutral-800)]"
+        },
+        {
+            "name": "textDecorationColor=neutral-900@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "neutral-900"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-neutral-900)]"
+        },
+        {
+            "name": "textDecorationColor=ink-strong@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "ink-strong"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-ink-strong)]"
+        },
+        {
+            "name": "textDecorationColor=ink@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "ink"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-ink)]"
+        },
+        {
+            "name": "textDecorationColor=ink-body@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "ink-body"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-ink-body)]"
+        },
+        {
+            "name": "textDecorationColor=ink-soft@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "ink-soft"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-ink-soft)]"
+        },
+        {
+            "name": "textDecorationColor=ink-muted@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "ink-muted"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-ink-muted)]"
+        },
+        {
+            "name": "textDecorationColor=ink-accent@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "ink-accent"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-ink-accent)]"
+        },
+        {
+            "name": "textDecorationColor=ink-accent-strong@focusInside",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "focusInside": "ink-accent-strong"
+                    }
+                }
+            },
+            "expected": "focus-within:decoration-[var(--fl-ink-accent-strong)]"
+        },
+        {
             "name": "textDecorationColor=white@expanded",
             "node": {
                 "style": {
@@ -148148,6 +149107,512 @@
                 }
             },
             "expected": "group-focus-visible/style:bg-[var(--fl-primary-500)]/10"
+        },
+        {
+            "name": "bgColor=white@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "white"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-white"
+        },
+        {
+            "name": "bgColor=primary-50@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "primary-50"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-primary-50)]"
+        },
+        {
+            "name": "bgColor=primary-100@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "primary-100"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-primary-100)]"
+        },
+        {
+            "name": "bgColor=primary-200@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "primary-200"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-primary-200)]"
+        },
+        {
+            "name": "bgColor=primary-300@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "primary-300"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-primary-300)]"
+        },
+        {
+            "name": "bgColor=primary-400@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "primary-400"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-primary-400)]"
+        },
+        {
+            "name": "bgColor=primary-500@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "primary-500"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-primary-500)]"
+        },
+        {
+            "name": "bgColor=primary-600@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "primary-600"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-primary-600)]"
+        },
+        {
+            "name": "bgColor=primary-700@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "primary-700"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-primary-700)]"
+        },
+        {
+            "name": "bgColor=primary-800@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "primary-800"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-primary-800)]"
+        },
+        {
+            "name": "bgColor=primary-900@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "primary-900"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-primary-900)]"
+        },
+        {
+            "name": "bgColor=secondary-50@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "secondary-50"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-secondary-50)]"
+        },
+        {
+            "name": "bgColor=secondary-100@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "secondary-100"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-secondary-100)]"
+        },
+        {
+            "name": "bgColor=secondary-200@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "secondary-200"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-secondary-200)]"
+        },
+        {
+            "name": "bgColor=secondary-300@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "secondary-300"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-secondary-300)]"
+        },
+        {
+            "name": "bgColor=secondary-400@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "secondary-400"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-secondary-400)]"
+        },
+        {
+            "name": "bgColor=secondary-500@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "secondary-500"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-secondary-500)]"
+        },
+        {
+            "name": "bgColor=secondary-600@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "secondary-600"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-secondary-600)]"
+        },
+        {
+            "name": "bgColor=secondary-700@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "secondary-700"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-secondary-700)]"
+        },
+        {
+            "name": "bgColor=secondary-800@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "secondary-800"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-secondary-800)]"
+        },
+        {
+            "name": "bgColor=secondary-900@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "secondary-900"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-secondary-900)]"
+        },
+        {
+            "name": "bgColor=neutral-50@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "neutral-50"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-neutral-50)]"
+        },
+        {
+            "name": "bgColor=neutral-100@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "neutral-100"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-neutral-100)]"
+        },
+        {
+            "name": "bgColor=neutral-200@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "neutral-200"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-neutral-200)]"
+        },
+        {
+            "name": "bgColor=neutral-300@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "neutral-300"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-neutral-300)]"
+        },
+        {
+            "name": "bgColor=neutral-400@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "neutral-400"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-neutral-400)]"
+        },
+        {
+            "name": "bgColor=neutral-500@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "neutral-500"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-neutral-500)]"
+        },
+        {
+            "name": "bgColor=neutral-600@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "neutral-600"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-neutral-600)]"
+        },
+        {
+            "name": "bgColor=neutral-700@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "neutral-700"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-neutral-700)]"
+        },
+        {
+            "name": "bgColor=neutral-800@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "neutral-800"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-neutral-800)]"
+        },
+        {
+            "name": "bgColor=neutral-900@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "neutral-900"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-neutral-900)]"
+        },
+        {
+            "name": "bgColor=ink-strong@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "ink-strong"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-ink-strong)]"
+        },
+        {
+            "name": "bgColor=ink@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "ink"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-ink)]"
+        },
+        {
+            "name": "bgColor=ink-body@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "ink-body"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-ink-body)]"
+        },
+        {
+            "name": "bgColor=ink-soft@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "ink-soft"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-ink-soft)]"
+        },
+        {
+            "name": "bgColor=ink-muted@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "ink-muted"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-ink-muted)]"
+        },
+        {
+            "name": "bgColor=ink-accent@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "ink-accent"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-ink-accent)]"
+        },
+        {
+            "name": "bgColor=ink-accent-strong@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "ink-accent-strong"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-ink-accent-strong)]"
+        },
+        {
+            "name": "bgColor=ink-surface@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "ink-surface"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-ink-surface)]"
+        },
+        {
+            "name": "bgColor=ink-surface-accent@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "ink-surface-accent"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-ink-surface-accent)]"
+        },
+        {
+            "name": "bgColor=transparent@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "transparent"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-transparent"
+        },
+        {
+            "name": "bgColor=black@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "black"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-black"
+        },
+        {
+            "name": "bgColor=black/40@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "black/40"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-black/40"
+        },
+        {
+            "name": "bgColor=white/75@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "white/75"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-white/75"
+        },
+        {
+            "name": "bgColor=white/90@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "white/90"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-white/90"
+        },
+        {
+            "name": "bgColor=primary-500/10@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "primary-500/10"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[var(--fl-primary-500)]/10"
         },
         {
             "name": "bgColor=white@fieldFocus",
@@ -253398,6 +254863,457 @@
             "expected": "group-focus-visible/style:border-[var(--fl-neutral-400)]/30"
         },
         {
+            "name": "borderColor=white@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "white"
+                    }
+                }
+            },
+            "expected": "focus-within:border-white"
+        },
+        {
+            "name": "borderColor=black@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "black"
+                    }
+                }
+            },
+            "expected": "focus-within:border-black"
+        },
+        {
+            "name": "borderColor=primary-50@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "primary-50"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-primary-50)]"
+        },
+        {
+            "name": "borderColor=primary-100@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "primary-100"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-primary-100)]"
+        },
+        {
+            "name": "borderColor=primary-200@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "primary-200"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-primary-200)]"
+        },
+        {
+            "name": "borderColor=primary-300@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "primary-300"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-primary-300)]"
+        },
+        {
+            "name": "borderColor=primary-400@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "primary-400"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-primary-400)]"
+        },
+        {
+            "name": "borderColor=primary-500@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "primary-500"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-primary-500)]"
+        },
+        {
+            "name": "borderColor=primary-600@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "primary-600"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-primary-600)]"
+        },
+        {
+            "name": "borderColor=primary-700@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "primary-700"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-primary-700)]"
+        },
+        {
+            "name": "borderColor=primary-800@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "primary-800"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-primary-800)]"
+        },
+        {
+            "name": "borderColor=primary-900@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "primary-900"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-primary-900)]"
+        },
+        {
+            "name": "borderColor=secondary-50@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "secondary-50"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-secondary-50)]"
+        },
+        {
+            "name": "borderColor=secondary-100@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "secondary-100"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-secondary-100)]"
+        },
+        {
+            "name": "borderColor=secondary-200@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "secondary-200"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-secondary-200)]"
+        },
+        {
+            "name": "borderColor=secondary-300@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "secondary-300"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-secondary-300)]"
+        },
+        {
+            "name": "borderColor=secondary-400@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "secondary-400"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-secondary-400)]"
+        },
+        {
+            "name": "borderColor=secondary-500@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "secondary-500"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-secondary-500)]"
+        },
+        {
+            "name": "borderColor=secondary-600@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "secondary-600"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-secondary-600)]"
+        },
+        {
+            "name": "borderColor=secondary-700@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "secondary-700"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-secondary-700)]"
+        },
+        {
+            "name": "borderColor=secondary-800@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "secondary-800"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-secondary-800)]"
+        },
+        {
+            "name": "borderColor=secondary-900@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "secondary-900"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-secondary-900)]"
+        },
+        {
+            "name": "borderColor=neutral-50@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "neutral-50"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-neutral-50)]"
+        },
+        {
+            "name": "borderColor=neutral-100@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "neutral-100"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-neutral-100)]"
+        },
+        {
+            "name": "borderColor=neutral-200@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "neutral-200"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-neutral-200)]"
+        },
+        {
+            "name": "borderColor=neutral-300@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "neutral-300"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-neutral-300)]"
+        },
+        {
+            "name": "borderColor=neutral-400@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "neutral-400"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-neutral-400)]"
+        },
+        {
+            "name": "borderColor=neutral-500@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "neutral-500"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-neutral-500)]"
+        },
+        {
+            "name": "borderColor=neutral-600@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "neutral-600"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-neutral-600)]"
+        },
+        {
+            "name": "borderColor=neutral-700@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "neutral-700"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-neutral-700)]"
+        },
+        {
+            "name": "borderColor=neutral-800@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "neutral-800"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-neutral-800)]"
+        },
+        {
+            "name": "borderColor=neutral-900@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "neutral-900"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-neutral-900)]"
+        },
+        {
+            "name": "borderColor=ink-strong@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "ink-strong"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-ink-strong)]"
+        },
+        {
+            "name": "borderColor=ink@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "ink"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-ink)]"
+        },
+        {
+            "name": "borderColor=ink-body@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "ink-body"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-ink-body)]"
+        },
+        {
+            "name": "borderColor=ink-soft@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "ink-soft"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-ink-soft)]"
+        },
+        {
+            "name": "borderColor=ink-muted@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "ink-muted"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-ink-muted)]"
+        },
+        {
+            "name": "borderColor=ink-accent@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "ink-accent"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-ink-accent)]"
+        },
+        {
+            "name": "borderColor=ink-accent-strong@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "ink-accent-strong"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-ink-accent-strong)]"
+        },
+        {
+            "name": "borderColor=transparent@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "transparent"
+                    }
+                }
+            },
+            "expected": "focus-within:border-transparent"
+        },
+        {
+            "name": "borderColor=neutral-400/30@focusInside",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "focusInside": "neutral-400/30"
+                    }
+                }
+            },
+            "expected": "focus-within:border-[var(--fl-neutral-400)]/30"
+        },
+        {
             "name": "borderColor=white@fieldFocus",
             "node": {
                 "style": {
@@ -266653,6 +268569,446 @@
             "expected": "group-focus-visible/style:outline-transparent"
         },
         {
+            "name": "outlineColor=white@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "white"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-white"
+        },
+        {
+            "name": "outlineColor=black@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "black"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-black"
+        },
+        {
+            "name": "outlineColor=primary-50@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "primary-50"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-primary-50)]"
+        },
+        {
+            "name": "outlineColor=primary-100@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "primary-100"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-primary-100)]"
+        },
+        {
+            "name": "outlineColor=primary-200@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "primary-200"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-primary-200)]"
+        },
+        {
+            "name": "outlineColor=primary-300@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "primary-300"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-primary-300)]"
+        },
+        {
+            "name": "outlineColor=primary-400@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "primary-400"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-primary-400)]"
+        },
+        {
+            "name": "outlineColor=primary-500@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "primary-500"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-primary-500)]"
+        },
+        {
+            "name": "outlineColor=primary-600@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "primary-600"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-primary-600)]"
+        },
+        {
+            "name": "outlineColor=primary-700@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "primary-700"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-primary-700)]"
+        },
+        {
+            "name": "outlineColor=primary-800@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "primary-800"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-primary-800)]"
+        },
+        {
+            "name": "outlineColor=primary-900@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "primary-900"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-primary-900)]"
+        },
+        {
+            "name": "outlineColor=secondary-50@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "secondary-50"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-secondary-50)]"
+        },
+        {
+            "name": "outlineColor=secondary-100@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "secondary-100"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-secondary-100)]"
+        },
+        {
+            "name": "outlineColor=secondary-200@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "secondary-200"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-secondary-200)]"
+        },
+        {
+            "name": "outlineColor=secondary-300@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "secondary-300"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-secondary-300)]"
+        },
+        {
+            "name": "outlineColor=secondary-400@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "secondary-400"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-secondary-400)]"
+        },
+        {
+            "name": "outlineColor=secondary-500@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "secondary-500"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-secondary-500)]"
+        },
+        {
+            "name": "outlineColor=secondary-600@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "secondary-600"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-secondary-600)]"
+        },
+        {
+            "name": "outlineColor=secondary-700@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "secondary-700"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-secondary-700)]"
+        },
+        {
+            "name": "outlineColor=secondary-800@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "secondary-800"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-secondary-800)]"
+        },
+        {
+            "name": "outlineColor=secondary-900@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "secondary-900"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-secondary-900)]"
+        },
+        {
+            "name": "outlineColor=neutral-50@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "neutral-50"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-neutral-50)]"
+        },
+        {
+            "name": "outlineColor=neutral-100@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "neutral-100"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-neutral-100)]"
+        },
+        {
+            "name": "outlineColor=neutral-200@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "neutral-200"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-neutral-200)]"
+        },
+        {
+            "name": "outlineColor=neutral-300@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "neutral-300"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-neutral-300)]"
+        },
+        {
+            "name": "outlineColor=neutral-400@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "neutral-400"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-neutral-400)]"
+        },
+        {
+            "name": "outlineColor=neutral-500@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "neutral-500"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-neutral-500)]"
+        },
+        {
+            "name": "outlineColor=neutral-600@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "neutral-600"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-neutral-600)]"
+        },
+        {
+            "name": "outlineColor=neutral-700@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "neutral-700"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-neutral-700)]"
+        },
+        {
+            "name": "outlineColor=neutral-800@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "neutral-800"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-neutral-800)]"
+        },
+        {
+            "name": "outlineColor=neutral-900@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "neutral-900"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-neutral-900)]"
+        },
+        {
+            "name": "outlineColor=ink-strong@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "ink-strong"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-ink-strong)]"
+        },
+        {
+            "name": "outlineColor=ink@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "ink"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-ink)]"
+        },
+        {
+            "name": "outlineColor=ink-body@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "ink-body"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-ink-body)]"
+        },
+        {
+            "name": "outlineColor=ink-soft@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "ink-soft"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-ink-soft)]"
+        },
+        {
+            "name": "outlineColor=ink-muted@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "ink-muted"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-ink-muted)]"
+        },
+        {
+            "name": "outlineColor=ink-accent@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "ink-accent"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-ink-accent)]"
+        },
+        {
+            "name": "outlineColor=ink-accent-strong@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "ink-accent-strong"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-[var(--fl-ink-accent-strong)]"
+        },
+        {
+            "name": "outlineColor=transparent@focusInside",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "focusInside": "transparent"
+                    }
+                }
+            },
+            "expected": "focus-within:outline-transparent"
+        },
+        {
             "name": "outlineColor=white@fieldFocus",
             "node": {
                 "style": {
@@ -274661,6 +277017,17 @@
             "expected": "group-focus-visible/style:inset-shadow-none"
         },
         {
+            "name": "stroke=none@focusInside",
+            "node": {
+                "style": {
+                    "stroke": {
+                        "focusInside": "none"
+                    }
+                }
+            },
+            "expected": "focus-within:inset-shadow-none"
+        },
+        {
             "name": "stroke=none@expanded",
             "node": {
                 "style": {
@@ -275495,6 +277862,83 @@
                 }
             },
             "expected": "group-focus-visible/style:shadow-inner"
+        },
+        {
+            "name": "boxShadow=none@focusInside",
+            "node": {
+                "style": {
+                    "boxShadow": {
+                        "focusInside": "none"
+                    }
+                }
+            },
+            "expected": "focus-within:shadow-none"
+        },
+        {
+            "name": "boxShadow=sm@focusInside",
+            "node": {
+                "style": {
+                    "boxShadow": {
+                        "focusInside": "sm"
+                    }
+                }
+            },
+            "expected": "focus-within:shadow-sm"
+        },
+        {
+            "name": "boxShadow=md@focusInside",
+            "node": {
+                "style": {
+                    "boxShadow": {
+                        "focusInside": "md"
+                    }
+                }
+            },
+            "expected": "focus-within:shadow-md"
+        },
+        {
+            "name": "boxShadow=lg@focusInside",
+            "node": {
+                "style": {
+                    "boxShadow": {
+                        "focusInside": "lg"
+                    }
+                }
+            },
+            "expected": "focus-within:shadow-lg"
+        },
+        {
+            "name": "boxShadow=xl@focusInside",
+            "node": {
+                "style": {
+                    "boxShadow": {
+                        "focusInside": "xl"
+                    }
+                }
+            },
+            "expected": "focus-within:shadow-xl"
+        },
+        {
+            "name": "boxShadow=2xl@focusInside",
+            "node": {
+                "style": {
+                    "boxShadow": {
+                        "focusInside": "2xl"
+                    }
+                }
+            },
+            "expected": "focus-within:shadow-2xl"
+        },
+        {
+            "name": "boxShadow=inner@focusInside",
+            "node": {
+                "style": {
+                    "boxShadow": {
+                        "focusInside": "inner"
+                    }
+                }
+            },
+            "expected": "focus-within:shadow-inner"
         },
         {
             "name": "boxShadow=none@fieldFocus",
@@ -279391,6 +281835,171 @@
             "expected": "group-focus-visible/style:opacity-100"
         },
         {
+            "name": "opacity=0@focusInside",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "focusInside": "0"
+                    }
+                }
+            },
+            "expected": "focus-within:opacity-0"
+        },
+        {
+            "name": "opacity=5@focusInside",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "focusInside": "5"
+                    }
+                }
+            },
+            "expected": "focus-within:opacity-5"
+        },
+        {
+            "name": "opacity=10@focusInside",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "focusInside": "10"
+                    }
+                }
+            },
+            "expected": "focus-within:opacity-10"
+        },
+        {
+            "name": "opacity=20@focusInside",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "focusInside": "20"
+                    }
+                }
+            },
+            "expected": "focus-within:opacity-20"
+        },
+        {
+            "name": "opacity=25@focusInside",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "focusInside": "25"
+                    }
+                }
+            },
+            "expected": "focus-within:opacity-25"
+        },
+        {
+            "name": "opacity=30@focusInside",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "focusInside": "30"
+                    }
+                }
+            },
+            "expected": "focus-within:opacity-30"
+        },
+        {
+            "name": "opacity=40@focusInside",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "focusInside": "40"
+                    }
+                }
+            },
+            "expected": "focus-within:opacity-40"
+        },
+        {
+            "name": "opacity=50@focusInside",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "focusInside": "50"
+                    }
+                }
+            },
+            "expected": "focus-within:opacity-50"
+        },
+        {
+            "name": "opacity=60@focusInside",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "focusInside": "60"
+                    }
+                }
+            },
+            "expected": "focus-within:opacity-60"
+        },
+        {
+            "name": "opacity=70@focusInside",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "focusInside": "70"
+                    }
+                }
+            },
+            "expected": "focus-within:opacity-70"
+        },
+        {
+            "name": "opacity=75@focusInside",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "focusInside": "75"
+                    }
+                }
+            },
+            "expected": "focus-within:opacity-75"
+        },
+        {
+            "name": "opacity=80@focusInside",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "focusInside": "80"
+                    }
+                }
+            },
+            "expected": "focus-within:opacity-80"
+        },
+        {
+            "name": "opacity=90@focusInside",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "focusInside": "90"
+                    }
+                }
+            },
+            "expected": "focus-within:opacity-90"
+        },
+        {
+            "name": "opacity=95@focusInside",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "focusInside": "95"
+                    }
+                }
+            },
+            "expected": "focus-within:opacity-95"
+        },
+        {
+            "name": "opacity=100@focusInside",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "focusInside": "100"
+                    }
+                }
+            },
+            "expected": "focus-within:opacity-100"
+        },
+        {
             "name": "opacity=0@fieldFocus",
             "node": {
                 "style": {
@@ -283230,6 +285839,94 @@
             "expected": "group-focus-visible/style:blur-3xl"
         },
         {
+            "name": "blur=none@focusInside",
+            "node": {
+                "style": {
+                    "blur": {
+                        "focusInside": "none"
+                    }
+                }
+            },
+            "expected": "focus-within:blur-none"
+        },
+        {
+            "name": "blur=xs@focusInside",
+            "node": {
+                "style": {
+                    "blur": {
+                        "focusInside": "xs"
+                    }
+                }
+            },
+            "expected": "focus-within:blur-xs"
+        },
+        {
+            "name": "blur=sm@focusInside",
+            "node": {
+                "style": {
+                    "blur": {
+                        "focusInside": "sm"
+                    }
+                }
+            },
+            "expected": "focus-within:blur-sm"
+        },
+        {
+            "name": "blur=md@focusInside",
+            "node": {
+                "style": {
+                    "blur": {
+                        "focusInside": "md"
+                    }
+                }
+            },
+            "expected": "focus-within:blur-md"
+        },
+        {
+            "name": "blur=lg@focusInside",
+            "node": {
+                "style": {
+                    "blur": {
+                        "focusInside": "lg"
+                    }
+                }
+            },
+            "expected": "focus-within:blur-lg"
+        },
+        {
+            "name": "blur=xl@focusInside",
+            "node": {
+                "style": {
+                    "blur": {
+                        "focusInside": "xl"
+                    }
+                }
+            },
+            "expected": "focus-within:blur-xl"
+        },
+        {
+            "name": "blur=2xl@focusInside",
+            "node": {
+                "style": {
+                    "blur": {
+                        "focusInside": "2xl"
+                    }
+                }
+            },
+            "expected": "focus-within:blur-2xl"
+        },
+        {
+            "name": "blur=3xl@focusInside",
+            "node": {
+                "style": {
+                    "blur": {
+                        "focusInside": "3xl"
+                    }
+                }
+            },
+            "expected": "focus-within:blur-3xl"
+        },
+        {
             "name": "blur=none@expanded",
             "node": {
                 "style": {
@@ -285076,6 +287773,94 @@
                 }
             },
             "expected": "group-focus-visible/style:backdrop-blur-3xl"
+        },
+        {
+            "name": "backdropBlur=none@focusInside",
+            "node": {
+                "style": {
+                    "backdropBlur": {
+                        "focusInside": "none"
+                    }
+                }
+            },
+            "expected": "focus-within:backdrop-blur-none"
+        },
+        {
+            "name": "backdropBlur=xs@focusInside",
+            "node": {
+                "style": {
+                    "backdropBlur": {
+                        "focusInside": "xs"
+                    }
+                }
+            },
+            "expected": "focus-within:backdrop-blur-xs"
+        },
+        {
+            "name": "backdropBlur=sm@focusInside",
+            "node": {
+                "style": {
+                    "backdropBlur": {
+                        "focusInside": "sm"
+                    }
+                }
+            },
+            "expected": "focus-within:backdrop-blur-sm"
+        },
+        {
+            "name": "backdropBlur=md@focusInside",
+            "node": {
+                "style": {
+                    "backdropBlur": {
+                        "focusInside": "md"
+                    }
+                }
+            },
+            "expected": "focus-within:backdrop-blur-md"
+        },
+        {
+            "name": "backdropBlur=lg@focusInside",
+            "node": {
+                "style": {
+                    "backdropBlur": {
+                        "focusInside": "lg"
+                    }
+                }
+            },
+            "expected": "focus-within:backdrop-blur-lg"
+        },
+        {
+            "name": "backdropBlur=xl@focusInside",
+            "node": {
+                "style": {
+                    "backdropBlur": {
+                        "focusInside": "xl"
+                    }
+                }
+            },
+            "expected": "focus-within:backdrop-blur-xl"
+        },
+        {
+            "name": "backdropBlur=2xl@focusInside",
+            "node": {
+                "style": {
+                    "backdropBlur": {
+                        "focusInside": "2xl"
+                    }
+                }
+            },
+            "expected": "focus-within:backdrop-blur-2xl"
+        },
+        {
+            "name": "backdropBlur=3xl@focusInside",
+            "node": {
+                "style": {
+                    "backdropBlur": {
+                        "focusInside": "3xl"
+                    }
+                }
+            },
+            "expected": "focus-within:backdrop-blur-3xl"
         },
         {
             "name": "backdropBlur=none@expanded",
@@ -287309,6 +290094,127 @@
                 }
             },
             "expected": "group-focus-visible/style:scale-150"
+        },
+        {
+            "name": "scale=0@focusInside",
+            "node": {
+                "style": {
+                    "scale": {
+                        "focusInside": "0"
+                    }
+                }
+            },
+            "expected": "focus-within:scale-0"
+        },
+        {
+            "name": "scale=50@focusInside",
+            "node": {
+                "style": {
+                    "scale": {
+                        "focusInside": "50"
+                    }
+                }
+            },
+            "expected": "focus-within:scale-50"
+        },
+        {
+            "name": "scale=75@focusInside",
+            "node": {
+                "style": {
+                    "scale": {
+                        "focusInside": "75"
+                    }
+                }
+            },
+            "expected": "focus-within:scale-75"
+        },
+        {
+            "name": "scale=90@focusInside",
+            "node": {
+                "style": {
+                    "scale": {
+                        "focusInside": "90"
+                    }
+                }
+            },
+            "expected": "focus-within:scale-90"
+        },
+        {
+            "name": "scale=95@focusInside",
+            "node": {
+                "style": {
+                    "scale": {
+                        "focusInside": "95"
+                    }
+                }
+            },
+            "expected": "focus-within:scale-95"
+        },
+        {
+            "name": "scale=97@focusInside",
+            "node": {
+                "style": {
+                    "scale": {
+                        "focusInside": "97"
+                    }
+                }
+            },
+            "expected": "focus-within:scale-97"
+        },
+        {
+            "name": "scale=100@focusInside",
+            "node": {
+                "style": {
+                    "scale": {
+                        "focusInside": "100"
+                    }
+                }
+            },
+            "expected": "focus-within:scale-100"
+        },
+        {
+            "name": "scale=105@focusInside",
+            "node": {
+                "style": {
+                    "scale": {
+                        "focusInside": "105"
+                    }
+                }
+            },
+            "expected": "focus-within:scale-105"
+        },
+        {
+            "name": "scale=110@focusInside",
+            "node": {
+                "style": {
+                    "scale": {
+                        "focusInside": "110"
+                    }
+                }
+            },
+            "expected": "focus-within:scale-110"
+        },
+        {
+            "name": "scale=125@focusInside",
+            "node": {
+                "style": {
+                    "scale": {
+                        "focusInside": "125"
+                    }
+                }
+            },
+            "expected": "focus-within:scale-125"
+        },
+        {
+            "name": "scale=150@focusInside",
+            "node": {
+                "style": {
+                    "scale": {
+                        "focusInside": "150"
+                    }
+                }
+            },
+            "expected": "focus-within:scale-150"
         },
         {
             "name": "scale=0@pressed",
@@ -290807,6 +293713,193 @@
                 }
             },
             "expected": "group-focus-visible/style:rotate-180"
+        },
+        {
+            "name": "rotate=-180@focusInside",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "focusInside": "-180"
+                    }
+                }
+            },
+            "expected": "focus-within:-rotate-180"
+        },
+        {
+            "name": "rotate=-90@focusInside",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "focusInside": "-90"
+                    }
+                }
+            },
+            "expected": "focus-within:-rotate-90"
+        },
+        {
+            "name": "rotate=-45@focusInside",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "focusInside": "-45"
+                    }
+                }
+            },
+            "expected": "focus-within:-rotate-45"
+        },
+        {
+            "name": "rotate=-12@focusInside",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "focusInside": "-12"
+                    }
+                }
+            },
+            "expected": "focus-within:-rotate-12"
+        },
+        {
+            "name": "rotate=-6@focusInside",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "focusInside": "-6"
+                    }
+                }
+            },
+            "expected": "focus-within:-rotate-6"
+        },
+        {
+            "name": "rotate=-3@focusInside",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "focusInside": "-3"
+                    }
+                }
+            },
+            "expected": "focus-within:-rotate-3"
+        },
+        {
+            "name": "rotate=-2@focusInside",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "focusInside": "-2"
+                    }
+                }
+            },
+            "expected": "focus-within:-rotate-2"
+        },
+        {
+            "name": "rotate=-1@focusInside",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "focusInside": "-1"
+                    }
+                }
+            },
+            "expected": "focus-within:-rotate-1"
+        },
+        {
+            "name": "rotate=0@focusInside",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "focusInside": "0"
+                    }
+                }
+            },
+            "expected": "focus-within:rotate-0"
+        },
+        {
+            "name": "rotate=1@focusInside",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "focusInside": "1"
+                    }
+                }
+            },
+            "expected": "focus-within:rotate-1"
+        },
+        {
+            "name": "rotate=2@focusInside",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "focusInside": "2"
+                    }
+                }
+            },
+            "expected": "focus-within:rotate-2"
+        },
+        {
+            "name": "rotate=3@focusInside",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "focusInside": "3"
+                    }
+                }
+            },
+            "expected": "focus-within:rotate-3"
+        },
+        {
+            "name": "rotate=6@focusInside",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "focusInside": "6"
+                    }
+                }
+            },
+            "expected": "focus-within:rotate-6"
+        },
+        {
+            "name": "rotate=12@focusInside",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "focusInside": "12"
+                    }
+                }
+            },
+            "expected": "focus-within:rotate-12"
+        },
+        {
+            "name": "rotate=45@focusInside",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "focusInside": "45"
+                    }
+                }
+            },
+            "expected": "focus-within:rotate-45"
+        },
+        {
+            "name": "rotate=90@focusInside",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "focusInside": "90"
+                    }
+                }
+            },
+            "expected": "focus-within:rotate-90"
+        },
+        {
+            "name": "rotate=180@focusInside",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "focusInside": "180"
+                    }
+                }
+            },
+            "expected": "focus-within:rotate-180"
         },
         {
             "name": "rotate=-180@pressed",
@@ -295900,6 +298993,281 @@
                 }
             },
             "expected": "group-focus-visible/style:translate-x-full"
+        },
+        {
+            "name": "translateX=-full@focusInside",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "focusInside": "-full"
+                    }
+                }
+            },
+            "expected": "focus-within:-translate-x-full"
+        },
+        {
+            "name": "translateX=-1/2@focusInside",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "focusInside": "-1/2"
+                    }
+                }
+            },
+            "expected": "focus-within:-translate-x-1/2"
+        },
+        {
+            "name": "translateX=-16@focusInside",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "focusInside": "-16"
+                    }
+                }
+            },
+            "expected": "focus-within:-translate-x-16"
+        },
+        {
+            "name": "translateX=-12@focusInside",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "focusInside": "-12"
+                    }
+                }
+            },
+            "expected": "focus-within:-translate-x-12"
+        },
+        {
+            "name": "translateX=-8@focusInside",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "focusInside": "-8"
+                    }
+                }
+            },
+            "expected": "focus-within:-translate-x-8"
+        },
+        {
+            "name": "translateX=-6@focusInside",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "focusInside": "-6"
+                    }
+                }
+            },
+            "expected": "focus-within:-translate-x-6"
+        },
+        {
+            "name": "translateX=-4@focusInside",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "focusInside": "-4"
+                    }
+                }
+            },
+            "expected": "focus-within:-translate-x-4"
+        },
+        {
+            "name": "translateX=-3@focusInside",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "focusInside": "-3"
+                    }
+                }
+            },
+            "expected": "focus-within:-translate-x-3"
+        },
+        {
+            "name": "translateX=-2@focusInside",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "focusInside": "-2"
+                    }
+                }
+            },
+            "expected": "focus-within:-translate-x-2"
+        },
+        {
+            "name": "translateX=-1@focusInside",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "focusInside": "-1"
+                    }
+                }
+            },
+            "expected": "focus-within:-translate-x-1"
+        },
+        {
+            "name": "translateX=-0.5@focusInside",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "focusInside": "-0.5"
+                    }
+                }
+            },
+            "expected": "focus-within:-translate-x-0.5"
+        },
+        {
+            "name": "translateX=-px@focusInside",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "focusInside": "-px"
+                    }
+                }
+            },
+            "expected": "focus-within:-translate-x-px"
+        },
+        {
+            "name": "translateX=0@focusInside",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "focusInside": "0"
+                    }
+                }
+            },
+            "expected": "focus-within:translate-x-0"
+        },
+        {
+            "name": "translateX=px@focusInside",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "focusInside": "px"
+                    }
+                }
+            },
+            "expected": "focus-within:translate-x-px"
+        },
+        {
+            "name": "translateX=0.5@focusInside",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "focusInside": "0.5"
+                    }
+                }
+            },
+            "expected": "focus-within:translate-x-0.5"
+        },
+        {
+            "name": "translateX=1@focusInside",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "focusInside": "1"
+                    }
+                }
+            },
+            "expected": "focus-within:translate-x-1"
+        },
+        {
+            "name": "translateX=2@focusInside",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "focusInside": "2"
+                    }
+                }
+            },
+            "expected": "focus-within:translate-x-2"
+        },
+        {
+            "name": "translateX=3@focusInside",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "focusInside": "3"
+                    }
+                }
+            },
+            "expected": "focus-within:translate-x-3"
+        },
+        {
+            "name": "translateX=4@focusInside",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "focusInside": "4"
+                    }
+                }
+            },
+            "expected": "focus-within:translate-x-4"
+        },
+        {
+            "name": "translateX=6@focusInside",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "focusInside": "6"
+                    }
+                }
+            },
+            "expected": "focus-within:translate-x-6"
+        },
+        {
+            "name": "translateX=8@focusInside",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "focusInside": "8"
+                    }
+                }
+            },
+            "expected": "focus-within:translate-x-8"
+        },
+        {
+            "name": "translateX=12@focusInside",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "focusInside": "12"
+                    }
+                }
+            },
+            "expected": "focus-within:translate-x-12"
+        },
+        {
+            "name": "translateX=16@focusInside",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "focusInside": "16"
+                    }
+                }
+            },
+            "expected": "focus-within:translate-x-16"
+        },
+        {
+            "name": "translateX=1/2@focusInside",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "focusInside": "1/2"
+                    }
+                }
+            },
+            "expected": "focus-within:translate-x-1/2"
+        },
+        {
+            "name": "translateX=full@focusInside",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "focusInside": "full"
+                    }
+                }
+            },
+            "expected": "focus-within:translate-x-full"
         },
         {
             "name": "translateX=-full@pressed",
@@ -302777,6 +306145,281 @@
             "expected": "group-focus-visible/style:translate-y-full"
         },
         {
+            "name": "translateY=-full@focusInside",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "focusInside": "-full"
+                    }
+                }
+            },
+            "expected": "focus-within:-translate-y-full"
+        },
+        {
+            "name": "translateY=-1/2@focusInside",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "focusInside": "-1/2"
+                    }
+                }
+            },
+            "expected": "focus-within:-translate-y-1/2"
+        },
+        {
+            "name": "translateY=-16@focusInside",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "focusInside": "-16"
+                    }
+                }
+            },
+            "expected": "focus-within:-translate-y-16"
+        },
+        {
+            "name": "translateY=-12@focusInside",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "focusInside": "-12"
+                    }
+                }
+            },
+            "expected": "focus-within:-translate-y-12"
+        },
+        {
+            "name": "translateY=-8@focusInside",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "focusInside": "-8"
+                    }
+                }
+            },
+            "expected": "focus-within:-translate-y-8"
+        },
+        {
+            "name": "translateY=-6@focusInside",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "focusInside": "-6"
+                    }
+                }
+            },
+            "expected": "focus-within:-translate-y-6"
+        },
+        {
+            "name": "translateY=-4@focusInside",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "focusInside": "-4"
+                    }
+                }
+            },
+            "expected": "focus-within:-translate-y-4"
+        },
+        {
+            "name": "translateY=-3@focusInside",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "focusInside": "-3"
+                    }
+                }
+            },
+            "expected": "focus-within:-translate-y-3"
+        },
+        {
+            "name": "translateY=-2@focusInside",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "focusInside": "-2"
+                    }
+                }
+            },
+            "expected": "focus-within:-translate-y-2"
+        },
+        {
+            "name": "translateY=-1@focusInside",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "focusInside": "-1"
+                    }
+                }
+            },
+            "expected": "focus-within:-translate-y-1"
+        },
+        {
+            "name": "translateY=-0.5@focusInside",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "focusInside": "-0.5"
+                    }
+                }
+            },
+            "expected": "focus-within:-translate-y-0.5"
+        },
+        {
+            "name": "translateY=-px@focusInside",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "focusInside": "-px"
+                    }
+                }
+            },
+            "expected": "focus-within:-translate-y-px"
+        },
+        {
+            "name": "translateY=0@focusInside",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "focusInside": "0"
+                    }
+                }
+            },
+            "expected": "focus-within:translate-y-0"
+        },
+        {
+            "name": "translateY=px@focusInside",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "focusInside": "px"
+                    }
+                }
+            },
+            "expected": "focus-within:translate-y-px"
+        },
+        {
+            "name": "translateY=0.5@focusInside",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "focusInside": "0.5"
+                    }
+                }
+            },
+            "expected": "focus-within:translate-y-0.5"
+        },
+        {
+            "name": "translateY=1@focusInside",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "focusInside": "1"
+                    }
+                }
+            },
+            "expected": "focus-within:translate-y-1"
+        },
+        {
+            "name": "translateY=2@focusInside",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "focusInside": "2"
+                    }
+                }
+            },
+            "expected": "focus-within:translate-y-2"
+        },
+        {
+            "name": "translateY=3@focusInside",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "focusInside": "3"
+                    }
+                }
+            },
+            "expected": "focus-within:translate-y-3"
+        },
+        {
+            "name": "translateY=4@focusInside",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "focusInside": "4"
+                    }
+                }
+            },
+            "expected": "focus-within:translate-y-4"
+        },
+        {
+            "name": "translateY=6@focusInside",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "focusInside": "6"
+                    }
+                }
+            },
+            "expected": "focus-within:translate-y-6"
+        },
+        {
+            "name": "translateY=8@focusInside",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "focusInside": "8"
+                    }
+                }
+            },
+            "expected": "focus-within:translate-y-8"
+        },
+        {
+            "name": "translateY=12@focusInside",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "focusInside": "12"
+                    }
+                }
+            },
+            "expected": "focus-within:translate-y-12"
+        },
+        {
+            "name": "translateY=16@focusInside",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "focusInside": "16"
+                    }
+                }
+            },
+            "expected": "focus-within:translate-y-16"
+        },
+        {
+            "name": "translateY=1/2@focusInside",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "focusInside": "1/2"
+                    }
+                }
+            },
+            "expected": "focus-within:translate-y-1/2"
+        },
+        {
+            "name": "translateY=full@focusInside",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "focusInside": "full"
+                    }
+                }
+            },
+            "expected": "focus-within:translate-y-full"
+        },
+        {
             "name": "translateY=-full@pressed",
             "node": {
                 "style": {
@@ -307243,6 +310886,83 @@
             "expected": "group-focus-visible/style:skew-x-12"
         },
         {
+            "name": "skewX=-12@focusInside",
+            "node": {
+                "style": {
+                    "skewX": {
+                        "focusInside": "-12"
+                    }
+                }
+            },
+            "expected": "focus-within:-skew-x-12"
+        },
+        {
+            "name": "skewX=-6@focusInside",
+            "node": {
+                "style": {
+                    "skewX": {
+                        "focusInside": "-6"
+                    }
+                }
+            },
+            "expected": "focus-within:-skew-x-6"
+        },
+        {
+            "name": "skewX=-3@focusInside",
+            "node": {
+                "style": {
+                    "skewX": {
+                        "focusInside": "-3"
+                    }
+                }
+            },
+            "expected": "focus-within:-skew-x-3"
+        },
+        {
+            "name": "skewX=0@focusInside",
+            "node": {
+                "style": {
+                    "skewX": {
+                        "focusInside": "0"
+                    }
+                }
+            },
+            "expected": "focus-within:skew-x-0"
+        },
+        {
+            "name": "skewX=3@focusInside",
+            "node": {
+                "style": {
+                    "skewX": {
+                        "focusInside": "3"
+                    }
+                }
+            },
+            "expected": "focus-within:skew-x-3"
+        },
+        {
+            "name": "skewX=6@focusInside",
+            "node": {
+                "style": {
+                    "skewX": {
+                        "focusInside": "6"
+                    }
+                }
+            },
+            "expected": "focus-within:skew-x-6"
+        },
+        {
+            "name": "skewX=12@focusInside",
+            "node": {
+                "style": {
+                    "skewX": {
+                        "focusInside": "12"
+                    }
+                }
+            },
+            "expected": "focus-within:skew-x-12"
+        },
+        {
             "name": "skewX=-12@expanded",
             "node": {
                 "style": {
@@ -308858,6 +312578,83 @@
                 }
             },
             "expected": "group-focus-visible/style:skew-y-12"
+        },
+        {
+            "name": "skewY=-12@focusInside",
+            "node": {
+                "style": {
+                    "skewY": {
+                        "focusInside": "-12"
+                    }
+                }
+            },
+            "expected": "focus-within:-skew-y-12"
+        },
+        {
+            "name": "skewY=-6@focusInside",
+            "node": {
+                "style": {
+                    "skewY": {
+                        "focusInside": "-6"
+                    }
+                }
+            },
+            "expected": "focus-within:-skew-y-6"
+        },
+        {
+            "name": "skewY=-3@focusInside",
+            "node": {
+                "style": {
+                    "skewY": {
+                        "focusInside": "-3"
+                    }
+                }
+            },
+            "expected": "focus-within:-skew-y-3"
+        },
+        {
+            "name": "skewY=0@focusInside",
+            "node": {
+                "style": {
+                    "skewY": {
+                        "focusInside": "0"
+                    }
+                }
+            },
+            "expected": "focus-within:skew-y-0"
+        },
+        {
+            "name": "skewY=3@focusInside",
+            "node": {
+                "style": {
+                    "skewY": {
+                        "focusInside": "3"
+                    }
+                }
+            },
+            "expected": "focus-within:skew-y-3"
+        },
+        {
+            "name": "skewY=6@focusInside",
+            "node": {
+                "style": {
+                    "skewY": {
+                        "focusInside": "6"
+                    }
+                }
+            },
+            "expected": "focus-within:skew-y-6"
+        },
+        {
+            "name": "skewY=12@focusInside",
+            "node": {
+                "style": {
+                    "skewY": {
+                        "focusInside": "12"
+                    }
+                }
+            },
+            "expected": "focus-within:skew-y-12"
         },
         {
             "name": "skewY=-12@expanded",
@@ -313467,6 +317264,457 @@
                 }
             },
             "expected": "group-focus-visible/style:fill-black"
+        },
+        {
+            "name": "svgFill=current@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "current"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-current"
+        },
+        {
+            "name": "svgFill=none@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "none"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-none"
+        },
+        {
+            "name": "svgFill=white@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "white"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-white"
+        },
+        {
+            "name": "svgFill=primary-50@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "primary-50"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-primary-50)]"
+        },
+        {
+            "name": "svgFill=primary-100@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "primary-100"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-primary-100)]"
+        },
+        {
+            "name": "svgFill=primary-200@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "primary-200"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-primary-200)]"
+        },
+        {
+            "name": "svgFill=primary-300@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "primary-300"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-primary-300)]"
+        },
+        {
+            "name": "svgFill=primary-400@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "primary-400"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-primary-400)]"
+        },
+        {
+            "name": "svgFill=primary-500@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "primary-500"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-primary-500)]"
+        },
+        {
+            "name": "svgFill=primary-600@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "primary-600"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-primary-600)]"
+        },
+        {
+            "name": "svgFill=primary-700@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "primary-700"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-primary-700)]"
+        },
+        {
+            "name": "svgFill=primary-800@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "primary-800"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-primary-800)]"
+        },
+        {
+            "name": "svgFill=primary-900@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "primary-900"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-primary-900)]"
+        },
+        {
+            "name": "svgFill=secondary-50@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "secondary-50"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-secondary-50)]"
+        },
+        {
+            "name": "svgFill=secondary-100@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "secondary-100"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-secondary-100)]"
+        },
+        {
+            "name": "svgFill=secondary-200@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "secondary-200"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-secondary-200)]"
+        },
+        {
+            "name": "svgFill=secondary-300@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "secondary-300"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-secondary-300)]"
+        },
+        {
+            "name": "svgFill=secondary-400@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "secondary-400"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-secondary-400)]"
+        },
+        {
+            "name": "svgFill=secondary-500@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "secondary-500"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-secondary-500)]"
+        },
+        {
+            "name": "svgFill=secondary-600@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "secondary-600"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-secondary-600)]"
+        },
+        {
+            "name": "svgFill=secondary-700@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "secondary-700"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-secondary-700)]"
+        },
+        {
+            "name": "svgFill=secondary-800@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "secondary-800"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-secondary-800)]"
+        },
+        {
+            "name": "svgFill=secondary-900@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "secondary-900"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-secondary-900)]"
+        },
+        {
+            "name": "svgFill=neutral-50@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "neutral-50"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-neutral-50)]"
+        },
+        {
+            "name": "svgFill=neutral-100@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "neutral-100"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-neutral-100)]"
+        },
+        {
+            "name": "svgFill=neutral-200@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "neutral-200"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-neutral-200)]"
+        },
+        {
+            "name": "svgFill=neutral-300@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "neutral-300"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-neutral-300)]"
+        },
+        {
+            "name": "svgFill=neutral-400@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "neutral-400"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-neutral-400)]"
+        },
+        {
+            "name": "svgFill=neutral-500@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "neutral-500"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-neutral-500)]"
+        },
+        {
+            "name": "svgFill=neutral-600@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "neutral-600"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-neutral-600)]"
+        },
+        {
+            "name": "svgFill=neutral-700@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "neutral-700"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-neutral-700)]"
+        },
+        {
+            "name": "svgFill=neutral-800@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "neutral-800"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-neutral-800)]"
+        },
+        {
+            "name": "svgFill=neutral-900@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "neutral-900"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-neutral-900)]"
+        },
+        {
+            "name": "svgFill=ink-strong@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "ink-strong"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-ink-strong)]"
+        },
+        {
+            "name": "svgFill=ink@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "ink"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-ink)]"
+        },
+        {
+            "name": "svgFill=ink-body@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "ink-body"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-ink-body)]"
+        },
+        {
+            "name": "svgFill=ink-soft@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "ink-soft"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-ink-soft)]"
+        },
+        {
+            "name": "svgFill=ink-muted@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "ink-muted"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-ink-muted)]"
+        },
+        {
+            "name": "svgFill=ink-accent@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "ink-accent"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-ink-accent)]"
+        },
+        {
+            "name": "svgFill=ink-accent-strong@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "ink-accent-strong"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-[var(--fl-ink-accent-strong)]"
+        },
+        {
+            "name": "svgFill=black@focusInside",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "focusInside": "black"
+                    }
+                }
+            },
+            "expected": "focus-within:fill-black"
         },
         {
             "name": "svgFill=current@expanded",
@@ -322940,6 +327188,457 @@
             "expected": "group-focus-visible/style:stroke-black"
         },
         {
+            "name": "svgStroke=current@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "current"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-current"
+        },
+        {
+            "name": "svgStroke=none@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "none"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-none"
+        },
+        {
+            "name": "svgStroke=white@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "white"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-white"
+        },
+        {
+            "name": "svgStroke=primary-50@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "primary-50"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-primary-50)]"
+        },
+        {
+            "name": "svgStroke=primary-100@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "primary-100"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-primary-100)]"
+        },
+        {
+            "name": "svgStroke=primary-200@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "primary-200"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-primary-200)]"
+        },
+        {
+            "name": "svgStroke=primary-300@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "primary-300"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-primary-300)]"
+        },
+        {
+            "name": "svgStroke=primary-400@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "primary-400"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-primary-400)]"
+        },
+        {
+            "name": "svgStroke=primary-500@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "primary-500"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-primary-500)]"
+        },
+        {
+            "name": "svgStroke=primary-600@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "primary-600"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-primary-600)]"
+        },
+        {
+            "name": "svgStroke=primary-700@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "primary-700"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-primary-700)]"
+        },
+        {
+            "name": "svgStroke=primary-800@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "primary-800"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-primary-800)]"
+        },
+        {
+            "name": "svgStroke=primary-900@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "primary-900"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-primary-900)]"
+        },
+        {
+            "name": "svgStroke=secondary-50@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "secondary-50"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-secondary-50)]"
+        },
+        {
+            "name": "svgStroke=secondary-100@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "secondary-100"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-secondary-100)]"
+        },
+        {
+            "name": "svgStroke=secondary-200@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "secondary-200"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-secondary-200)]"
+        },
+        {
+            "name": "svgStroke=secondary-300@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "secondary-300"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-secondary-300)]"
+        },
+        {
+            "name": "svgStroke=secondary-400@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "secondary-400"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-secondary-400)]"
+        },
+        {
+            "name": "svgStroke=secondary-500@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "secondary-500"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-secondary-500)]"
+        },
+        {
+            "name": "svgStroke=secondary-600@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "secondary-600"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-secondary-600)]"
+        },
+        {
+            "name": "svgStroke=secondary-700@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "secondary-700"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-secondary-700)]"
+        },
+        {
+            "name": "svgStroke=secondary-800@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "secondary-800"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-secondary-800)]"
+        },
+        {
+            "name": "svgStroke=secondary-900@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "secondary-900"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-secondary-900)]"
+        },
+        {
+            "name": "svgStroke=neutral-50@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "neutral-50"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-neutral-50)]"
+        },
+        {
+            "name": "svgStroke=neutral-100@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "neutral-100"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-neutral-100)]"
+        },
+        {
+            "name": "svgStroke=neutral-200@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "neutral-200"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-neutral-200)]"
+        },
+        {
+            "name": "svgStroke=neutral-300@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "neutral-300"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-neutral-300)]"
+        },
+        {
+            "name": "svgStroke=neutral-400@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "neutral-400"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-neutral-400)]"
+        },
+        {
+            "name": "svgStroke=neutral-500@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "neutral-500"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-neutral-500)]"
+        },
+        {
+            "name": "svgStroke=neutral-600@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "neutral-600"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-neutral-600)]"
+        },
+        {
+            "name": "svgStroke=neutral-700@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "neutral-700"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-neutral-700)]"
+        },
+        {
+            "name": "svgStroke=neutral-800@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "neutral-800"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-neutral-800)]"
+        },
+        {
+            "name": "svgStroke=neutral-900@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "neutral-900"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-neutral-900)]"
+        },
+        {
+            "name": "svgStroke=ink-strong@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "ink-strong"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-ink-strong)]"
+        },
+        {
+            "name": "svgStroke=ink@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "ink"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-ink)]"
+        },
+        {
+            "name": "svgStroke=ink-body@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "ink-body"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-ink-body)]"
+        },
+        {
+            "name": "svgStroke=ink-soft@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "ink-soft"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-ink-soft)]"
+        },
+        {
+            "name": "svgStroke=ink-muted@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "ink-muted"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-ink-muted)]"
+        },
+        {
+            "name": "svgStroke=ink-accent@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "ink-accent"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-ink-accent)]"
+        },
+        {
+            "name": "svgStroke=ink-accent-strong@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "ink-accent-strong"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-[var(--fl-ink-accent-strong)]"
+        },
+        {
+            "name": "svgStroke=black@focusInside",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "focusInside": "black"
+                    }
+                }
+            },
+            "expected": "focus-within:stroke-black"
+        },
+        {
             "name": "svgStroke=current@expanded",
             "node": {
                 "style": {
@@ -330387,6 +335086,204 @@
             "expected": "group-focus-visible/style:fl-motion-blink"
         },
         {
+            "name": "motion=none@focusInside",
+            "node": {
+                "style": {
+                    "motion": {
+                        "focusInside": "none"
+                    }
+                }
+            },
+            "expected": "focus-within:fl-motion-none"
+        },
+        {
+            "name": "motion=fade-in@focusInside",
+            "node": {
+                "style": {
+                    "motion": {
+                        "focusInside": "fade-in"
+                    }
+                }
+            },
+            "expected": "focus-within:fl-motion-fade-in"
+        },
+        {
+            "name": "motion=rise@focusInside",
+            "node": {
+                "style": {
+                    "motion": {
+                        "focusInside": "rise"
+                    }
+                }
+            },
+            "expected": "focus-within:fl-motion-rise"
+        },
+        {
+            "name": "motion=drop@focusInside",
+            "node": {
+                "style": {
+                    "motion": {
+                        "focusInside": "drop"
+                    }
+                }
+            },
+            "expected": "focus-within:fl-motion-drop"
+        },
+        {
+            "name": "motion=slide-in-left@focusInside",
+            "node": {
+                "style": {
+                    "motion": {
+                        "focusInside": "slide-in-left"
+                    }
+                }
+            },
+            "expected": "focus-within:fl-motion-slide-in-left"
+        },
+        {
+            "name": "motion=slide-in-right@focusInside",
+            "node": {
+                "style": {
+                    "motion": {
+                        "focusInside": "slide-in-right"
+                    }
+                }
+            },
+            "expected": "focus-within:fl-motion-slide-in-right"
+        },
+        {
+            "name": "motion=pop@focusInside",
+            "node": {
+                "style": {
+                    "motion": {
+                        "focusInside": "pop"
+                    }
+                }
+            },
+            "expected": "focus-within:fl-motion-pop"
+        },
+        {
+            "name": "motion=zoom-out@focusInside",
+            "node": {
+                "style": {
+                    "motion": {
+                        "focusInside": "zoom-out"
+                    }
+                }
+            },
+            "expected": "focus-within:fl-motion-zoom-out"
+        },
+        {
+            "name": "motion=blur-in@focusInside",
+            "node": {
+                "style": {
+                    "motion": {
+                        "focusInside": "blur-in"
+                    }
+                }
+            },
+            "expected": "focus-within:fl-motion-blur-in"
+        },
+        {
+            "name": "motion=reveal-up@focusInside",
+            "node": {
+                "style": {
+                    "motion": {
+                        "focusInside": "reveal-up"
+                    }
+                }
+            },
+            "expected": "focus-within:fl-motion-reveal-up"
+        },
+        {
+            "name": "motion=typing@focusInside",
+            "node": {
+                "style": {
+                    "motion": {
+                        "focusInside": "typing"
+                    }
+                }
+            },
+            "expected": "focus-within:fl-motion-typing"
+        },
+        {
+            "name": "motion=wiggle@focusInside",
+            "node": {
+                "style": {
+                    "motion": {
+                        "focusInside": "wiggle"
+                    }
+                }
+            },
+            "expected": "focus-within:fl-motion-wiggle"
+        },
+        {
+            "name": "motion=shake@focusInside",
+            "node": {
+                "style": {
+                    "motion": {
+                        "focusInside": "shake"
+                    }
+                }
+            },
+            "expected": "focus-within:fl-motion-shake"
+        },
+        {
+            "name": "motion=bounce@focusInside",
+            "node": {
+                "style": {
+                    "motion": {
+                        "focusInside": "bounce"
+                    }
+                }
+            },
+            "expected": "focus-within:fl-motion-bounce"
+        },
+        {
+            "name": "motion=pulse@focusInside",
+            "node": {
+                "style": {
+                    "motion": {
+                        "focusInside": "pulse"
+                    }
+                }
+            },
+            "expected": "focus-within:fl-motion-pulse"
+        },
+        {
+            "name": "motion=float@focusInside",
+            "node": {
+                "style": {
+                    "motion": {
+                        "focusInside": "float"
+                    }
+                }
+            },
+            "expected": "focus-within:fl-motion-float"
+        },
+        {
+            "name": "motion=spin@focusInside",
+            "node": {
+                "style": {
+                    "motion": {
+                        "focusInside": "spin"
+                    }
+                }
+            },
+            "expected": "focus-within:fl-motion-spin"
+        },
+        {
+            "name": "motion=blink@focusInside",
+            "node": {
+                "style": {
+                    "motion": {
+                        "focusInside": "blink"
+                    }
+                }
+            },
+            "expected": "focus-within:fl-motion-blink"
+        },
+        {
             "name": "motion=none@expanded",
             "node": {
                 "style": {
@@ -335408,6 +340305,17 @@
             "expected": "group-focus-visible/style:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
         },
         {
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@focusInside",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "focusInside": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                    }
+                }
+            },
+            "expected": "focus-within:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+        },
+        {
             "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@fieldFocus",
             "node": {
                 "style": {
@@ -338145,6 +343053,17 @@
             "expected": "group-focus-visible/style:inset-shadow-[0px_1px_0px_0px_var(--fl-navy),0px_-0.5px_0px_0px_var(--fl-navy)]"
         },
         {
+            "name": "custom: stroke=0px_1px_0px_0px_var(--fl-navy),0px_-0.5px_0px_0px_var(--fl-navy)@focusInside",
+            "node": {
+                "style": {
+                    "stroke": {
+                        "focusInside": "0px_1px_0px_0px_var(--fl-navy),0px_-0.5px_0px_0px_var(--fl-navy)"
+                    }
+                }
+            },
+            "expected": "focus-within:inset-shadow-[0px_1px_0px_0px_var(--fl-navy),0px_-0.5px_0px_0px_var(--fl-navy)]"
+        },
+        {
             "name": "custom: stroke=0px_1px_0px_0px_var(--fl-navy),0px_-0.5px_0px_0px_var(--fl-navy)@expanded",
             "node": {
                 "style": {
@@ -338425,6 +343344,17 @@
                 }
             },
             "expected": "group-focus-visible/style:shadow-[0px_-4px_20px_0px_#0000001a,inset_0px_2px_4px_0px_color-mix(in_srgb,var(--fl-navy)_50%,transparent)]"
+        },
+        {
+            "name": "custom: boxShadow=0px_-4px_20px_0px_#0000001a,inset_0px_2px_4px_0px_color-mix(in_srgb,var(--fl-navy)_50%,transparent)@focusInside",
+            "node": {
+                "style": {
+                    "boxShadow": {
+                        "focusInside": "0px_-4px_20px_0px_#0000001a,inset_0px_2px_4px_0px_color-mix(in_srgb,var(--fl-navy)_50%,transparent)"
+                    }
+                }
+            },
+            "expected": "focus-within:shadow-[0px_-4px_20px_0px_#0000001a,inset_0px_2px_4px_0px_color-mix(in_srgb,var(--fl-navy)_50%,transparent)]"
         },
         {
             "name": "custom: boxShadow=0px_-4px_20px_0px_#0000001a,inset_0px_2px_4px_0px_color-mix(in_srgb,var(--fl-navy)_50%,transparent)@fieldFocus",
@@ -338876,6 +343806,17 @@
             "expected": "group-focus-visible/style:opacity-[15%]"
         },
         {
+            "name": "custom: opacity=15%@focusInside",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "focusInside": "15%"
+                    }
+                }
+            },
+            "expected": "focus-within:opacity-[15%]"
+        },
+        {
             "name": "custom: opacity=15%@fieldFocus",
             "node": {
                 "style": {
@@ -339213,6 +344154,17 @@
             "expected": "group-focus-visible/style:blur-[547px]"
         },
         {
+            "name": "custom: blur=547px@focusInside",
+            "node": {
+                "style": {
+                    "blur": {
+                        "focusInside": "547px"
+                    }
+                }
+            },
+            "expected": "focus-within:blur-[547px]"
+        },
+        {
             "name": "custom: blur=547px@expanded",
             "node": {
                 "style": {
@@ -339482,6 +344434,17 @@
                 }
             },
             "expected": "group-focus-visible/style:backdrop-blur-[547px]"
+        },
+        {
+            "name": "custom: backdropBlur=547px@focusInside",
+            "node": {
+                "style": {
+                    "backdropBlur": {
+                        "focusInside": "547px"
+                    }
+                }
+            },
+            "expected": "focus-within:backdrop-blur-[547px]"
         },
         {
             "name": "custom: backdropBlur=547px@expanded",
@@ -339824,6 +344787,17 @@
             "expected": "group-focus-visible/style:translate-x-[-7px]"
         },
         {
+            "name": "custom: translateX=-7px@focusInside",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "focusInside": "-7px"
+                    }
+                }
+            },
+            "expected": "focus-within:translate-x-[-7px]"
+        },
+        {
             "name": "custom: translateX=-7px@pressed",
             "node": {
                 "style": {
@@ -340137,6 +345111,17 @@
                 }
             },
             "expected": "group-focus-visible/style:translate-y-[-7px]"
+        },
+        {
+            "name": "custom: translateY=-7px@focusInside",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "focusInside": "-7px"
+                    }
+                }
+            },
+            "expected": "focus-within:translate-y-[-7px]"
         },
         {
             "name": "custom: translateY=-7px@pressed",

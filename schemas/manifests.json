@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "registryHash": "40fc2bf6b7fa281a5a7eb2058a98a8aa84898af6",
+    "registryHash": "1d3e74d2aa631b79c37f6407363bfd5f4b7c7552",
     "components": {
         "brands": {
             "handle": "brands",
@@ -1436,11 +1436,17 @@
                                                     "borderRadius": "full",
                                                     "borderWidth": "thin",
                                                     "borderColor": "ink-muted",
-                                                    "boxShadow": {
-                                                        "focus": "0px_0px_0px_3px_#1199ff"
+                                                    "outlineWidth": {
+                                                        "focus": "medium"
+                                                    },
+                                                    "outlineInset": {
+                                                        "focus": "out-medium"
+                                                    },
+                                                    "outlineColor": {
+                                                        "focus": "ink-accent"
                                                     },
                                                     "outlineStyle": {
-                                                        "focus": "none"
+                                                        "focus": "solid"
                                                     },
                                                     "transition": "auto",
                                                     "transitionDuration": "fast",
@@ -5736,7 +5742,19 @@
                             "hidden": false,
                             "initial": {
                                 "style": {
-                                    "textStyle": "body-md"
+                                    "textStyle": "body-md",
+                                    "outlineWidth": {
+                                        "focus": "medium"
+                                    },
+                                    "outlineInset": {
+                                        "focus": "out-medium"
+                                    },
+                                    "outlineColor": {
+                                        "focus": "ink-accent"
+                                    },
+                                    "outlineStyle": {
+                                        "focus": "solid"
+                                    }
                                 },
                                 "extra": null
                             },
@@ -7668,11 +7686,17 @@
                                                             "left": "2.5",
                                                             "zIndex": "10",
                                                             "borderRadius": "full",
-                                                            "boxShadow": {
-                                                                "focus": "0px_0px_0px_5px_#1199ff"
+                                                            "outlineWidth": {
+                                                                "focus": "medium"
+                                                            },
+                                                            "outlineInset": {
+                                                                "focus": "out-medium"
+                                                            },
+                                                            "outlineColor": {
+                                                                "focus": "ink-accent"
                                                             },
                                                             "outlineStyle": {
-                                                                "focus": "none"
+                                                                "focus": "solid"
                                                             },
                                                             "opacity": {
                                                                 "disabled": "30",
@@ -7990,11 +8014,17 @@
                                                             "left": "2.5",
                                                             "zIndex": "10",
                                                             "borderRadius": "full",
-                                                            "boxShadow": {
-                                                                "focus": "0px_0px_0px_5px_#1199ff"
+                                                            "outlineWidth": {
+                                                                "focus": "medium"
+                                                            },
+                                                            "outlineInset": {
+                                                                "focus": "out-medium"
+                                                            },
+                                                            "outlineColor": {
+                                                                "focus": "ink-accent"
                                                             },
                                                             "outlineStyle": {
-                                                                "focus": "none"
+                                                                "focus": "solid"
                                                             },
                                                             "opacity": {
                                                                 "disabled": "30",
@@ -8226,11 +8256,17 @@
                                                             "right": "2.5",
                                                             "zIndex": "10",
                                                             "borderRadius": "full",
-                                                            "boxShadow": {
-                                                                "focus": "0px_0px_0px_5px_#1199ff"
+                                                            "outlineWidth": {
+                                                                "focus": "medium"
+                                                            },
+                                                            "outlineInset": {
+                                                                "focus": "out-medium"
+                                                            },
+                                                            "outlineColor": {
+                                                                "focus": "ink-accent"
                                                             },
                                                             "outlineStyle": {
-                                                                "focus": "none"
+                                                                "focus": "solid"
                                                             },
                                                             "opacity": {
                                                                 "disabled": "30",
@@ -8526,11 +8562,17 @@
                                                                     "containerDisplay": "grid",
                                                                     "placeItems": "center",
                                                                     "borderRadius": "full",
-                                                                    "boxShadow": {
-                                                                        "focus": "0px_0px_0px_2px_#1199ff"
+                                                                    "outlineWidth": {
+                                                                        "focus": "medium"
+                                                                    },
+                                                                    "outlineInset": {
+                                                                        "focus": "out-medium"
+                                                                    },
+                                                                    "outlineColor": {
+                                                                        "focus": "ink-accent"
                                                                     },
                                                                     "outlineStyle": {
-                                                                        "focus": "none"
+                                                                        "focus": "solid"
                                                                     },
                                                                     "cursor": "pointer"
                                                                 },
@@ -12206,7 +12248,19 @@
                                             "containerDisplay": "inline",
                                             "justifyContent": "center",
                                             "alignItems": "center",
-                                            "borderRadius": "full"
+                                            "borderRadius": "full",
+                                            "outlineWidth": {
+                                                "focus": "medium"
+                                            },
+                                            "outlineInset": {
+                                                "focus": "out-medium"
+                                            },
+                                            "outlineColor": {
+                                                "focus": "ink-accent"
+                                            },
+                                            "outlineStyle": {
+                                                "focus": "solid"
+                                            }
                                         },
                                         "extra": null
                                     },
@@ -13284,7 +13338,19 @@
                                                                             "containerDisplay": "inline",
                                                                             "justifyContent": "center",
                                                                             "alignItems": "center",
-                                                                            "borderRadius": "full"
+                                                                            "borderRadius": "full",
+                                                                            "outlineWidth": {
+                                                                                "focus": "medium"
+                                                                            },
+                                                                            "outlineInset": {
+                                                                                "focus": "out-medium"
+                                                                            },
+                                                                            "outlineColor": {
+                                                                                "focus": "ink-accent"
+                                                                            },
+                                                                            "outlineStyle": {
+                                                                                "focus": "solid"
+                                                                            }
                                                                         },
                                                                         "extra": null
                                                                     },
@@ -13772,11 +13838,17 @@
                                                                             "borderRadius": "full",
                                                                             "borderWidth": "thin",
                                                                             "borderColor": "ink-muted",
-                                                                            "boxShadow": {
-                                                                                "focus": "0px_0px_0px_3px_#1199ff"
+                                                                            "outlineWidth": {
+                                                                                "focus": "medium"
+                                                                            },
+                                                                            "outlineInset": {
+                                                                                "focus": "out-medium"
+                                                                            },
+                                                                            "outlineColor": {
+                                                                                "focus": "ink-accent"
                                                                             },
                                                                             "outlineStyle": {
-                                                                                "focus": "none"
+                                                                                "focus": "solid"
                                                                             },
                                                                             "transition": "auto",
                                                                             "transitionDuration": "fast",
@@ -18878,11 +18950,17 @@
                                                     "borderRadius": "full",
                                                     "borderWidth": "thin",
                                                     "borderColor": "ink-muted",
-                                                    "boxShadow": {
-                                                        "focus": "0px_0px_0px_3px_#1199ff"
+                                                    "outlineWidth": {
+                                                        "focus": "medium"
+                                                    },
+                                                    "outlineInset": {
+                                                        "focus": "out-medium"
+                                                    },
+                                                    "outlineColor": {
+                                                        "focus": "ink-accent"
                                                     },
                                                     "outlineStyle": {
-                                                        "focus": "none"
+                                                        "focus": "solid"
                                                     },
                                                     "transition": "auto",
                                                     "transitionDuration": "fast",
@@ -20188,7 +20266,19 @@
                                                     "containerDisplay": "inline",
                                                     "justifyContent": "center",
                                                     "alignItems": "center",
-                                                    "borderRadius": "full"
+                                                    "borderRadius": "full",
+                                                    "outlineWidth": {
+                                                        "focus": "medium"
+                                                    },
+                                                    "outlineInset": {
+                                                        "focus": "out-medium"
+                                                    },
+                                                    "outlineColor": {
+                                                        "focus": "ink-accent"
+                                                    },
+                                                    "outlineStyle": {
+                                                        "focus": "solid"
+                                                    }
                                                 },
                                                 "extra": null
                                             },
@@ -21088,7 +21178,19 @@
                                                                             "containerDisplay": "inline",
                                                                             "justifyContent": "center",
                                                                             "alignItems": "center",
-                                                                            "borderRadius": "full"
+                                                                            "borderRadius": "full",
+                                                                            "outlineWidth": {
+                                                                                "focus": "medium"
+                                                                            },
+                                                                            "outlineInset": {
+                                                                                "focus": "out-medium"
+                                                                            },
+                                                                            "outlineColor": {
+                                                                                "focus": "ink-accent"
+                                                                            },
+                                                                            "outlineStyle": {
+                                                                                "focus": "solid"
+                                                                            }
                                                                         },
                                                                         "extra": null
                                                                     },
@@ -21576,11 +21678,17 @@
                                                                             "borderRadius": "full",
                                                                             "borderWidth": "thin",
                                                                             "borderColor": "ink-muted",
-                                                                            "boxShadow": {
-                                                                                "focus": "0px_0px_0px_3px_#1199ff"
+                                                                            "outlineWidth": {
+                                                                                "focus": "medium"
+                                                                            },
+                                                                            "outlineInset": {
+                                                                                "focus": "out-medium"
+                                                                            },
+                                                                            "outlineColor": {
+                                                                                "focus": "ink-accent"
                                                                             },
                                                                             "outlineStyle": {
-                                                                                "focus": "none"
+                                                                                "focus": "solid"
                                                                             },
                                                                             "transition": "auto",
                                                                             "transitionDuration": "fast",
@@ -33024,7 +33132,19 @@
                                                     "paddingX": "8",
                                                     "containerDisplay": "inline",
                                                     "alignItems": "center",
-                                                    "borderRadius": "full"
+                                                    "borderRadius": "full",
+                                                    "outlineWidth": {
+                                                        "focus": "medium"
+                                                    },
+                                                    "outlineInset": {
+                                                        "focus": "out-medium"
+                                                    },
+                                                    "outlineColor": {
+                                                        "focus": "ink-accent"
+                                                    },
+                                                    "outlineStyle": {
+                                                        "focus": "solid"
+                                                    }
                                                 },
                                                 "extra": null
                                             },
@@ -34970,7 +35090,23 @@
                                                             "profile": "link",
                                                             "controls": null,
                                                             "hidden": false,
-                                                            "initial": null,
+                                                            "initial": {
+                                                                "style": {
+                                                                    "outlineWidth": {
+                                                                        "focus": "medium"
+                                                                    },
+                                                                    "outlineInset": {
+                                                                        "focus": "out-medium"
+                                                                    },
+                                                                    "outlineColor": {
+                                                                        "focus": "ink-accent"
+                                                                    },
+                                                                    "outlineStyle": {
+                                                                        "focus": "solid"
+                                                                    }
+                                                                },
+                                                                "extra": null
+                                                            },
                                                             "background": false,
                                                             "item": false,
                                                             "field": false,
@@ -38183,7 +38319,23 @@
                                                                             "profile": "link",
                                                                             "controls": null,
                                                                             "hidden": false,
-                                                                            "initial": null,
+                                                                            "initial": {
+                                                                                "style": {
+                                                                                    "outlineWidth": {
+                                                                                        "focus": "medium"
+                                                                                    },
+                                                                                    "outlineInset": {
+                                                                                        "focus": "out-medium"
+                                                                                    },
+                                                                                    "outlineColor": {
+                                                                                        "focus": "ink-accent"
+                                                                                    },
+                                                                                    "outlineStyle": {
+                                                                                        "focus": "solid"
+                                                                                    }
+                                                                                },
+                                                                                "extra": null
+                                                                            },
                                                                             "background": false,
                                                                             "item": false,
                                                                             "field": false,
@@ -41504,11 +41656,17 @@
                                                                     "borderRadius": "full",
                                                                     "borderWidth": "thin",
                                                                     "borderColor": "ink-muted",
-                                                                    "boxShadow": {
-                                                                        "focus": "0px_0px_0px_3px_#1199ff"
+                                                                    "outlineWidth": {
+                                                                        "focus": "medium"
+                                                                    },
+                                                                    "outlineInset": {
+                                                                        "focus": "out-medium"
+                                                                    },
+                                                                    "outlineColor": {
+                                                                        "focus": "ink-accent"
                                                                     },
                                                                     "outlineStyle": {
-                                                                        "focus": "none"
+                                                                        "focus": "solid"
                                                                     },
                                                                     "transition": "auto",
                                                                     "transitionDuration": "fast",
@@ -44405,7 +44563,19 @@
                                                                 "style": {
                                                                     "textStyle": "body-md",
                                                                     "containerDisplay": "inline",
-                                                                    "alignItems": "center"
+                                                                    "alignItems": "center",
+                                                                    "outlineWidth": {
+                                                                        "focus": "medium"
+                                                                    },
+                                                                    "outlineInset": {
+                                                                        "focus": "out-medium"
+                                                                    },
+                                                                    "outlineColor": {
+                                                                        "focus": "ink-accent"
+                                                                    },
+                                                                    "outlineStyle": {
+                                                                        "focus": "solid"
+                                                                    }
                                                                 },
                                                                 "extra": null
                                                             },
@@ -47450,7 +47620,19 @@
                                                                     "containerDisplay": "inline",
                                                                     "justifyContent": "center",
                                                                     "alignItems": "center",
-                                                                    "borderRadius": "full"
+                                                                    "borderRadius": "full",
+                                                                    "outlineWidth": {
+                                                                        "focus": "medium"
+                                                                    },
+                                                                    "outlineInset": {
+                                                                        "focus": "out-medium"
+                                                                    },
+                                                                    "outlineColor": {
+                                                                        "focus": "ink-accent"
+                                                                    },
+                                                                    "outlineStyle": {
+                                                                        "focus": "solid"
+                                                                    }
                                                                 },
                                                                 "extra": null
                                                             },
@@ -47938,11 +48120,17 @@
                                                                     "borderRadius": "full",
                                                                     "borderWidth": "thin",
                                                                     "borderColor": "ink-muted",
-                                                                    "boxShadow": {
-                                                                        "focus": "0px_0px_0px_3px_#1199ff"
+                                                                    "outlineWidth": {
+                                                                        "focus": "medium"
+                                                                    },
+                                                                    "outlineInset": {
+                                                                        "focus": "out-medium"
+                                                                    },
+                                                                    "outlineColor": {
+                                                                        "focus": "ink-accent"
                                                                     },
                                                                     "outlineStyle": {
-                                                                        "focus": "none"
+                                                                        "focus": "solid"
                                                                     },
                                                                     "transition": "auto",
                                                                     "transitionDuration": "fast",
@@ -50187,7 +50375,23 @@
                                                                             "profile": "tag:a",
                                                                             "controls": null,
                                                                             "hidden": false,
-                                                                            "initial": null,
+                                                                            "initial": {
+                                                                                "style": {
+                                                                                    "outlineWidth": {
+                                                                                        "focus": "medium"
+                                                                                    },
+                                                                                    "outlineInset": {
+                                                                                        "focus": "out-medium"
+                                                                                    },
+                                                                                    "outlineColor": {
+                                                                                        "focus": "ink-accent"
+                                                                                    },
+                                                                                    "outlineStyle": {
+                                                                                        "focus": "solid"
+                                                                                    }
+                                                                                },
+                                                                                "extra": null
+                                                                            },
                                                                             "background": false,
                                                                             "item": false,
                                                                             "field": false,
@@ -50472,7 +50676,23 @@
                                                                             "profile": "tag:a",
                                                                             "controls": null,
                                                                             "hidden": false,
-                                                                            "initial": null,
+                                                                            "initial": {
+                                                                                "style": {
+                                                                                    "outlineWidth": {
+                                                                                        "focus": "medium"
+                                                                                    },
+                                                                                    "outlineInset": {
+                                                                                        "focus": "out-medium"
+                                                                                    },
+                                                                                    "outlineColor": {
+                                                                                        "focus": "ink-accent"
+                                                                                    },
+                                                                                    "outlineStyle": {
+                                                                                        "focus": "solid"
+                                                                                    }
+                                                                                },
+                                                                                "extra": null
+                                                                            },
                                                                             "background": false,
                                                                             "item": false,
                                                                             "field": false,
@@ -51142,7 +51362,19 @@
                                                                     "initial": {
                                                                         "style": {
                                                                             "overflow": "hidden",
-                                                                            "containerDisplay": "inline"
+                                                                            "containerDisplay": "inline",
+                                                                            "outlineWidth": {
+                                                                                "focus": "medium"
+                                                                            },
+                                                                            "outlineInset": {
+                                                                                "focus": "out-medium"
+                                                                            },
+                                                                            "outlineColor": {
+                                                                                "focus": "ink-accent"
+                                                                            },
+                                                                            "outlineStyle": {
+                                                                                "focus": "solid"
+                                                                            }
                                                                         },
                                                                         "extra": null
                                                                     },
@@ -52191,7 +52423,23 @@
                                                                             "profile": "link",
                                                                             "controls": null,
                                                                             "hidden": false,
-                                                                            "initial": null,
+                                                                            "initial": {
+                                                                                "style": {
+                                                                                    "outlineWidth": {
+                                                                                        "focus": "medium"
+                                                                                    },
+                                                                                    "outlineInset": {
+                                                                                        "focus": "out-medium"
+                                                                                    },
+                                                                                    "outlineColor": {
+                                                                                        "focus": "ink-accent"
+                                                                                    },
+                                                                                    "outlineStyle": {
+                                                                                        "focus": "solid"
+                                                                                    }
+                                                                                },
+                                                                                "extra": null
+                                                                            },
                                                                             "background": false,
                                                                             "item": false,
                                                                             "field": false,
@@ -52952,7 +53200,23 @@
                                                             "profile": "link",
                                                             "controls": null,
                                                             "hidden": false,
-                                                            "initial": null,
+                                                            "initial": {
+                                                                "style": {
+                                                                    "outlineWidth": {
+                                                                        "focus": "medium"
+                                                                    },
+                                                                    "outlineInset": {
+                                                                        "focus": "out-medium"
+                                                                    },
+                                                                    "outlineColor": {
+                                                                        "focus": "ink-accent"
+                                                                    },
+                                                                    "outlineStyle": {
+                                                                        "focus": "solid"
+                                                                    }
+                                                                },
+                                                                "extra": null
+                                                            },
                                                             "background": false,
                                                             "item": false,
                                                             "field": false,
@@ -54437,7 +54701,19 @@
                                                                     "initial": {
                                                                         "style": {
                                                                             "overflow": "hidden",
-                                                                            "containerDisplay": "inline"
+                                                                            "containerDisplay": "inline",
+                                                                            "outlineWidth": {
+                                                                                "focus": "medium"
+                                                                            },
+                                                                            "outlineInset": {
+                                                                                "focus": "out-medium"
+                                                                            },
+                                                                            "outlineColor": {
+                                                                                "focus": "ink-accent"
+                                                                            },
+                                                                            "outlineStyle": {
+                                                                                "focus": "solid"
+                                                                            }
                                                                         },
                                                                         "extra": null
                                                                     },
@@ -55486,7 +55762,23 @@
                                                                             "profile": "link",
                                                                             "controls": null,
                                                                             "hidden": false,
-                                                                            "initial": null,
+                                                                            "initial": {
+                                                                                "style": {
+                                                                                    "outlineWidth": {
+                                                                                        "focus": "medium"
+                                                                                    },
+                                                                                    "outlineInset": {
+                                                                                        "focus": "out-medium"
+                                                                                    },
+                                                                                    "outlineColor": {
+                                                                                        "focus": "ink-accent"
+                                                                                    },
+                                                                                    "outlineStyle": {
+                                                                                        "focus": "solid"
+                                                                                    }
+                                                                                },
+                                                                                "extra": null
+                                                                            },
                                                                             "background": false,
                                                                             "item": false,
                                                                             "field": false,
@@ -57227,7 +57519,23 @@
                                                                                             "profile": "form:control",
                                                                                             "controls": null,
                                                                                             "hidden": false,
-                                                                                            "initial": null,
+                                                                                            "initial": {
+                                                                                                "style": {
+                                                                                                    "outlineWidth": {
+                                                                                                        "focus": "medium"
+                                                                                                    },
+                                                                                                    "outlineInset": {
+                                                                                                        "focus": "out-medium"
+                                                                                                    },
+                                                                                                    "outlineColor": {
+                                                                                                        "focus": "ink-accent"
+                                                                                                    },
+                                                                                                    "outlineStyle": {
+                                                                                                        "focus": "solid"
+                                                                                                    }
+                                                                                                },
+                                                                                                "extra": null
+                                                                                            },
                                                                                             "background": false,
                                                                                             "item": false,
                                                                                             "field": false,
@@ -57334,7 +57642,23 @@
                                                                                                 "+resize"
                                                                                             ],
                                                                                             "hidden": false,
-                                                                                            "initial": null,
+                                                                                            "initial": {
+                                                                                                "style": {
+                                                                                                    "outlineWidth": {
+                                                                                                        "focus": "medium"
+                                                                                                    },
+                                                                                                    "outlineInset": {
+                                                                                                        "focus": "out-medium"
+                                                                                                    },
+                                                                                                    "outlineColor": {
+                                                                                                        "focus": "ink-accent"
+                                                                                                    },
+                                                                                                    "outlineStyle": {
+                                                                                                        "focus": "solid"
+                                                                                                    }
+                                                                                                },
+                                                                                                "extra": null
+                                                                                            },
                                                                                             "background": false,
                                                                                             "item": false,
                                                                                             "field": false,
@@ -57440,7 +57764,23 @@
                                                                                             "profile": "form:control",
                                                                                             "controls": null,
                                                                                             "hidden": false,
-                                                                                            "initial": null,
+                                                                                            "initial": {
+                                                                                                "style": {
+                                                                                                    "outlineWidth": {
+                                                                                                        "focus": "medium"
+                                                                                                    },
+                                                                                                    "outlineInset": {
+                                                                                                        "focus": "out-medium"
+                                                                                                    },
+                                                                                                    "outlineColor": {
+                                                                                                        "focus": "ink-accent"
+                                                                                                    },
+                                                                                                    "outlineStyle": {
+                                                                                                        "focus": "solid"
+                                                                                                    }
+                                                                                                },
+                                                                                                "extra": null
+                                                                                            },
                                                                                             "background": false,
                                                                                             "item": false,
                                                                                             "field": false,
@@ -57897,7 +58237,23 @@
                                                                             "profile": "button",
                                                                             "controls": null,
                                                                             "hidden": false,
-                                                                            "initial": null,
+                                                                            "initial": {
+                                                                                "style": {
+                                                                                    "outlineWidth": {
+                                                                                        "focus": "medium"
+                                                                                    },
+                                                                                    "outlineInset": {
+                                                                                        "focus": "out-medium"
+                                                                                    },
+                                                                                    "outlineColor": {
+                                                                                        "focus": "ink-accent"
+                                                                                    },
+                                                                                    "outlineStyle": {
+                                                                                        "focus": "solid"
+                                                                                    }
+                                                                                },
+                                                                                "extra": null
+                                                                            },
                                                                             "background": false,
                                                                             "item": false,
                                                                             "field": false,
@@ -58687,7 +59043,23 @@
                                                             "profile": "link",
                                                             "controls": null,
                                                             "hidden": false,
-                                                            "initial": null,
+                                                            "initial": {
+                                                                "style": {
+                                                                    "outlineWidth": {
+                                                                        "focus": "medium"
+                                                                    },
+                                                                    "outlineInset": {
+                                                                        "focus": "out-medium"
+                                                                    },
+                                                                    "outlineColor": {
+                                                                        "focus": "ink-accent"
+                                                                    },
+                                                                    "outlineStyle": {
+                                                                        "focus": "solid"
+                                                                    }
+                                                                },
+                                                                "extra": null
+                                                            },
                                                             "background": false,
                                                             "item": false,
                                                             "field": false,
@@ -61095,7 +61467,23 @@
                                                                             "profile": "form:control",
                                                                             "controls": null,
                                                                             "hidden": false,
-                                                                            "initial": null,
+                                                                            "initial": {
+                                                                                "style": {
+                                                                                    "outlineWidth": {
+                                                                                        "focus": "medium"
+                                                                                    },
+                                                                                    "outlineInset": {
+                                                                                        "focus": "out-medium"
+                                                                                    },
+                                                                                    "outlineColor": {
+                                                                                        "focus": "ink-accent"
+                                                                                    },
+                                                                                    "outlineStyle": {
+                                                                                        "focus": "solid"
+                                                                                    }
+                                                                                },
+                                                                                "extra": null
+                                                                            },
                                                                             "background": false,
                                                                             "item": false,
                                                                             "field": false,
@@ -61202,7 +61590,23 @@
                                                                                 "+resize"
                                                                             ],
                                                                             "hidden": false,
-                                                                            "initial": null,
+                                                                            "initial": {
+                                                                                "style": {
+                                                                                    "outlineWidth": {
+                                                                                        "focus": "medium"
+                                                                                    },
+                                                                                    "outlineInset": {
+                                                                                        "focus": "out-medium"
+                                                                                    },
+                                                                                    "outlineColor": {
+                                                                                        "focus": "ink-accent"
+                                                                                    },
+                                                                                    "outlineStyle": {
+                                                                                        "focus": "solid"
+                                                                                    }
+                                                                                },
+                                                                                "extra": null
+                                                                            },
                                                                             "background": false,
                                                                             "item": false,
                                                                             "field": false,
@@ -61308,7 +61712,23 @@
                                                                             "profile": "form:control",
                                                                             "controls": null,
                                                                             "hidden": false,
-                                                                            "initial": null,
+                                                                            "initial": {
+                                                                                "style": {
+                                                                                    "outlineWidth": {
+                                                                                        "focus": "medium"
+                                                                                    },
+                                                                                    "outlineInset": {
+                                                                                        "focus": "out-medium"
+                                                                                    },
+                                                                                    "outlineColor": {
+                                                                                        "focus": "ink-accent"
+                                                                                    },
+                                                                                    "outlineStyle": {
+                                                                                        "focus": "solid"
+                                                                                    }
+                                                                                },
+                                                                                "extra": null
+                                                                            },
                                                                             "background": false,
                                                                             "item": false,
                                                                             "field": false,
@@ -61765,7 +62185,23 @@
                                                             "profile": "button",
                                                             "controls": null,
                                                             "hidden": false,
-                                                            "initial": null,
+                                                            "initial": {
+                                                                "style": {
+                                                                    "outlineWidth": {
+                                                                        "focus": "medium"
+                                                                    },
+                                                                    "outlineInset": {
+                                                                        "focus": "out-medium"
+                                                                    },
+                                                                    "outlineColor": {
+                                                                        "focus": "ink-accent"
+                                                                    },
+                                                                    "outlineStyle": {
+                                                                        "focus": "solid"
+                                                                    }
+                                                                },
+                                                                "extra": null
+                                                            },
                                                             "background": false,
                                                             "item": false,
                                                             "field": false,
@@ -62789,11 +63225,17 @@
                                                             "left": "6",
                                                             "zIndex": "20",
                                                             "borderRadius": "full",
-                                                            "boxShadow": {
-                                                                "focus": "0px_0px_0px_5px_#1199ff"
+                                                            "outlineWidth": {
+                                                                "focus": "medium"
+                                                            },
+                                                            "outlineInset": {
+                                                                "focus": "out-medium"
+                                                            },
+                                                            "outlineColor": {
+                                                                "focus": "ink-accent"
                                                             },
                                                             "outlineStyle": {
-                                                                "focus": "none"
+                                                                "focus": "solid"
                                                             },
                                                             "opacity": {
                                                                 "disabled": "30",
@@ -63111,11 +63553,17 @@
                                                             "left": "2.5",
                                                             "zIndex": "20",
                                                             "borderRadius": "full",
-                                                            "boxShadow": {
-                                                                "focus": "0px_0px_0px_5px_#1199ff"
+                                                            "outlineWidth": {
+                                                                "focus": "medium"
+                                                            },
+                                                            "outlineInset": {
+                                                                "focus": "out-medium"
+                                                            },
+                                                            "outlineColor": {
+                                                                "focus": "ink-accent"
                                                             },
                                                             "outlineStyle": {
-                                                                "focus": "none"
+                                                                "focus": "solid"
                                                             },
                                                             "opacity": {
                                                                 "disabled": "30",
@@ -63347,11 +63795,17 @@
                                                             "right": "2.5",
                                                             "zIndex": "20",
                                                             "borderRadius": "full",
-                                                            "boxShadow": {
-                                                                "focus": "0px_0px_0px_5px_#1199ff"
+                                                            "outlineWidth": {
+                                                                "focus": "medium"
+                                                            },
+                                                            "outlineInset": {
+                                                                "focus": "out-medium"
+                                                            },
+                                                            "outlineColor": {
+                                                                "focus": "ink-accent"
                                                             },
                                                             "outlineStyle": {
-                                                                "focus": "none"
+                                                                "focus": "solid"
                                                             },
                                                             "opacity": {
                                                                 "disabled": "30",
@@ -63646,11 +64100,17 @@
                                                                     "containerDisplay": "grid",
                                                                     "placeItems": "center",
                                                                     "borderRadius": "full",
-                                                                    "boxShadow": {
-                                                                        "focus": "0px_0px_0px_2px_#1199ff"
+                                                                    "outlineWidth": {
+                                                                        "focus": "medium"
+                                                                    },
+                                                                    "outlineInset": {
+                                                                        "focus": "out-medium"
+                                                                    },
+                                                                    "outlineColor": {
+                                                                        "focus": "ink-accent"
                                                                     },
                                                                     "outlineStyle": {
-                                                                        "focus": "none"
+                                                                        "focus": "solid"
                                                                     },
                                                                     "cursor": "pointer"
                                                                 },
@@ -66694,7 +67154,19 @@
                                             "containerDisplay": "inline",
                                             "justifyContent": "center",
                                             "alignItems": "center",
-                                            "borderRadius": "full"
+                                            "borderRadius": "full",
+                                            "outlineWidth": {
+                                                "focus": "medium"
+                                            },
+                                            "outlineInset": {
+                                                "focus": "out-medium"
+                                            },
+                                            "outlineColor": {
+                                                "focus": "ink-accent"
+                                            },
+                                            "outlineStyle": {
+                                                "focus": "solid"
+                                            }
                                         },
                                         "extra": null
                                     },
@@ -68864,7 +69336,19 @@
                                                                     "containerDisplay": "inline",
                                                                     "justifyContent": "center",
                                                                     "alignItems": "center",
-                                                                    "borderRadius": "full"
+                                                                    "borderRadius": "full",
+                                                                    "outlineWidth": {
+                                                                        "focus": "medium"
+                                                                    },
+                                                                    "outlineInset": {
+                                                                        "focus": "out-medium"
+                                                                    },
+                                                                    "outlineColor": {
+                                                                        "focus": "ink-accent"
+                                                                    },
+                                                                    "outlineStyle": {
+                                                                        "focus": "solid"
+                                                                    }
                                                                 },
                                                                 "extra": null
                                                             },
@@ -69352,11 +69836,17 @@
                                                                     "borderRadius": "full",
                                                                     "borderWidth": "thin",
                                                                     "borderColor": "ink-muted",
-                                                                    "boxShadow": {
-                                                                        "focus": "0px_0px_0px_3px_#1199ff"
+                                                                    "outlineWidth": {
+                                                                        "focus": "medium"
+                                                                    },
+                                                                    "outlineInset": {
+                                                                        "focus": "out-medium"
+                                                                    },
+                                                                    "outlineColor": {
+                                                                        "focus": "ink-accent"
                                                                     },
                                                                     "outlineStyle": {
-                                                                        "focus": "none"
+                                                                        "focus": "solid"
                                                                     },
                                                                     "transition": "auto",
                                                                     "transitionDuration": "fast",
@@ -69774,7 +70264,19 @@
                             "hidden": false,
                             "initial": {
                                 "style": {
-                                    "textStyle": "body-md"
+                                    "textStyle": "body-md",
+                                    "outlineWidth": {
+                                        "focus": "medium"
+                                    },
+                                    "outlineInset": {
+                                        "focus": "out-medium"
+                                    },
+                                    "outlineColor": {
+                                        "focus": "ink-accent"
+                                    },
+                                    "outlineStyle": {
+                                        "focus": "solid"
+                                    }
                                 },
                                 "extra": null
                             },
@@ -70834,7 +71336,23 @@
                                                     "profile": "tag:a",
                                                     "controls": null,
                                                     "hidden": false,
-                                                    "initial": null,
+                                                    "initial": {
+                                                        "style": {
+                                                            "outlineWidth": {
+                                                                "focus": "medium"
+                                                            },
+                                                            "outlineInset": {
+                                                                "focus": "out-medium"
+                                                            },
+                                                            "outlineColor": {
+                                                                "focus": "ink-accent"
+                                                            },
+                                                            "outlineStyle": {
+                                                                "focus": "solid"
+                                                            }
+                                                        },
+                                                        "extra": null
+                                                    },
                                                     "background": false,
                                                     "item": false,
                                                     "field": false,
@@ -71591,7 +72109,19 @@
                                                                             "hidden": false,
                                                                             "initial": {
                                                                                 "style": {
-                                                                                    "textStyle": "body-md"
+                                                                                    "textStyle": "body-md",
+                                                                                    "outlineWidth": {
+                                                                                        "focus": "medium"
+                                                                                    },
+                                                                                    "outlineInset": {
+                                                                                        "focus": "out-medium"
+                                                                                    },
+                                                                                    "outlineColor": {
+                                                                                        "focus": "ink-accent"
+                                                                                    },
+                                                                                    "outlineStyle": {
+                                                                                        "focus": "solid"
+                                                                                    }
                                                                                 },
                                                                                 "extra": null
                                                                             },
@@ -72095,7 +72625,23 @@
                                                                                     "profile": "link",
                                                                                     "controls": null,
                                                                                     "hidden": false,
-                                                                                    "initial": null,
+                                                                                    "initial": {
+                                                                                        "style": {
+                                                                                            "outlineWidth": {
+                                                                                                "focus": "medium"
+                                                                                            },
+                                                                                            "outlineInset": {
+                                                                                                "focus": "out-medium"
+                                                                                            },
+                                                                                            "outlineColor": {
+                                                                                                "focus": "ink-accent"
+                                                                                            },
+                                                                                            "outlineStyle": {
+                                                                                                "focus": "solid"
+                                                                                            }
+                                                                                        },
+                                                                                        "extra": null
+                                                                                    },
                                                                                     "background": false,
                                                                                     "item": false,
                                                                                     "field": false,
@@ -72229,6 +72775,18 @@
                                                                                     "initial": {
                                                                                         "style": {
                                                                                             "paddingAll": "1",
+                                                                                            "outlineWidth": {
+                                                                                                "focus": "medium"
+                                                                                            },
+                                                                                            "outlineInset": {
+                                                                                                "focus": "out-medium"
+                                                                                            },
+                                                                                            "outlineColor": {
+                                                                                                "focus": "ink-accent"
+                                                                                            },
+                                                                                            "outlineStyle": {
+                                                                                                "focus": "solid"
+                                                                                            },
                                                                                             "cursor": "pointer"
                                                                                         },
                                                                                         "extra": null
@@ -72422,6 +72980,18 @@
                                                                                     "containerDisplay": "inline",
                                                                                     "alignItems": "center",
                                                                                     "gap": "1",
+                                                                                    "outlineWidth": {
+                                                                                        "focus": "medium"
+                                                                                    },
+                                                                                    "outlineInset": {
+                                                                                        "focus": "out-medium"
+                                                                                    },
+                                                                                    "outlineColor": {
+                                                                                        "focus": "ink-accent"
+                                                                                    },
+                                                                                    "outlineStyle": {
+                                                                                        "focus": "solid"
+                                                                                    },
                                                                                     "cursor": "pointer"
                                                                                 },
                                                                                 "extra": null
@@ -72855,7 +73425,23 @@
                                                                                     "profile": "link",
                                                                                     "controls": null,
                                                                                     "hidden": false,
-                                                                                    "initial": null,
+                                                                                    "initial": {
+                                                                                        "style": {
+                                                                                            "outlineWidth": {
+                                                                                                "focus": "medium"
+                                                                                            },
+                                                                                            "outlineInset": {
+                                                                                                "focus": "out-medium"
+                                                                                            },
+                                                                                            "outlineColor": {
+                                                                                                "focus": "ink-accent"
+                                                                                            },
+                                                                                            "outlineStyle": {
+                                                                                                "focus": "solid"
+                                                                                            }
+                                                                                        },
+                                                                                        "extra": null
+                                                                                    },
                                                                                     "background": false,
                                                                                     "item": false,
                                                                                     "field": false,
@@ -73731,6 +74317,18 @@
                                                             "alignItems": "center",
                                                             "gap": "1.5",
                                                             "flexShrink": "shrink-0",
+                                                            "outlineWidth": {
+                                                                "focus": "medium"
+                                                            },
+                                                            "outlineInset": {
+                                                                "focus": "out-medium"
+                                                            },
+                                                            "outlineColor": {
+                                                                "focus": "ink-accent"
+                                                            },
+                                                            "outlineStyle": {
+                                                                "focus": "solid"
+                                                            },
                                                             "cursor": "pointer"
                                                         },
                                                         "extra": null
@@ -74429,7 +75027,19 @@
                                             "hidden": false,
                                             "initial": {
                                                 "style": {
-                                                    "textStyle": "body-md"
+                                                    "textStyle": "body-md",
+                                                    "outlineWidth": {
+                                                        "focus": "medium"
+                                                    },
+                                                    "outlineInset": {
+                                                        "focus": "out-medium"
+                                                    },
+                                                    "outlineColor": {
+                                                        "focus": "ink-accent"
+                                                    },
+                                                    "outlineStyle": {
+                                                        "focus": "solid"
+                                                    }
                                                 },
                                                 "extra": null
                                             },
@@ -74567,7 +75177,19 @@
                                             "hidden": false,
                                             "initial": {
                                                 "style": {
-                                                    "textStyle": "body-md"
+                                                    "textStyle": "body-md",
+                                                    "outlineWidth": {
+                                                        "focus": "medium"
+                                                    },
+                                                    "outlineInset": {
+                                                        "focus": "out-medium"
+                                                    },
+                                                    "outlineColor": {
+                                                        "focus": "ink-accent"
+                                                    },
+                                                    "outlineStyle": {
+                                                        "focus": "solid"
+                                                    }
                                                 },
                                                 "extra": null
                                             },
@@ -75041,7 +75663,19 @@
                                                     "hidden": false,
                                                     "initial": {
                                                         "style": {
-                                                            "textStyle": "body-md"
+                                                            "textStyle": "body-md",
+                                                            "outlineWidth": {
+                                                                "focus": "medium"
+                                                            },
+                                                            "outlineInset": {
+                                                                "focus": "out-medium"
+                                                            },
+                                                            "outlineColor": {
+                                                                "focus": "ink-accent"
+                                                            },
+                                                            "outlineStyle": {
+                                                                "focus": "solid"
+                                                            }
                                                         },
                                                         "extra": null
                                                     },
@@ -75692,7 +76326,23 @@
                                             "profile": "tag:a",
                                             "controls": null,
                                             "hidden": false,
-                                            "initial": null,
+                                            "initial": {
+                                                "style": {
+                                                    "outlineWidth": {
+                                                        "focus": "medium"
+                                                    },
+                                                    "outlineInset": {
+                                                        "focus": "out-medium"
+                                                    },
+                                                    "outlineColor": {
+                                                        "focus": "ink-accent"
+                                                    },
+                                                    "outlineStyle": {
+                                                        "focus": "solid"
+                                                    }
+                                                },
+                                                "extra": null
+                                            },
                                             "background": false,
                                             "item": false,
                                             "field": false,
@@ -76449,7 +77099,19 @@
                                                                     "hidden": false,
                                                                     "initial": {
                                                                         "style": {
-                                                                            "textStyle": "body-md"
+                                                                            "textStyle": "body-md",
+                                                                            "outlineWidth": {
+                                                                                "focus": "medium"
+                                                                            },
+                                                                            "outlineInset": {
+                                                                                "focus": "out-medium"
+                                                                            },
+                                                                            "outlineColor": {
+                                                                                "focus": "ink-accent"
+                                                                            },
+                                                                            "outlineStyle": {
+                                                                                "focus": "solid"
+                                                                            }
                                                                         },
                                                                         "extra": null
                                                                     },
@@ -76953,7 +77615,23 @@
                                                                             "profile": "link",
                                                                             "controls": null,
                                                                             "hidden": false,
-                                                                            "initial": null,
+                                                                            "initial": {
+                                                                                "style": {
+                                                                                    "outlineWidth": {
+                                                                                        "focus": "medium"
+                                                                                    },
+                                                                                    "outlineInset": {
+                                                                                        "focus": "out-medium"
+                                                                                    },
+                                                                                    "outlineColor": {
+                                                                                        "focus": "ink-accent"
+                                                                                    },
+                                                                                    "outlineStyle": {
+                                                                                        "focus": "solid"
+                                                                                    }
+                                                                                },
+                                                                                "extra": null
+                                                                            },
                                                                             "background": false,
                                                                             "item": false,
                                                                             "field": false,
@@ -77087,6 +77765,18 @@
                                                                             "initial": {
                                                                                 "style": {
                                                                                     "paddingAll": "1",
+                                                                                    "outlineWidth": {
+                                                                                        "focus": "medium"
+                                                                                    },
+                                                                                    "outlineInset": {
+                                                                                        "focus": "out-medium"
+                                                                                    },
+                                                                                    "outlineColor": {
+                                                                                        "focus": "ink-accent"
+                                                                                    },
+                                                                                    "outlineStyle": {
+                                                                                        "focus": "solid"
+                                                                                    },
                                                                                     "cursor": "pointer"
                                                                                 },
                                                                                 "extra": null
@@ -77280,6 +77970,18 @@
                                                                             "containerDisplay": "inline",
                                                                             "alignItems": "center",
                                                                             "gap": "1",
+                                                                            "outlineWidth": {
+                                                                                "focus": "medium"
+                                                                            },
+                                                                            "outlineInset": {
+                                                                                "focus": "out-medium"
+                                                                            },
+                                                                            "outlineColor": {
+                                                                                "focus": "ink-accent"
+                                                                            },
+                                                                            "outlineStyle": {
+                                                                                "focus": "solid"
+                                                                            },
                                                                             "cursor": "pointer"
                                                                         },
                                                                         "extra": null
@@ -77713,7 +78415,23 @@
                                                                             "profile": "link",
                                                                             "controls": null,
                                                                             "hidden": false,
-                                                                            "initial": null,
+                                                                            "initial": {
+                                                                                "style": {
+                                                                                    "outlineWidth": {
+                                                                                        "focus": "medium"
+                                                                                    },
+                                                                                    "outlineInset": {
+                                                                                        "focus": "out-medium"
+                                                                                    },
+                                                                                    "outlineColor": {
+                                                                                        "focus": "ink-accent"
+                                                                                    },
+                                                                                    "outlineStyle": {
+                                                                                        "focus": "solid"
+                                                                                    }
+                                                                                },
+                                                                                "extra": null
+                                                                            },
                                                                             "background": false,
                                                                             "item": false,
                                                                             "field": false,
@@ -78587,6 +79305,18 @@
                                                             "alignItems": "center",
                                                             "gap": "1.5",
                                                             "flexShrink": "shrink-0",
+                                                            "outlineWidth": {
+                                                                "focus": "medium"
+                                                            },
+                                                            "outlineInset": {
+                                                                "focus": "out-medium"
+                                                            },
+                                                            "outlineColor": {
+                                                                "focus": "ink-accent"
+                                                            },
+                                                            "outlineStyle": {
+                                                                "focus": "solid"
+                                                            },
                                                             "cursor": "pointer"
                                                         },
                                                         "extra": null
@@ -79285,7 +80015,19 @@
                                             "hidden": false,
                                             "initial": {
                                                 "style": {
-                                                    "textStyle": "body-md"
+                                                    "textStyle": "body-md",
+                                                    "outlineWidth": {
+                                                        "focus": "medium"
+                                                    },
+                                                    "outlineInset": {
+                                                        "focus": "out-medium"
+                                                    },
+                                                    "outlineColor": {
+                                                        "focus": "ink-accent"
+                                                    },
+                                                    "outlineStyle": {
+                                                        "focus": "solid"
+                                                    }
                                                 },
                                                 "extra": null
                                             },
@@ -79423,7 +80165,19 @@
                                             "hidden": false,
                                             "initial": {
                                                 "style": {
-                                                    "textStyle": "body-md"
+                                                    "textStyle": "body-md",
+                                                    "outlineWidth": {
+                                                        "focus": "medium"
+                                                    },
+                                                    "outlineInset": {
+                                                        "focus": "out-medium"
+                                                    },
+                                                    "outlineColor": {
+                                                        "focus": "ink-accent"
+                                                    },
+                                                    "outlineStyle": {
+                                                        "focus": "solid"
+                                                    }
                                                 },
                                                 "extra": null
                                             },
@@ -79897,7 +80651,19 @@
                                                     "hidden": false,
                                                     "initial": {
                                                         "style": {
-                                                            "textStyle": "body-md"
+                                                            "textStyle": "body-md",
+                                                            "outlineWidth": {
+                                                                "focus": "medium"
+                                                            },
+                                                            "outlineInset": {
+                                                                "focus": "out-medium"
+                                                            },
+                                                            "outlineColor": {
+                                                                "focus": "ink-accent"
+                                                            },
+                                                            "outlineStyle": {
+                                                                "focus": "solid"
+                                                            }
                                                         },
                                                         "extra": null
                                                     },
@@ -80548,7 +81314,23 @@
                                             "profile": "tag:a",
                                             "controls": null,
                                             "hidden": false,
-                                            "initial": null,
+                                            "initial": {
+                                                "style": {
+                                                    "outlineWidth": {
+                                                        "focus": "medium"
+                                                    },
+                                                    "outlineInset": {
+                                                        "focus": "out-medium"
+                                                    },
+                                                    "outlineColor": {
+                                                        "focus": "ink-accent"
+                                                    },
+                                                    "outlineStyle": {
+                                                        "focus": "solid"
+                                                    }
+                                                },
+                                                "extra": null
+                                            },
                                             "background": false,
                                             "item": false,
                                             "field": false,
@@ -81305,7 +82087,19 @@
                                                                     "hidden": false,
                                                                     "initial": {
                                                                         "style": {
-                                                                            "textStyle": "body-md"
+                                                                            "textStyle": "body-md",
+                                                                            "outlineWidth": {
+                                                                                "focus": "medium"
+                                                                            },
+                                                                            "outlineInset": {
+                                                                                "focus": "out-medium"
+                                                                            },
+                                                                            "outlineColor": {
+                                                                                "focus": "ink-accent"
+                                                                            },
+                                                                            "outlineStyle": {
+                                                                                "focus": "solid"
+                                                                            }
                                                                         },
                                                                         "extra": null
                                                                     },
@@ -81809,7 +82603,23 @@
                                                                             "profile": "link",
                                                                             "controls": null,
                                                                             "hidden": false,
-                                                                            "initial": null,
+                                                                            "initial": {
+                                                                                "style": {
+                                                                                    "outlineWidth": {
+                                                                                        "focus": "medium"
+                                                                                    },
+                                                                                    "outlineInset": {
+                                                                                        "focus": "out-medium"
+                                                                                    },
+                                                                                    "outlineColor": {
+                                                                                        "focus": "ink-accent"
+                                                                                    },
+                                                                                    "outlineStyle": {
+                                                                                        "focus": "solid"
+                                                                                    }
+                                                                                },
+                                                                                "extra": null
+                                                                            },
                                                                             "background": false,
                                                                             "item": false,
                                                                             "field": false,
@@ -81943,6 +82753,18 @@
                                                                             "initial": {
                                                                                 "style": {
                                                                                     "paddingAll": "1",
+                                                                                    "outlineWidth": {
+                                                                                        "focus": "medium"
+                                                                                    },
+                                                                                    "outlineInset": {
+                                                                                        "focus": "out-medium"
+                                                                                    },
+                                                                                    "outlineColor": {
+                                                                                        "focus": "ink-accent"
+                                                                                    },
+                                                                                    "outlineStyle": {
+                                                                                        "focus": "solid"
+                                                                                    },
                                                                                     "cursor": "pointer"
                                                                                 },
                                                                                 "extra": null
@@ -82136,6 +82958,18 @@
                                                                             "containerDisplay": "inline",
                                                                             "alignItems": "center",
                                                                             "gap": "1",
+                                                                            "outlineWidth": {
+                                                                                "focus": "medium"
+                                                                            },
+                                                                            "outlineInset": {
+                                                                                "focus": "out-medium"
+                                                                            },
+                                                                            "outlineColor": {
+                                                                                "focus": "ink-accent"
+                                                                            },
+                                                                            "outlineStyle": {
+                                                                                "focus": "solid"
+                                                                            },
                                                                             "cursor": "pointer"
                                                                         },
                                                                         "extra": null
@@ -82569,7 +83403,23 @@
                                                                             "profile": "link",
                                                                             "controls": null,
                                                                             "hidden": false,
-                                                                            "initial": null,
+                                                                            "initial": {
+                                                                                "style": {
+                                                                                    "outlineWidth": {
+                                                                                        "focus": "medium"
+                                                                                    },
+                                                                                    "outlineInset": {
+                                                                                        "focus": "out-medium"
+                                                                                    },
+                                                                                    "outlineColor": {
+                                                                                        "focus": "ink-accent"
+                                                                                    },
+                                                                                    "outlineStyle": {
+                                                                                        "focus": "solid"
+                                                                                    }
+                                                                                },
+                                                                                "extra": null
+                                                                            },
                                                                             "background": false,
                                                                             "item": false,
                                                                             "field": false,
@@ -83443,6 +84293,18 @@
                                                             "alignItems": "center",
                                                             "gap": "1.5",
                                                             "flexShrink": "shrink-0",
+                                                            "outlineWidth": {
+                                                                "focus": "medium"
+                                                            },
+                                                            "outlineInset": {
+                                                                "focus": "out-medium"
+                                                            },
+                                                            "outlineColor": {
+                                                                "focus": "ink-accent"
+                                                            },
+                                                            "outlineStyle": {
+                                                                "focus": "solid"
+                                                            },
                                                             "cursor": "pointer"
                                                         },
                                                         "extra": null
@@ -84141,7 +85003,19 @@
                                             "hidden": false,
                                             "initial": {
                                                 "style": {
-                                                    "textStyle": "body-md"
+                                                    "textStyle": "body-md",
+                                                    "outlineWidth": {
+                                                        "focus": "medium"
+                                                    },
+                                                    "outlineInset": {
+                                                        "focus": "out-medium"
+                                                    },
+                                                    "outlineColor": {
+                                                        "focus": "ink-accent"
+                                                    },
+                                                    "outlineStyle": {
+                                                        "focus": "solid"
+                                                    }
                                                 },
                                                 "extra": null
                                             },
@@ -84279,7 +85153,19 @@
                                             "hidden": false,
                                             "initial": {
                                                 "style": {
-                                                    "textStyle": "body-md"
+                                                    "textStyle": "body-md",
+                                                    "outlineWidth": {
+                                                        "focus": "medium"
+                                                    },
+                                                    "outlineInset": {
+                                                        "focus": "out-medium"
+                                                    },
+                                                    "outlineColor": {
+                                                        "focus": "ink-accent"
+                                                    },
+                                                    "outlineStyle": {
+                                                        "focus": "solid"
+                                                    }
                                                 },
                                                 "extra": null
                                             },
@@ -84753,7 +85639,19 @@
                                                     "hidden": false,
                                                     "initial": {
                                                         "style": {
-                                                            "textStyle": "body-md"
+                                                            "textStyle": "body-md",
+                                                            "outlineWidth": {
+                                                                "focus": "medium"
+                                                            },
+                                                            "outlineInset": {
+                                                                "focus": "out-medium"
+                                                            },
+                                                            "outlineColor": {
+                                                                "focus": "ink-accent"
+                                                            },
+                                                            "outlineStyle": {
+                                                                "focus": "solid"
+                                                            }
                                                         },
                                                         "extra": null
                                                     },
@@ -86819,6 +87717,18 @@
                                             "hidden": false,
                                             "initial": {
                                                 "style": {
+                                                    "outlineWidth": {
+                                                        "focus": "medium"
+                                                    },
+                                                    "outlineInset": {
+                                                        "focus": "out-medium"
+                                                    },
+                                                    "outlineColor": {
+                                                        "focus": "ink-accent"
+                                                    },
+                                                    "outlineStyle": {
+                                                        "focus": "solid"
+                                                    },
                                                     "cursor": "pointer"
                                                 },
                                                 "extra": null
@@ -94801,7 +95711,19 @@
                                         "style": {
                                             "overflowX": "auto",
                                             "contain": "inline-size",
-                                            "position": "relative"
+                                            "position": "relative",
+                                            "outlineWidth": {
+                                                "focus": "medium"
+                                            },
+                                            "outlineInset": {
+                                                "focus": "medium"
+                                            },
+                                            "outlineColor": {
+                                                "focus": "ink-accent"
+                                            },
+                                            "outlineStyle": {
+                                                "focus": "solid"
+                                            }
                                         },
                                         "extra": null
                                     },
@@ -102564,7 +103486,23 @@
                                         "+textUnderlineOffset"
                                     ],
                                     "hidden": false,
-                                    "initial": null,
+                                    "initial": {
+                                        "style": {
+                                            "outlineWidth": {
+                                                "focus": "medium"
+                                            },
+                                            "outlineInset": {
+                                                "focus": "out-medium"
+                                            },
+                                            "outlineColor": {
+                                                "focus": "ink-accent"
+                                            },
+                                            "outlineStyle": {
+                                                "focus": "solid"
+                                            }
+                                        },
+                                        "extra": null
+                                    },
                                     "background": false,
                                     "item": false,
                                     "field": false,
@@ -103331,7 +104269,19 @@
                                             "containerDisplay": "inline",
                                             "justifyContent": "center",
                                             "alignItems": "center",
-                                            "borderRadius": "full"
+                                            "borderRadius": "full",
+                                            "outlineWidth": {
+                                                "focus": "medium"
+                                            },
+                                            "outlineInset": {
+                                                "focus": "out-medium"
+                                            },
+                                            "outlineColor": {
+                                                "focus": "ink-accent"
+                                            },
+                                            "outlineStyle": {
+                                                "focus": "solid"
+                                            }
                                         },
                                         "extra": null
                                     },
@@ -105068,6 +106018,18 @@
                                         "base": "flex",
                                         "closed": "none"
                                     },
+                                    "outlineWidth": {
+                                        "focus": "medium"
+                                    },
+                                    "outlineInset": {
+                                        "focus": "medium"
+                                    },
+                                    "outlineColor": {
+                                        "focus": "ink-accent"
+                                    },
+                                    "outlineStyle": {
+                                        "focus": "solid"
+                                    },
                                     "transition": "auto",
                                     "transitionDuration": {
                                         "base": "base",
@@ -105500,6 +106462,18 @@
                                                     "justifyContent": "center",
                                                     "alignItems": "center",
                                                     "borderRadius": "full",
+                                                    "outlineWidth": {
+                                                        "focus": "medium"
+                                                    },
+                                                    "outlineInset": {
+                                                        "focus": "medium"
+                                                    },
+                                                    "outlineColor": {
+                                                        "focus": "ink-accent"
+                                                    },
+                                                    "outlineStyle": {
+                                                        "focus": "solid"
+                                                    },
                                                     "transition": "auto",
                                                     "transitionDuration": "fast",
                                                     "transitionEase": "brand-out"
@@ -105840,7 +106814,19 @@
                                                     "containerDisplay": "inline",
                                                     "justifyContent": "center",
                                                     "alignItems": "center",
-                                                    "borderRadius": "full"
+                                                    "borderRadius": "full",
+                                                    "outlineWidth": {
+                                                        "focus": "medium"
+                                                    },
+                                                    "outlineInset": {
+                                                        "focus": "medium"
+                                                    },
+                                                    "outlineColor": {
+                                                        "focus": "ink-accent"
+                                                    },
+                                                    "outlineStyle": {
+                                                        "focus": "solid"
+                                                    }
                                                 },
                                                 "extra": null
                                             },
@@ -108885,6 +109871,18 @@
                                                     "hidden": false,
                                                     "initial": {
                                                         "style": {
+                                                            "outlineWidth": {
+                                                                "focus": "medium"
+                                                            },
+                                                            "outlineInset": {
+                                                                "focus": "out-medium"
+                                                            },
+                                                            "outlineColor": {
+                                                                "focus": "ink-accent"
+                                                            },
+                                                            "outlineStyle": {
+                                                                "focus": "solid"
+                                                            },
                                                             "cursor": "pointer"
                                                         },
                                                         "extra": null
@@ -109572,6 +110570,18 @@
                                                                     "hidden": false,
                                                                     "initial": {
                                                                         "style": {
+                                                                            "outlineWidth": {
+                                                                                "focus": "medium"
+                                                                            },
+                                                                            "outlineInset": {
+                                                                                "focus": "out-medium"
+                                                                            },
+                                                                            "outlineColor": {
+                                                                                "focus": "ink-accent"
+                                                                            },
+                                                                            "outlineStyle": {
+                                                                                "focus": "solid"
+                                                                            },
                                                                             "cursor": "pointer"
                                                                         },
                                                                         "extra": null
@@ -110018,6 +111028,18 @@
                                                             "hidden": false,
                                                             "initial": {
                                                                 "style": {
+                                                                    "outlineWidth": {
+                                                                        "focus": "medium"
+                                                                    },
+                                                                    "outlineInset": {
+                                                                        "focus": "out-medium"
+                                                                    },
+                                                                    "outlineColor": {
+                                                                        "focus": "ink-accent"
+                                                                    },
+                                                                    "outlineStyle": {
+                                                                        "focus": "solid"
+                                                                    },
                                                                     "opacity": {
                                                                         "starting": "0"
                                                                     }
@@ -110494,7 +111516,19 @@
                                                                                     "containerDisplay": "inline",
                                                                                     "justifyContent": "center",
                                                                                     "alignItems": "center",
-                                                                                    "borderRadius": "full"
+                                                                                    "borderRadius": "full",
+                                                                                    "outlineWidth": {
+                                                                                        "focus": "medium"
+                                                                                    },
+                                                                                    "outlineInset": {
+                                                                                        "focus": "out-medium"
+                                                                                    },
+                                                                                    "outlineColor": {
+                                                                                        "focus": "ink-accent"
+                                                                                    },
+                                                                                    "outlineStyle": {
+                                                                                        "focus": "solid"
+                                                                                    }
                                                                                 },
                                                                                 "extra": null
                                                                             },
@@ -110982,11 +112016,17 @@
                                                                                     "borderRadius": "full",
                                                                                     "borderWidth": "thin",
                                                                                     "borderColor": "ink-muted",
-                                                                                    "boxShadow": {
-                                                                                        "focus": "0px_0px_0px_3px_#1199ff"
+                                                                                    "outlineWidth": {
+                                                                                        "focus": "medium"
+                                                                                    },
+                                                                                    "outlineInset": {
+                                                                                        "focus": "out-medium"
+                                                                                    },
+                                                                                    "outlineColor": {
+                                                                                        "focus": "ink-accent"
                                                                                     },
                                                                                     "outlineStyle": {
-                                                                                        "focus": "none"
+                                                                                        "focus": "solid"
                                                                                     },
                                                                                     "transition": "auto",
                                                                                     "transitionDuration": "fast",
@@ -118464,11 +119504,17 @@
                                                     "borderRadius": "full",
                                                     "borderWidth": "thin",
                                                     "borderColor": "ink-muted",
-                                                    "boxShadow": {
-                                                        "focus": "0px_0px_0px_3px_#1199ff"
+                                                    "outlineWidth": {
+                                                        "focus": "medium"
+                                                    },
+                                                    "outlineInset": {
+                                                        "focus": "out-medium"
+                                                    },
+                                                    "outlineColor": {
+                                                        "focus": "ink-accent"
                                                     },
                                                     "outlineStyle": {
-                                                        "focus": "none"
+                                                        "focus": "solid"
                                                     },
                                                     "transition": "auto",
                                                     "transitionDuration": "fast",
@@ -120270,11 +121316,17 @@
                                                     "borderRadius": "full",
                                                     "borderWidth": "thin",
                                                     "borderColor": "ink-muted",
-                                                    "boxShadow": {
-                                                        "focus": "0px_0px_0px_3px_#1199ff"
+                                                    "outlineWidth": {
+                                                        "focus": "medium"
+                                                    },
+                                                    "outlineInset": {
+                                                        "focus": "out-medium"
+                                                    },
+                                                    "outlineColor": {
+                                                        "focus": "ink-accent"
                                                     },
                                                     "outlineStyle": {
-                                                        "focus": "none"
+                                                        "focus": "solid"
                                                     },
                                                     "transition": "auto",
                                                     "transitionDuration": "fast",
@@ -124246,7 +125298,19 @@
                                                                                     "containerDisplay": "inline",
                                                                                     "justifyContent": "center",
                                                                                     "alignItems": "center",
-                                                                                    "borderRadius": "full"
+                                                                                    "borderRadius": "full",
+                                                                                    "outlineWidth": {
+                                                                                        "focus": "medium"
+                                                                                    },
+                                                                                    "outlineInset": {
+                                                                                        "focus": "out-medium"
+                                                                                    },
+                                                                                    "outlineColor": {
+                                                                                        "focus": "ink-accent"
+                                                                                    },
+                                                                                    "outlineStyle": {
+                                                                                        "focus": "solid"
+                                                                                    }
                                                                                 },
                                                                                 "extra": null
                                                                             },
@@ -124734,11 +125798,17 @@
                                                                                     "borderRadius": "full",
                                                                                     "borderWidth": "thin",
                                                                                     "borderColor": "ink-muted",
-                                                                                    "boxShadow": {
-                                                                                        "focus": "0px_0px_0px_3px_#1199ff"
+                                                                                    "outlineWidth": {
+                                                                                        "focus": "medium"
+                                                                                    },
+                                                                                    "outlineInset": {
+                                                                                        "focus": "out-medium"
+                                                                                    },
+                                                                                    "outlineColor": {
+                                                                                        "focus": "ink-accent"
                                                                                     },
                                                                                     "outlineStyle": {
-                                                                                        "focus": "none"
+                                                                                        "focus": "solid"
                                                                                     },
                                                                                     "transition": "auto",
                                                                                     "transitionDuration": "fast",
@@ -126988,7 +128058,23 @@
                                                             "profile": "tag:span",
                                                             "controls": null,
                                                             "hidden": false,
-                                                            "initial": null,
+                                                            "initial": {
+                                                                "style": {
+                                                                    "outlineWidth": {
+                                                                        "focus": "medium"
+                                                                    },
+                                                                    "outlineInset": {
+                                                                        "focus": "out-medium"
+                                                                    },
+                                                                    "outlineColor": {
+                                                                        "focus": "ink-accent"
+                                                                    },
+                                                                    "outlineStyle": {
+                                                                        "focus": "solid"
+                                                                    }
+                                                                },
+                                                                "extra": null
+                                                            },
                                                             "background": false,
                                                             "item": false,
                                                             "field": false,

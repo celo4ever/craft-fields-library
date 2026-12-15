@@ -177,6 +177,8 @@ export interface PanelInput {
   readonly isItem?: boolean;
   /** The node is inside a form field (a node the manifest marks `field`); false when absent. */
   readonly inField?: boolean;
+  /** The node takes no focus itself and holds an element that does (core/formStates.ts focusHolders); false when absent. */
+  readonly holdsFocus?: boolean;
 }
 
 /** The section of the transition groups, which never start the default transition themselves. */
@@ -346,6 +348,7 @@ function statesOffered(input: EditableInput, offered: (group: string) => boolean
     inItem: input.inItem === true,
     isItem: input.isItem === true,
     inField: input.inField === true,
+    holdsFocus: input.holdsFocus === true,
   };
   /** Whether group gives something to set under state: it takes the state, or sits in a section the state owns other than the transition, which only times the others. */
   const setsAt = (group: string, state: string): boolean => {

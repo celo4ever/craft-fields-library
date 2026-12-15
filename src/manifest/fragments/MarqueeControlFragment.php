@@ -8,7 +8,7 @@ use celo4ever\fieldslibrary\manifest\InvalidParamException;
 // The pause control of what moves or updates on its own (WCAG 2.2.2): a marquee (resources/runtime/HOOKS.md §14) of
 // Brands › Scroll and the Testimonials scroll and vertical variants, and a Countdown (§16). Each renders this button,
 // '$id.pause', that pauses and plays it; 'place' sets or replaces the values that place it in the variant. It starts as a 32 px round button in the ink tokens, so it reads on any Background tone, laid over the strip
-// where the variant's 'place' puts it, with a focus ring of its own. Its icons, '$id.pauseIcon' and '$id.playIcon',
+// where the variant's 'place' puts it, with the focus ring every focusable element starts with (Registry::FOCUS_RING). Its icons, '$id.pauseIcon' and '$id.playIcon',
 // show by the mark the runtime sets on a pressed control (data-fl-paused): the pause icon while it plays, the play icon
 // while it is paused.
 /** @internal */
@@ -36,12 +36,10 @@ final class MarqueeControlFragment implements Fragment
         'borderRadius' => 'full',
         'borderWidth' => 'thin',
         'borderColor' => 'ink-muted',
-        'boxShadow' => ['focus' => '0px_0px_0px_3px_#1199ff'],
-        'outlineStyle' => ['focus' => 'none'],
         'transition' => 'auto',
         'transitionDuration' => 'fast',
         'transitionEase' => 'brand-out',
-    ]];
+    ], 'focusRing' => 'outside'];
 
     // An icon fills the middle half of the control.
     private const ICON = ['position' => 'absolute', 'top' => '1/4', 'left' => '1/4', 'size' => '1/2', 'svgFill' => 'current'];
@@ -73,7 +71,7 @@ final class MarqueeControlFragment implements Fragment
             'nodes' => [
                 [
                     'id' => "{$id}.pause", 'label' => 'Pause control', 'tag' => 'button', 'profile' => 'button', 'controls' => self::CONTROLS,
-                    'initial' => ['style' => array_replace(self::INITIAL['style'], $params['place'])],
+                    'initial' => ['style' => array_replace(self::INITIAL['style'], $params['place'])] + self::INITIAL,
                     'children' => [
                         ['id' => "{$id}.pauseIcon", 'label' => 'Pause icon', 'tag' => 'svg', 'controls' => self::ICON_CONTROLS, 'initial' => ['style' => self::ICON + ['containerDisplay' => ['inPaused' => 'none']]]],
                         ['id' => "{$id}.playIcon", 'label' => 'Play icon', 'tag' => 'svg', 'controls' => self::ICON_CONTROLS, 'initial' => ['style' => self::ICON + ['containerDisplay' => ['base' => 'none', 'inPaused' => 'block']]]],

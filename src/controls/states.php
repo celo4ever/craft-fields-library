@@ -51,6 +51,7 @@ return [
     ['key' => 'focus', 'prefix' => 'focus-visible:', 'label' => 'Focus'],
     ['key' => 'itemFocus', 'prefix' => 'group-focus-within/item:', 'label' => 'Item focus'],
     ['key' => 'styleFocus', 'prefix' => 'group-focus-visible/style:', 'label' => 'Style focus'],
+    ['key' => 'focusInside', 'prefix' => 'focus-within:', 'label' => 'Focus inside'],
     ['key' => 'fieldFocus', 'prefix' => 'group-focus-within/field:', 'label' => 'Field focus'],
     ['key' => 'invalid', 'prefix' => 'aria-[invalid=true]:', 'label' => 'Error'],
     ['key' => 'fieldInvalid', 'prefix' => 'group-has-[[aria-invalid=true]]/field:', 'label' => 'Field error'],

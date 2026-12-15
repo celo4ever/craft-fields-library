@@ -1819,6 +1819,9 @@
             "focus": [
                 "transition"
             ],
+            "focusInside": [
+                "transition"
+            ],
             "groupHover": [
                 "transition"
             ],
@@ -1904,6 +1907,10 @@
             },
             "focus": {
                 "label": "This element",
+                "tab": "focus"
+            },
+            "focusInside": {
+                "label": "Something inside",
                 "tab": "focus"
             },
             "groupHover": {
@@ -21845,6 +21852,7 @@
                 "styleHover",
                 "itemFocus",
                 "styleFocus",
+                "focusInside",
                 "active",
                 "activeTab",
                 "expanded",
@@ -21923,6 +21931,7 @@
                 "styleHover",
                 "itemFocus",
                 "styleFocus",
+                "focusInside",
                 "active",
                 "activeTab",
                 "focus",
@@ -22281,6 +22290,7 @@
                 "styleHover",
                 "itemFocus",
                 "styleFocus",
+                "focusInside",
                 "active",
                 "activeTab",
                 "expanded",
@@ -22383,6 +22393,7 @@
                 "styleHover",
                 "itemFocus",
                 "styleFocus",
+                "focusInside",
                 "active",
                 "activeTab",
                 "focus",
@@ -23774,6 +23785,7 @@
                 "styleHover",
                 "itemFocus",
                 "styleFocus",
+                "focusInside",
                 "active",
                 "activeTab",
                 "focus",
@@ -35887,6 +35899,7 @@
                 "styleHover",
                 "itemFocus",
                 "styleFocus",
+                "focusInside",
                 "active",
                 "activeTab",
                 "expanded",
@@ -36395,6 +36408,7 @@
                 "styleHover",
                 "itemFocus",
                 "styleFocus",
+                "focusInside",
                 "active",
                 "activeTab",
                 "focus",
@@ -36595,6 +36609,7 @@
                 "styleHover",
                 "itemFocus",
                 "styleFocus",
+                "focusInside",
                 "active",
                 "activeTab",
                 "focus",
@@ -41285,6 +41300,7 @@
                 "styleHover",
                 "itemFocus",
                 "styleFocus",
+                "focusInside",
                 "active",
                 "activeTab",
                 "focus",
@@ -41514,6 +41530,7 @@
                 "styleHover",
                 "itemFocus",
                 "styleFocus",
+                "focusInside",
                 "active",
                 "activeTab",
                 "focus",
@@ -42293,6 +42310,7 @@
                 "styleHover",
                 "itemFocus",
                 "styleFocus",
+                "focusInside",
                 "active",
                 "activeTab",
                 "expanded",
@@ -42364,6 +42382,7 @@
                 "styleHover",
                 "itemFocus",
                 "styleFocus",
+                "focusInside",
                 "active",
                 "activeTab",
                 "expanded",
@@ -43354,6 +43373,7 @@
                 "styleHover",
                 "itemFocus",
                 "styleFocus",
+                "focusInside",
                 "active",
                 "activeTab",
                 "expanded",
@@ -43401,6 +43421,7 @@
                 "styleHover",
                 "itemFocus",
                 "styleFocus",
+                "focusInside",
                 "active",
                 "activeTab",
                 "expanded",
@@ -43608,6 +43629,7 @@
                 "styleHover",
                 "itemFocus",
                 "styleFocus",
+                "focusInside",
                 "active",
                 "activeTab",
                 "expanded",
@@ -43984,6 +44006,7 @@
                 "styleHover",
                 "itemFocus",
                 "styleFocus",
+                "focusInside",
                 "active",
                 "activeTab",
                 "focus",
@@ -44248,6 +44271,7 @@
                 "styleHover",
                 "itemFocus",
                 "styleFocus",
+                "focusInside",
                 "active",
                 "activeTab",
                 "focus",
@@ -45701,6 +45725,7 @@
                 "styleHover",
                 "itemFocus",
                 "styleFocus",
+                "focusInside",
                 "active",
                 "activeTab",
                 "focus",
@@ -45851,6 +45876,7 @@
                 "styleHover",
                 "itemFocus",
                 "styleFocus",
+                "focusInside",
                 "active",
                 "activeTab",
                 "focus",
@@ -46510,7 +46536,7 @@
             "widget": "pills"
         }
     },
-    "hash": "40fc2bf6b7fa281a5a7eb2058a98a8aa84898af6",
+    "hash": "1d3e74d2aa631b79c37f6407363bfd5f4b7c7552",
     "order": [
         "textStyle",
         "textSize",
@@ -48891,6 +48917,11 @@
             "key": "styleFocus",
             "label": "Style focus",
             "prefix": "group-focus-visible/style:"
+        },
+        {
+            "key": "focusInside",
+            "label": "Focus inside",
+            "prefix": "focus-within:"
         },
         {
             "key": "fieldFocus",

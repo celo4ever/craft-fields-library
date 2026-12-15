@@ -57,9 +57,9 @@ final class FormFragment implements Fragment
                 $node('required', 'Required mark', 'span', 'form:text', ['controls' => ['textColor', 'fontWeight']]),
             ]]),
             $node('instructions', 'Instructions', 'div', 'form:text'),
-            $node('input', 'Text field', 'input', 'form:control'),
-            $node('textarea', 'Text area', 'textarea', 'form:control', ['controls' => ['+resize']]),
-            $node('select', 'Select', 'select', 'form:control'),
+            $node('input', 'Text field', 'input', 'form:control', ['initial' => ['focusRing' => 'outside']]),
+            $node('textarea', 'Text area', 'textarea', 'form:control', ['controls' => ['+resize'], 'initial' => ['focusRing' => 'outside']]),
+            $node('select', 'Select', 'select', 'form:control', ['initial' => ['focusRing' => 'outside']]),
             // The forms plugin draws a choice's box at the top of its label, so the label takes no line height.
             $node('options', 'Options', 'div', 'form:layout', ['children' => [
                 $node('option', 'Option', 'label', 'form:text', ['controls' => ['-lineHeight']]),
@@ -78,7 +78,7 @@ final class FormFragment implements Fragment
                 ]]),
             ]]),
             $node('buttons', 'Buttons', 'div', 'form:buttons', ['children' => [
-                $node('submit', 'Submit', 'button', 'button', ['styleRef' => ['button-style'], 'defaultStyle' => false]),
+                $node('submit', 'Submit', 'button', 'button', ['styleRef' => ['button-style'], 'defaultStyle' => false, 'initial' => ['focusRing' => 'outside']]),
             ]]),
         ];
 

@@ -3,7 +3,7 @@ import { computed, reactive, ref } from 'vue';
 import { isTabsState } from '../core/tabs';
 import { isRuntimeState } from '../core/runtimeStates';
 import { isFormState } from '../core/formStates';
-import { IN_EVEN, ITEM_FOCUS, POSITION_STATES, STYLE_FOCUS } from '../core/states';
+import { FOCUS_INSIDE, IN_EVEN, ITEM_FOCUS, POSITION_STATES, STYLE_FOCUS } from '../core/states';
 import type { VisibilityContext } from '../core/visibleWhen';
 import { type EditableInput, editableStates } from '../panels/model';
 import { useBootStore } from './boot';
@@ -121,7 +121,8 @@ export const useViewStore = defineStore('fl-view', () => {
   ]);
   // The Active tab exists in a tabs component (J6), elsewhere while the selected element can take its state (a pricing
   // switch's button), as a form state's tab (Focus, Error, Disabled, Pressed; Focus also holds the item's and the style's
-  // focus, the hover's twins, which need an item or a style around the element), a runtime state's (Open, Closed,
+  // focus and Focus inside, the hover's twins, which need an item or a style around the element, or an element inside it
+  // a visitor can focus), a runtime state's (Open, Closed,
   // Paused…) and a list item's (First item, Last item, Even item, whose tab also holds the look inside an even item) show
   // while it can take one of their states.
   const stateTabs = computed<ReadonlyArray<StateTab>>(() =>
@@ -129,7 +130,8 @@ export const useViewStore = defineStore('fl-view', () => {
       (tab) =>
         tab.key === BASE_TAB ||
         ((!tab.states.every((choice) => isTabsState(choice.state)) || boot.manifest.editor.tabs === true || tab.states.some((choice) => availableStates.value.includes(choice.state))) &&
-          (!tab.states.every((choice) => isFormState(choice.state) || choice.state === ITEM_FOCUS || choice.state === STYLE_FOCUS) || tab.states.some((choice) => availableStates.value.includes(choice.state))) &&
+          (!tab.states.every((choice) => isFormState(choice.state) || choice.state === ITEM_FOCUS || choice.state === STYLE_FOCUS || choice.state === FOCUS_INSIDE) ||
+            tab.states.some((choice) => availableStates.value.includes(choice.state))) &&
           (!tab.states.every((choice) => isRuntimeState(choice.state)) || tab.states.some((choice) => availableStates.value.includes(choice.state))) &&
           (!tab.states.every((choice) => POSITION_STATES.includes(choice.state) || choice.state === IN_EVEN) || tab.states.some((choice) => availableStates.value.includes(choice.state)))),
     ),
@@ -159,6 +161,7 @@ export const useViewStore = defineStore('fl-view', () => {
       inItem: node !== null && boot.itemOf(node.id) !== null,
       isItem: node !== null && node.item === true,
       inField: node !== null && boot.fieldOf(node.id) !== null,
+      holdsFocus: node !== null && boot.holdsFocus(node.id),
     };
   });
   const availableStates = computed<ReadonlyArray<string>>(() => (editContext.value === null ? [] : editableStates(editContext.value)));

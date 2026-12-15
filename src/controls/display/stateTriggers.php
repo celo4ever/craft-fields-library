@@ -17,9 +17,11 @@ return [
     // A form's look (docs/integrations/FORMS-PRESET-LOOK.md): a control's own focus, error or disabled look, or, for a
     // part inside a form field, its field's focus or errors.
     'focus' => ['tab' => 'focus', 'label' => 'This element'],
-    // The keyboard's twins of the item and style hovers: the item around the node, or the button or link a style dresses.
+    // The keyboard's twins of the item and style hovers: the item around the node, or the button or link a style dresses;
+    // and of a box's own hover where the box takes no focus: something inside it.
     'itemFocus' => ['tab' => 'focus', 'label' => 'The item'],
     'styleFocus' => ['tab' => 'focus', 'label' => 'The {root}'],
+    'focusInside' => ['tab' => 'focus', 'label' => 'Something inside'],
     'fieldFocus' => ['tab' => 'focus', 'label' => 'Its field'],
     'invalid' => ['tab' => 'invalid', 'label' => 'This element'],
     'fieldInvalid' => ['tab' => 'invalid', 'label' => 'Its field'],

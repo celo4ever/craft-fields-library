@@ -143,6 +143,8 @@ describe('item hover rules (P10, PHP Registry + ComponentDefinition + NodeClasse
     expect(groupedItems(nodes, focused, itemOf, registry)).toEqual(['card']);
     expect(forceTarget(ITEM_FOCUS, 'body', 'root', itemOf)).toEqual({ nodeId: 'card', kind: 'focusWithin' });
     expect(forceTarget(ITEM_FOCUS, 'heading', 'root', itemOf)).toEqual({ nodeId: 'heading', kind: 'focusWithin' });
+    // Focus inside is the selected box's own: the preview forces focus-within on it.
+    expect(forceTarget('focusInside', 'body', 'root', itemOf)).toEqual({ nodeId: 'body', kind: 'focusWithin' });
     expect([offersState(ITEM_FOCUS, ctx(true)), offersState(ITEM_FOCUS, ctx(false))]).toEqual([true, false]);
   });
 });

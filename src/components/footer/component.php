@@ -57,7 +57,7 @@ $socialRow = [
     'children' => [
         [
             'id' => 'socialIcon', 'label' => 'Social icon', 'tag' => 'a', 'sample' => 'socialIcon',
-            'initial' => ['style' => ['containerDisplay' => 'inline', 'overflow' => 'hidden']],
+            'initial' => ['style' => ['containerDisplay' => 'inline', 'overflow' => 'hidden'], 'focusRing' => 'outside'],
             'controls' => [
                 // The text colour is a network icon's (currentColor).
                 'containerDisplay', 'textColor', 'bgColor', 'borderRadius', 'borderWidth', 'borderColor', 'hoverEffect', 'imageWidth', 'imageHeight',
@@ -305,8 +305,8 @@ return [
                                                     'id' => 'contact', 'label' => 'Contact', 'tag' => 'div', 'hidden' => true,
                                                     'children' => [
                                                         ['id' => 'contactLabel', 'label' => 'Contact label', 'tag' => 'p'],
-                                                        ['id' => 'phone', 'label' => 'Phone', 'tag' => 'p', 'children' => [['id' => 'phoneLink', 'label' => 'Phone link', 'tag' => 'a', 'profile' => 'tag:a']]],
-                                                        ['id' => 'email', 'label' => 'Email', 'tag' => 'p', 'children' => [['id' => 'emailLink', 'label' => 'Email link', 'tag' => 'a', 'profile' => 'tag:a']]],
+                                                        ['id' => 'phone', 'label' => 'Phone', 'tag' => 'p', 'children' => [['id' => 'phoneLink', 'label' => 'Phone link', 'tag' => 'a', 'profile' => 'tag:a', 'initial' => ['focusRing' => 'outside']]]],
+                                                        ['id' => 'email', 'label' => 'Email', 'tag' => 'p', 'children' => [['id' => 'emailLink', 'label' => 'Email link', 'tag' => 'a', 'profile' => 'tag:a', 'initial' => ['focusRing' => 'outside']]]],
                                                         ['id' => 'address', 'label' => 'Address', 'tag' => 'address', 'profile' => 'tag:p', 'initial' => ['style' => ['fontStyle' => 'normal']]],
                                                     ],
                                                 ],

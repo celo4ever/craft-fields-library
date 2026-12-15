@@ -61,6 +61,7 @@ return [
                         [
                             'id' => 'link', 'label' => 'Link', 'tag' => 'a', 'profile' => 'tag:a',
                             'controls' => ['+fontWeight', '+textDecoration', '+textDecorationThickness', '+textDecorationColor', '+textUnderlineOffset'],
+                            'initial' => ['focusRing' => 'outside'],
                         ],
                     ],
                 ],

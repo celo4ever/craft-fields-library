@@ -61,7 +61,7 @@ it('curates its controls, the colour hovers being states of their groups, with p
     ]));
     foreach (['bgColor', 'textColor', 'borderColor'] as $group) {
         // A carousel dot's current slide (docs/specs/CAROUSEL.md) takes what the dot paints, never a text colour.
-        expect(fl_mf_registry()->group($group)['states'])->toBe(['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'active', 'activeTab', 'focus', 'fieldFocus', 'invalid', 'fieldInvalid', 'disabled', 'pressed', ...($group === 'textColor' ? [] : ['currentSlide']), 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current']);
+        expect(fl_mf_registry()->group($group)['states'])->toBe(['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'focusInside', 'active', 'activeTab', 'focus', 'fieldFocus', 'invalid', 'fieldInvalid', 'disabled', 'pressed', ...($group === 'textColor' ? [] : ['currentSlide']), 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current']);
     }
 });
 
