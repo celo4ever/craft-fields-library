@@ -2,6 +2,13 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
+## 1.10.1 — 2026-12-16
+
+A header or a popup's panel with nothing to animate no longer animates every change, and a focus ring shows at once. Build your site's CSS after updating, as [After updating the plugin](../getting-started/deploying.md#after-updating-the-plugin) shows: the transitions of the elements a visitor can focus changed class, and until that build they transition every property. A page cache, such as Craft's `{% cache %}` tag or Blitz, keeps serving the old pages until you clear it.
+
+- **An element with nothing to animate no longer animates every change.** The Nav presets **Links Center**, **Links Right**, **Links Right Dark** and **Links Right Light**, and **Popup: Full screen**'s panel, have **Transition › Only what changes** with a duration while their states change nothing, so the browser animated any change on them over the Brand's base duration. Such an element now takes no transition until a state look, such as **Scrolled** or **Closed**, gives it one.
+- **A focus ring shows at once, at its full size and in its colour.** Since 1.10.0 a button, link or field reached with the Tab key grew its ring over the Brand's fast duration, from the text colour, 3 px wide and touching the element, to the accent, 2 px wide and 2 px outside it. A ring's width and offset now change at once, and its colour fades only between two looks of a state the keyboard focus doesn't set, such as **Hover**. See [Keyboard focus](../presets/hover.md#keyboard-focus).
+
 ## 1.10.0 — 2026-12-15
 
 Everything moves at one timing your Brand sets, every element a visitor reaches with the Tab key shows the same focus ring, and the default Brand sets its headings tighter. After updating, run `presets/install` and build your CSS, as [After updating the plugin](../getting-started/deploying.md#after-updating-the-plugin) shows: the shipped presets you haven't edited take the new looks, and your CSS needs their new classes and the Brand's timing.
