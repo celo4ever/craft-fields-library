@@ -28,6 +28,7 @@ The work is in five phases, each verified and committed on its own:
 - `plugin()` and `name()`: the Craft plugin it adapts and that plugin's name. `services\Forms` takes the adapter of the first enabled plugin in `forms\Adapters::PROVIDERS`. The Form field's notice names the supported plugins from the same list.
 - `forms()`: the plugin's forms, handle => title.
 - `cssLayers()`: the cascade layers of the plugin's stylesheets, in their order.
+- `CHOICE_MARK` (`data-fl-choice`): the attribute an adapter puts on a choice's own control, the checkbox or radio it renders just before the option's label, so the option can show that control's focus (Option focus, §5).
 - `render(handle, inline, parts, sample)`: the form, with each part's classes and attributes added to the plugin's own on that part's markup. In the preview only, `sample` (`SAMPLE_INVALID` or `SAMPLE_SENT`) shows it with its errors or its success message, saving nothing (§6).
 
 **Supporting another forms plugin** takes its adapter's files and one line in `Adapters::PROVIDERS`, with no core change.
@@ -48,7 +49,7 @@ The fragment `form` turns a form node into the wrapper `<id>` plus one element p
 | `label` > `required` | Label, Required mark | `form:text`: type and colour; the mark only colour and weight |
 | `instructions`, `error` | Instructions, Field error | `form:text` |
 | `input`, `textarea`, `select` | Text field, Text area, Select | `form:control`: type, colours, padding, borders, radius, shadow, outline, minimum height, opacity, transition |
-| `options` > `option` | Options, Option | the gaps; the option's type without line height, since the plugin draws the box at the label's top |
+| `options` > `option` | Options, Option | the gaps; the option `form:option`: a text's type without line height, since the plugin draws the box at the label's top, and colours, with the focus ring's outline groups for Option focus (§5) |
 | `buttons` > `submit` | Buttons (below the rows), Submit | the buttons' place (align, justify, top padding and margin); the submit takes a button style of the site's (`styleRef`), Formie's own button until a preset picks one |
 
 **About the profiles:**
@@ -66,7 +67,7 @@ The fragment `form` turns a form node into the wrapper `<id>` plus one element p
 | `input` | `<type>.fieldInput` for `TEXT_TYPES`: single-line text, email, phone, number, password, name and its parts, address lines, city, state, zip |
 | `select` | `<type>.fieldInput` for `SELECT_TYPES`: dropdown, address country, name prefix |
 | `textarea` | `multiLineText.fieldInput` |
-| `options`, `option` | `<type>.fieldOptions`, `<type>.fieldOptionLabel` for checkboxes, radio buttons, agree |
+| `options`, `option` | `<type>.fieldOptions`, `<type>.fieldOptionLabel` for checkboxes, radio buttons, agree; their `<type>.fieldInput` always takes `FormProvider::CHOICE_MARK`, no class (D1), and Formie renders it just before `fieldOptionLabel` inside `fieldOption` (`FormiePartsTest` reads its templates) |
 | `error` | `fieldError` |
 | `rowButtons` | `rowSubmitButton` (a submit at the end of the last row) |
 | `buttons` | `buttonContainer` (below the rows) |
@@ -100,24 +101,25 @@ With this order, Formie's theme still wins over Tailwind's reset, and a preset's
 
 ## 5. The states (phase 4b)
 
-Five states use the browser's own marks, which a forms plugin keeps on its markup (`src/controls/states.php`):
+Six states use the browser's own marks, which a forms plugin keeps on its markup, and the adapter's choice mark (`src/controls/states.php`):
 
 | State | Prefix | The tab and its choice |
 |---|---|---|
 | `focus` | `focus-visible:` | Focus · This element |
 | `fieldFocus` | `group-focus-within/field:` | Focus · Its field |
+| `optionFocus` | `[[data-fl-choice]:focus-visible+&,&_:focus-visible]:` | Focus · Its control |
 | `invalid` | `aria-[invalid=true]:` | Error · This element |
 | `fieldInvalid` | `group-has-[[aria-invalid=true]]/field:` | Error · Its field |
 | `disabled` | `disabled:` | Disabled · This element |
 
 **Where they apply:**
 - **The groups that take them:** the text, background, border and outline colours, the box shadow and the opacity, and the outline's width and inset. They also keep their other states.
-- **A control's own states:** `Registry::CONTROL_STATES`. Focus and disabled are for a form control, a button and a link (D4); error is for a form control only.
+- **A control's own states:** `Registry::CONTROL_STATES`. Focus and disabled are for a form control, a button and a link (D4); error is for a form control only; Option focus is for an option (`form:option`), while its own control, which the plugin hides and draws on the option, has the keyboard focus, or a link in its text does (the compiled rule rings the option in the first case and the link in the second). It is one of `Registry::FOCUS_STATES`, so its ring shows at once.
 - **The field states:** `Registry::FIELD_STATES`, for the parts inside a form field, the fragment's `field` node (the node key `field`, `ComponentDefinition::fieldOf()`). The field takes `system.fieldGroup` (`group/field`) while a part inside it uses one (`NodeClasses`).
 - **Enforcement:** `SettingsValidator` refuses any other use (`state_not_allowed`), and the editor mirrors it (`core/formStates.ts`, `commands/validate.ts`, `offersState()`).
 - **The tabs:** the editor shows the Focus, Error and Disabled tabs only on an element that can take them. Their note says when the values apply: keyboard focus, an error, disabled.
 
-**How the preview shows them:**
+**How the preview shows them** (all but Option focus, which needs its control's real keyboard focus: a forced `:focus-visible` on the control is none, so its tab forces nothing):
 - **Focus, focus inside a field, and disabled:** the frame forces them (the protocol's `force` message, `{nodeId, kind}`, which replaced `forceHover`). Each kind is an attribute the bridge sets on the node's elements, read by a variant redefined in the frame's Tailwind runtime (`frame/bridge.ts` `FORCE_CSS`). The field focus forces the selection's field.
 - **Errors:** they are never forced. The Error tab turns the form's preview state `<id>Invalid` on, through the preview state's new `states` key, and the form then shows its real errors (§6).
 

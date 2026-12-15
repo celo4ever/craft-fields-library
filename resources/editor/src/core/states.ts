@@ -58,7 +58,7 @@ export const AT_ONCE_STATES: ReadonlyArray<string> = Object.freeze(['first', 'la
  */
 export const STATE_TIMING: Readonly<Record<string, readonly [string, string]>> = Object.freeze({
   hover: ['fast', 'brand-out'], itemHover: ['fast', 'brand-out'], groupHover: ['fast', 'brand-out'], styleHover: ['fast', 'brand-out'],
-  focus: ['fast', 'brand-out'], itemFocus: ['fast', 'brand-out'], styleFocus: ['fast', 'brand-out'], focusInside: ['fast', 'brand-out'], fieldFocus: ['fast', 'brand-out'],
+  focus: ['fast', 'brand-out'], itemFocus: ['fast', 'brand-out'], styleFocus: ['fast', 'brand-out'], focusInside: ['fast', 'brand-out'], fieldFocus: ['fast', 'brand-out'], optionFocus: ['fast', 'brand-out'],
   pressed: ['fast', 'brand-out'],
   active: ['base', 'brand-in-out'], activeTab: ['base', 'brand-in-out'], disabled: ['base', 'brand-in-out'], currentSlide: ['base', 'brand-in-out'],
   expanded: ['base', 'brand-in-out'], inExpanded: ['base', 'brand-in-out'], closed: ['base', 'brand-in-out'], paused: ['base', 'brand-in-out'],

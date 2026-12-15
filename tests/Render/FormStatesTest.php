@@ -40,6 +40,12 @@ describe('form states', function () {
             ->and(fl_fs_refused(['form.label' => ['style' => ['textColor' => ['invalid' => 'neutral-900']]]]))->toBe(['nodes.form.label.style.textColor.invalid']);
     });
 
+    it('lets an option take its control\'s focus, and no other part', function () {
+        expect(fl_fs_refused(['form.option' => ['style' => ['outlineStyle' => ['optionFocus' => 'solid'], 'outlineColor' => ['optionFocus' => 'ink-accent']]]]))->toBe([])
+            ->and(fl_fs_refused(['form.label' => ['style' => ['textColor' => ['optionFocus' => 'primary-500']]]]))->toBe(['nodes.form.label.style.textColor.optionFocus'])
+            ->and(fl_fs_refused(['form.input' => ['style' => ['outlineColor' => ['optionFocus' => 'ink-accent']]]]))->toBe(['nodes.form.input.style.outlineColor.optionFocus']);
+    });
+
     it('lets a part inside a form field follow the field, and no element outside one', function () {
         expect(fl_fs_refused(['form.label' => ['style' => ['textColor' => ['fieldFocus' => 'primary-500', 'fieldInvalid' => 'neutral-900']]]]))->toBe([])
             ->and(fl_fs_refused(['form.rows' => ['style' => ['gapY' => 'md']], 'form.success' => ['style' => ['textColor' => ['fieldInvalid' => 'neutral-900']]]]))->toBe(['nodes.form.success.style.textColor.fieldInvalid']);

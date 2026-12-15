@@ -121,7 +121,8 @@ export interface ForceTarget {
 /**
  * @pre itemOf, when given, returns the item a node is in (itemLookup()); fieldOf the form field (fieldLookup()).
  * @post Returns what the frame forces for an edit state (PV8, P9, P10, P13, docs/integrations/FORMS-PRESET-LOOK.md):
- *       nothing for base, for the error looks, which the form's own errors show (its preview state), for a
+ *       nothing for base, for the error looks, which the form's own errors show (its preview state), for an option's
+ *       focus, which only its control's real keyboard focus shows (a forced :focus-visible on the control is none), for a
  *       tab's open look, which the tab the preview shows carries (docs/specs/TABS.md), and for a carousel dot's current
  *       slide, which the dot of the slide in view carries (docs/specs/CAROUSEL.md), and for the first, last and even item
  *       looks and an even item's inside, which the preview's first, last and second items show; the
@@ -133,7 +134,7 @@ export interface ForceTarget {
  *       which the frame forces by its runtime mark (frame/bridge.ts RUNTIME_MARKS).
  */
 export function forceTarget(state: string, selection: string | null, rootId: string | null, itemOf?: (nodeId: string) => string | null, fieldOf?: (nodeId: string) => string | null): ForceTarget {
-  if (state === 'base' || state === 'invalid' || state === 'fieldInvalid' || state === 'currentSlide' || POSITION_STATES.includes(state) || state === IN_EVEN || isTabsState(state)) {
+  if (state === 'base' || state === 'invalid' || state === 'fieldInvalid' || state === 'optionFocus' || state === 'currentSlide' || POSITION_STATES.includes(state) || state === IN_EVEN || isTabsState(state)) {
     return { nodeId: null, kind: 'hover' };
   }
   if (CONTROL_STATES[state] !== undefined) {

@@ -255,8 +255,9 @@ function fl_sc_balance(string $component, string $handle, array $settings): arra
 //       group takes it and the twin is unset (a hover's twin is Focus on an element a visitor can focus, Focus inside
 //       on one that holds such an element, and none on another); on every focusable
 //       node drawing its own look (no style preset picked or by default), the ring on Focus (offset inside when an
-//       ancestor scrolls, overflow auto or scroll at some breakpoint) and no box-shadow on Focus; on a button style's
-//       button, Scale 97 while pressed
+//       ancestor scrolls, overflow auto or scroll at some breakpoint) and no box-shadow on Focus; on a form option,
+//       whose control the forms plugin hides, the ring on Option focus; on a button style's button, Scale 97 while
+//       pressed
 function fl_sc_focus(string $component, string $handle, array $settings): array
 {
     $variant = fl_sc_variant($component, $handle);
@@ -303,6 +304,11 @@ function fl_sc_focus(string $component, string $handle, array $settings): array
             $inside = isset($scrolled[$id]) || fl_sc_scrolls($style) || $node['tag'] === 'dialog';
             foreach ($inside ? ['outlineInset' => 'medium'] + FL_SC_RING : FL_SC_RING as $group => $ring) {
                 $style[$group] = fl_sc_state($style[$group] ?? null, 'focus', $ring);
+            }
+        }
+        if (!$focusable && Registry::takesControlState('optionFocus', (string) $node['profile'], (string) $node['tag'])) {
+            foreach (FL_SC_RING as $group => $ring) {
+                $style[$group] = fl_sc_state($style[$group] ?? null, 'optionFocus', $ring);
             }
         }
         if ($component === 'button-style' && $id === 'button') {

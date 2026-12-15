@@ -23,6 +23,8 @@ return [
     'styleFocus' => ['tab' => 'focus', 'label' => 'The {root}'],
     'focusInside' => ['tab' => 'focus', 'label' => 'Something inside'],
     'fieldFocus' => ['tab' => 'focus', 'label' => 'Its field'],
+    // A form option, while its own control has the keyboard focus (Option focus).
+    'optionFocus' => ['tab' => 'focus', 'label' => 'Its control'],
     'invalid' => ['tab' => 'invalid', 'label' => 'This element'],
     'fieldInvalid' => ['tab' => 'invalid', 'label' => 'Its field'],
     'disabled' => ['tab' => 'disabled', 'label' => 'This element'],

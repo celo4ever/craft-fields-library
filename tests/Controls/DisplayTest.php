@@ -14,7 +14,7 @@ use celo4ever\fieldslibrary\controls\TokenSets;
 // root's layout groups since 2026-11-16; the Brand text style in textStyle and the overrides in textSize since plugin
 // schema 2.16.0; the stuck states and the top inset below the header since 2026-11-25; a scene's Animation plays since
 // 2026-11-29; a transition's classes under motion-safe: since 2026-12-13): building with or without display gives it.
-const FL_DT_HASH = '6721ac6d5689d0ac119537efd13eb021efb0a770';
+const FL_DT_HASH = '8c3424e93d500ae149d4cb136211d1aa7c6fc315';
 
 // Pre:  none
 // Post: returns the plugin root
@@ -223,6 +223,7 @@ describe('breakpoints and groups', function () {
                 'styleFocus' => ['tab' => 'focus', 'label' => 'The {root}'],
                 'focusInside' => ['tab' => 'focus', 'label' => 'Something inside'],
                 'fieldFocus' => ['tab' => 'focus', 'label' => 'Its field'],
+                'optionFocus' => ['tab' => 'focus', 'label' => 'Its control'],
                 'invalid' => ['tab' => 'invalid', 'label' => 'This element'],
                 'fieldInvalid' => ['tab' => 'invalid', 'label' => 'Its field'],
                 'disabled' => ['tab' => 'disabled', 'label' => 'This element'],

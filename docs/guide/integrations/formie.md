@@ -72,7 +72,9 @@ A form's controls have more tabs next to **Base** and **Hover**. They're **Focus
 
 Every part inside a field can follow its field, when you choose **Its field** under **Activates on**. For example, a label can change colour while its field has the focus or an error. A control can also follow **This element**, which is its own focus or error.
 
-The preview shows each state. **Focus** shows the fields focused, and **Error** shows the form's real errors, as does selecting **Field error** or **Error message**. Selecting **Success message** shows the form as sent. Nothing is sent or saved.
+An **Option**, the text of a checkbox, radio or agree field, has **Focus** › **Its control**: its look while its checkbox or radio has the keyboard focus, or while a link in its text has it. Formie hides the real checkbox or radio and draws its box beside the text, so the option shows the focus for it. The shipped presets draw the focus ring there, which stays in a system's high-contrast mode. The preview can't show this look: try it on a page with the Tab key.
+
+The preview shows every other state. **Focus** shows the fields focused, and **Error** shows the form's real errors, as does selecting **Field error** or **Error message**. Selecting **Success message** shows the form as sent. Nothing is sent or saved.
 
 ## The Brand on Formie's look
 

@@ -21,6 +21,11 @@ interface FormProvider
     // the row's field, which would move the second.
     public const PARTS = ['rows', 'row', 'field', 'label', 'required', 'instructions', 'input', 'textarea', 'select', 'options', 'option', 'error', 'rowButtons', 'buttons', 'submit', 'success', 'failure'];
 
+    // The mark of a choice's own control (a checkbox or a radio button), which an adapter renders just before its option,
+    // whatever the preset styles: an option's Option focus look reads it, as a plugin may draw the control on the option
+    // and hide it.
+    public const CHOICE_MARK = 'data-fl-choice';
+
     // The states of a form the preview shows without a submission: its errors, as a submit with every field empty or
     // invalid shows them, and its success message.
     public const SAMPLE_INVALID = 'invalid';
