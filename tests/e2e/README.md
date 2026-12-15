@@ -146,6 +146,11 @@ sign-in. A click or a submit is never retried, since it may post twice; the rele
 again once. A spec's retry is an `environment` annotation of its test, the global setup's a line of its run's log, and
 `scripts/release-suite.sh` lists both in `browser-<sha>.json` › `environment` and in its output, as no gate.
 
+A navigation that fails in Chromium leaves its own error page, `chrome-error://chromewebdata/`, which commits a few
+tens of milliseconds after the `goto` rejects and interrupts a navigation sent before then. The retry waits for that
+commit, and a spec that makes a navigation fail calls `settleFailedNavigation(page)` before its next one. Firefox and
+WebKit commit no such page and go on at once.
+
 ## Extending the seed
 
 Add a `handle fileKey` line to `seed-fixture-site.sh`'s `HANDLES`, and a `fileKey export-file` line to
