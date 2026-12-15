@@ -113,7 +113,7 @@ it('keeps the box controls of a div on the link lists, whatever their tags', fun
         ->and(fl_footer()->allowedGroups('default', 'socialRowBottom'))->toBe($div);
 });
 
-it('has none of the 2.6.0 newsletter\'s ids, and starts a new preset with the values its template drew: the image panel\'s cover, the description\'s type, the address\'s upright text and the social rows\' layout, each icon\'s label for screen readers only', function () {
+it('has none of the 2.6.0 newsletter\'s ids, and starts a new preset with the values its template drew: the image panel\'s cover, the description\'s type, the address\'s upright text and the social rows\' layout, each icon\'s label for screen readers only, and the focus ring on its links', function () {
     foreach (fl_footer()->variantNames() as $variant) {
         expect(array_filter(fl_footer()->nodeIds($variant), static fn (string $id): bool => str_starts_with($id, 'newsletter')))->toBe([], $variant);
     }
@@ -123,13 +123,17 @@ it('has none of the 2.6.0 newsletter\'s ids, and starts a new preset with the va
             'image' => ['style' => ['size' => 'full', 'position' => 'absolute', 'insetAll' => '0', 'objectFit' => 'cover']],
             'logo' => ['style' => ['containerDisplay' => 'block']],
             'contact' => ['style' => ['visibility' => 'hidden']],
+            'phoneLink' => ['style' => fl_mf_ring()],
+            'emailLink' => ['style' => fl_mf_ring()],
             'address' => ['style' => ['fontStyle' => 'normal']],
             'description' => ['style' => ['textStyle' => 'body-md', 'textSize' => 'text-sm', 'lineHeight' => '1.7143', 'textColor' => 'neutral-600', 'maxWidth' => '384px']],
             'socialRow' => ['style' => ['marginTop' => '4', 'containerDisplay' => 'flex', 'alignItems' => 'center', 'gap' => '3']],
-            'socialIcon' => ['style' => ['overflow' => 'hidden', 'containerDisplay' => 'inline']],
+            'socialIcon' => ['style' => ['overflow' => 'hidden', 'containerDisplay' => 'inline', ...fl_mf_ring()]],
             'socialLabel' => ['style' => ['textStyle' => 'body-md', 'cssVisibility' => 'screen-reader']],
             'socialImage' => ['style' => ['size' => 'full', 'containerDisplay' => 'block']],
             'columnHeader' => ['style' => ['containerDisplay' => 'block']],
+            'columnList.link' => ['style' => fl_mf_ring()],
+            'privacyNav.link' => ['style' => fl_mf_ring()],
             'socialRowBottom' => ['style' => ['containerDisplay' => 'flex', 'alignItems' => 'center', 'gap' => '3']],
         ]]);
 });
@@ -140,8 +144,8 @@ it('curates the social icon controls, the colour hovers being states of their gr
         'borderStyle', 'boxShadow', 'opacity', 'scale', 'rotate', 'translateY',
         'transition', 'transitionDuration', 'transitionEase', 'transitionDelay',
     ]))
-        ->and(fl_mf_registry()->group('bgColor')['states'])->toBe(['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'active', 'activeTab', 'focus', 'fieldFocus', 'invalid', 'fieldInvalid', 'disabled', 'pressed', 'currentSlide', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current'])
-        ->and(fl_mf_registry()->group('borderColor')['states'])->toBe(['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'active', 'activeTab', 'focus', 'fieldFocus', 'invalid', 'fieldInvalid', 'disabled', 'pressed', 'currentSlide', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current']);
+        ->and(fl_mf_registry()->group('bgColor')['states'])->toBe(['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'focusInside', 'active', 'activeTab', 'focus', 'fieldFocus', 'invalid', 'fieldInvalid', 'disabled', 'pressed', 'currentSlide', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current'])
+        ->and(fl_mf_registry()->group('borderColor')['states'])->toBe(['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'focusInside', 'active', 'activeTab', 'focus', 'fieldFocus', 'invalid', 'fieldInvalid', 'disabled', 'pressed', 'currentSlide', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current']);
 });
 
 it('lets the links reference a style preset, with no default style', function () {

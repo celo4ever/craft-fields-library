@@ -507,6 +507,14 @@ describe('conformance fixture (tests/fixtures/compile-vocabulary.json)', functio
         ]);
     });
 
+    it('pins Focus inside for both engines: a box\'s look while something inside it has the focus, its own focus-within', function () {
+        $fixture = json_decode(file_get_contents(dirname(__DIR__) . '/fixtures/compile-vocabulary.json'), true, 512, JSON_THROW_ON_ERROR);
+        $cases = array_column($fixture['cases'], 'expected', 'name');
+
+        expect($cases['bgColor=ink-surface@focusInside'] ?? null)->toBe('focus-within:bg-[var(--fl-ink-surface)]')
+            ->and($cases['bgColor=ink-surface@focus'] ?? null)->toBe('focus-visible:bg-[var(--fl-ink-surface)]');
+    });
+
     it('pins the stateRefs presets of P10 for both engines: their appearance under the container state or after the first, nothing unresolved', function () {
         $fixture = json_decode(file_get_contents(dirname(__DIR__) . '/fixtures/compile-vocabulary.json'), true, 512, JSON_THROW_ON_ERROR);
         $cases = array_column(array_filter($fixture['cases'], static fn (array $case): bool => str_starts_with($case['name'], 'stateRefs: ')), 'expected', 'name');

@@ -8,11 +8,32 @@ require_once dirname(__DIR__) . '/Manifest/support.php';
 // Press and keyboard focus in the shipped presets (the motion standard's press and focus, WCAG 2.4.7): every element a
 // visitor can focus whose look is its own draws one focus ring, an outline that follows the ground and stays in forced
 // colours, where box shadows are dropped; it takes its hover look on the keyboard focus, an item's hover look takes
-// the item's focus, a style's the style's focus; and a button style shrinks to 97 % while pressed. An element inside a
+// the item's focus, a style's the style's focus, and a box that takes no focus itself but holds an element that does takes
+// its hover look while something inside it has the focus; and a button style shrinks to 97 % while pressed. An element inside a
 // scroller (overflow auto or scroll at some breakpoint) draws the ring inside its box, as the scroller clips what is
 // drawn outside its edges, and so does a popup's dialog, whose edges may be the screen's.
 
 const FL_FL_RING = ['outlineStyle' => 'solid', 'outlineWidth' => 'medium', 'outlineInset' => 'out-medium', 'outlineColor' => 'ink-accent'];
+
+// Pre:  $node is a manifest node
+// Post: returns whether a visitor can focus it: by its profile, its element or its manifest's focusable
+function fl_fl_focusable(array $node): bool
+{
+    return Registry::takesControlState('focus', (string) $node['profile'], (string) $node['tag'], (bool) ($node['focusable'] ?? false));
+}
+
+// Pre:  $node is a manifest node with its children
+// Post: returns whether a node below it is one a visitor can focus
+function fl_fl_holds_focus(array $node): bool
+{
+    foreach ($node['children'] ?? [] as $child) {
+        if (fl_fl_focusable($child) || fl_fl_holds_focus($child)) {
+            return true;
+        }
+    }
+
+    return false;
+}
 
 // Pre:  none
 // Post: yields [entry, node, own settings, own look, in a scroller] for every node of every shipped preset's variant,
@@ -75,15 +96,16 @@ it('draws the focus ring on every shipped element a visitor can focus, and no bo
 
 it('gives every shipped hover look its keyboard twin', function () {
     $registry = fl_mf_registry();
-    $twins = ['hover' => 'focus', 'itemHover' => 'itemFocus', 'styleHover' => 'styleFocus'];
     $missing = [];
     foreach (fl_fl_nodes() as [$entry, $node, $settings]) {
-        $focusable = Registry::takesControlState('focus', (string) $node['profile'], (string) $node['tag'], (bool) ($node['focusable'] ?? false));
+        // A hover look's twin on a box a visitor cannot focus is its look while something inside it has the focus.
+        $twins = ['hover' => fl_fl_focusable($node) ? 'focus' : (fl_fl_holds_focus($node) ? 'focusInside' : null), 'itemHover' => 'itemFocus', 'styleHover' => 'styleFocus'];
         foreach ($settings['style'] ?? [] as $group => $value) {
             foreach (is_array($value) ? $value : [] as $key => $hover) {
                 $bp = str_contains((string) $key, ':') ? strstr((string) $key, ':', true) . ':' : '';
                 $twin = $twins[substr((string) $key, strlen($bp))] ?? null;
-                if ($twin === null || ($twin === 'focus' && !$focusable) || !in_array($twin, $registry->group($group)['states'] ?? [], true)) {
+                // Every group that takes the hover takes Focus inside (RegistryDataTest).
+                if ($twin === null || ($twin !== 'focusInside' && !in_array($twin, $registry->group($group)['states'] ?? [], true))) {
                     continue;
                 }
                 if (!array_key_exists($bp . $twin, $value)) {
@@ -94,6 +116,49 @@ it('gives every shipped hover look its keyboard twin', function () {
     }
 
     expect($missing)->toBe([]);
+});
+
+it('starts every element a visitor can focus with the focus ring in a new preset, and no box-shadow ring or outline none', function () {
+    $missing = [];
+    $hidden = [];
+    $inside = [];
+    foreach (fl_mf_library()->all() as $component) {
+        foreach ($component->toArray()['variants'] as $variant => $data) {
+            $walk = function (array $nodes, bool $scrolled) use (&$walk, $component, $variant, &$missing, &$hidden, &$inside): void {
+                foreach ($nodes as $node) {
+                    $style = $node['initial']['style'] ?? [];
+                    $scrolls = array_intersect([...(array) ($style['overflow'] ?? []), ...(array) ($style['overflowX'] ?? []), ...(array) ($style['overflowY'] ?? [])], ['auto', 'scroll']) !== [];
+                    $styled = ($node['styleRef'] ?? []) !== [] && ($node['defaultStyle'] ?? false);
+                    $where = "{$component->handle()}/{$variant}.{$node['id']}";
+                    if (!$styled && fl_fl_focusable($node)) {
+                        foreach ((array) ($style['boxShadow'] ?? []) as $key => $value) {
+                            if (str_ends_with((string) $key, 'focus')) {
+                                $hidden[] = "{$where} boxShadow";
+                            }
+                        }
+                        if ((((array) ($style['outlineStyle'] ?? []))['focus'] ?? null) === 'none') {
+                            $hidden[] = "{$where} outlineStyle none";
+                        }
+                        $ringInside = $scrolled || $scrolls || $node['tag'] === 'dialog';
+                        if ($ringInside) {
+                            $inside[] = $where;
+                        }
+                        foreach ($ringInside ? ['outlineInset' => 'medium'] + FL_FL_RING : FL_FL_RING as $group => $value) {
+                            if ((((array) ($style[$group] ?? []))['focus'] ?? null) !== $value) {
+                                $missing[] = "{$where} {$group}";
+                            }
+                        }
+                    }
+                    $walk($node['children'] ?? [], $scrolled || $scrolls);
+                }
+            };
+            $walk($data['nodes'], false);
+        }
+    }
+
+    expect($hidden)->toBe([])
+        ->and($missing)->toBe([])
+        ->and($inside)->toBe(['pricing/table.scroller', 'section/popup.popup', 'section/popup.close', 'section/popup.bgVideo.pause']);
 });
 
 it('shrinks every shipped button style to 97 % while pressed', function () {

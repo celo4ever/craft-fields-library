@@ -197,7 +197,7 @@ return [
                         [
                             'id' => 'switch', 'label' => 'Billing switch', 'tag' => 'div', 'hidden' => true,
                             'children' => [
-                                ['id' => 'switchButton', 'label' => 'Switch button', 'tag' => 'button', 'profile' => 'tag:span', 'initial' => ['style' => ['cursor' => 'pointer']]],
+                                ['id' => 'switchButton', 'label' => 'Switch button', 'tag' => 'button', 'profile' => 'tag:span', 'initial' => ['style' => ['cursor' => 'pointer'], 'focusRing' => 'outside']],
                                 ['id' => 'switchNote', 'label' => 'Switch note', 'tag' => 'span'],
                             ],
                         ],
@@ -306,7 +306,7 @@ return [
                         ['use' => 'heading', 'id' => 'heading'],
                         [
                             'id' => 'scroller', 'label' => 'Scroll area', 'tag' => 'div', 'focusable' => true,
-                            'initial' => ['style' => ['position' => 'relative', 'overflowX' => 'auto', 'contain' => 'inline-size']],
+                            'initial' => ['style' => ['position' => 'relative', 'overflowX' => 'auto', 'contain' => 'inline-size'], 'focusRing' => 'inside'],
                             'children' => [
                                 [
                                     'id' => 'table', 'label' => 'Table', 'tag' => 'table', 'profile' => 'tag:div',

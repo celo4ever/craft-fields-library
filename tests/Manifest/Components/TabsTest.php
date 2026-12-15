@@ -63,14 +63,14 @@ it('has one tree: a tab list beside the panels, each panel under its item with i
     ]);
 });
 
-it('starts a new preset as tabs: the accordion header hidden, the tabs and headers pointers, the icon at the size its template drew and never shrinking, the panel fading in', function () {
+it('starts a new preset as tabs: the accordion header hidden, the tabs and headers pointers, the icon at the size its template drew and never shrinking, the panel fading in, the focus ring on the tab, the header button and the panel', function () {
     expect(fl_tabs()->initialSettings('default'))->toEqual(['nodes' => fl_mf_video_slot('media') + fl_mf_animation_slot('media') + [
         'heading.chipIcon' => ['style' => ['imageWidth' => '3.5', 'imageHeight' => '3.5']],
-        'tab' => ['style' => ['cursor' => 'pointer']],
+        'tab' => ['style' => ['cursor' => 'pointer'] + fl_mf_ring()],
         'header' => ['style' => ['visibility' => 'hidden']],
-        'headerButton' => ['style' => ['cursor' => 'pointer']],
+        'headerButton' => ['style' => ['cursor' => 'pointer'] + fl_mf_ring()],
         'headerIcon' => ['style' => ['imageWidth' => '4', 'imageHeight' => '4', 'flexShrink' => 'shrink-0']],
-        'panel' => ['style' => ['opacity' => ['starting' => '0']]],
+        'panel' => ['style' => ['opacity' => ['starting' => '0']] + fl_mf_ring()],
         'button' => ['style' => ['containerDisplay' => 'inline', 'alignItems' => 'center']],
     ]]);
 });

@@ -6,10 +6,12 @@ import { expect, test, type Page } from '../test';
 // Keyboard focus and press on every shipped preset (the motion standard's press and focus, WCAG 2.4.7): each element a
 // visitor reaches with the Tab key draws a solid outline of at least 2 px that it lacks at rest, which nothing around
 // it clips, and keeps it in forced colours (Windows' high contrast), which drop box shadows; a button style shrinks to
-// 97 % while pressed. The presets are the files of the plugin the fixture site runs, rendered by the CP's preview from
-// a POST (the editor's own render, which writes nothing); a style they refer to (a button's) is the stored one, so run
-// it with that plugin's presets installed (presets/install between db.sh snapshot and restore), as a site that updates
-// gets them. The forms provider's own controls, which no preset draws, are left to a later change. READ-ONLY.
+// 97 % while pressed; and a box that holds such an element takes its hover look while the element inside it has the
+// focus (Focus inside), read on a FAQ item. The presets are the files of the plugin the fixture site runs, rendered by
+// the CP's preview from a POST (the editor's own render, which writes nothing); a style they refer to (a button's) is
+// the stored one, so run it with that plugin's presets installed (presets/install between db.sh snapshot and restore),
+// as a site that updates gets them. The forms provider's own controls, which no preset draws, are left to a later
+// change. READ-ONLY.
 
 const here = dirname(fileURLToPath(import.meta.url));
 const plugin = resolve(here, '../../..');
@@ -185,4 +187,27 @@ test('every element of every shipped preset shows its focus ring by keyboard, in
   }
   expect(reached).toBeGreaterThan(100);
   expect(found).toEqual([]);
+});
+
+test('a FAQ item takes its hover look while its question has the keyboard focus (Focus inside)', async ({ page, browserName }) => {
+  const accordion = shipped().find((preset) => preset.component === 'faqs' && preset.handle === 'accordion');
+  expect(accordion).toBeDefined();
+  await servePreviews(page, [accordion!]);
+  await page.goto(`${RENDER}faqs/accordion`, { waitUntil: 'networkidle' });
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const item = page.locator('[data-fl-node="item"]').first();
+  const background = async (): Promise<string> => {
+    await item.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
+    return item.evaluate((el) => getComputedStyle(el).backgroundColor);
+  };
+  const rest = await background();
+  await item.hover();
+  const hovered = await background();
+  await page.mouse.move(0, 0);
+  expect(await background()).toBe(rest);
+  await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+  expect(await page.evaluate(() => document.activeElement?.getAttribute('data-fl-node'))).toBe('question');
+  expect(await item.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+  expect(hovered).not.toBe(rest);
+  expect(await background()).toBe(hovered);
 });

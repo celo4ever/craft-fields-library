@@ -74,6 +74,7 @@ final class LinksFragment implements Fragment
                     'tag' => 'a',
                     'profile' => 'link',
                     'controls' => FragmentParams::controls($params['itemControls'], 'itemControls'),
+                    'initial' => ['focusRing' => 'outside'],
                     'styleRef' => $params['styleRef'],
                     'viewport' => $viewport,
                 ]],

@@ -1,6 +1,7 @@
 <?php
 
 use celo4ever\fieldslibrary\controls\Compiler;
+use celo4ever\fieldslibrary\controls\Normalizer;
 use celo4ever\fieldslibrary\controls\Registry;
 use celo4ever\fieldslibrary\controls\RegistryBuilder;
 use celo4ever\fieldslibrary\controls\TokenSets;
@@ -95,7 +96,7 @@ function fl_mf_is_structural(string $token): bool
 
 // Pre:  $id is the image node of a slot whose field also takes a video (ImageFragment 'video')
 // Post: returns the initial settings of its nodes for a video: the box, the video filling it, its pause control at the
-//       bottom-right corner and the control's icons (P15)
+//       bottom-right corner with the focus ring and the control's icons (P15)
 function fl_mf_video_slot(string $id): array
 {
     $icon = ['size' => '4', 'svgFill' => 'current'];
@@ -106,7 +107,7 @@ function fl_mf_video_slot(string $id): array
         "{$id}.video.pause" => ['style' => [
             'position' => 'absolute', 'bottom' => '3', 'right' => '3', 'zIndex' => '10', 'containerDisplay' => 'inline', 'alignItems' => 'center', 'justifyContent' => 'center',
             'imageWidth' => '10', 'imageHeight' => '10', 'borderRadius' => 'full', 'bgColor' => 'black', 'textColor' => 'white',
-        ]],
+        ] + fl_mf_ring()],
         "{$id}.video.pauseIcon" => ['style' => $icon + ['containerDisplay' => ['inPaused' => 'none']]],
         "{$id}.video.resumeIcon" => ['style' => $icon + ['containerDisplay' => ['base' => 'none', 'inPaused' => 'block']]],
     ];
@@ -114,8 +115,8 @@ function fl_mf_video_slot(string $id): array
 
 // Pre:  none
 // Post: returns the initial settings of an image slot's animation nodes (ImageFragment 'animation', docs/specs/ANIMATIONS.md):
-//       the capsule that fills the slot's box, its pause control (the marqueeControl fragment's, at the box's corner) and
-//       the control's icons
+//       the capsule that fills the slot's box, its pause control (the marqueeControl fragment's, at the box's corner, with
+//       the focus ring) and the control's icons
 function fl_mf_animation_slot(string $id): array
 {
     $icon = ['position' => 'absolute', 'top' => '1/4', 'left' => '1/4', 'size' => '1/2', 'svgFill' => 'current'];
@@ -126,18 +127,17 @@ function fl_mf_animation_slot(string $id): array
             'position' => 'absolute', 'zIndex' => '10', 'cursor' => 'pointer',
             'bgColor' => ['base' => 'ink-surface', 'hover' => 'ink-surface-accent'], 'textColor' => 'ink-strong',
             'imageWidth' => '32px', 'imageHeight' => '32px', 'borderRadius' => 'full', 'borderWidth' => 'thin', 'borderColor' => 'ink-muted',
-            'boxShadow' => ['focus' => '0px_0px_0px_3px_#1199ff'], 'outlineStyle' => ['focus' => 'none'],
             'transition' => 'auto', 'transitionDuration' => 'fast', 'transitionEase' => 'brand-out', 'bottom' => '3', 'right' => '3',
-        ]],
+        ] + fl_mf_ring()],
         "{$id}.animation.pauseIcon" => ['style' => $icon + ['containerDisplay' => ['inPaused' => 'none']]],
         "{$id}.animation.playIcon" => ['style' => $icon + ['containerDisplay' => ['base' => 'none', 'inPaused' => 'block']]],
     ];
 }
 
-// Pre:  none
+// Pre:  $ring is a key of Registry::FOCUS_RING
 // Post: returns the initial settings of a block's own background video nodes (BackgroundVideoFragment 'bgVideo'): the
-//       layer behind the content, its pause control and the control's icons (P15)
-function fl_mf_background_video(): array
+//       layer behind the content, its pause control with that focus ring and the control's icons (P15)
+function fl_mf_background_video(string $ring = 'outside'): array
 {
     $icon = ['size' => '4', 'svgFill' => 'current'];
 
@@ -146,7 +146,7 @@ function fl_mf_background_video(): array
         'bgVideo.pause' => ['style' => [
             'position' => 'absolute', 'bottom' => '3', 'right' => '3', 'zIndex' => '10', 'containerDisplay' => 'inline', 'alignItems' => 'center', 'justifyContent' => 'center',
             'imageWidth' => '10', 'imageHeight' => '10', 'borderRadius' => 'full', 'bgColor' => 'black', 'textColor' => 'white',
-        ]],
+        ] + fl_mf_ring($ring)],
         'bgVideo.pauseIcon' => ['style' => $icon + ['containerDisplay' => ['inPaused' => 'none']]],
         'bgVideo.resumeIcon' => ['style' => $icon + ['containerDisplay' => ['base' => 'none', 'inPaused' => 'block']]],
     ];
@@ -164,6 +164,14 @@ function fl_mf_with_universal(array $groups): array
 function fl_mf_focusable(array $groups): array
 {
     return fl_mf_with_universal([...$groups, ...Registry::FOCUS_RING_GROUPS]);
+}
+
+// Pre:  $ring is a key of Registry::FOCUS_RING
+// Post: returns that focus ring as a node's initial style holds it: each of its values in the focus state, in the
+//       registry's order as ManifestLoader normalizes it
+function fl_mf_ring(string $ring = 'outside'): array
+{
+    return (new Normalizer(fl_mf_registry()))->normalizeStyle(array_map(static fn (string $value): array => ['focus' => $value], Registry::FOCUS_RING[$ring]));
 }
 
 // Pre:  src/components/<component>/presets/<handle>.json exists

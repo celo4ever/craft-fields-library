@@ -62,7 +62,7 @@ return [
                     // The button fragment always draws it as an inline flex row (P13): its gap spaces the label and the icon.
                     'id' => 'button', 'label' => 'Button', 'tag' => 'a', 'profile' => 'button', 'display' => 'inline',
                     // The Brand's running text, which its own size and weight override (2.20.0).
-                    'initial' => ['style' => ['textStyle' => 'body-md']],
+                    'initial' => ['style' => ['textStyle' => 'body-md'], 'focusRing' => 'outside'],
                     'controls' => [
                         'bgColor', 'textColor', 'borderColor', 'borderWidth', 'borderRadius', 'gap',
                         'textSize', 'fontWeight', 'cursor', 'hoverEffect', 'fxFill', 'fxOrigin', 'fxDistance', 'fxGap', 'fxDuration', 'fxEase',

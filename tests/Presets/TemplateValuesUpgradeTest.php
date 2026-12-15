@@ -2,6 +2,7 @@
 
 use celo4ever\fieldslibrary\brand\BrandModel;
 use celo4ever\fieldslibrary\controls\Compiler;
+use celo4ever\fieldslibrary\controls\Registry;
 use celo4ever\fieldslibrary\manifest\SettingsValidator;
 use celo4ever\fieldslibrary\migrations\m261022_000700_fl_template_values as TemplateValues;
 use celo4ever\fieldslibrary\presets\HeadingChipUpgrade;
@@ -242,6 +243,13 @@ describe('upgradeSettings', function () {
                     $node = $now['nodes'][$id];
                     $start = $initial['nodes'][$id] ?? [];
                     unset($start['style']['visibility']);
+                    // A new preset's focusable nodes start with the focus ring since 1.10.0, a shipped design change no
+                    // upgrade makes.
+                    foreach (Registry::FOCUS_RING['outside'] as $group => $value) {
+                        if (($start['style'][$group] ?? null) === ['focus' => $value]) {
+                            unset($start['style'][$group]);
+                        }
+                    }
                     expect(fl_tv_canonical($component, $variant, ['nodes' => [$id => $node]]))->toBe(fl_tv_canonical($component, $variant, ['nodes' => [$id => $start]]), "{$component}/{$variant} {$id}");
                 }
             }

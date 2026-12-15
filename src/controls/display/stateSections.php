@@ -19,6 +19,7 @@ return [
     'focus' => ['transition'],
     'itemFocus' => ['transition'],
     'styleFocus' => ['transition'],
+    'focusInside' => ['transition'],
     'fieldFocus' => ['transition'],
     // A press is timed like a hover.
     'pressed' => ['transition'],

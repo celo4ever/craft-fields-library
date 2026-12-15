@@ -48,7 +48,19 @@
                     "containerDisplay": "inline",
                     "justifyContent": "center",
                     "alignItems": "center",
-                    "borderRadius": "full"
+                    "borderRadius": "full",
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    },
+                    "outlineStyle": {
+                        "focus": "solid"
+                    }
                 }
             },
             "visual.video.pauseIcon": {
@@ -95,11 +107,17 @@
                     "borderRadius": "full",
                     "borderWidth": "thin",
                     "borderColor": "ink-muted",
-                    "boxShadow": {
-                        "focus": "0px_0px_0px_3px_#1199ff"
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineColor": {
+                        "focus": "ink-accent"
                     },
                     "outlineStyle": {
-                        "focus": "none"
+                        "focus": "solid"
                     },
                     "transition": "auto",
                     "transitionDuration": "fast",

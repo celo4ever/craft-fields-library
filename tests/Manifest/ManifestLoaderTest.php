@@ -658,12 +658,33 @@ describe('a node\'s initial values (2.6.0)', function () {
             ->and($errors(['extra' => 3]))->toBe(["{$at}.extra invalid_type"]);
     });
 
-    it('lets a button use pass the initial values of its node', function () {
+    it('sets the shared focus ring, outside or inside, in the focus state of a node a visitor can focus, beside its own values', function () {
+        $load = static fn (array $nodes): ComponentDefinition => (new ManifestLoader())->fromArray(fl_mf_with_nodes($nodes), fl_mf_registry());
+        $definition = $load([['id' => 'root', 'label' => 'Root', 'tag' => 'div', 'children' => [
+            ['id' => 'more', 'label' => 'More', 'tag' => 'a', 'initial' => ['focusRing' => 'outside', 'style' => ['outlineStyle' => 'none']]],
+            ['id' => 'close', 'label' => 'Close', 'tag' => 'button', 'initial' => ['focusRing' => 'inside']],
+        ]]]);
+        $errors = static fn (array $initial, string $tag): array => fl_mf_error_keys(fn () => $load([['id' => 'root', 'label' => 'Root', 'tag' => $tag, 'initial' => $initial]]));
+        $at = 'variants.default.nodes[0].initial';
+
+        expect($definition->node('default', 'more')['initial']['style'])->toBe([
+            'outlineWidth' => ['focus' => 'medium'], 'outlineInset' => ['focus' => 'out-medium'], 'outlineColor' => ['focus' => 'ink-accent'], 'outlineStyle' => ['base' => 'none', 'focus' => 'solid'],
+        ])
+            ->and($definition->node('default', 'close')['initial']['style'])->toBe([
+                'outlineWidth' => ['focus' => 'medium'], 'outlineInset' => ['focus' => 'medium'], 'outlineColor' => ['focus' => 'ink-accent'], 'outlineStyle' => ['focus' => 'solid'],
+            ])
+            ->and($errors(['focusRing' => 'sideways'], 'button'))->toBe(["{$at}.focusRing invalid_value"])
+            ->and($errors(['focusRing' => 'outside'], 'div'))->toBe(["{$at}.focusRing invalid_value"]);
+    });
+
+    it('lets a button use pass the initial values of its node, beside the focus ring of a button with no style preset', function () {
         $definition = (new ManifestLoader())->fromArray(fl_mf_with_nodes([['id' => 'root', 'label' => 'Root', 'tag' => 'div', 'children' => [
             ['use' => 'button', 'id' => 'cta', 'defaultStyle' => false, 'initial' => ['style' => ['paddingX' => '8']]],
         ]]]), fl_mf_registry());
 
-        expect($definition->initialSettings('default'))->toBe(['nodes' => ['cta' => ['style' => ['paddingX' => '8']]]]);
+        expect($definition->initialSettings('default'))->toBe(['nodes' => ['cta' => ['style' => [
+            'paddingX' => '8', 'outlineWidth' => ['focus' => 'medium'], 'outlineInset' => ['focus' => 'out-medium'], 'outlineColor' => ['focus' => 'ink-accent'], 'outlineStyle' => ['focus' => 'solid'],
+        ]]]]);
     });
 });
 

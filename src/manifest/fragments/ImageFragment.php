@@ -12,7 +12,7 @@ use celo4ever\fieldslibrary\manifest\InvalidParamException;
 // A slot whose field also takes a video ('video' => true, the kit's fl_image_video) plays one as a muted loop
 // (resources/runtime/HOOKS.md §10): the node is then the video's box, which places its pause control and clips it to
 // its corners, '$id.video' the video that fills it, '$id.video.pause' the pause control WCAG 2.2.2 asks for, at its
-// bottom-right corner, dark and round, and '$id.video.pauseIcon' and '$id.video.resumeIcon' its icons, which show by the
+// bottom-right corner, dark and round, with the focus ring every focusable element starts with, and '$id.video.pauseIcon' and '$id.video.resumeIcon' its icons, which show by the
 // mark the runtime sets on a pressed control (data-fl-paused).
 //
 // A slot whose block also takes an animation ('animation' => true, the kit's fl_animation; docs/specs/ANIMATIONS.md) draws
@@ -99,7 +99,7 @@ final class ImageFragment implements Fragment
                     'initial' => ['style' => [
                         'position' => 'absolute', 'bottom' => '3', 'right' => '3', 'zIndex' => '10', 'containerDisplay' => 'inline', 'alignItems' => 'center', 'justifyContent' => 'center',
                         'imageWidth' => '10', 'imageHeight' => '10', 'borderRadius' => 'full', 'bgColor' => 'black', 'textColor' => 'white',
-                    ]],
+                    ], 'focusRing' => 'outside'],
                     'children' => [
                         ['id' => "{$id}.video.pauseIcon", 'label' => 'Pause icon', 'tag' => 'svg', 'controls' => ['containerDisplay', 'textColor', 'opacity'], 'initial' => ['style' => $icon + ['containerDisplay' => ['inPaused' => 'none']]]],
                         ['id' => "{$id}.video.resumeIcon", 'label' => 'Play icon', 'tag' => 'svg', 'controls' => ['containerDisplay', 'textColor', 'opacity'], 'initial' => ['style' => $icon + ['containerDisplay' => ['base' => 'none', 'inPaused' => 'block']]]],
