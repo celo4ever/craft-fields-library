@@ -148,11 +148,6 @@ final class StylePresetBuilder
             foreach (array_keys(array_diff_key($style, $allowedSet)) as $group) {
                 $issues->add('styles.group.dropped', Issues::INFO, null, "{$name}: the {$component} node takes no {$group}, so it is left out.", ['group' => $group, 'preset' => $handle]);
             }
-            $style = array_intersect_key($style, $allowedSet);
-            // A design draws no keyboard-focus look (DESIGN-CONTRACT): the style takes the library's, as a shipped style
-            // has it, on the button or link it dresses, which a visitor focuses; only in the groups the node takes, and
-            // with no report, as no design value is lost.
-            [$style] = KeyboardLooks::apply($vocabulary->registry(), $style, [], ['focusable' => true, 'press' => $component === 'button-style']);
             $nodes = [$node => ['style' => array_intersect_key($style, $allowedSet)]];
             if ($iconSet !== null) {
                 // The «Icon» element (P13): the set's icon, else hidden.
@@ -160,9 +155,9 @@ final class StylePresetBuilder
                 foreach (array_keys(array_diff_key($iconStyle, $iconSet + ['visibility' => true])) as $group) {
                     $issues->add('styles.group.dropped', Issues::INFO, null, "{$name}: the icon takes no {$group}, so it is left out.", ['group' => $group, 'preset' => $handle]);
                 }
-                [$iconStyle] = KeyboardLooks::apply($vocabulary->registry(), $iconStyle, [], []);
-                $nodes[self::ICON] = ['style' => array_intersect_key($iconStyle, $iconSet + ['visibility' => true])];
+                $nodes[self::ICON] = ['style' => $iconStyle];
             }
+            $nodes = self::keyboardLooks($vocabulary->registry(), $component, $nodes, $allowed);
             $uid = StableUid::forFigmaImport($component, $handle);
             $presets[] = [
                 'component' => $component,
@@ -183,6 +178,24 @@ final class StylePresetBuilder
         }
 
         return ['schema' => self::SCHEMA, 'component' => $component, 'set' => $set, 'presets' => $presets, 'map' => $map, 'specimens' => $specimens, 'issues' => $issues->all()];
+    }
+
+    // Pre:  $nodes are a $component style preset's nodes (node id => ['style' => registry style]): its root
+    //       (COMPONENTS[$component]) and its ICON when it has one; $allowed the groups each node takes (node id => groups)
+    // Post: returns $nodes with the library's keyboard looks (KeyboardLooks::apply()), each node keeping only the
+    //       groups it takes, the icon its visibility too: the root, the button or link a visitor focuses, its hover
+    //       twins and focus ring, and a button style's press; the icon its hover twins. A design draws no keyboard-focus
+    //       look (DESIGN-CONTRACT), so a style takes the library's, as a shipped style has it, with no report, as no
+    //       design value is lost; the one rule for a style made from Figma, the bench's frozen ones included
+    public static function keyboardLooks(Registry $registry, string $component, array $nodes, array $allowed): array
+    {
+        $root = self::COMPONENTS[$component] ?? throw new \InvalidArgumentException("No style component {$component}.");
+        foreach ($nodes as $id => $node) {
+            [$style] = KeyboardLooks::apply($registry, $node['style'] ?? [], [], $id === $root ? ['focusable' => true, 'press' => $component === 'button-style'] : []);
+            $nodes[$id]['style'] = array_intersect_key($style, array_flip($allowed[$id] ?? []) + ($id === self::ICON ? ['visibility' => true] : []));
+        }
+
+        return $nodes;
     }
 
     // Pre:  $structure is the Interpret document of one style option of $snapshot's set
