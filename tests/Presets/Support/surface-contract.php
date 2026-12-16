@@ -113,6 +113,15 @@ const FL_SC_FRAMES = [
     'feature' => ['split-showcase' => ['imageCol' => [['aspectRatio' => '18/12'], []]]],
 ];
 
+// The carousels' row of dots lets a click through, only its dots taking one (1.12.0, CHANGELOG): the row spans the
+// carousel's width on the controls' layer, over the Hero carousel's rotation control and its slide in Full screen. A
+// shipped design change of the same kind.
+const FL_SC_DOTS_ROW = ['controls.dots' => [['pointerEvents' => 'none'], []], 'controls.dotButton' => [['pointerEvents' => 'auto'], []]];
+const FL_SC_DOTS = [
+    'carousel' => ['film-strip' => FL_SC_DOTS_ROW, 'hero-slide' => FL_SC_DOTS_ROW, 'minimal' => FL_SC_DOTS_ROW, 'standard' => FL_SC_DOTS_ROW],
+    'hero-carousel' => ['cinematic' => FL_SC_DOTS_ROW, 'full-screen' => FL_SC_DOTS_ROW],
+];
+
 // Balanced headings (2026-12-14, the motion layer's base level): every heading node, its manifest tag h1 to h4, sets
 // Line balance › Balance at rest. A shipped design change of the same kind.
 const FL_SC_HEADINGS = ['h1', 'h2', 'h3', 'h4'];
@@ -163,13 +172,13 @@ const FL_SC_TIMING = [
 ];
 
 // Pre:  $settings are a preset's settings; $handle its current shipped handle
-// Post: returns them with the standard's, the review's and the frames' edits for that preset: each group set at rest
+// Post: returns them with the standard's, the review's, the frames' and the dots' edits for that preset: each group set at rest
 //       (another breakpoint's or state's value kept, unless the value is a map), each removed group or reference gone;
 //       then with the focus ring, the hover looks' keyboard twins and the press (fl_sc_focus()), the balanced
 //       headings (fl_sc_balance()) and the transitions' Brand timing (fl_sc_timing())
 function fl_sc_apply(string $component, string $handle, array $settings): array
 {
-    foreach ([FL_SC_EDITS, FL_SC_REVIEW, FL_SC_FRAMES] as $edits) {
+    foreach ([FL_SC_EDITS, FL_SC_REVIEW, FL_SC_FRAMES, FL_SC_DOTS] as $edits) {
         foreach ($edits[$component][$handle] ?? [] as $node => $edit) {
             if ($edit === null) {
                 unset($settings['nodes'][$node]);
