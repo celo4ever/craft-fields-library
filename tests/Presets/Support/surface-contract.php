@@ -1,5 +1,6 @@
 <?php
 
+use celo4ever\fieldslibrary\controls\KeyboardLooks;
 use celo4ever\fieldslibrary\controls\Registry;
 use celo4ever\fieldslibrary\manifest\ComponentDefinition;
 
@@ -111,15 +112,6 @@ const FL_SC_FRAMES = [
     ], []]]],
     'feature' => ['split-showcase' => ['imageCol' => [['aspectRatio' => '18/12'], []]]],
 ];
-
-// Press and keyboard focus (2026-12-14, the motion standard's press and focus, WCAG 2.4.7): every element a visitor
-// can focus whose look is its own draws this ring, an outline that follows the ground and stays in forced colours, in
-// place of the box-shadow rings forced colours drop, inside its box within a scroller, which clips what is drawn outside
-// its edges; each hover look takes its keyboard twin, Focus on an element a visitor can focus and Focus inside on a box
-// that holds one (2026-12-15); and a button style shrinks to 97 % while pressed. A shipped design change of the same
-// kind.
-const FL_SC_RING = ['outlineStyle' => 'solid', 'outlineWidth' => 'medium', 'outlineInset' => 'out-medium', 'outlineColor' => 'ink-accent'];
-const FL_SC_TWINS = ['itemHover' => 'itemFocus', 'styleHover' => 'styleFocus'];
 
 // Balanced headings (2026-12-14, the motion layer's base level): every heading node, its manifest tag h1 to h4, sets
 // Line balance › Balance at rest. A shipped design change of the same kind.
@@ -251,15 +243,14 @@ function fl_sc_balance(string $component, string $handle, array $settings): arra
     return $settings;
 }
 
+// Press and keyboard focus (2026-12-14, the motion standard's press and focus, WCAG 2.4.7; each hover look's keyboard
+// twin 2026-12-15): a shipped design change of the same kind, whose rule is KeyboardLooks, the one a Figma import takes.
 // Pre:  $settings are a preset's settings; $handle its current shipped handle
-// Post: returns them with, on each node of the shipped preset's variant: every hover value's keyboard twin where the
-//       group takes it and the twin is unset (a hover's twin is Focus on an element a visitor can focus, Focus inside
-//       on one that holds such an element, and none on another); on every focusable
-//       node drawing its own look (no style preset picked or by default), the ring on Focus (offset inside when an
-//       ancestor scrolls, overflow auto or scroll at some breakpoint) and no box-shadow on Focus, and, where the ring
-//       is outside and the node fills a rounded box with no radius of its own, the box's corners; on a form option,
-//       whose control the forms plugin hides, the ring on Option focus; on a button style's button, Scale 97 while
-//       pressed
+// Post: returns them with KeyboardLooks::apply() on each node of the shipped preset's variant, told what the manifest
+//       says the node is: focusable, holding a focusable node, inside a scroller (overflow auto or scroll at some
+//       breakpoint, its own or an ancestor's) or a dialog, dressed by a style preset (picked or by default), a form
+//       option, or a button style's button; and, where its ring is outside and the node fills a rounded box with no
+//       radius or margin of its own, the box's corners (fl_sc_corners())
 function fl_sc_focus(string $component, string $handle, array $settings): array
 {
     $variant = fl_sc_variant($component, $handle);
@@ -279,50 +270,26 @@ function fl_sc_focus(string $component, string $handle, array $settings): array
         $own = $settings['nodes'][$id] ?? [];
         $style = $own['style'] ?? [];
         $focusable = isset($focusables[$index]);
-        $twins = ['hover' => $focusable ? 'focus' : (isset($holders[$id]) ? Registry::FOCUS_INSIDE : null)] + FL_SC_TWINS;
-        foreach ($style as $group => $value) {
-            if (!is_array($value)) {
-                continue;
-            }
-            foreach ($value as $key => $hover) {
-                $bp = str_contains((string) $key, ':') ? strstr((string) $key, ':', true) . ':' : '';
-                $twin = $twins[substr((string) $key, strlen($bp))] ?? null;
-                if ($twin !== null && in_array($twin, $registry->group($group)['states'] ?? [], true)) {
-                    $value[$bp . $twin] ??= $hover;
-                }
-            }
-            $style[$group] = $value;
-        }
+        $inside = isset($scrolled[$id]) || fl_sc_scrolls($style) || $node['tag'] === 'dialog';
         $styled = ($node['styleRef'] ?? []) !== [] && (isset($own['ref']) || ($node['defaultStyle'] ?? false));
-        if ($focusable && !$styled) {
-            $shadow = array_filter((array) ($style['boxShadow'] ?? []), fn (string|int $key): bool => !str_ends_with((string) $key, 'focus'), ARRAY_FILTER_USE_KEY);
-            unset($style['boxShadow']);
-            if ($shadow !== []) {
-                $style['boxShadow'] = array_keys($shadow) === ['base'] ? $shadow['base'] : $shadow;
-            }
-            // Inside a scroller, which clips what is drawn outside it, on a scroller itself, whose ring would lie over
-            // what is beside it, and on a popup's dialog, whose edges may be the screen's, the ring sits just inside
-            // the element.
-            $inside = isset($scrolled[$id]) || fl_sc_scrolls($style) || $node['tag'] === 'dialog';
-            foreach ($inside ? ['outlineInset' => 'medium'] + FL_SC_RING : FL_SC_RING as $group => $ring) {
-                $style[$group] = fl_sc_state($style[$group] ?? null, 'focus', $ring);
-            }
-            // An outline follows its element's border radius, so an element that fills a rounded box takes the box's
-            // corners, and its ring outside keeps them instead of drawing square corners past them.
-            if (!$inside && fl_sc_sets($style, 'borderRadius') === [] && fl_sc_sets($style, 'margin') === []) {
-                $style += fl_sc_corners($definition, $variant, $settings, $node['parent']);
-            }
-        }
-        if (!$focusable && Registry::takesControlState('optionFocus', (string) $node['profile'], (string) $node['tag'])) {
-            foreach (FL_SC_RING as $group => $ring) {
-                $style[$group] = fl_sc_state($style[$group] ?? null, 'optionFocus', $ring);
-            }
-        }
-        if ($component === 'button-style' && $id === 'button') {
-            $style['scale'] = fl_sc_state($style['scale'] ?? null, 'pressed', '97');
+        [$style, $refs] = KeyboardLooks::apply($registry, $style, $own['stateRefs'] ?? [], [
+            'focusable' => $focusable,
+            'holder' => isset($holders[$id]),
+            'inside' => $inside,
+            'styled' => $styled,
+            'option' => Registry::takesControlState('optionFocus', (string) $node['profile'], (string) $node['tag']),
+            'press' => $component === 'button-style' && $id === 'button',
+        ]);
+        // An outline follows its element's border radius, so an element that fills a rounded box takes the box's
+        // corners, and its ring outside keeps them instead of drawing square corners past them.
+        if ($focusable && !$styled && !$inside && fl_sc_sets($style, 'borderRadius') === [] && fl_sc_sets($style, 'margin') === []) {
+            $style += fl_sc_corners($definition, $variant, $settings, $node['parent']);
         }
         if ($style !== []) {
             $settings['nodes'][$id]['style'] = $style;
+        }
+        if ($refs !== []) {
+            $settings['nodes'][$id]['stateRefs'] = $refs;
         }
     }
 
