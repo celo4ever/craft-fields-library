@@ -62,7 +62,12 @@ php craft fields-library/presets/keyboard-looks --dry-run
 php craft fields-library/presets/keyboard-looks
 ```
 
-The command adds only the looks a preset lacks and keeps every value you set. An element that draws a focus ring of its own keeps that ring, and the dry run lists it with `=`. The one value the command replaces is the plugin's old ring, a box shadow in `#1199ff` that older versions wrote on carousel controls and pause buttons: the dry run lists each one it would replace with `~`. Run the dry run first and read those lines, because running the command is your consent to them. The command leaves the shipped presets you haven't changed to `presets/install`, and your imports to `figma/keyboard-looks`.
+The command adds only the looks a preset lacks and keeps every value you set. An element that draws a focus ring of its own keeps that ring, and the dry run lists it with `=`. The command replaces only the rings the plugin itself wrote, each only when every value is still as the plugin wrote it:
+
+- **The old box-shadow ring**, which versions before 1.10.0 wrote on carousel controls and pause buttons: a **Shadow** of `0px_0px_0px_2px_#1199ff`, `0px_0px_0px_3px_#1199ff` or `0px_0px_0px_5px_#1199ff` with **Outline style** None, both under Focus. It becomes the ring the element draws now.
+- **The Brand's ring on a control over a photo, a video or an animation**, which 1.10.0 to 1.11.0 wrote there: under Focus, **Outline style** Solid, **Outline width** 2px, **Outline offset** Outside 2px (or Inside 2px) and **Outline color** Accent, with no **Shadow**. It becomes the two-tone ring.
+
+The dry run lists each ring it would replace with `~` and its old values. Run the dry run first and read those lines, because running the command is your consent to them. A ring that differs in any value is yours, and the command keeps it. The command leaves the shipped presets you haven't changed to `presets/install`, and your imports to `figma/keyboard-looks`.
 
 ## Hover animations
 

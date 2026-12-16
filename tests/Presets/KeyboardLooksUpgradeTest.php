@@ -5,10 +5,11 @@ use celo4ever\fieldslibrary\presets\KeyboardLooksUpgrade;
 use celo4ever\fieldslibrary\presets\Preset;
 use celo4ever\fieldslibrary\presets\ShippedPresets;
 use celo4ever\fieldslibrary\tests\Presets\Support\Harness;
+use celo4ever\fieldslibrary\tests\Render\Support\RenderHarness;
 
 // presets/keyboard-looks: a site's own presets, and the shipped ones it edited, take the keyboard looks the
-// shipped presets have, only where they set nothing; the box-shadow ring the library itself wrote before 1.10.0 is the
-// one value it replaces.
+// shipped presets have, only where they set nothing; the rings the library itself wrote are the values it replaces: the
+// box-shadow ring before 1.10.0, and the Brand's ring 1.10.0 to 1.11.0 gave a control over media.
 
 /**
  * @pre $ring is a side of Registry::MEDIA_RING or FOCUS_RING, as $rings names it.
@@ -70,6 +71,39 @@ it("replaces only the library's exact old ring, with the Brand's ring where the 
         ->and(fl_klu_styles($h, $wider->uid)['marquee.pause'])->not->toHaveKey('outlineColor')
         ->and(fl_klu_item($run, $legacy->uid)['looks'][0])->toBe(['~', 'marquee.pause', '0px_0px_0px_3px_#1199ff'])
         ->and(array_filter(fl_klu_item($run, $wider->uid)['looks'], static fn (array $look): bool => $look[0] === '='))->toBe([['=', 'marquee.pause']]);
+});
+
+it("replaces the Brand's ring 1.10.0 to 1.11.0 wrote on a control over media, exactly as written, outside or inside", function () {
+    $h = Harness::real();
+    $carousel = $h->create('carousel', 'default', 'accent', ['nodes' => [
+        'controls.prev' => ['style' => fl_klu_ring(Registry::FOCUS_RING, 'outside')],
+        // One value off the library's ring, or a shadow beside it, is the site's own.
+        'controls.next' => ['style' => ['outlineColor' => ['focus' => 'primary-500']] + fl_klu_ring(Registry::FOCUS_RING, 'outside')],
+        'controls.dotButton' => ['style' => fl_klu_ring(Registry::FOCUS_RING, 'outside') + ['boxShadow' => ['focus' => '0px_0px_0px_2px_#000000']]],
+    ]], 'Accent')->preset;
+    // A popup made in 1.11.0 started as a new one does, its dialog a scroller, so its pause drew the ring inside.
+    $made = RenderHarness::library()->get('section')->initialSettings('popup');
+    $made['nodes']['bgVideo.pause']['style'] = array_replace(array_diff_key($made['nodes']['bgVideo.pause']['style'], ['boxShadow' => true]), fl_klu_ring(Registry::FOCUS_RING, 'inside'));
+    $popup = $h->create('section', 'popup', 'accent-popup', $made, 'Accent popup')->preset;
+    // On a control over the page the Brand's ring is the library's ring today: nothing to replace.
+    $brands = $h->create('brands', 'scroll', 'accent-brands', ['nodes' => ['marquee.pause' => ['style' => fl_klu_ring(Registry::FOCUS_RING, 'outside')]]], 'Accent brands')->preset;
+    $run = KeyboardLooksUpgrade::run($h->manager(), false);
+    $styles = fl_klu_styles($h, $carousel->uid);
+    $kept = static fn (string $uid): array => array_values(array_filter(fl_klu_item($run, $uid)['looks'], static fn (array $look): bool => $look[0] !== '+'));
+
+    expect($styles['controls.prev'])->toMatchArray(fl_klu_ring(Registry::MEDIA_RING, 'outside'))
+        ->and($styles['controls.next'])->toMatchArray(['outlineColor' => ['focus' => 'primary-500']] + fl_klu_ring(Registry::FOCUS_RING, 'outside'))
+        ->and($styles['controls.next'])->not->toHaveKey('boxShadow')
+        ->and($styles['controls.dotButton'])->toMatchArray(fl_klu_ring(Registry::FOCUS_RING, 'outside') + ['boxShadow' => ['focus' => '0px_0px_0px_2px_#000000']])
+        ->and($kept($carousel->uid))->toBe([
+            ['~', 'controls.prev', 'solid medium out-medium ink-accent'],
+            ['=', 'controls.next'],
+            ['=', 'controls.dotButton'],
+        ])
+        ->and(fl_klu_styles($h, $popup->uid)['bgVideo.pause'])->toMatchArray(fl_klu_ring(Registry::MEDIA_RING, 'inside'))
+        ->and($kept($popup->uid))->toBe([['~', 'bgVideo.pause', 'solid medium medium ink-accent']])
+        ->and(fl_klu_styles($h, $brands->uid)['marquee.pause'])->toMatchArray(fl_klu_ring(Registry::FOCUS_RING, 'outside'))
+        ->and($kept($brands->uid))->toBe([]);
 });
 
 it('takes a shipped preset the site edited, and leaves an unedited one to presets/install and an import to its own commands', function () {
