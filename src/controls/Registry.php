@@ -46,6 +46,10 @@ final class Registry
     // while something inside the box has the keyboard focus (states.php).
     public const FOCUS_INSIDE = 'focusInside';
 
+    // The keyboard twins of a container's hover (KeyboardLooks): an item's hover look is its focus look too, and a style's
+    // hover look its focus look. An element's own hover takes Focus, or Focus inside on a box that holds one.
+    public const KEYBOARD_TWINS = [self::ITEM_HOVER => self::ITEM_FOCUS, self::STYLE_HOVER => self::STYLE_FOCUS];
+
     // The states a style's elements take from the button or link it dresses, on system.styleGroup.
     public const STYLE_STATES = [self::STYLE_HOVER, self::STYLE_FOCUS];
 
