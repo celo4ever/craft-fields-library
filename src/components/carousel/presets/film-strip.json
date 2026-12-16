@@ -247,7 +247,8 @@
                     "containerDisplay": "flex",
                     "justifyContent": "center",
                     "gap": "0.5",
-                    "flexWrap": "wrap"
+                    "flexWrap": "wrap",
+                    "pointerEvents": "none"
                 }
             },
             "controls.dotButton": {
@@ -268,7 +269,8 @@
                     },
                     "outlineColor": {
                         "focus": "ink-accent"
-                    }
+                    },
+                    "pointerEvents": "auto"
                 }
             },
             "controls.dot": {

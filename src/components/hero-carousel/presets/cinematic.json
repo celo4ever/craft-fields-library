@@ -195,7 +195,8 @@
                     "justifyContent": "center",
                     "gap": "0.5",
                     "flexWrap": "wrap",
-                    "visibility": "hidden"
+                    "visibility": "hidden",
+                    "pointerEvents": "none"
                 }
             },
             "controls.dotButton": {
@@ -216,7 +217,8 @@
                     },
                     "outlineColor": {
                         "focus": "ink-accent"
-                    }
+                    },
+                    "pointerEvents": "auto"
                 }
             },
             "controls.dot": {

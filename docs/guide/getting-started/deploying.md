@@ -87,6 +87,8 @@ npm run build
 
 The `craft up` command runs the plugin's migrations, which bring your stored presets up to the new version and, when an update needs it, the preset files of your own components and imports in `fields-library/components/` too. The `presets/install` command then adds the new presets and updates the shipped ones you haven't changed. A shipped preset you edited is never overwritten, so your work is safe.
 
+A fix to a shipped preset reaches only the shipped presets you haven't changed. A preset you made from one, or one you edited, keeps its own values, so set the fix there by hand. For example, since 1.12.0 a carousel's row of dots lets a click through to what lies under it. In a Hero carousel preset you made from **Full screen**, the row covers the rotation control. Select the preset's **Dots** in the editor and set **Interactions › Pointer events** to **None**, then its **Dot target** to **Auto**.
+
 An update can also need a line your templates don't have yet, such as the favicon's in the layout. To list what's missing without changing anything, run the `install/frontend` command with the `--dry-run` option:
 
 ```bash

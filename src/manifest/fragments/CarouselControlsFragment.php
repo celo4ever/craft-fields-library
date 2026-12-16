@@ -14,7 +14,8 @@ use celo4ever\fieldslibrary\manifest\InvalidParamException;
 // that fills its parent ('fill'), the dots and the rotation control inside it, above its bottom edge. Each control
 // fades while it is pressed and while it is disabled (an end of the slides without loop), with the focus ring every
 // focusable element starts with (Registry::FOCUS_RING), on the stacking layer 'layer': the controls come before the track in the DOM, and the track the library moves
-// paints over what precedes it, so a control needs a layer of its own.
+// paints over what precedes it, so a control needs a layer of its own. The row of dots spans the carousel's width on that
+// layer, over the rotation control and the slide in the fill layout, so it lets a click through and only its dots take one.
 /** @internal */
 final class CarouselControlsFragment implements Fragment
 {
@@ -94,6 +95,7 @@ final class CarouselControlsFragment implements Fragment
                     'controls' => ['gap', 'gapX', 'gapY', 'containerDisplay', 'flexWrap', 'justifyContent', 'marginTop', 'marginBottom'],
                     'initial' => ['style' => [
                         'position' => 'absolute', 'insetX' => '0', 'containerDisplay' => 'flex', 'flexWrap' => 'wrap', 'justifyContent' => 'center', 'gap' => '0.5', 'zIndex' => $params['layer'],
+                        'pointerEvents' => 'none',
                     ] + ($fill ? ['bottom' => '6'] : ['top' => 'full', 'marginTop' => '2'])],
                     'children' => [
                         [
@@ -103,7 +105,7 @@ final class CarouselControlsFragment implements Fragment
                             'profile' => 'button',
                             'controls' => ['containerDisplay', 'placeItems', 'imageWidth', 'imageHeight', 'borderRadius', 'boxShadow', 'outlineStyle'],
                             'initial' => ['style' => [
-                                'containerDisplay' => 'grid', 'size' => '6', 'cursor' => 'pointer', 'placeItems' => 'center', 'borderRadius' => 'full',
+                                'containerDisplay' => 'grid', 'size' => '6', 'cursor' => 'pointer', 'placeItems' => 'center', 'borderRadius' => 'full', 'pointerEvents' => 'auto',
                             ], 'focusRing' => 'outside'],
                             'children' => [
                                 [
