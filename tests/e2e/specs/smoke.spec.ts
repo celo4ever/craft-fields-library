@@ -16,6 +16,7 @@ test('the CP opens logged in', async ({ page }) => {
 // The harness's retry of a navigation the host's network change aborts (network-change.ts), on a page whose navigations
 // fail as Chromium's do when the Wi-Fi roams: no browser makes that error on request.
 const ROAM = 'net::ERR_NETWORK_CHANGED at https://fields-library-e2e.ddev.site/docs';
+const RETRIED = /^net::ERR_NETWORK_CHANGED on \/docs at \d\d:\d\d:\d\d: the navigation was retried once$/;
 
 /**
  * @pre engine is a Playwright browser type's name.
@@ -62,7 +63,8 @@ test.describe('a navigation the host\'s network change aborts', () => {
     await page.goto('/docs');
 
     expect(calls).toEqual(['goto /docs', 'wait for the error page', 'goto /docs']);
-    expect(events).toEqual(['net::ERR_NETWORK_CHANGED on /docs: the navigation was retried once']);
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatch(RETRIED);
   });
 
   test('is retried once by reload, after the browser\'s error page, and recorded', async () => {
@@ -73,7 +75,8 @@ test.describe('a navigation the host\'s network change aborts', () => {
     await page.reload();
 
     expect(calls).toEqual(['reload', 'wait for the error page', 'reload']);
-    expect(events).toEqual(['net::ERR_NETWORK_CHANGED on /docs: the navigation was retried once']);
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatch(RETRIED);
   });
 
   test('fails the navigation when the retry meets a second one, recorded once', async () => {

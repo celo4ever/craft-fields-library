@@ -118,7 +118,15 @@ sampler() {
 host start
 sampler </dev/null &
 sampler_pid=$!
-trap 'kill "$sampler_pid" 2>/dev/null; host end' EXIT
+# The host's address, interface and default-route changes while the run lasts, each message dated by route itself: a
+# navigation Chromium aborts with ERR_NETWORK_CHANGED is read beside them in the summary. macOS's route; a host
+# without it runs unlogged.
+monitor_pid=''
+if command -v route >/dev/null; then
+  route -n monitor >"$out/network.log" 2>&1 </dev/null &
+  monitor_pid=$!
+fi
+trap 'kill "$sampler_pid" ${monitor_pid:+"$monitor_pid"} 2>/dev/null; host end' EXIT
 [ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh" >/dev/null && nvm use 26 >/dev/null 2>&1
 
 echo "== the fixture site from clean at ${sha:0:7}, the $mode run =="
@@ -291,10 +299,46 @@ for name in [f'{kind}-{engine}' for kind in ('read', 'read-again', 'write', 'wri
         match = re.match(r'environment, global setup in (\w+): (.*)$', line)
         if match:
             environment.append({'run': name, 'engine': match[1], 'file': 'global-setup.ts', 'test': 'global setup', 'description': match[2]})
+# The host's network changes route logged (network.log): each address added or removed, each interface's change and
+# each default route's, with its interface; every other message (a host route aging out, a lookup) only counted.
+network = None
+try:
+    text = open(os.path.join(out, 'network.log'), errors='replace').read()
+except OSError:
+    text = None
+if text is not None:
+    network = {'changes': [], 'other': 0}
+    for block in re.split(r'^got message of size \d+ on ', text, flags=re.M)[1:]:
+        head, _, body = block.partition('\n')
+        kind = re.match(r'(RTM_\w+):', body)
+        try:
+            when = datetime.datetime.strptime(' '.join(head.split()), '%a %b %d %H:%M:%S %Y')
+        except ValueError:
+            when = None
+        kind = kind[1] if kind else ''
+        default = re.search(r'^\s*default\s', body, re.M) is not None
+        if when is None or not (kind in ('RTM_NEWADDR', 'RTM_DELADDR', 'RTM_IFINFO') or (kind in ('RTM_ADD', 'RTM_DELETE', 'RTM_CHANGE') and default)):
+            network['other'] += 1
+            continue
+        iface = re.search(r'index: \d+ ([a-z]+\d+)', body)
+        network['changes'].append({'time': when.isoformat(), 'kind': kind + (' default' if default else ''), 'iface': iface[1] if iface else ''})
+# Next to each retry, the network changes route logged within 10 s of its clock time.
+def near(description):
+    at = re.search(r' at (\d\d):(\d\d):(\d\d): ', description)
+    if network is None or at is None:
+        return None
+    second = int(at[1]) * 3600 + int(at[2]) * 60 + int(at[3])
+    def apart(change):
+        t = datetime.datetime.fromisoformat(change['time'])
+        d = abs(t.hour * 3600 + t.minute * 60 + t.second - second)
+        return min(d, 86400 - d)
+    return [c for c in network['changes'] if apart(c) <= 10]
+for event in environment:
+    event['networkNear'] = near(event['description'])
 ok = all(r['unexpected'] == 0 and not r['missing'] for r in engines.values())
 specs = {'chromium': 'every spec', **{e: 'every spec' if mode == 'full' else cross.split() for e in ('firefox', 'webkit')}}
 json.dump({'sha': sha, 'date': datetime.datetime.now().isoformat(timespec='seconds'), 'ok': ok, 'mode': mode, 'specs': specs, 'engines': engines,
-           'performance': budgets, 'timings': timings, 'environment': environment}, open(target, 'w'), indent=1)
+           'performance': budgets, 'timings': timings, 'environment': environment, 'network': network}, open(target, 'w'), indent=1)
 print(f"the {mode} run: Chromium every spec, Firefox and WebKit " + ('every spec' if mode == 'full' else f"the {len(specs['firefox'])} spec files of engines.json"))
 for engine, r in engines.items():
     print(f"{engine}: {r['expected']} passed ({r['passedAgain']} on their second run), {r['unexpected']} failed, {len(r['known'])} known, {r['flaky']} flaky, {r['skipped']} skipped"
@@ -307,9 +351,14 @@ print('performance budgets: ' + ('not measured' if budgets is None else f"{budge
     '; '.join(o['error'] for o in budgets['overBudget']) or 'none over')))
 print(f"timings, not a gate: {timings['measured']} measured, {len(over)} over" + (
     f" (the worst: {over[0]['what']}, {over[0]['ms']} ms against {over[0]['limit']} ms in {over[0]['engine']})" if over else ''))
+def changes(items):
+    return ', '.join(f"{c['time'][11:]} {c['kind']}" + (f" {c['iface']}" if c['iface'] else '') for c in items) or 'none'
 print(f"environment, not a gate: {len(environment)} events" + ''.join(
     f"\n  {e['run']}: {e['file']} › {e['test']}" + (f" in {e['engine']}" if e['file'] == 'global-setup.ts' else '') + f": {e['description']}"
+    + (f" (network within 10 s: {changes(e['networkNear'])})" if e['networkNear'] is not None else '')
     for e in environment))
+print('network, not a gate: ' + ('not logged' if network is None else f"{len(network['changes'])} changes, {network['other']} other messages"
+      + ''.join(f"\n  {changes([c])}" for c in network['changes'])))
 print(target)
 sys.exit(0 if ok else 1)
 PY
