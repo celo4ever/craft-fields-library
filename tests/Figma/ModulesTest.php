@@ -28,8 +28,12 @@ use celo4ever\fieldslibrary\figma\verify\VerifyMeta;
 use celo4ever\fieldslibrary\figma\styles\StylePresetBuilder;
 use celo4ever\fieldslibrary\manifest\ComponentLibrary;
 use celo4ever\fieldslibrary\packages\MigrationWriter;
+use celo4ever\fieldslibrary\packages\SampleAssets;
+use celo4ever\fieldslibrary\render\views\AssetView;
+use celo4ever\fieldslibrary\tests\Render\Support\FakeAsset;
 
 require_once __DIR__ . '/support.php';
+require_once dirname(__DIR__) . '/Render/support.php';
 
 // The importer's modules one rule at a time (docs/internal/figma/PLAN.md §2), over small synthetic Figma trees; the
 // whole chain over real snapshots is GoldenTest.
@@ -4146,16 +4150,17 @@ describe('video slots (C17)', function () use ($text) {
     // Pre:  $target is a REST node id
     // Post: returns a layer's REST props for a prototype that plays $target on a click («Play video»)
     $plays = static fn (string $target): array => ['interactions' => [['trigger' => ['type' => 'ON_CLICK'], 'actions' => [['type' => 'UPDATE_MEDIA_RUNTIME', 'mediaAction' => 'PLAY', 'destinationId' => $target]]]]];
-    // Pre:  $children are REST nodes
-    // Post: returns [structure nodes by id, content, package files, issues, styles] of a Teaser holding $children
-    $plan = static function (array $children): array {
+    // Pre:  $children are REST nodes; $samples is image node id => {ext, bytes}, as SampleImages::of() gives them
+    // Post: returns [structure nodes by id, content, package files, issues, styles] of a Teaser holding $children, its
+    //       presets previewing each of $samples at its sample uid
+    $plan = static function (array $children, array $samples = []): array {
         $snapshot = fl_fg_snap(fl_fg_node('COMPONENT', 'Teaser', ['layoutMode' => 'VERTICAL'], $children, [0, 0, 1440, 600]));
         $snapshot['fills'] = ['r1' => 'fills/r1.png'];
         $structure = (new Interpreter())->interpret($snapshot, 'teaser', 'Teaser');
         $styles = fl_fg_translator()->translate($structure);
         $content = (new Modeler())->model($structure);
 
-        return [array_column($structure['nodes'], null, 'id'), $content, PackageBuilder::build($structure, $styles, $content, 'x'), $structure['issues'], $styles];
+        return [array_column($structure['nodes'], null, 'id'), $content, PackageBuilder::build($structure, $styles, $content, 'x', $samples), $structure['issues'], $styles];
     };
 
     it('makes the layer a control\'s «Play video» plays a player, with its poster, captions and «Plays as», and the control its button', function () use ($image, $plays, $plan) {
@@ -4165,7 +4170,7 @@ describe('video slots (C17)', function () use ($text) {
         $button = fl_fg_node('FRAME', 'Play button', ['layoutMode' => 'VERTICAL', 'layoutGrow' => 1, 'layoutAlign' => 'STRETCH', 'primaryAxisAlignItems' => 'CENTER', 'counterAxisAlignItems' => 'CENTER'] + $plays($video['id']), [
             fl_fg_node('ELLIPSE', 'Play', ['fills' => [['type' => 'SOLID', 'color' => ['r' => 1, 'g' => 1, 'b' => 1, 'a' => 1]]]], [], [296, 156, 48, 48]),
         ], [0, 0, 640, 360]);
-        [$nodes, $content, $files, , $styles] = $plan([fl_fg_node('FRAME', 'Player', ['layoutMode' => 'VERTICAL', 'clipsContent' => true, 'cornerRadius' => 16], [$video, $button], [0, 0, 640, 360])]);
+        [$nodes, $content, $files, , $styles] = $plan([fl_fg_node('FRAME', 'Player', ['layoutMode' => 'VERTICAL', 'clipsContent' => true, 'cornerRadius' => 16], [$video, $button], [0, 0, 640, 360])], ['video' => ['ext' => 'png', 'bytes' => '']]);
         $template = $files['templates/default.twig'];
 
         expect($nodes['video']['video'])->toBe(['mode' => 'player'])
@@ -4196,10 +4201,18 @@ describe('video slots (C17)', function () use ($text) {
             ->and($preset['settings']['nodes']['playButton']['style']['outlineStyle'] ?? null)->toBe(['focus' => 'solid'])
             ->and($preset['settings']['nodes']['playButton']['style']['outlineInset'] ?? null)->toBe(['focus' => 'medium'])
             ->and($preset['settings']['nodes']['playButton']['style']['borderRadius'] ?? null)->toBe($preset['settings']['nodes']['player']['style']['borderRadius'] ?? 'none');
+        // With a video in the slot (the sample's asset a video here), the player renders with its native controls,
+        // which the keyboard reaches; the runtime takes them away, and the video out of the Tab order, only while its
+        // play control shows (resources/runtime/video.js).
+        $player = fl_rd_dom(fl_fg_preview('teaser', $files, [SampleAssets::uid('teaser', 'video') => AssetView::fromElement(new FakeAsset('/uploads/loop.mp4', null, null, 1920, 1080, 'video', 'video/mp4'))]))->query('//video')->item(0);
+
+        expect($player?->getAttribute('data-fl-video'))->toBe('player')
+            ->and($player->hasAttribute('controls'))->toBeTrue()
+            ->and($player->hasAttribute('tabindex'))->toBeFalse();
     });
 
     it('makes a layer marked #video a loop, its own node the video', function () use ($image, $plan) {
-        [$nodes, $content, $files] = $plan([fl_fg_node('RECTANGLE', 'Media #video', ['fills' => [$image]], [], [0, 0, 640, 360])]);
+        [$nodes, $content, $files] = $plan([fl_fg_node('RECTANGLE', 'Media #video', ['fills' => [$image]], [], [0, 0, 640, 360])], ['media' => ['ext' => 'png', 'bytes' => '']]);
 
         expect($nodes['media']['video'])->toBe(['mode' => 'loop'])
             ->and($nodes['media']['label'])->toBe('Media')
@@ -4209,8 +4222,14 @@ describe('video slots (C17)', function () use ($text) {
             ->and($files['templates/default.twig'])->toContain("<div {{ fl.attrs(c, 'media') }}>{% include '_fl/_fragments/video.twig' with {c: c, fl: fl, meta: meta, id: 'media.video', name: 'media', video: p.media, link: p.mediaLink, poster: p.mediaPoster, captions: p.mediaCaptions, mode: p.mediaMode ?: 'loop'} only %}</div>")
             ->and(array_keys(json_decode($files['presets/default.json'], true, 512, JSON_THROW_ON_ERROR)['settings']['nodes']))->toContain('media', 'media.video', 'media.video.pause');
         $library = new ComponentLibrary(fl_fg_figma_registry(), [fl_fg_write_package('teaser', $files)]);
+        // With a video in the slot, the import's loop is the fragment's: no keyboard stop, its pause control its
+        // control.
+        $x = fl_rd_dom(fl_fg_preview('teaser', $files, [SampleAssets::uid('teaser', 'media') => AssetView::fromElement(new FakeAsset('/uploads/loop.mp4', null, null, 1920, 1080, 'video', 'video/mp4'))]));
 
-        expect($library->validate('teaser', 'default', json_decode($files['presets/default.json'], true, 512, JSON_THROW_ON_ERROR)['settings'])->errors())->toBe([]);
+        expect($library->validate('teaser', 'default', json_decode($files['presets/default.json'], true, 512, JSON_THROW_ON_ERROR)['settings'])->errors())->toBe([])
+            ->and($x->query('//video')->item(0)?->getAttribute('data-fl-video'))->toBe('loop')
+            ->and($x->query('//video')->item(0)->getAttribute('tabindex'))->toBe('-1')
+            ->and($x->query('//button[@data-fl-video-pause]')->item(0)?->hasAttribute('tabindex'))->toBeFalse();
     });
 
     it('keeps a loop\'s video out of a stacking context of its own, so its pause stacks above the layers laid over it', function () use ($image, $plan) {

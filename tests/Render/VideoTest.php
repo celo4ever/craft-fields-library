@@ -52,6 +52,10 @@ describe('the image fragment', function () {
             ->and($video->getAttribute('data-fl-video'))->toBe('loop')
             ->and($video->getAttribute('id'))->toBe('fl-hero-7-image')
             ->and(array_map(static fn (string $name): bool => $video->hasAttribute($name), ['autoplay', 'muted', 'loop', 'playsinline']))->toBe([false, true, true, true])
+            // A video with no native controls is no keyboard stop (Firefox makes one of it): its pause control is its
+            // control.
+            ->and($video->getAttribute('tabindex'))->toBe('-1')
+            ->and($pause?->hasAttribute('tabindex'))->toBeFalse()
             ->and($video->getAttribute('preload'))->toBe('none')
             ->and($video->getAttribute('aria-label'))->toBe('Studio loop')
             ->and([$video->getAttribute('width'), $video->getAttribute('height')])->toBe(['1920', '1080'])
@@ -76,6 +80,7 @@ describe('the image fragment', function () {
 
         expect($video?->getAttribute('data-fl-video'))->toBe('player')
             ->and($video->hasAttribute('controls'))->toBeTrue()
+            ->and($video->hasAttribute('tabindex'))->toBeFalse()
             ->and((string) $video->getAttribute('class'))->toBe($fl->cls($c, 'heading.chipIcon'))
             ->and($x->query('//span | //button')->length)->toBe(0);
     });
@@ -123,6 +128,7 @@ describe('a video background', function () {
             ->and($video->getAttribute('data-fl-video-src'))->toBe('/uploads/loop.mp4')
             ->and($video->getAttribute('aria-hidden'))->toBe('true')
             ->and($video->hasAttribute('aria-label'))->toBeFalse()
+            ->and($video->getAttribute('tabindex'))->toBe('-1')
             ->and([$video->getAttribute('data-fl-video'), $video->getAttribute('id')])->toBe(['loop', 'fl-section-5-background'])
             ->and($pause?->getAttribute('aria-controls'))->toBe('fl-section-5-background')
             ->and($pause->hasAttribute('hidden'))->toBeTrue()
@@ -184,7 +190,7 @@ describe('the video fragment (HOOKS.md §video)', function () {
             ->and($video->getAttribute('src'))->toBe('/uploads/loop.mp4')
             ->and($video->getAttribute('poster'))->toBe('/uploads/poster.jpg')
             ->and($video->getAttribute('preload'))->toBe('none')
-            ->and(array_map(static fn (string $name): bool => $video->hasAttribute($name), ['controls', 'playsinline', 'autoplay', 'muted', 'loop']))->toBe([true, true, false, false, false])
+            ->and(array_map(static fn (string $name): bool => $video->hasAttribute($name), ['controls', 'playsinline', 'autoplay', 'muted', 'loop', 'tabindex']))->toBe([true, true, false, false, false, false])
             ->and([$track?->getAttribute('kind'), $track?->getAttribute('src'), $track?->getAttribute('label'), $track?->hasAttribute('default')])->toBe(['captions', '/uploads/demo.vtt', 'Captions', true])
             ->and($x->query('//button')->length)->toBe(0);
     });
@@ -198,6 +204,7 @@ describe('the video fragment (HOOKS.md §video)', function () {
         // autoplay would override preload and download every loop with the page, seen or not.
         expect($video?->getAttribute('data-fl-video'))->toBe('loop')
             ->and(array_map(static fn (string $name): bool => $video->hasAttribute($name), ['autoplay', 'muted', 'loop', 'playsinline', 'controls', 'src']))->toBe([false, true, true, true, false, false])
+            ->and($video->getAttribute('tabindex'))->toBe('-1')
             ->and($video->getAttribute('data-fl-video-src'))->toBe('/uploads/loop.mp4')
             ->and($video->getAttribute('preload'))->toBe('none')
             ->and($x->query('//video/track')->length)->toBe(0)
