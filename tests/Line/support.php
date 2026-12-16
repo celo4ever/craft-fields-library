@@ -178,6 +178,25 @@ function fl_ln_fidelity_focus(): array
     return $fidelity;
 }
 
+// Post: returns fl_ln_fidelity_focus() as Verify writes it, its rings' contrast measured: the section's holds; at lg the
+//       second article's sits on Articles' fill and the third's on an image, at base the product demo's on the page,
+//       and none of those holds
+function fl_ln_fidelity_contrast(): array
+{
+    $fidelity = fl_ln_fidelity_focus();
+    $held = ['top' => 1, 'right' => 1, 'bottom' => 1, 'left' => 1];
+    $rings = &$fidelity['breakpoints']['lg']['focus']['rings'];
+    $rings[0]['contrast'] = ['sides' => $held, 'ok' => true, 'over' => null];
+    $rings[1]['contrast'] = ['sides' => ['top' => 0.12, 'right' => 1, 'bottom' => 0, 'left' => 1], 'ok' => false, 'over' => ['node' => 'articles', 'media' => false]];
+    $rings[2]['contrast'] = ['sides' => ['top' => 0.5] + $held, 'ok' => false, 'over' => ['node' => 'article', 'media' => true]];
+    $fidelity['breakpoints']['base']['focus']['rings'][0]['contrast'] = ['sides' => ['top' => 0.4, 'right' => null, 'bottom' => 0.4, 'left' => null], 'ok' => false, 'over' => null];
+    $fidelity['breakpoints']['lg']['focus']['contrast'] = ['rings' => 3, 'within' => 1];
+    $fidelity['breakpoints']['base']['focus']['contrast'] = ['rings' => 1, 'within' => 0];
+    $fidelity['contrast'] = ['rings' => 4, 'within' => 1];
+
+    return $fidelity;
+}
+
 // Pre:  $plan is [structure, styles, content]; $fidelity a verify report or null
 // Post: returns a new workspace directory holding the plan's three documents and, when given, verify/fidelity.json
 function fl_ln_workspace(array $plan, ?array $fidelity): string

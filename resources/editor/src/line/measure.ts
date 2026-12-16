@@ -3,7 +3,7 @@
  * as stored, rendered in a frame of the reviewer's own page and measured as Verify measures it
  * (resources/figma/fidelity.js), at every version's design width and at the range check's widths, so the site needs
  * no browser of its own: each node's box and look, and each keyboard focus ring at the design widths. Only the pixel
- * share is left out: a page cannot photograph a frame.
+ * share and each ring's contrast on what it sits on (RING_CONTRAST) are left out: a page cannot photograph a frame.
  */
 import { FOCUS_STOPS, TOLERANCE, compare, compareLooks, compareRing, cutIn, focusablesIn, hideAdded, keyboardFocus, layoutIn, lookScore, measureIn, nodesById, rangeProblems, rangeWidths, ringIn, settleIn, styleIn, targetsOf, unloadedIn, unloadedMessage, widthsOf } from '../../../figma/fidelity.js';
 import { frameLoaded, measuringFrame } from '../preview/measuringFrame';

@@ -4,7 +4,7 @@
 // nothing out, so each element's box is the one its data-box gives, and the screen is 800 px wide; nor does it expand
 // the overflow shorthand, so a box sets each axis.
 import { afterEach, beforeEach } from 'vitest';
-import { cutIn, ringIn } from '../../resources/figma/fidelity.js';
+import { backdropIn, cutIn, ringIn } from '../../resources/figma/fidelity.js';
 
 const layout = HTMLElement.prototype.getBoundingClientRect;
 beforeEach(() => {
@@ -110,5 +110,40 @@ describe('what cuts the ring (cutIn)', () => {
     expect(cut(label, 'input', 'label[for="agree"]')).toEqual({ px: 4, by: 'form' });
     document.body.innerHTML = '';
     expect(cutIn({ selector: '#none' })).toBeNull();
+  });
+});
+
+// Pre:  html as focused()'s; focus selects the element to focus
+// Post: returns backdropIn() of it, the page's stack at a point being every element whose data-box holds it, the last
+//       in document order on top, as happy-dom stacks nothing
+const backdrop = (html, focus) => {
+  focused(html, focus);
+  document.elementsFromPoint = (x, y) => [...document.querySelectorAll('[data-box]')].filter((el) => {
+    const [left, top, w, h] = el.dataset.box.split(' ').map(Number);
+    return x >= left && x < left + w && y >= top && y < top + h;
+  }).reverse();
+  return backdropIn();
+};
+const navy = 'background-color:rgb(6, 44, 156)';
+
+describe('what a focused element\'s ring sits on (backdropIn)', () => {
+  it('names the node that paints under each side\'s ring, past one that paints nothing', () => {
+    const read = backdrop(`<div id="fl-verify" data-box="0 0 800 400"><div data-fl-node="pill" data-box="0 0 400 100" style="${navy}"><div data-fl-node="row" data-box="0 0 400 100"><a href="#" data-fl-node="link" data-box="20 20 80 20" style="${ring}">Go</a></div></div></div>`, 'a');
+
+    expect(read).toEqual({ top: { node: 'pill', media: false }, right: { node: 'pill', media: false }, bottom: { node: 'pill', media: false }, left: { node: 'pill', media: false } });
+  });
+
+  it('says an image, a video or a drawing under the ring is media', () => {
+    const read = backdrop(`<div id="fl-verify" data-box="0 0 800 400"><div data-fl-node="hero" data-box="0 0 400 100"><img data-fl-node="hero.background" data-box="0 0 400 100" alt=""><a href="#" data-fl-node="link" data-box="20 20 80 20" style="${ring}">Go</a></div></div>`, 'a');
+
+    expect(read.top).toEqual({ node: 'hero.background', media: true });
+  });
+
+  it('reads the element\'s own fill under a ring drawn inside it, and nothing where nothing paints', () => {
+    const inside = 'outline-style:solid;outline-width:2px;outline-offset:-4px';
+    const read = backdrop(`<div id="fl-verify" data-box="0 0 800 400"><button data-fl-node="play" data-box="20 20 80 40" style="${inside};${navy}">Play</button><a href="#" data-fl-node="more" data-box="200 20 80 20" style="${ring}">More</a></div>`, 'button');
+
+    expect(read.left).toEqual({ node: 'play', media: false });
+    expect(backdrop(`<div id="fl-verify" data-box="0 0 800 400"><a href="#" data-fl-node="more" data-box="200 20 80 20" style="${ring}">More</a></div>`, 'a')).toEqual({ top: null, right: null, bottom: null, left: null });
   });
 });

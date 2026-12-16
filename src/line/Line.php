@@ -54,7 +54,7 @@ final class Line
     // reads as far as the report measured them (Ingest::sources()).
     public const PLAN_SOURCES = [Problem::SOURCE_CONTRACT, Problem::SOURCE_INTERPRET, Problem::SOURCE_TRANSLATE, Problem::SOURCE_MODEL];
 
-    public const VERIFY_SOURCES = [Problem::SOURCE_FIDELITY, Problem::SOURCE_RANGE, Problem::SOURCE_FOCUS];
+    public const VERIFY_SOURCES = [Problem::SOURCE_FIDELITY, Problem::SOURCE_RANGE, Problem::SOURCE_FOCUS, Problem::SOURCE_CONTRAST];
 
     // Pre:  none
     // Post: the line works over $store

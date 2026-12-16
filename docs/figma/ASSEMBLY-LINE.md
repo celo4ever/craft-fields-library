@@ -248,7 +248,8 @@ talks to people and channels, while `src/figma/` stays a toolkit of file-to-file
    - no longer found: an `open` or `sent` problem is resolved (a sent one's design was fixed), but only for the
      sources the check read (`Ingest::sources()`): without `verify/fidelity.json` the `fidelity`, `range` and `focus`
      problems are left as they are, and so are the `focus` ones when the report walked no focus (a report from before
-     the walk, or «Check automatically» in a browser that cannot show the keyboard's look);
+     the walk, or «Check automatically» in a browser that cannot show the keyboard's look), and the `contrast` ones
+     when it did not photograph the rings (a report from before the measure, or any of «Check automatically»'s);
    - new: added `open` at its source's default target. A verify report older than the plan's `structure.json` is
      still read, and the command says so.
 6. **The verify report's problems** (§2) are warnings with codes of their own: `fidelity.box.off` (a box more than the
@@ -261,8 +262,10 @@ talks to people and channels, while `src/figma/` stays a toolkit of file-to-file
    (2026-12-16, roadmap #398, CONTRACTS §8) are `focus.ring.off` (an element's ring is not the Brand's: its style,
    width, offset or colour, or corners that do not follow the box it fills, each named with the render's value and
    what it should be) and `focus.cut` (a box that clips or the screen's side cuts the ring off, by how much and by
-   what), at the node the ring's element lies in. Their Figma layer is the node's at that breakpoint; for a list's
-   n-th item, that item's layer.
+   what), at the node the ring's element lies in, and Verify's (2026-12-16, roadmap #408) `focus.contrast` (source
+   `contrast`, target `preset`: the ring changes what it sits on by 3:1 along too little of a side, each side's share
+   named with what it sits on). Their Figma layer is the node's at that breakpoint; for a list's n-th item, that item's
+   layer.
 7. **The preset** a problem is seen in (§2 `presetUid`) is the style variant's preset its issue names (`data.preset`),
    else the package's default preset when the problem names a node (both `StableUid::forComponentPreset()`, as Build
    gives them), else none.
