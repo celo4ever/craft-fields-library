@@ -67,9 +67,10 @@ class PreviewController extends Controller
     // The editor build entry the frame loads with editor=1 (EditorAsset, vite.editor.config.ts).
     public const FRAME_ENTRY = 'frame';
 
-    // The Tailwind browser runtime, pinned to the site's tailwindcss 4.3.0; it only compiles the classes
-    // of unsaved editor settings, the site CSS covers everything else.
-    public const TAILWIND_BROWSER = 'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5';
+    // Tailwind's browser build, in the editor bundle (vite.editor.config.ts copies @tailwindcss/browser, which
+    // package.json pins at tailwindcss's version); it only compiles the classes of unsaved editor settings, the site
+    // CSS covers everything else.
+    public const TAILWIND_BROWSER = 'assets/tailwindcss-browser.js';
 
     // The ?brand= value that renders under the Brand at its Figma file's values.
     public const BRAND_FIGMA = 'figma';
@@ -406,7 +407,7 @@ class PreviewController extends Controller
             'brandCss' => self::inlineCss($brand === null ? self::siteBrandCss() : Brand::service()->css($brand)),
             'brandFonts' => new Markup($brand === null ? Brand::service()->fontTags() : BrandFonts::tags($brand), 'UTF-8'),
             'runtimeUrl' => self::runtimeUrl(),
-            'tailwindBrowser' => self::TAILWIND_BROWSER,
+            'tailwindBrowser' => self::tailwindBrowserUrl(),
         ] + $flags, View::TEMPLATE_MODE_CP);
 
         $response = $this->response;
@@ -456,6 +457,14 @@ class PreviewController extends Controller
     private static function runtimeUrl(): string
     {
         return rtrim((string) Craft::$app->getAssetManager()->getPublishedUrl(dirname(__DIR__, 2) . '/resources/runtime', true), '/');
+    }
+
+    // Pre:  none
+    // Post: returns the published URL of the editor bundle's Tailwind browser build (TAILWIND_BROWSER), in the directory
+    //       EditorAsset publishes and with Craft's cache-busting parameters, so the frame loads it from the control panel
+    private static function tailwindBrowserUrl(): string
+    {
+        return (string) Craft::$app->getAssetManager()->getPublishedUrl(dirname(__DIR__) . '/assetbundles/editor', true, self::TAILWIND_BROWSER);
     }
 
     // Pre:  none

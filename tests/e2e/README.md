@@ -122,16 +122,16 @@ move them to the Trash.
 ## Remote files from a copy on the disk
 
 The fixture site's Brand loads its fonts from Google, as a customer's site does, and a page's load event waits for
-them; the CP preview loads Tailwind's browser build from jsdelivr (`PreviewController::TAILWIND_BROWSER`), which draws
-a preset's looks; and Craft's CKEditor field loads its import-map shim from jspm, which an entry editor's load event
-waits for. So the suite never asks them during a run: every spec takes Playwright's `test` from `test.ts`,
-whose `context` answers `fonts.googleapis.com` and `fonts.gstatic.com` from `.cache/google-fonts/` and the preview's
-script, at the version `test.ts` names, from `.cache/tailwind/`, and a package file from `ga.jspm.io` at the version
-its address names from `.cache/jspm/` (all gitignored). The copy fills itself the first
-time a file is fetched, a font stylesheet per engine and a font file or the script once; a file that is neither there
-nor reachable within 10 seconds is aborted, so the page loads without it and a spec watching failed resources reports
-it. A context a spec opens itself (`browser.newContext()`, `browser.newPage()`) calls `serveRemoteCopies(context)`.
-`tests/E2eSpecsTest.php` holds both, and the script's version to the preview's. `P-performance` alone sets
+them; and Craft's CKEditor field loads its import-map shim from jspm, which an entry editor's load event waits for. So
+the suite never asks them during a run: every spec takes Playwright's `test` from `test.ts`, whose `context` answers
+`fonts.googleapis.com` and `fonts.gstatic.com` from `.cache/google-fonts/`, and a package file from `ga.jspm.io` at the
+version its address names from `.cache/jspm/` (both gitignored). The copy fills itself the first time a file is
+fetched, a font stylesheet per engine and a font file or a script once; a file that is neither there nor reachable
+within 10 seconds is aborted, so the page loads without it and a spec watching failed resources reports it. A context
+a spec opens itself (`browser.newContext()`, `browser.newPage()`) calls `serveRemoteCopies(context)`.
+`tests/E2eSpecsTest.php` holds both. The CP preview's Tailwind browser build ships in the editor bundle
+(`PreviewController::TAILWIND_BROWSER`), so it needs no copy: `V-parity` checks the frame loads it from the control
+panel and draws a draft's classes with jsdelivr unreachable. `P-performance` alone sets
 `remoteCopies` to false and asks the internet: it measures what a phone downloads, and a copy arrives uncompressed,
 since no engine decodes a fulfilled body's `content-encoding`. To fetch the files again, move the folder to the
 Trash; the next run with a connection fills it.

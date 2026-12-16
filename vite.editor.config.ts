@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import vue from '@vitejs/plugin-vue';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 
 // The editor build (docs/specs/P4-CONTRACTS.md §0.2.5): one ES module per CP page, plus the in-frame bridge,
 // written to src/assetbundles/editor/ and served by EditorAsset. The output is committed, so a site
@@ -19,8 +21,22 @@ const entries: Record<string, string> = {
 
 const input = Object.fromEntries(Object.entries(entries).map(([name, path]) => [name, resolve(root, path)]));
 
+// Every preview frame compiles the classes of unsaved editor settings with Tailwind's browser build, which frame.twig
+// loads from the control panel (PreviewController::TAILWIND_BROWSER), so a preview needs no CDN. The build copies the
+// package's one file whole, its bytes and licence the package's own (THIRD-PARTY-NOTICES.md).
+const tailwindBrowser: Plugin = {
+  name: 'fl-tailwind-browser',
+  generateBundle() {
+    this.emitFile({
+      type: 'asset',
+      fileName: 'assets/tailwindcss-browser.js',
+      source: readFileSync(createRequire(import.meta.url).resolve('@tailwindcss/browser')),
+    });
+  },
+};
+
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [vue(), tailwindBrowser],
   root,
   // Relative, so a file the code links to (axe-core, loaded into a frame by the Brand page's contrast check) is
   // found next to the module, wherever Craft publishes the bundle.

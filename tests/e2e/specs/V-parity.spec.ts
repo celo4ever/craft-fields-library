@@ -466,10 +466,24 @@ test.describe('widgets (E27–E35, E52, E54, E57, E60, E111, N12)', () => {
 });
 
 test.describe('preview (E61–E79, Q15–Q19, Q29, Q34, Q35, Q36, Q10)', () => {
-  test('the frame document: pinned Tailwind, brand CSS and fonts, the bridge; no carousel library of its own, no script inside the component (E63, Q35, Q36, Q10)', async ({ page }) => {
+  test('the preview draws a draft\'s classes with jsdelivr unreachable, its compiler being the plugin\'s own', async ({ page }) => {
+    // A class no stored preset uses, so the site's CSS lacks it and only the frame's Tailwind browser build draws it.
+    await page.route('https://cdn.jsdelivr.net/**', (route) => route.abort('internetdisconnected'));
+    await page.goto(`/admin/fields-library/preview/${HERO_SPLIT}`);
+    await page.evaluate(() => {
+      const box = document.createElement('div');
+      box.id = 'fl-e2e-offline';
+      box.className = 'bg-[#2b6a4f] w-24 h-24';
+      document.body.prepend(box);
+    });
+    await expect(page.locator('#fl-e2e-offline')).toHaveCSS('background-color', 'rgb(43, 106, 79)');
+  });
+
+  test('the frame document: pinned Tailwind from the control panel, brand CSS and fonts, the bridge; no carousel library of its own, no script inside the component (E63, Q35, Q36, Q10)', async ({ page }) => {
     await openEditor(page, 'nav', NAV_START);
     const facts = await frameOf(page).evaluate(() => ({
-      tailwind: [...document.querySelectorAll('script[src]')].map((s) => s.getAttribute('src')).filter((s) => s!.includes('tailwindcss')),
+      origin: location.origin,
+      tailwind: [...document.querySelectorAll('script[src]')].map((s) => (s as HTMLScriptElement).src).filter((s) => s.includes('tailwindcss')),
       flickity: [...document.querySelectorAll('script[src]')].map((s) => s.getAttribute('src')).filter((s) => s!.includes('flickity')),
       fonts: [...document.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.getAttribute('href')).filter((h) => h!.includes('fonts.googleapis.com')),
       brand: [...document.querySelectorAll('style')].some((s) => s.textContent!.includes('--fl-primary-300')),
@@ -477,7 +491,10 @@ test.describe('preview (E61–E79, Q15–Q19, Q29, Q34, Q35, Q36, Q10)', () => {
       inner: document.querySelectorAll('[data-fl-component] script').length,
       manrope: [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'Manrope'),
     }));
-    expect(facts.tailwind).toEqual(['https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5']);
+    // The compiler ships in the editor bundle (PreviewController::TAILWIND_BROWSER), so a preview asks no other origin.
+    expect(facts.tailwind).toHaveLength(1);
+    expect(new URL(facts.tailwind[0]!).origin).toBe(facts.origin);
+    expect(facts.tailwind[0]).toMatch(/\/assets\/tailwindcss-browser\.js(\?|$)/);
     // The carousels run on the Embla Carousel the site's own build passes the runtime (HOOKS.md §8).
     expect(facts.flickity).toEqual([]);
     expect(facts.fonts.length).toBeGreaterThan(0);

@@ -8,7 +8,8 @@
   - the brand CSS inline, after the site CSS, so the stored Brand wins over the one the site's last build
     compiled in, and the brand font tags of Brand v2 (brandFonts, the tags the site layout prints); with
     ?brand=figma both are the Brand's at its Figma file's values (PreviewController);
-  - the Tailwind browser runtime, only so that classes of unsaved editor settings render;
+  - the Tailwind browser runtime, only so that classes of unsaved editor settings render, from the editor bundle (no
+    CDN);
   - the fields-library runtime (resources/runtime), started on the document; its carousels run on the Embla Carousel
     the site's own build passes it (HOOKS.md §8), which the runtime keeps for the document;
   - with editor=1, the editor's in-frame bridge (the editor build's 'frame' entry, P4-CONTRACTS §4.1), and no

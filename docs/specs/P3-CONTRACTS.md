@@ -207,7 +207,8 @@ Both modes produce the **same view types**, so templates never branch on the mod
 
 **The frame shell** (`src/templates/preview/frame.twig`):
 - loads the site CSS: the Vite dev server when it is running, else the built `web/dist` manifest entry;
-- plus the Tailwind browser CDN, only so that unsaved editor classes render;
+- plus Tailwind's browser build, only so that unsaved editor classes render, from the editor bundle
+  (`PreviewController::TAILWIND_BROWSER`, copied from `@tailwindcss/browser` by its build: no CDN);
 - plus the runtime JS (§5.3);
 - plus the brand CSS and fonts.
 
