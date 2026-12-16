@@ -8,7 +8,9 @@
 // navigation Chromium aborts when the host's network changes (network-change.ts), so a Wi-Fi roam fails no spec: the
 // fixture's context does it, and a context a spec opens itself through retryNetworkChanges(). Every file a spec or
 // helper writes goes to the run's output folder (the config's outputDir, FL_E2E_OUTPUT, which the release suite points
-// outside the site's synced tree), never to a test-results path of its own.
+// outside the site's synced tree), never to a test-results path of its own. db.sh's restore writes back, from the
+// restored database, the files a write spec rewrites besides it: Project Config's, and the Brand's stylesheet that
+// loading a Brand writes.
 
 $specs = glob(__DIR__ . '/e2e/specs/*.spec.ts') ?: [];
 
@@ -42,4 +44,14 @@ it('writes into the run\'s output folder only, never a test-results path of its 
     $literal = array_values(array_filter($files, static fn (string $file): bool => preg_match('#[\'"`](?:\.\./)*test-results#', (string) file_get_contents($file)) === 1));
 
     expect(array_map('basename', $literal))->toBe([]);
+});
+
+it('has db.sh\'s restore write back Project Config\'s files, then the Brand\'s stylesheet, from the restored database', function () {
+    preg_match('/^\s*restore\)\s*(.+?)\s*;;$/m', (string) file_get_contents(__DIR__ . '/e2e/scripts/db.sh'), $restore);
+
+    expect(preg_split('/\s*&&\s*/', $restore[1] ?? ''))->toBe([
+        'ddev snapshot restore e2e-pre',
+        'ddev craft project-config/write',
+        'ddev craft fields-library/brand/export',
+    ]);
 });

@@ -405,7 +405,7 @@ The v1 routes (`fields-library` index, `fields-library/module/*`, `edit`, `save`
   ```
   cd tests/e2e && source ~/.nvm/nvm.sh && nvm use 20 && npx playwright test
   ```
-  Global setup logs in through `ddev craft users/impersonate admin`. DB snapshot and restore: `tests/e2e/scripts/db.sh snapshot|restore` (orchestrator); restore also writes Project Config's files back from the restored database (`project-config/write`), since a write spec rewrites them.
+  Global setup logs in through `ddev craft users/impersonate admin`. DB snapshot and restore: `tests/e2e/scripts/db.sh snapshot|restore` (orchestrator); restore also writes Project Config's files and the site's Brand stylesheet back from the restored database (`project-config/write`, then `brand/export`), since a write spec rewrites them.
 - **Pinned toolchain:** vue 3.5.43, pinia 4.0.3, @vitejs/plugin-vue 6.0.9, vue-tsc 3.3.11, @vue/test-utils 2.5.1, vite 7.3.7, vitest 3.2.7, @playwright/test 1.63.0. Vitest's remaining dev-only advisories (tinypool, @vitest/mocker) need Vitest 4, which is a P5 item.
 
 ## 10. Verification (verifier, wave 3)
