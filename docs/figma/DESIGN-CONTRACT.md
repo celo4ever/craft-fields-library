@@ -17,6 +17,13 @@
 
 It does not guess what a layer is from its name, shape or position. The work of preparing a file moves to the design side, where the build method (§5), `figma/prepare` (§6) and Figma's AI help.
 
+**The one look the importer adds: keyboard focus** (owner, 2026-12-16). A design draws no keyboard-focus look; the library adds it, as the shipped presets have it since Fields Library 1.10.0. It is the one exception to «the importer translates, it never fixes design», which holds for everything else:
+- a look the pointer gives (a hover, a card's hover, a button style's) is the look the keyboard gives too, wherever the library has a keyboard state for it; the component's hover has none;
+- what a visitor focuses (a link, a link box, a menu toggle, a play control, a tab, a scroll area) takes the Brand's focus ring, inside when a scroll area's clip would cut it; a button takes its style's;
+- an imported button style is pressed at 97 %.
+
+Each value the import adds is a decision of its rule in the plan (`keyboard.twin`, `keyboard.ring`, CONTRACTS.md §4), so the review shows it. Draw no Focus variant: the importer does not read one.
+
 **Why.** Deduction works while a design looks like what the importer expects. Each design that does not adds an edge case to the code.
 
 The case that prompted this was the Ilumnia Mobile versions. They were drawn apart from Desktop, from an HTML capture, so their layers (`Heading 1 › text`, `Paragraph`, `Container`, `Link`) matched nothing in Desktop's tree (`Heading`, `Studio tagline`).

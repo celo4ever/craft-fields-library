@@ -174,6 +174,16 @@ A `State=Hover` variant declares how the component looks under the pointer. The 
 
 A hover can change colours and opacity, show a layer, or swap a button to another `Style`, and the import then uses that style's preset while hovered. A hover doesn't change the layout, and it doesn't exist on Mobile, where there's no pointer.
 
+## Keyboard focus comes from the library
+
+A design doesn't draw how a component looks when a visitor reaches it with the keyboard, so the import gives it the look the library's own presets have. It's the one look an import takes that isn't in Figma.
+
+- What the pointer changes, the keyboard changes too. A card that changes on hover changes the same way while a link inside it has focus, and a button that swaps to another style on the card's hover swaps then too. The component's own hover, which reacts to the pointer anywhere over the component, has no keyboard look.
+- Links, frames that open a link, the menu button, play buttons, tabs and scroll areas show the Brand's focus ring. Inside a scroll area the ring is drawn on the inside, where the area doesn't clip it. A button shows its style preset's ring.
+- The button styles `figma/styles` makes get the ring too, and shrink slightly while pressed, as the library's buttons do.
+
+Each value the import adds is a decision of the plan with its rule, `keyboard.twin` or `keyboard.ring`, so you can see why it's there, and you change it in the preset editor like any other value. Don't draw a Focus variant in Figma: the import doesn't read it.
+
 ## An `Active` property becomes tabs
 
 A component set with an `Active` property becomes tabs. Each option is a tab, and its variants differ only in which panel shows and how the selected tab looks. The tabs become one list, so editors add tabs as items. The prototype on each tab's trigger says how a tab opens. With `Mouse enter`, it opens on hover, and with `On click`, on a click. A click and the keyboard always work, whatever the prototype says.
