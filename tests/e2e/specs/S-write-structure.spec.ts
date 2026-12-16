@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { annotate, clickToNavigate, gotoFresh } from '../network-change';
 import { expect, test, type Page } from '../test';
 import { pick } from '../select-menu';
 import { siteRoot } from '../site';
@@ -102,9 +103,8 @@ async function apply(page: Page): Promise<string> {
  * @post The editor reloaded, its preview ready.
  */
 async function reload(page: Page): Promise<void> {
-  const loaded = page.waitForEvent('load');
-  await page.click('[data-action="reload"]');
-  await loaded;
+  // Both reload buttons end in navigation.reload(), a GET of the editor's own URL, which a network change may abort.
+  await clickToNavigate(page, () => page.click('[data-action="reload"]'), annotate);
   await expect(page.locator('iframe[data-fl-frame].is-ready')).toBeVisible({ timeout: 20_000 });
 }
 
@@ -116,12 +116,15 @@ async function reload(page: Page): Promise<void> {
  *       late in a batch.
  */
 async function elevate(page: Page): Promise<void> {
-  const output = craft('users/impersonate', process.env.FL_E2E_USER ?? 'admin');
-  const url = output.match(/https?:\/\/\S+/)?.[0];
-  if (!url) {
-    throw new Error(`No impersonation URL in: ${output}`);
-  }
-  await page.goto(new URL(url).pathname + new URL(url).search);
+  const impersonation = (): string => {
+    const output = craft('users/impersonate', process.env.FL_E2E_USER ?? 'admin');
+    const url = output.match(/https?:\/\/\S+/)?.[0];
+    if (!url) {
+      throw new Error(`No impersonation URL in: ${output}`);
+    }
+    return new URL(url).pathname + new URL(url).search;
+  };
+  await gotoFresh(page, impersonation, 'the impersonation URL', annotate);
 }
 
 let editorUrl = '';

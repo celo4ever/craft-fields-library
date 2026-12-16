@@ -55,8 +55,16 @@ it('type-checks the specs and their helpers, by a script CI runs', function () {
         ->and($ci)->toContain('npm run typecheck:e2e');
 });
 
-it('has the global setup\'s sign-in retry a network change', function () {
-    expect((string) file_get_contents(__DIR__ . '/e2e/global-setup.ts'))->toContain('retryNetworkChange(page, ');
+it('has the global setup\'s sign-in retry a network change, with a new impersonation token', function () {
+    $setup = (string) file_get_contents(__DIR__ . '/e2e/global-setup.ts');
+    $structure = (string) file_get_contents(__DIR__ . '/e2e/specs/S-write-structure.spec.ts');
+
+    // Craft deletes an impersonation token once used, so its retry goes through gotoFresh(), which mints another.
+    expect($setup)->toContain('retryNetworkChange(page, ')
+        ->and($setup)->toContain("await gotoFresh(page, impersonation, 'the impersonation URL', record);")
+        ->and($structure)->toContain("await gotoFresh(page, impersonation, 'the impersonation URL', annotate);")
+        ->and($setup)->toMatch('/const impersonation = \(\): string => \{[^}]*users\/impersonate/')
+        ->and($structure)->toMatch('/const impersonation = \(\): string => \{[^}]*users\/impersonate/');
 });
 
 it('writes into the run\'s output folder only, never a test-results path of its own', function () {
