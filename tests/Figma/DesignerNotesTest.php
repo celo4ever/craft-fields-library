@@ -73,3 +73,19 @@ it("says the default Brand's text styles are upright and in one family only whil
         ->and(array_unique(array_column($styles, 'italic')))->toBe([false])
         ->and(count(array_unique(array_column($styles, 'font'))))->toBe(1);
 });
+
+it("gives a prototype's actions the roles listMotion gives them, and names the two passes snippets.js defines", function () {
+    $references = dirname(__DIR__, 2) . '/docs/figma/claude-skills/figma-prepare/references';
+    $snippets = (string) file_get_contents("{$references}/snippets.js");
+    $notes = (string) file_get_contents("{$references}/designer-notes.md");
+    preg_match('/^const MOTION_ROLES = \[(.*)\];$/m', $snippets, $declared);
+    preg_match_all("/'([^']+)'/", $declared[1] ?? '', $roles);
+    $stated = array_map(static fn (array $cells): string => trim($cells[0], '`'), fl_dn_table('How to read the design'));
+
+    expect($roles[1])->not->toBe([])
+        ->and($stated)->toBe([...$roles[1], 'null']);
+    foreach (['listMotion', 'listType'] as $pass) {
+        expect($notes)->toContain("`{$pass}(ids)`")
+            ->and($snippets)->toContain("const {$pass} = async ids => {");
+    }
+});
