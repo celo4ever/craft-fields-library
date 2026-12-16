@@ -7,12 +7,12 @@ import { test, type BrowserContext, type Frame, type Page } from '@playwright/te
 export const NETWORK_CHANGED = 'net::ERR_NETWORK_CHANGED';
 const RETRIES = Symbol('retries a network change');
 
-// A navigation that fails leaves Chromium's own error page, chrome-error://chromewebdata/, which commits a few tens of
-// milliseconds after the goto has rejected and interrupts a navigation started before then. Its commit is waited for,
-// not its URL: a failure that starts on an error page keeps the old one's URL until the new one commits. Firefox and
-// WebKit commit no such page. The bound only ends a wait for a commit that never comes.
-const ERROR_PAGE = /^chrome-error:/;
-const ERROR_PAGE_BOUND = 2000;
+// A navigation that fails leaves the browser's own error page, which commits up to a few tens of milliseconds after the
+// goto has rejected and interrupts a navigation started before then: Chromium's at chrome-error://chromewebdata/,
+// Firefox's at the URL that failed. The main frame's next commit is waited for, not a URL: Firefox's error page keeps
+// the failed URL, and a failure that starts on Chromium's keeps the old one's URL until the new one commits. WebKit
+// commits no such page. The bound only ends a wait for a commit that never comes.
+const COMMIT_BOUND = 2000;
 
 /** The part of a page settleFailedNavigation() reads, which a Playwright page has. */
 export interface Settling {
@@ -26,16 +26,16 @@ export interface Settling {
 
 /**
  * @pre page's last navigation has just failed.
- * @post Resolves once Chromium has committed the failed navigation's error page in page's main frame, or after
- *       ERROR_PAGE_BOUND ms without it; at once in a browser that commits none.
+ * @post Resolves once Chromium or Firefox has committed the failed navigation's error page in page's main frame, or
+ *       after COMMIT_BOUND ms without it; at once in WebKit, which commits none.
  */
 export async function settleFailedNavigation(page: Settling): Promise<void> {
-  if (page.context().browser()?.browserType().name() !== 'chromium') {
+  if (page.context().browser()?.browserType().name() === 'webkit') {
     return;
   }
   const main = page.mainFrame();
-  const committed = (frame: Frame) => frame === main && ERROR_PAGE.test(frame.url());
-  await page.waitForEvent('framenavigated', { predicate: committed, timeout: ERROR_PAGE_BOUND }).catch(() => {});
+  const committed = (frame: Frame) => frame === main;
+  await page.waitForEvent('framenavigated', { predicate: committed, timeout: COMMIT_BOUND }).catch(() => {});
 }
 
 /**
