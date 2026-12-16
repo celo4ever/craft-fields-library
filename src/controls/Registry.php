@@ -43,8 +43,7 @@ final class Registry
     public const STYLE_FOCUS = 'styleFocus';
 
     // The keyboard's twin of a hover look on a box a visitor cannot focus, such as a FAQ's item around its question:
-    // while the box, or anything inside it, has the focus. It follows the focus as the item focus does (focus-within),
-    // so the two never part ways.
+    // while something inside the box has the keyboard focus (states.php).
     public const FOCUS_INSIDE = 'focusInside';
 
     // The states a style's elements take from the button or link it dresses, on system.styleGroup.

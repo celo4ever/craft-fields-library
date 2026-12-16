@@ -46564,7 +46564,7 @@
             "widget": "pills"
         }
     },
-    "hash": "8c3424e93d500ae149d4cb136211d1aa7c6fc315",
+    "hash": "6c3b6fd970b39b3defe7a52abbb7edca08725b65",
     "order": [
         "textStyle",
         "textSize",
@@ -48958,7 +48958,7 @@
         {
             "key": "focusInside",
             "label": "Focus inside",
-            "prefix": "focus-within:"
+            "prefix": "has-focus-visible:"
         },
         {
             "key": "fieldFocus",

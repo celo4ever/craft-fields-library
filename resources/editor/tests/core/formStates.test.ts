@@ -28,7 +28,7 @@ describe('form states (PHP Registry::CONTROL_STATES, FIELD_STATES, ComponentDefi
       { key: 'focus', prefix: 'focus-visible:', label: 'Focus' },
       { key: 'itemFocus', prefix: 'group-focus-within/item:', label: 'Item focus' },
       { key: 'styleFocus', prefix: 'group-focus-visible/style:', label: 'Style focus' },
-      { key: 'focusInside', prefix: 'focus-within:', label: 'Focus inside' },
+      { key: 'focusInside', prefix: 'has-focus-visible:', label: 'Focus inside' },
       { key: 'fieldFocus', prefix: 'group-focus-within/field:', label: 'Field focus' },
       { key: 'optionFocus', prefix: '[[data-fl-choice]:focus-visible+&,&_:focus-visible]:', label: 'Option focus' },
       { key: 'invalid', prefix: 'aria-[invalid=true]:', label: 'Error' },

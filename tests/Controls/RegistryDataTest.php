@@ -988,7 +988,7 @@ it('declares breakpoints, states and system bundles as the contract specifies', 
         ['key' => 'focus', 'prefix' => 'focus-visible:', 'label' => 'Focus'],
         ['key' => 'itemFocus', 'prefix' => 'group-focus-within/item:', 'label' => 'Item focus'],
         ['key' => 'styleFocus', 'prefix' => 'group-focus-visible/style:', 'label' => 'Style focus'],
-        ['key' => 'focusInside', 'prefix' => 'focus-within:', 'label' => 'Focus inside'],
+        ['key' => 'focusInside', 'prefix' => 'has-focus-visible:', 'label' => 'Focus inside'],
         ['key' => 'fieldFocus', 'prefix' => 'group-focus-within/field:', 'label' => 'Field focus'],
         ['key' => 'optionFocus', 'prefix' => '[[data-fl-choice]:focus-visible+&,&_:focus-visible]:', 'label' => 'Option focus'],
         ['key' => 'invalid', 'prefix' => 'aria-[invalid=true]:', 'label' => 'Error'],
@@ -1168,11 +1168,13 @@ it('rings a form option while the control the forms plugin renders before it, or
         ->and(Registry::takesControlState('optionFocus', 'form:control', 'input'))->toBeFalse();
 });
 
-it('gives every hover look its keyboard twin on a box that takes no focus: Focus inside, while something inside it has the focus', function () {
-    $groups = fl_rdt_sources()['groups'];
+it('gives every hover look its keyboard twin on a box that takes no focus: Focus inside, while something inside it has the keyboard focus', function () {
+    $src = fl_rdt_sources();
+    $groups = $src['groups'];
     $hover = array_keys(array_filter($groups, fn (array $d): bool => in_array('hover', $d['states'], true)));
 
     expect(Registry::FOCUS_INSIDE)->toBe('focusInside')
+        ->and(array_column($src['states'], 'prefix', 'key')['focusInside'])->toBe('has-focus-visible:')
         ->and(Registry::STATE_TIMING['focusInside'])->toBe(['fast', 'brand-out'])
         ->and(array_keys(array_filter($groups, fn (array $d): bool => in_array('focusInside', $d['states'], true))))->toBe($hover);
 });
