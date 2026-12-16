@@ -57,7 +57,7 @@ A setting shows only where it applies. A list's marker shows on a list and an SV
 
 A section's settings for developers, such as **Will change**, **Containment** or a grid's **Place items**, sit under **More** at its end. **More** opens by itself while one of them holds a value.
 
-![The Typography section of the title on Desktop: its Text style, Heading 1 at 48px, then Text size, Weight, Italic, Text color and Alignment, and Line height, Letter spacing and Letter case, each unset size, weight and spacing naming what Heading 1 gives](../images/editor-typography.png)
+<img src="../images/editor-typography.png" width="340" alt="The Typography section of the title on Desktop: its Text style, Heading 1 at 48px, then Text size, Fluid size, Weight, Italic, Text color, Alignment and Vertical alignment, and Line height, Letter spacing and Letter case, each unset size and spacing naming what Heading 1 gives">
 
 Colours, fonts, sizes and spacing offer your Brand's values first, so a preset keeps following the Brand when it changes. A list of sizes puts them under **Brand spacing** or **Brand radius**, before the rest of the scale under **Scale**, each with its size in px. **Text style** applies one of the Brand's text styles, with its size, weight, line height, letter spacing and font. Its list shows the style the element uses, at its size on the breakpoint you're previewing, and **Show all** opens the others. With no style, it shows only **Show all**.
 
