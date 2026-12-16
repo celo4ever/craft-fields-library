@@ -58,10 +58,22 @@ final class SavedBrands
         return $tokens;
     }
 
-    // Pre:  $errors are a preset's node compile errors (node id => message); $unknown its nodes' unknown values
-    //       (NodeClasses::unknownValues()); $inactive is inactiveTokens()'s
-    // Post: returns why the preset's Brand is not active, naming the saved Brand files, when every node that failed
-    //       failed on a token of a saved Brand that is not active; null when a node failed otherwise, or none failed
+    // Pre:  $importInactive(component) returns why an import's Brand is not active (ImportCatalog::brandInactive()), or
+    //       null; $inactive is inactiveTokens()'s
+    // Post: returns the one rule every place that meets a preset's failures asks (css/export, the Brand page,
+    //       presets/install, components/validate, the editor), (component, errors, unknown) => why the preset waits for
+    //       its Brand, or null: its component's import first, whatever failed, then reason()
+    public static function waiting(\Closure $importInactive, array $inactive): \Closure
+    {
+        return static fn (string $component, array $errors, array $unknown): ?string => $importInactive($component) ?? self::reason($errors, $unknown, $inactive);
+    }
+
+    // Pre:  $errors are a preset's failures => message, keyed by where each failed: a node (NodeClasses::errors()) or a
+    //       settings path (ValidationOutcome::errors()); $unknown, keyed the same, the value the registry lacks where
+    //       one failed on an unknown value (NodeClasses::unknownValues(), ValidationOutcome::unknownValues());
+    //       $inactive is inactiveTokens()'s
+    // Post: returns why the preset's Brand is not active, naming the saved Brand files, when every failure is a token
+    //       of a saved Brand that is not active; null when one failed otherwise, or none failed
     public static function reason(array $errors, array $unknown, array $inactive): ?string
     {
         $files = [];

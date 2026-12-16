@@ -301,7 +301,7 @@ export interface Bootstrap {
    * and writes; null or missing for a library component, without the line, and in the API's bootstrap.
    */
   readonly line?: EditorLine | null;
-  /** Why the edited import's Brand is not active, the notice the editor opens with (`EditorController::brandNotice()`); null or missing when it is. */
+  /** Why the edited preset waits for its Brand, the notice the editor opens with (`EditorController::brandNotice()`); null or missing when it does not. */
   readonly brandNotice?: string | null;
   /** What renders the edited preset in the site's code instead of or around its component's template (`Customisations::notice()`); null or missing when nothing does. */
   readonly customNotice?: string | null;

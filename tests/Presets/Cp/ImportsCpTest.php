@@ -439,7 +439,8 @@ describe('the editor page of an imported preset', function () {
             ->and(json_encode($page['styleOrigins']))->toBe('{}')
             ->and(json_decode(json_encode(EditorController::pageBoot($boot, '/i', [], styleOrigins: ['u1' => ['fileKey' => 'K', 'fileName' => 'Home']])), true)['styleOrigins'])->toBe(['u1' => ['fileKey' => 'K', 'fileName' => 'Home']])
             ->and(EditorController::brandNotice(null))->toBeNull()
-            ->and(EditorController::brandNotice('x is imported from “Area” (A), not from the file the Brand was loaded from (I).'))->toBe("This import's Brand is not active: x is imported from “Area” (A), not from the file the Brand was loaded from (I). It draws with the Brand's tokens of the names it uses, without any the Brand lacks (and a save is refused while it uses one), until its Figma file is loaded into the Brand (figma/foundations, or a Brand file of it on the Brand page).")
+            ->and(EditorController::brandNotice('x is imported from “Area” (A), not from the file the Brand was loaded from (I).'))->toBe("This preset's Brand is not active: x is imported from “Area” (A), not from the file the Brand was loaded from (I). It draws with the Brand's tokens of the names it uses, without any the Brand lacks (and a save is refused while it uses one), until its Brand is loaded again (a Brand file of it on the Brand page, or its Figma file through figma/foundations).")
+            ->and(EditorController::brandNotice("its values are tokens of the Brand saved in home.json (“Home”, HOME), whose Figma file is not the active Brand's."))->toStartWith("This preset's Brand is not active: its values are tokens of the Brand saved in home.json")
             ->and(EditorController::pageBoot($boot, '/i', [], null, 'n')['brandNotice'])->toBe('n');
     });
 

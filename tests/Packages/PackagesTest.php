@@ -1,5 +1,6 @@
 <?php
 
+use celo4ever\fieldslibrary\brand\SavedBrands;
 use celo4ever\fieldslibrary\packages\MigrationWriter;
 use celo4ever\fieldslibrary\packages\PackageModel;
 use celo4ever\fieldslibrary\packages\Scaffold;
@@ -191,3 +192,25 @@ it('reports each problem with its code and place', function (array $changes, arr
     'a preset value of no group' => [['presets/default.json' => str_replace('"gap": "md"', '"gap": "huge"', Scaffold::files('key-figures', 'Key figures', 'modules')['presets/default.json'])], ['[preset.invalid_value] presets/default.json: settings.nodes.section.style.gap']],
     'a template that does not render' => [['templates/default.twig' => '<div {{ fl.attrs(c, \'section\') }}>{{ p.nothing.here }}</div>'], ['[render] presets/default.json']],
 ]);
+
+it('lets a preset wait for its Brand, as presets/install does, when every value it fails on is a token of a saved Brand that is not active', function () {
+    $preset = Scaffold::files('key-figures', 'Key figures', 'modules')['presets/default.json'];
+    $saved = "its values are tokens of the Brand saved in home.json (“Home”, HOME), whose Figma file is not the active Brand's.";
+    // The site's own package (no lock) built on the Brand saved in home.json, whose spacing space-53 the active Brand lacks.
+    $waiting = SavedBrands::waiting(static fn (string $component): ?string => null, ['space-53' => ['file' => 'home.json', 'fileName' => 'Home', 'fileKey' => 'HOME']]);
+    $onSaved = fl_pk_write('key-figures', fl_pk_scaffold('key-figures', 'modules', ['presets/default.json' => str_replace('"gap": "md"', '"gap": "space-53"', $preset)]));
+    $validator = fl_pk_validator($onSaved, $waiting);
+    $problems = $validator->check($onSaved);
+    $waited = $validator->waiting();
+    fl_pk_remove($onSaved);
+    $wrong = fl_pk_write('key-figures', fl_pk_scaffold('key-figures', 'modules', ['presets/default.json' => str_replace('"gap": "md"', '"gap": "huge"', $preset)]));
+    $validator = fl_pk_validator($wrong, $waiting);
+    $wrongProblems = array_map(static fn (array $p): string => "[{$p['code']}] {$p['path']}", $validator->check($wrong));
+    $wrongWaited = $validator->waiting();
+    fl_pk_remove($wrong);
+
+    expect($problems)->toBe([])
+        ->and($waited)->toBe(['presets/default.json' => $saved])
+        ->and($wrongProblems)->toBe(['[preset.invalid_value] presets/default.json: settings.nodes.section.style.gap'])
+        ->and($wrongWaited)->toBe([]);
+});

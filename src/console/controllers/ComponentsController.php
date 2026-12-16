@@ -122,9 +122,10 @@ class ComponentsController extends Controller
     // Pre:  the plugin is installed
     // Post: prints every problem of the package $handle, [<code>] <place>: <message>, as packages\PackageValidator and
     //       the site find them (its kit fields exist, no other object holds a handle its objects take, a migration
-    //       installs its content model; for a fork, the Craft objects its manifest binds exist), its presets left
-    //       unchecked, with a note, for an import whose Brand is not active; returns OK when there is none, DATAERR
-    //       otherwise or when there is no package
+    //       installs its content model; for a fork, the Craft objects its manifest binds exist), and, as a note instead
+    //       of a problem, each preset that waits for its Brand (Presets::brandWaiting(), as css/export and
+    //       presets/install tell it); returns OK when there is no problem, DATAERR otherwise or when there is no
+    //       package
     public function actionValidate(string $handle): int
     {
         $dir = PackageInstaller::dir($handle);
@@ -146,13 +147,12 @@ class ComponentsController extends Controller
         $render = static function (string $variant, array $settings) use ($engine, $handle): void {
             $engine->renderPreset($handle, null, ['mode' => RenderEngine::MODE_PREVIEW, 'variant' => $variant, 'settings' => $settings]);
         };
-        // An import's presets use its own Brand's tokens, which only that Brand has (Brand files).
-        $waiting = $components->getImports()->brandInactive($handle, Brand::service()->sourceFileKey());
-        if ($waiting !== null) {
-            $this->stdout("  presets not checked: {$waiting}\n", Console::FG_YELLOW);
-        }
         $fork = $this->replaced($handle) !== null;
-        $problems = (new PackageValidator($components->getRegistry(), $library->loader(), $render))->check($dir, $waiting === null, !$fork);
+        $validator = new PackageValidator($components->getRegistry(), $library->loader(), $render, BaseFields::presetsService()->brandWaiting());
+        $problems = $validator->check($dir, true, !$fork);
+        foreach ($validator->waiting() as $file => $reason) {
+            $this->stdout("  {$file} waits for its Brand: {$reason}\n", Console::FG_YELLOW);
+        }
         if ($problems === []) {
             $problems = $fork ? $this->bindingProblems($handle) : $this->siteProblems($handle, $dir);
         }

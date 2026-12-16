@@ -44,7 +44,7 @@ final class SettingsValidator
 
     // Pre:  $registry is the registry $component was loaded against
     // Post: returns every error of $settings for $component/$variant and, when there is none, the
-    //       canonical settings
+    //       canonical settings; apart from the errors, the value the registry lacks wherever a group failed on one
     public static function validate(ComponentDefinition $component, string $variant, array $settings, Registry $registry): ValidationResult
     {
         if (!$component->hasVariant($variant)) {
@@ -68,7 +68,15 @@ final class SettingsValidator
             'samples' => self::uidMap($settings['samples'] ?? [], 'samples', $component->samples(), 'unknown_sample', $errors),
         ];
 
-        return new ValidationResult($errors, $errors === [] ? $normalized : null);
+        $unknown = [];
+        foreach ($errors as $i => $error) {
+            if (isset($error['value'])) {
+                $unknown[$error['path']] = $error['value'];
+                unset($errors[$i]['value']);
+            }
+        }
+
+        return new ValidationResult($errors, $errors === [] ? $normalized : null, $unknown);
     }
 
     // Pre:  as validate()
@@ -334,7 +342,7 @@ final class SettingsValidator
             try {
                 $normalized += $normalizer->normalizeStyle([$group => $value]);
             } catch (InvalidValueException $e) {
-                $errors[] = self::error("{$nodePath}.{$e->path}", 'invalid_value', $e->getMessage());
+                $errors[] = self::error("{$nodePath}.{$e->path}", 'invalid_value', $e->getMessage(), $e->value);
             }
         }
 
@@ -549,10 +557,11 @@ final class SettingsValidator
         return is_array($value) && ($value === [] || !array_is_list($value));
     }
 
-    // Pre:  none
-    // Post: returns one error entry ['path', 'code', 'message']
-    private static function error(string $path, string $code, string $message): array
+    // Pre:  $value, when given, is the value key the registry lacks (InvalidValueException::$value)
+    // Post: returns one error entry ['path', 'code', 'message'], with 'value' when $value is given, which validate()
+    //       takes out into the result's unknown values
+    private static function error(string $path, string $code, string $message, ?string $value = null): array
     {
-        return ['path' => $path, 'code' => $code, 'message' => $message];
+        return ['path' => $path, 'code' => $code, 'message' => $message] + ($value === null ? [] : ['value' => $value]);
     }
 }

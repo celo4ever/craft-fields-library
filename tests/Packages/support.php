@@ -52,16 +52,23 @@ function fl_pk_harness(string $dir): RenderHarness
     return RenderHarness::make(['library' => $library, 'overrideDir' => dirname($dir, 2), 'presets' => new ShippedPresetSource([])]);
 }
 
-// Pre:  $dir is fl_pk_write()'s
-// Post: returns PackageValidator::check() of the package, rendering each preset with fl_pk_harness()
-function fl_pk_check(string $dir): array
+// Pre:  $dir is fl_pk_write()'s; $waiting, when given, is as PackageValidator's
+// Post: returns a PackageValidator of the package that renders each preset with fl_pk_harness()
+function fl_pk_validator(string $dir, ?Closure $waiting = null): PackageValidator
 {
     $engine = fl_pk_harness($dir)->engine;
     $render = static function (string $variant, array $settings) use ($engine, $dir): void {
         $engine->renderPreset(basename($dir), null, ['mode' => RenderEngine::MODE_PREVIEW, 'variant' => $variant, 'settings' => $settings]);
     };
 
-    return (new PackageValidator(RenderHarness::registry(), new ManifestLoader(), $render))->check($dir);
+    return new PackageValidator(RenderHarness::registry(), new ManifestLoader(), $render, $waiting);
+}
+
+// Pre:  $dir is fl_pk_write()'s
+// Post: returns PackageValidator::check() of the package, rendering each preset with fl_pk_harness()
+function fl_pk_check(string $dir): array
+{
+    return fl_pk_validator($dir)->check($dir);
 }
 
 // Pre:  $dir is fl_pk_write()'s holding presets/default.json

@@ -1,10 +1,13 @@
 <?php
 
+use celo4ever\fieldslibrary\brand\SavedBrands;
 use celo4ever\fieldslibrary\controls\Compiler;
 use celo4ever\fieldslibrary\css\CssVerifier;
 use celo4ever\fieldslibrary\css\SafelistBuilder;
 use celo4ever\fieldslibrary\tests\Render\Support\RenderHarness;
 use celo4ever\fieldslibrary\tests\Render\Support\ShippedPresetSource;
+
+require_once dirname(__DIR__) . '/Brand/Support/brand-files.php';
 
 // css/export and css/verify (P3-CONTRACTS §5.2).
 
@@ -61,6 +64,35 @@ describe('SafelistBuilder', function () {
             ->and(array_keys($failed['errors']))->toBe(["{$hero->uid} section"])
             ->and($failed['inactive'])->toBe([])
             ->and($seen)->toBe(['hero', ['section'], ['section' => 'c-area-olive']]);
+    });
+
+    it('lets a stored preset wait when every value it fails on is a token of a saved Brand that is not active, as presets/install does, and tells one preset so', function () {
+        $h = RenderHarness::make();
+        $hero = array_values(array_filter(ShippedPresetSource::shipped()->all(), static fn ($p): bool => $p->component === 'hero' && $p->handle === 'split'))[0];
+        // Each value its own preset uid: the engine keeps a preset's compiled nodes by its uid.
+        $with = static function (string $value, string $uid) use ($hero) {
+            $settings = $hero->settings;
+            $settings['nodes']['section']['style']['bgColor'] = $value;
+
+            return $hero->with(['uid' => $uid, 'settings' => $settings]);
+        };
+        $onSavedPreset = $with('ilumnia-ink', '6d1f0a52-3c1e-4a8e-9f2b-000000000381');
+        $wrongPreset = $with('c-nowhere', '6d1f0a52-3c1e-4a8e-9f2b-000000000382');
+        $saved = "its values are tokens of the Brand saved in ilumnia.json (“Ilumnia”, ILU), whose Figma file is not the active Brand's.";
+        $waiting = SavedBrands::waiting(static fn (string $component): ?string => null, SavedBrands::inactiveTokens(['ilumnia.json' => fl_sb_file('ILU', 'Ilumnia', 'ilumnia')], null));
+        $builder = new SafelistBuilder($h->engine);
+        $onSaved = $builder->build([$onSavedPreset], $waiting);
+        $wrong = $builder->build([$wrongPreset], $waiting);
+        $import = static fn (string $component, array $errors, array $unknown): ?string => $component === 'hero' ? 'hero is imported from “Area” (AREA).' : null;
+
+        expect($onSaved['inactive'])->toBe([$onSavedPreset->uid => ['component' => 'hero', 'handle' => 'split', 'reason' => $saved, 'nodes' => 1]])
+            ->and($onSaved['errors'])->toBe([])
+            ->and(array_keys($wrong['errors']))->toBe(["{$wrongPreset->uid} section"])
+            ->and($wrong['inactive'])->toBe([])
+            ->and($builder->waiting($onSavedPreset, $waiting))->toBe($saved)
+            ->and($builder->waiting($wrongPreset, $waiting))->toBeNull()
+            ->and($builder->waiting($hero, $waiting))->toBeNull()
+            ->and($builder->waiting($hero, $import))->toBe('hero is imported from “Area” (AREA).');
     });
 
     it('lists the classes a background layer\'s <img> takes from its holder, which no node compiles', function () {

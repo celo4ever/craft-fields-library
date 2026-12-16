@@ -209,14 +209,14 @@ class Presets extends Component
     //       unmodified, skip modified; returns the report; writes nothing when $dryRun or read-only
     public function install(bool $dryRun = false): BatchReport
     {
-        return $this->followRenames($this->getManager()->install($this->shipped(), $dryRun, $this->brandInactive()));
+        return $this->followRenames($this->getManager()->install($this->shipped(), $dryRun, $this->running() ? $this->brandWaiting() : null));
     }
 
     // Pre:  none
     // Post: install() limited to the presets of $component; returns the report
     public function installComponent(string $component, bool $dryRun = false): BatchReport
     {
-        return $this->followRenames($this->getManager()->install(array_values(array_filter($this->shipped(), static fn (array $entry): bool => $entry['component'] === $component)), $dryRun, $this->brandInactive()), $component);
+        return $this->followRenames($this->getManager()->install(array_values(array_filter($this->shipped(), static fn (array $entry): bool => $entry['component'] === $component)), $dryRun, $this->running() ? $this->brandWaiting() : null), $component);
     }
 
     // Pre:  $report is an install's report, of $component's presets or (null) of every component's
@@ -224,7 +224,7 @@ class Presets extends Component
     //       when the install went through; outside a running plugin as it is
     private function followRenames(BatchReport $report, ?string $component = null): BatchReport
     {
-        if (!$report->ok() || !class_exists(\Yii::class, false) || \Yii::$app === null || BaseFields::getInstance() === null) {
+        if (!$report->ok() || !$this->running()) {
             return $report;
         }
         foreach ($this->componentsService()->getLibrary()->dirs() as $handle => $dir) {
@@ -237,31 +237,27 @@ class Presets extends Component
     }
 
     // Pre:  none
-    // Post: returns component handle => why its Brand is not active (ImportCatalog::brandInactive() against the
-    //       Figma file of the Brand's foundations), so a package of another design system waits for its Brand;
-    //       null outside a running plugin
-    private function brandInactive(): ?\Closure
+    // Post: returns whether a Craft application runs Fields Library; without one the service reads only the plugin's
+    //       own presets, and no Brand, import or site package
+    private function running(): bool
     {
-        if (!class_exists(\Yii::class, false) || \Yii::$app === null || BaseFields::getInstance() === null) {
-            return null;
-        }
-        $imports = $this->componentsService()->getImports();
-        $brandFile = Brand::service()->sourceFileKey();
-
-        return static fn (string $component): ?string => $imports->brandInactive($component, $brandFile);
+        return class_exists(\Yii::class, false) && \Yii::$app !== null && BaseFields::getInstance() !== null;
     }
 
     // Pre:  a running plugin
-    // Post: returns why a stored preset waits for its Brand, (component, node compile errors, unknown values) =>
-    //       reason or null, as SafelistBuilder::build()'s $inactive: an import of another Figma file than the
-    //       Brand's foundations', or a preset whose failing values are the tokens of a saved Brand that is not active
+    // Post: returns why a preset waits for its Brand, (component, errors, unknown values) => reason or null
+    //       (SavedBrands::waiting(), the one rule of css/export, the Brand page, presets/install, components/validate
+    //       and the editor): an import of another Figma file than the Brand's foundations', or a preset whose failing
+    //       values are the tokens of a Brand saved in fields-library/brands/ that is not active
     public function brandWaiting(): \Closure
     {
         $imports = $this->componentsService()->getImports();
         $brandFile = Brand::service()->sourceFileKey();
-        $saved = SavedBrands::inactiveTokens(SavedBrands::read((string) Craft::getAlias(SavedBrands::DIR)), $brandFile);
 
-        return static fn (string $component, array $errors, array $unknown): ?string => $imports->brandInactive($component, $brandFile) ?? SavedBrands::reason($errors, $unknown, $saved);
+        return SavedBrands::waiting(
+            static fn (string $component): ?string => $imports->brandInactive($component, $brandFile),
+            SavedBrands::inactiveTokens(SavedBrands::read((string) Craft::getAlias(SavedBrands::DIR)), $brandFile),
+        );
     }
 
     // Pre:  none
@@ -288,7 +284,7 @@ class Presets extends Component
     //       plugin's shippedPresetsDir()
     private function shipped(): array
     {
-        if (!class_exists(\Yii::class, false) || \Yii::$app === null || BaseFields::getInstance() === null) {
+        if (!$this->running()) {
             return ShippedPresets::load($this->shippedPresetsDir());
         }
 

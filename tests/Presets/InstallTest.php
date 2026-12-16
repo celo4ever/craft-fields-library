@@ -1,5 +1,6 @@
 <?php
 
+use celo4ever\fieldslibrary\brand\SavedBrands;
 use celo4ever\fieldslibrary\helpers\StableUid;
 use celo4ever\fieldslibrary\presets\InstallPlanner;
 use celo4ever\fieldslibrary\presets\Preset;
@@ -7,6 +8,8 @@ use celo4ever\fieldslibrary\presets\PresetManager;
 use celo4ever\fieldslibrary\presets\SettingsHasher;
 use celo4ever\fieldslibrary\presets\ShippedPresets;
 use celo4ever\fieldslibrary\tests\Presets\Support\Harness;
+
+require_once dirname(__DIR__) . '/Brand/Support/brand-files.php';
 
 // install() of the shipped defaults (docs/specs/P2-CONTRACTS.md §3): missing → add (source default,
 // shippedHash); present and unmodified → update; present and modified → skip and report.
@@ -198,7 +201,7 @@ describe('PresetManager::install with fakes', function () {
             'promo/broken.json' => '{not json',
             'badge/other-system.json' => ['name' => 'Other', 'variant' => 'default', 'settings' => ['nodes' => ['root' => ['style' => ['textColor' => 'c-other-ink']]]]],
         ];
-        $inactive = static fn (string $component): ?string => $component === 'promo' ? 'promo is imported from “Other” (OTHER).' : null;
+        $inactive = static fn (string $component, array $errors, array $unknown): ?string => $component === 'promo' ? 'promo is imported from “Other” (OTHER).' : null;
         $report = $h->manager()->install(ShippedPresets::load(Harness::shippedDir($files)), false, $inactive)->toArray();
         $items = fl_it_items($report);
 
@@ -212,6 +215,27 @@ describe('PresetManager::install with fakes', function () {
 
         unset($files['promo/broken.json'], $files['badge/other-system.json']);
         expect($h->manager()->install(ShippedPresets::load(Harness::shippedDir($files)), false, $inactive)->ok())->toBeTrue();
+    });
+
+    it('lets a preset wait when every value it fails on is a token of a saved Brand that is not active, as css/export does', function () {
+        $h = Harness::make();
+        // The site's own package (no lock) built on the Brand saved in ilumnia.json while another Brand is active.
+        $files = fl_it_files() + [
+            'badge/ilumnia.json' => ['name' => 'Ilumnia', 'variant' => 'default', 'settings' => ['nodes' => ['root' => ['style' => ['textColor' => 'ilumnia-ink']]]]],
+            'badge/ilumnia-wrong.json' => ['name' => 'Ilumnia wrong', 'variant' => 'default', 'settings' => ['nodes' => ['root' => ['style' => ['textColor' => 'ilumnia-ink', 'shadow' => 'lg']]]]],
+        ];
+        $waiting = SavedBrands::waiting(static fn (string $component): ?string => null, SavedBrands::inactiveTokens(['ilumnia.json' => fl_sb_file('ILU', 'Ilumnia', 'ilumnia')], null));
+        $report = $h->manager()->install(ShippedPresets::load(Harness::shippedDir($files)), false, $waiting)->toArray();
+        $items = fl_it_items($report);
+
+        expect($items['badge/ilumnia'])->toMatchArray(['action' => PresetManager::BRAND_INACTIVE, 'reason' => "Brand not active: its values are tokens of the Brand saved in ilumnia.json (“Ilumnia”, ILU), whose Figma file is not the active Brand's."])
+            ->and($items['badge/ilumnia'])->not->toHaveKey('errors')
+            ->and($items['badge/ilumnia-wrong']['action'])->toBe('invalid')
+            ->and($report['counts'])->toEqual(['add' => 3, 'inactive' => 1, 'invalid' => 1])
+            ->and($h->manager()->byHandle('badge', 'ilumnia'))->toBeNull();
+
+        unset($files['badge/ilumnia-wrong.json']);
+        expect($h->manager()->install(ShippedPresets::load(Harness::shippedDir($files)), false, $waiting)->ok())->toBeTrue();
     });
 
     it('writes nothing on a dry run but reports the same decisions', function () {

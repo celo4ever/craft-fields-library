@@ -558,9 +558,10 @@ final class PresetManager
     //       and the item carries a 'default_exists' warning). Every entry whose settings validate carries
     //       the reference warnings of its shipped settings, resolved against the stored presets plus the
     //       presets this run adds, so shipped presets may reference each other in any file order. A preset
-    //       whose settings do not validate while $inactive(component) gives why its Brand is not active (an
-    //       import of another Figma file than the Brand's, docs/specs/P4-BRAND.md §9) waits for its Brand: the
-    //       action 'inactive' with that reason, not a failure, and nothing written for it.
+    //       whose settings do not validate while $inactive(component, errors, unknown) gives why it waits for its
+    //       Brand (SavedBrands::waiting(), docs/specs/P4-BRAND.md §9: its errors path => message, the values the
+    //       registry lacks path => value) waits for it: the action 'inactive' with that reason, not a failure, and
+    //       nothing written for it.
     //       Read-only without $dryRun is a batch error 'read_only' and writes nothing
     public function install(array $shipped, bool $dryRun = false, ?\Closure $inactive = null): BatchReport
     {
@@ -661,14 +662,18 @@ final class PresetManager
     // Internals
     // ---------------------------------------------------------------------------------------------
 
-    // Pre:  $plan is planInstall()'s; $inactive(component) returns why the component's Brand is not active, or null
-    // Post: a plan whose settings do not validate (an 'invalid' item with a uid) while its component's Brand is not
-    //       active becomes the action BRAND_INACTIVE with that reason and without the errors, which are its Brand's
+    // Pre:  $plan is planInstall()'s; $inactive is as install()'s
+    // Post: a plan whose settings do not validate (an 'invalid' item with a uid) while $inactive says why it waits for
+    //       its Brand becomes the action BRAND_INACTIVE with that reason and without the errors, which are its Brand's
     //       tokens; any other plan is returned unchanged
     private static function waitingForBrand(array $plan, \Closure $inactive): array
     {
         $item = $plan['item'];
-        if ($item['action'] !== 'invalid' || $item['uid'] === null || ($reason = $inactive((string) $item['component'])) === null) {
+        if ($item['action'] !== 'invalid' || $item['uid'] === null) {
+            return $plan;
+        }
+        $errors = array_column($item['errors'] ?? [], 'message', 'path');
+        if (($reason = $inactive((string) $item['component'], $errors, $plan['unknown'])) === null) {
             return $plan;
         }
         unset($item['errors']);
@@ -681,7 +686,8 @@ final class PresetManager
     //       this run already gave it) a default, filled lazily
     // Post: returns ['item' => report item, 'settings' => canonical shipped settings or null when the entry
     //       is invalid, 'variant' => shipped variant, 'preset' => the preset to save for 'add'/'update'
-    //       else null, 'message' => Project Config message]; $hasDefault records a default this entry
+    //       else null, 'message' => Project Config message, 'unknown' => the values the registry lacks, by the
+    //       item's error paths, when its settings do not validate]; $hasDefault records a default this entry
     //       takes; nothing is written
     private function planInstall(array $entry, array &$hasDefault): array
     {
@@ -693,7 +699,7 @@ final class PresetManager
             'handle' => $entry['handle'],
             'uid' => null,
         ];
-        $plan = ['item' => $item, 'settings' => null, 'variant' => $entry['variant'], 'preset' => null, 'message' => "Install the shipped “{$entry['name']}” {$entry['component']} preset"];
+        $plan = ['item' => $item, 'settings' => null, 'variant' => $entry['variant'], 'preset' => null, 'message' => "Install the shipped “{$entry['name']}” {$entry['component']} preset", 'unknown' => []];
 
         $errors = $entry['errors'] !== [] ? $entry['errors'] : PresetHandle::errors((string) $entry['handle']);
         if ($errors !== []) {
@@ -708,7 +714,9 @@ final class PresetManager
         $outcome = $this->checkSettings($entry['component'], $entry['variant'], $entry['settings']);
         $view = $this->catalog->component($entry['component']);
         if (!$outcome->ok() || $view === null) {
-            $plan['item'] = $item + ['errors' => $outcome->withPathPrefix('settings', ['component', 'variant'])->errors()];
+            $outcome = $outcome->withPathPrefix('settings', ['component', 'variant']);
+            $plan['item'] = $item + ['errors' => $outcome->errors()];
+            $plan['unknown'] = $outcome->unknownValues();
 
             return $plan;
         }
