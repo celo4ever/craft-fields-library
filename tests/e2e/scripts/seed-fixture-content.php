@@ -672,8 +672,9 @@ echo "fixtureMotions entry saved.\n";
 // a description; and a Features block on a fixture preset made from Feature grid whose item image fills its card: the
 // first card holds the same scene keeping its own colours and no description, the second a dot of our own, the third
 // its image, the fourth the security review's overlay (a fixed box over the whole page that tries to undo the capsule's
-// containment and the pause with its own !important), which must stay in its card; and a Hero with the owner's Grow,
-// an SVG scene whose wipe is a clip path ===
+// containment and the pause with its own !important), which must stay in its card; a Hero with the owner's Grow,
+// an SVG scene whose wipe is a clip path; then a Content block on Card and a Features block on Split showcase with the
+// palette scene, whose pause controls H-focus measures (fixture-animation-pauses.php) ===
 $pchip = (string) file_get_contents(dirname(__DIR__, 2) . '/fixtures/animation/pchip.html');
 $dot = '<div class="stage"><span class="dot"></span></div><style>:root { --ink: #0F766E; } .stage { height: 120px; display: grid; place-items: center; } .dot { width: 24px; height: 24px; border-radius: 50%; background: var(--ink); animation: beat 1.2s infinite; } @keyframes beat { 50% { transform: scale(1.6); opacity: .5; } }</style>';
 // The cards take the shipped Illustrated Cards, whose picture spans the card: a scene in Feature Grid's icon would not read.
@@ -721,6 +722,8 @@ if (!Craft::$app->getElements()->saveElement($animationPage)) {
     echo 'ERROR saving the fixture animation page: ' . json_encode($animationPage->getErrors()) . "\n";
     exit(1);
 }
+require_once __DIR__ . '/fixture-animation-pauses.php';
+fl_e2e_animation_pause_sections($animationPage);
 echo "fixtureAnimation entry saved.\n";
 // The Content block's own entry, whose editor S-animation opens in the CP.
 $facts = json_decode((string) file_get_contents('/var/www/html/storage/e2e-fixture-site.json'), true) ?: [];

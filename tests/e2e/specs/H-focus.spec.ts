@@ -1,11 +1,17 @@
+import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { cutIn } from '../../../resources/figma/fidelity.js';
 import { expect, test, type Page } from '../test';
 
 // Keyboard focus and press on every shipped preset (the motion standard's press and focus, WCAG 2.4.7): each element a
-// visitor reaches with the Tab key draws a solid outline of at least 2 px that it lacks at rest, which nothing around
-// it clips, and keeps it in forced colours (Windows' high contrast), which drop box shadows; a button style shrinks to
+// visitor reaches with the Tab key draws a solid outline of at least 2 px that it lacks at rest, of which nothing that
+// clips it cuts more than half a pixel (Verify's own measure, cutIn(): a box whose overflow is not visible, at its
+// rounded corners too, or the screen sideways), every element whose ring a box could cut being reached or declared
+// absent by its preset (ABSENT; a video's pause control shows with the seed's loop video as the preview's sample, an
+// animation's on /fixture-animation, since the preview draws no animation), and keeps it in forced colours (Windows'
+// high contrast), which drop box shadows; a button style shrinks to
 // 97 % while pressed; and a box that holds such an element takes its hover look while the element inside it has the
 // keyboard focus (Focus inside), and not after a click on it once the pointer has left, read on a FAQ item; a card's
 // element takes its item hover look while the card, or something in it, has the keyboard focus (Item focus), and not
@@ -19,7 +25,27 @@ const here = dirname(fileURLToPath(import.meta.url));
 const plugin = resolve(here, '../../..');
 const siteRoot = process.env.FL_E2E_SITE_ROOT ?? resolve(plugin, '../..');
 const COMPONENTS = resolve(siteRoot, 'plugins/fields-library/src/components');
+const MANIFESTS = resolve(siteRoot, 'plugins/fields-library/schemas/manifests.json');
 const RENDER = '/fl-h-focus/';
+const PREVIEW_NO_ANIMATION = 'the preview draws no animation (PropResolver: a preview\'s animation prop is null)';
+// The nodes atRisk() lists that a shipped preset does not show, each with what leaves it out, read in the preset's
+// file: the walk cannot reach them, and one that renders fails, so the list cannot go stale. The animation pause
+// controls are measured on /fixture-animation instead, where the seed shows these presets with a scene.
+const ABSENT: Record<string, Record<string, string>> = {
+  'hero-carousel/cinematic': {
+    'controls.rotation': 'its autoPlay is off, and the rotation control renders only with it',
+    'controls.dotButton': 'its controls.dots are hidden',
+  },
+  'hero-carousel/full-screen': { 'controls.prev': 'hidden', 'controls.next': 'hidden' },
+  'entries/portfolio-grid': { button: 'hidden' },
+  'content/card': { 'image.animation.pause': PREVIEW_NO_ANIMATION },
+  'feature/illustrated-cards': { 'image.animation.pause': PREVIEW_NO_ANIMATION },
+  'feature/split-showcase': { 'image.animation.pause': PREVIEW_NO_ANIMATION },
+};
+// The sample of each component whose picture slot takes a video (an fl_image_video prop): the walk posts the seed's
+// loop video there, so the video's pause control renders. A video, never a picture, whose transforms would write rows
+// to Craft's transform index; a video's header goes to Craft's file cache only, as on any page that shows it.
+const VIDEO_SAMPLES: Record<string, string> = { content: 'visual', feature: 'showcase' };
 
 type Shipped = { component: string; handle: string; uid: string; variant: string; settings: unknown };
 
@@ -41,35 +67,81 @@ function shipped(): Shipped[] {
     });
 }
 
+type ManifestNode = { id: string; styleRef: unknown; defaultStyle: boolean; initial: { style?: Record<string, unknown> } | null; children: ManifestNode[] | null };
+type Manifests = { components: Record<string, { variants: Record<string, { nodes: ManifestNode[] }> }> };
+type Settings = { nodes?: Record<string, { style?: Record<string, unknown>; ref?: unknown }> };
+
+const values = (value: unknown): unknown[] => (value !== null && typeof value === 'object' ? Object.values(value) : [value]);
+const CLIPS = ['hidden', 'clip', 'auto', 'scroll'];
+
 /**
- * @pre page is signed in to the CP.
- * @post A request to RENDER<component>/<handle> answers the CP preview of that shipped preset's settings, posted with
- *       the session's CSRF token.
+ * @pre manifests are that plugin's exported manifests (schemas/manifests.json).
+ * @post Returns the nodes of preset whose keyboard ring a box could cut: each drawn outside its box (an outside
+ *       Outline offset at some state, or a style preset's) under a box whose overflow, by the preset or the manifest's
+ *       initial look, is anything but visible at some breakpoint. Those are the ones the walk must reach, so that no
+ *       cut it reports is 0 for want of having been there.
  */
-async function servePreviews(page: Page, presets: Shipped[]): Promise<void> {
+function atRisk(preset: Shipped, manifests: Manifests): string[] {
+  const own = (preset.settings as Settings).nodes ?? {};
+  const style = (node: ManifestNode) => ({ ...(node.initial?.style ?? {}), ...(own[node.id]?.style ?? {}) });
+  const clips = (node: ManifestNode) => ['overflow', 'overflowX', 'overflowY'].some((group) => values(style(node)[group]).some((v) => CLIPS.includes(String(v))));
+  const outside = (node: ManifestNode) =>
+    values(own[node.id]?.style?.outlineInset).some((v) => String(v).startsWith('out-')) || (node.styleRef !== null && (own[node.id]?.ref !== undefined || node.defaultStyle));
+  const found: string[] = [];
+  const walk = (nodes: ManifestNode[], clipped: boolean) => {
+    for (const node of nodes) {
+      if (clipped && outside(node)) found.push(node.id);
+      walk(node.children ?? [], clipped || clips(node));
+    }
+  };
+  walk(manifests.components[preset.component].variants[preset.variant].nodes, false);
+  return found;
+}
+
+/**
+ * @pre The fixture site is seeded (seed-fixture-content.php uploads fixture-loop.webm).
+ * @post Returns the uid of the seed's loop video, read from the database, which it does not write.
+ */
+function loopVideo(): string {
+  const sql = "SELECT e.uid FROM assets a JOIN elements e ON e.id = a.id WHERE a.filename = 'fixture-loop.webm' AND e.dateDeleted IS NULL ORDER BY e.id LIMIT 1";
+  const uid = execFileSync('ddev', ['mysql', '-N', '-B', '-e', sql], { cwd: siteRoot, encoding: 'utf8' }).trim();
+  expect(uid).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+  return uid;
+}
+
+/**
+ * @pre page is signed in to the CP; video, when given, is a video asset's uid.
+ * @post A request to RENDER<component>/<handle> answers the CP preview of that shipped preset's settings, posted with
+ *       the session's CSRF token, video as the sample of a component VIDEO_SAMPLES names.
+ */
+async function servePreviews(page: Page, presets: Shipped[], video: string | null = null): Promise<void> {
   await page.goto('/admin/fields-library/presets');
   const token = await page.evaluate(() => (window as unknown as { Craft: { csrfTokenValue: string } }).Craft.csrfTokenValue);
   const byPath = new Map(presets.map((p) => [`${RENDER}${p.component}/${p.handle}`, p]));
   await page.route(`**${RENDER}**`, async (route) => {
     const preset = byPath.get(new URL(route.request().url()).pathname)!;
+    const sample = video === null ? undefined : VIDEO_SAMPLES[preset.component];
+    const own = preset.settings as Record<string, unknown>;
+    const settings = sample === undefined ? own : { ...own, samples: { ...(own.samples as object), [sample]: video } };
     const response = await route.fetch({
       url: new URL('/admin/fields-library/preview', route.request().url()).toString(),
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'text/html', 'X-CSRF-Token': token },
-      postData: JSON.stringify({ component: preset.component, variant: preset.variant, settings: preset.settings, presetUid: preset.uid }),
+      postData: JSON.stringify({ component: preset.component, variant: preset.variant, settings, presetUid: preset.uid }),
     });
     await route.fulfill({ response });
   });
 }
 
-type Stop = { name: string; style: string; width: number; offset: number; rest: string; clipped: string | null; square: string | null };
+type Cut = { px: number; by: string | null };
+type Stop = { node: string; name: string; style: string; width: number; offset: number; rest: string; cut: Cut | null; square: string | null };
 
 /**
  * @pre page shows a preview; key is the engine's Tab.
  * @post Tabs from the top of the document through every element the keyboard reaches (a scene's shadow root and an
  *       embedded frame left out, being their own documents) and returns, for each, its node and text, its outline
- *       once its transition is done, its outline style at rest (read once the focus has moved on), the first
- *       ancestor that clips its outline, if any, and the rounded box whose corners a square outside ring passes, if
+ *       once its transition is done, its outline style at rest (read once the focus has moved on), how much of its
+ *       ring what clips it cuts (Verify's cutIn()), and the rounded box whose corners a square outside ring passes, if
  *       any; a control the forms plugin hides and draws on its label (a checkbox's or a radio's clipped 1 px input) is
  *       read on that label.
  */
@@ -108,19 +180,6 @@ async function tabThrough(page: Page, key: string): Promise<Stop[]> {
       const style = getComputedStyle(shown);
       const width = parseFloat(style.outlineWidth);
       const offset = parseFloat(style.outlineOffset);
-      // A negative offset draws the ring inside the box: only what passes its edge can be clipped.
-      const reach = style.outlineStyle === 'none' ? 0 : Math.max(0, offset + width);
-      const box = shown.getBoundingClientRect();
-      const ring = { left: box.left - reach, right: box.right + reach, top: box.top - reach, bottom: box.bottom + reach };
-      let clipped: string | null = null;
-      for (let a = shown.parentElement; a !== null && clipped === null; a = a.parentElement) {
-        const s = getComputedStyle(a);
-        const r = a.getBoundingClientRect();
-        const inner = { left: r.left + parseFloat(s.borderLeftWidth), right: r.right - parseFloat(s.borderRightWidth), top: r.top + parseFloat(s.borderTopWidth), bottom: r.bottom - parseFloat(s.borderBottomWidth) };
-        const x = s.overflowX !== 'visible' && (ring.left < inner.left - 0.5 || ring.right > inner.right + 0.5);
-        const y = s.overflowY !== 'visible' && (ring.top < inner.top - 0.5 || ring.bottom > inner.bottom + 0.5);
-        if (x || y) clipped = a.closest('[data-fl-node]')?.getAttribute('data-fl-node') ?? a.tagName.toLowerCase();
-      }
       // An outline follows its element's corners: a square element that fills a rounded box (no margin on it or on the
       // boxes between, no padding in them or in the rounded box) draws its outside ring square past the box's corners.
       const sum = (s: CSSStyleDeclaration, sides: string[]) => sides.reduce((total, side) => total + parseFloat(s.getPropertyValue(side)), 0);
@@ -141,11 +200,15 @@ async function tabThrough(page: Page, key: string): Promise<Stop[]> {
       const node = el.closest('[data-fl-node]')?.getAttribute('data-fl-node') ?? el.tagName.toLowerCase();
       const text = (el.textContent ?? '').trim() || (el.getAttribute('aria-label') ?? '') || (shown.textContent ?? '').trim();
       const name = `${node} <${el.tagName.toLowerCase()}>${shown === el ? '' : ' › label'} «${text.slice(0, 30)}»`;
-      return { rest, stop: { name, style: style.outlineStyle, width, offset, rest: '', clipped, square }, done: false };
+      return { rest, stop: { node, name, style: style.outlineStyle, width, offset, rest: '', cut: null as Cut | null, square }, done: false };
     });
     if (step.rest !== null && stops.length > 0) stops[stops.length - 1].rest = step.rest;
     if (step.done) break;
-    if (step.stop !== null) stops.push(step.stop);
+    if (step.stop !== null) {
+      // Verify's own measure of what cuts a ring, on the element the stop reads (a hidden control's label included).
+      step.stop.cut = (await page.evaluate(cutIn, { selector: '[data-fl-h-focus-last]' })) as Cut | null;
+      stops.push(step.stop);
+    }
   }
   return stops;
 }
@@ -153,7 +216,8 @@ async function tabThrough(page: Page, key: string): Promise<Stop[]> {
 /**
  * @pre stops come from tabThrough().
  * @post Returns one line per stop whose focus draws no solid outline of 2 px or more, draws the one it has at rest,
- *       is clipped, or draws square corners past a rounded box's.
+ *       has more than half a pixel of its ring cut (cutIn()'s tolerance in Verify), or draws square corners past a
+ *       rounded box's.
  */
 function faults(preset: string, stops: Stop[]): string[] {
   return stops.flatMap((stop) => {
@@ -161,7 +225,7 @@ function faults(preset: string, stops: Stop[]): string[] {
     const out: string[] = [];
     if (stop.style !== 'solid' || stop.width < 2) out.push(`${where}: focus outline ${stop.style} ${stop.width}px`);
     if (stop.rest === 'solid') out.push(`${where}: the same outline at rest`);
-    if (stop.clipped !== null) out.push(`${where}: outline clipped by ${stop.clipped}`);
+    if (stop.cut !== null && stop.cut.px > 0.5) out.push(`${where}: outline cut ${stop.cut.px}px by ${stop.cut.by}`);
     if (stop.square !== null) out.push(`${where}: square outline past the rounded corners of ${stop.square}`);
     return out;
   });
@@ -172,9 +236,12 @@ test('every element of every shipped preset shows its focus ring by keyboard, in
   const presets = shipped();
   // The glob reached the shipped presets: 90 is the count the library shipped at 1.9.4.
   expect(presets.length).toBeGreaterThanOrEqual(90);
-  await servePreviews(page, presets);
+  expect(Object.keys(ABSENT).filter((name) => !presets.some((p) => `${p.component}/${p.handle}` === name))).toEqual([]);
+  await servePreviews(page, presets, loopVideo());
   const key = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+  const manifests = JSON.parse(readFileSync(MANIFESTS, 'utf8')) as Manifests;
   const found: string[] = [];
+  const missed: string[] = [];
   let reached = 0;
   for (const preset of presets) {
     const name = `${preset.component}/${preset.handle}`;
@@ -184,6 +251,17 @@ test('every element of every shipped preset shows its focus ring by keyboard, in
     const stops = await tabThrough(page, key);
     reached += stops.length;
     found.push(...faults(name, stops));
+    const seen = new Set(stops.map((stop) => stop.node));
+    const absent = ABSENT[name] ?? {};
+    const rendered = await page.evaluate(
+      (ids) => ids.filter((id) => [...document.querySelectorAll(`[data-fl-node="${id}"]`)].some((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden')),
+      Object.keys(absent),
+    );
+    found.push(...rendered.map((id) => `${name} › ${id}: declared absent (${absent[id]}) but rendered`));
+    const state = (id: string) => (seen.has(id) ? 'reached' : id in absent ? 'absent' : 'MISSED');
+    const risky = atRisk(preset, manifests);
+    if (risky.length > 0) console.log(`${browserName} ${name}: at risk ${risky.map((id) => `${id} ${state(id)}`).join(', ')}`);
+    missed.push(...risky.filter((id) => state(id) === 'MISSED').map((id) => `${name} › ${id}`));
     if (browserName === 'chromium') {
       await page.emulateMedia({ forcedColors: 'active' });
       await page.goto(`${RENDER}${name}`, { waitUntil: 'networkidle' });
@@ -206,6 +284,57 @@ test('every element of every shipped preset shows its focus ring by keyboard, in
   }
   expect(reached).toBeGreaterThan(100);
   expect(found).toEqual([]);
+  // Every element whose ring a box could cut was reached, or its preset declares it absent, so a cut of 0 is a
+  // measure, not an absence.
+  expect(missed).toEqual([]);
+});
+
+test('every animation\'s pause control on /fixture-animation keeps its whole focus ring, which the preview cannot draw', async ({ page, browserName }) => {
+  // The seed's scenes, on Content's Image left and Card, Features' Illustrated cards and Split showcase, and Hero's
+  // Split (seed-fixture-content.php, fixture-animation-pauses.php).
+  await page.goto('/fixture-animation', { waitUntil: 'networkidle' });
+  const total = await page.locator('[data-fl-animation-control]').count();
+  expect(total).toBe(7);
+  const reached = new Set<number>();
+  const cuts: string[] = [];
+  for (let i = 0; i < 200 && reached.size < total; i++) {
+    await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+    const index = await page.evaluate(() => {
+      document.querySelector('[data-fl-h-focus-last]')?.removeAttribute('data-fl-h-focus-last');
+      const at = [...document.querySelectorAll('[data-fl-animation-control]')].indexOf(document.activeElement as Element);
+      if (at >= 0) document.activeElement!.setAttribute('data-fl-h-focus-last', '');
+      return at;
+    });
+    if (index < 0 || reached.has(index)) continue;
+    reached.add(index);
+    const cut = (await page.evaluate(cutIn, { selector: '[data-fl-h-focus-last]' })) as Cut | null;
+    if (cut !== null && cut.px > 0.5) cuts.push(`pause control ${index + 1}: outline cut ${cut.px}px by ${cut.by}`);
+  }
+  expect(reached.size).toBe(total);
+  expect(cuts).toEqual([]);
+});
+
+test('a ring\'s cut is read off the engine\'s own layout: at a clipping edge, in a rounded corner and at the screen\'s side, and not with room or past a box that does not hold it', async ({ page }) => {
+  // Each ring reaches 4 px past its 40 px box (2 px wide, 2 px out); a box's own corners are square.
+  await page.setContent(`<style>
+    body { margin: 0 }
+    .clip { position: relative; width: 200px; height: 120px; overflow: hidden; margin: 40px }
+    .ring { position: absolute; width: 40px; height: 40px; border-radius: 0; outline: 2px solid #000; outline-offset: 2px }
+  </style>
+  <div class="clip"><div class="ring" id="edge" style="right: 1px; top: 40px"></div></div>
+  <div class="clip"><div class="ring" id="room" style="right: 8px; top: 40px"></div></div>
+  <div class="clip" style="border-radius: 24px"><div class="ring" id="corner" style="right: 6px; bottom: 6px"></div></div>
+  <div class="ring" id="side" style="left: 0; top: 600px"></div>
+  <div style="position: relative; width: 300px; margin: 40px"><div style="overflow: hidden; width: 200px; height: 120px"><div class="ring" id="held" style="right: -2px; top: 40px"></div></div></div>`);
+  const cut = (id: string) => page.evaluate(cutIn, { selector: `#${id}` }) as Promise<Cut>;
+  // 4 px of reach, 1 px of room.
+  expect((await cut('edge')).px).toBeCloseTo(3, 1);
+  expect(await cut('room')).toEqual({ px: 0, by: null });
+  // 6 px of room on both edges clears a square box, not a 24 px corner: the ring's corner lies 2 px in from each edge.
+  expect((await cut('corner')).px).toBeCloseTo(Math.hypot(22, 22) - 24, 1);
+  expect(await cut('side')).toEqual({ px: 4, by: 'viewport' });
+  // An absolute element is held by its positioned box, not by the static one that clips between them.
+  expect(await cut('held')).toEqual({ px: 0, by: null });
 });
 
 /**
