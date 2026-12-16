@@ -154,6 +154,7 @@ return [
                                     'id' => 'menuIcon',
                                     'label' => 'Menu icon',
                                     'tag' => 'span',
+                                    'focusable' => true,
                                     'children' => [
                                         [
                                             'id' => 'menuIcon.drawing',

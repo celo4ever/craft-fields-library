@@ -989,6 +989,42 @@
                     "measure": null,
                     "rule": "layout.above",
                     "value": "relative"
+                },
+                {
+                    "breakpoint": "focus",
+                    "delta": null,
+                    "figma": null,
+                    "group": "outlineStyle",
+                    "measure": null,
+                    "rule": "keyboard.ring",
+                    "value": "solid"
+                },
+                {
+                    "breakpoint": "focus",
+                    "delta": null,
+                    "figma": null,
+                    "group": "outlineWidth",
+                    "measure": null,
+                    "rule": "keyboard.ring",
+                    "value": "medium"
+                },
+                {
+                    "breakpoint": "focus",
+                    "delta": null,
+                    "figma": null,
+                    "group": "outlineInset",
+                    "measure": null,
+                    "rule": "keyboard.ring",
+                    "value": "out-medium"
+                },
+                {
+                    "breakpoint": "focus",
+                    "delta": null,
+                    "figma": null,
+                    "group": "outlineColor",
+                    "measure": null,
+                    "rule": "keyboard.ring",
+                    "value": "ink-accent"
                 }
             ],
             "profile": "tag:div",
@@ -1001,6 +1037,18 @@
                 "gap": "space-12",
                 "imageWidth": "full",
                 "justifyContent": "center",
+                "outlineColor": {
+                    "focus": "ink-accent"
+                },
+                "outlineInset": {
+                    "focus": "out-medium"
+                },
+                "outlineStyle": {
+                    "focus": "solid"
+                },
+                "outlineWidth": {
+                    "focus": "medium"
+                },
                 "position": "relative"
             }
         },
@@ -1673,6 +1721,42 @@
                     "measure": null,
                     "rule": "video.slot",
                     "value": "Pause control"
+                },
+                {
+                    "breakpoint": "focus",
+                    "delta": null,
+                    "figma": null,
+                    "group": "outlineStyle",
+                    "measure": null,
+                    "rule": "keyboard.ring",
+                    "value": "solid"
+                },
+                {
+                    "breakpoint": "focus",
+                    "delta": null,
+                    "figma": null,
+                    "group": "outlineWidth",
+                    "measure": null,
+                    "rule": "keyboard.ring",
+                    "value": "medium"
+                },
+                {
+                    "breakpoint": "focus",
+                    "delta": null,
+                    "figma": null,
+                    "group": "outlineInset",
+                    "measure": null,
+                    "rule": "keyboard.ring",
+                    "value": "out-medium"
+                },
+                {
+                    "breakpoint": "focus",
+                    "delta": null,
+                    "figma": null,
+                    "group": "outlineColor",
+                    "measure": null,
+                    "rule": "keyboard.ring",
+                    "value": "ink-accent"
                 }
             ],
             "label": "Pause control",
@@ -1688,6 +1772,18 @@
                 "imageHeight": "10",
                 "imageWidth": "10",
                 "justifyContent": "center",
+                "outlineColor": {
+                    "focus": "ink-accent"
+                },
+                "outlineInset": {
+                    "focus": "out-medium"
+                },
+                "outlineStyle": {
+                    "focus": "solid"
+                },
+                "outlineWidth": {
+                    "focus": "medium"
+                },
                 "position": "absolute",
                 "right": "3",
                 "textColor": "white",
@@ -1734,6 +1830,42 @@
                     "measure": null,
                     "rule": "video.slot",
                     "value": "Play control"
+                },
+                {
+                    "breakpoint": "focus",
+                    "delta": null,
+                    "figma": null,
+                    "group": "outlineStyle",
+                    "measure": null,
+                    "rule": "keyboard.ring",
+                    "value": "solid"
+                },
+                {
+                    "breakpoint": "focus",
+                    "delta": null,
+                    "figma": null,
+                    "group": "outlineWidth",
+                    "measure": null,
+                    "rule": "keyboard.ring",
+                    "value": "medium"
+                },
+                {
+                    "breakpoint": "focus",
+                    "delta": null,
+                    "figma": null,
+                    "group": "outlineInset",
+                    "measure": null,
+                    "rule": "keyboard.ring",
+                    "value": "out-medium"
+                },
+                {
+                    "breakpoint": "focus",
+                    "delta": null,
+                    "figma": null,
+                    "group": "outlineColor",
+                    "measure": null,
+                    "rule": "keyboard.ring",
+                    "value": "ink-accent"
                 }
             ],
             "label": "Play control",
@@ -1750,6 +1882,18 @@
                 "insetAll": "0",
                 "justifyContent": "center",
                 "marginAll": "auto",
+                "outlineColor": {
+                    "focus": "ink-accent"
+                },
+                "outlineInset": {
+                    "focus": "out-medium"
+                },
+                "outlineStyle": {
+                    "focus": "solid"
+                },
+                "outlineWidth": {
+                    "focus": "medium"
+                },
                 "position": "absolute",
                 "textColor": "white",
                 "zIndex": "10"
