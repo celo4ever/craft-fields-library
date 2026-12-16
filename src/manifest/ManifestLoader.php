@@ -37,8 +37,9 @@ use celo4ever\fieldslibrary\manifest\fragments\VideoFragment;
 // offers it only while one of them is selected. A node shows or hides through its own visibility group;
 // 'hidden' marks the nodes a new preset starts hidden, and 'initial' gives the style values and extra tokens a
 // new preset starts with on a node (ComponentDefinition::initialSettings()), the look a template would
-// otherwise draw itself; its groups must be the node's, and its 'focusRing' ('outside' or 'inside') the focus ring of
-// a node a visitor can focus, from Registry::FOCUS_RING, so every manifest states the same ring once. 'item' marks
+// otherwise draw itself; its groups must be the node's, and its 'focusRing' ('outside' or 'inside', or 'media' or
+// 'media-inside' on a control over a photo, a video or a scene) the focus ring of a node a visitor can focus, from
+// Registry::focusRing(), so every manifest states the same ring once. 'item' marks
 // a node that hovers as one, a list's item or a card (P10): the nodes inside it may use the item hover, and the
 // renderer gives it system.itemGroup when they do. 'focusable' marks a node its template or runtime puts in the tab
 // order by a tabindex (a tab panel, a scroll area), which takes the focus look and the ring's groups as a button does. 'display' declares the layout its template always draws it with
@@ -886,8 +887,9 @@ final class ManifestLoader
     // Pre:  $allowed are the node's allowed groups; $ringState is the state its focus ring answers (ringState()), null
     //       when it draws none
     // Post: returns null for null, else ['style' => the style map in canonical form, 'extra' => the extra
-    //       tokens or null]: what a new preset starts with on the node, its focusRing's values set in $ringState;
-    //       records errors for a focusRing that is not a ring's name or is on a node that draws no ring
+    //       tokens or null], with 'focusRing' => its ring's name where it names one: what a new preset starts with on
+    //       the node, its focusRing's values (Registry::focusRing()) set in $ringState; records errors for a focusRing
+    //       that is not a ring's name or is on a node that draws no ring
     //       (invalid_value), a group the node does not allow (disallowed_group) and a value the registry rejects
     //       (invalid_value)
     private function initial(mixed $spec, array $allowed, ?string $ringState, string $path): ?array
@@ -904,12 +906,15 @@ final class ManifestLoader
             $style = [];
         }
         $ring = $spec['focusRing'] ?? null;
-        if ($ring !== null && (!is_string($ring) || !isset(Registry::FOCUS_RING[$ring]))) {
-            $this->error("{$path}.focusRing", 'invalid_value', "Expected 'outside' or 'inside'.");
+        $values = is_string($ring) ? Registry::focusRing($ring) : null;
+        if ($ring !== null && $values === null) {
+            $this->error("{$path}.focusRing", 'invalid_value', "Expected 'outside', 'inside', 'media' or 'media-inside'.");
+            $ring = null;
         } elseif ($ring !== null && $ringState === null) {
             $this->error("{$path}.focusRing", 'invalid_value', 'A focus ring is for a node a visitor can focus: a link, a button, a node marked focusable or a form option.');
-        } elseif ($ring !== null) {
-            foreach (Registry::FOCUS_RING[$ring] as $group => $value) {
+            $ring = null;
+        } elseif ($values !== null) {
+            foreach ($values as $group => $value) {
                 $own = $style[$group] ?? [];
                 $style[$group] = (is_array($own) ? $own : ['base' => $own]) + [$ringState => $value];
             }
@@ -933,7 +938,7 @@ final class ManifestLoader
         }
         $extra = $extra === null ? null : implode(' ', Compiler::splitTokens($extra));
 
-        return ['style' => $style, 'extra' => $extra === '' ? null : $extra];
+        return ['style' => $style, 'extra' => $extra === '' ? null : $extra] + ($ring === null ? [] : ['focusRing' => $ring]);
     }
 
     // Pre:  none

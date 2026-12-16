@@ -153,9 +153,15 @@ export interface ManifestNode {
   readonly hidden: boolean;
   /**
    * The style values and extra tokens a new preset starts with on the node: the look its template would
-   * otherwise draw itself (plugin schema 2.6.0). Absent in a manifest exported before it.
+   * otherwise draw itself (plugin schema 2.6.0). Absent in a manifest exported before it. `focusRing` names the focus
+   * ring the manifest declares for a node a visitor can focus, whose values `style` holds: the Brand's ring outside or
+   * inside its box, or the two-tone media ring of a control over a photo, a video or a scene (1.12.0).
    */
-  readonly initial?: { readonly style: Readonly<Record<string, StyleValue>>; readonly extra: string | null } | null;
+  readonly initial?: {
+    readonly style: Readonly<Record<string, StyleValue>>;
+    readonly extra: string | null;
+    readonly focusRing?: 'outside' | 'inside' | 'media' | 'media-inside';
+  } | null;
   readonly background: boolean;
   /** The node hovers as one, a list's item or a card (P10): the nodes inside it may use the item hover. */
   readonly item: boolean;

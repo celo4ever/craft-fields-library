@@ -205,6 +205,16 @@ php craft fields-library/presets/install
 
 The `--dry-run` option lists what it would do without writing anything, and `--json` prints it as JSON. An import whose Brand isn't the active one lists its presets as `inactive`, and they wait until its Brand is loaded.
 
+### `presets/keyboard-looks`
+
+The `presets/keyboard-looks` command gives the presets you made, and the shipped presets you edited, the keyboard looks the shipped presets have: the focus ring, the hover's look while an element has the keyboard focus, and a button's press. It adds only what a preset lacks and keeps every value you set:
+
+```bash
+php craft fields-library/presets/keyboard-looks
+```
+
+The `--dry-run` option lists each preset and the looks it would take, without writing anything. A line with `=` is an element that keeps a focus ring of its own. A line with `~` is the plugin's old `#1199ff` box-shadow ring, which the command replaces. It's the only value the command overwrites, so read those lines before you run it. The command leaves your imports, and the shipped presets you haven't changed, as they are. See [Give your own presets the keyboard looks](../presets/hover.md#give-your-own-presets-the-keyboard-looks).
+
 ### `presets/delete`
 
 The `presets/delete` command deletes one preset by its uid:

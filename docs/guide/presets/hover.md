@@ -51,6 +51,19 @@ A hover animation plays on the keyboard focus too.
 
 The shipped presets do this already: every button, link, tab, field, control and form option draws a 2 px ring in the ground's accent ink, 2 px outside it, or just inside it where an edge would clip it (in a row that scrolls sideways, in a popup and in the comparison table's scroll area), and takes its hover look on the focus. The ring appears at once, at its full size and in its colour: an outline's width and offset change at once in every state, and its colour fades only between two looks that aren't focus looks, such as an element's base and hover. A new preset starts with that ring on every element a visitor can focus. A button style also shrinks to 97 % while pressed.
 
+A control that sits over a photo, a video or an animation draws a ring in two tones instead: a black outline with a white band against it. No single colour shows on every pixel of a photo, but one of two tones that far apart always does. That ring is on a carousel's arrows, dots and pause button, a video's pause button, a background video's pause button and an animation's pause button. In a high-contrast mode the system drops the white band and keeps the outline.
+
+### Give your own presets the keyboard looks
+
+Presets that you made, and shipped presets that you edited, keep what you saved when you update the plugin. To give them the looks a shipped preset has now, run the `presets/keyboard-looks` command:
+
+```bash
+php craft fields-library/presets/keyboard-looks --dry-run
+php craft fields-library/presets/keyboard-looks
+```
+
+The command adds only the looks a preset lacks and keeps every value you set. An element that draws a focus ring of its own keeps that ring, and the dry run lists it with `=`. The one value the command replaces is the plugin's old ring, a box shadow in `#1199ff` that older versions wrote on carousel controls and pause buttons: the dry run lists each one it would replace with `~`. Run the dry run first and read those lines, because running the command is your consent to them. The command leaves the shipped presets you haven't changed to `presets/install`, and your imports to `figma/keyboard-looks`.
+
 ## Hover animations
 
 **Hover animation** adds an effect that no single property can make:

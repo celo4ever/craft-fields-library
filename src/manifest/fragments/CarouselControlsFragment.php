@@ -12,8 +12,8 @@ use celo4ever\fieldslibrary\manifest\InvalidParamException;
 // carousels always looked: white round arrows of 44 px over the picture, laid at its sides, the rotation control at its
 // bottom left corner, dots of 10 px under it, a quarter of their colour but the current slide's; or, for a carousel
 // that fills its parent ('fill'), the dots and the rotation control inside it, above its bottom edge. Each control
-// fades while it is pressed and while it is disabled (an end of the slides without loop), with the focus ring every
-// focusable element starts with (Registry::FOCUS_RING), on the stacking layer 'layer': the controls come before the track in the DOM, and the track the library moves
+// fades while it is pressed and while it is disabled (an end of the slides without loop), with the media ring of a
+// control over a picture (Registry::MEDIA_RING), on the stacking layer 'layer': the controls come before the track in the DOM, and the track the library moves
 // paints over what precedes it, so a control needs a layer of its own. The row of dots spans the carousel's width on that
 // layer, over the rotation control and the slide in the fill layout, so it lets a click through and only its dots take one.
 /** @internal */
@@ -73,7 +73,7 @@ final class CarouselControlsFragment implements Fragment
             throw new InvalidParamException('layer', 'Expected a zIndex value.');
         }
         $fill = $params['fill'];
-        $button = static fn (array $place): array => ['style' => self::BUTTON + $place + ['zIndex' => $params['layer']], 'focusRing' => 'outside'];
+        $button = static fn (array $place): array => ['style' => self::BUTTON + $place + ['zIndex' => $params['layer']], 'focusRing' => 'media'];
         $icon = static fn (string $node, string $label, array $style = []): array => ['id' => $node, 'label' => $label, 'tag' => 'svg', 'controls' => self::ICON_CONTROLS, 'initial' => ['style' => self::ICON + $style]];
         $control = static fn (string $node, string $label, array $place, array $icons): array => [
             'id' => $node, 'label' => $label, 'tag' => 'button', 'profile' => 'button', 'controls' => self::BUTTON_CONTROLS, 'initial' => $button($place), 'children' => $icons,
@@ -106,7 +106,7 @@ final class CarouselControlsFragment implements Fragment
                             'controls' => ['containerDisplay', 'placeItems', 'imageWidth', 'imageHeight', 'borderRadius', 'boxShadow', 'outlineStyle'],
                             'initial' => ['style' => [
                                 'containerDisplay' => 'grid', 'size' => '6', 'cursor' => 'pointer', 'placeItems' => 'center', 'borderRadius' => 'full', 'pointerEvents' => 'auto',
-                            ], 'focusRing' => 'outside'],
+                            ], 'focusRing' => 'media'],
                             'children' => [
                                 [
                                     'id' => "{$id}.dot",

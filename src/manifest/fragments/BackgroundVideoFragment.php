@@ -9,8 +9,8 @@ use celo4ever\fieldslibrary\manifest\Fragment;
 // layer: it fills the node that holds it, behind its children (that node's stacking context), and lets clicks through.
 // The entry's background image is drawn there too, as an <img>, where that node covers its box with it once
 // (NodeClasses::bgLayer(), docs/specs/PERFORMANCE.md §4).
-// '$id.pause' is the pause control WCAG 2.2.2 asks for, dark and round at the bottom-right corner, with the focus ring
-// every focusable element starts with, its 'focusRing' ('inside' where the block's edges may be the screen's), and
+// '$id.pause' is the pause control WCAG 2.2.2 asks for, dark and round at the bottom-right corner, over the video, so
+// with the media ring (Registry::MEDIA_RING), its 'focusRing' ('media-inside' where the block's edges may be the screen's), and
 // '$id.pauseIcon' and '$id.resumeIcon' its icons, which show by the mark the runtime sets on a pressed control
 // (data-fl-paused).
 /** @internal */
@@ -35,11 +35,11 @@ final class BackgroundVideoFragment implements Fragment
     }
 
     // Pre:  none
-    // Post: returns the parameter defaults: the pause control's ring outside it
+    // Post: returns the parameter defaults: the pause control's media ring outside it
     public static function params(): array
     {
         return [
-            'focusRing' => 'outside',   // the pause control's focus ring (Registry::FOCUS_RING)
+            'focusRing' => 'media',     // the pause control's focus ring (Registry::MEDIA_RING_NAMES)
         ];
     }
 

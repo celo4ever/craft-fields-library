@@ -150,7 +150,10 @@
                         "focus": "medium"
                     },
                     "outlineColor": {
-                        "focus": "ink-accent"
+                        "focus": "black"
+                    },
+                    "boxShadow": {
+                        "focus": "inset_0px_0px_0px_4px_#ffffff"
                     }
                 }
             },

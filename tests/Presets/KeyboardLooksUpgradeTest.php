@@ -1,0 +1,158 @@
+<?php
+
+use celo4ever\fieldslibrary\controls\Registry;
+use celo4ever\fieldslibrary\presets\KeyboardLooksUpgrade;
+use celo4ever\fieldslibrary\presets\Preset;
+use celo4ever\fieldslibrary\presets\ShippedPresets;
+use celo4ever\fieldslibrary\tests\Presets\Support\Harness;
+
+// presets/keyboard-looks: a site's own presets, and the shipped ones it edited, take the keyboard looks the
+// shipped presets have, only where they set nothing; the box-shadow ring the library itself wrote before 1.10.0 is the
+// one value it replaces.
+
+/**
+ * @pre $ring is a side of Registry::MEDIA_RING or FOCUS_RING, as $rings names it.
+ * @post Returns that ring as a node's style holds it under Focus.
+ */
+function fl_klu_ring(array $rings, string $side): array
+{
+    return array_map(static fn (string $value): array => ['focus' => $value], $rings[$side]);
+}
+
+/**
+ * @pre the harness stores a preset with $uid.
+ * @post Returns its nodes' stored styles.
+ */
+function fl_klu_styles(Harness $h, string $uid): array
+{
+    return array_map(static fn (array $node): array => $node['style'] ?? [], $h->manager()->byUid($uid)->settings['nodes'] ?? []);
+}
+
+/**
+ * @pre $run is KeyboardLooksUpgrade::run()'s; $uid one of its presets.
+ * @post Returns that preset's item.
+ */
+function fl_klu_item(array $run, string $uid): array
+{
+    return array_values(array_filter($run['items'], static fn (array $item): bool => $item['uid'] === $uid))[0];
+}
+
+it("replaces the library's old ring of a carousel's arrow with the media ring, keeps a ring the site drew, and adds the hover's twin", function () {
+    $h = Harness::real();
+    $own = $h->create('carousel', 'default', 'mine', ['nodes' => [
+        'controls.prev' => ['style' => ['bgColor' => ['base' => 'white/75', 'hover' => 'white'], 'boxShadow' => ['focus' => '0px_0px_0px_5px_#1199ff'], 'outlineStyle' => ['focus' => 'none']]],
+        'controls.next' => ['style' => ['bgColor' => ['base' => 'white/75', 'hover' => 'white'], 'outlineStyle' => ['focus' => 'dashed'], 'outlineColor' => ['focus' => 'white']]],
+    ]], 'Mine')->preset;
+    $run = KeyboardLooksUpgrade::run($h->manager(), false);
+    $item = fl_klu_item($run, $own->uid);
+    $styles = fl_klu_styles($h, $own->uid);
+
+    expect($item['status'])->toBe(KeyboardLooksUpgrade::ADDS)
+        ->and($styles['controls.prev'])->toMatchArray(['bgColor' => ['base' => 'white/75', 'hover' => 'white', 'focus' => 'white']] + fl_klu_ring(Registry::MEDIA_RING, 'outside'))
+        ->and($styles['controls.next'])->toEqual(['bgColor' => ['base' => 'white/75', 'hover' => 'white', 'focus' => 'white'], 'outlineStyle' => ['focus' => 'dashed'], 'outlineColor' => ['focus' => 'white']])
+        // A control the preset left with no look of its own takes the whole media ring.
+        ->and($styles['controls.dotButton'])->toMatchArray(fl_klu_ring(Registry::MEDIA_RING, 'outside'))
+        ->and(array_values(array_filter($item['looks'], static fn (array $look): bool => $look[0] !== '+')))->toBe([
+            ['~', 'controls.prev', '0px_0px_0px_5px_#1199ff'],
+            ['=', 'controls.next'],
+        ]);
+});
+
+it("replaces only the library's exact old ring, with the Brand's ring where the control sits on the page", function () {
+    $h = Harness::real();
+    $legacy = $h->create('brands', 'scroll', 'legacy', ['nodes' => ['marquee.pause' => ['style' => ['boxShadow' => ['focus' => '0px_0px_0px_3px_#1199ff'], 'outlineStyle' => ['focus' => 'none']]]]], 'Legacy')->preset;
+    $wider = $h->create('brands', 'scroll', 'wider', ['nodes' => ['marquee.pause' => ['style' => ['boxShadow' => ['focus' => '0px_0px_0px_4px_#1199ff'], 'outlineStyle' => ['focus' => 'none']]]]], 'Wider')->preset;
+    $run = KeyboardLooksUpgrade::run($h->manager(), false);
+
+    expect(fl_klu_styles($h, $legacy->uid)['marquee.pause'])->toMatchArray(fl_klu_ring(Registry::FOCUS_RING, 'outside'))
+        ->and(fl_klu_styles($h, $legacy->uid)['marquee.pause'])->not->toHaveKey('boxShadow')
+        ->and(fl_klu_styles($h, $wider->uid)['marquee.pause'])->toMatchArray(['boxShadow' => ['focus' => '0px_0px_0px_4px_#1199ff'], 'outlineStyle' => ['focus' => 'none']])
+        ->and(fl_klu_styles($h, $wider->uid)['marquee.pause'])->not->toHaveKey('outlineColor')
+        ->and(fl_klu_item($run, $legacy->uid)['looks'][0])->toBe(['~', 'marquee.pause', '0px_0px_0px_3px_#1199ff'])
+        ->and(array_filter(fl_klu_item($run, $wider->uid)['looks'], static fn (array $look): bool => $look[0] === '='))->toBe([['=', 'marquee.pause']]);
+});
+
+it('takes a shipped preset the site edited, and leaves an unedited one to presets/install and an import to its own commands', function () {
+    $h = Harness::real();
+    $h->manager()->install(ShippedPresets::loadDirs([Harness::shippedComponentsDir() . '/carousel']));
+    $edited = array_values(array_filter($h->manager()->all('carousel'), static fn (Preset $p): bool => $p->handle === 'standard'))[0];
+    $untouched = array_values(array_filter($h->manager()->all('carousel'), static fn (Preset $p): bool => $p->handle === 'minimal'))[0];
+    $nodes = $edited->settings['nodes'];
+    foreach ([...Registry::FOCUS_RING_GROUPS, 'boxShadow'] as $group) {
+        unset($nodes['controls.prev']['style'][$group]);
+    }
+    $nodes['controls.prev']['style']['textColor'] = 'neutral-700';
+    $h->manager()->save($edited->with(['settings' => ['nodes' => $nodes] + $edited->settings]), 'Edit in the editor');
+    $import = $h->create('carousel', 'default', 'imported', ['nodes' => ['controls.prev' => ['style' => ['boxShadow' => ['focus' => '0px_0px_0px_5px_#1199ff'], 'outlineStyle' => ['focus' => 'none']]]]], 'Imported', Preset::SOURCE_IMPORT)->preset;
+    $writes = count($h->config->writes);
+    $run = KeyboardLooksUpgrade::run($h->manager(), false);
+    $item = fl_klu_item($run, $edited->uid);
+
+    expect($item['status'])->toBe(KeyboardLooksUpgrade::ADDS)
+        ->and(array_unique(array_column($item['looks'], 1)))->toBe(['controls.prev'])
+        ->and(fl_klu_styles($h, $edited->uid)['controls.prev'])->toMatchArray(['textColor' => 'neutral-700'] + fl_klu_ring(Registry::MEDIA_RING, 'outside'))
+        ->and($h->manager()->byUid($edited->uid)->isModified())->toBeTrue()
+        ->and(fl_klu_item($run, $untouched->uid)['status'])->toBe(KeyboardLooksUpgrade::SHIPPED)
+        ->and(fl_klu_item($run, $import->uid)['status'])->toBe(KeyboardLooksUpgrade::IMPORTED)
+        ->and(fl_klu_styles($h, $import->uid))->toBe(['controls.prev' => ['boxShadow' => ['focus' => '0px_0px_0px_5px_#1199ff'], 'outlineStyle' => ['focus' => 'none']]])
+        ->and(count($h->config->writes))->toBe($writes + 1);
+});
+
+it('adds nothing and saves nothing when it runs again', function () {
+    $h = Harness::real();
+    $own = $h->create('carousel', 'default', 'mine', ['nodes' => ['controls.prev' => ['style' => ['boxShadow' => ['focus' => '0px_0px_0px_5px_#1199ff'], 'outlineStyle' => ['focus' => 'none']]]]], 'Mine')->preset;
+    KeyboardLooksUpgrade::run($h->manager(), false);
+    $first = $h->manager()->byUid($own->uid);
+    $writes = count($h->config->writes);
+    $again = KeyboardLooksUpgrade::run($h->manager(), false);
+
+    expect(fl_klu_item($again, $own->uid)['status'])->toBe(KeyboardLooksUpgrade::COMPLETE)
+        // The ring the run gave is the library's, not one the preset keeps as its own.
+        ->and(fl_klu_item($again, $own->uid)['looks'])->toBe([])
+        ->and(count($h->config->writes))->toBe($writes)
+        ->and($h->manager()->byUid($own->uid)->settings)->toBe($first->settings);
+});
+
+it('writes nothing while admin changes are off, and its dry run lists the lines the run that writes them prints', function () {
+    $h = Harness::real();
+    $own = $h->create('brands', 'scroll', 'legacy', ['nodes' => ['marquee.pause' => ['style' => ['boxShadow' => ['focus' => '0px_0px_0px_3px_#1199ff'], 'outlineStyle' => ['focus' => 'none']]]]], 'Legacy')->preset;
+    $writes = count($h->config->writes);
+    $config = $h->config->values;
+    $dry = KeyboardLooksUpgrade::run($h->manager(), true);
+    $h->canEdit = false;
+    $refused = KeyboardLooksUpgrade::run($h->manager(), false);
+    $h->canEdit = true;
+    $real = KeyboardLooksUpgrade::run($h->manager(), false);
+
+    expect($refused)->toBe(['readOnly' => true, 'items' => []])
+        ->and($dry['readOnly'])->toBeFalse()
+        ->and(KeyboardLooksUpgrade::lines($dry['items']))->toBe(KeyboardLooksUpgrade::lines($real['items']))
+        ->and(fl_klu_item($dry, $own->uid)['status'])->toBe(KeyboardLooksUpgrade::ADDS)
+        ->and(count($h->config->writes))->toBe($writes + 1)
+        ->and($config)->not->toBe($h->config->values);
+});
+
+it('prints each preset with what it replaces, takes and keeps, then the totals', function () {
+    $item = static fn (string $status, array $looks = []): array => ['uid' => 'u-' . $status, 'component' => 'carousel', 'handle' => $status, 'name' => ucfirst($status), 'status' => $status, 'looks' => $looks, 'errors' => []];
+    $lines = KeyboardLooksUpgrade::lines([
+        $item(KeyboardLooksUpgrade::ADDS, [['~', 'controls.prev', '0px_0px_0px_5px_#1199ff'], ['+', 'controls.prev', 'outlineColor', 'focus', 'black'], ['=', 'controls.next']]),
+        $item(KeyboardLooksUpgrade::COMPLETE, [['=', 'controls.next']]),
+        $item(KeyboardLooksUpgrade::SHIPPED),
+        $item(KeyboardLooksUpgrade::IMPORTED),
+        ['errors' => ['Invalid value.']] + $item(KeyboardLooksUpgrade::ERROR, [['+', 'controls.prev', 'outlineColor', 'focus', 'black']]),
+    ]);
+
+    expect($lines)->toBe([
+        '  carousel/adds  “Adds”  u-adds  takes 1 keyboard look(s):',
+        "    ~ controls.prev  replaces the library's old ring 0px_0px_0px_5px_#1199ff",
+        '    + controls.prev  outlineColor  focus  black',
+        '    = controls.next  keeps its own focus ring',
+        '  carousel/complete  “Complete”  u-complete  has every keyboard look',
+        '    = controls.next  keeps its own focus ring',
+        '  carousel/shipped  “Shipped”  u-shipped  left as it is: presets/install updates it',
+        '  carousel/imported  “Imported”  u-imported  left as it is: an import, which figma/keyboard-looks or importing it again updates',
+        '  carousel/error  “Error”  u-error  not saved: Invalid value.',
+        '    + controls.prev  outlineColor  focus  black',
+        "  1 take looks (1 replacing the library's old ring), 1 have them, 1 left to presets/install, 1 import left as it is, 1 not saved",
+    ]);
+});

@@ -84,10 +84,11 @@ it('gives a stored preset what a new preset starts with, and runs as the 2.24.0 
             foreach ($slots as $slot) {
                 foreach (AnimationSlotsUpgrade::NODES as $suffix => $values) {
                     // The pause control's transition takes the Brand's timing since 1.10.0, and its focus the ring every
-                    // focusable element starts with in place of a box-shadow ring: shipped design changes no upgrade makes.
+                    // focusable element starts with in place of a box-shadow ring, the media ring over the scene since
+                    // 1.12.0: shipped design changes no upgrade makes.
                     if ($suffix === 'animation.pause') {
                         unset($values['style']['boxShadow']);
-                        $ring = array_map(static fn (string $value): array => ['focus' => $value], Registry::FOCUS_RING['outside']);
+                        $ring = array_map(static fn (string $value): array => ['focus' => $value], Registry::MEDIA_RING['outside']);
                         $values['style'] = array_replace($values['style'], ['transition' => 'auto', 'transitionDuration' => 'fast', 'transitionEase' => 'brand-out'], $ring);
                     }
                     expect($initial["{$slot}.{$suffix}"] ?? null)->toEqual($values, "{$component}/{$variant}/{$slot}.{$suffix}");

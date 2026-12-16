@@ -23770,7 +23770,32 @@
             "animates": [
                 "box-shadow"
             ],
-            "animatesIn": null,
+            "animatesIn": [
+                "hover",
+                "itemHover",
+                "groupHover",
+                "styleHover",
+                "active",
+                "activeTab",
+                "invalid",
+                "fieldInvalid",
+                "disabled",
+                "pressed",
+                "currentSlide",
+                "expanded",
+                "inExpanded",
+                "closed",
+                "starting",
+                "paused",
+                "inPaused",
+                "scrolled",
+                "scrollHidden",
+                "stuck",
+                "inStuck",
+                "ended",
+                "inEnded",
+                "current"
+            ],
             "appearance": false,
             "boxModel": null,
             "custom": {
@@ -46564,7 +46589,7 @@
             "widget": "pills"
         }
     },
-    "hash": "dcadb885006bf85d08aacd80876d8060a0a7026b",
+    "hash": "24405021a680a8c5bc46d729647a768932418917",
     "order": [
         "textStyle",
         "textSize",

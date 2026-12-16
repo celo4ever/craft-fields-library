@@ -170,7 +170,7 @@ return [
                                         ['id' => 'closeIcon', 'label' => 'Close icon', 'tag' => 'svg', 'controls' => ['containerDisplay', 'textColor', 'opacity', 'size', 'svgFill'], 'initial' => ['style' => ['size' => '4', 'svgFill' => 'current']]],
                                     ],
                                 ],
-                                ['use' => 'backgroundVideo', 'id' => 'bgVideo', 'focusRing' => 'inside'],
+                                ['use' => 'backgroundVideo', 'id' => 'bgVideo', 'focusRing' => 'media-inside'],
                                 ['use' => 'heading', 'id' => 'heading', 'label' => 'Titles'],
                                 ['id' => 'modules', 'label' => 'Modules', 'tag' => 'div'],
                             ],
