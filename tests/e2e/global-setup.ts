@@ -3,7 +3,7 @@ import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, firefox, webkit, type BrowserType, type FullConfig } from '@playwright/test';
-import { retryNetworkChange } from './network-change';
+import { gotoFresh, retryNetworkChange } from './network-change';
 import { siteRoot, siteUrl } from './site';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -21,20 +21,25 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
   const user = process.env.FL_E2E_USER ?? 'admin';
   mkdirSync(resolve(here, '.auth'), { recursive: true });
   for (const project of config.projects) {
-    const output = execFileSync('ddev', ['craft', 'users/impersonate', user], { cwd: siteRoot, encoding: 'utf8' });
-    const url = output.match(/https?:\/\/\S+/)?.[0];
-    if (!url) {
-      throw new Error(`No impersonation URL in: ${output}`);
-    }
     const baseURL = project.use.baseURL ?? siteUrl;
+    // Each call a new impersonation URL: Craft deletes its token once used, so a retry takes a new one.
+    const impersonation = (): string => {
+      const output = execFileSync('ddev', ['craft', 'users/impersonate', user], { cwd: siteRoot, encoding: 'utf8' });
+      const url = output.match(/https?:\/\/\S+/)?.[0];
+      if (!url) {
+        throw new Error(`No impersonation URL in: ${output}`);
+      }
+      return url.replace(/^https?:\/\/[^/]+/, baseURL);
+    };
     const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = project.use;
     const browser = await ENGINES[project.use.browserName ?? 'chromium'].launch();
     const context = await browser.newContext({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch, ignoreHTTPSErrors: true, baseURL });
     const page = await context.newPage();
     // A run's sign-in lost to the host's network change would lose the whole run: its retry is printed in the run's
     // log, which scripts/release-suite.sh lists with the specs' own.
-    retryNetworkChange(page, (event) => console.log(`environment, global setup in ${project.name}: ${event}`));
-    await page.goto(url.replace(/^https?:\/\/[^/]+/, baseURL));
+    const record = (event: string) => console.log(`environment, global setup in ${project.name}: ${event}`);
+    retryNetworkChange(page, record);
+    await gotoFresh(page, impersonation, 'the impersonation URL', record);
     await page.goto('/admin/dashboard');
     if (page.url().includes('/login')) {
       throw new Error(`Impersonation did not log ${project.name} in`);

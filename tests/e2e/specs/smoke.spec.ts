@@ -1,9 +1,13 @@
 import { watchConsole } from '../console-errors';
 import {
+  clickToNavigate,
+  gotoFresh,
   retriesNetworkChange,
   retryNetworkChange,
   retryNetworkChanges,
   settleFailedNavigation,
+  type Clicking,
+  type NavigationRequest,
 } from '../network-change';
 import { expect, serveRemoteCopies, test } from '../test';
 
@@ -53,6 +57,132 @@ function roamingPage(...failures: Error[]) {
   };
   return { calls, page };
 }
+
+const EDITOR = 'https://fields-library-e2e.ddev.site/admin/fields-library/structure/hero';
+
+/**
+ * @pre failed is the navigation a click starts and how it fails, or null when it loads; failures are the errors the
+ *      page's later gotos throw, in order.
+ * @post Returns a Chromium page whose click's navigation loads or fails so, and the list of the clicks, navigations and
+ *       waits for the browser's error page it was asked for.
+ */
+function clickingPage(failed: { method: string; errorText: string } | null, ...failures: Error[]) {
+  const calls: string[] = [];
+  const main = {};
+  const request: NavigationRequest | null = failed && {
+    isNavigationRequest: () => true,
+    frame: () => main,
+    method: () => failed.method,
+    url: () => EDITOR,
+    failure: () => ({ errorText: failed.errorText }),
+  };
+  const never = new Promise<never>(() => {});
+  const waitForEvent = ((event: string, options?: { predicate: (request: NavigationRequest) => boolean }) => {
+    if (event === 'framenavigated') {
+      calls.push('wait for the error page');
+      return Promise.resolve();
+    }
+    if (event === 'load') {
+      return request ? never : Promise.resolve();
+    }
+    return request && options?.predicate(request) ? Promise.resolve(request) : never;
+  }) as Clicking['waitForEvent'];
+  const page = {
+    goto: async (url: string) => {
+      calls.push(`goto ${url}`);
+      const failure = failures.shift();
+      if (failure) {
+        throw failure;
+      }
+      return null;
+    },
+    reload: async () => null,
+    url: () => EDITOR,
+    mainFrame: () => main,
+    waitForEvent,
+    context: () => contextOf('chromium'),
+  };
+  const click = async () => {
+    calls.push('click');
+  };
+  return { calls, click, page };
+}
+
+test.describe('a click\'s navigation the host\'s network change aborts', () => {
+  test('loads without a retry', async () => {
+    const { calls, click, page } = clickingPage(null);
+    const events: string[] = [];
+
+    await clickToNavigate(page, click, (event) => events.push(event));
+
+    expect(calls).toEqual(['click']);
+    expect(events).toEqual([]);
+  });
+
+  test('is taken again once when it was a GET, after the browser\'s error page, and recorded', async () => {
+    const { calls, click, page } = clickingPage({ method: 'GET', errorText: 'net::ERR_NETWORK_CHANGED' });
+    const events: string[] = [];
+
+    await clickToNavigate(page, click, (event) => events.push(event));
+
+    expect(calls).toEqual(['click', 'wait for the error page', `goto ${EDITOR}`]);
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatch(/^net::ERR_NETWORK_CHANGED on \/admin\/fields-library\/structure\/hero at \d\d:\d\d:\d\d: the GET a click started was taken again once$/);
+  });
+
+  test('is never taken again when it was a POST', async () => {
+    const { calls, click, page } = clickingPage({ method: 'POST', errorText: 'net::ERR_NETWORK_CHANGED' });
+    const events: string[] = [];
+
+    await expect(clickToNavigate(page, click, (event) => events.push(event))).rejects.toThrow(`The POST navigation to ${EDITOR} a click started failed: net::ERR_NETWORK_CHANGED`);
+
+    expect(calls).toEqual(['click']);
+    expect(events).toEqual([]);
+  });
+
+  test('throws another failure untouched', async () => {
+    const { calls, click, page } = clickingPage({ method: 'GET', errorText: 'net::ERR_CONNECTION_REFUSED' });
+
+    await expect(clickToNavigate(page, click, () => {})).rejects.toThrow('net::ERR_CONNECTION_REFUSED');
+
+    expect(calls).toEqual(['click']);
+  });
+
+  test('fails when its second navigation meets a network change too, on a page that retries its own', async () => {
+    const { calls, click, page } = clickingPage({ method: 'GET', errorText: 'net::ERR_NETWORK_CHANGED' }, new Error(`page.goto: ${ROAM}`));
+    const events: string[] = [];
+    retryNetworkChange(page, (event) => events.push(event));
+
+    await expect(clickToNavigate(page, click, (event) => events.push(event))).rejects.toThrow('net::ERR_NETWORK_CHANGED');
+
+    expect(calls).toEqual(['click', 'wait for the error page', `goto ${EDITOR}`]);
+    expect(events).toHaveLength(1);
+  });
+});
+
+test.describe('a single-use URL\'s navigation the host\'s network change aborts', () => {
+  test('is taken again once with a new URL, on a page that retries its own', async () => {
+    const { calls, page } = roamingPage(new Error(`page.goto: ${ROAM}`));
+    const tokens = ['/impersonate?token=1', '/impersonate?token=2'];
+    const events: string[] = [];
+    retryNetworkChange(page, () => {});
+
+    await gotoFresh(page, () => tokens.shift() ?? '', 'the impersonation URL', (event) => events.push(event));
+
+    expect(calls).toEqual(['goto /impersonate?token=1', 'wait for the error page', 'goto /impersonate?token=2']);
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatch(/^net::ERR_NETWORK_CHANGED on the impersonation URL at \d\d:\d\d:\d\d: the navigation was retried once$/);
+  });
+
+  test('fails when the new URL meets a network change too', async () => {
+    const { calls, page } = roamingPage(new Error(`page.goto: ${ROAM}`), new Error(`page.goto: ${ROAM}`));
+    const tokens = ['/impersonate?token=1', '/impersonate?token=2'];
+
+    await expect(gotoFresh(page, () => tokens.shift() ?? '', 'the impersonation URL', () => {})).rejects.toThrow('net::ERR_NETWORK_CHANGED');
+
+    expect(calls).toEqual(['goto /impersonate?token=1', 'wait for the error page', 'goto /impersonate?token=2']);
+  });
+});
 
 test.describe('a navigation the host\'s network change aborts', () => {
   test('is retried once by goto, after the browser\'s error page, and recorded', async () => {
