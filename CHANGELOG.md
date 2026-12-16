@@ -2,7 +2,7 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
-## Unreleased
+## 1.11.0 - 2026-12-16
 
 ### Added
 - **The `figma-prepare` skill reads a design's prototype and its text styles with two tested blocks, `listMotion` and `listType`,** so its notes to the designer come from what the file declares. `listMotion` lists every action of the prototype with its trigger, where it goes, the variant properties it changes, its role (a hover, a press, a change of state, a popup or a page change) and its timing. `listType` lists each text style's size, line height and letter spacing per Font Size mode, and which ones the headings use. `skills/install` updates a copy you haven't edited.
