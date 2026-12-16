@@ -4164,7 +4164,7 @@ describe('video slots (C17)', function () use ($text) {
         $button = fl_fg_node('FRAME', 'Play button', ['layoutMode' => 'VERTICAL', 'layoutGrow' => 1, 'layoutAlign' => 'STRETCH', 'primaryAxisAlignItems' => 'CENTER', 'counterAxisAlignItems' => 'CENTER'] + $plays($video['id']), [
             fl_fg_node('ELLIPSE', 'Play', ['fills' => [['type' => 'SOLID', 'color' => ['r' => 1, 'g' => 1, 'b' => 1, 'a' => 1]]]], [], [296, 156, 48, 48]),
         ], [0, 0, 640, 360]);
-        [$nodes, $content, $files, , $styles] = $plan([fl_fg_node('FRAME', 'Player', ['layoutMode' => 'VERTICAL', 'clipsContent' => true], [$video, $button], [0, 0, 640, 360])]);
+        [$nodes, $content, $files, , $styles] = $plan([fl_fg_node('FRAME', 'Player', ['layoutMode' => 'VERTICAL', 'clipsContent' => true, 'cornerRadius' => 16], [$video, $button], [0, 0, 640, 360])]);
         $template = $files['templates/default.twig'];
 
         expect($nodes['video']['video'])->toBe(['mode' => 'player'])
@@ -4188,8 +4188,11 @@ describe('video slots (C17)', function () use ($text) {
         expect(array_keys($library->get('teaser')->props()))->toContain('video', 'videoPoster', 'videoCaptions', 'videoMode', 'videoLink')
             ->and($library->get('teaser')->props()['videoLink'])->toMatchArray(['type' => 'embed', 'source' => 'videoLink', 'placeholder' => ''])
             ->and($library->validate('teaser', 'default', $preset['settings'])->errors())->toBe([])
-            // The play control is a <button>: it takes the library's ring.
-            ->and($preset['settings']['nodes']['playButton']['style']['outlineStyle'] ?? null)->toBe(['focus' => 'solid']);
+            // The play control is a <button>: it takes the library's ring, inside, since it fills the player, whose
+            // rounded clip would cut a ring drawn outside it.
+            ->and($preset['settings']['nodes']['player']['style']['overflow'] ?? null)->toBe('hidden')
+            ->and($preset['settings']['nodes']['playButton']['style']['outlineStyle'] ?? null)->toBe(['focus' => 'solid'])
+            ->and($preset['settings']['nodes']['playButton']['style']['outlineInset'] ?? null)->toBe(['focus' => 'medium']);
     });
 
     it('makes a layer marked #video a loop, its own node the video', function () use ($image, $plan) {

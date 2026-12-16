@@ -99,7 +99,7 @@
                         "focus": "ink-accent"
                     },
                     "outlineInset": {
-                        "focus": "out-medium"
+                        "focus": "medium"
                     },
                     "outlineStyle": {
                         "focus": "solid"

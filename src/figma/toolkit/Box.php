@@ -25,6 +25,13 @@ final class Box
             || $box['x'] + $box['w'] > $frame['x'] + $frame['w'] + self::SLACK || $box['y'] + $box['h'] > $frame['y'] + $frame['h'] + self::SLACK;
     }
 
+    // Pre:  $box and $frame are boxes {x, y, w, h}
+    // Post: returns how far each edge of $box lies inside $frame's, [top, right, bottom, left] in px (negative past it)
+    public static function gaps(array $box, array $frame): array
+    {
+        return [$box['y'] - $frame['y'], $frame['x'] + $frame['w'] - $box['x'] - $box['w'], $frame['y'] + $frame['h'] - $box['y'] - $box['h'], $box['x'] - $frame['x']];
+    }
+
     // Pre:  $box lies within $frame (outside() is false); $radius are $frame's corner radii and $own $box's, each
     //       [tl, tr, br, bl] in px; $corners the indices of the corners $box paints (all, by default)
     // Post: returns whether $box reaches more than SLACK past one of $frame's rounded corners it paints: the point

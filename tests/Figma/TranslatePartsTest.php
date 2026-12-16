@@ -264,6 +264,32 @@ describe('keyboard looks (Keyboard)', function () {
             ->and($out['cta']['decisions'])->toBe([['breakpoint' => 'lg:itemFocus', 'group' => 'stateRefs', 'value' => 'uid-light', 'rule' => 'keyboard.twin', 'figma' => null, 'measure' => null, 'delta' => null]]);
     });
 
+    it('rings inside a node that reaches an edge of a box that clips, whose clip would cut its ring outside, along the axes the box clips', function () use ($structure, $translated, $ring) {
+        $box = static fn (float $x, float $y, float $w, float $h): array => ['box' => ['x' => $x, 'y' => $y, 'w' => $w, 'h' => $h]];
+        // home-teaser's play control fills its player, which clips its rounded corners (expected/styles.json).
+        $byId = array_column([
+            $structure('section', null, 'container', 'section', ['size' => ['base' => $box(0, 0, 390, 600), 'lg' => $box(0, 0, 1440, 900)]]),
+            $structure('player', 'section', 'container', 'div', ['size' => ['base' => $box(24, 301, 342, 192.38), 'lg' => $box(154, 413, 760, 427.5)]]),
+            $structure('playButton', 'player', 'container', 'div', ['play' => ['video' => 'video'], 'size' => ['base' => $box(24, 301, 342, 192.38), 'lg' => $box(154, 413, 760, 427.5)]]),
+            $structure('badge', 'player', 'container', 'div', ['href' => 'link', 'size' => ['base' => $box(32, 309, 60, 24), 'lg' => $box(162, 421, 60, 24)]]),
+            $structure('row', 'section', 'container', 'div', ['size' => ['base' => $box(0, 520, 390, 80)]]),
+            $structure('rowLink', 'row', 'container', 'div', ['href' => 'link', 'size' => ['base' => $box(8, 520, 100, 40)]]),
+        ], null, 'id');
+        $out = Keyboard::apply(fl_fg_figma_registry(), [
+            'section' => $translated('tag:div', []),
+            'player' => $translated('tag:div', ['borderRadius' => 'radius-10', 'overflow' => 'hidden']),
+            'playButton' => $translated('tag:div', []),
+            'badge' => $translated('tag:div', []),
+            'row' => $translated('tag:div', ['overflowX' => 'hidden']),
+            'rowLink' => $translated('tag:div', []),
+        ], $byId);
+
+        expect($out['playButton']['style'])->toBe($ring('medium'))
+            ->and($out['badge']['style'])->toBe($ring('out-medium'))
+            // The row clips sideways only, and the link reaches its top edge alone.
+            ->and($out['rowLink']['style'])->toBe($ring('out-medium'));
+    });
+
     it('gives a part named after its node the ring by its own element, its node holding it', function () use ($structure, $translated, $ring) {
         $byId = array_column([$structure('section', null, 'container', 'section'), $structure('photo', 'section', 'image', 'img')], null, 'id');
         $out = Keyboard::apply(fl_fg_figma_registry(), [
@@ -304,6 +330,10 @@ describe('boxes (Box)', function () {
         expect(Box::outside(['x' => -0.9, 'y' => 0.0, 'w' => 101.8, 'h' => 50.9], $frame))->toBeFalse()
             ->and(Box::outside(['x' => -1.1, 'y' => 0.0, 'w' => 10.0, 'h' => 10.0], $frame))->toBeTrue()
             ->and(Box::outside(['x' => 50.0, 'y' => 45.0, 'w' => 10.0, 'h' => 6.5], $frame))->toBeTrue();
+    });
+
+    it('measures how far each edge of a box lies inside another\'s, negative past it', function () {
+        expect(Box::gaps(['x' => 8.0, 'y' => 0.0, 'w' => 100.0, 'h' => 40.0], ['x' => 0.0, 'y' => 0.0, 'w' => 390.0, 'h' => 30.0]))->toBe([0.0, 282.0, -10.0, 8.0]);
     });
 
     it('calls a box past a rounded corner when it reaches into the corner\'s cut, unless it is rounded as much there', function () {
