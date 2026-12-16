@@ -85,7 +85,7 @@ php craft fields-library/presets/install
 npm run build
 ```
 
-The `craft up` command runs the plugin's migrations, which bring your stored presets up to the new version and, when an update needs it, the preset files of your own components and imports in `fields-library/components/` too. The `presets/install` command then adds the new presets and updates the shipped ones you haven't changed. A shipped preset you edited is never overwritten, so your work is safe.
+The `craft up` command runs the plugin's migrations, which bring your stored presets up to the new version and, when an update needs it, the preset files of your own components and imports in `fields-library/components/` too. The `presets/install` command then adds the new presets and updates the shipped ones you haven't changed. A shipped preset you edited is never overwritten, so your work is safe. When an update improves the keyboard looks, the `presets/keyboard-looks` command gives them to your own presets and the ones you edited, adding only what they lack (see [Give your own presets the keyboard looks](../presets/hover.md#give-your-own-presets-the-keyboard-looks)).
 
 A fix to a shipped preset reaches only the shipped presets you haven't changed. A preset you made from one, or one you edited, keeps its own values, so set the fix there by hand. For example, since 1.12.0 a carousel's row of dots lets a click through to what lies under it. In a Hero carousel preset you made from **Full screen**, the row covers the rotation control. Select the preset's **Dots** in the editor and set **Interactions › Pointer events** to **None**, then its **Dot target** to **Auto**.
 

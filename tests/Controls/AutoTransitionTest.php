@@ -116,6 +116,14 @@ describe('a node with transition auto', function () {
             ->and(fl_at_transitions(fl_at_compile($between)))->toBe(['motion-safe:transition-[outline-color]']);
     });
 
+    it("draws the media ring's band at once, and fades a box shadow between two looks", function () {
+        $media = array_map(static fn (string $value): array => ['focus' => $value], Registry::MEDIA_RING['outside']);
+        $lifted = ['boxShadow' => ['base' => 'sm', 'hover' => 'lg']];
+
+        expect(fl_at_transitions(fl_at_compile(['bgColor' => ['base' => 'white', 'hover' => 'ink-surface']] + $media)))->toBe(['motion-safe:transition-[background-color]'])
+            ->and(fl_at_transitions(fl_at_compile($lifted)))->toBe(['motion-safe:transition-[box-shadow]']);
+    });
+
     it('is offered as «Only what changes» and lets the duration and curve show', function () {
         $values = array_column(fl_at_registry()->group('transition')['values'], 'class', 'value');
 
@@ -141,6 +149,13 @@ describe('the registry', function () {
             ->and($color['animates'])->toBe(['outline-color'])
             ->and($color['animatesIn'])->toBe(array_values(array_diff($color['states'], Registry::FOCUS_STATES)))
             ->and(array_intersect($color['animatesIn'], Registry::FOCUS_STATES))->toBe([]);
+    });
+
+    it("draws a box shadow at once in every focus state, as the media ring's band", function () {
+        $shadow = fl_at_registry()->group('boxShadow');
+
+        expect($shadow['animates'])->toBe(['box-shadow'])
+            ->and($shadow['animatesIn'])->toBe(array_values(array_diff($shadow['states'], Registry::FOCUS_STATES)));
     });
 
     it('says what each group that takes a changing state animates', function () {

@@ -393,6 +393,7 @@
                 "export",
                 "import",
                 "install",
+                "keyboard-looks",
                 "list",
                 "validate"
             ],

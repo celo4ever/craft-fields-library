@@ -101,6 +101,19 @@ final class Registry
         'inside' => ['outlineStyle' => 'solid', 'outlineWidth' => 'medium', 'outlineInset' => 'medium', 'outlineColor' => 'ink-accent'],
     ];
 
+    // The focus ring of a control over a photo, a video or a scene (a manifest's initial 'focusRing' 'media' or
+    // 'media-inside'), where no single ink holds 3:1 on every pixel: two tones 21:1 apart, so one of them holds 4.59:1
+    // or more on any colour (WCAG technique C40). The outline is black, the white band a box shadow that fills its
+    // offset outside, or lies just within it inside; a system's high-contrast mode drops the band and keeps the outline.
+    public const MEDIA_RING = [
+        'outside' => ['outlineStyle' => 'solid', 'outlineWidth' => 'medium', 'outlineInset' => 'out-medium', 'outlineColor' => 'black', 'boxShadow' => '0px_0px_0px_2px_#ffffff'],
+        'inside' => ['outlineStyle' => 'solid', 'outlineWidth' => 'medium', 'outlineInset' => 'medium', 'outlineColor' => 'black', 'boxShadow' => 'inset_0px_0px_0px_4px_#ffffff'],
+    ];
+
+    // The names of the media ring's sides in a manifest's initial 'focusRing', beside FOCUS_RING's 'outside' and
+    // 'inside'.
+    public const MEDIA_RING_NAMES = ['media' => 'outside', 'media-inside' => 'inside'];
+
     // A list item's place among its siblings (states.php), for the nodes the manifest marks item.
     public const POSITION_STATES = ['first', 'last', 'notFirst', 'even'];
 
@@ -674,6 +687,14 @@ final class Registry
     public function keyOrder(): array
     {
         return array_map('strval', array_keys($this->prefixes));
+    }
+
+    // Pre:  none
+    // Post: returns the values of the focus ring a manifest's initial 'focusRing' names: FOCUS_RING's for 'outside' and
+    //       'inside', MEDIA_RING's side for a MEDIA_RING_NAMES name; null for another name
+    public static function focusRing(string $name): ?array
+    {
+        return self::FOCUS_RING[$name] ?? (isset(self::MEDIA_RING_NAMES[$name]) ? self::MEDIA_RING[self::MEDIA_RING_NAMES[$name]] : null);
     }
 
     // Pre:  $state is a key of CONTROL_STATES; $focusable is the node's manifest 'focusable'
