@@ -411,7 +411,7 @@ It prints a summary, then each version's boxes:
 ```text
 home-hero: verify/render.html for base 390 px, lg 1068 px (151 candidates → /var/www/html/storage/fields-library/figma/home-hero/verify/render.css)
   next on the host: vendor/bin/figma-verify home-hero
-home-hero: 24/24 node boxes within 4 px over base, lg; 0.68 % of pixels differ on average; looks: 72/72 checks hold
+home-hero: 24/24 node boxes within 4 px over base, lg; 0.68 % of pixels differ on average; looks: 72/72 checks hold; focus: 30/30 checks hold
 range: 4/4 widths between the versions lay out as their design width (360, 1023, 1024, 1920)
 
 base at 390 px: 12/12 nodes, 1.04 % pixels
@@ -430,16 +430,18 @@ base at 390 px: 12/12 nodes, 1.04 % pixels
   closerLook        40,529 129×18         40,529 128×18         0.83 px
   …/storage/fields-library/figma/home-hero/verify/diff-base.png
   looks: 36/36 checks hold
+  focus: 15/15 checks hold on 3 elements
 
 lg at 1068 px: 12/12 nodes, 0.32 % pixels
   …
 ```
 
-It measures three things, at each version's own width, here 390 px for Mobile and 1068 px for this design's Desktop:
+It measures four things, at each version's own width, here 390 px for Mobile and 1068 px for this design's Desktop:
 
 - **Boxes.** Every element's position and size, in the render and in Figma, side by side. An element passes when it's within 4 px of the design. The offset is measured from what places the element, so one that only moved because a sibling grew isn't counted against it. The sibling is.
 - **Pixels.** The share of pixels that differ between the render and Figma's picture. A small share like this one usually comes from the way a browser and Figma each render text, not from the layout, so the boxes are the number to trust.
 - **Looks.** Each text's colour, size, weight, line height and letter spacing, each background, and any element the CSS hides by mistake, compared with what Figma declares.
+- **Focus rings.** Verify moves the keyboard focus through the import, as the Tab key does, and checks each element it reaches against your Brand's focus ring: its style, width, offset and colour, its corners where it fills a rounded box, and that nothing cuts it off, a box that clips what it holds or the side of the screen. Here the Hero's three links each pass their five checks. A Figma design draws no keyboard focus, so a ring that's off is the import's or its style preset's, never the design's.
 
 The `range` line is the check between the design widths. Figma only shows each version at one width, so Verify also renders the component at the ends of each version's range. Here those are 360, 1023, 1024 and 1920 px, and 767 and 768 px as well for a component with a Tablet. At those widths it fails a page that scrolls sideways, an element that leaves its parent, elements that run into each other, and an element Figma sets to fill its column that no longer fills it.
 
