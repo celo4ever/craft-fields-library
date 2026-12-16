@@ -702,6 +702,16 @@ describe('a focus ring\'s contrast on what it sits on (ringContrast)', () => {
     expect(contrastOf(lined, focused, at(element), INK_ACCENT)).toEqual({ sides: { top: 1, right: 1, bottom: 1, left: 1 }, ok: true });
   });
 
+  it('gives the comparison with the pixel beside it only to the ring\'s colour: a fill focus shifts a little, with no ring, fails', () => {
+    // #333 to #444 is 1.30:1, and its edge sits beside the white page at 9:1 or more: no indicator, and no pass.
+    const white = shot(168, 80, () => rgb('#ffffff'));
+    const filled = (hex) => shot(168, 80, (x, y) => (distance(element, 0)(x, y) <= 0 ? rgb(hex) : rgb('#ffffff')));
+
+    expect(contrastOf(filled('#333333'), filled('#444444'), at(element)).ok).toBe(false);
+    expect(contrastOf(filled('#333333'), filled('#444444'), at(element), INK_ACCENT).ok).toBe(false);
+    expect(contrastOf(white, white, at(element), INK_ACCENT).ok).toBe(false);
+  });
+
   it('fails the same ring on a block of that luminance, and counts no pixel that was the ring\'s colour at rest', () => {
     const white = shot(168, 80, () => rgb('#ffffff'));
     const block = shot(168, 80, (x, y) => (distance(element, 0)(x, y) < 10 ? rgb('#1f4e79') : rgb('#ffffff')));
