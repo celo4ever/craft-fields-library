@@ -101,6 +101,8 @@ declare module '*/figma/fidelity.js' {
   export function rangeWidths(widths: Record<string, number>): Record<string, number[]>;
   export function rangeProblems(byId: Record<string, Record<string, unknown>>, design: Layout, at: Layout, width: number, bp: string): Array<Record<string, unknown>>;
   export function settleIn(doc?: Document): Promise<void>;
+  export function unloadedIn(doc?: Document): Array<{ family: string; weight: string | null; style: string | null }>;
+  export function unloadedMessage(unloaded: ReadonlyArray<{ family: string; weight: string | null; style: string | null }>, requests?: ReadonlyArray<{ url: string; reason: string }>): string;
   export function hideAdded(ids: string[], doc?: Document): string[];
   export function measureIn(args: { root: string; switched: Record<string, string> }, doc?: Document): Record<string, Box[]>;
   export function styleIn(args: { switched: Record<string, string> }, doc?: Document): Record<string, Array<Style | null>>;

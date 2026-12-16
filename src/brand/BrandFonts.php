@@ -59,6 +59,36 @@ final class BrandFonts
     }
 
     // Pre:  $model is a Brand model
+    // Post: returns the family of each font the Brand draws with (used()) that loads from a URL, once each, in order: a
+    //       Google family, a stylesheet's ('link' with a URL) or an uploaded file's ('upload' with an asset). A family
+    //       set without either is a system one or none, which no page loads and no face declares
+    public static function families(array $model): array
+    {
+        $families = [];
+        foreach (self::used($model) as $font) {
+            $loads = match ($font['source']) {
+                'link' => trim($font['url']) !== '',
+                'upload' => $font['assetUid'] !== null,
+                default => true,
+            };
+            if ($loads && trim($font['family']) !== '') {
+                $families[trim($font['family'])] = true;
+            }
+        }
+
+        return array_keys($families);
+    }
+
+    // Pre:  $model is a Brand model
+    // Post: returns the <meta name="fl-fonts"> of the pages Verify measures, its content families() as a JSON array: a
+    //       page cannot tell a cross-origin font stylesheet that failed from one that loaded, so it is told which
+    //       families must have a face (fidelity.js unloadedIn())
+    public static function declaration(array $model): string
+    {
+        return '<meta name="fl-fonts" content="' . self::attr(json_encode(self::families($model), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)) . '">';
+    }
+
+    // Pre:  $model is a Brand model
     // Post: returns family => the weights its text styles and marks draw a Google family at that GOOGLE_WEIGHTS lacks
     //       (a 200 lead, a 900 display), ascending, for the families that have any
     public static function extraWeights(array $model): array

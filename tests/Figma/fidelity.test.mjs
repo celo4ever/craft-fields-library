@@ -4,7 +4,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LOOK, TOLERANCE, compare, compareLooks, deltaE2000, nodesById, parseColor, parseShadows, rangeProblems, rangeWidths, settleIn, targetsOf, widthsOf } from '../../resources/figma/fidelity.js';
+import { LOOK, TOLERANCE, compare, compareLooks, deltaE2000, nodesById, parseColor, parseShadows, rangeProblems, rangeWidths, settleIn, targetsOf, unloadedIn, unloadedMessage, widthsOf } from '../../resources/figma/fidelity.js';
 
 // The real plans read here are the design kits' fixtures, which only the makers' private repository holds, cloned at
 // docs/internal/ (tests/Figma/support.php, FL_FG_PRIVATE); their tests are skipped where it is not.
@@ -440,5 +440,61 @@ describe('settling a render before a shot (settleIn)', () => {
     expect(settled).toBe(true);
     expect(below.decoded).toBe(1);
     expect(broken.decoded).toBe(0);
+  });
+});
+
+describe('what a settled render asked for and did not load (unloadedIn, unloadedMessage)', () => {
+  /**
+   * @pre faces are stand-in FontFaces; families what the page's <meta name="fl-fonts"> declares, or undefined without one.
+   * @post Returns a stand-in document with those faces and that declaration.
+   */
+  const doc = (faces, families) => ({
+    fonts: faces,
+    querySelector: (selector) => (selector === 'meta[name="fl-fonts"]' && families !== undefined ? { getAttribute: () => JSON.stringify(families) } : null),
+  });
+
+  it('names a face that failed and a declared family with no face at all, and nothing that loaded or was never asked for', () => {
+    // A failed font stylesheet leaves no face, and a page cannot see that it failed: the family it declares has none.
+    const unloaded = unloadedIn(doc(
+      [
+        { family: '"Manrope"', weight: '400', style: 'normal', status: 'error' },
+        { family: '"Manrope"', weight: '800', style: 'italic', status: 'unloaded' },
+        { family: 'inter', weight: '700', style: 'normal', status: 'loaded' },
+      ],
+      ['Manrope', 'Inter', 'Playfair Display'],
+    ));
+
+    expect(unloaded).toEqual([
+      { family: 'Manrope', weight: '400', style: 'normal' },
+      { family: 'Playfair Display', weight: null, style: null },
+    ]);
+  });
+
+  it('finds nothing when every declared family has a face and none failed, or in a page that declares none', () => {
+    const loaded = [{ family: 'Inter', weight: '400', style: 'normal', status: 'loaded' }];
+
+    expect(unloadedIn(doc(loaded, ['Inter']))).toEqual([]);
+    expect(unloadedIn(doc(loaded, undefined))).toEqual([]);
+    expect(unloadedIn(doc([], []))).toEqual([]);
+  });
+
+  it('says the render was not measured, what did not load with each failed request\'s reason, and what to do', () => {
+    const message = unloadedMessage(
+      [
+        { family: 'Manrope', weight: '400', style: 'normal' },
+        { family: 'Inter', weight: null, style: null },
+      ],
+      [
+        { url: 'https://fonts.googleapis.com/css2?family=Inter', reason: 'net::ERR_INTERNET_DISCONNECTED' },
+        { url: 'https://fonts.gstatic.com/s/manrope/v1/a.woff2', reason: 'HTTP 404' },
+      ],
+    );
+
+    expect(message).toContain('not measured');
+    expect(message).toContain('Manrope 400 normal');
+    expect(message).toContain('Inter, which has no font face: its stylesheet did not load');
+    expect(message).toContain('https://fonts.googleapis.com/css2?family=Inter (net::ERR_INTERNET_DISCONNECTED)');
+    expect(message).toContain('https://fonts.gstatic.com/s/manrope/v1/a.woff2 (HTTP 404)');
+    expect(message).toContain('Check the network or the Brand\'s font URLs');
   });
 });

@@ -452,7 +452,7 @@ A few options change how it measures:
 - **`--brand=<Brand file>`** measures an import of a design system whose Brand isn't the active one, so it renders with its own colours and type.
 - **`--engine=firefox`** or **`--engine=webkit`** measures in another browser. Boxes are held to the same 4 px there, and the pixels are only reported, because every browser renders text its own way.
 
-Verify loads the Brand's Google fonts over the network. Without a connection, it measures their fallback fonts, so a text that wraps differently only then isn't a layout problem.
+Verify loads the Brand's Google fonts over the network. When a font doesn't load, it measures nothing, because its text would draw in a fallback font and look like a layout problem. It names the font and its URL, and exits with code 69. The last measurement stays as it was. Check your connection, then run it again.
 
 ## Install it
 

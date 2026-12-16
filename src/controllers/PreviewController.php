@@ -397,15 +397,18 @@ class PreviewController extends Controller
     // Pre:  $body is rendered markup; $title names the page; $flags holds the frame's editorFrame, transparent and
     //       specimen; $brand is the Brand model the body was compiled over, or null for the stored one
     // Post: returns the HTML response: the frame shell (FRAME_TEMPLATE) around $body, with the site's cascade layer
-    //       order, its Brand CSS and font tags ($brand's, else the site's) and the runtime
+    //       order, its Brand CSS, font tags and the families they must load ($brand's, else the site's;
+    //       BrandFonts::declaration(), which «Check automatically» checks before it measures) and the runtime
     private function document(Markup $body, string $title, array $flags, ?array $brand): Response
     {
+        $model = $brand ?? Brand::service()->current();
         $html = Craft::$app->getView()->renderTemplate(self::FRAME_TEMPLATE, [
             'body' => $body,
             'component' => $title,
             'layerOrder' => LayerOrder::statement(BaseFields::formsService()->getProvider()?->cssLayers() ?? []),
             'brandCss' => self::inlineCss($brand === null ? self::siteBrandCss() : Brand::service()->css($brand)),
-            'brandFonts' => new Markup($brand === null ? Brand::service()->fontTags() : BrandFonts::tags($brand), 'UTF-8'),
+            'brandFonts' => new Markup(BrandFonts::tags($model), 'UTF-8'),
+            'fontFamilies' => new Markup(BrandFonts::declaration($model), 'UTF-8'),
             'runtimeUrl' => self::runtimeUrl(),
             'tailwindBrowser' => self::tailwindBrowserUrl(),
         ] + $flags, View::TEMPLATE_MODE_CP);

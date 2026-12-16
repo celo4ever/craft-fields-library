@@ -5,6 +5,7 @@ use celo4ever\fieldslibrary\brand\BrandFonts;
 use celo4ever\fieldslibrary\brand\BrandModel;
 use celo4ever\fieldslibrary\brand\FigmaFoundations;
 use celo4ever\fieldslibrary\brand\FoundationsMerge;
+use celo4ever\fieldslibrary\figma\verify\PreviewRenderer;
 use celo4ever\fieldslibrary\tests\Brand\Support\BrandEdits;
 use celo4ever\fieldslibrary\tests\Brand\Support\BrandHarness;
 
@@ -216,6 +217,32 @@ describe('brand fonts', function () {
             ->and(BrandFonts::tags($mixed))->toContain('family=Playfair+Display:wght@400;500;600;700&amp;display=swap')
             ->and(BrandFonts::tags($upload))->toBe('')
             ->and(BrandFonts::list($upload))->toBe([['slug' => 'principal', 'family' => 'Manrope', 'source' => 'upload', 'href' => null]]);
+    });
+
+    it('declares to the pages Verify measures only the families the Brand loads from a URL, never a system one', function () {
+        // Manrope from a stylesheet and Playfair Display from Google load; Arial set with no URL and Brand Sans with no
+        // file load nothing (a system family, or none), and Inter draws no style: a family with no face is declared
+        // only when a face was asked for, or Verify would stop on a fallback.
+        $model = BrandEdits::font(BrandEdits::font(fl_brand_with_serif(fl_brand_model()), ['slug' => 'system', 'family' => 'Arial', 'source' => 'link']), ['slug' => 'unused', 'family' => 'Inter']);
+        $model = BrandEdits::styleFont(BrandEdits::font($model, ['slug' => 'uploaded', 'family' => 'Brand Sans', 'source' => 'upload']), ['caption'], 'uploaded');
+        $model = BrandEdits::styleFont($model, ['body-sm'], 'system');
+        $uploaded = fl_brand_model(static fn (array $m): array => BrandEdits::set($m, 'fonts', 'principal', ['source' => 'upload', 'assetUid' => '4491704d-1111-4111-8111-111111111111']));
+
+        expect(BrandFonts::families($model))->toBe(['Manrope', 'Playfair Display'])
+            ->and(BrandFonts::families($uploaded))->toBe(['Manrope'])
+            ->and(BrandFonts::families(fl_brand_model(static fn (array $m): array => BrandEdits::set($m, 'fonts', 'principal', ['source' => 'upload']))))->toBe([])
+            ->and(BrandFonts::declaration($model))->toBe('<meta name="fl-fonts" content="[&quot;Manrope&quot;,&quot;Playfair Display&quot;]">');
+    });
+
+    it('declares them in the head of both pages Verify measures, figma-verify\'s render and the CP check\'s preview frame', function () {
+        $model = fl_brand_with_serif(fl_brand_model());
+        $render = (new \ReflectionMethod(PreviewRenderer::class, 'document'))->invoke(null, '<p>x</p>', $model);
+        $root = dirname(__DIR__, 2);
+        $head = static fn (string $html): string => (string) strstr($html, '</head>', true);
+
+        expect($head($render))->toContain(BrandFonts::tags($model) . "\n" . BrandFonts::declaration($model))
+            ->and($head((string) file_get_contents("{$root}/src/templates/preview/frame.twig")))->toContain("{{ brandFonts }}\n\t\t{{ fontFamilies }}")
+            ->and((string) file_get_contents("{$root}/src/controllers/PreviewController.php"))->toContain("'fontFamilies' => new Markup(BrandFonts::declaration(\$model), 'UTF-8')");
     });
 
     it('asks for a weight outside 400-700 that a style or a mark draws at in a request of its own, which Google may refuse alone', function () {

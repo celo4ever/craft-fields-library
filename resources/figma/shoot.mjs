@@ -11,7 +11,9 @@
 // check renders the widths between the versions too, where Figma draws nothing: each version's range ends
 // must lay out as its design width does, without scrolling sideways, a node leaving its parent, siblings
 // running into each other or a node that fills its column's width no longer filling it. Runs on the host, with the Playwright of tests/e2e,
-// in Chromium unless another engine is named (firefox, webkit), which fidelity.json records.
+// in Chromium unless another engine is named (firefox, webkit), which fidelity.json records. A page whose fonts or
+// stylesheets did not load stops the run before it is measured (exit 69, no fidelity.json): its text would draw in a
+// fallback font and read as a regression of the import.
 //
 // Usage: node shoot.mjs <workspace dir> <dir with @playwright/test installed> [chromium|firefox|webkit]
 
@@ -19,7 +21,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { TOLERANCE, compare, compareLooks, hideAdded, layoutIn, lookScore, measureIn, nodesById, rangeProblems, rangeWidths, settleIn, styleIn, targetsOf } from './fidelity.js';
+import { TOLERANCE, compare, compareLooks, hideAdded, layoutIn, lookScore, measureIn, nodesById, rangeProblems, rangeWidths, settleIn, styleIn, targetsOf, unloadedIn, unloadedMessage } from './fidelity.js';
 
 // A pixel differs when one of its colour channels is more than this far apart (of 255) in the render and in Figma:
 // the two rasterizers antialias edges and glyphs differently by less than this on shapes and texts that match, so a
@@ -52,9 +54,27 @@ const measure = (page) => page.evaluate(measureIn, { root: '#' + meta.root, swit
 // Post: returns styleIn() of it: what each node's elements compute, for the comparison of looks
 const style = (page) => page.evaluate(styleIn, { switched });
 
+// The font and stylesheet requests each page saw fail, so a stop says why each did not load.
+const failedLoads = new WeakMap();
+
+// Pre:  page is new, not yet navigated
+// Post: page records each font or stylesheet request that fails, or is answered 400 or more, as {url, reason}
+function watch(page) {
+  const failed = [];
+  const kinds = ['font', 'stylesheet'];
+  failedLoads.set(page, failed);
+  page.on('requestfailed', (request) => {
+    if (kinds.includes(request.resourceType())) failed.push({ url: request.url(), reason: request.failure()?.errorText ?? 'failed' });
+  });
+  page.on('response', (response) => {
+    if (response.status() >= 400 && kinds.includes(response.request().resourceType())) failed.push({ url: response.url(), reason: `HTTP ${response.status()}` });
+  });
+}
+
 // Pre:  page is open
 // Post: page shows the render, without what the build added that Figma never drew (hideAdded())
 async function open(page) {
+  watch(page);
   await page.goto(pathToFileURL(join(workspace, 'verify/render.html')).href);
   await page.evaluate(hideAdded, Object.keys(byId));
 }
@@ -227,11 +247,26 @@ const holdRoot = (id) => {
 };
 
 // Pre:  page has loaded a render, and may just have changed its state (a hover, a tab)
-// Post: resolves once it is drawn and settled (settleIn()) and its wrapper holds its root (holdRoot())
+// Post: resolves once it is drawn and settled (settleIn()) and its wrapper holds its root (holdRoot()); stops the run
+//       when a font or a stylesheet it asked for did not load (unloadedIn())
 const settle = async (page) => {
   await page.evaluate(settleIn);
+  const unloaded = await page.evaluate(unloadedIn);
+  if (unloaded.length > 0) {
+    await stop(unloaded, failedLoads.get(page) ?? []);
+  }
   await page.evaluate(holdRoot, meta.root);
 };
+
+// Pre:  unloaded is a page's unloadedIn(), not empty; requests are its failed loads
+// Post: closes the browser, prints why the render was not measured, and exits 69 (EX_UNAVAILABLE, as verify.mjs gives
+//       an environment it cannot run in): no fidelity.json is written, an earlier one stays, and no problem is read
+//       from a measurement that did not happen
+async function stop(unloaded, requests) {
+  await browser.close();
+  console.error(`${structure.handle}: ${unloadedMessage(unloaded, requests)}`);
+  process.exit(69);
+}
 
 // Pre:  page shows the render at one width
 // Post: returns layoutIn() of it
@@ -256,6 +291,7 @@ async function shootPreset(preset, spec) {
   for (const [bp, width] of Object.entries(meta.widths)) {
     if (!spec.images[bp] || !existsSync(join(workspace, spec.images[bp]))) continue;
     const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+    watch(page);
     await page.goto(pathToFileURL(join(workspace, 'verify', spec.html)).href);
     await page.evaluate(hideAdded, Object.keys(byId));
     await settle(page);

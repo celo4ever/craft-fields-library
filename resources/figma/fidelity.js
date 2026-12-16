@@ -2,8 +2,9 @@
 // the CP's «Check automatically» in the reviewer's own browser (resources/editor/src/line/measure.ts): the nodes a
 // render must place where their Figma layers are, the comparison of the measured boxes with them (each box's place
 // from what places it, so a shift counts once), the comparison of each node's look (its colour, type and visibility,
-// a list item's against its own Figma instance), and the range check between the versions. The in-page functions
-// (settleIn, measureIn, styleIn, layoutIn) are self-contained, so
+// a list item's against its own Figma instance), and the range check between the versions; and what a render asked
+// for and did not load, which stops the measurement instead. The in-page functions
+// (settleIn, unloadedIn, measureIn, styleIn, layoutIn) are self-contained, so
 // Playwright can serialize them into a page and the CP can run them on a frame's document. Pure otherwise.
 
 /** A node box may be this many px off its Figma box. */
@@ -600,6 +601,46 @@ export async function settleIn(doc = document) {
     }
   }));
   await Promise.all(doc.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => null)));
+}
+
+/**
+ * @pre doc has settled (settleIn()).
+ * @post Returns what the render asked for and did not load, which would draw its text in a fallback font: every font
+ *       face whose load failed (document.fonts.ready resolves after a failed load too), and every family the page
+ *       declares (<meta name="fl-fonts">, BrandFonts::declaration()) that has no face at all. A font stylesheet that
+ *       fails leaves no face, and a page cannot see that it failed: Chromium gives it a sheet all the same, and its
+ *       timing reads as a cross-origin one that loaded. A face no text asked for stays unloaded and is not reported,
+ *       nor is a family a page without the declaration uses. Empty when everything loaded. Self-contained.
+ * @param {Document} [doc]
+ * @returns {Array<{family: string, weight: string|null, style: string|null}>}
+ */
+export function unloadedIn(doc = document) {
+  const name = (family) => family.replace(/^["']|["']$/g, '');
+  const faces = [...doc.fonts];
+  const declared = JSON.parse(doc.querySelector('meta[name="fl-fonts"]')?.getAttribute('content') ?? '[]');
+  const known = new Set(faces.map((face) => name(face.family).toLowerCase()));
+  return [
+    ...faces.filter((face) => face.status === 'error').map((face) => ({ family: name(face.family), weight: face.weight, style: face.style })),
+    ...declared.filter((family) => !known.has(family.toLowerCase())).map((family) => ({ family, weight: null, style: null })),
+  ];
+}
+
+/**
+ * @pre unloaded is unloadedIn()'s, not empty; requests are the font and stylesheet requests the host saw fail, each
+ *      {url, reason} (a network error's text, or «HTTP <status>»), or none where the host cannot see them (the CP).
+ * @post Returns the one text Verify, the bench and «Check automatically» give for it: the render was not measured and
+ *       why, what did not load (each face, each family left with no face, then each failed request and its reason),
+ *       and what to do. A failed load is the machine's or the Brand's font URL's, never a fidelity finding.
+ * @param {Array<{family: string, weight: string|null, style: string|null}>} unloaded
+ * @param {Array<{url: string, reason: string}>} [requests]
+ * @returns {string}
+ */
+export function unloadedMessage(unloaded, requests = []) {
+  const what = [
+    ...unloaded.map((entry) => (entry.weight === null ? `${entry.family}, which has no font face: its stylesheet did not load` : `${entry.family} ${entry.weight} ${entry.style}`)),
+    ...requests.map((request) => `${request.url} (${request.reason})`),
+  ];
+  return `The render's fonts did not load, so it was not measured: its text would draw in a fallback font and read as a regression. Did not load: ${what.join('; ')}. Check the network or the Brand's font URLs, then measure again.`;
 }
 
 /**
