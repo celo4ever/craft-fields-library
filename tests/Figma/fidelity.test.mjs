@@ -4,7 +4,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LOOK, TOLERANCE, compare, compareLooks, deltaE2000, nodesById, parseColor, parseShadows, rangeProblems, rangeWidths, settleIn, targetsOf, unloadedIn, unloadedMessage, widthsOf } from '../../resources/figma/fidelity.js';
+import { LOOK, TOLERANCE, compare, compareLooks, compareRing, deltaE2000, nodesById, parseColor, parseShadows, rangeProblems, rangeWidths, settleIn, targetsOf, unloadedIn, unloadedMessage, widthsOf } from '../../resources/figma/fidelity.js';
 
 // The real plans read here are the design kits' fixtures, which only the makers' private repository holds, cloned at
 // docs/internal/ (tests/Figma/support.php, FL_FG_PRIVATE); their tests are skipped where it is not.
@@ -496,5 +496,39 @@ describe('what a settled render asked for and did not load (unloadedIn, unloaded
     expect(message).toContain('https://fonts.googleapis.com/css2?family=Inter (net::ERR_INTERNET_DISCONNECTED)');
     expect(message).toContain('https://fonts.gstatic.com/s/manrope/v1/a.woff2 (HTTP 404)');
     expect(message).toContain('Check the network or the Brand\'s font URLs');
+  });
+});
+
+describe('an element\'s focus ring against the Brand\'s (compareRing)', () => {
+  // The Brand's ring as a page computes it (Registry::FOCUS_RING, ink-accent at #0c5fd6).
+  const want = { outside: { style: 'solid', width: '2px', offset: '2px', color: 'rgb(12, 95, 214)' }, inside: { style: 'solid', width: '2px', offset: '-2px', color: 'rgb(12, 95, 214)' } };
+  const read = (ring = {}, extra = {}) => ({ ring: { style: 'solid', width: '2px', offset: '2px', color: 'rgb(12, 95, 214)', radii: [0, 0, 0, 0], w: 120, h: 40, ...ring }, around: null, cut: { px: 0, by: null }, want, ...extra });
+  const failing = (result) => result.checks.filter((check) => check.skipped === undefined && !check.ok).map((check) => check.prop);
+
+  it('holds the Brand\'s ring on either side, nothing cutting it', () => {
+    expect(compareRing(read()).ok).toBe(true);
+    expect(compareRing(read({ offset: '-2px' })).ok).toBe(true);
+    expect(compareRing(read()).checks.map((check) => check.prop)).toEqual(['style', 'width', 'offset', 'colour', 'cut']);
+  });
+
+  it('checks an element with no ring for that alone', () => {
+    expect(compareRing(read({ style: 'none', width: '0px' })).checks).toEqual([{ prop: 'style', brand: 'solid', render: 'none', ok: false }]);
+  });
+
+  it('fails a ring of another width, offset or colour', () => {
+    expect(failing(compareRing(read({ width: '1px', offset: '4px', color: 'rgb(220, 40, 40)' })))).toEqual(['width', 'offset', 'colour']);
+  });
+
+  it('fails a ring a clip cuts, and square corners on the rounded box the element fills', () => {
+    expect(failing(compareRing(read({}, { cut: { px: 4, by: 'player' } })))).toEqual(['cut']);
+    expect(compareRing(read({}, { cut: { px: 4, by: 'player' } })).checks.at(-1)).toEqual({ prop: 'cut', brand: 0, render: '4 by player', ok: false });
+    expect(failing(compareRing(read({}, { around: [16, 16, 16, 16] })))).toEqual(['corners']);
+    expect(compareRing(read({ radii: [16, 16, 16, 16] }, { around: [16, 16, 16, 16] })).ok).toBe(true);
+    // A pill's 9999px reads as half its box, on both.
+    expect(compareRing(read({ radii: [20, 20, 20, 20] }, { around: [9999, 9999, 9999, 9999] })).ok).toBe(true);
+  });
+
+  it('skips a page with no Brand ring to read', () => {
+    expect(compareRing(read({}, { want: { outside: null, inside: null } }))).toEqual({ checks: [{ prop: 'ring', skipped: 'no Brand ring on the page' }], ok: true });
   });
 });
