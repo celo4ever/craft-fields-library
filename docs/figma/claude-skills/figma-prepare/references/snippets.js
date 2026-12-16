@@ -272,6 +272,126 @@ const listAssets = async ids => {
 };
 // Usage: listAssets(Object.fromEntries(page.findAll(n => n.type === 'COMPONENT_SET').map(s => [s.name, s.id]))).
 
+// ── The motion pass: every action of the prototype of prepared sets (read-only) ────────────────────────────
+// One row per action of each reaction on a set's variants and the layers in them, for the motion notes
+// (designer-notes.md, How to read the design). A nested instance's own reaction is read (a menu's toggle, C16); the
+// layers inside an instance are not, their reactions being its own set's. Hidden layers are left out, and a trigger left
+// with no action (Ilumnia's Services had three) is one row whose navigation is null. A row says where the action is,
+// its trigger with its delay or timeout in ms, its navigation (an action that goes to no node, BACK, CLOSE or URL, by
+// its type), where it goes (its variant's name, '<set> › <variant>' outside the set), the variant
+// properties a CHANGE_TO changes ({ State: ['Default', 'Hover'] }, compared with the variant it starts from, or with a
+// nested instance's own when it changes that instance), its role, and its transition: the type (null for Instant),
+// its ms and its curve, with a custom bezier's four numbers or a custom spring's mass, stiffness and damping. The roles
+// are designer-notes.md's table «The role of an action», which a test holds equal to MOTION_ROLES, in its order.
+const MOTION_ROLES = ['press', 'hover', 'state', 'popup', 'page'];
+const listMotion = async ids => {
+  const R = v => Math.round(v * 10000) / 10000;
+  const role = (navigation, changes) => {
+    if (navigation === 'CHANGE_TO') {
+      const state = changes && changes.State;
+      return !state ? 'state' : state.includes('Pressed') ? 'press' : state.includes('Hover') ? 'hover' : 'state';
+    }
+    return { OVERLAY: 'popup', SWAP: 'popup', NAVIGATE: 'page' }[navigation] ?? null;
+  };
+  const changed = (from, to) => {
+    if (!from || !from.variantProperties || !to || !to.variantProperties) return null;
+    const a = from.variantProperties, b = to.variantProperties;
+    return Object.fromEntries(Object.keys(b).filter(k => a[k] !== b[k]).map(k => [k, [a[k], b[k]]]));
+  };
+  const out = {};
+  for (const [label, id] of Object.entries(ids)) {
+    const root = await figma.getNodeByIdAsync(id);
+    const rows = [];
+    const read = async (n, layer, variant) => {
+      for (const reaction of n.reactions || []) {
+        const t = reaction.trigger || {};
+        for (const action of reaction.actions && reaction.actions.length ? reaction.actions : [{}]) {
+          const navigation = action.type === 'NODE' ? action.navigation : action.type ?? null;
+          const dest = action.destinationId ? await figma.getNodeByIdAsync(action.destinationId) : null;
+          const set = dest && dest.parent && dest.parent.type === 'COMPONENT_SET' ? dest.parent : null;
+          let from = variant;
+          if (set && set.id !== (variant.parent && variant.parent.id) && n.type === 'INSTANCE') {
+            const main = await n.getMainComponentAsync();
+            if (main && main.parent && main.parent.id === set.id) from = main;
+          }
+          const changes = navigation === 'CHANGE_TO' ? changed(from, dest) : null;
+          const tr = action.transition || null;
+          const row = { variant: variant.name, layer, trigger: t.type ?? null };
+          if (typeof t.delay === 'number') row.delayMs = Math.round(t.delay * 1000);
+          if (typeof t.timeout === 'number') row.timeoutMs = Math.round(t.timeout * 1000);
+          Object.assign(row, {
+            navigation, to: !dest ? null : set && set.id !== root.id ? `${set.name} › ${dest.name}` : dest.name,
+            changes, role: role(navigation, changes),
+            transition: tr ? tr.type : null, ms: tr ? Math.round(tr.duration * 1000) : null, curve: tr ? tr.easing.type : null,
+          });
+          const bezier = tr && tr.easing.type === 'CUSTOM_CUBIC_BEZIER' ? tr.easing.easingFunctionCubicBezier : null;
+          if (bezier) row.bezier = [bezier.x1, bezier.y1, bezier.x2, bezier.y2].map(R);
+          const spring = tr && tr.easing.type === 'CUSTOM_SPRING' ? tr.easing.easingFunctionSpring : null;
+          if (spring) row.spring = { mass: R(spring.mass), stiffness: R(spring.stiffness), damping: R(spring.damping) };
+          rows.push(row);
+        }
+      }
+      if (n.type === 'INSTANCE' || !('children' in n)) return;
+      for (const k of n.children) if (k.visible !== false) await read(k, layer ? `${layer} › ${k.name}` : k.name, variant);
+    };
+    for (const v of root.type === 'COMPONENT_SET' ? root.children : [root]) if (v.visible !== false) await read(v, null, v);
+    out[label] = rows;
+  }
+  return out;
+};
+// Usage: listMotion(Object.fromEntries(page.findAll(n => n.type === 'COMPONENT_SET').map(s => [s.name, s.id]))).
+
+// ── The type pass: every local text style, per Font Size mode (read-only) ───────────────────────────────────
+// One row per local text style, for the type notes (designer-notes.md, How to read the design): its family and face,
+// whether it is italic, its case, its kind ('heading' when a #h1–#h6 layer of the sets in ids uses it, 'mark' for a
+// Marks/ style, else 'body') with the marks that use it, and per mode of the Font Size collection its size, its line
+// height as a ratio of that size and its letter spacing in em. A value bound to a variable reads it in that mode, an
+// alias followed, in its own collection's default mode when that is another collection (a line height or a letter
+// spacing variable is in px, design-rules.md, Type); an unbound one is the style's own: a PERCENT over 100, PIXELS
+// over the size, AUTO 'auto'. Rounded to 4 decimals. A file with no Font Size collection reads one mode, 'all'.
+const listType = async ids => {
+  const R = v => Math.round(v * 10000) / 10000;
+  const collections = await figma.variables.getLocalVariableCollectionsAsync();
+  const fontSize = collections.find(c => c.name === 'Font Size');
+  const value = async (alias, modeId) => {
+    const v = await figma.variables.getVariableByIdAsync(alias.id);
+    const collection = collections.find(c => c.id === v.variableCollectionId);
+    const raw = v.valuesByMode[collection === fontSize && modeId ? modeId : collection.defaultModeId];
+    return raw && typeof raw === 'object' && raw.type === 'VARIABLE_ALIAS' ? value(raw, modeId) : raw;
+  };
+  const ratio = async (style, key, size, modeId) => {
+    const bound = style.boundVariables && style.boundVariables[key];
+    if (bound) return R((await value(bound, modeId)) / size);
+    const own = style[key];
+    return own.unit === 'AUTO' ? 'auto' : own.unit === 'PERCENT' ? R(own.value / 100) : R(own.value / size);
+  };
+  const marks = new Map();
+  for (const id of Object.values(ids)) {
+    const root = await figma.getNodeByIdAsync(id);
+    for (const t of root.findAll(n => n.type === 'TEXT' && /#h[1-6]\b/.test(n.name))) {
+      const mark = t.name.match(/#h[1-6]\b/)[0];
+      const styles = t.textStyleId === figma.mixed ? t.getStyledTextSegments(['textStyleId']).map(s => s.textStyleId) : [t.textStyleId];
+      for (const s of styles) marks.set(s, new Set([...(marks.get(s) || []), mark]));
+    }
+  }
+  const rows = [];
+  for (const s of await figma.getLocalTextStylesAsync()) {
+    const used = [...(marks.get(s.id) || [])].sort();
+    const modes = {};
+    for (const [name, modeId] of fontSize ? fontSize.modes.map(m => [m.name, m.modeId]) : [['all', null]]) {
+      const size = s.boundVariables && s.boundVariables.fontSize ? await value(s.boundVariables.fontSize, modeId) : s.fontSize;
+      modes[name] = { size: R(size), lineHeight: await ratio(s, 'lineHeight', size, modeId), letterSpacing: await ratio(s, 'letterSpacing', size, modeId) };
+    }
+    rows.push({
+      name: s.name, family: s.fontName.family, fontStyle: s.fontName.style, italic: /italic|oblique/i.test(s.fontName.style), case: s.textCase,
+      kind: used.length ? 'heading' : /^\s*Marks\s*\//.test(s.name) ? 'mark' : 'body', marks: used, modes,
+    });
+  }
+  return rows;
+};
+// Usage: listType(Object.fromEntries(page.findAll(n => n.type === 'COMPONENT_SET').map(s => [s.name, s.id]))), its sets
+// the ones whose #h marks say which styles are headings.
+
 // ── A section's content in a Container capped at the content width (C8 · S2) ─────────────────────────────────
 // The root keeps its background and its top and bottom padding; a new «Container» first in it takes the root's side
 // padding, its direction, alignment, gap and wrap (their variables too), FILL width, its maxWidth bound to the

@@ -48,20 +48,39 @@ The text styles a site without a Brand of its own draws with. The larger a headi
 
 ## How to read the design
 
-Read-only `use_figma` calls (`plugin-api.md`, Prototype, and Text and component properties), on every variant of each set the survey reads:
+Two read-only blocks of `snippets.js` read every set the survey reads, in one `use_figma` call (`plugin-api.md`, Prototype, and Text and component properties), so every note comes from the same data:
 
-- **A prototype** is each node's `reactions`: its `trigger.type`, and per action its `navigation`, `destinationId` and `transition` (`type`, `duration` in seconds, `easing.type`, and `easing.easingFunctionCubicBezier` for a custom curve). Its duration in ms is `duration × 1000`. A reaction with no transition (Instant) has no timing to compare.
-- **What a `CHANGE_TO` does** is the variant property that differs between its source and its destination: `State=Hover` or `State=Pressed` is a hover or a press; any other (`Active`, `Menu=Open`, a tab) is a change of state. An `OVERLAY` is a popup opening.
-- **A text style** comes from `getLocalTextStylesAsync()`: its size per version is its bound Font Size variable's value in that version's mode (`design-rules.md`, Type), its line height a ratio of that size (a `PERCENT` over 100, `PIXELS` over the size), its letter spacing in em (a `PERCENT` over 100, `PIXELS` over the size). A heading style is one a `#h1`–`#h6` layer uses; a body style is any other but a `Marks/` style.
+- **`listMotion(ids)`** lists the prototype: one row per action of each reaction on a variant or a layer in it, a nested instance's own included (a menu's toggle, C16).
+  - `trigger`: the trigger's type, with `delayMs` or `timeoutMs` when it has one.
+  - `navigation`: `CHANGE_TO`, `OVERLAY`, `SWAP`, `NAVIGATE`, `SCROLL_TO`, or the type of an action that goes to no node (`BACK`, `CLOSE`, `URL`); `null` for a trigger left with no action, a leftover to report beside the notes (`plugin-api.md`, Prototype).
+  - `to`: where it goes.
+  - `changes`: the variant properties a `CHANGE_TO` changes, each from and to: `{ State: ['Default', 'Hover'] }`.
+  - `role`: what the action is, by the table below.
+  - `transition`: its type, `null` for Instant, which has no timing to compare. `ms` is its duration, and `curve` its easing, with `bezier` (a custom curve's four numbers) or `spring` (a custom spring's mass, stiffness and damping) beside it.
+- **`listType(ids)`** lists the file's local text styles: their `family`, `fontStyle`, `italic` and `case`, and per Font Size mode (`design-rules.md`, Type) their `size`, `lineHeight` as a ratio of that size and `letterSpacing` in em.
+  - `kind` is `heading` for a style a `#h1`–`#h6` layer of the sets uses, its `marks` naming them, `mark` for a `Marks/` style, and `body` for any other.
+
+### The role of an action
+
+The first row that fits gives an action its role. A hover's or a press's change back to the default look (a `MOUSE_LEAVE` to `State=Default`) is the hover's or the press's own, so M1 times it, not M2. What starts by itself is read from the trigger, `AFTER_TIMEOUT` (M3), whatever its role, and M5 and M6 read every transition.
+
+| Role | An action has it when | Its notes |
+|---|---|---|
+| `press` | a `CHANGE_TO` changes `State` with `Pressed` on either side | M1 |
+| `hover` | a `CHANGE_TO` changes `State` with `Hover` on either side | M1 |
+| `state` | any other `CHANGE_TO`: `Active`, `Menu=Open`, a tab, or a destination outside the sets read | M2 |
+| `popup` | an `OVERLAY`, or a `SWAP` of one popup for another | M2 |
+| `page` | a `NAVIGATE` | M4 |
+| `null` | any other action: `SCROLL_TO`, `BACK`, `CLOSE`, `URL`, or none | none of its own |
 
 ## Motion notes
 
 | # | Finds | A note when | The default it follows |
 |---|---|---|---|
-| M1 | each hover or press: a `CHANGE_TO` into `State=Hover` or `State=Pressed` (from `ON_HOVER`, `MOUSE_ENTER`, `ON_PRESS` or `MOUSE_DOWN`) | its duration is outside Fast's range | Fast |
-| M2 | each change of state: a `CHANGE_TO` on any other property, or an `OVERLAY` | its duration is outside Base's range | Base |
+| M1 | each hover or press: an action whose role is `hover` or `press`, its change back included | its duration is outside Fast's range | Fast |
+| M2 | each change of state: an action whose role is `state` or `popup` | its duration is outside Base's range | Base |
 | M3 | what starts by itself: an `AFTER_TIMEOUT` reaction, a layer marked `#video`, counted per section in page order | the page's first section has one, or a section has more than one | a section's motion that starts by itself |
-| M4 | each page change: a `NAVIGATE` with a transition | it is not a `DISSOLVE` within the page change's range | a page change |
+| M4 | each page change: an action whose role is `page`, with a transition | it is not a `DISSOLVE` within the page change's range | a page change |
 | M5 | every transition's duration | it passes 600 ms | the 600 ms ceiling |
 | M6 | every transition's curve | a hover, a press or a popup opening is not `EASE_OUT`, or a change of state on a tab, a menu or a disclosure is not `EASE_IN_AND_OUT` (a `CUSTOM_CUBIC_BEZIER` equal to the token's curve to 2 decimals counts as it). The note says why for an `EASE_IN` (never for what appears), a `LINEAR` (only for progress, scrubbing or a spin) and an overshoot, `*_BACK`, `BOUNCY` or `CUSTOM_SPRING` (only in an attention motion chosen on purpose) | Ease out, Ease in and out, the curves |
 | M7 | each card's `State=Hover` variant (C9) | it adds or changes a `DROP_SHADOW` against its default variant | a card on hover |
