@@ -233,6 +233,8 @@ final class Translator
             $out[$id]['style']['containerType'] = 'width';
             $out[$id]['decisions'][] = ['breakpoint' => null, 'group' => 'containerType', 'value' => 'width', 'rule' => 'text.scale', 'figma' => null, 'measure' => null, 'delta' => null];
         }
+        // A design draws no keyboard-focus look: every node takes the library's (DESIGN-CONTRACT), its looks decided.
+        $out = Keyboard::apply($this->vocabulary->registry(), $out, $byId);
         // Every node, the parts and the values set after its own translation included, declares what it sets.
         foreach ($out as $id => $translated) {
             $out[$id]['controls'] = $this->controls($translated['profile'], $translated['style']);
@@ -260,10 +262,11 @@ final class Translator
     // Pre:  $id is an image node; $style its translated style
     // Post: returns the values of the video nodes the image fragment declares for it (ImageFragment, video): the video
     //       filling the box at its fit and position and clipping at its corners, the loop's pause control dark and round
-    //       at the bottom-right corner, and the control's icons, which show by the mark of a paused control
+    //       at the bottom-right corner (the fragment's button, so its profile), and the control's icons, which show by
+    //       the mark of a paused control
     private static function imageVideo(string $id, array $style): array
     {
-        $node = static fn (array $values): array => ['profile' => 'tag:span', 'style' => $values, 'ref' => null, 'controls' => [], 'decisions' => [['breakpoint' => null, 'group' => 'video', 'value' => 'slot', 'rule' => 'video.image', 'figma' => null, 'measure' => null, 'delta' => null]]];
+        $node = static fn (array $values, string $profile = 'tag:span'): array => ['profile' => $profile, 'style' => $values, 'ref' => null, 'controls' => [], 'decisions' => [['breakpoint' => null, 'group' => 'video', 'value' => 'slot', 'rule' => 'video.image', 'figma' => null, 'measure' => null, 'delta' => null]]];
         $icon = ['size' => '4', 'svgFill' => 'current'];
 
         return [
@@ -271,7 +274,7 @@ final class Translator
             "{$id}.video.pause" => $node([
                 'position' => 'absolute', 'bottom' => '3', 'right' => '3', 'zIndex' => '10', 'containerDisplay' => 'inline', 'alignItems' => 'center', 'justifyContent' => 'center',
                 'imageWidth' => '10', 'imageHeight' => '10', 'borderRadius' => 'full', 'bgColor' => 'black', 'textColor' => 'white',
-            ]),
+            ], 'button'),
             "{$id}.video.pauseIcon" => $node($icon + ['containerDisplay' => ['inPaused' => 'none']]),
             "{$id}.video.resumeIcon" => $node($icon + ['containerDisplay' => ['base' => 'none', 'inPaused' => 'block']]),
         ];

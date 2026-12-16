@@ -3,6 +3,7 @@
 namespace celo4ever\fieldslibrary\figma\styles;
 
 use celo4ever\fieldslibrary\brand\TextTokens;
+use celo4ever\fieldslibrary\controls\KeyboardLooks;
 use celo4ever\fieldslibrary\controls\Registry;
 use celo4ever\fieldslibrary\figma\build\Icons;
 use celo4ever\fieldslibrary\figma\interpret\Interpreter;
@@ -38,6 +39,8 @@ use celo4ever\fieldslibrary\render\StyleIcons;
  *   root's gap the space between them; and, when the set's hover is a Smart animate that moves the icon's layers
  *   (another variant of its icon set, the same layers moved by one distance), that move under the button's hover,
  *   timed by the prototype. A style without an icon hides its «Icon».
+ * - the library's keyboard looks, which a design draws none of (DESIGN-CONTRACT; KeyboardLooks): each hover's
+ *   keyboard twin, the Brand's focus ring and, for a button, its press.
  * A link's line drawn any other way, or an «Underline» out of its anatomy, is the error contract.button (C5 · F2);
  * a layer the anatomy does not declare otherwise is left out with a warning, and the groups the style node does
  * not allow are left out and reported. The caller checks the foundations (Pipeline::styles()). Pure.
@@ -146,13 +149,18 @@ final class StylePresetBuilder
                 $issues->add('styles.group.dropped', Issues::INFO, null, "{$name}: the {$component} node takes no {$group}, so it is left out.", ['group' => $group, 'preset' => $handle]);
             }
             $style = array_intersect_key($style, $allowedSet);
-            $nodes = [$node => ['style' => $style]];
+            // A design draws no keyboard-focus look (DESIGN-CONTRACT): the style takes the library's, as a shipped style
+            // has it, on the button or link it dresses, which a visitor focuses; only in the groups the node takes, and
+            // with no report, as no design value is lost.
+            [$style] = KeyboardLooks::apply($vocabulary->registry(), $style, [], ['focusable' => true, 'press' => $component === 'button-style']);
+            $nodes = [$node => ['style' => array_intersect_key($style, $allowedSet)]];
             if ($iconSet !== null) {
                 // The «Icon» element (P13): the set's icon, else hidden.
                 $iconStyle = $own === null ? ['visibility' => 'hidden'] : $own['style'];
                 foreach (array_keys(array_diff_key($iconStyle, $iconSet + ['visibility' => true])) as $group) {
                     $issues->add('styles.group.dropped', Issues::INFO, null, "{$name}: the icon takes no {$group}, so it is left out.", ['group' => $group, 'preset' => $handle]);
                 }
+                [$iconStyle] = KeyboardLooks::apply($vocabulary->registry(), $iconStyle, [], []);
                 $nodes[self::ICON] = ['style' => array_intersect_key($iconStyle, $iconSet + ['visibility' => true])];
             }
             $uid = StableUid::forFigmaImport($component, $handle);

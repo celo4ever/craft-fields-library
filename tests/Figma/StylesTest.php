@@ -126,7 +126,8 @@ describe('style presets (J8)', function () {
             // The icon keeps its own size in the button's row (the manifest's initial value since 2.19.0).
             ->and($preset['settings']['nodes']['icon']['style'])->toBe([
                 'flexShrink' => 'shrink-0', 'imageWidth' => '7px', 'alignSelf' => 'stretch', 'textColor' => 'text-on-accent-1',
-                'translateX' => ['styleHover' => '1px'], 'translateY' => ['styleHover' => '-6.99px'],
+                // Each hover's keyboard twin, the button's Style focus (keyboard.twin).
+                'translateX' => ['styleHover' => '1px', 'styleFocus' => '1px'], 'translateY' => ['styleHover' => '-6.99px', 'styleFocus' => '-6.99px'],
                 'transition' => 'auto', 'transitionDuration' => '894ms', 'transitionEase' => 'out',
             ])
             ->and($codes)->not->toContain('styles.icon.hover')
@@ -162,8 +163,8 @@ describe('style presets (J8)', function () {
         $fill = $moved['presets'][0]['settings']['nodes']['button']['style']['bgColor'];
         $fill = is_array($fill) ? $fill['base'] : $fill;
 
-        expect($moved['presets'][0]['settings']['nodes']['icon']['style'])->toMatchArray(['textColor' => ['base' => 'text-on-accent-1', 'styleHover' => $fill], 'translateY' => ['styleHover' => '-6.99px'], 'transition' => 'auto'])
-            ->and($recoloured['presets'][0]['settings']['nodes']['icon']['style']['textColor'])->toBe(['base' => 'text-on-accent-1', 'styleHover' => $fill])
+        expect($moved['presets'][0]['settings']['nodes']['icon']['style'])->toMatchArray(['textColor' => ['base' => 'text-on-accent-1', 'styleHover' => $fill, 'styleFocus' => $fill], 'translateY' => ['styleHover' => '-6.99px', 'styleFocus' => '-6.99px'], 'transition' => 'auto'])
+            ->and($recoloured['presets'][0]['settings']['nodes']['icon']['style']['textColor'])->toBe(['base' => 'text-on-accent-1', 'styleHover' => $fill, 'styleFocus' => $fill])
             ->and($recoloured['presets'][0]['settings']['nodes']['icon']['style'])->not->toHaveKey('translateY')
             ->and(array_column([...$moved['issues'], ...$recoloured['issues']], 'code'))->not->toContain('styles.icon.hover')
             ->and(array_filter([...$moved['issues'], ...$recoloured['issues']], static fn (array $i): bool => $i['code'] === 'styles.group.dropped' && $i['data']['group'] === 'bgColor'))->toBe([])
@@ -255,7 +256,7 @@ describe('style presets (J8)', function () {
             ->and($presets['button-light']['settings']['nodes']['button']['style']['bgColor'])->toBe('black-white');
     });
 
-    it('gives the button node the root\'s box and the label\'s text, its text style drawing the size of each type mode, and an outline Figma\'s size', function () {
+    it('gives the button node the root\'s box and the label\'s text, its text style drawing the size of each type mode, an outline Figma\'s size, and the library\'s focus ring and press', function () {
         $presets = array_column(fl_fgs_build('button')['presets'], null, 'handle');
 
         expect($presets['button-primary']['settings']['nodes'])->toBe(['button' => ['style' => [
@@ -270,6 +271,9 @@ describe('style presets (J8)', function () {
             'textColor' => 'black-white',
             // An auto-width label never wraps in Figma.
             'textWrap' => 'nowrap',
+            // A design draws no keyboard-focus look: the library's ring, outside, and its press (DESIGN-CONTRACT).
+            'outlineStyle' => ['focus' => 'solid'], 'outlineWidth' => ['focus' => 'medium'], 'outlineInset' => ['focus' => 'out-medium'], 'outlineColor' => ['focus' => 'ink-accent'],
+            'scale' => ['pressed' => '97'],
         ]]])
             ->and(isset($presets['button-outline']['settings']['nodes']['button']['style']['bgColor']))->toBeFalse()
             ->and(array_intersect_key($presets['button-outline']['settings']['nodes']['button']['style'], array_flip(['borderWidth', 'borderColor', 'paddingY', 'paddingX'])))
@@ -282,7 +286,8 @@ describe('style presets (J8)', function () {
         $style = static fn (string $handle): array => $presets[$handle]['settings']['nodes']['link']['style'];
 
         expect(array_keys($presets))->toBe(['text-link-default', 'text-link-light', 'text-link-large', 'text-link-nav', 'text-link-nav-light', 'text-link-plain-light', 'text-link-footer'])
-            ->and($style('text-link-nav'))->toBe(['textStyle' => 'normal-text-medium', 'textColor' => 'black-black-1', 'textWrap' => 'nowrap'])
+            // A link takes the library's focus ring, and no press.
+            ->and($style('text-link-nav'))->toBe(['textStyle' => 'normal-text-medium', 'textColor' => 'black-black-1', 'textWrap' => 'nowrap', 'outlineStyle' => ['focus' => 'solid'], 'outlineWidth' => ['focus' => 'medium'], 'outlineInset' => ['focus' => 'out-medium'], 'outlineColor' => ['focus' => 'ink-accent']])
             // Each style draws its own size per mode: Heading 5's 20 px at base, Heading 4's 28 px at md and 32 px at lg.
             ->and($style('text-link-footer')['textStyle'])->toBe(['base' => 'heading-5', 'md' => 'heading-4'])
             ->and($style('text-link-footer'))->not->toHaveKey('textSize')
@@ -324,7 +329,7 @@ describe('style presets (J8)', function () {
         }
     });
 
-    it('leaves out and reports the groups the style node does not take', function () {
+    it('leaves out and reports the groups the style node does not take, the library\'s keyboard looks left out without a report', function () {
         $result = fl_fgs_build('button', ['bgColor', 'textColor']);
         $dropped = array_values(array_filter($result['issues'], static fn (array $i): bool => $i['code'] === 'styles.group.dropped' && $i['data']['preset'] === 'button-primary'));
 

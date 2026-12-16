@@ -5,6 +5,7 @@ use celo4ever\fieldslibrary\figma\toolkit\Issues;
 use celo4ever\fieldslibrary\figma\toolkit\Numbers;
 use celo4ever\fieldslibrary\figma\translate\Declarations;
 use celo4ever\fieldslibrary\figma\translate\GradientGeometry;
+use celo4ever\fieldslibrary\figma\translate\Keyboard;
 use celo4ever\fieldslibrary\figma\translate\Lengths;
 use celo4ever\fieldslibrary\figma\translate\Mapping;
 use celo4ever\fieldslibrary\figma\translate\NodeStyle;
@@ -201,6 +202,80 @@ describe('looks (StateLook, States)', function () {
 
         expect($base->style['opacity'])->toBe(['base' => '0', 'itemHover' => '90', 'lg:itemHover' => '60'])
             ->and($lg->style['opacity'])->toBe(['base' => '0', 'lg:itemHover' => '60', 'xl:itemHover' => '50']);
+    });
+});
+
+describe('keyboard looks (Keyboard)', function () {
+    $structure = static fn (string $id, ?string $parent, string $role, string $tag, array $extra = []): array => ['id' => $id, 'parent' => $parent, 'role' => $role, 'tag' => $tag] + $extra;
+    $translated = static fn (string $profile, array $style, array $extra = []): array => ['profile' => $profile, 'style' => $style, 'ref' => null, 'controls' => [], 'decisions' => []] + $extra;
+    $ring = static fn (string $inset): array => ['outlineStyle' => ['focus' => 'solid'], 'outlineWidth' => ['focus' => 'medium'], 'outlineInset' => ['focus' => $inset], 'outlineColor' => ['focus' => 'ink-accent']];
+
+    it('gives what Build renders as a link or a button the library\'s ring, and each box that holds one its hover on Focus inside, each value a decision', function () use ($structure, $translated, $ring) {
+        $byId = array_column([
+            $structure('section', null, 'container', 'section'),
+            $structure('card', 'section', 'container', 'div', ['href' => 'link']),
+            $structure('title', 'card', 'text', 'h3'),
+            $structure('more', 'section', 'text', 'p', ['link' => 'https://example.com']),
+            $structure('menu', 'section', 'icon', 'span', ['menu' => ['toggle' => true]]),
+            $structure('tab', 'section', 'container', 'div', ['tab' => ['trigger' => 1]]),
+        ], null, 'id');
+        $out = Keyboard::apply(fl_fg_figma_registry(), [
+            'section' => $translated('tag:div', ['bgColor' => ['base' => 'c-ink', 'hover' => 'c-white']]),
+            'card' => $translated('tag:div', []),
+            'title' => $translated('tag:h3', ['textColor' => ['base' => 'c-ink', 'groupHover' => 'c-white']]),
+            'more' => $translated('tag:p', []),
+            'menu' => $translated('tag:span', []),
+            'menu.drawing' => $translated('tag:span', ['size' => 'full'], ['parent' => 'menu', 'tag' => 'svg']),
+            'tab' => $translated('tag:div', []),
+        ], $byId);
+
+        expect($out['section']['style'])->toBe(['bgColor' => ['base' => 'c-ink', 'hover' => 'c-white', 'focusInside' => 'c-white']])
+            ->and($out['section']['decisions'])->toBe([['breakpoint' => 'focusInside', 'group' => 'bgColor', 'value' => 'c-white', 'rule' => 'keyboard.twin', 'figma' => null, 'measure' => null, 'delta' => null]])
+            ->and($out['card']['style'])->toBe($ring('out-medium'))
+            ->and(array_column($out['card']['decisions'], 'rule'))->toBe(array_fill(0, 4, 'keyboard.ring'))
+            ->and(array_column($out['card']['decisions'], 'breakpoint'))->toBe(array_fill(0, 4, 'focus'))
+            ->and($out['more']['style'])->toBe($ring('out-medium'))
+            ->and($out['menu']['style'])->toBe($ring('out-medium'))
+            ->and($out['tab']['style'])->toBe($ring('out-medium'))
+            // The component's hover has no keyboard state (DESIGN-CONTRACT), and a drawing is no control.
+            ->and($out['title']['style'])->toBe(['textColor' => ['base' => 'c-ink', 'groupHover' => 'c-white']])
+            ->and($out['title']['decisions'])->toBe([])
+            ->and($out['menu.drawing']['style'])->toBe(['size' => 'full']);
+    });
+
+    it('gives a scroll area and what it holds the ring inside, which its clip would cut outside, and a button dressed by a style preset none', function () use ($structure, $translated, $ring) {
+        $byId = array_column([
+            $structure('section', null, 'container', 'section'),
+            $structure('track', 'section', 'container', 'div', ['layout' => ['base' => ['scroll' => 'x'], 'lg' => []]]),
+            $structure('cardLink', 'track', 'container', 'div', ['href' => 'link']),
+            $structure('cta', 'section', 'button', 'a'),
+        ], null, 'id');
+        $out = Keyboard::apply(fl_fg_figma_registry(), [
+            'section' => $translated('tag:div', []),
+            'track' => $translated('tag:div', ['overflowX' => ['base' => 'auto', 'lg' => 'visible']]),
+            'cardLink' => $translated('tag:div', []),
+            'cta' => $translated('button', [], ['ref' => 'uid-dark', 'stateRefs' => ['lg:itemHover' => 'uid-light']]),
+        ], $byId);
+
+        expect($out['track']['style'])->toBe(['overflowX' => ['base' => 'auto', 'lg' => 'visible']] + $ring('medium'))
+            ->and($out['cardLink']['style'])->toBe($ring('medium'))
+            ->and($out['cta']['style'])->toBe([])
+            ->and($out['cta']['stateRefs'])->toBe(['lg:itemHover' => 'uid-light', 'lg:itemFocus' => 'uid-light'])
+            ->and($out['cta']['decisions'])->toBe([['breakpoint' => 'lg:itemFocus', 'group' => 'stateRefs', 'value' => 'uid-light', 'rule' => 'keyboard.twin', 'figma' => null, 'measure' => null, 'delta' => null]]);
+    });
+
+    it('gives a part named after its node the ring by its own element, its node holding it', function () use ($structure, $translated, $ring) {
+        $byId = array_column([$structure('section', null, 'container', 'section'), $structure('photo', 'section', 'image', 'img')], null, 'id');
+        $out = Keyboard::apply(fl_fg_figma_registry(), [
+            'section' => $translated('tag:div', []),
+            'photo' => $translated('tag:img', ['opacity' => ['base' => '100', 'hover' => '80']]),
+            'photo.video' => $translated('tag:span', []),
+            'photo.video.pause' => $translated('button', ['bgColor' => 'black']),
+        ], $byId);
+
+        expect($out['photo.video.pause']['style'])->toBe(['bgColor' => 'black'] + $ring('out-medium'))
+            ->and($out['photo']['style']['opacity'])->toBe(['base' => '100', 'hover' => '80', 'focusInside' => '80'])
+            ->and($out['photo.video']['style'])->toBe([]);
     });
 });
 
