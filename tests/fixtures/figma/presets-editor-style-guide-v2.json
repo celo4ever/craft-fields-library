@@ -17,20 +17,34 @@
                             "textWrap": "nowrap",
                             "textColor": {
                                 "base": "neutral-900",
-                                "hover": "primary-500"
+                                "hover": "primary-500",
+                                "focus": "primary-500"
                             },
                             "containerDisplay": "inline",
                             "alignItems": "center",
                             "gap": "space-12",
                             "transition": "all",
-                            "transitionDuration": "200"
+                            "transitionDuration": "200",
+                            "outlineStyle": {
+                                "focus": "solid"
+                            },
+                            "outlineWidth": {
+                                "focus": "medium"
+                            },
+                            "outlineInset": {
+                                "focus": "out-medium"
+                            },
+                            "outlineColor": {
+                                "focus": "ink-accent"
+                            }
                         }
                     },
                     "icon": {
                         "style": {
                             "textColor": {
                                 "base": "neutral-900",
-                                "styleHover": "primary-500"
+                                "styleHover": "primary-500",
+                                "styleFocus": "primary-500"
                             },
                             "imageWidth": "18px",
                             "imageHeight": "18px",
@@ -38,7 +52,8 @@
                             "transition": "all",
                             "transitionDuration": "200",
                             "translateX": {
-                                "styleHover": "1"
+                                "styleHover": "1",
+                                "styleFocus": "1"
                             }
                         }
                     }
@@ -67,7 +82,19 @@
                             "textWrap": "nowrap",
                             "textColor": "neutral-card-start",
                             "containerDisplay": "inline",
-                            "alignItems": "center"
+                            "alignItems": "center",
+                            "outlineStyle": {
+                                "focus": "solid"
+                            },
+                            "outlineWidth": {
+                                "focus": "medium"
+                            },
+                            "outlineInset": {
+                                "focus": "out-medium"
+                            },
+                            "outlineColor": {
+                                "focus": "ink-accent"
+                            }
                         }
                     },
                     "icon": {
@@ -102,7 +129,19 @@
                             "textColor": "neutral-card-start",
                             "containerDisplay": "inline",
                             "alignItems": "center",
-                            "gap": "0"
+                            "gap": "0",
+                            "outlineStyle": {
+                                "focus": "solid"
+                            },
+                            "outlineWidth": {
+                                "focus": "medium"
+                            },
+                            "outlineInset": {
+                                "focus": "out-medium"
+                            },
+                            "outlineColor": {
+                                "focus": "ink-accent"
+                            }
                         }
                     },
                     "icon": {
@@ -144,7 +183,22 @@
                             "containerDisplay": "inline",
                             "alignItems": "center",
                             "borderRadius": "full",
-                            "contentAlign": "center"
+                            "contentAlign": "center",
+                            "outlineStyle": {
+                                "focus": "solid"
+                            },
+                            "outlineWidth": {
+                                "focus": "medium"
+                            },
+                            "outlineInset": {
+                                "focus": "out-medium"
+                            },
+                            "outlineColor": {
+                                "focus": "ink-accent"
+                            },
+                            "scale": {
+                                "pressed": "97"
+                            }
                         }
                     },
                     "icon": {
