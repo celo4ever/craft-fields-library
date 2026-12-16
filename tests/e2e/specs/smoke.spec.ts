@@ -161,7 +161,7 @@ test.describe('a navigation after a failed one', () => {
     }
   });
 
-  test('waits for the browser\'s error page in Chromium alone, even when the page is on one already', async () => {
+  test('waits for the browser\'s error page in Chromium and Firefox, not in WebKit, even when the page is on one already', async () => {
     const waits = async (engine: string, url: string) => {
       const calls: string[] = [];
       const page = { url: () => url, mainFrame: () => ({ url: () => url }), waitForEvent: async () => {
@@ -176,7 +176,7 @@ test.describe('a navigation after a failed one', () => {
       await waits('firefox', 'https://fields-library-e2e.ddev.site/docs'),
       await waits('webkit', 'https://fields-library-e2e.ddev.site/docs'),
       await waits('chromium', 'chrome-error://chromewebdata/'),
-    ]).toEqual([1, 0, 0, 1]);
+    ]).toEqual([1, 1, 0, 1]);
   });
 
   test('goes on when the error page has not come within the bound', async () => {
