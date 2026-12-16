@@ -22,17 +22,17 @@ export const FOCUS_STOPS = 500;
 
 /**
  * When a keyboard focus ring can be seen on what it sits on (WCAG 2.2 SC 1.4.11 and 2.4.13), ringContrast()'s limits:
- * along the middle share of each side of the focused element, a position holds when a pixel of the ring within bandPx
- * of the element's edge reads ratio or more, and a side holds when share of its positions do. A ring pixel is one focus
- * changed (by still or more in luminance, or by more than channel in a colour channel while it is the ring's colour), and
- * it reads against its own colour at rest, or against a pixel within nearPx across the edge that focus left unchanged:
- * a ring laid on a line of its own luminance (an active tab's underline) changes it by little and still reads against
- * the ground beside it. A pixel already the ring's colour at rest is no ring. The definition the site's ring check and
- * web-blueprint's ring gate measure by. A ring of two tones 9:1 apart holds on any backdrop: contrast is a ratio of the
+ * along the middle share of each side of the focused element, a position holds when a pixel within bandPx of the
+ * element's edge reads ratio or more, and a side holds when share of its positions do. A pixel reads when focus changed
+ * it by ratio from its colour at rest, or when focus painted it in the ring's own colour (within channel in each colour
+ * channel, and not that colour at rest) and it reads ratio against a pixel within nearPx across the edge: a ring laid on
+ * a line of its own luminance (an active tab's underline) changes it by little and still reads against the ground
+ * beside it. Only the ring's colour earns that comparison: a fill that focus shifts a little (#333 to #444) sits beside
+ * the page at 9:1 and shows no ring. The definition the site's ring check and web-blueprint's ring gate measure by. A ring of two tones 9:1 apart holds on any backdrop: contrast is a ratio of the
  * luminances plus 0.05, so with the tones' a ≥ 9b and a backdrop c, either c ≤ a/3 and the light tone reads a/c ≥ 3, or
  * c > a/3 ≥ 3b and the dark one reads c/b > 3.
  */
-export const RING_CONTRAST = { ratio: 3, share: 0.9, middle: 0.8, bandPx: 8, nearPx: 2, still: 1.1, channel: 8 };
+export const RING_CONTRAST = { ratio: 3, share: 0.9, middle: 0.8, bandPx: 8, nearPx: 2, channel: 8 };
 
 // The narrowest width each breakpoint applies from (the registry's breakpoints; base from the narrowest phone the
 // design contract checks), and the widest the range check renders (DESIGN-CONTRACT §5.1).
@@ -961,7 +961,7 @@ export function cutIn({ selector } = {}, doc = document) {
  *       corner radius at that end, reads limits.ratio or more (WCAG relative luminance) as RING_CONTRAST says, rounded
  *       to hundredths, or null when the side is not in the shots; ok true when every side in the shots holds
  *       limits.share, null when none is. Self-contained.
- * @param {{focused: {width: number, height: number, data: ArrayLike<number>}, rest: {width: number, height: number, data: ArrayLike<number>}, box: {x: number, y: number, w: number, h: number, radii: number[], scale: number}, ring: number[] | null, limits: {ratio: number, share: number, middle: number, bandPx: number, nearPx: number, still: number, channel: number}}} args
+ * @param {{focused: {width: number, height: number, data: ArrayLike<number>}, rest: {width: number, height: number, data: ArrayLike<number>}, box: {x: number, y: number, w: number, h: number, radii: number[], scale: number}, ring: number[] | null, limits: {ratio: number, share: number, middle: number, bandPx: number, nearPx: number, channel: number}}} args
  * @returns {{sides: {top: number | null, right: number | null, bottom: number | null, left: number | null}, ok: boolean | null}}
  */
 export function ringContrast({ focused, rest, box, ring, limits }) {
@@ -990,18 +990,17 @@ export function ringContrast({ focused, rest, box, ring, limits }) {
     return r - Math.sqrt(Math.max(0, r * r - d * d));
   };
   const inShot = ([px, py]) => px >= 0 && py >= 0 && px < width && py < height;
-  // A ring pixel at depth k that reads: against itself at rest, else against a pixel across the edge within reach
-  // that focus left unchanged (any pixel, beside one in the ring's colour).
+  // A pixel at depth k that reads: against itself at rest, or, painted in the ring's colour, against a pixel across
+  // the edge within reach.
   const reads = (at, t, k) => {
     const point = at(t, k);
     if (!inShot(point)) return false;
     const i = index(point);
-    const own = painted(i);
-    if (change[i] < limits.still && !own) return false;
     if (change[i] >= limits.ratio) return true;
+    if (!painted(i)) return false;
     for (let d = 1; d <= across; d++) {
       for (const beside of [at(t, k - d), at(t, k + d)]) {
-        if (inShot(beside) && (own || change[index(beside)] < limits.still) && ratio(lit[i], lit[index(beside)]) >= limits.ratio) return true;
+        if (inShot(beside) && ratio(lit[i], lit[index(beside)]) >= limits.ratio) return true;
       }
     }
     return false;
