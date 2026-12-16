@@ -12,15 +12,15 @@ use celo4ever\fieldslibrary\manifest\InvalidParamException;
 // A slot whose field also takes a video ('video' => true, the kit's fl_image_video) plays one as a muted loop
 // (resources/runtime/HOOKS.md §10): the node is then the video's box, which places its pause control and clips it to
 // its corners, '$id.video' the video that fills it, '$id.video.pause' the pause control WCAG 2.2.2 asks for, at its
-// bottom-right corner, dark and round, with the focus ring every focusable element starts with, and '$id.video.pauseIcon' and '$id.video.resumeIcon' its icons, which show by the
+// bottom-right corner, dark and round, with the media ring of a control over a video (Registry::MEDIA_RING), and '$id.video.pauseIcon' and '$id.video.resumeIcon' its icons, which show by the
 // mark the runtime sets on a pressed control (data-fl-paused).
 //
 // A slot whose block also takes an animation ('animation' => true, the kit's fl_animation; docs/specs/ANIMATIONS.md) draws
 // the scene pasted there instead of the image, in a capsule of its own (resources/runtime/HOOKS.md §20): the node is
 // then its box, which places its pause control, '$id.animation' the capsule that fills it and centres the scene down it,
 // and the marqueeControl
-// fragment's nodes under '$id.animation' its pause control (WCAG 2.2.2) and that control's icons, at the box's
-// bottom-right corner.
+// fragment's nodes under '$id.animation' its pause control (WCAG 2.2.2), with the media ring over the scene, and that
+// control's icons, at the box's bottom-right corner.
 /** @internal */
 final class ImageFragment implements Fragment
 {
@@ -99,7 +99,7 @@ final class ImageFragment implements Fragment
                     'initial' => ['style' => [
                         'position' => 'absolute', 'bottom' => '3', 'right' => '3', 'zIndex' => '10', 'containerDisplay' => 'inline', 'alignItems' => 'center', 'justifyContent' => 'center',
                         'imageWidth' => '10', 'imageHeight' => '10', 'borderRadius' => 'full', 'bgColor' => 'black', 'textColor' => 'white',
-                    ], 'focusRing' => 'outside'],
+                    ], 'focusRing' => 'media'],
                     'children' => [
                         ['id' => "{$id}.video.pauseIcon", 'label' => 'Pause icon', 'tag' => 'svg', 'controls' => ['containerDisplay', 'textColor', 'opacity'], 'initial' => ['style' => $icon + ['containerDisplay' => ['inPaused' => 'none']]]],
                         ['id' => "{$id}.video.resumeIcon", 'label' => 'Play icon', 'tag' => 'svg', 'controls' => ['containerDisplay', 'textColor', 'opacity'], 'initial' => ['style' => $icon + ['containerDisplay' => ['base' => 'none', 'inPaused' => 'block']]]],
@@ -109,7 +109,7 @@ final class ImageFragment implements Fragment
             $states = ['paused' => ["{$id}.video.pause"], 'inPaused' => ["{$id}.video.pauseIcon", "{$id}.video.resumeIcon"]];
         }
         if ($params['animation']) {
-            $control = MarqueeControlFragment::expand("{$id}.animation", ['place' => self::ANIMATION_PAUSE_PLACE]);
+            $control = MarqueeControlFragment::expand("{$id}.animation", ['place' => self::ANIMATION_PAUSE_PLACE, 'focusRing' => 'media']);
             // The capsule fills the box and centres its scene down it, so a scene shorter than the box sits in its middle.
             $node['children'][] = ['id' => "{$id}.animation", 'label' => 'Animation', 'tag' => 'div', 'controls' => ['+containerDisplay', '+sceneTrigger'], 'initial' => ['style' => ['containerDisplay' => 'flex', 'flexDirection' => 'column', 'justifyContent' => 'center', 'size' => 'full', 'borderRadius' => 'inherit']]];
             $node['children'] = [...$node['children'], ...$control['nodes']];

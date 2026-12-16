@@ -26,6 +26,18 @@ function fl_fl_focusable(array $node): bool
     return Registry::takesControlState('focus', (string) $node['profile'], (string) $node['tag'], (bool) ($node['focusable'] ?? false));
 }
 
+// Pre:  $node is a manifest node a visitor can focus; $inside whether its ring is drawn inside its box
+// Post: returns the ring it draws under Focus: the media ring where its manifest declares one (a control over a photo, a
+//       video or a scene, Registry::MEDIA_RING, whose white band is a box shadow), the Brand's ring otherwise
+function fl_fl_ring(array $node, bool $inside): array
+{
+    if (isset(Registry::MEDIA_RING_NAMES[$node['initial']['focusRing'] ?? ''])) {
+        return Registry::MEDIA_RING[$inside ? 'inside' : 'outside'];
+    }
+
+    return $inside ? ['outlineInset' => 'medium'] + FL_FL_RING : FL_FL_RING;
+}
+
 // Pre:  $node is a manifest node with its children
 // Post: returns whether a node below it is one a visitor can focus
 function fl_fl_holds_focus(array $node): bool
@@ -63,25 +75,27 @@ function fl_fl_nodes(): Generator
     }
 }
 
-it('draws the focus ring on every shipped element a visitor can focus, and no box-shadow ring', function () {
+it('draws the focus ring on every shipped element a visitor can focus, in two tones over media, and no other box-shadow ring', function () {
     $missing = [];
     $shadows = [];
     $inside = [];
     foreach (fl_fl_nodes() as [$entry, $node, $settings, $own, $scrolled, $scrolls]) {
         $where = "{$entry['component']}/{$entry['handle']}.{$node['id']}";
         $style = $settings['style'] ?? [];
+        $focusable = $own && Registry::takesControlState('focus', (string) $node['profile'], (string) $node['tag'], (bool) ($node['focusable'] ?? false));
+        // A scroller itself and a popup's dialog draw it inside too: a full-screen popup's edges are the screen's.
+        $ringInside = $scrolled || $scrolls || $node['tag'] === 'dialog';
+        $ring = $focusable ? fl_fl_ring($node, $ringInside) : [];
         foreach ((array) ($style['boxShadow'] ?? []) as $key => $value) {
-            if (str_ends_with((string) $key, 'focus')) {
+            if (str_ends_with((string) $key, 'focus') && !($key === 'focus' && $value === ($ring['boxShadow'] ?? null))) {
                 $shadows[] = $where;
             }
         }
-        if ($own && Registry::takesControlState('focus', (string) $node['profile'], (string) $node['tag'], (bool) ($node['focusable'] ?? false))) {
-            // A scroller itself and a popup's dialog draw it inside too: a full-screen popup's edges are the screen's.
-            $ringInside = $scrolled || $scrolls || $node['tag'] === 'dialog';
+        if ($focusable) {
             if ($ringInside) {
                 $inside[] = $where;
             }
-            foreach ($ringInside ? ['outlineInset' => 'medium'] + FL_FL_RING : FL_FL_RING as $group => $value) {
+            foreach ($ring as $group => $value) {
                 if ((($style[$group] ?? [])['focus'] ?? null) !== $value) {
                     $missing[] = "{$where} {$group}";
                 }
@@ -206,7 +220,7 @@ it('gives every shipped hover look its keyboard twin', function () {
     expect($missing)->toBe([]);
 });
 
-it('starts every element a visitor can focus with the focus ring in a new preset, and no box-shadow ring or outline none', function () {
+it('starts every element a visitor can focus with the focus ring in a new preset, in two tones over media, and no other box-shadow ring or outline none', function () {
     $missing = [];
     $hidden = [];
     $inside = [];
@@ -219,19 +233,20 @@ it('starts every element a visitor can focus with the focus ring in a new preset
                     $styled = ($node['styleRef'] ?? []) !== [] && ($node['defaultStyle'] ?? false);
                     $where = "{$component->handle()}/{$variant}.{$node['id']}";
                     if (!$styled && fl_fl_focusable($node)) {
+                        $ringInside = $scrolled || $scrolls || $node['tag'] === 'dialog';
+                        $ring = fl_fl_ring($node, $ringInside);
                         foreach ((array) ($style['boxShadow'] ?? []) as $key => $value) {
-                            if (str_ends_with((string) $key, 'focus')) {
+                            if (str_ends_with((string) $key, 'focus') && !($key === 'focus' && $value === ($ring['boxShadow'] ?? null))) {
                                 $hidden[] = "{$where} boxShadow";
                             }
                         }
                         if ((((array) ($style['outlineStyle'] ?? []))['focus'] ?? null) === 'none') {
                             $hidden[] = "{$where} outlineStyle none";
                         }
-                        $ringInside = $scrolled || $scrolls || $node['tag'] === 'dialog';
                         if ($ringInside) {
                             $inside[] = $where;
                         }
-                        foreach ($ringInside ? ['outlineInset' => 'medium'] + FL_FL_RING : FL_FL_RING as $group => $value) {
+                        foreach ($ring as $group => $value) {
                             if ((((array) ($style[$group] ?? []))['focus'] ?? null) !== $value) {
                                 $missing[] = "{$where} {$group}";
                             }

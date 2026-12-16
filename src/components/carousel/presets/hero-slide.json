@@ -107,7 +107,10 @@
                         "focus": "out-medium"
                     },
                     "outlineColor": {
-                        "focus": "ink-accent"
+                        "focus": "black"
+                    },
+                    "boxShadow": {
+                        "focus": "0px_0px_0px_2px_#ffffff"
                     }
                 }
             },
@@ -170,7 +173,10 @@
                         "focus": "out-medium"
                     },
                     "outlineColor": {
-                        "focus": "ink-accent"
+                        "focus": "black"
+                    },
+                    "boxShadow": {
+                        "focus": "0px_0px_0px_2px_#ffffff"
                     }
                 }
             },
@@ -217,7 +223,10 @@
                         "focus": "out-medium"
                     },
                     "outlineColor": {
-                        "focus": "ink-accent"
+                        "focus": "black"
+                    },
+                    "boxShadow": {
+                        "focus": "0px_0px_0px_2px_#ffffff"
                     }
                 }
             },
@@ -262,7 +271,10 @@
                         "focus": "out-medium"
                     },
                     "outlineColor": {
-                        "focus": "ink-accent"
+                        "focus": "black"
+                    },
+                    "boxShadow": {
+                        "focus": "0px_0px_0px_2px_#ffffff"
                     },
                     "pointerEvents": "auto"
                 }

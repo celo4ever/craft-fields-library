@@ -677,6 +677,25 @@ describe('a node\'s initial values (2.6.0)', function () {
             ->and($errors(['focusRing' => 'outside'], 'div'))->toBe(["{$at}.focusRing invalid_value"]);
     });
 
+    it("sets the media ring, outside or inside, on a control over media, keeps the ring's name, and needs the shadow group for its band", function () {
+        $load = static fn (array $nodes): ComponentDefinition => (new ManifestLoader())->fromArray(fl_mf_with_nodes($nodes), fl_mf_registry());
+        $definition = $load([['id' => 'root', 'label' => 'Root', 'tag' => 'div', 'children' => [
+            ['id' => 'next', 'label' => 'Next', 'tag' => 'button', 'controls' => ['boxShadow', 'outlineStyle'], 'initial' => ['focusRing' => 'media']],
+            ['id' => 'pause', 'label' => 'Pause', 'tag' => 'button', 'controls' => ['boxShadow', 'outlineStyle'], 'initial' => ['focusRing' => 'media-inside']],
+            ['id' => 'more', 'label' => 'More', 'tag' => 'a', 'initial' => ['focusRing' => 'outside']],
+        ]]]);
+        $errors = static fn (array $node): array => fl_mf_error_keys(fn () => $load([['id' => 'root', 'label' => 'Root', 'tag' => 'button'] + $node]));
+        $at = 'variants.default.nodes[0].initial';
+
+        expect($definition->node('default', 'next')['initial']['style'])->toBe(fl_mf_ring('media'))
+            ->and($definition->node('default', 'pause')['initial']['style'])->toBe(fl_mf_ring('media-inside'))
+            ->and($definition->node('default', 'next')['initial']['focusRing'])->toBe('media')
+            ->and($definition->node('default', 'pause')['initial']['focusRing'])->toBe('media-inside')
+            ->and($definition->node('default', 'more')['initial']['focusRing'])->toBe('outside')
+            ->and($errors(['controls' => ['boxShadow'], 'initial' => ['focusRing' => 'media']]))->toBe([])
+            ->and($errors(['controls' => ['bgColor'], 'initial' => ['focusRing' => 'media']]))->toBe(["{$at}.style.boxShadow disallowed_group"]);
+    });
+
     it('lets a button use pass the initial values of its node, beside the focus ring of a button with no style preset', function () {
         $definition = (new ManifestLoader())->fromArray(fl_mf_with_nodes([['id' => 'root', 'label' => 'Root', 'tag' => 'div', 'children' => [
             ['use' => 'button', 'id' => 'cta', 'defaultStyle' => false, 'initial' => ['style' => ['paddingX' => '8']]],

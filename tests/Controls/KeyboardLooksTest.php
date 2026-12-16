@@ -113,3 +113,37 @@ it('gives no corners to a node a style preset dresses, one with a radius of its 
         // A radius of none is none of its own: the box's corners fill the groups it lacks.
         ->and($looks(['borderRadiusTopLeft' => 'none'], ['focusable' => true])[0])->toMatchArray(['borderRadiusTopLeft' => 'none', 'borderRadius' => 'radius-10']);
 });
+
+it('rings a control over media in two tones, outside or inside, in place of a box shadow ring', function () {
+    $registry = fl_mf_registry();
+    [$outside, , $added] = KeyboardLooks::apply($registry, ['boxShadow' => ['focus' => '0px_0px_0px_5px_#1199ff'], 'outlineStyle' => ['focus' => 'none']], [], ['focusable' => true, 'media' => true]);
+    [$inside] = KeyboardLooks::apply($registry, [], [], ['focusable' => true, 'media' => true, 'inside' => true]);
+    $ring = static fn (string $side): array => array_map(static fn (string $value): array => ['focus' => $value], Registry::MEDIA_RING[$side]);
+
+    expect($outside)->toBe($ring('outside'))
+        ->and($inside)->toBe($ring('inside'))
+        ->and(array_column($added, 1))->toBe(array_keys(Registry::MEDIA_RING['outside']))
+        ->and(array_unique(array_column($added, 3)))->toBe(['keyboard.ring']);
+});
+
+it("draws the media ring's two tones at least 9:1 apart, so one of them holds 3:1 on any colour, both within 4 px of the edge", function () {
+    // Relative luminance (WCAG 2.x) of a 6-digit hex colour, or of the registry's white and black keywords.
+    $luminance = static function (string $colour): float {
+        $hex = ['white' => 'ffffff', 'black' => '000000'][$colour] ?? ltrim($colour, '#');
+        $channel = static function (string $pair): float {
+            $c = hexdec($pair) / 255;
+
+            return $c <= 0.04045 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4;
+        };
+
+        return 0.2126 * $channel(substr($hex, 0, 2)) + 0.7152 * $channel(substr($hex, 2, 2)) + 0.0722 * $channel(substr($hex, 4, 2));
+    };
+    foreach (Registry::MEDIA_RING as $side => $ring) {
+        expect(preg_match('/^(inset_)?0px_0px_0px_(\d+)px_(#[0-9a-f]{6})$/', $ring['boxShadow'], $band))->toBe(1, $side);
+        [$a, $b] = [$luminance($ring['outlineColor']), $luminance($band[3])];
+        expect((max($a, $b) + 0.05) / (min($a, $b) + 0.05))->toBeGreaterThanOrEqual(9.0, $side)
+            // The band fills the outline's offset outside, or reaches past the outline inside: 2 px each, 4 px in all.
+            ->and((int) $band[2])->toBe($side === 'outside' ? 2 : 4)
+            ->and([$ring['outlineWidth'], $ring['outlineInset']])->toBe($side === 'outside' ? ['medium', 'out-medium'] : ['medium', 'medium']);
+    }
+});

@@ -5,8 +5,8 @@ namespace celo4ever\fieldslibrary\controls;
 /**
  * A node's keyboard looks (the motion standard's focus and press, WCAG 2.4.7): each hover look takes its keyboard twin
  * with the hover's value, every element a visitor can focus whose look is its own draws the Brand's focus ring, with
- * the corners of the rounded box it fills, a form option draws the ring while its control has the focus, and a button
- * style shrinks while pressed. A design draws none of
+ * the corners of the rounded box it fills, or the two-tone ring where it sits over media, a form option draws the ring
+ * while its control has the focus, and a button style shrinks while pressed. A design draws none of
  * them (docs/figma/DESIGN-CONTRACT.md): the shipped presets and a Figma import take them from this one rule, so the two
  * never differ. It writes state keys, never variants, so what a key compiles to may change without touching a preset.
  * Pure.
@@ -24,16 +24,17 @@ final class KeyboardLooks
     //       an element a visitor can focus), 'inside' (its ring is drawn just inside its box: within a scroller, which
     //       clips what is drawn outside it, on a scroller, or on a dialog, whose edges may be the screen's), 'styled' (a
     //       style preset dresses it, whose ring it shows), 'option' (a form option, Registry::takesControlState(
-    //       'optionFocus', …)) and 'press' (a button style's root); and 'corners', the radius groups of the rounded box
-    //       the node fills where its caller found one (group => value or style map), else none
+    //       'optionFocus', …)), 'press' (a button style's root) and 'media' (a control over a photo, a video or a
+    //       scene, whose manifest declares a media ring); and 'corners', the radius groups of the rounded box the node
+    //       fills where its caller found one (group => value or style map), else none
     // Post: returns [style, stateRefs, added]:
     //       - every hover value, at its breakpoint, also under its twin where the group takes that state and the node
     //         sets none there: Focus on a node a visitor can focus, else Focus inside on a holder, and Item focus and
     //         Style focus for the item's and the style's hover (Registry::KEYBOARD_TWINS); a style preset an item's
     //         hover swaps in, also under Item focus;
     //       - on a focusable node no style preset dresses, Registry::FOCUS_RING under Focus ('inside' or 'outside'),
-    //         in place of a box shadow ring under Focus; on a form option that cannot be focused, the outside ring
-    //         under Option focus;
+    //         Registry::MEDIA_RING on a media node, in place of a box shadow ring under Focus; on a form option that
+    //         cannot be focused, the outside ring under Option focus;
     //       - on a button style's root, PRESSED_SCALE under Pressed;
     //       - on a focusable node no style preset dresses that sets no radius of its own (a borderRadius group other
     //         than none or 0), each group of 'corners' it lacks, at rest: an outline follows its element's radius, so
@@ -79,7 +80,8 @@ final class KeyboardLooks
                     $style['boxShadow'] = array_keys($kept) === ['base'] ? $kept['base'] : $kept;
                 }
             }
-            self::ring($style, $added, 'focus', Registry::FOCUS_RING[($node['inside'] ?? false) ? 'inside' : 'outside']);
+            $rings = ($node['media'] ?? false) ? Registry::MEDIA_RING : Registry::FOCUS_RING;
+            self::ring($style, $added, 'focus', $rings[($node['inside'] ?? false) ? 'inside' : 'outside']);
         }
         if (!($node['focusable'] ?? false) && ($node['option'] ?? false)) {
             self::ring($style, $added, 'optionFocus', Registry::FOCUS_RING['outside']);
@@ -100,7 +102,7 @@ final class KeyboardLooks
         return [$style, $stateRefs, $added];
     }
 
-    // Pre:  $ring is one of Registry::FOCUS_RING; $key the state key it is drawn under
+    // Pre:  $ring is one of Registry::FOCUS_RING or Registry::MEDIA_RING; $key the state key it is drawn under
     // Post: $style takes each of its groups' values under $key, recorded in $added (keyboard.ring)
     private static function ring(array &$style, array &$added, string $key, array $ring): void
     {

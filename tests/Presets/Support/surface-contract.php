@@ -1,8 +1,6 @@
 <?php
 
-use celo4ever\fieldslibrary\controls\KeyboardLooks;
-use celo4ever\fieldslibrary\controls\Registry;
-use celo4ever\fieldslibrary\manifest\ComponentDefinition;
+use celo4ever\fieldslibrary\presets\KeyboardLooksUpgrade;
 
 require_once dirname(__DIR__, 2) . '/Manifest/support.php';
 
@@ -253,107 +251,13 @@ function fl_sc_balance(string $component, string $handle, array $settings): arra
 }
 
 // Press and keyboard focus (2026-12-14, the motion standard's press and focus, WCAG 2.4.7; each hover look's keyboard
-// twin 2026-12-15): a shipped design change of the same kind, whose rule is KeyboardLooks, the one a Figma import takes.
+// twin 2026-12-15; the media ring 2026-12-16): a shipped design change of the same kind, whose rule is KeyboardLooks,
+// the one a Figma import takes and presets/keyboard-looks gives a site's own presets.
 // Pre:  $settings are a preset's settings; $handle its current shipped handle
-// Post: returns them with KeyboardLooks::apply() on each node of the shipped preset's variant, told what the manifest
-//       says the node is: focusable, holding a focusable node, inside a scroller (overflow auto or scroll at some
-//       breakpoint, its own or an ancestor's) or a dialog, dressed by a style preset (picked or by default), a form
-//       option, or a button style's button; and, where its ring is outside and the node fills a rounded box with no
-//       radius or margin of its own, the box's corners (fl_sc_corners())
+// Post: returns them with KeyboardLooksUpgrade::apply() for the shipped preset's variant
 function fl_sc_focus(string $component, string $handle, array $settings): array
 {
-    $variant = fl_sc_variant($component, $handle);
-    $registry = fl_mf_registry();
-    $definition = fl_mf_library()->get($component);
-    $scrolled = fl_sc_scrolled($definition->toArray()['variants'][$variant]['nodes'], $settings, false);
-    $nodes = $definition->nodes($variant);
-    $focusables = array_filter($nodes, fn (array $node): bool => Registry::takesControlState('focus', (string) $node['profile'], (string) $node['tag'], (bool) ($node['focusable'] ?? false)));
-    $holders = [];
-    foreach ($focusables as $node) {
-        for ($parent = $node['parent']; $parent !== null; $parent = $definition->node($variant, $parent)['parent'] ?? null) {
-            $holders[$parent] = true;
-        }
-    }
-    foreach ($nodes as $index => $node) {
-        $id = $node['id'];
-        $own = $settings['nodes'][$id] ?? [];
-        $style = $own['style'] ?? [];
-        $focusable = isset($focusables[$index]);
-        $inside = isset($scrolled[$id]) || fl_sc_scrolls($style) || $node['tag'] === 'dialog';
-        $styled = ($node['styleRef'] ?? []) !== [] && (isset($own['ref']) || ($node['defaultStyle'] ?? false));
-        [$style, $refs] = KeyboardLooks::apply($registry, $style, $own['stateRefs'] ?? [], [
-            'focusable' => $focusable,
-            'holder' => isset($holders[$id]),
-            'inside' => $inside,
-            'styled' => $styled,
-            'option' => Registry::takesControlState('optionFocus', (string) $node['profile'], (string) $node['tag']),
-            'press' => $component === 'button-style' && $id === 'button',
-            // An element with no margin of its own, outside a scroller, fills the box around it that sets no padding.
-            'corners' => $focusable && !$inside && fl_sc_sets($style, 'margin') === [] ? fl_sc_corners($definition, $variant, $settings, $node['parent']) : [],
-        ]);
-        if ($style !== []) {
-            $settings['nodes'][$id]['style'] = $style;
-        }
-        if ($refs !== []) {
-            $settings['nodes'][$id]['stateRefs'] = $refs;
-        }
-    }
-
-    return $settings;
-}
-
-// Pre:  $style is a node's style map; $prefix is padding, margin or borderRadius
-// Post: returns its groups of that kind that hold a value other than none or 0 at some breakpoint or state
-function fl_sc_sets(array $style, string $prefix): array
-{
-    return array_filter($style, fn (mixed $value, string $group): bool => str_starts_with($group, $prefix) && array_diff((array) $value, ['none', '0']) !== [], ARRAY_FILTER_USE_BOTH);
-}
-
-// Pre:  $parent is the parent of a node of $variant (null at the root); $settings a preset's settings for it
-// Post: returns the radius groups of the nearest box around the node that has one, when that box sets no padding and
-//       no box between sets padding or margin; else []
-function fl_sc_corners(ComponentDefinition $definition, string $variant, array $settings, ?string $parent): array
-{
-    for (; $parent !== null; $parent = $definition->node($variant, $parent)['parent'] ?? null) {
-        $around = $settings['nodes'][$parent]['style'] ?? [];
-        if (fl_sc_sets($around, 'borderRadius') !== []) {
-            return fl_sc_sets($around, 'padding') === [] ? fl_sc_sets($around, 'borderRadius') : [];
-        }
-        if (fl_sc_sets($around, 'padding') !== [] || fl_sc_sets($around, 'margin') !== []) {
-            return [];
-        }
-    }
-
-    return [];
-}
-
-// Pre:  $nodes is a manifest variant's node tree; $settings a preset's settings for it
-// Post: returns the ids of the nodes an ancestor of which scrolls in $settings (overflow auto or scroll at some
-//       breakpoint), as keys; $inside says whether $nodes are themselves within one
-function fl_sc_scrolled(array $nodes, array $settings, bool $inside): array
-{
-    $ids = [];
-    foreach ($nodes as $node) {
-        if ($inside) {
-            $ids[$node['id']] = true;
-        }
-        $ids += fl_sc_scrolled($node['children'] ?? [], $settings, $inside || fl_sc_scrolls($settings['nodes'][$node['id']]['style'] ?? []));
-    }
-
-    return $ids;
-}
-
-// Pre:  $style is a node's style map
-// Post: returns whether it scrolls (overflow auto or scroll at some breakpoint)
-function fl_sc_scrolls(array $style): bool
-{
-    foreach (['overflow', 'overflowX', 'overflowY'] as $group) {
-        if (array_intersect((array) ($style[$group] ?? []), ['auto', 'scroll']) !== []) {
-            return true;
-        }
-    }
-
-    return false;
+    return KeyboardLooksUpgrade::apply(fl_mf_registry(), fl_mf_library()->get($component), fl_sc_variant($component, $handle), $settings);
 }
 
 // Pre:  $current is a group's stored value or null; $key a state key

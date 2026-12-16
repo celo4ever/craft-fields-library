@@ -10,6 +10,7 @@ use celo4ever\fieldslibrary\BaseFields;
 use celo4ever\fieldslibrary\console\InertOutput;
 use celo4ever\fieldslibrary\presets\ApiEnvelope;
 use celo4ever\fieldslibrary\presets\BatchReport;
+use celo4ever\fieldslibrary\presets\KeyboardLooksUpgrade;
 use celo4ever\fieldslibrary\presets\Preset;
 use celo4ever\fieldslibrary\presets\PresetExport;
 use celo4ever\fieldslibrary\presets\PresetManager;
@@ -30,6 +31,7 @@ use yii\console\ExitCode;
  *   craft fields-library/presets/import <file> [--dry-run] [--json]
  *   craft fields-library/presets/export <file> [--component=<handle>] [--uid=<uid>]
  *   craft fields-library/presets/install [--dry-run] [--json]
+ *   craft fields-library/presets/keyboard-looks [--dry-run]
  *   craft fields-library/presets/delete <uid>
  *
  * @internal
@@ -66,7 +68,7 @@ class PresetsController extends Controller
         if ($actionID === 'export') {
             $options[] = 'uid';
         }
-        if (in_array($actionID, ['import', 'install'], true)) {
+        if (in_array($actionID, ['import', 'install', 'keyboard-looks'], true)) {
             $options[] = 'dryRun';
         }
         if ($actionID === 'import') {
@@ -185,6 +187,30 @@ class PresetsController extends Controller
     public function actionInstall(): int
     {
         return $this->report($this->presets()->install($this->dryRun));
+    }
+
+    // Pre:  writable unless --dry-run
+    // Post: each preset presets/install leaves (a site's own, and a shipped one it edited) takes the keyboard looks the
+    //       shipped presets have and it lacks, a value it stores kept and the library's old box-shadow ring replaced
+    //       (KeyboardLooksUpgrade::run()); prints each preset with what it replaces, takes and keeps
+    //       (KeyboardLooksUpgrade::lines()); with --dry-run nothing is written; returns OK, NOPERM while admin changes
+    //       are not allowed (nothing is written then), DATAERR when a preset could not be saved (the others are)
+    public function actionKeyboardLooks(): int
+    {
+        $run = KeyboardLooksUpgrade::run($this->presets()->getManager(), $this->dryRun);
+        if ($run['readOnly']) {
+            $this->stderr('  ' . PresetManager::READ_ONLY_REASON . " Nothing was changed: run it where admin changes are allowed, then deploy its Project Config. With --dry-run it lists what it would add.\n", Console::FG_RED);
+
+            return ExitCode::NOPERM;
+        }
+        foreach (KeyboardLooksUpgrade::lines($run['items']) as $line) {
+            $this->stdout("{$line}\n");
+        }
+        if ($this->dryRun) {
+            $this->stdout("  dry run: nothing written\n");
+        }
+
+        return in_array(KeyboardLooksUpgrade::ERROR, array_column($run['items'], 'status'), true) ? ExitCode::DATAERR : ExitCode::OK;
     }
 
     // Pre:  $uid is a preset uid

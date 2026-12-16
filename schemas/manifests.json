@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "registryHash": "dcadb885006bf85d08aacd80876d8060a0a7026b",
+    "registryHash": "24405021a680a8c5bc46d729647a768932418917",
     "components": {
         "brands": {
             "handle": "brands",
@@ -1453,7 +1453,8 @@
                                                     "transitionEase": "brand-out",
                                                     "cursor": "pointer"
                                                 },
-                                                "extra": null
+                                                "extra": null,
+                                                "focusRing": "outside"
                                             },
                                             "background": false,
                                             "item": false,
@@ -5756,7 +5757,8 @@
                                         "focus": "solid"
                                     }
                                 },
-                                "extra": null
+                                "extra": null,
+                                "focusRing": "outside"
                             },
                             "background": false,
                             "item": false,
@@ -7693,7 +7695,10 @@
                                                                 "focus": "out-medium"
                                                             },
                                                             "outlineColor": {
-                                                                "focus": "ink-accent"
+                                                                "focus": "black"
+                                                            },
+                                                            "boxShadow": {
+                                                                "focus": "0px_0px_0px_2px_#ffffff"
                                                             },
                                                             "outlineStyle": {
                                                                 "focus": "solid"
@@ -7707,7 +7712,8 @@
                                                                 "disabled": "none"
                                                             }
                                                         },
-                                                        "extra": null
+                                                        "extra": null,
+                                                        "focusRing": "media"
                                                     },
                                                     "background": false,
                                                     "item": false,
@@ -8021,7 +8027,10 @@
                                                                 "focus": "out-medium"
                                                             },
                                                             "outlineColor": {
-                                                                "focus": "ink-accent"
+                                                                "focus": "black"
+                                                            },
+                                                            "boxShadow": {
+                                                                "focus": "0px_0px_0px_2px_#ffffff"
                                                             },
                                                             "outlineStyle": {
                                                                 "focus": "solid"
@@ -8036,7 +8045,8 @@
                                                                 "disabled": "none"
                                                             }
                                                         },
-                                                        "extra": null
+                                                        "extra": null,
+                                                        "focusRing": "media"
                                                     },
                                                     "background": false,
                                                     "item": false,
@@ -8263,7 +8273,10 @@
                                                                 "focus": "out-medium"
                                                             },
                                                             "outlineColor": {
-                                                                "focus": "ink-accent"
+                                                                "focus": "black"
+                                                            },
+                                                            "boxShadow": {
+                                                                "focus": "0px_0px_0px_2px_#ffffff"
                                                             },
                                                             "outlineStyle": {
                                                                 "focus": "solid"
@@ -8278,7 +8291,8 @@
                                                                 "disabled": "none"
                                                             }
                                                         },
-                                                        "extra": null
+                                                        "extra": null,
+                                                        "focusRing": "media"
                                                     },
                                                     "background": false,
                                                     "item": false,
@@ -8570,7 +8584,10 @@
                                                                         "focus": "out-medium"
                                                                     },
                                                                     "outlineColor": {
-                                                                        "focus": "ink-accent"
+                                                                        "focus": "black"
+                                                                    },
+                                                                    "boxShadow": {
+                                                                        "focus": "0px_0px_0px_2px_#ffffff"
                                                                     },
                                                                     "outlineStyle": {
                                                                         "focus": "solid"
@@ -8578,7 +8595,8 @@
                                                                     "cursor": "pointer",
                                                                     "pointerEvents": "auto"
                                                                 },
-                                                                "extra": null
+                                                                "extra": null,
+                                                                "focusRing": "media"
                                                             },
                                                             "background": false,
                                                             "item": false,
@@ -12258,13 +12276,17 @@
                                                 "focus": "out-medium"
                                             },
                                             "outlineColor": {
-                                                "focus": "ink-accent"
+                                                "focus": "black"
+                                            },
+                                            "boxShadow": {
+                                                "focus": "0px_0px_0px_2px_#ffffff"
                                             },
                                             "outlineStyle": {
                                                 "focus": "solid"
                                             }
                                         },
-                                        "extra": null
+                                        "extra": null,
+                                        "focusRing": "media"
                                     },
                                     "background": false,
                                     "item": false,
@@ -13348,13 +13370,17 @@
                                                                                 "focus": "out-medium"
                                                                             },
                                                                             "outlineColor": {
-                                                                                "focus": "ink-accent"
+                                                                                "focus": "black"
+                                                                            },
+                                                                            "boxShadow": {
+                                                                                "focus": "0px_0px_0px_2px_#ffffff"
                                                                             },
                                                                             "outlineStyle": {
                                                                                 "focus": "solid"
                                                                             }
                                                                         },
-                                                                        "extra": null
+                                                                        "extra": null,
+                                                                        "focusRing": "media"
                                                                     },
                                                                     "background": false,
                                                                     "item": false,
@@ -13847,7 +13873,10 @@
                                                                                 "focus": "out-medium"
                                                                             },
                                                                             "outlineColor": {
-                                                                                "focus": "ink-accent"
+                                                                                "focus": "black"
+                                                                            },
+                                                                            "boxShadow": {
+                                                                                "focus": "0px_0px_0px_2px_#ffffff"
                                                                             },
                                                                             "outlineStyle": {
                                                                                 "focus": "solid"
@@ -13857,7 +13886,8 @@
                                                                             "transitionEase": "brand-out",
                                                                             "cursor": "pointer"
                                                                         },
-                                                                        "extra": null
+                                                                        "extra": null,
+                                                                        "focusRing": "media"
                                                                     },
                                                                     "background": false,
                                                                     "item": false,
@@ -18969,7 +18999,8 @@
                                                     "transitionEase": "brand-out",
                                                     "cursor": "pointer"
                                                 },
-                                                "extra": null
+                                                "extra": null,
+                                                "focusRing": "outside"
                                             },
                                             "background": false,
                                             "item": false,
@@ -20276,13 +20307,17 @@
                                                         "focus": "out-medium"
                                                     },
                                                     "outlineColor": {
-                                                        "focus": "ink-accent"
+                                                        "focus": "black"
+                                                    },
+                                                    "boxShadow": {
+                                                        "focus": "0px_0px_0px_2px_#ffffff"
                                                     },
                                                     "outlineStyle": {
                                                         "focus": "solid"
                                                     }
                                                 },
-                                                "extra": null
+                                                "extra": null,
+                                                "focusRing": "media"
                                             },
                                             "background": false,
                                             "item": false,
@@ -21188,13 +21223,17 @@
                                                                                 "focus": "out-medium"
                                                                             },
                                                                             "outlineColor": {
-                                                                                "focus": "ink-accent"
+                                                                                "focus": "black"
+                                                                            },
+                                                                            "boxShadow": {
+                                                                                "focus": "0px_0px_0px_2px_#ffffff"
                                                                             },
                                                                             "outlineStyle": {
                                                                                 "focus": "solid"
                                                                             }
                                                                         },
-                                                                        "extra": null
+                                                                        "extra": null,
+                                                                        "focusRing": "media"
                                                                     },
                                                                     "background": false,
                                                                     "item": false,
@@ -21687,7 +21726,10 @@
                                                                                 "focus": "out-medium"
                                                                             },
                                                                             "outlineColor": {
-                                                                                "focus": "ink-accent"
+                                                                                "focus": "black"
+                                                                            },
+                                                                            "boxShadow": {
+                                                                                "focus": "0px_0px_0px_2px_#ffffff"
                                                                             },
                                                                             "outlineStyle": {
                                                                                 "focus": "solid"
@@ -21697,7 +21739,8 @@
                                                                             "transitionEase": "brand-out",
                                                                             "cursor": "pointer"
                                                                         },
-                                                                        "extra": null
+                                                                        "extra": null,
+                                                                        "focusRing": "media"
                                                                     },
                                                                     "background": false,
                                                                     "item": false,
@@ -33148,7 +33191,8 @@
                                                         "focus": "solid"
                                                     }
                                                 },
-                                                "extra": null
+                                                "extra": null,
+                                                "focusRing": "outside"
                                             },
                                             "background": false,
                                             "item": false,
@@ -35107,7 +35151,8 @@
                                                                         "focus": "solid"
                                                                     }
                                                                 },
-                                                                "extra": null
+                                                                "extra": null,
+                                                                "focusRing": "outside"
                                                             },
                                                             "background": false,
                                                             "item": false,
@@ -38336,7 +38381,8 @@
                                                                                         "focus": "solid"
                                                                                     }
                                                                                 },
-                                                                                "extra": null
+                                                                                "extra": null,
+                                                                                "focusRing": "outside"
                                                                             },
                                                                             "background": false,
                                                                             "item": false,
@@ -41665,7 +41711,10 @@
                                                                         "focus": "out-medium"
                                                                     },
                                                                     "outlineColor": {
-                                                                        "focus": "ink-accent"
+                                                                        "focus": "black"
+                                                                    },
+                                                                    "boxShadow": {
+                                                                        "focus": "0px_0px_0px_2px_#ffffff"
                                                                     },
                                                                     "outlineStyle": {
                                                                         "focus": "solid"
@@ -41675,7 +41724,8 @@
                                                                     "transitionEase": "brand-out",
                                                                     "cursor": "pointer"
                                                                 },
-                                                                "extra": null
+                                                                "extra": null,
+                                                                "focusRing": "media"
                                                             },
                                                             "background": false,
                                                             "item": false,
@@ -44579,7 +44629,8 @@
                                                                         "focus": "solid"
                                                                     }
                                                                 },
-                                                                "extra": null
+                                                                "extra": null,
+                                                                "focusRing": "outside"
                                                             },
                                                             "background": false,
                                                             "item": false,
@@ -47630,13 +47681,17 @@
                                                                         "focus": "out-medium"
                                                                     },
                                                                     "outlineColor": {
-                                                                        "focus": "ink-accent"
+                                                                        "focus": "black"
+                                                                    },
+                                                                    "boxShadow": {
+                                                                        "focus": "0px_0px_0px_2px_#ffffff"
                                                                     },
                                                                     "outlineStyle": {
                                                                         "focus": "solid"
                                                                     }
                                                                 },
-                                                                "extra": null
+                                                                "extra": null,
+                                                                "focusRing": "media"
                                                             },
                                                             "background": false,
                                                             "item": false,
@@ -48129,7 +48184,10 @@
                                                                         "focus": "out-medium"
                                                                     },
                                                                     "outlineColor": {
-                                                                        "focus": "ink-accent"
+                                                                        "focus": "black"
+                                                                    },
+                                                                    "boxShadow": {
+                                                                        "focus": "0px_0px_0px_2px_#ffffff"
                                                                     },
                                                                     "outlineStyle": {
                                                                         "focus": "solid"
@@ -48139,7 +48197,8 @@
                                                                     "transitionEase": "brand-out",
                                                                     "cursor": "pointer"
                                                                 },
-                                                                "extra": null
+                                                                "extra": null,
+                                                                "focusRing": "media"
                                                             },
                                                             "background": false,
                                                             "item": false,
@@ -50392,7 +50451,8 @@
                                                                                         "focus": "solid"
                                                                                     }
                                                                                 },
-                                                                                "extra": null
+                                                                                "extra": null,
+                                                                                "focusRing": "outside"
                                                                             },
                                                                             "background": false,
                                                                             "item": false,
@@ -50693,7 +50753,8 @@
                                                                                         "focus": "solid"
                                                                                     }
                                                                                 },
-                                                                                "extra": null
+                                                                                "extra": null,
+                                                                                "focusRing": "outside"
                                                                             },
                                                                             "background": false,
                                                                             "item": false,
@@ -51378,7 +51439,8 @@
                                                                                 "focus": "solid"
                                                                             }
                                                                         },
-                                                                        "extra": null
+                                                                        "extra": null,
+                                                                        "focusRing": "outside"
                                                                     },
                                                                     "background": false,
                                                                     "item": false,
@@ -52440,7 +52502,8 @@
                                                                                         "focus": "solid"
                                                                                     }
                                                                                 },
-                                                                                "extra": null
+                                                                                "extra": null,
+                                                                                "focusRing": "outside"
                                                                             },
                                                                             "background": false,
                                                                             "item": false,
@@ -53217,7 +53280,8 @@
                                                                         "focus": "solid"
                                                                     }
                                                                 },
-                                                                "extra": null
+                                                                "extra": null,
+                                                                "focusRing": "outside"
                                                             },
                                                             "background": false,
                                                             "item": false,
@@ -54717,7 +54781,8 @@
                                                                                 "focus": "solid"
                                                                             }
                                                                         },
-                                                                        "extra": null
+                                                                        "extra": null,
+                                                                        "focusRing": "outside"
                                                                     },
                                                                     "background": false,
                                                                     "item": false,
@@ -55779,7 +55844,8 @@
                                                                                         "focus": "solid"
                                                                                     }
                                                                                 },
-                                                                                "extra": null
+                                                                                "extra": null,
+                                                                                "focusRing": "outside"
                                                                             },
                                                                             "background": false,
                                                                             "item": false,
@@ -57536,7 +57602,8 @@
                                                                                                         "focus": "solid"
                                                                                                     }
                                                                                                 },
-                                                                                                "extra": null
+                                                                                                "extra": null,
+                                                                                                "focusRing": "outside"
                                                                                             },
                                                                                             "background": false,
                                                                                             "item": false,
@@ -57659,7 +57726,8 @@
                                                                                                         "focus": "solid"
                                                                                                     }
                                                                                                 },
-                                                                                                "extra": null
+                                                                                                "extra": null,
+                                                                                                "focusRing": "outside"
                                                                                             },
                                                                                             "background": false,
                                                                                             "item": false,
@@ -57781,7 +57849,8 @@
                                                                                                         "focus": "solid"
                                                                                                     }
                                                                                                 },
-                                                                                                "extra": null
+                                                                                                "extra": null,
+                                                                                                "focusRing": "outside"
                                                                                             },
                                                                                             "background": false,
                                                                                             "item": false,
@@ -57970,7 +58039,8 @@
                                                                                                                 "optionFocus": "solid"
                                                                                                             }
                                                                                                         },
-                                                                                                        "extra": null
+                                                                                                        "extra": null,
+                                                                                                        "focusRing": "outside"
                                                                                                     },
                                                                                                     "background": false,
                                                                                                     "item": false,
@@ -58274,7 +58344,8 @@
                                                                                         "focus": "solid"
                                                                                     }
                                                                                 },
-                                                                                "extra": null
+                                                                                "extra": null,
+                                                                                "focusRing": "outside"
                                                                             },
                                                                             "background": false,
                                                                             "item": false,
@@ -59080,7 +59151,8 @@
                                                                         "focus": "solid"
                                                                     }
                                                                 },
-                                                                "extra": null
+                                                                "extra": null,
+                                                                "focusRing": "outside"
                                                             },
                                                             "background": false,
                                                             "item": false,
@@ -61504,7 +61576,8 @@
                                                                                         "focus": "solid"
                                                                                     }
                                                                                 },
-                                                                                "extra": null
+                                                                                "extra": null,
+                                                                                "focusRing": "outside"
                                                                             },
                                                                             "background": false,
                                                                             "item": false,
@@ -61627,7 +61700,8 @@
                                                                                         "focus": "solid"
                                                                                     }
                                                                                 },
-                                                                                "extra": null
+                                                                                "extra": null,
+                                                                                "focusRing": "outside"
                                                                             },
                                                                             "background": false,
                                                                             "item": false,
@@ -61749,7 +61823,8 @@
                                                                                         "focus": "solid"
                                                                                     }
                                                                                 },
-                                                                                "extra": null
+                                                                                "extra": null,
+                                                                                "focusRing": "outside"
                                                                             },
                                                                             "background": false,
                                                                             "item": false,
@@ -61938,7 +62013,8 @@
                                                                                                 "optionFocus": "solid"
                                                                                             }
                                                                                         },
-                                                                                        "extra": null
+                                                                                        "extra": null,
+                                                                                        "focusRing": "outside"
                                                                                     },
                                                                                     "background": false,
                                                                                     "item": false,
@@ -62242,7 +62318,8 @@
                                                                         "focus": "solid"
                                                                     }
                                                                 },
-                                                                "extra": null
+                                                                "extra": null,
+                                                                "focusRing": "outside"
                                                             },
                                                             "background": false,
                                                             "item": false,
@@ -63274,7 +63351,10 @@
                                                                 "focus": "out-medium"
                                                             },
                                                             "outlineColor": {
-                                                                "focus": "ink-accent"
+                                                                "focus": "black"
+                                                            },
+                                                            "boxShadow": {
+                                                                "focus": "0px_0px_0px_2px_#ffffff"
                                                             },
                                                             "outlineStyle": {
                                                                 "focus": "solid"
@@ -63288,7 +63368,8 @@
                                                                 "disabled": "none"
                                                             }
                                                         },
-                                                        "extra": null
+                                                        "extra": null,
+                                                        "focusRing": "media"
                                                     },
                                                     "background": false,
                                                     "item": false,
@@ -63602,7 +63683,10 @@
                                                                 "focus": "out-medium"
                                                             },
                                                             "outlineColor": {
-                                                                "focus": "ink-accent"
+                                                                "focus": "black"
+                                                            },
+                                                            "boxShadow": {
+                                                                "focus": "0px_0px_0px_2px_#ffffff"
                                                             },
                                                             "outlineStyle": {
                                                                 "focus": "solid"
@@ -63617,7 +63701,8 @@
                                                                 "disabled": "none"
                                                             }
                                                         },
-                                                        "extra": null
+                                                        "extra": null,
+                                                        "focusRing": "media"
                                                     },
                                                     "background": false,
                                                     "item": false,
@@ -63844,7 +63929,10 @@
                                                                 "focus": "out-medium"
                                                             },
                                                             "outlineColor": {
-                                                                "focus": "ink-accent"
+                                                                "focus": "black"
+                                                            },
+                                                            "boxShadow": {
+                                                                "focus": "0px_0px_0px_2px_#ffffff"
                                                             },
                                                             "outlineStyle": {
                                                                 "focus": "solid"
@@ -63859,7 +63947,8 @@
                                                                 "disabled": "none"
                                                             }
                                                         },
-                                                        "extra": null
+                                                        "extra": null,
+                                                        "focusRing": "media"
                                                     },
                                                     "background": false,
                                                     "item": false,
@@ -64150,7 +64239,10 @@
                                                                         "focus": "out-medium"
                                                                     },
                                                                     "outlineColor": {
-                                                                        "focus": "ink-accent"
+                                                                        "focus": "black"
+                                                                    },
+                                                                    "boxShadow": {
+                                                                        "focus": "0px_0px_0px_2px_#ffffff"
                                                                     },
                                                                     "outlineStyle": {
                                                                         "focus": "solid"
@@ -64158,7 +64250,8 @@
                                                                     "cursor": "pointer",
                                                                     "pointerEvents": "auto"
                                                                 },
-                                                                "extra": null
+                                                                "extra": null,
+                                                                "focusRing": "media"
                                                             },
                                                             "background": false,
                                                             "item": false,
@@ -67206,13 +67299,17 @@
                                                 "focus": "out-medium"
                                             },
                                             "outlineColor": {
-                                                "focus": "ink-accent"
+                                                "focus": "black"
+                                            },
+                                            "boxShadow": {
+                                                "focus": "0px_0px_0px_2px_#ffffff"
                                             },
                                             "outlineStyle": {
                                                 "focus": "solid"
                                             }
                                         },
-                                        "extra": null
+                                        "extra": null,
+                                        "focusRing": "media"
                                     },
                                     "background": false,
                                     "item": false,
@@ -69388,13 +69485,17 @@
                                                                         "focus": "out-medium"
                                                                     },
                                                                     "outlineColor": {
-                                                                        "focus": "ink-accent"
+                                                                        "focus": "black"
+                                                                    },
+                                                                    "boxShadow": {
+                                                                        "focus": "0px_0px_0px_2px_#ffffff"
                                                                     },
                                                                     "outlineStyle": {
                                                                         "focus": "solid"
                                                                     }
                                                                 },
-                                                                "extra": null
+                                                                "extra": null,
+                                                                "focusRing": "media"
                                                             },
                                                             "background": false,
                                                             "item": false,
@@ -69887,7 +69988,10 @@
                                                                         "focus": "out-medium"
                                                                     },
                                                                     "outlineColor": {
-                                                                        "focus": "ink-accent"
+                                                                        "focus": "black"
+                                                                    },
+                                                                    "boxShadow": {
+                                                                        "focus": "0px_0px_0px_2px_#ffffff"
                                                                     },
                                                                     "outlineStyle": {
                                                                         "focus": "solid"
@@ -69897,7 +70001,8 @@
                                                                     "transitionEase": "brand-out",
                                                                     "cursor": "pointer"
                                                                 },
-                                                                "extra": null
+                                                                "extra": null,
+                                                                "focusRing": "media"
                                                             },
                                                             "background": false,
                                                             "item": false,
@@ -70322,7 +70427,8 @@
                                         "focus": "solid"
                                     }
                                 },
-                                "extra": null
+                                "extra": null,
+                                "focusRing": "outside"
                             },
                             "background": false,
                             "item": false,
@@ -71395,7 +71501,8 @@
                                                                 "focus": "solid"
                                                             }
                                                         },
-                                                        "extra": null
+                                                        "extra": null,
+                                                        "focusRing": "outside"
                                                     },
                                                     "background": false,
                                                     "item": false,
@@ -72167,7 +72274,8 @@
                                                                                         "focus": "solid"
                                                                                     }
                                                                                 },
-                                                                                "extra": null
+                                                                                "extra": null,
+                                                                                "focusRing": "outside"
                                                                             },
                                                                             "background": false,
                                                                             "item": false,
@@ -72684,7 +72792,8 @@
                                                                                                 "focus": "solid"
                                                                                             }
                                                                                         },
-                                                                                        "extra": null
+                                                                                        "extra": null,
+                                                                                        "focusRing": "outside"
                                                                                     },
                                                                                     "background": false,
                                                                                     "item": false,
@@ -72833,7 +72942,8 @@
                                                                                             },
                                                                                             "cursor": "pointer"
                                                                                         },
-                                                                                        "extra": null
+                                                                                        "extra": null,
+                                                                                        "focusRing": "outside"
                                                                                     },
                                                                                     "background": false,
                                                                                     "item": false,
@@ -73038,7 +73148,8 @@
                                                                                     },
                                                                                     "cursor": "pointer"
                                                                                 },
-                                                                                "extra": null
+                                                                                "extra": null,
+                                                                                "focusRing": "outside"
                                                                             },
                                                                             "background": false,
                                                                             "item": false,
@@ -73484,7 +73595,8 @@
                                                                                                 "focus": "solid"
                                                                                             }
                                                                                         },
-                                                                                        "extra": null
+                                                                                        "extra": null,
+                                                                                        "focusRing": "outside"
                                                                                     },
                                                                                     "background": false,
                                                                                     "item": false,
@@ -74375,7 +74487,8 @@
                                                             },
                                                             "cursor": "pointer"
                                                         },
-                                                        "extra": null
+                                                        "extra": null,
+                                                        "focusRing": "outside"
                                                     },
                                                     "background": false,
                                                     "item": false,
@@ -75085,7 +75198,8 @@
                                                         "focus": "solid"
                                                     }
                                                 },
-                                                "extra": null
+                                                "extra": null,
+                                                "focusRing": "outside"
                                             },
                                             "background": false,
                                             "item": false,
@@ -75235,7 +75349,8 @@
                                                         "focus": "solid"
                                                     }
                                                 },
-                                                "extra": null
+                                                "extra": null,
+                                                "focusRing": "outside"
                                             },
                                             "background": false,
                                             "item": false,
@@ -75721,7 +75836,8 @@
                                                                 "focus": "solid"
                                                             }
                                                         },
-                                                        "extra": null
+                                                        "extra": null,
+                                                        "focusRing": "outside"
                                                     },
                                                     "background": false,
                                                     "item": false,
@@ -76385,7 +76501,8 @@
                                                         "focus": "solid"
                                                     }
                                                 },
-                                                "extra": null
+                                                "extra": null,
+                                                "focusRing": "outside"
                                             },
                                             "background": false,
                                             "item": false,
@@ -77157,7 +77274,8 @@
                                                                                 "focus": "solid"
                                                                             }
                                                                         },
-                                                                        "extra": null
+                                                                        "extra": null,
+                                                                        "focusRing": "outside"
                                                                     },
                                                                     "background": false,
                                                                     "item": false,
@@ -77674,7 +77792,8 @@
                                                                                         "focus": "solid"
                                                                                     }
                                                                                 },
-                                                                                "extra": null
+                                                                                "extra": null,
+                                                                                "focusRing": "outside"
                                                                             },
                                                                             "background": false,
                                                                             "item": false,
@@ -77823,7 +77942,8 @@
                                                                                     },
                                                                                     "cursor": "pointer"
                                                                                 },
-                                                                                "extra": null
+                                                                                "extra": null,
+                                                                                "focusRing": "outside"
                                                                             },
                                                                             "background": false,
                                                                             "item": false,
@@ -78028,7 +78148,8 @@
                                                                             },
                                                                             "cursor": "pointer"
                                                                         },
-                                                                        "extra": null
+                                                                        "extra": null,
+                                                                        "focusRing": "outside"
                                                                     },
                                                                     "background": false,
                                                                     "item": false,
@@ -78474,7 +78595,8 @@
                                                                                         "focus": "solid"
                                                                                     }
                                                                                 },
-                                                                                "extra": null
+                                                                                "extra": null,
+                                                                                "focusRing": "outside"
                                                                             },
                                                                             "background": false,
                                                                             "item": false,
@@ -79363,7 +79485,8 @@
                                                             },
                                                             "cursor": "pointer"
                                                         },
-                                                        "extra": null
+                                                        "extra": null,
+                                                        "focusRing": "outside"
                                                     },
                                                     "background": false,
                                                     "item": false,
@@ -80073,7 +80196,8 @@
                                                         "focus": "solid"
                                                     }
                                                 },
-                                                "extra": null
+                                                "extra": null,
+                                                "focusRing": "outside"
                                             },
                                             "background": false,
                                             "item": false,
@@ -80223,7 +80347,8 @@
                                                         "focus": "solid"
                                                     }
                                                 },
-                                                "extra": null
+                                                "extra": null,
+                                                "focusRing": "outside"
                                             },
                                             "background": false,
                                             "item": false,
@@ -80709,7 +80834,8 @@
                                                                 "focus": "solid"
                                                             }
                                                         },
-                                                        "extra": null
+                                                        "extra": null,
+                                                        "focusRing": "outside"
                                                     },
                                                     "background": false,
                                                     "item": false,
@@ -81373,7 +81499,8 @@
                                                         "focus": "solid"
                                                     }
                                                 },
-                                                "extra": null
+                                                "extra": null,
+                                                "focusRing": "outside"
                                             },
                                             "background": false,
                                             "item": false,
@@ -82145,7 +82272,8 @@
                                                                                 "focus": "solid"
                                                                             }
                                                                         },
-                                                                        "extra": null
+                                                                        "extra": null,
+                                                                        "focusRing": "outside"
                                                                     },
                                                                     "background": false,
                                                                     "item": false,
@@ -82662,7 +82790,8 @@
                                                                                         "focus": "solid"
                                                                                     }
                                                                                 },
-                                                                                "extra": null
+                                                                                "extra": null,
+                                                                                "focusRing": "outside"
                                                                             },
                                                                             "background": false,
                                                                             "item": false,
@@ -82811,7 +82940,8 @@
                                                                                     },
                                                                                     "cursor": "pointer"
                                                                                 },
-                                                                                "extra": null
+                                                                                "extra": null,
+                                                                                "focusRing": "outside"
                                                                             },
                                                                             "background": false,
                                                                             "item": false,
@@ -83016,7 +83146,8 @@
                                                                             },
                                                                             "cursor": "pointer"
                                                                         },
-                                                                        "extra": null
+                                                                        "extra": null,
+                                                                        "focusRing": "outside"
                                                                     },
                                                                     "background": false,
                                                                     "item": false,
@@ -83462,7 +83593,8 @@
                                                                                         "focus": "solid"
                                                                                     }
                                                                                 },
-                                                                                "extra": null
+                                                                                "extra": null,
+                                                                                "focusRing": "outside"
                                                                             },
                                                                             "background": false,
                                                                             "item": false,
@@ -84351,7 +84483,8 @@
                                                             },
                                                             "cursor": "pointer"
                                                         },
-                                                        "extra": null
+                                                        "extra": null,
+                                                        "focusRing": "outside"
                                                     },
                                                     "background": false,
                                                     "item": false,
@@ -85061,7 +85194,8 @@
                                                         "focus": "solid"
                                                     }
                                                 },
-                                                "extra": null
+                                                "extra": null,
+                                                "focusRing": "outside"
                                             },
                                             "background": false,
                                             "item": false,
@@ -85211,7 +85345,8 @@
                                                         "focus": "solid"
                                                     }
                                                 },
-                                                "extra": null
+                                                "extra": null,
+                                                "focusRing": "outside"
                                             },
                                             "background": false,
                                             "item": false,
@@ -85697,7 +85832,8 @@
                                                                 "focus": "solid"
                                                             }
                                                         },
-                                                        "extra": null
+                                                        "extra": null,
+                                                        "focusRing": "outside"
                                                     },
                                                     "background": false,
                                                     "item": false,
@@ -87775,7 +87911,8 @@
                                                     },
                                                     "cursor": "pointer"
                                                 },
-                                                "extra": null
+                                                "extra": null,
+                                                "focusRing": "outside"
                                             },
                                             "background": false,
                                             "item": false,
@@ -95769,7 +95906,8 @@
                                                 "focus": "solid"
                                             }
                                         },
-                                        "extra": null
+                                        "extra": null,
+                                        "focusRing": "inside"
                                     },
                                     "background": false,
                                     "item": false,
@@ -103545,7 +103683,8 @@
                                                 "focus": "solid"
                                             }
                                         },
-                                        "extra": null
+                                        "extra": null,
+                                        "focusRing": "outside"
                                     },
                                     "background": false,
                                     "item": false,
@@ -104321,13 +104460,17 @@
                                                 "focus": "out-medium"
                                             },
                                             "outlineColor": {
-                                                "focus": "ink-accent"
+                                                "focus": "black"
+                                            },
+                                            "boxShadow": {
+                                                "focus": "0px_0px_0px_2px_#ffffff"
                                             },
                                             "outlineStyle": {
                                                 "focus": "solid"
                                             }
                                         },
-                                        "extra": null
+                                        "extra": null,
+                                        "focusRing": "media"
                                     },
                                     "background": false,
                                     "item": false,
@@ -106086,7 +106229,8 @@
                                         "starting": "0"
                                     }
                                 },
-                                "extra": null
+                                "extra": null,
+                                "focusRing": "inside"
                             },
                             "background": false,
                             "item": false,
@@ -106522,7 +106666,8 @@
                                                     "transitionDuration": "fast",
                                                     "transitionEase": "brand-out"
                                                 },
-                                                "extra": null
+                                                "extra": null,
+                                                "focusRing": "inside"
                                             },
                                             "background": false,
                                             "item": false,
@@ -106866,13 +107011,17 @@
                                                         "focus": "medium"
                                                     },
                                                     "outlineColor": {
-                                                        "focus": "ink-accent"
+                                                        "focus": "black"
+                                                    },
+                                                    "boxShadow": {
+                                                        "focus": "inset_0px_0px_0px_4px_#ffffff"
                                                     },
                                                     "outlineStyle": {
                                                         "focus": "solid"
                                                     }
                                                 },
-                                                "extra": null
+                                                "extra": null,
+                                                "focusRing": "media-inside"
                                             },
                                             "background": false,
                                             "item": false,
@@ -109929,7 +110078,8 @@
                                                             },
                                                             "cursor": "pointer"
                                                         },
-                                                        "extra": null
+                                                        "extra": null,
+                                                        "focusRing": "outside"
                                                     },
                                                     "background": false,
                                                     "item": false,
@@ -110628,7 +110778,8 @@
                                                                             },
                                                                             "cursor": "pointer"
                                                                         },
-                                                                        "extra": null
+                                                                        "extra": null,
+                                                                        "focusRing": "outside"
                                                                     },
                                                                     "background": false,
                                                                     "item": false,
@@ -111088,7 +111239,8 @@
                                                                         "starting": "0"
                                                                     }
                                                                 },
-                                                                "extra": null
+                                                                "extra": null,
+                                                                "focusRing": "outside"
                                                             },
                                                             "background": false,
                                                             "item": false,
@@ -111568,13 +111720,17 @@
                                                                                         "focus": "out-medium"
                                                                                     },
                                                                                     "outlineColor": {
-                                                                                        "focus": "ink-accent"
+                                                                                        "focus": "black"
+                                                                                    },
+                                                                                    "boxShadow": {
+                                                                                        "focus": "0px_0px_0px_2px_#ffffff"
                                                                                     },
                                                                                     "outlineStyle": {
                                                                                         "focus": "solid"
                                                                                     }
                                                                                 },
-                                                                                "extra": null
+                                                                                "extra": null,
+                                                                                "focusRing": "media"
                                                                             },
                                                                             "background": false,
                                                                             "item": false,
@@ -112067,7 +112223,10 @@
                                                                                         "focus": "out-medium"
                                                                                     },
                                                                                     "outlineColor": {
-                                                                                        "focus": "ink-accent"
+                                                                                        "focus": "black"
+                                                                                    },
+                                                                                    "boxShadow": {
+                                                                                        "focus": "0px_0px_0px_2px_#ffffff"
                                                                                     },
                                                                                     "outlineStyle": {
                                                                                         "focus": "solid"
@@ -112077,7 +112236,8 @@
                                                                                     "transitionEase": "brand-out",
                                                                                     "cursor": "pointer"
                                                                                 },
-                                                                                "extra": null
+                                                                                "extra": null,
+                                                                                "focusRing": "media"
                                                                             },
                                                                             "background": false,
                                                                             "item": false,
@@ -119565,7 +119725,8 @@
                                                     "transitionEase": "brand-out",
                                                     "cursor": "pointer"
                                                 },
-                                                "extra": null
+                                                "extra": null,
+                                                "focusRing": "outside"
                                             },
                                             "background": false,
                                             "item": false,
@@ -121377,7 +121538,8 @@
                                                     "transitionEase": "brand-out",
                                                     "cursor": "pointer"
                                                 },
-                                                "extra": null
+                                                "extra": null,
+                                                "focusRing": "outside"
                                             },
                                             "background": false,
                                             "item": false,
@@ -125350,13 +125512,17 @@
                                                                                         "focus": "out-medium"
                                                                                     },
                                                                                     "outlineColor": {
-                                                                                        "focus": "ink-accent"
+                                                                                        "focus": "black"
+                                                                                    },
+                                                                                    "boxShadow": {
+                                                                                        "focus": "0px_0px_0px_2px_#ffffff"
                                                                                     },
                                                                                     "outlineStyle": {
                                                                                         "focus": "solid"
                                                                                     }
                                                                                 },
-                                                                                "extra": null
+                                                                                "extra": null,
+                                                                                "focusRing": "media"
                                                                             },
                                                                             "background": false,
                                                                             "item": false,
@@ -125849,7 +126015,10 @@
                                                                                         "focus": "out-medium"
                                                                                     },
                                                                                     "outlineColor": {
-                                                                                        "focus": "ink-accent"
+                                                                                        "focus": "black"
+                                                                                    },
+                                                                                    "boxShadow": {
+                                                                                        "focus": "0px_0px_0px_2px_#ffffff"
                                                                                     },
                                                                                     "outlineStyle": {
                                                                                         "focus": "solid"
@@ -125859,7 +126028,8 @@
                                                                                     "transitionEase": "brand-out",
                                                                                     "cursor": "pointer"
                                                                                 },
-                                                                                "extra": null
+                                                                                "extra": null,
+                                                                                "focusRing": "media"
                                                                             },
                                                                             "background": false,
                                                                             "item": false,
@@ -128117,7 +128287,8 @@
                                                                         "focus": "solid"
                                                                     }
                                                                 },
-                                                                "extra": null
+                                                                "extra": null,
+                                                                "focusRing": "outside"
                                                             },
                                                             "background": false,
                                                             "item": false,
