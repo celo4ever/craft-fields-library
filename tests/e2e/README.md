@@ -205,6 +205,15 @@ does: it copies the site's `config/` into the web container's `/tmp`, changes th
 content stops the apply, that a removed empty slot leaves the linked page, and that removing a template pages follow
 stops the apply, printing PASS or FAIL per case. Run it only between `scripts/db.sh snapshot` and `restore`.
 
+## The guide's screenshots
+
+`FL_E2E_SITE_ROOT=/path/to/fields-library-e2e node scripts/guide-shots.mjs` takes the guide's screenshots of the type
+settings, `docs/guide/images/brand-typography.png` and `editor-typography.png`, under the default Brand at twice their
+size; their pages show them as `<img>` at half their pixel width, which `tests/Docs/GuideTest.php` holds. It runs its
+own `db.sh snapshot` and `restore` around loading that Brand, and exports the Brand's stylesheet again after. Take
+them again when the Brand page or the editor's Typography section changes, with the fixture site's plugin at the
+commit they show.
+
 ## Front-end page content and forms
 
 A handful of specs (`S-site`, `H-a11y-site`, `S-tabs`, `H-a11y-forms`, `H-write-forms`, `P-performance`) read

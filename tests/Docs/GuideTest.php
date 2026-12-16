@@ -88,6 +88,25 @@ it('links only to pages and images that exist', function () {
     }
 });
 
+// A screenshot taken at twice its size is written as an <img> whose width is half its pixels, so it stays sharp on a
+// high-density screen and takes its usual room on the page, on the website as on GitHub.
+it('shows each <img> from the guide\'s images at half its pixel width, with its alt text', function () {
+    foreach (fl_guide_files() as $file => $text) {
+        // An <img> in a code block or a code span is an example, not an image the page shows.
+        $shown = (string) preg_replace(['/^```.*?^```/ms', '/`[^`\n]*`/'], '', $text);
+        preg_match_all('/<img\b[^>]*>/', $shown, $tags);
+        foreach ($tags[0] as $tag) {
+            preg_match('/\bsrc="([^"]+)"/', $tag, $src);
+            preg_match('/\bwidth="(\d+)"/', $tag, $width);
+            $path = FL_GUIDE . '/' . dirname($file) . '/' . ($src[1] ?? '');
+            expect(preg_match('/\balt="[^"]+"/', $tag))->toBe(1, "{$file}: {$tag} has no alt text")
+                ->and($width)->not->toBeEmpty("{$file}: {$tag} has no width")
+                ->and(is_file($path))->toBeTrue("{$file} → " . ($src[1] ?? $tag));
+            expect((int) $width[1] * 2)->toBe(getimagesize($path)[0] ?? 0, "{$file}: {$tag} is not half its image's width");
+        }
+    }
+});
+
 it('links only to headings that exist, under the anchors the website gives them', function () {
     $files = fl_guide_files();
     $checked = 0;
