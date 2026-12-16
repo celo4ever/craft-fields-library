@@ -11,9 +11,10 @@ use celo4ever\fieldslibrary\manifest\ComponentDefinition;
  * what its component's manifest says each node is. apply() is the rule the shipped presets are written by;
  * presets/keyboard-looks gives the same looks to the presets presets/install leaves (a site's own, and the shipped
  * ones it edited) through run(), only where they set nothing: a value a person stored stays where it is, and a node
- * that draws a focus ring of its own keeps it. The one value it replaces is the box-shadow ring the library itself
- * wrote before 1.10.0 (TemplateLooksUpgrade, AnimationSlotsUpgrade, the shipped presets of then), which a system's
- * high-contrast mode drops and no single ink of which holds on a photo.
+ * that draws a focus ring of its own keeps it. It replaces only the rings the library itself wrote, value for value:
+ * the box-shadow ring before 1.10.0 (TemplateLooksUpgrade, AnimationSlotsUpgrade, the shipped presets of then), which
+ * a system's high-contrast mode drops, and on a control over media the Brand's ring 1.10.0 to 1.11.0 started it with;
+ * no single ink of either holds on a photo.
  *
  * @internal
  */
@@ -37,6 +38,13 @@ final class KeyboardLooksUpgrade
     // The library's own focus ring before 1.10.0, each under Focus with outlineStyle none there: the only values it
     // ever wrote (TemplateLooksUpgrade's CAROUSEL_CONTROL, MARQUEE and controls.dotButton, AnimationSlotsUpgrade's pause).
     public const LEGACY_RINGS = ['0px_0px_0px_2px_#1199ff', '0px_0px_0px_3px_#1199ff', '0px_0px_0px_5px_#1199ff'];
+
+    // The Brand's ring 1.10.0 to 1.11.0 gave a new preset's control over a photo, a video or a scene, outside its box or
+    // inside it, as they wrote it: the media ring replaces it there. Frozen here, since Registry::FOCUS_RING may change.
+    public const ACCENT_RINGS = [
+        ['outlineStyle' => 'solid', 'outlineWidth' => 'medium', 'outlineInset' => 'out-medium', 'outlineColor' => 'ink-accent'],
+        ['outlineStyle' => 'solid', 'outlineWidth' => 'medium', 'outlineInset' => 'medium', 'outlineColor' => 'ink-accent'],
+    ];
 
     // Pre:  $settings are settings of $definition's $variant
     // Post: returns them with KeyboardLooks::apply() on each node of the variant in its order, told facts() of it: the
@@ -62,10 +70,11 @@ final class KeyboardLooksUpgrade
 
     // Pre:  $settings are settings of $definition's $variant
     // Post: returns [$settings with the looks apply() gives that they lack, looks]: a value they hold is kept wherever
-    //       it is and none is removed, but for a node's LEGACY_RINGS ring, which apply()'s ring replaces; a node whose
+    //       it is and none is removed, but for a node's LEGACY_RINGS ring, or on a node over media its ACCENT_RINGS ring,
+    //       which apply()'s ring replaces; a node whose
     //       own values draw a focus ring (any outline or box shadow value under the state its ring answers) keeps it and
     //       takes none; a group the node does not allow is left out. looks lists, node by node in the variant's order,
-    //       ['~', node, the old ring's shadow] for a replaced ring, ['+', node, group (or 'stateRefs'), state key,
+    //       ['~', node, the old ring's values] for a replaced ring, ['+', node, group (or 'stateRefs'), state key,
     //       value] for each look added, ['=', node] for a node that keeps a ring of its own (one that is not the ring
     //       apply() writes there)
     public static function lacking(Registry $registry, ComponentDefinition $definition, string $variant, array $settings): array
@@ -79,11 +88,12 @@ final class KeyboardLooksUpgrade
             $style = $own['style'] ?? [];
             $refs = $own['stateRefs'] ?? [];
             $state = ($facts['focusable'] && !$facts['styled']) ? 'focus' : ((!$facts['focusable'] && $facts['option']) ? 'optionFocus' : null);
-            $legacy = $state === 'focus' ? self::legacyRing($registry, $style) : null;
-            if ($legacy !== null) {
-                $looks[] = ['~', $id, $legacy];
-                $style = self::without($style, 'boxShadow', 'focus');
-                $style = self::without($style, 'outlineStyle', 'focus');
+            $old = $state === 'focus' ? (self::legacyRing($registry, $style) ?? ($facts['media'] ? self::accentRing($registry, $style) : null)) : null;
+            if ($old !== null) {
+                $looks[] = ['~', $id, $old];
+                foreach ([...Registry::FOCUS_RING_GROUPS, 'boxShadow'] as $group) {
+                    $style = self::without($style, $group, 'focus');
+                }
             }
             $ringed = $state !== null && self::ringed($registry, $style, $state);
             [$looked, $lookedRefs] = KeyboardLooks::apply($registry, $style, $refs, $facts);
@@ -278,6 +288,28 @@ final class KeyboardLooksUpgrade
         }
 
         return $focusKeys($shadow) === ['focus'] && $focusKeys($outline) === ['focus'] ? $shadow['focus'] : null;
+    }
+
+    // Pre:  $style is a node's style map
+    // Post: returns an ACCENT_RINGS ring's values, joined by spaces, when its outline groups hold exactly that ring under
+    //       Focus, each its one Focus key, and its box shadow none there; else null
+    private static function accentRing(Registry $registry, array $style): ?string
+    {
+        $focus = [];
+        foreach ([...Registry::FOCUS_RING_GROUPS, 'boxShadow'] as $group) {
+            foreach (self::map($style[$group] ?? null) as $key => $value) {
+                if ($registry->stateOf((string) $key) === 'focus') {
+                    $focus[$group][$key] = $value;
+                }
+            }
+        }
+        foreach (self::ACCENT_RINGS as $ring) {
+            if ($focus === array_map(static fn (string $value): array => ['focus' => $value], $ring)) {
+                return implode(' ', $ring);
+            }
+        }
+
+        return null;
     }
 
     // Pre:  $style is a node's style map; $state the state its ring answers
