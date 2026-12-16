@@ -127,10 +127,10 @@ FORM_PLACES="
 area-footer content start
 "
 
-# Two packages of the reference site's own design system are detached imports, its own components (no lock): they
-# validate against this site's Brand instead of waiting for theirs, and use these tokens, which the default Brand lacks.
-# The seed carries each over from the reference site's Brand file, so the presets' install takes them; a line retires
-# itself once its package is no longer in the checkout.
+# Two packages of the reference site's own design system are detached imports, its own components (no lock): they use
+# these tokens of the reference site's Brand, which the default Brand lacks, so their presets would wait for that Brand
+# (docs/specs/P4-BRAND.md §9). The seed carries each over from the reference site's Brand file, so the presets install
+# and draw them; a line retires itself once its package is no longer in the checkout.
 SITE_TOKENS="
 home-nav spacing space-53
 home-nav spacing space-35
@@ -149,7 +149,7 @@ ddev() { (cd "$SITE_ROOT" && command ddev "$@" < /dev/null); }
 # waits for its Brand («Brand not active») instead of failing css/export. Then the plugin's default Brand replaces
 # it, since a foundations load keeps the tokens the Brand already has: the fixtures' foundations then lie over the
 # default Brand alone, and a change to fields-library-web's Brand never moves what the specs measure here. Only the
-# detached packages' tokens come over (SITE_TOKENS), as those packages do not wait for their Brand.
+# detached packages' tokens come over (SITE_TOKENS), so those packages draw their looks instead of waiting.
 echo "== setting the site's own Brand aside =="
 ddev craft fields-library/brand/save @root/fields-library/brands/site.json
 echo "== starting from the default Brand =="
