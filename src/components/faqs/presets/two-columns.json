@@ -119,7 +119,8 @@
                     },
                     "outlineColor": {
                         "focus": "ink-accent"
-                    }
+                    },
+                    "borderRadius": "lg"
                 }
             },
             "questionText": {
