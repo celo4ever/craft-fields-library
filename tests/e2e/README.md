@@ -127,6 +127,47 @@ folder is the config's `outputDir`, `FL_E2E_OUTPUT` (a relative one from this fo
 daily run. A step that is killed leaves Playwright's recordings (`.playwright-artifacts-*`, gigabytes) in its folder:
 move them to the Trash.
 
+## A change's browser proof: the specs it can break
+
+A pull request's browser proof is the run, at its head, of the specs `scripts/specs-for.mjs` selects from its diff, in
+the engines `engines.json` names for them (the maintain workflow's rule, the notes' `records/MAINTENANCE.md` §2):
+
+```bash
+node tests/e2e/scripts/specs-for.mjs origin/main HEAD          # the selection, why each spec is in it, and the commands
+node tests/e2e/scripts/specs-for.mjs origin/main HEAD --proof <run folder>   # the block the PR body carries; exit 1 when it falls short
+```
+
+It reads `surfaces.json`, the map of what each spec reads:
+
+- **Surfaces** are named groups of the plugin's paths: a component (`component:tabs`), a runtime module
+  (`runtime:popup`), the editor, a CP page, the importer. A spec declares the surfaces it reads, and `component:*` and
+  `runtime:*` declare a whole family. A changed path selects every spec that declares a surface claiming it.
+- **A full surface**, the preview frame, the renderer, the fragments, the control registry, the Brand, the harness or the
+  seed, reaches every spec. So does a path no surface claims, unless an **inert** glob covers it (docs, Pest and Vitest
+  tests, the makers' tools). A change that selects every spec takes `release-suite.sh` from a clean fixture as its proof.
+- **A reseed path**, the importer, a shipped preset, a package, reaches the specs through what the seed builds. Its proof
+  resets and seeds the fixture at the head before the run, as the printed commands do.
+- **A tier** says where a spec can run: `public` on any site with the plugin, `site` on fields-library-web (its Home,
+  `/docs`, its `home-*` packages), `licensed` only with the design kits' imports. A file whose tests differ takes the
+  strictest.
+
+`--proof` reads the run's Playwright JSON reports, whose `metadata` records the commit of the specs' checkout and of the
+plugin the site loads (`playwright.config.ts`). It refuses a run that is not at the head, unless what changed since
+selects nothing; a checkout with uncommitted changes; a spec or an engine that did not run; a failed, flaky or rerun
+test; write specs outside `db.sh snapshot` and `restore` (the `db.log` the printed commands write); a full selection
+proved by anything but a release-suite.sh run; and a reseeded selection without its `seed.sha`, `reset.log` and
+`seed.log` from before the run.
+
+`tests/E2eSpecsTest.php` holds the map whole through `specs-for.mjs --lint`. It checks four things:
+- every spec is declared, and every glob matches a file;
+- a spec declares the surfaces of the pages it visits (the URL prefixes in the map), of the files it names, and its tier
+  (the licensed handles and file keys come from `seed-fixture-site.sh`);
+- no spec, seed or fixture names an inert path;
+- a spec that reads a whole shell names it (`shell`).
+
+A new spec adds its line to `specs`; the lint says what it is missing. A new plugin folder that no surface claims selects
+every spec until one does. `tests/SpecsForTest.php` pins the selection and every refusal.
+
 ## Remote files from a copy on the disk
 
 The fixture site's Brand loads its fonts from Google, as a customer's site does, and a page's load event waits for
