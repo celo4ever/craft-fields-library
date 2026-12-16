@@ -272,20 +272,33 @@ const RING_MARGIN = 12;
 //       fidelity.js's
 // Post: returns ringContrast()'s of the element's ring, from a shot of it focused and one at rest, with over: what the
 //       first side that does not hold sits on (backdropIn()), else null. The element is blurred for the shot at rest,
-//       then given the keyboard's focus again, so the walk goes on from it as it was
+//       then given the keyboard's focus again, so the walk goes on from it as it was. The browser's own ring (outline
+//       auto, no box shadow) is not judged, as WCAG leaves the user agent's indicator out (2.4.13), nor an element out
+//       of the screen
 async function contrastOf(page, canvas) {
+  const unjudged = { sides: { top: null, right: null, bottom: null, left: null }, ok: null, over: null };
   const { width, height } = page.viewportSize();
   const at = await page.evaluate(() => {
     const element = document.activeElement;
     const r = element.getBoundingClientRect();
     const s = getComputedStyle(element);
     const radius = (value) => (value.endsWith('%') ? (Math.min(r.width, r.height) * Number.parseFloat(value)) / 100 : Number.parseFloat(value) || 0);
-    return { x: r.left, y: r.top, w: r.width, h: r.height, scale: devicePixelRatio, radii: [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius].map(radius) };
+    // A colour as sRGB, in whatever space the page wrote it: a canvas resolves it.
+    const rgb = (colour) => {
+      const g = document.createElement('canvas').getContext('2d');
+      g.fillStyle = colour;
+      g.fillRect(0, 0, 1, 1);
+      return [...g.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+    };
+    const shadow = s.boxShadow === 'none' ? null : s.boxShadow.match(/(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([^)]*\)|#[0-9a-f]{3,8}\b/i)?.[0] ?? null;
+    const browser = s.outlineStyle === 'auto' && s.boxShadow === 'none';
+    const ring = !browser && s.outlineStyle !== 'none' ? rgb(s.outlineColor) : shadow === null ? null : rgb(shadow);
+    return { x: r.left, y: r.top, w: r.width, h: r.height, scale: devicePixelRatio, radii: [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius].map(radius), ring, browser };
   });
   const [left, top] = [Math.max(0, Math.floor(at.x - RING_MARGIN)), Math.max(0, Math.floor(at.y - RING_MARGIN))];
   const clip = { x: left, y: top, width: Math.min(width, Math.ceil(at.x + at.w + RING_MARGIN)) - left, height: Math.min(height, Math.ceil(at.y + at.h + RING_MARGIN)) - top };
-  if (clip.width <= 0 || clip.height <= 0) {
-    return { sides: { top: null, right: null, bottom: null, left: null }, ok: null, over: null };
+  if (at.browser || clip.width <= 0 || clip.height <= 0) {
+    return unjudged;
   }
   const focused = await page.screenshot({ clip });
   const backdrop = await page.evaluate(backdropIn);
@@ -307,7 +320,7 @@ async function contrastOf(page, canvas) {
       return g.getImageData(0, 0, image.width, image.height);
     };
     return window.ringContrast({ ...args, focused: await decode(args.focused), rest: await decode(args.rest) });
-  }, { focused: url(focused), rest: url(rest), box, limits: RING_CONTRAST });
+  }, { focused: url(focused), rest: url(rest), box, ring: at.ring, limits: RING_CONTRAST });
   const failing = Object.entries(result.sides).find(([, share]) => share !== null && share < RING_CONTRAST.share)?.[0];
   return { ...result, over: failing === undefined ? null : backdrop?.[failing] ?? null };
 }

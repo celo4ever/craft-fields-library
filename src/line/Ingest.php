@@ -61,12 +61,12 @@ final class Ingest
 
     public const FOCUS_CUT = 'focus.cut';
 
-    // A ring that cannot be seen on what it sits on (CONTRACTS §8, fidelity.js RING_CONTRAST): it changes too little of
-    // it by 3:1, which only a report that photographs the ring measures (Verify's).
+    // A ring that cannot be seen on what it sits on (CONTRACTS §8, fidelity.js RING_CONTRAST): too little of a side
+    // reads 3:1, which only a report that photographs the ring measures (Verify's).
     public const FOCUS_CONTRAST = 'focus.contrast';
 
-    // The ratio a ring must change what it sits on by, and the share of each side that must: fidelity.js RING_CONTRAST's
-    // ratio and share, which its messages name.
+    // The ratio a ring must read, and the share of each side that must: fidelity.js RING_CONTRAST's ratio and share,
+    // which its messages name.
     public const RING_RATIO = 3;
 
     public const RING_SHARE = 0.9;
@@ -458,7 +458,7 @@ final class Ingest
 
     // Pre:  $contrast is a ring's contrast that does not hold (shoot.mjs contrastOf(): {sides, ok, over}); $label its
     //       element's name, $at its breakpoint and width as a message writes them, $place its draft's place
-    // Post: returns its focus.contrast draft: each side in the shots with the share of it the ring changes by 3:1, what
+    // Post: returns its focus.contrast draft: each side in the shots with the share of it where the ring reads 3:1, what
     //       it sits on (a node of the plan, else the page), and the fix for what that paints
     private static function contrastDraft(array $contrast, string $label, string $at, Places $places, array $place): array
     {
@@ -469,7 +469,7 @@ final class Ingest
         $on = $node === null ? 'the page' : '“' . $places->label($node) . '”';
         $fix = ($over['media'] ?? false) === true ? self::CONTRAST_FIXES['media'] : ($node === null ? self::CONTRAST_FIXES['page'] : sprintf(self::CONTRAST_FIXES['fill'], $places->label($node)));
 
-        return self::draft(Problem::SOURCE_CONTRAST, self::FOCUS_CONTRAST, Issues::WARNING, "“{$label}” at {$at} draws a keyboard focus ring that cannot be seen on {$on}: it changes what it sits on by " . self::RING_RATIO . ":1 along {$shares}, where each side needs " . (int) round(self::RING_SHARE * 100) . ' %.', $fix, ...$place);
+        return self::draft(Problem::SOURCE_CONTRAST, self::FOCUS_CONTRAST, Issues::WARNING, "“{$label}” at {$at} draws a keyboard focus ring that cannot be seen on {$on}: it reads " . self::RING_RATIO . ":1 along {$shares}, where each side needs " . (int) round(self::RING_SHARE * 100) . ' %.', $fix, ...$place);
     }
 
     // Pre:  $by is what cuts a ring off, as cutIn() names it: a node's id, 'viewport' for the screen's side, else a

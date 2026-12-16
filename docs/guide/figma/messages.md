@@ -428,7 +428,7 @@ The `figma-verify` tool writes these, and **Check automatically** or the `figma/
 | `range.detach` | At a width between two versions, an element Figma sets to fill its column no longer fills it. |
 | `focus.ring.off` | An element's keyboard focus ring isn't your Brand's: its style, width, offset or colour differs, or its corners don't follow the rounded box it fills. The message names each one, with what it should be. |
 | `focus.cut` | A box that clips what it holds, or the side of the screen, cuts off part of an element's keyboard focus ring. The message says by how much, and what cuts it. |
-| `focus.contrast` | An element's keyboard focus ring can't be seen on what it sits on: it changes the colours under it by less than 3:1 along too much of a side. The message gives the share of each side that does change by 3:1, where 90 % is needed, and names what the ring sits on. |
+| `focus.contrast` | An element's keyboard focus ring can't be seen on what it sits on: along too much of a side, it reads under 3:1 against the colours under it and beside it. The message gives the share of each side that reads 3:1, where 90 % is needed, and names what the ring sits on. |
 
 A `range` problem is usually the design's, such as a fixed width left in a version, or a padding that reserves space it doesn't need. Fix it in Figma and import again.
 

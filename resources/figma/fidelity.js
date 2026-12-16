@@ -22,13 +22,17 @@ export const FOCUS_STOPS = 500;
 
 /**
  * When a keyboard focus ring can be seen on what it sits on (WCAG 2.2 SC 1.4.11 and 2.4.13), ringContrast()'s limits:
- * along the middle share of each side of the focused element, a position holds when a pixel within bandPx of the
- * element's edge changes by ratio or more between the element focused and at rest, and a side holds when share of its
- * positions do. The definition the site's ring check and web-blueprint's ring gate measure by. A ring of two tones 9:1
- * apart holds on any backdrop: contrast is a ratio of the luminances plus 0.05, so with the tones' a ≥ 9b and a backdrop
- * c, either c ≤ a/3 and the light tone reads a/c ≥ 3, or c > a/3 ≥ 3b and the dark one reads c/b > 3.
+ * along the middle share of each side of the focused element, a position holds when a pixel of the ring within bandPx
+ * of the element's edge reads ratio or more, and a side holds when share of its positions do. A ring pixel is one focus
+ * changed (by still or more in luminance, or by more than channel in a colour channel while it is the ring's colour), and
+ * it reads against its own colour at rest, or against a pixel within nearPx across the edge that focus left unchanged:
+ * a ring laid on a line of its own luminance (an active tab's underline) changes it by little and still reads against
+ * the ground beside it. A pixel already the ring's colour at rest is no ring. The definition the site's ring check and
+ * web-blueprint's ring gate measure by. A ring of two tones 9:1 apart holds on any backdrop: contrast is a ratio of the
+ * luminances plus 0.05, so with the tones' a ≥ 9b and a backdrop c, either c ≤ a/3 and the light tone reads a/c ≥ 3, or
+ * c > a/3 ≥ 3b and the dark one reads c/b > 3.
  */
-export const RING_CONTRAST = { ratio: 3, share: 0.9, middle: 0.8, bandPx: 8 };
+export const RING_CONTRAST = { ratio: 3, share: 0.9, middle: 0.8, bandPx: 8, nearPx: 2, still: 1.1, channel: 8 };
 
 // The narrowest width each breakpoint applies from (the registry's breakpoints; base from the narrowest phone the
 // design contract checks), and the widest the range check renders (DESIGN-CONTRACT §5.1).
@@ -950,26 +954,34 @@ export function cutIn({ selector } = {}, doc = document) {
 /**
  * @pre focused and rest are two shots of the same clip, {width, height, data} with data RGBA (an ImageData): the
  *      element with the keyboard's focus, then at rest; box is the element's box in the shots' pixels, {x, y, w, h,
- *      radii [tl, tr, br, bl], scale} with scale the shots' pixels per CSS px; limits are RING_CONTRAST's.
+ *      radii [tl, tr, br, bl], scale} with scale the shots' pixels per CSS px; ring the ring's colour as [r, g, b] (its
+ *      outline's, else its box shadow's), or null; limits are RING_CONTRAST's.
  * @post Returns {sides: {top, right, bottom, left}, ok}: each side's share of positions along its middle (limits.middle
- *       of its length) where some pixel within limits.bandPx of the edge, inside or outside it and following the corner
- *       radius at that end, changes by limits.ratio or more (WCAG relative luminance) from rest to focused, rounded to
- *       hundredths, or null when the side is not in the shots; ok true when every side in the shots holds
+ *       of its length) where a ring pixel within limits.bandPx of the edge, inside or outside it and following the
+ *       corner radius at that end, reads limits.ratio or more (WCAG relative luminance) as RING_CONTRAST says, rounded
+ *       to hundredths, or null when the side is not in the shots; ok true when every side in the shots holds
  *       limits.share, null when none is. Self-contained.
- * @param {{focused: {width: number, height: number, data: ArrayLike<number>}, rest: {width: number, height: number, data: ArrayLike<number>}, box: {x: number, y: number, w: number, h: number, radii: number[], scale: number}, limits: {ratio: number, share: number, middle: number, bandPx: number}}} args
+ * @param {{focused: {width: number, height: number, data: ArrayLike<number>}, rest: {width: number, height: number, data: ArrayLike<number>}, box: {x: number, y: number, w: number, h: number, radii: number[], scale: number}, ring: number[] | null, limits: {ratio: number, share: number, middle: number, bandPx: number, nearPx: number, still: number, channel: number}}} args
  * @returns {{sides: {top: number | null, right: number | null, bottom: number | null, left: number | null}, ok: boolean | null}}
  */
-export function ringContrast({ focused, rest, box, limits }) {
+export function ringContrast({ focused, rest, box, ring, limits }) {
   const { width, height } = focused;
   const linear = (v) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
   const luminance = (data, k) => 0.2126 * linear(data[k]) + 0.7152 * linear(data[k + 1]) + 0.0722 * linear(data[k + 2]);
-  const changed = (px, py) => {
-    const k = (py * width + px) * 4;
-    const [a, b] = [luminance(focused.data, k), luminance(rest.data, k)];
-    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= limits.ratio;
-  };
+  const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  const lit = new Float32Array(width * height);
+  const change = new Float32Array(width * height);
+  for (let i = 0; i < width * height; i++) {
+    lit[i] = luminance(focused.data, i * 4);
+    change[i] = ratio(lit[i], luminance(rest.data, i * 4));
+  }
+  const index = ([px, py]) => py * width + px;
+  const close = (i, colour, data) => [0, 1, 2].every((c) => Math.abs(data[i * 4 + c] - colour[c]) <= limits.channel);
+  // In the ring's colour, and changed by focus: a pixel that colour at rest is no ring.
+  const painted = (i) => ring !== null && close(i, ring, focused.data) && !close(i, [focused.data[i * 4], focused.data[i * 4 + 1], focused.data[i * 4 + 2]], rest.data);
   const { x, y, w, h, scale } = box;
   const band = Math.round(limits.bandPx * scale);
+  const across = Math.max(1, Math.round(limits.nearPx * scale));
   const half = (r) => Math.max(0, Math.min(r, w / 2, h / 2));
   // How far the edge lies inside the box at t along a side of length L, its corners' radii r0 at its start and r1 at
   // its end: on a corner's arc, the circle's depth there.
@@ -978,6 +990,22 @@ export function ringContrast({ focused, rest, box, limits }) {
     return r - Math.sqrt(Math.max(0, r * r - d * d));
   };
   const inShot = ([px, py]) => px >= 0 && py >= 0 && px < width && py < height;
+  // A ring pixel at depth k that reads: against itself at rest, else against a pixel across the edge within reach
+  // that focus left unchanged (any pixel, beside one in the ring's colour).
+  const reads = (at, t, k) => {
+    const point = at(t, k);
+    if (!inShot(point)) return false;
+    const i = index(point);
+    const own = painted(i);
+    if (change[i] < limits.still && !own) return false;
+    if (change[i] >= limits.ratio) return true;
+    for (let d = 1; d <= across; d++) {
+      for (const beside of [at(t, k - d), at(t, k + d)]) {
+        if (inShot(beside) && (own || change[index(beside)] < limits.still) && ratio(lit[i], lit[index(beside)]) >= limits.ratio) return true;
+      }
+    }
+    return false;
+  };
   // A side as positions t along it and depths k into the box, the point at each.
   const side = (L, r0, r1, at) => {
     let reached = 0;
@@ -987,8 +1015,7 @@ export function ringContrast({ focused, rest, box, limits }) {
       if (!inShot(at(t, edge))) continue;
       reached++;
       for (let k = -band; k <= band; k++) {
-        const point = at(t, edge + k);
-        if (inShot(point) && changed(point[0], point[1])) { held++; break; }
+        if (reads(at, t, edge + k)) { held++; break; }
       }
     }
     return reached === 0 ? null : Math.round((held / reached) * 100) / 100;
