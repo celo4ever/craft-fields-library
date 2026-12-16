@@ -1,0 +1,446 @@
+{
+  "about": "The map specs-for reads (scripts/specs-for.mjs): which plugin paths each browser spec reads, so a change runs the specs it can break. A changed path selects the specs that declare a surface claiming it (component:* and runtime:* declare a whole family); a full surface, or a path no surface claims and no inert glob covers, selects every spec, whose proof is release-suite.sh from a clean fixture; a reseed path asks the proof to reset and seed the fixture at the head first. Each spec's tier says where it can run: public on any site with the plugin, site on fields-library-web, licensed only with the design kits. Pest guards the map (tests/E2eSpecsTest.php: specs-for --lint).",
+  "surfaces": {
+    "preview-frame": {
+      "paths": ["src/templates/preview/**", "src/controllers/PreviewController.php"],
+      "why": "the CP preview frame every editor, template and audit renders a preset in",
+      "full": true
+    },
+    "renderer": {
+      "paths": ["src/render/**", "src/twig/**", "src/customise/**", "src/helpers/**"],
+      "why": "renders every block on every page and preview",
+      "full": true
+    },
+    "fragments": {
+      "paths": ["src/components/_fragments/**", "src/manifest/fragments/**"],
+      "why": "the shared fragments (image, link, button, video, heading…) most components include",
+      "full": true
+    },
+    "manifest": {
+      "paths": ["src/manifest/**", "schemas/manifests.json"],
+      "why": "every component's definition",
+      "full": true
+    },
+    "controls": {
+      "paths": ["src/controls/**", "src/css/**", "schemas/controls.json", "resources/css/**"],
+      "why": "the registry and compilers behind every preset's look, and the CSS every page loads",
+      "full": true
+    },
+    "presets-core": {
+      "paths": ["src/presets/**", "src/services/**", "src/records/**"],
+      "why": "every preset read, saved and upgraded",
+      "full": true
+    },
+    "runtime-core": {
+      "paths": ["resources/runtime/index.js", "resources/runtime/dom.js", "resources/runtime/scroll.js"],
+      "why": "the runtime's entry and helpers every page binds (smooth scroll included)",
+      "full": true
+    },
+    "brand": {
+      "paths": ["src/brand/**"],
+      "why": "the Brand: its CSS export reaches nearly every class here, and every page loads it",
+      "full": true
+    },
+    "plugin-core": {
+      "paths": ["src/BaseFields.php", "src/models/**", "src/translations/**", "composer.json"],
+      "why": "the plugin's bootstrap, routes, settings, CP strings and dependencies",
+      "full": true
+    },
+    "install": {
+      "paths": ["src/install/**", "src/migrations/**", "src/console/*.php", "src/console/controllers/BrandController.php", "src/console/controllers/ComponentsController.php", "src/console/controllers/CssController.php", "src/console/controllers/InstallController.php", "src/console/controllers/ManifestsController.php", "src/console/controllers/MediaController.php", "src/console/controllers/PresetsController.php", "src/console/controllers/TemplatesController.php"],
+      "why": "the content model, the migrations and the commands the reset and the seed run: every spec reads what they build",
+      "full": true
+    },
+    "build": {
+      "paths": ["resources/build/**"],
+      "why": "the build's published assets and the dev server's presets",
+      "full": true
+    },
+    "harness": {
+      "paths": ["tests/e2e/test.ts", "tests/e2e/network-change.ts", "tests/e2e/global-setup.ts", "tests/e2e/playwright.config.ts", "tests/e2e/package.json", "tests/e2e/package-lock.json", "tests/e2e/tsconfig.json", "tests/e2e/engines.json", "tests/e2e/known-failures.json", "tests/e2e/scripts/release-suite.sh", "tests/e2e/scripts/fixture-composer.sh"],
+      "why": "Playwright's config, the fixture every spec takes, the sign-in, the retries and the gate",
+      "full": true
+    },
+    "seed": {
+      "paths": ["tests/e2e/scripts/seed-*", "tests/e2e/scripts/reset-fixture-site.sh", "tests/e2e/scripts/db.sh", "tests/e2e/scripts/carry-brand-tokens.php", "tests/e2e/scripts/fixture-animation-pauses.php", "tests/e2e/fixtures/**", "tests/fixtures/animation/**"],
+      "why": "the fixture's content: its proof is a full one from a clean fixture (the owner's rule)",
+      "full": true
+    },
+    "component:brands": {
+      "paths": ["src/components/brands/**"],
+      "why": "the brands component: its definition, template and shipped presets"
+    },
+    "component:button-style": {
+      "paths": ["src/components/button-style/**"],
+      "why": "the button-style component: its definition, template and shipped presets"
+    },
+    "component:carousel": {
+      "paths": ["src/components/carousel/**"],
+      "why": "the carousel component: its definition, template and shipped presets"
+    },
+    "component:columns": {
+      "paths": ["src/components/columns/**"],
+      "why": "the columns component: its definition, template and shipped presets"
+    },
+    "component:content": {
+      "paths": ["src/components/content/**"],
+      "why": "the content component: its definition, template and shipped presets"
+    },
+    "component:countdown": {
+      "paths": ["src/components/countdown/**"],
+      "why": "the countdown component: its definition, template and shipped presets"
+    },
+    "component:cta": {
+      "paths": ["src/components/cta/**"],
+      "why": "the cta component: its definition, template and shipped presets"
+    },
+    "component:entries": {
+      "paths": ["src/components/entries/**"],
+      "why": "the entries component: its definition, template and shipped presets"
+    },
+    "component:faqs": {
+      "paths": ["src/components/faqs/**"],
+      "why": "the faqs component: its definition, template and shipped presets"
+    },
+    "component:feature": {
+      "paths": ["src/components/feature/**"],
+      "why": "the feature component: its definition, template and shipped presets"
+    },
+    "component:footer": {
+      "paths": ["src/components/footer/**"],
+      "why": "the footer component: its definition, template and shipped presets"
+    },
+    "component:form": {
+      "paths": ["src/components/form/**"],
+      "why": "the form component: its definition, template and shipped presets"
+    },
+    "component:hero": {
+      "paths": ["src/components/hero/**"],
+      "why": "the hero component: its definition, template and shipped presets"
+    },
+    "component:hero-carousel": {
+      "paths": ["src/components/hero-carousel/**"],
+      "why": "the hero-carousel component: its definition, template and shipped presets"
+    },
+    "component:link-style": {
+      "paths": ["src/components/link-style/**"],
+      "why": "the link-style component: its definition, template and shipped presets"
+    },
+    "component:nav": {
+      "paths": ["src/components/nav/**"],
+      "why": "the nav component: its definition, template and shipped presets"
+    },
+    "component:pricing": {
+      "paths": ["src/components/pricing/**"],
+      "why": "the pricing component: its definition, template and shipped presets"
+    },
+    "component:rich-text-style": {
+      "paths": ["src/components/rich-text-style/**"],
+      "why": "the rich-text-style component: its definition, template and shipped presets"
+    },
+    "component:section": {
+      "paths": ["src/components/section/**"],
+      "why": "the section component: its definition, template and shipped presets"
+    },
+    "component:tabs": {
+      "paths": ["src/components/tabs/**"],
+      "why": "the tabs component: its definition, template and shipped presets"
+    },
+    "component:testimonials": {
+      "paths": ["src/components/testimonials/**"],
+      "why": "the testimonials component: its definition, template and shipped presets"
+    },
+    "component:testimonials-card": {
+      "paths": ["src/components/testimonials-card/**"],
+      "why": "the testimonials-card component: its definition, template and shipped presets"
+    },
+    "component:timeline": {
+      "paths": ["src/components/timeline/**"],
+      "why": "the timeline component: its definition, template and shipped presets"
+    },
+    "component:toc": {
+      "paths": ["src/components/toc/**"],
+      "why": "the toc component: its definition, template and shipped presets"
+    },
+    "runtime:animation": {
+      "paths": ["resources/runtime/animation.js"],
+      "why": "the runtime's animation module"
+    },
+    "runtime:carousel": {
+      "paths": ["resources/runtime/carousel.js"],
+      "why": "the runtime's carousel module"
+    },
+    "runtime:countdown": {
+      "paths": ["resources/runtime/countdown.js"],
+      "why": "the runtime's countdown module"
+    },
+    "runtime:faqs": {
+      "paths": ["resources/runtime/faqs.js"],
+      "why": "the runtime's faqs module"
+    },
+    "runtime:fx": {
+      "paths": ["resources/runtime/fx.js"],
+      "why": "the runtime's fx module"
+    },
+    "runtime:inline-submit": {
+      "paths": ["resources/runtime/inline-submit.js"],
+      "why": "the runtime's inline-submit module"
+    },
+    "runtime:marquee": {
+      "paths": ["resources/runtime/marquee.js"],
+      "why": "the runtime's marquee module"
+    },
+    "runtime:motion": {
+      "paths": ["resources/runtime/motion.js"],
+      "why": "the runtime's motion module"
+    },
+    "runtime:nav": {
+      "paths": ["resources/runtime/nav.js", "resources/runtime/sticky.js"],
+      "why": "the runtime's nav module and the sticky it imports"
+    },
+    "runtime:popup": {
+      "paths": ["resources/runtime/popup.js"],
+      "why": "the runtime's popup module"
+    },
+    "runtime:pricing": {
+      "paths": ["resources/runtime/pricing.js"],
+      "why": "the runtime's pricing module"
+    },
+    "runtime:sticky": {
+      "paths": ["resources/runtime/sticky.js"],
+      "why": "the runtime's sticky module"
+    },
+    "runtime:tabs": {
+      "paths": ["resources/runtime/tabs.js"],
+      "why": "the runtime's tabs module"
+    },
+    "runtime:toc": {
+      "paths": ["resources/runtime/toc.js"],
+      "why": "the runtime's toc module"
+    },
+    "runtime:video": {
+      "paths": ["resources/runtime/video.js"],
+      "why": "the runtime's video module"
+    },
+    "editor": {
+      "paths": ["resources/editor/**", "src/assetbundles/**", "package.json", "package-lock.json", "vite.editor.config.ts", "tsconfig.json", "tsconfig.editor.json", "src/templates/editor/**", "src/controllers/EditorController.php", "src/controllers/ApiController.php", "src/controllers/EnvelopeResponses.php"],
+      "why": "the CP's Vue pages (the preset editor, the index, Brand, templates, the line, the picker) and the API they call"
+    },
+    "cp:presets": {
+      "paths": ["src/templates/presets/**", "src/controllers/PresetsCpController.php"],
+      "why": "the presets index and the imports pages (one controller)"
+    },
+    "cp:brand": {
+      "paths": ["src/templates/brand/**", "src/controllers/BrandController.php"],
+      "why": "the Brand page"
+    },
+    "cp:settings": {
+      "paths": ["src/templates/_settings.twig"],
+      "why": "the plugin's settings page"
+    },
+    "page-templates": {
+      "paths": ["src/templates/*.php", "src/templates/templates/**", "src/controllers/TemplatesController.php", "src/controllers/PageLinksController.php"],
+      "why": "page templates, the pages that follow them and their links"
+    },
+    "fields": {
+      "paths": ["src/fields/**", "src/templates/_components/**", "src/richtext/**"],
+      "why": "the plugin's field types in the entry editor"
+    },
+    "importer": {
+      "paths": ["src/figma/**", "src/line/**", "src/mcp/**", "resources/figma/**", "src/controllers/WebhooksController.php", "src/packages/*.php", "src/console/controllers/FigmaController.php", "src/console/controllers/McpController.php"],
+      "why": "the Figma importer, the import line and the packages it writes; the seed builds the licensed imports with it"
+    },
+    "verify": {
+      "paths": ["resources/figma/fidelity.js", "resources/figma/verify.mjs", "resources/figma/verify-env.mjs", "src/figma/verify/**"],
+      "why": "Verify's in-page measures, which H-focus shares"
+    },
+    "structure": {
+      "paths": ["src/packages/structure/**", "tests/e2e/scripts/structure-page.php", "tests/fixtures/structure/**"],
+      "why": "Structure mode, the visual builder"
+    },
+    "forms": {
+      "paths": ["src/forms/**"],
+      "why": "the form provider (Formie) the footer and the Contact block render"
+    },
+    "licence": {
+      "paths": ["src/licence/**"],
+      "why": "the licence lock on the design tools"
+    },
+    "animation": {
+      "paths": ["src/animation/**", "src/controllers/AnimationController.php"],
+      "why": "pasted scenes"
+    },
+    "media": {
+      "paths": ["src/media/**"],
+      "why": "video renditions and checks"
+    },
+    "social": {
+      "paths": ["src/social/**"],
+      "why": "the footer's social networks"
+    },
+    "guide": {
+      "paths": ["docs/guide/**"],
+      "why": "the user guide: fields-library-web's /docs reads it from the plugin"
+    },
+    "a11y": {
+      "paths": ["tests/e2e/a11y.ts", "tests/e2e/a11y-known.json"],
+      "why": "the accessibility audit and its known findings"
+    },
+    "console-errors": {
+      "paths": ["tests/e2e/console-errors.ts"],
+      "why": "the console error watch"
+    },
+    "select-menu": {
+      "paths": ["tests/e2e/select-menu.ts"],
+      "why": "the select menu helper"
+    },
+    "timing": {
+      "paths": ["tests/e2e/timing.ts"],
+      "why": "the timed expectations (expectTiming)"
+    },
+    "skills": {
+      "paths": ["src/skills/**", "src/console/controllers/SkillsController.php"],
+      "none": "skills/install writes files into a project; no page reads them"
+    },
+    "starter": {
+      "paths": ["resources/starter/**"],
+      "none": "the fixture site is fields-library-web, not the starter; bin/test-sites installs the starter"
+    }
+  },
+  "reseed": [
+    { "path": "src/components/*/presets/**", "why": "shipped presets: the seed's presets/install puts them in the database" },
+    { "path": "src/figma/**", "why": "the seed builds the licensed imports with figma/build" },
+    { "path": "src/packages/**", "why": "the seed installs the imports' packages" },
+    { "path": "src/console/controllers/FigmaController.php", "why": "the seed runs figma/build and figma/styles" }
+  ],
+  "inert": [
+    { "path": "*.md", "why": "the changelog, README, CONTEXT, SECURITY, licence and notices" },
+    { "path": "docs/specs/**", "why": "design notes" },
+    { "path": "docs/integrations/**", "why": "integration notes" },
+    { "path": "docs/claude-skills/**", "why": "the product's skills, which skills/install copies" },
+    { "path": "docs/figma/**", "why": "the Figma skills and their references" },
+    { "path": "tests/*.php", "why": "Pest" },
+    { "path": "tests/**/*.php", "why": "Pest (a path a surface claims is not inert)" },
+    { "path": "tests/golden/**", "why": "Pest's goldens" },
+    { "path": "tests/fixtures/**", "why": "Pest's fixtures (a path a surface claims is not inert)" },
+    { "path": "tests/perf/**", "why": "Pest" },
+    { "path": "tests/build/**", "why": "Vitest" },
+    { "path": "tests/runtime/**", "why": "Vitest" },
+    { "path": "tests/**/*.test.mjs", "why": "Vitest" },
+    { "path": ".github/workflows/**", "why": "CI: nothing a browser spec runs" },
+    { "path": "resources/editor/tests/**", "why": "Vitest" },
+    { "path": "vitest.config.ts", "why": "Vitest" },
+    { "path": "phpstan.neon", "why": "phpstan" },
+    { "path": "phpunit.xml", "why": "Pest" },
+    { "path": "ecs.php", "why": "the coding standard" },
+    { "path": "bin/**", "why": "the makers' tools (release, test sites, bench, replay)" },
+    { "path": "scripts/**", "why": "generators whose output is committed and claimed" },
+    { "path": ".githooks/**", "why": "commit hooks" },
+    { "path": ".github/ISSUE_TEMPLATE/**", "why": "issue forms" },
+    { "path": ".gitignore", "why": "git" },
+    { "path": ".gitattributes", "why": "the Composer archive's contents" },
+    { "path": "resources/runtime/HOOKS.md", "why": "the runtime's hooks reference" },
+    { "path": "tests/e2e/README.md", "why": "the suite's guide" },
+    { "path": "tests/e2e/.gitignore", "why": "git" },
+    { "path": "tests/e2e/surfaces.json", "why": "this map: Pest guards it, and specs-for reads it at the head" },
+    { "path": "tests/e2e/scripts/specs-for.mjs", "why": "the selection: Pest drives it" },
+    { "path": "tests/e2e/scripts/guide-shots.mjs", "why": "the guide's screenshots" },
+    { "path": "tests/e2e/scripts/look-diff.mjs", "why": "a before-and-after tool" },
+    { "path": "tests/e2e/scripts/style-snapshot.mjs", "why": "a before-and-after tool" },
+    { "path": "tests/e2e/scripts/animation-bench.mjs", "why": "a bench" },
+    { "path": "tests/e2e/scripts/pixels.mjs", "why": "the tools' pixel comparison" },
+    { "path": "tests/e2e/scripts/animation-capsules.php", "why": "a bench" },
+    { "path": "tests/e2e/scripts/template-apply-check.sh", "why": "a manual check" }
+  ],
+  "tiers": {
+    "site": {
+      "urls": [],
+      "names": ["home-", "key-figures"],
+      "why": "fields-library-web's own: its Home and home-* packages, /docs, its _layout and _page; a prefix's tier adds the pages"
+    },
+    "licensed": {
+      "urls": ["/area"],
+      "names": ["docs/internal/"],
+      "requires": ["importer"],
+      "why": "the design kits' imports and foundations (the seed's HANDLES and FOUNDATIONS, read from it) and the private notes"
+    }
+  },
+  "prefixes": [
+    { "url": "/fixture-", "match": "prefix", "surfaces": ["component:section", "component:nav", "component:footer", "component:button-style", "component:link-style", "runtime:nav", "runtime:popup", "runtime:inline-submit", "forms", "social"], "why": "every fixture page: library.twig on the site's _page.twig, the library header and footer (with its form), the site-wide popup" },
+    { "url": "/fixture-kit", "surfaces": ["component:carousel", "component:tabs", "component:pricing", "component:timeline", "runtime:carousel", "runtime:tabs", "runtime:faqs", "runtime:pricing"] },
+    { "url": "/fixture-motion", "surfaces": ["component:brands", "component:testimonials", "component:countdown", "component:hero", "runtime:marquee", "runtime:countdown", "runtime:video", "media"] },
+    { "url": "/fixture-contact", "surfaces": ["component:form"] },
+    { "url": "/fixture-toc", "surfaces": ["component:toc", "runtime:toc", "runtime:sticky"] },
+    { "url": "/fixture-motions", "surfaces": ["component:feature", "runtime:motion"] },
+    { "url": "/fixture-animation", "surfaces": ["component:content", "component:feature", "component:hero", "animation", "runtime:animation"] },
+    { "url": "/fixture-video-sources", "surfaces": ["component:hero", "media", "runtime:video"], "tier": "site", "why": "its teaser is the site's home-teaser package" },
+    { "url": "/fixture-post", "surfaces": ["component:rich-text-style"] },
+    { "url": "/fixture-linked", "surfaces": ["page-templates"] },
+    { "url": "/area", "surfaces": ["importer"], "tier": "licensed" },
+    { "url": "/", "tier": "site", "surfaces": [], "why": "the site's Home, its home-* imports" },
+    { "url": "/docs", "match": "prefix", "surfaces": ["guide"], "tier": "site", "why": "fields-library-web's modules/docs" },
+    { "url": "/admin/fields-library/presets", "match": "prefix", "surfaces": ["cp:presets", "editor"] },
+    { "url": "/admin/fields-library/imports", "match": "prefix", "surfaces": ["cp:presets", "editor", "importer"] },
+    { "url": "/admin/fields-library/brand", "match": "prefix", "surfaces": ["cp:brand", "editor"] },
+    { "url": "/admin/fields-library/templates", "match": "prefix", "surfaces": ["page-templates", "editor"] },
+    { "url": "/admin/entries", "match": "prefix", "surfaces": ["fields"] },
+    { "url": "/admin/globals", "match": "prefix", "surfaces": ["fields"] },
+    { "url": "/admin/settings/plugins", "surfaces": ["cp:settings"] }
+  ],
+  "specs": {
+    "A-widgets.spec.ts": { "surfaces": ["brand", "component:button-style", "component:footer", "component:hero", "controls", "cp:presets", "editor", "importer", "preview-frame"], "tier": "licensed" },
+    "B-tree-panels.spec.ts": { "surfaces": ["component:cta", "component:hero", "component:nav", "controls", "cp:presets", "editor", "fragments", "preview-frame", "select-menu"], "tier": "public" },
+    "C-context.spec.ts": { "surfaces": ["component:cta", "component:feature", "component:hero", "component:section", "console-errors", "cp:presets", "editor", "page-templates", "preview-frame", "renderer"], "tier": "public", "shell": "component:cta" },
+    "C-preview-tabs.spec.ts": { "surfaces": ["component:tabs", "console-errors", "cp:presets", "editor", "importer", "preview-frame", "runtime:tabs", "select-menu"], "tier": "licensed" },
+    "C-preview.spec.ts": { "surfaces": ["component:button-style", "component:hero", "component:nav", "console-errors", "cp:presets", "editor", "importer", "preview-frame", "runtime:nav", "select-menu"], "tier": "licensed" },
+    "C-scrollbars.spec.ts": { "surfaces": ["cp:presets", "editor", "preview-frame"], "tier": "public" },
+    "D-presets.spec.ts": { "surfaces": ["component:button-style", "component:footer", "component:hero", "component:nav", "component:section", "console-errors", "cp:presets", "editor", "fields", "preview-frame"], "tier": "public" },
+    "D-write-presets.spec.ts": { "surfaces": ["component:button-style", "component:hero", "cp:presets", "editor"], "tier": "public" },
+    "E-brand.spec.ts": { "surfaces": ["a11y", "brand", "component:button-style", "cp:brand", "editor", "preview-frame", "select-menu"], "tier": "public" },
+    "E-write-brand-figma.spec.ts": { "surfaces": ["brand", "cp:brand", "editor", "importer"], "tier": "licensed" },
+    "E-write-brand.spec.ts": { "surfaces": ["brand", "cp:brand", "editor", "select-menu"], "tier": "public" },
+    "F-imports.spec.ts": { "surfaces": ["console-errors", "cp:brand", "cp:presets", "editor", "importer", "page-templates"], "tier": "licensed" },
+    "F-write-brand-edits.spec.ts": { "surfaces": ["brand", "cp:presets", "editor", "importer", "preview-frame"], "tier": "licensed" },
+    "F-write-brand-spacing.spec.ts": { "surfaces": ["brand", "cp:brand", "editor", "importer", "renderer"], "tier": "licensed" },
+    "F-write-line.spec.ts": { "surfaces": ["console-errors", "cp:presets", "editor", "importer", "preview-frame", "select-menu"], "tier": "licensed" },
+    "G-style-icon.spec.ts": { "surfaces": ["component:button-style", "cp:presets", "editor", "fragments", "preview-frame", "renderer"], "tier": "public" },
+    "H-a11y-cp.spec.ts": { "surfaces": ["a11y", "cp:brand", "cp:presets", "editor", "fields", "importer", "page-templates", "preview-frame", "structure"], "tier": "licensed" },
+    "H-a11y-forms.spec.ts": { "surfaces": ["a11y", "brand", "component:button-style", "component:carousel", "component:footer", "component:form", "component:link-style", "component:nav", "component:pricing", "component:section", "component:tabs", "component:timeline", "forms", "fragments", "runtime:carousel", "runtime:faqs", "runtime:inline-submit", "runtime:nav", "runtime:popup", "runtime:pricing", "runtime:tabs", "social"], "tier": "public" },
+    "H-a11y-site.spec.ts": { "surfaces": ["a11y", "animation", "brand", "component:brands", "component:button-style", "component:carousel", "component:content", "component:countdown", "component:faqs", "component:feature", "component:footer", "component:form", "component:hero", "component:link-style", "component:nav", "component:pricing", "component:rich-text-style", "component:section", "component:tabs", "component:testimonials", "component:timeline", "component:toc", "forms", "guide", "media", "renderer", "runtime:animation", "runtime:carousel", "runtime:countdown", "runtime:faqs", "runtime:inline-submit", "runtime:marquee", "runtime:motion", "runtime:nav", "runtime:popup", "runtime:pricing", "runtime:sticky", "runtime:tabs", "runtime:toc", "runtime:video", "social"], "tier": "site" },
+    "H-focus.spec.ts": { "surfaces": ["animation", "brand", "component:*", "controls", "cp:presets", "editor", "forms", "fragments", "preview-frame", "renderer", "runtime:animation", "runtime:inline-submit", "runtime:nav", "runtime:popup", "social", "verify"], "tier": "public" },
+    "H-write-a11y-presets.spec.ts": { "surfaces": ["a11y", "brand", "component:*", "cp:brand", "editor", "preview-frame", "renderer"], "tier": "public" },
+    "H-write-forms.spec.ts": { "surfaces": ["a11y", "component:button-style", "component:carousel", "component:footer", "component:form", "component:link-style", "component:nav", "component:pricing", "component:section", "component:tabs", "component:timeline", "forms", "fragments", "runtime:carousel", "runtime:faqs", "runtime:inline-submit", "runtime:nav", "runtime:popup", "runtime:pricing", "runtime:tabs", "social"], "tier": "public" },
+    "P-performance.spec.ts": { "surfaces": ["brand", "component:button-style", "component:carousel", "component:footer", "component:link-style", "component:nav", "component:pricing", "component:section", "component:tabs", "component:timeline", "cp:presets", "editor", "forms", "importer", "preview-frame", "renderer", "runtime:carousel", "runtime:faqs", "runtime:inline-submit", "runtime:nav", "runtime:popup", "runtime:pricing", "runtime:tabs", "social"], "tier": "licensed" },
+    "S-animation.spec.ts": { "surfaces": ["animation", "component:button-style", "component:content", "component:feature", "component:footer", "component:hero", "component:link-style", "component:nav", "component:section", "editor", "forms", "fragments", "runtime:animation", "runtime:inline-submit", "runtime:nav", "runtime:popup", "social"], "tier": "public" },
+    "S-countdown.spec.ts": { "surfaces": ["component:brands", "component:button-style", "component:countdown", "component:footer", "component:hero", "component:link-style", "component:nav", "component:section", "component:testimonials", "forms", "fragments", "media", "renderer", "runtime:countdown", "runtime:inline-submit", "runtime:marquee", "runtime:nav", "runtime:popup", "runtime:video", "social"], "tier": "public" },
+    "S-dividers.spec.ts": { "surfaces": ["component:section", "controls", "cp:presets", "editor", "guide"], "tier": "site" },
+    "S-form-row.spec.ts": { "surfaces": ["brand", "component:button-style", "component:carousel", "component:footer", "component:link-style", "component:nav", "component:pricing", "component:section", "component:tabs", "component:timeline", "forms", "importer", "runtime:carousel", "runtime:faqs", "runtime:inline-submit", "runtime:nav", "runtime:popup", "runtime:pricing", "runtime:tabs", "social"], "tier": "licensed" },
+    "S-marquee.spec.ts": { "surfaces": ["component:brands", "component:button-style", "component:countdown", "component:footer", "component:hero", "component:link-style", "component:nav", "component:section", "component:testimonials", "forms", "fragments", "media", "runtime:countdown", "runtime:inline-submit", "runtime:marquee", "runtime:nav", "runtime:popup", "runtime:video", "social"], "tier": "public" },
+    "S-media-density.spec.ts": { "surfaces": ["animation", "component:brands", "component:button-style", "component:carousel", "component:content", "component:countdown", "component:feature", "component:footer", "component:form", "component:hero", "component:link-style", "component:nav", "component:pricing", "component:rich-text-style", "component:section", "component:tabs", "component:testimonials", "component:timeline", "component:toc", "forms", "fragments", "importer", "media", "page-templates", "renderer", "runtime:animation", "runtime:carousel", "runtime:countdown", "runtime:faqs", "runtime:inline-submit", "runtime:marquee", "runtime:motion", "runtime:nav", "runtime:popup", "runtime:pricing", "runtime:sticky", "runtime:tabs", "runtime:toc", "runtime:video", "social"], "tier": "licensed" },
+    "S-motion.spec.ts": { "surfaces": ["brand", "component:*", "controls", "forms", "guide", "runtime:inline-submit", "runtime:motion", "runtime:nav", "runtime:popup", "social"], "tier": "site", "shell": "component:*" },
+    "S-page-links.spec.ts": { "surfaces": ["component:button-style", "component:footer", "component:link-style", "component:nav", "component:section", "fields", "forms", "page-templates", "renderer", "runtime:inline-submit", "runtime:nav", "runtime:popup", "social"], "tier": "public" },
+    "S-popup.spec.ts": { "surfaces": ["component:button-style", "component:footer", "component:link-style", "component:nav", "component:section", "component:toc", "forms", "renderer", "runtime:inline-submit", "runtime:nav", "runtime:popup", "runtime:sticky", "runtime:toc", "social"], "tier": "public" },
+    "S-presets-own-type.spec.ts": { "surfaces": ["brand", "component:*", "controls", "guide"], "tier": "site", "shell": "component:*" },
+    "S-pricing.spec.ts": { "surfaces": ["component:button-style", "component:carousel", "component:footer", "component:link-style", "component:nav", "component:pricing", "component:section", "component:tabs", "component:timeline", "forms", "renderer", "runtime:carousel", "runtime:faqs", "runtime:inline-submit", "runtime:nav", "runtime:popup", "runtime:pricing", "runtime:tabs", "social"], "tier": "public" },
+    "S-site.spec.ts": { "surfaces": ["component:button-style", "component:carousel", "component:footer", "component:link-style", "component:nav", "component:pricing", "component:section", "component:tabs", "component:timeline", "console-errors", "forms", "renderer", "runtime:carousel", "runtime:faqs", "runtime:inline-submit", "runtime:nav", "runtime:popup", "runtime:pricing", "runtime:tabs", "social"], "tier": "public", "shell": "component:section" },
+    "S-sticky.spec.ts": { "surfaces": ["component:button-style", "component:carousel", "component:footer", "component:link-style", "component:nav", "component:pricing", "component:section", "component:tabs", "component:timeline", "cp:presets", "editor", "forms", "renderer", "runtime:carousel", "runtime:faqs", "runtime:inline-submit", "runtime:nav", "runtime:popup", "runtime:pricing", "runtime:sticky", "runtime:tabs", "social"], "tier": "public" },
+    "S-structure.spec.ts": { "surfaces": ["cp:presets", "editor", "preview-frame", "structure"], "tier": "site" },
+    "S-tabs.spec.ts": { "surfaces": ["component:button-style", "component:carousel", "component:footer", "component:link-style", "component:nav", "component:pricing", "component:section", "component:tabs", "component:timeline", "forms", "runtime:carousel", "runtime:faqs", "runtime:inline-submit", "runtime:nav", "runtime:popup", "runtime:pricing", "runtime:tabs", "social"], "tier": "public" },
+    "S-templates.spec.ts": { "surfaces": ["editor", "page-templates", "preview-frame", "renderer"], "tier": "public", "shell": "preview-frame" },
+    "S-timeline.spec.ts": { "surfaces": ["component:button-style", "component:carousel", "component:footer", "component:link-style", "component:nav", "component:pricing", "component:section", "component:tabs", "component:timeline", "forms", "runtime:carousel", "runtime:faqs", "runtime:inline-submit", "runtime:nav", "runtime:popup", "runtime:pricing", "runtime:tabs", "social"], "tier": "public" },
+    "S-toc.spec.ts": { "surfaces": ["component:button-style", "component:footer", "component:link-style", "component:nav", "component:section", "component:toc", "forms", "renderer", "runtime:inline-submit", "runtime:nav", "runtime:popup", "runtime:sticky", "runtime:toc", "social"], "tier": "public" },
+    "S-video-loop.spec.ts": { "surfaces": ["component:brands", "component:button-style", "component:countdown", "component:footer", "component:hero", "component:link-style", "component:nav", "component:section", "component:testimonials", "forms", "fragments", "media", "runtime:countdown", "runtime:inline-submit", "runtime:marquee", "runtime:nav", "runtime:popup", "runtime:video", "social"], "tier": "public" },
+    "S-video-sources.spec.ts": { "surfaces": ["component:button-style", "component:footer", "component:hero", "component:link-style", "component:nav", "component:section", "forms", "fragments", "media", "renderer", "runtime:inline-submit", "runtime:nav", "runtime:popup", "runtime:video", "social"], "tier": "site" },
+    "S-write-licence-lock.spec.ts": { "surfaces": ["component:button-style", "component:carousel", "component:footer", "component:link-style", "component:nav", "component:pricing", "component:section", "component:tabs", "component:timeline", "cp:brand", "cp:presets", "editor", "forms", "importer", "licence", "page-templates", "runtime:carousel", "runtime:faqs", "runtime:inline-submit", "runtime:nav", "runtime:popup", "runtime:pricing", "runtime:tabs", "social"], "tier": "public" },
+    "S-write-page-links.spec.ts": { "surfaces": ["component:button-style", "component:footer", "component:link-style", "component:nav", "component:section", "editor", "fields", "forms", "page-templates", "renderer", "runtime:inline-submit", "runtime:nav", "runtime:popup", "social"], "tier": "public" },
+    "S-write-structure.spec.ts": { "surfaces": ["controls", "cp:presets", "editor", "fields", "preview-frame", "renderer", "select-menu", "structure"], "tier": "public" },
+    "S-write-template-changes.spec.ts": { "surfaces": ["component:button-style", "component:footer", "component:link-style", "component:nav", "component:section", "editor", "forms", "page-templates", "preview-frame", "renderer", "runtime:inline-submit", "runtime:nav", "runtime:popup", "social"], "tier": "public" },
+    "S-write-templates.spec.ts": { "surfaces": ["editor", "page-templates"], "tier": "public" },
+    "V-editor-variants.spec.ts": { "surfaces": ["component:*", "console-errors", "controls", "cp:presets", "editor", "preview-frame", "renderer", "timing"], "tier": "public" },
+    "V-parity.spec.ts": { "surfaces": ["brand", "component:button-style", "component:carousel", "component:columns", "component:cta", "component:entries", "component:faqs", "component:feature", "component:hero", "component:nav", "component:testimonials", "component:testimonials-card", "console-errors", "controls", "cp:brand", "cp:presets", "cp:settings", "editor", "preview-frame", "renderer", "runtime:carousel", "runtime:faqs", "runtime:fx", "select-menu"], "tier": "public" },
+    "V-readonly-ui.spec.ts": { "surfaces": ["cp:brand", "cp:presets", "editor", "page-templates", "select-menu"], "tier": "public" },
+    "V-write-component-hover.spec.ts": { "surfaces": ["component:cta", "controls", "cp:presets", "editor", "preview-frame", "renderer", "select-menu"], "tier": "public" },
+    "V-write-editor.spec.ts": { "surfaces": ["component:brands", "component:button-style", "component:carousel", "component:columns", "component:content", "component:cta", "component:entries", "component:faqs", "component:feature", "component:footer", "component:form", "component:hero", "component:hero-carousel", "component:link-style", "component:nav", "component:section", "component:tabs", "component:testimonials", "component:testimonials-card", "console-errors", "controls", "cp:brand", "cp:presets", "editor", "preview-frame", "renderer", "timing"], "tier": "public" },
+    "smoke.spec.ts": { "surfaces": ["console-errors", "guide"], "tier": "site" }
+  }
+}
