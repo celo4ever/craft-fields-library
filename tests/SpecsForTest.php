@@ -240,7 +240,7 @@ it('refuses a run with a flaky or failed test, a missing engine, a rerun or unco
     'uncommitted changes' => [['S-tabs.spec.ts' => ['chromium' => 'expected', 'firefox' => 'expected', 'webkit' => 'expected'], 'V-all.spec.ts' => ['chromium' => 'expected']], 'read-chromium.json', true, "refused: specsSha's checkout had uncommitted changes"],
 ]);
 
-it('takes a run at an older commit only when what changed since selects nothing', function () {
+it('takes a run at another commit only when what differs from the head selects nothing', function () {
     $repo = fl_sf_repo();
     try {
         $base = trim(fl_sf_run(['git', 'rev-parse', 'HEAD'], $repo)[1]);
@@ -252,11 +252,16 @@ it('takes a run at an older commit only when what changed since selects nothing'
 
         [$accepted, $out] = fl_sf_proof($repo, $base, $docs, $folder);
         expect($accepted)->toBe(0, $out)
-            ->and($out)->toContain('what changed from it to ' . substr($docs, 0, 7) . ' selects nothing');
+            ->and($out)->toContain('what differs from ' . substr($docs, 0, 7) . ' selects nothing');
 
         [$refused, $out] = fl_sf_proof($repo, $base, $code, $folder);
         expect($refused)->toBe(1, $out)
-            ->and($out)->toContain('refused: it ran at ' . substr($ran, 0, 7) . ', and what changed since selects S-hero.spec.ts, S-write-hero.spec.ts, V-all.spec.ts');
+            ->and($out)->toContain('refused: it ran at ' . substr($ran, 0, 7) . ', and what differs from the head selects S-hero.spec.ts, S-write-hero.spec.ts, V-all.spec.ts');
+
+        // A run at a later commit tested another tree: what it adds may be what makes the head pass.
+        [$later, $out] = fl_sf_proof($repo, $base, $ran, ['read-chromium.json' => fl_sf_report($runs, $code), 'db.log' => "snapshot\nrestore\n"]);
+        expect($later)->toBe(1, $out)
+            ->and($out)->toContain('refused: it ran at ' . substr($code, 0, 7) . ', and what differs from the head selects');
     } finally {
         fl_sf_remove($repo);
     }

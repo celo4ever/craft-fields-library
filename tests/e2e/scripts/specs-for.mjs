@@ -141,6 +141,13 @@ function changed(base, head) {
   return git('diff', '--name-only', '--no-renames', git('merge-base', base, head), head).split('\n').filter(Boolean);
 }
 
+// Pre:  a and b are commits
+// Post: returns the paths whose content differs between their two trees, either way: what a run at one did not test
+//       of the other, whichever came first
+function differs(a, b) {
+  return git('diff', '--name-only', '--no-renames', a, b).split('\n').filter(Boolean);
+}
+
 // Pre:  sel is select()'s, m load()'s
 // Post: returns each selected file and its engines: Chromium every one, Firefox and WebKit the files engines.json lists
 function engines(sel, m) {
@@ -209,15 +216,15 @@ function proof(base, head, folder) {
     if (sha === head) continue;
     let since;
     try {
-      since = select(m, changed(sha, head));
+      since = select(m, differs(sha, head));
     } catch {
       refuse.push(`${key} ${sha.slice(0, 7)} is not in this repository: fetch it`);
       continue;
     }
     if (since.full || since.specs.size > 0) {
-      refuse.push(`it ran at ${sha.slice(0, 7)}, and what changed since selects ${since.full ? 'every spec' : [...since.specs.keys()].join(', ')}`);
+      refuse.push(`it ran at ${sha.slice(0, 7)}, and what differs from the head selects ${since.full ? 'every spec' : [...since.specs.keys()].join(', ')}`);
     } else {
-      lines.push(`  ran at ${sha.slice(0, 7)}; what changed from it to ${head.slice(0, 7)} selects nothing`);
+      lines.push(`  ran at ${sha.slice(0, 7)}; what differs from ${head.slice(0, 7)} selects nothing`);
     }
   }
 
