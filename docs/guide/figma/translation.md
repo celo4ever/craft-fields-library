@@ -179,7 +179,7 @@ A hover can change colours and opacity, show a layer, or swap a button to anothe
 A design doesn't draw how a component looks when a visitor reaches it with the keyboard, so the import gives it the look the library's own presets have. It's the one look an import takes that isn't in Figma.
 
 - What the pointer changes, the keyboard changes too. A card that changes on hover changes the same way while a link inside it has focus, and a button that swaps to another style on the card's hover swaps then too. The component's own hover, which reacts to the pointer anywhere over the component, has no keyboard look.
-- Links, frames that open a link, the menu button, play buttons, tabs and scroll areas show the Brand's focus ring. Inside a scroll area the ring is drawn on the inside, where the area doesn't clip it. A button shows its style preset's ring.
+- Links, frames that open a link, the menu button, play buttons, tabs and scroll areas show the Brand's focus ring. Inside a scroll area, or on an element that reaches the edge of a frame that clips its content, the ring is drawn on the inside, where the clip doesn't cut it. A button shows its style preset's ring.
 - The button styles `figma/styles` makes get the ring too, and shrink slightly while pressed, as the library's buttons do.
 
 Each value the import adds is a decision of the plan with its rule, `keyboard.twin` or `keyboard.ring`, so you can see why it's there, and you change it in the preset editor like any other value. Don't draw a Focus variant in Figma: the import doesn't read it.

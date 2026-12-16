@@ -1015,7 +1015,7 @@
                     "group": "outlineInset",
                     "measure": null,
                     "rule": "keyboard.ring",
-                    "value": "out-medium"
+                    "value": "medium"
                 },
                 {
                     "breakpoint": "focus",
@@ -1041,7 +1041,7 @@
                     "focus": "ink-accent"
                 },
                 "outlineInset": {
-                    "focus": "out-medium"
+                    "focus": "medium"
                 },
                 "outlineStyle": {
                     "focus": "solid"
