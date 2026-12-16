@@ -371,4 +371,4 @@ Your site has one Brand, and the importer reads one Figma file's foundations at 
    npm run build
    ```
 
-While one system's Brand is active, the other system's imports show **Brand not active** in the Control Panel. They render without the colours, type, spacing and radii the active Brand lacks, and the `css/export` and `presets/install` commands report them without failing. If you want to measure one of them with the `figma-verify` tool, pass its Brand file with the `--brand` option, `--brand=fields-library/brands/<system>.json`. [Brand files](../brand/files.md) explains saving and loading a Brand.
+While one system's Brand is active, the other system's imports show **Brand not active** in the Control Panel. They render without the colours, type, spacing and radii the active Brand lacks, and the `css/export`, `presets/install` and `components/validate` commands report them without failing. If you want to measure one of them with the `figma-verify` tool, pass its Brand file with the `--brand` option, `--brand=fields-library/brands/<system>.json`. [Brand files](../brand/files.md) explains saving and loading a Brand.
