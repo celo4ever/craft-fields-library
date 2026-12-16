@@ -74,6 +74,31 @@ php craft fields-library/presets/import fields-library/components/<handle>/prese
 
 The preset then matches the design again, and later imports update it as usual.
 
+### Give older button and link styles the keyboard focus
+
+An import gives the button and link styles that the `figma/styles` command makes the library's keyboard looks: the Brand's focus ring, the hover's look while the keyboard focus is on them, and a button's press. Styles imported by an earlier version have none of these. Importing their file again updates only the styles you haven't edited, so your edited button and link styles keep their looks and stay without a ring. The `figma/keyboard-looks` command adds only what each style lacks, and keeps every value you set.
+
+Ask Claude Code:
+
+```prompt
+Give our imported button and link styles the keyboard focus they lack.
+```
+
+It runs the commands below, which you can also run yourself. First see the focus ring and the other looks each style would gain:
+
+```bash
+php craft fields-library/figma/keyboard-looks --dry-run
+```
+
+It lists each style, then one line for each look it would take, such as `+ button  outlineColor  focus  ink-accent`. A look you gave a style is never replaced: a style with its own focus colour keeps it, and one whose box shadow is its focus ring takes no outline. Your own styles and the library's are left as they are. If you want what it lists, back up the database and run it without the option:
+
+```bash
+php craft db/backup
+php craft fields-library/figma/keyboard-looks
+```
+
+It changes the presets as the editor does, so run it where admin changes are allowed, such as your local site, then deploy its Project Config. If you run it again, it adds nothing.
+
 ### Read the content model's diff first
 
 Before you run `craft up` for a new migration, look at what changed in the fields:

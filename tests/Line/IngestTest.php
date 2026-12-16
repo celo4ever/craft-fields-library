@@ -184,7 +184,7 @@ describe('the verify report', function () {
 
         expect($ringFixes($structure)['article'])->toBe('Import it again: a new import gives each element the Brand\'s ring. Or give it the ring in the preset editor, under Focus › This element.')
             ->and($ringFixes($structure)['productDemo'])->toBe($ringFixes($structure)['article'])
-            ->and($ringFixes($asButton)['productDemo'])->toBe('Its ring is its style preset\'s: give that button or link style the Brand\'s ring in the preset editor, under Focus › This element.')
+            ->and($ringFixes($asButton)['productDemo'])->toBe('Its ring is its style preset\'s: run php craft fields-library/figma/keyboard-looks, which gives the imported button and link styles the keyboard looks they lack and keeps every edit, or give that style the Brand\'s ring in the preset editor, under Focus › This element.')
             ->and(array_column(array_filter(Ingest::problems(FL_LN_HANDLE, $structure, $styles, $content, fl_ln_fidelity_focus()), static fn (array $d): bool => $d['code'] === 'focus.cut'), 'fix'))->toBe([null]);
     });
 

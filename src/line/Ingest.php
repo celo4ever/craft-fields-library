@@ -66,9 +66,10 @@ final class Ingest
     private const RING_NAMES = ['style' => ['style', '', 'the Brand'], 'width' => ['width', ' px', 'the Brand'], 'offset' => ['offset', ' px', 'the Brand'], 'colour' => ['colour', '', 'the Brand'], 'corners' => ['corners', ' px', 'the box it fills']];
 
     // What a person does about a ring that is not the Brand's: on a button or a link, whose ring is its style preset's,
-    // and on any other element of the import, which an import made before the ring has none of.
+    // which figma/keyboard-looks gives an imported style that lacks it, and on any other element of the import, which an
+    // import made before the ring has none of.
     private const RING_FIXES = [
-        'button' => "Its ring is its style preset's: give that button or link style the Brand's ring in the preset editor, under Focus › This element.",
+        'button' => "Its ring is its style preset's: run php craft fields-library/figma/keyboard-looks, which gives the imported button and link styles the keyboard looks they lack and keeps every edit, or give that style the Brand's ring in the preset editor, under Focus › This element.",
         'node' => "Import it again: a new import gives each element the Brand's ring. Or give it the ring in the preset editor, under Focus › This element.",
     ];
 

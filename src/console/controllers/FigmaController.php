@@ -37,6 +37,7 @@ use celo4ever\fieldslibrary\figma\toolkit\Workspace;
 use celo4ever\fieldslibrary\figma\translate\Mapping;
 use celo4ever\fieldslibrary\figma\translate\Translator;
 use celo4ever\fieldslibrary\figma\translate\Vocabulary;
+use celo4ever\fieldslibrary\figma\styles\StyleLooks;
 use celo4ever\fieldslibrary\figma\styles\StylePresetBuilder;
 use celo4ever\fieldslibrary\figma\sync\CommentReadback;
 use celo4ever\fieldslibrary\figma\sync\FigmaSync;
@@ -55,6 +56,7 @@ use celo4ever\fieldslibrary\packages\PackageInstaller;
 use celo4ever\fieldslibrary\packages\PackageModel;
 use celo4ever\fieldslibrary\packages\SampleAssets;
 use celo4ever\fieldslibrary\presets\Outcome;
+use celo4ever\fieldslibrary\presets\PresetManager;
 use celo4ever\fieldslibrary\render\OverlayPresetSource;
 use celo4ever\fieldslibrary\line\Ingest;
 use celo4ever\fieldslibrary\line\ItemRef;
@@ -83,6 +85,7 @@ use yii\helpers\Console;
  *   craft fields-library/figma/plan <handle> [--name=…] [--map=<file>]           Interpret, Translate, Model
  *   craft fields-library/figma/prepare <handle> [--name=…] [--map=<file>]        the plan, and prepare.md (J7)
  *   craft fields-library/figma/styles <handle> [--system=…] [--component=…] [--dry-run]   style presets from a button or link set (J8); --system names another design system's presets
+ *   craft fields-library/figma/keyboard-looks [--dry-run]                       the imported style presets take the keyboard looks they lack
  *   craft fields-library/figma/foundations [--file=<export>] [--dry-run] [--take=…] [--keep=…] [--drop=…] [--json]   foundations.json, or --file, loaded into the Brand (BRAND-TOKENS §5)
  *   craft fields-library/figma/build <handle> [--dry-run]                        Build: package + migration
  *   craft fields-library/figma/demo <handle,…> --page=… [--dry-run]              a page with their Figma content (J8)
@@ -236,6 +239,7 @@ class FigmaController extends Controller
             'foundations' => ['dryRun', 'file', 'take', 'keep', 'drop', 'json'],
             'demo' => ['page', 'dryRun'],
             'styles' => ['component', 'dryRun', 'workspace', 'system'],
+            'keyboard-looks' => ['dryRun'],
             'render' => ['workspace', 'brand', 'presets', 'component', 'system'],
             'explain', 'check' => ['workspace'],
             'review' => ['ok', 'changes', 'note', 'problem', 'target', 'node', 'resolve', 'dismiss', 'move', 'report', 'send', 'resend', 'workspace'],
@@ -645,6 +649,34 @@ class FigmaController extends Controller
         $this->stdout("  {$shown}\n  map.json: " . count($result['map']) . " entries\n  next: vendor/bin/figma-verify {$handle}, then take a snapshot and php craft fields-library/presets/import {$shown}\n");
 
         return ExitCode::OK;
+    }
+
+    // Pre:  fields-library/figma/map.json is the site's map (figma/styles' entries), or there is none; Project Config is
+    //       writable unless --dry-run
+    // Post: each button or link style map.json names that figma/styles imported takes the keyboard looks it lacks, a
+    //       value the site stored kept wherever it is (StyleLooks::run()); prints each style with what it takes
+    //       (StyleLooks::lines()); with --dry-run nothing is written; returns OK, NOPERM while admin changes are not
+    //       allowed (nothing is written then), DATAERR when map.json cannot be read or a style could not be saved (the
+    //       others are)
+    public function actionKeyboardLooks(): int
+    {
+        try {
+            $map = is_file(Rebuild::mapPath()) ? Artifact::read(Rebuild::mapPath(), Mapping::SCHEMA) : [];
+        } catch (\InvalidArgumentException $e) {
+            return $this->refuse($e->getMessage(), ExitCode::DATAERR);
+        }
+        $run = StyleLooks::run(BaseFields::presetsService()->getManager(), new Mapping($map), $this->dryRun);
+        if ($run['readOnly']) {
+            return $this->refuse('  ' . PresetManager::READ_ONLY_REASON . ' Nothing was changed: run it where admin changes are allowed, then deploy its Project Config. With --dry-run it lists what it would add.', ExitCode::NOPERM);
+        }
+        foreach (StyleLooks::lines($run['items']) as $line) {
+            $this->stdout("{$line}\n");
+        }
+        if ($this->dryRun) {
+            $this->stdout("  dry run: nothing written\n");
+        }
+
+        return in_array(StyleLooks::ERROR, array_column($run['items'], 'status'), true) ? ExitCode::DATAERR : ExitCode::OK;
     }
 
     // Pre:  $snapshot is the snapshot in the workspace of $handle

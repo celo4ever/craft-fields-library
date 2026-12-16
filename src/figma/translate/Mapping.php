@@ -68,6 +68,22 @@ final class Mapping
         return $files;
     }
 
+    // Pre:  $components are style component handles (StylePresetBuilder::COMPONENTS' keys)
+    // Post: returns preset uid => component for each components entry of one of $components that names a preset, of
+    //       every file and every status, in map.json's order, without repeats: the style presets figma/styles made,
+    //       or one a person pointed a style at
+    public function stylePresets(array $components): array
+    {
+        $presets = [];
+        foreach (is_array($this->data['components'] ?? null) ? $this->data['components'] : [] as $entry) {
+            if (is_array($entry) && in_array($entry['component'] ?? null, $components, true) && is_string($entry['preset'] ?? null) && $entry['preset'] !== '') {
+                $presets[$entry['preset']] ??= $entry['component'];
+            }
+        }
+
+        return $presets;
+    }
+
     // Pre:  $set is a component set's name in this mapping's file
     // Post: returns the Figma nodes of the sets figma/styles wrote entries of that name from in that file ('node' of
     //       '<fileKey>/<set>' and '<fileKey>/<set>|…'), in map.json's order, without repeats: more than one, or one

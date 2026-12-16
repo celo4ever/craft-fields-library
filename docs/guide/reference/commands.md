@@ -403,6 +403,16 @@ The `--dry-run` option prints the presets and the map entries without writing th
 
 The `presets/import` command then installs the presets, as the command's last line says. If a second Figma file's buttons shouldn't collide with the first's, name its design system with the `--system` option, for example "Area · Button · Primary". If the style component can't be inferred from the set, name it with the `--component` option.
 
+### `figma/keyboard-looks`
+
+The `figma/keyboard-looks` command gives each button and link style that the `figma/styles` command imported the keyboard looks it lacks: the Brand's focus ring, its hover's look while it has the keyboard focus, and a button's press. It finds those styles in `fields-library/figma/map.json`. It adds only what a style lacks and keeps every value you set, so a style you edited keeps your edits:
+
+```bash
+php craft fields-library/figma/keyboard-looks
+```
+
+The `--dry-run` option lists each style and the looks it would take, without writing anything. It leaves the styles you made or duplicated in the editor, and the library's own, as they are. See [Give older button and link styles the keyboard focus](../figma/updating.md#give-older-button-and-link-styles-the-keyboard-focus).
+
 ### `figma/foundations`
 
 The `figma/foundations` command reads a Figma file's exported colour, spacing and radius variables and its text styles, and writes them onto the Brand under their own names, with the Brand's CSS:
