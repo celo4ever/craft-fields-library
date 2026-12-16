@@ -88,6 +88,22 @@ describe('what cuts the ring (cutIn)', () => {
     expect(cut(clipping('border-radius:10px', '20 20 400 200', `${inside};border-radius:10px`), 'button')).toEqual({ px: 0, by: null });
   });
 
+  it('has nothing cut off an element with no outline, whatever its offset', () => {
+    expect(cut(clipping('', '20 20 400 200', 'outline-style:none;outline-width:2px;outline-offset:2px'), 'button')).toEqual({ px: 0, by: null });
+  });
+
+  it('counts only a box that is the element\'s containing block or holds it, as CSS clips', () => {
+    // An absolute button in a clipping wrapper, the wrapper static or positioned, inside a positioned parent.
+    const absolute = (wrapper) => `<div id="fl-verify" data-box="0 0 800 400"><div data-fl-node="slide" data-box="20 20 400 200" style="position:relative"><div data-fl-node="track" data-box="20 20 400 200" style="overflow-x:hidden;overflow-y:hidden;${wrapper}"><button data-fl-node="next" data-box="380 100 40 40" style="position:absolute;${ring}">Next</button></div></div></div>`;
+    // A fixed button in a positioned box that clips, the box transformed or not.
+    const fixed = (box) => `<div id="fl-verify" data-box="0 0 800 400"><div data-fl-node="popup" data-box="20 20 400 200" style="position:relative;overflow-x:hidden;overflow-y:hidden;${box}"><button data-fl-node="close" data-box="380 20 40 40" style="position:fixed;${ring}">Close</button></div></div>`;
+
+    expect(cut(absolute(''), 'button')).toEqual({ px: 0, by: null });
+    expect(cut(absolute('position:relative'), 'button').by).toBe('track');
+    expect(cut(fixed(''), 'button')).toEqual({ px: 0, by: null });
+    expect(cut(fixed('transform:translateX(0px)'), 'button').by).toBe('popup');
+  });
+
   it('measures the element a selector names, a label that draws a hidden input\'s ring, else the focused one', () => {
     const label = `<div id="fl-verify" data-box="0 0 800 400"><div data-fl-node="form" data-box="20 20 400 200" style="overflow-x:hidden;overflow-y:hidden"><input type="checkbox" id="agree" data-box="0 0 0 0"><label for="agree" data-box="20 60 100 20" style="${ring}">Agree</label></div></div>`;
 
