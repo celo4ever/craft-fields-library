@@ -2,5 +2,8 @@
     "schema": "figma-fixture@1",
     "handle": "home-nav",
     "name": "Home · Nav",
-    "system": "editor-style-guide"
+    "system": "editor-style-guide",
+    "known": {
+        "focus": "Its buttons and text links draw the frozen style presets (presets-editor-style-guide.json, frozen 2026-11-21), which carry no focus ring: the browser draws its own. Not the import's; figma/styles gives a style preset its keyboard looks since #379."
+    }
 }
