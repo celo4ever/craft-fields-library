@@ -155,7 +155,7 @@ export function videoHtml(blockId, mode, spec = {}) {
       : `<div class="slot relative">${video}${control}</div>`;
   }
   const poster = spec.poster === 'page' ? ' poster="/uploads/poster@1024.webp"' : '';
-  return `<div class="slot relative"><video id="${id}" data-fl-video="loop" data-fl-video-src="${spec.sources ? '/uploads/clip.mp4' : '/uploads/loop.webm'}"${sources}${poster}${candidates} muted loop playsinline preload="none"></video>`
+  return `<div class="slot relative"><video id="${id}" data-fl-video="loop" data-fl-video-src="${spec.sources ? '/uploads/clip.mp4' : '/uploads/loop.webm'}"${sources}${poster}${candidates} muted loop playsinline preload="none" tabindex="-1"></video>`
     + `<button type="button" class="group absolute bottom-3 right-3 z-10 inline-flex items-center justify-center" data-fl-video-pause aria-controls="${id}" aria-pressed="false" aria-label="Pause video" hidden>`
     + `<svg class="size-4 fill-current group-aria-pressed:hidden" aria-hidden="true"></svg><svg class="hidden size-4 fill-current group-aria-pressed:block" aria-hidden="true"></svg></button></div>`;
 }

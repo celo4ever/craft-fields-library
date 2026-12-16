@@ -56,6 +56,8 @@ export function bindVideos(doc) {
 /**
  * @typedef {object} VideoState
  * @property {WeakSet<Element>} seen The loops and players set up, each once.
+ * @property {WeakSet<Element>} untabbed The players the runtime gave tabindex -1 while their play control shows, so it
+ *           takes back its own and never one their markup gives.
  * @property {IntersectionObserver | null} observer The observer that starts a loop near the viewport and pauses it out
  *           of it, and readies a player the first time it comes near; null without one.
  */
@@ -86,7 +88,7 @@ function stateOf(doc) {
         }
       }, { rootMargin: AHEAD });
     }
-    return { seen: new WeakSet(), observer };
+    return { seen: new WeakSet(), untabbed: new WeakSet(), observer };
   });
 }
 
@@ -104,7 +106,9 @@ function controlsOf(doc, id) {
 
 /**
  * @pre root is a Document, or an Element or DocumentFragment owned by one, whose markup follows HOOKS.md §video.
- * @post Under root, a player whose play control is in the document has no native controls, and one with sources or
+ * @post Under root, a player whose play control is in the document has no native controls and, unless its markup gives
+ *       it a tabindex, tabindex -1, recorded as the runtime's (untabbed): Firefox makes a keyboard stop of a video
+ *       without native controls, which does nothing there, its play control being its control. One with sources or
  *       poster candidates is watched once, readied as it first nears the viewport (ready()): a player in a panel hidden
  *       when the page starts measures nothing until the panel shows, so it chooses then; at once where the browser
  *       cannot watch. An embed that is not playing shows its play controls; a loop's pause controls show, under
@@ -130,6 +134,10 @@ export function initVideos(root) {
     if (video.getAttribute('data-fl-video') === 'player') {
       if (controls.some((control) => control.matches(PLAY) && !(/** @type {HTMLElement} */ (control)).hidden)) {
         video.removeAttribute('controls');
+        if (!video.hasAttribute('tabindex')) {
+          video.setAttribute('tabindex', '-1');
+          stateOf(doc).untabbed.add(video);
+        }
       }
       if (video.hasAttribute(SOURCES) || video.hasAttribute('data-fl-video-poster')) {
         const state = stateOf(doc);
@@ -417,9 +425,10 @@ function setPoster(doc, video, still) {
 /**
  * @pre control is a play control whose aria-controls names a player <video> or an embed of doc.
  * @post The control is hidden, and so is every other child of the slot's box when the video is its layer
- *       (data-fl-video-layer): the design's overlay over it. A <video> has controls and plays, with focus (tabindex -1
- *       when it had none). An embed holds its provider's player, an iframe over its poster made from its
- *       data-fl-video-src (https only) and data-fl-video-title, once, with focus. Does nothing when the slot is missing.
+ *       (data-fl-video-layer): the design's overlay over it. A <video> has controls, no tabindex the runtime gave it
+ *       (a tabindex of -1 would take its controls out of the Tab order in every engine) and plays, with focus. An
+ *       embed holds its provider's player, an iframe over its poster made from its data-fl-video-src (https only) and
+ *       data-fl-video-title, once, with focus. Does nothing when the slot is missing.
  * @param {Document} doc
  * @param {Element} control
  * @returns {void}
@@ -443,8 +452,8 @@ function startPlayer(doc, control) {
   }
   const video = /** @type {HTMLVideoElement} */ (slot);
   video.setAttribute('controls', '');
-  if (!video.hasAttribute('tabindex')) {
-    video.setAttribute('tabindex', '-1');
+  if (stateOf(doc).untabbed.delete(video)) {
+    video.removeAttribute('tabindex');
   }
   video.focus();
   video.play()?.catch?.(() => {});

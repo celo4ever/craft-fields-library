@@ -95,9 +95,31 @@ describe('a player', () => {
     init(document);
 
     expect($('video').hasAttribute('controls')).toBe(true);
+    expect($('video').hasAttribute('tabindex')).toBe(false);
   });
 
-  it('plays from its control, which steps aside for the native controls and gives the video focus', () => {
+  it('is no keyboard stop while its play control shows, a video without native controls (Firefox makes one of it), init again changing nothing', () => {
+    mount(videoHtml('1', 'player'));
+    init(document);
+    init(document);
+    const video = /** @type {HTMLVideoElement} */ ($('video'));
+
+    expect(video.getAttribute('tabindex')).toBe('-1');
+  });
+
+  it('leaves a tabindex its markup gives it, before it plays and after', () => {
+    mount(videoHtml('1', 'player').replace('<video ', '<video tabindex="0" '));
+    init(document);
+    const video = /** @type {HTMLVideoElement} */ ($('video'));
+    stubMedia(video, true);
+
+    expect(video.getAttribute('tabindex')).toBe('0');
+    mouseClick($('[data-fl-video-play]'));
+    expect(video.getAttribute('tabindex')).toBe('0');
+    expect(document.activeElement).toBe(video);
+  });
+
+  it('plays from its control, which steps aside for the native controls and gives the video focus, the keyboard reaching its controls again', () => {
     mount(videoHtml('1', 'player'));
     init(document);
     const video = /** @type {HTMLVideoElement} */ ($('video'));
@@ -109,7 +131,8 @@ describe('a player', () => {
     expect(video.hasAttribute('controls')).toBe(true);
     expect(control.hidden).toBe(true);
     expect(document.activeElement).toBe(video);
-    expect(video.getAttribute('tabindex')).toBe('-1');
+    // A tabindex of -1 would take the native controls out of the Tab order in every engine once focus leaves.
+    expect(video.hasAttribute('tabindex')).toBe(false);
   });
 
   it('takes away the design\'s overlay with the control when the video is its slot\'s layer, and only that', () => {
