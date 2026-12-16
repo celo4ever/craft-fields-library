@@ -5,7 +5,7 @@
 ## Unreleased
 
 ### Added
-- **`figma-verify` and the bench check that each keyboard focus ring can be seen on what it sits on.** A ring can match your Brand's in every way and still vanish: your Brand's accent drawn on a navy band an import paints reads 1.29:1. At each version's width they now photograph every element the keyboard reaches, focused and at rest, and a ring holds when it changes what it sits on by 3:1 along 90 % of each side (WCAG 2.2's focus appearance). One that doesn't is a `focus.contrast` problem on the review board, naming each side's share and what the ring sits on, with its fix: the Background tone of a fill, or a ring of two tones on an image or a video. «Check automatically» can't photograph its preview, so it leaves these to `figma-verify`.
+- **`figma-verify` and the bench check that each keyboard focus ring can be seen on what it sits on.** A ring can match your Brand's in every way and still vanish: your Brand's accent drawn on a navy band an import paints reads 1.29:1. At each version's width they now photograph every element the keyboard reaches, focused and at rest, and a ring holds when it reads 3:1 along 90 % of each side, against its colour at rest or the unchanged colours beside it (WCAG 2.2's non-text contrast and focus appearance). One that doesn't is a `focus.contrast` problem on the review board, naming each side's share and what the ring sits on, with its fix: the Background tone of a fill, or a ring of two tones on an image or a video. «Check automatically» can't photograph its preview, so it leaves these to `figma-verify`.
 
 ## 1.11.0 - 2026-12-16
 
