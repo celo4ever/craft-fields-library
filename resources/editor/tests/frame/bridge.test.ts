@@ -1,4 +1,6 @@
 // @vitest-environment happy-dom
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { compile } from 'tailwindcss';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FORCE_ATTRS, FORCE_CSS, RENDER_EVENT, STAGE_LEAD, type Bridge } from '../../src/frame/bridge';
@@ -605,6 +607,7 @@ describe('force a form state (docs/integrations/FORMS-PRESET-LOOK.md)', () => {
       `@custom-variant focus-visible (&:is(:focus-visible, [${FORCE_ATTRS.focus}]));`,
       `@custom-variant focus-within (&:is(:focus-within, [${FORCE_ATTRS.focusWithin}]));`,
       `@custom-variant has-focus-visible (&:is(:has(:focus-visible), [${FORCE_ATTRS.focusWithin}]));`,
+      `@custom-variant fl-focus-visible-within (&:is(:focus-visible, :has(:focus-visible), [${FORCE_ATTRS.focusWithin}]));`,
       `@custom-variant disabled (&:is(:disabled, [${FORCE_ATTRS.disabled}]));`,
       `@custom-variant active (&:is(:active, [${FORCE_ATTRS.pressed}]));`,
       `@custom-variant starting { @starting-style { @slot; } &[${FORCE_ATTRS.starting}] { @slot; } }`,
@@ -632,6 +635,45 @@ describe('force Focus inside', () => {
     expect(item.matches(rule!)).toBe(true);
     sendFromParent(started.parent, { type: 'force', nodeId: null, kind: 'focusWithin' });
     expect(item.matches(rule!)).toBe(false);
+  });
+});
+
+describe('Item focus', () => {
+  const ITEM = 'group-fl-focus-visible-within/item:bg-[red]';
+  // Read from disk: Vitest serves a stylesheet import as an empty string.
+  const siteVariants = readFileSync(resolve(__dirname, '../../../css/variants.css'), 'utf8');
+  /** @pre css is Tailwind's output. @post Returns the selector of the rule that styles ITEM, or undefined. */
+  const ruleOf = (css: string): string | undefined => css.split('\n').find((line) => line.includes('.group-fl-focus-visible-within'))?.trim().replace(/ \{$/, '');
+
+  // The site's CSS gets the variant from the plugin (resources/css/variants.css, which _fl-sources.css imports): without
+  // it Tailwind writes no rule for the class, so css/verify lists it.
+  it('compiles on the site only with the plugin\'s variant: the item itself or something inside it with the keyboard focus', async () => {
+    expect(ruleOf((await compile('@tailwind utilities;')).build([ITEM]))).toBeUndefined();
+    expect(ruleOf((await compile(`@tailwind utilities;\n${siteVariants}`)).build([ITEM]))).toBe(
+      ':is(:where(.group\\/item):is(:focus-visible, :has(:focus-visible)) .group-fl-focus-visible-within\\/item\\:bg-\\[red\\])',
+    );
+  });
+
+  it('compiles under FORCE_CSS to the item\'s forced mark too, which the bridge sets on the item', async () => {
+    const rule = ruleOf((await compile(`@tailwind utilities;\n${FORCE_CSS}`)).build([ITEM]));
+    expect(rule).toBe(`:is(:where(.group\\/item):is(:focus-visible, :has(:focus-visible), [${FORCE_ATTRS.focusWithin}]) .group-fl-focus-visible-within\\/item\\:bg-\\[red\\])`);
+    // `:is(A E)` matches what `A E` matches; happy-dom evaluates no combinator inside :is(), so it is checked in that form.
+    const descendant = rule!.replace(/^:is\((.*)\)$/, '$1');
+    loadBody(
+      '<section data-fl-node="grid" data-fl-component="entries" data-fl-preset="">' +
+        `<article data-fl-node="item" class="group/item"><h3 data-fl-node="title" class="${ITEM}"><a href="#">T</a></h3></article>` +
+        '</section>',
+    );
+    const started = startBridge();
+    current = started.bridge;
+    const title = document.querySelector('[data-fl-node="title"]')!;
+    const item = document.querySelector('[data-fl-node="item"]')!;
+    expect(title.matches(descendant)).toBe(false);
+    sendFromParent(started.parent, { type: 'force', nodeId: 'item', kind: 'focusWithin' });
+    expect([item.hasAttribute(FORCE_ATTRS.focusWithin), title.hasAttribute(FORCE_ATTRS.focusWithin)]).toEqual([true, false]);
+    expect(title.matches(descendant)).toBe(true);
+    sendFromParent(started.parent, { type: 'force', nodeId: null, kind: 'focusWithin' });
+    expect(title.matches(descendant)).toBe(false);
   });
 });
 

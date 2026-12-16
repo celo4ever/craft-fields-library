@@ -20,7 +20,7 @@ export const NOT_FIRST = 'notFirst';
 /** The state key of the look of a node inside an even item (`Registry::IN_EVEN`, docs/specs/TIMELINE.md). */
 export const IN_EVEN = 'inEven';
 
-/** The state key of the item focus (`Registry::ITEM_FOCUS`), the item hover's keyboard twin: the item, or anything in it, has the focus. */
+/** The state key of the item focus (`Registry::ITEM_FOCUS`), the item hover's keyboard twin: the item, or anything in it, has the keyboard focus. */
 export const ITEM_FOCUS = 'itemFocus';
 
 /** The states a node takes from the item around it (`Registry::ITEM_STATES`): its hover, its focus and its even position. */

@@ -53,6 +53,7 @@ Everything else is internal, and a minor version or a patch may change it:
 - the Control Panel's pages and the JSON API behind them, under `fields-library/api/`;
 - the editor's code;
 - how Project Config and the database store presets, templates and the Brand;
+- the classes a preset compiles to, and what your build generates for them: `_fl-safelist.txt`, `_fl-layers.css` and `_fl-sources.css`, with the variants the plugin adds to your CSS, such as `fl-focus-visible-within`;
 - the import review line and the Figma importer's working files in `storage/`.
 
 If your code needs something internal, open an issue to ask for it to be made public instead of relying on it.

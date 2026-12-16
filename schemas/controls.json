@@ -46564,7 +46564,7 @@
             "widget": "pills"
         }
     },
-    "hash": "6c3b6fd970b39b3defe7a52abbb7edca08725b65",
+    "hash": "dcadb885006bf85d08aacd80876d8060a0a7026b",
     "order": [
         "textStyle",
         "textSize",
@@ -48948,7 +48948,7 @@
         {
             "key": "itemFocus",
             "label": "Item focus",
-            "prefix": "group-focus-within/item:"
+            "prefix": "group-fl-focus-visible-within/item:"
         },
         {
             "key": "styleFocus",

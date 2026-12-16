@@ -136,14 +136,24 @@ describe('item hover (P10)', function () {
 });
 
 // The item focus, the item hover's keyboard twin (the motion standard: a group's hover has its focus within the
-// group): a node's itemFocus value applies while the item around it, or anything inside it, has the focus.
+// group): a node's itemFocus value applies while the item around it, or anything inside it, has the keyboard focus.
 describe('item focus', function () {
-    it('writes it under group-focus-within/item:, and gives the item its group when it is the only item state used', function () {
+    it('writes it under group-fl-focus-visible-within/item:, and gives the item its group when it is the only item state used', function () {
         $c = fl_ih_classes(['body' => ['style' => ['opacity' => ['base' => '100', 'itemFocus' => '60']]]]);
 
-        expect(Compiler::splitTokens($c->get('body')))->toBe(['opacity-100', 'group-focus-within/item:opacity-60'])
+        expect(Compiler::splitTokens($c->get('body')))->toBe(['opacity-100', 'group-fl-focus-visible-within/item:opacity-60'])
             ->and(Compiler::splitTokens($c->get('card')))->toContain('group/item')
             ->and(Compiler::splitTokens($c->get('root')))->not->toContain('group/item');
+    });
+
+    // Tailwind writes a rule for the class only where the site's CSS declares the plugin's variant (resources/css/variants.css,
+    // through _fl-sources.css; the editor's bridge.test.ts compiles both), and css/verify lists a class with no rule.
+    it('has a rule only in a site CSS that declares the plugin\'s variant, and css/verify lists it otherwise', function () {
+        $token = 'group-fl-focus-visible-within/item:opacity-60';
+        $declared = ':is(:where(.group\/item):is(:focus-visible, :has(:focus-visible)) .group-fl-focus-visible-within\/item\:opacity-60) { opacity: 60%; }';
+
+        expect((new CssVerifier('.opacity-100 { opacity: 100%; }'))->verify([$token])['missing'])->toBe([$token])
+            ->and((new CssVerifier($declared))->verify([$token])['missing'])->toBe([]);
     });
 
     it('lets only a node inside an item use it, as the item hover', function () {

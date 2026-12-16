@@ -25032,7 +25032,7 @@
                 "widget": "pills"
             }
         },
-        "hash": "6c3b6fd970b39b3defe7a52abbb7edca08725b65",
+        "hash": "dcadb885006bf85d08aacd80876d8060a0a7026b",
         "order": [
             "textStyle",
             "textSize",
@@ -27416,7 +27416,7 @@
             {
                 "key": "itemFocus",
                 "label": "Item focus",
-                "prefix": "group-focus-within/item:"
+                "prefix": "group-fl-focus-visible-within/item:"
             },
             {
                 "key": "styleFocus",
@@ -121963,7 +121963,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-white"
+            "expected": "group-fl-focus-visible-within/item:text-white"
         },
         {
             "name": "textColor=primary-50@itemFocus",
@@ -121974,7 +121974,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-primary-50)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-primary-50)]"
         },
         {
             "name": "textColor=primary-100@itemFocus",
@@ -121985,7 +121985,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-primary-100)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-primary-100)]"
         },
         {
             "name": "textColor=primary-200@itemFocus",
@@ -121996,7 +121996,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-primary-200)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-primary-200)]"
         },
         {
             "name": "textColor=primary-300@itemFocus",
@@ -122007,7 +122007,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-primary-300)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-primary-300)]"
         },
         {
             "name": "textColor=primary-400@itemFocus",
@@ -122018,7 +122018,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-primary-400)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-primary-400)]"
         },
         {
             "name": "textColor=primary-500@itemFocus",
@@ -122029,7 +122029,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-primary-500)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-primary-500)]"
         },
         {
             "name": "textColor=primary-600@itemFocus",
@@ -122040,7 +122040,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-primary-600)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-primary-600)]"
         },
         {
             "name": "textColor=primary-700@itemFocus",
@@ -122051,7 +122051,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-primary-700)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-primary-700)]"
         },
         {
             "name": "textColor=primary-800@itemFocus",
@@ -122062,7 +122062,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-primary-800)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-primary-800)]"
         },
         {
             "name": "textColor=primary-900@itemFocus",
@@ -122073,7 +122073,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-primary-900)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-primary-900)]"
         },
         {
             "name": "textColor=secondary-50@itemFocus",
@@ -122084,7 +122084,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-secondary-50)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-secondary-50)]"
         },
         {
             "name": "textColor=secondary-100@itemFocus",
@@ -122095,7 +122095,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-secondary-100)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-secondary-100)]"
         },
         {
             "name": "textColor=secondary-200@itemFocus",
@@ -122106,7 +122106,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-secondary-200)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-secondary-200)]"
         },
         {
             "name": "textColor=secondary-300@itemFocus",
@@ -122117,7 +122117,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-secondary-300)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-secondary-300)]"
         },
         {
             "name": "textColor=secondary-400@itemFocus",
@@ -122128,7 +122128,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-secondary-400)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-secondary-400)]"
         },
         {
             "name": "textColor=secondary-500@itemFocus",
@@ -122139,7 +122139,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-secondary-500)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-secondary-500)]"
         },
         {
             "name": "textColor=secondary-600@itemFocus",
@@ -122150,7 +122150,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-secondary-600)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-secondary-600)]"
         },
         {
             "name": "textColor=secondary-700@itemFocus",
@@ -122161,7 +122161,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-secondary-700)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-secondary-700)]"
         },
         {
             "name": "textColor=secondary-800@itemFocus",
@@ -122172,7 +122172,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-secondary-800)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-secondary-800)]"
         },
         {
             "name": "textColor=secondary-900@itemFocus",
@@ -122183,7 +122183,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-secondary-900)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-secondary-900)]"
         },
         {
             "name": "textColor=neutral-50@itemFocus",
@@ -122194,7 +122194,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-neutral-50)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-neutral-50)]"
         },
         {
             "name": "textColor=neutral-100@itemFocus",
@@ -122205,7 +122205,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-neutral-100)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-neutral-100)]"
         },
         {
             "name": "textColor=neutral-200@itemFocus",
@@ -122216,7 +122216,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-neutral-200)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-neutral-200)]"
         },
         {
             "name": "textColor=neutral-300@itemFocus",
@@ -122227,7 +122227,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-neutral-300)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-neutral-300)]"
         },
         {
             "name": "textColor=neutral-400@itemFocus",
@@ -122238,7 +122238,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-neutral-400)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-neutral-400)]"
         },
         {
             "name": "textColor=neutral-500@itemFocus",
@@ -122249,7 +122249,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-neutral-500)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-neutral-500)]"
         },
         {
             "name": "textColor=neutral-600@itemFocus",
@@ -122260,7 +122260,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-neutral-600)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-neutral-600)]"
         },
         {
             "name": "textColor=neutral-700@itemFocus",
@@ -122271,7 +122271,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-neutral-700)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-neutral-700)]"
         },
         {
             "name": "textColor=neutral-800@itemFocus",
@@ -122282,7 +122282,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-neutral-800)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-neutral-800)]"
         },
         {
             "name": "textColor=neutral-900@itemFocus",
@@ -122293,7 +122293,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-neutral-900)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-neutral-900)]"
         },
         {
             "name": "textColor=ink-strong@itemFocus",
@@ -122304,7 +122304,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-ink-strong)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-ink-strong)]"
         },
         {
             "name": "textColor=ink@itemFocus",
@@ -122315,7 +122315,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-ink)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-ink)]"
         },
         {
             "name": "textColor=ink-body@itemFocus",
@@ -122326,7 +122326,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-ink-body)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-ink-body)]"
         },
         {
             "name": "textColor=ink-soft@itemFocus",
@@ -122337,7 +122337,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-ink-soft)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-ink-soft)]"
         },
         {
             "name": "textColor=ink-muted@itemFocus",
@@ -122348,7 +122348,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-ink-muted)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-ink-muted)]"
         },
         {
             "name": "textColor=ink-accent@itemFocus",
@@ -122359,7 +122359,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-ink-accent)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-ink-accent)]"
         },
         {
             "name": "textColor=ink-accent-strong@itemFocus",
@@ -122370,7 +122370,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-ink-accent-strong)]"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-ink-accent-strong)]"
         },
         {
             "name": "textColor=black@itemFocus",
@@ -122381,7 +122381,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-black"
+            "expected": "group-fl-focus-visible-within/item:text-black"
         },
         {
             "name": "textColor=amber-400@itemFocus",
@@ -122392,7 +122392,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-amber-400"
+            "expected": "group-fl-focus-visible-within/item:text-amber-400"
         },
         {
             "name": "textColor=white/60@itemFocus",
@@ -122403,7 +122403,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-white/60"
+            "expected": "group-fl-focus-visible-within/item:text-white/60"
         },
         {
             "name": "textColor=white/70@itemFocus",
@@ -122414,7 +122414,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-white/70"
+            "expected": "group-fl-focus-visible-within/item:text-white/70"
         },
         {
             "name": "textColor=white/75@itemFocus",
@@ -122425,7 +122425,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-white/75"
+            "expected": "group-fl-focus-visible-within/item:text-white/75"
         },
         {
             "name": "textColor=white/80@itemFocus",
@@ -122436,7 +122436,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-white/80"
+            "expected": "group-fl-focus-visible-within/item:text-white/80"
         },
         {
             "name": "textColor=white/90@itemFocus",
@@ -122447,7 +122447,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-white/90"
+            "expected": "group-fl-focus-visible-within/item:text-white/90"
         },
         {
             "name": "textColor=neutral-500/80@itemFocus",
@@ -122458,7 +122458,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:text-[var(--fl-neutral-500)]/80"
+            "expected": "group-fl-focus-visible-within/item:text-[var(--fl-neutral-500)]/80"
         },
         {
             "name": "textColor=white@styleFocus",
@@ -137737,7 +137737,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-white"
+            "expected": "group-fl-focus-visible-within/item:decoration-white"
         },
         {
             "name": "textDecorationColor=black@itemFocus",
@@ -137748,7 +137748,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-black"
+            "expected": "group-fl-focus-visible-within/item:decoration-black"
         },
         {
             "name": "textDecorationColor=primary-50@itemFocus",
@@ -137759,7 +137759,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-primary-50)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-primary-50)]"
         },
         {
             "name": "textDecorationColor=primary-100@itemFocus",
@@ -137770,7 +137770,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-primary-100)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-primary-100)]"
         },
         {
             "name": "textDecorationColor=primary-200@itemFocus",
@@ -137781,7 +137781,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-primary-200)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-primary-200)]"
         },
         {
             "name": "textDecorationColor=primary-300@itemFocus",
@@ -137792,7 +137792,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-primary-300)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-primary-300)]"
         },
         {
             "name": "textDecorationColor=primary-400@itemFocus",
@@ -137803,7 +137803,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-primary-400)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-primary-400)]"
         },
         {
             "name": "textDecorationColor=primary-500@itemFocus",
@@ -137814,7 +137814,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-primary-500)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-primary-500)]"
         },
         {
             "name": "textDecorationColor=primary-600@itemFocus",
@@ -137825,7 +137825,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-primary-600)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-primary-600)]"
         },
         {
             "name": "textDecorationColor=primary-700@itemFocus",
@@ -137836,7 +137836,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-primary-700)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-primary-700)]"
         },
         {
             "name": "textDecorationColor=primary-800@itemFocus",
@@ -137847,7 +137847,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-primary-800)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-primary-800)]"
         },
         {
             "name": "textDecorationColor=primary-900@itemFocus",
@@ -137858,7 +137858,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-primary-900)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-primary-900)]"
         },
         {
             "name": "textDecorationColor=secondary-50@itemFocus",
@@ -137869,7 +137869,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-secondary-50)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-secondary-50)]"
         },
         {
             "name": "textDecorationColor=secondary-100@itemFocus",
@@ -137880,7 +137880,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-secondary-100)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-secondary-100)]"
         },
         {
             "name": "textDecorationColor=secondary-200@itemFocus",
@@ -137891,7 +137891,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-secondary-200)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-secondary-200)]"
         },
         {
             "name": "textDecorationColor=secondary-300@itemFocus",
@@ -137902,7 +137902,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-secondary-300)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-secondary-300)]"
         },
         {
             "name": "textDecorationColor=secondary-400@itemFocus",
@@ -137913,7 +137913,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-secondary-400)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-secondary-400)]"
         },
         {
             "name": "textDecorationColor=secondary-500@itemFocus",
@@ -137924,7 +137924,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-secondary-500)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-secondary-500)]"
         },
         {
             "name": "textDecorationColor=secondary-600@itemFocus",
@@ -137935,7 +137935,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-secondary-600)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-secondary-600)]"
         },
         {
             "name": "textDecorationColor=secondary-700@itemFocus",
@@ -137946,7 +137946,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-secondary-700)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-secondary-700)]"
         },
         {
             "name": "textDecorationColor=secondary-800@itemFocus",
@@ -137957,7 +137957,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-secondary-800)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-secondary-800)]"
         },
         {
             "name": "textDecorationColor=secondary-900@itemFocus",
@@ -137968,7 +137968,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-secondary-900)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-secondary-900)]"
         },
         {
             "name": "textDecorationColor=neutral-50@itemFocus",
@@ -137979,7 +137979,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-neutral-50)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-neutral-50)]"
         },
         {
             "name": "textDecorationColor=neutral-100@itemFocus",
@@ -137990,7 +137990,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-neutral-100)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-neutral-100)]"
         },
         {
             "name": "textDecorationColor=neutral-200@itemFocus",
@@ -138001,7 +138001,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-neutral-200)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-neutral-200)]"
         },
         {
             "name": "textDecorationColor=neutral-300@itemFocus",
@@ -138012,7 +138012,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-neutral-300)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-neutral-300)]"
         },
         {
             "name": "textDecorationColor=neutral-400@itemFocus",
@@ -138023,7 +138023,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-neutral-400)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-neutral-400)]"
         },
         {
             "name": "textDecorationColor=neutral-500@itemFocus",
@@ -138034,7 +138034,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-neutral-500)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-neutral-500)]"
         },
         {
             "name": "textDecorationColor=neutral-600@itemFocus",
@@ -138045,7 +138045,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-neutral-600)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-neutral-600)]"
         },
         {
             "name": "textDecorationColor=neutral-700@itemFocus",
@@ -138056,7 +138056,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-neutral-700)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-neutral-700)]"
         },
         {
             "name": "textDecorationColor=neutral-800@itemFocus",
@@ -138067,7 +138067,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-neutral-800)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-neutral-800)]"
         },
         {
             "name": "textDecorationColor=neutral-900@itemFocus",
@@ -138078,7 +138078,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-neutral-900)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-neutral-900)]"
         },
         {
             "name": "textDecorationColor=ink-strong@itemFocus",
@@ -138089,7 +138089,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-ink-strong)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-ink-strong)]"
         },
         {
             "name": "textDecorationColor=ink@itemFocus",
@@ -138100,7 +138100,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-ink)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-ink)]"
         },
         {
             "name": "textDecorationColor=ink-body@itemFocus",
@@ -138111,7 +138111,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-ink-body)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-ink-body)]"
         },
         {
             "name": "textDecorationColor=ink-soft@itemFocus",
@@ -138122,7 +138122,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-ink-soft)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-ink-soft)]"
         },
         {
             "name": "textDecorationColor=ink-muted@itemFocus",
@@ -138133,7 +138133,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-ink-muted)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-ink-muted)]"
         },
         {
             "name": "textDecorationColor=ink-accent@itemFocus",
@@ -138144,7 +138144,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-ink-accent)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-ink-accent)]"
         },
         {
             "name": "textDecorationColor=ink-accent-strong@itemFocus",
@@ -138155,7 +138155,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:decoration-[var(--fl-ink-accent-strong)]"
+            "expected": "group-fl-focus-visible-within/item:decoration-[var(--fl-ink-accent-strong)]"
         },
         {
             "name": "textDecorationColor=white@styleFocus",
@@ -148143,7 +148143,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-white"
+            "expected": "group-fl-focus-visible-within/item:bg-white"
         },
         {
             "name": "bgColor=primary-50@itemFocus",
@@ -148154,7 +148154,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-primary-50)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-primary-50)]"
         },
         {
             "name": "bgColor=primary-100@itemFocus",
@@ -148165,7 +148165,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-primary-100)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-primary-100)]"
         },
         {
             "name": "bgColor=primary-200@itemFocus",
@@ -148176,7 +148176,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-primary-200)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-primary-200)]"
         },
         {
             "name": "bgColor=primary-300@itemFocus",
@@ -148187,7 +148187,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-primary-300)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-primary-300)]"
         },
         {
             "name": "bgColor=primary-400@itemFocus",
@@ -148198,7 +148198,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-primary-400)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-primary-400)]"
         },
         {
             "name": "bgColor=primary-500@itemFocus",
@@ -148209,7 +148209,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-primary-500)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-primary-500)]"
         },
         {
             "name": "bgColor=primary-600@itemFocus",
@@ -148220,7 +148220,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-primary-600)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-primary-600)]"
         },
         {
             "name": "bgColor=primary-700@itemFocus",
@@ -148231,7 +148231,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-primary-700)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-primary-700)]"
         },
         {
             "name": "bgColor=primary-800@itemFocus",
@@ -148242,7 +148242,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-primary-800)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-primary-800)]"
         },
         {
             "name": "bgColor=primary-900@itemFocus",
@@ -148253,7 +148253,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-primary-900)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-primary-900)]"
         },
         {
             "name": "bgColor=secondary-50@itemFocus",
@@ -148264,7 +148264,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-secondary-50)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-secondary-50)]"
         },
         {
             "name": "bgColor=secondary-100@itemFocus",
@@ -148275,7 +148275,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-secondary-100)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-secondary-100)]"
         },
         {
             "name": "bgColor=secondary-200@itemFocus",
@@ -148286,7 +148286,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-secondary-200)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-secondary-200)]"
         },
         {
             "name": "bgColor=secondary-300@itemFocus",
@@ -148297,7 +148297,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-secondary-300)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-secondary-300)]"
         },
         {
             "name": "bgColor=secondary-400@itemFocus",
@@ -148308,7 +148308,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-secondary-400)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-secondary-400)]"
         },
         {
             "name": "bgColor=secondary-500@itemFocus",
@@ -148319,7 +148319,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-secondary-500)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-secondary-500)]"
         },
         {
             "name": "bgColor=secondary-600@itemFocus",
@@ -148330,7 +148330,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-secondary-600)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-secondary-600)]"
         },
         {
             "name": "bgColor=secondary-700@itemFocus",
@@ -148341,7 +148341,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-secondary-700)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-secondary-700)]"
         },
         {
             "name": "bgColor=secondary-800@itemFocus",
@@ -148352,7 +148352,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-secondary-800)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-secondary-800)]"
         },
         {
             "name": "bgColor=secondary-900@itemFocus",
@@ -148363,7 +148363,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-secondary-900)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-secondary-900)]"
         },
         {
             "name": "bgColor=neutral-50@itemFocus",
@@ -148374,7 +148374,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-neutral-50)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-neutral-50)]"
         },
         {
             "name": "bgColor=neutral-100@itemFocus",
@@ -148385,7 +148385,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-neutral-100)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-neutral-100)]"
         },
         {
             "name": "bgColor=neutral-200@itemFocus",
@@ -148396,7 +148396,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-neutral-200)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-neutral-200)]"
         },
         {
             "name": "bgColor=neutral-300@itemFocus",
@@ -148407,7 +148407,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-neutral-300)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-neutral-300)]"
         },
         {
             "name": "bgColor=neutral-400@itemFocus",
@@ -148418,7 +148418,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-neutral-400)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-neutral-400)]"
         },
         {
             "name": "bgColor=neutral-500@itemFocus",
@@ -148429,7 +148429,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-neutral-500)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-neutral-500)]"
         },
         {
             "name": "bgColor=neutral-600@itemFocus",
@@ -148440,7 +148440,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-neutral-600)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-neutral-600)]"
         },
         {
             "name": "bgColor=neutral-700@itemFocus",
@@ -148451,7 +148451,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-neutral-700)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-neutral-700)]"
         },
         {
             "name": "bgColor=neutral-800@itemFocus",
@@ -148462,7 +148462,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-neutral-800)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-neutral-800)]"
         },
         {
             "name": "bgColor=neutral-900@itemFocus",
@@ -148473,7 +148473,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-neutral-900)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-neutral-900)]"
         },
         {
             "name": "bgColor=ink-strong@itemFocus",
@@ -148484,7 +148484,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-ink-strong)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-ink-strong)]"
         },
         {
             "name": "bgColor=ink@itemFocus",
@@ -148495,7 +148495,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-ink)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-ink)]"
         },
         {
             "name": "bgColor=ink-body@itemFocus",
@@ -148506,7 +148506,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-ink-body)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-ink-body)]"
         },
         {
             "name": "bgColor=ink-soft@itemFocus",
@@ -148517,7 +148517,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-ink-soft)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-ink-soft)]"
         },
         {
             "name": "bgColor=ink-muted@itemFocus",
@@ -148528,7 +148528,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-ink-muted)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-ink-muted)]"
         },
         {
             "name": "bgColor=ink-accent@itemFocus",
@@ -148539,7 +148539,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-ink-accent)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-ink-accent)]"
         },
         {
             "name": "bgColor=ink-accent-strong@itemFocus",
@@ -148550,7 +148550,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-ink-accent-strong)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-ink-accent-strong)]"
         },
         {
             "name": "bgColor=ink-surface@itemFocus",
@@ -148561,7 +148561,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-ink-surface)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-ink-surface)]"
         },
         {
             "name": "bgColor=ink-surface-accent@itemFocus",
@@ -148572,7 +148572,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-ink-surface-accent)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-ink-surface-accent)]"
         },
         {
             "name": "bgColor=transparent@itemFocus",
@@ -148583,7 +148583,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-transparent"
+            "expected": "group-fl-focus-visible-within/item:bg-transparent"
         },
         {
             "name": "bgColor=black@itemFocus",
@@ -148594,7 +148594,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-black"
+            "expected": "group-fl-focus-visible-within/item:bg-black"
         },
         {
             "name": "bgColor=black/40@itemFocus",
@@ -148605,7 +148605,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-black/40"
+            "expected": "group-fl-focus-visible-within/item:bg-black/40"
         },
         {
             "name": "bgColor=white/75@itemFocus",
@@ -148616,7 +148616,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-white/75"
+            "expected": "group-fl-focus-visible-within/item:bg-white/75"
         },
         {
             "name": "bgColor=white/90@itemFocus",
@@ -148627,7 +148627,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-white/90"
+            "expected": "group-fl-focus-visible-within/item:bg-white/90"
         },
         {
             "name": "bgColor=primary-500/10@itemFocus",
@@ -148638,7 +148638,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[var(--fl-primary-500)]/10"
+            "expected": "group-fl-focus-visible-within/item:bg-[var(--fl-primary-500)]/10"
         },
         {
             "name": "bgColor=white@styleFocus",
@@ -254007,7 +254007,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-white"
+            "expected": "group-fl-focus-visible-within/item:border-white"
         },
         {
             "name": "borderColor=black@itemFocus",
@@ -254018,7 +254018,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-black"
+            "expected": "group-fl-focus-visible-within/item:border-black"
         },
         {
             "name": "borderColor=primary-50@itemFocus",
@@ -254029,7 +254029,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-primary-50)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-primary-50)]"
         },
         {
             "name": "borderColor=primary-100@itemFocus",
@@ -254040,7 +254040,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-primary-100)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-primary-100)]"
         },
         {
             "name": "borderColor=primary-200@itemFocus",
@@ -254051,7 +254051,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-primary-200)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-primary-200)]"
         },
         {
             "name": "borderColor=primary-300@itemFocus",
@@ -254062,7 +254062,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-primary-300)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-primary-300)]"
         },
         {
             "name": "borderColor=primary-400@itemFocus",
@@ -254073,7 +254073,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-primary-400)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-primary-400)]"
         },
         {
             "name": "borderColor=primary-500@itemFocus",
@@ -254084,7 +254084,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-primary-500)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-primary-500)]"
         },
         {
             "name": "borderColor=primary-600@itemFocus",
@@ -254095,7 +254095,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-primary-600)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-primary-600)]"
         },
         {
             "name": "borderColor=primary-700@itemFocus",
@@ -254106,7 +254106,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-primary-700)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-primary-700)]"
         },
         {
             "name": "borderColor=primary-800@itemFocus",
@@ -254117,7 +254117,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-primary-800)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-primary-800)]"
         },
         {
             "name": "borderColor=primary-900@itemFocus",
@@ -254128,7 +254128,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-primary-900)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-primary-900)]"
         },
         {
             "name": "borderColor=secondary-50@itemFocus",
@@ -254139,7 +254139,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-secondary-50)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-secondary-50)]"
         },
         {
             "name": "borderColor=secondary-100@itemFocus",
@@ -254150,7 +254150,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-secondary-100)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-secondary-100)]"
         },
         {
             "name": "borderColor=secondary-200@itemFocus",
@@ -254161,7 +254161,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-secondary-200)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-secondary-200)]"
         },
         {
             "name": "borderColor=secondary-300@itemFocus",
@@ -254172,7 +254172,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-secondary-300)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-secondary-300)]"
         },
         {
             "name": "borderColor=secondary-400@itemFocus",
@@ -254183,7 +254183,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-secondary-400)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-secondary-400)]"
         },
         {
             "name": "borderColor=secondary-500@itemFocus",
@@ -254194,7 +254194,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-secondary-500)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-secondary-500)]"
         },
         {
             "name": "borderColor=secondary-600@itemFocus",
@@ -254205,7 +254205,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-secondary-600)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-secondary-600)]"
         },
         {
             "name": "borderColor=secondary-700@itemFocus",
@@ -254216,7 +254216,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-secondary-700)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-secondary-700)]"
         },
         {
             "name": "borderColor=secondary-800@itemFocus",
@@ -254227,7 +254227,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-secondary-800)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-secondary-800)]"
         },
         {
             "name": "borderColor=secondary-900@itemFocus",
@@ -254238,7 +254238,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-secondary-900)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-secondary-900)]"
         },
         {
             "name": "borderColor=neutral-50@itemFocus",
@@ -254249,7 +254249,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-neutral-50)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-neutral-50)]"
         },
         {
             "name": "borderColor=neutral-100@itemFocus",
@@ -254260,7 +254260,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-neutral-100)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-neutral-100)]"
         },
         {
             "name": "borderColor=neutral-200@itemFocus",
@@ -254271,7 +254271,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-neutral-200)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-neutral-200)]"
         },
         {
             "name": "borderColor=neutral-300@itemFocus",
@@ -254282,7 +254282,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-neutral-300)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-neutral-300)]"
         },
         {
             "name": "borderColor=neutral-400@itemFocus",
@@ -254293,7 +254293,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-neutral-400)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-neutral-400)]"
         },
         {
             "name": "borderColor=neutral-500@itemFocus",
@@ -254304,7 +254304,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-neutral-500)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-neutral-500)]"
         },
         {
             "name": "borderColor=neutral-600@itemFocus",
@@ -254315,7 +254315,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-neutral-600)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-neutral-600)]"
         },
         {
             "name": "borderColor=neutral-700@itemFocus",
@@ -254326,7 +254326,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-neutral-700)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-neutral-700)]"
         },
         {
             "name": "borderColor=neutral-800@itemFocus",
@@ -254337,7 +254337,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-neutral-800)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-neutral-800)]"
         },
         {
             "name": "borderColor=neutral-900@itemFocus",
@@ -254348,7 +254348,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-neutral-900)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-neutral-900)]"
         },
         {
             "name": "borderColor=ink-strong@itemFocus",
@@ -254359,7 +254359,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-ink-strong)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-ink-strong)]"
         },
         {
             "name": "borderColor=ink@itemFocus",
@@ -254370,7 +254370,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-ink)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-ink)]"
         },
         {
             "name": "borderColor=ink-body@itemFocus",
@@ -254381,7 +254381,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-ink-body)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-ink-body)]"
         },
         {
             "name": "borderColor=ink-soft@itemFocus",
@@ -254392,7 +254392,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-ink-soft)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-ink-soft)]"
         },
         {
             "name": "borderColor=ink-muted@itemFocus",
@@ -254403,7 +254403,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-ink-muted)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-ink-muted)]"
         },
         {
             "name": "borderColor=ink-accent@itemFocus",
@@ -254414,7 +254414,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-ink-accent)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-ink-accent)]"
         },
         {
             "name": "borderColor=ink-accent-strong@itemFocus",
@@ -254425,7 +254425,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-ink-accent-strong)]"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-ink-accent-strong)]"
         },
         {
             "name": "borderColor=transparent@itemFocus",
@@ -254436,7 +254436,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-transparent"
+            "expected": "group-fl-focus-visible-within/item:border-transparent"
         },
         {
             "name": "borderColor=neutral-400/30@itemFocus",
@@ -254447,7 +254447,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:border-[var(--fl-neutral-400)]/30"
+            "expected": "group-fl-focus-visible-within/item:border-[var(--fl-neutral-400)]/30"
         },
         {
             "name": "borderColor=white@styleFocus",
@@ -267856,7 +267856,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-white"
+            "expected": "group-fl-focus-visible-within/item:outline-white"
         },
         {
             "name": "outlineColor=black@itemFocus",
@@ -267867,7 +267867,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-black"
+            "expected": "group-fl-focus-visible-within/item:outline-black"
         },
         {
             "name": "outlineColor=primary-50@itemFocus",
@@ -267878,7 +267878,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-primary-50)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-primary-50)]"
         },
         {
             "name": "outlineColor=primary-100@itemFocus",
@@ -267889,7 +267889,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-primary-100)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-primary-100)]"
         },
         {
             "name": "outlineColor=primary-200@itemFocus",
@@ -267900,7 +267900,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-primary-200)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-primary-200)]"
         },
         {
             "name": "outlineColor=primary-300@itemFocus",
@@ -267911,7 +267911,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-primary-300)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-primary-300)]"
         },
         {
             "name": "outlineColor=primary-400@itemFocus",
@@ -267922,7 +267922,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-primary-400)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-primary-400)]"
         },
         {
             "name": "outlineColor=primary-500@itemFocus",
@@ -267933,7 +267933,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-primary-500)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-primary-500)]"
         },
         {
             "name": "outlineColor=primary-600@itemFocus",
@@ -267944,7 +267944,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-primary-600)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-primary-600)]"
         },
         {
             "name": "outlineColor=primary-700@itemFocus",
@@ -267955,7 +267955,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-primary-700)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-primary-700)]"
         },
         {
             "name": "outlineColor=primary-800@itemFocus",
@@ -267966,7 +267966,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-primary-800)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-primary-800)]"
         },
         {
             "name": "outlineColor=primary-900@itemFocus",
@@ -267977,7 +267977,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-primary-900)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-primary-900)]"
         },
         {
             "name": "outlineColor=secondary-50@itemFocus",
@@ -267988,7 +267988,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-secondary-50)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-secondary-50)]"
         },
         {
             "name": "outlineColor=secondary-100@itemFocus",
@@ -267999,7 +267999,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-secondary-100)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-secondary-100)]"
         },
         {
             "name": "outlineColor=secondary-200@itemFocus",
@@ -268010,7 +268010,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-secondary-200)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-secondary-200)]"
         },
         {
             "name": "outlineColor=secondary-300@itemFocus",
@@ -268021,7 +268021,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-secondary-300)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-secondary-300)]"
         },
         {
             "name": "outlineColor=secondary-400@itemFocus",
@@ -268032,7 +268032,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-secondary-400)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-secondary-400)]"
         },
         {
             "name": "outlineColor=secondary-500@itemFocus",
@@ -268043,7 +268043,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-secondary-500)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-secondary-500)]"
         },
         {
             "name": "outlineColor=secondary-600@itemFocus",
@@ -268054,7 +268054,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-secondary-600)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-secondary-600)]"
         },
         {
             "name": "outlineColor=secondary-700@itemFocus",
@@ -268065,7 +268065,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-secondary-700)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-secondary-700)]"
         },
         {
             "name": "outlineColor=secondary-800@itemFocus",
@@ -268076,7 +268076,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-secondary-800)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-secondary-800)]"
         },
         {
             "name": "outlineColor=secondary-900@itemFocus",
@@ -268087,7 +268087,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-secondary-900)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-secondary-900)]"
         },
         {
             "name": "outlineColor=neutral-50@itemFocus",
@@ -268098,7 +268098,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-neutral-50)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-neutral-50)]"
         },
         {
             "name": "outlineColor=neutral-100@itemFocus",
@@ -268109,7 +268109,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-neutral-100)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-neutral-100)]"
         },
         {
             "name": "outlineColor=neutral-200@itemFocus",
@@ -268120,7 +268120,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-neutral-200)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-neutral-200)]"
         },
         {
             "name": "outlineColor=neutral-300@itemFocus",
@@ -268131,7 +268131,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-neutral-300)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-neutral-300)]"
         },
         {
             "name": "outlineColor=neutral-400@itemFocus",
@@ -268142,7 +268142,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-neutral-400)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-neutral-400)]"
         },
         {
             "name": "outlineColor=neutral-500@itemFocus",
@@ -268153,7 +268153,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-neutral-500)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-neutral-500)]"
         },
         {
             "name": "outlineColor=neutral-600@itemFocus",
@@ -268164,7 +268164,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-neutral-600)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-neutral-600)]"
         },
         {
             "name": "outlineColor=neutral-700@itemFocus",
@@ -268175,7 +268175,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-neutral-700)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-neutral-700)]"
         },
         {
             "name": "outlineColor=neutral-800@itemFocus",
@@ -268186,7 +268186,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-neutral-800)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-neutral-800)]"
         },
         {
             "name": "outlineColor=neutral-900@itemFocus",
@@ -268197,7 +268197,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-neutral-900)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-neutral-900)]"
         },
         {
             "name": "outlineColor=ink-strong@itemFocus",
@@ -268208,7 +268208,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-ink-strong)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-ink-strong)]"
         },
         {
             "name": "outlineColor=ink@itemFocus",
@@ -268219,7 +268219,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-ink)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-ink)]"
         },
         {
             "name": "outlineColor=ink-body@itemFocus",
@@ -268230,7 +268230,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-ink-body)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-ink-body)]"
         },
         {
             "name": "outlineColor=ink-soft@itemFocus",
@@ -268241,7 +268241,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-ink-soft)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-ink-soft)]"
         },
         {
             "name": "outlineColor=ink-muted@itemFocus",
@@ -268252,7 +268252,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-ink-muted)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-ink-muted)]"
         },
         {
             "name": "outlineColor=ink-accent@itemFocus",
@@ -268263,7 +268263,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-ink-accent)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-ink-accent)]"
         },
         {
             "name": "outlineColor=ink-accent-strong@itemFocus",
@@ -268274,7 +268274,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-[var(--fl-ink-accent-strong)]"
+            "expected": "group-fl-focus-visible-within/item:outline-[var(--fl-ink-accent-strong)]"
         },
         {
             "name": "outlineColor=transparent@itemFocus",
@@ -268285,7 +268285,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:outline-transparent"
+            "expected": "group-fl-focus-visible-within/item:outline-transparent"
         },
         {
             "name": "outlineColor=white@styleFocus",
@@ -277602,7 +277602,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:inset-shadow-none"
+            "expected": "group-fl-focus-visible-within/item:inset-shadow-none"
         },
         {
             "name": "stroke=none@styleFocus",
@@ -278317,7 +278317,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:shadow-none"
+            "expected": "group-fl-focus-visible-within/item:shadow-none"
         },
         {
             "name": "boxShadow=sm@itemFocus",
@@ -278328,7 +278328,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:shadow-sm"
+            "expected": "group-fl-focus-visible-within/item:shadow-sm"
         },
         {
             "name": "boxShadow=md@itemFocus",
@@ -278339,7 +278339,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:shadow-md"
+            "expected": "group-fl-focus-visible-within/item:shadow-md"
         },
         {
             "name": "boxShadow=lg@itemFocus",
@@ -278350,7 +278350,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:shadow-lg"
+            "expected": "group-fl-focus-visible-within/item:shadow-lg"
         },
         {
             "name": "boxShadow=xl@itemFocus",
@@ -278361,7 +278361,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:shadow-xl"
+            "expected": "group-fl-focus-visible-within/item:shadow-xl"
         },
         {
             "name": "boxShadow=2xl@itemFocus",
@@ -278372,7 +278372,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:shadow-2xl"
+            "expected": "group-fl-focus-visible-within/item:shadow-2xl"
         },
         {
             "name": "boxShadow=inner@itemFocus",
@@ -278383,7 +278383,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:shadow-inner"
+            "expected": "group-fl-focus-visible-within/item:shadow-inner"
         },
         {
             "name": "boxShadow=none@styleFocus",
@@ -282167,7 +282167,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:opacity-0"
+            "expected": "group-fl-focus-visible-within/item:opacity-0"
         },
         {
             "name": "opacity=5@itemFocus",
@@ -282178,7 +282178,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:opacity-5"
+            "expected": "group-fl-focus-visible-within/item:opacity-5"
         },
         {
             "name": "opacity=10@itemFocus",
@@ -282189,7 +282189,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:opacity-10"
+            "expected": "group-fl-focus-visible-within/item:opacity-10"
         },
         {
             "name": "opacity=20@itemFocus",
@@ -282200,7 +282200,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:opacity-20"
+            "expected": "group-fl-focus-visible-within/item:opacity-20"
         },
         {
             "name": "opacity=25@itemFocus",
@@ -282211,7 +282211,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:opacity-25"
+            "expected": "group-fl-focus-visible-within/item:opacity-25"
         },
         {
             "name": "opacity=30@itemFocus",
@@ -282222,7 +282222,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:opacity-30"
+            "expected": "group-fl-focus-visible-within/item:opacity-30"
         },
         {
             "name": "opacity=40@itemFocus",
@@ -282233,7 +282233,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:opacity-40"
+            "expected": "group-fl-focus-visible-within/item:opacity-40"
         },
         {
             "name": "opacity=50@itemFocus",
@@ -282244,7 +282244,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:opacity-50"
+            "expected": "group-fl-focus-visible-within/item:opacity-50"
         },
         {
             "name": "opacity=60@itemFocus",
@@ -282255,7 +282255,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:opacity-60"
+            "expected": "group-fl-focus-visible-within/item:opacity-60"
         },
         {
             "name": "opacity=70@itemFocus",
@@ -282266,7 +282266,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:opacity-70"
+            "expected": "group-fl-focus-visible-within/item:opacity-70"
         },
         {
             "name": "opacity=75@itemFocus",
@@ -282277,7 +282277,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:opacity-75"
+            "expected": "group-fl-focus-visible-within/item:opacity-75"
         },
         {
             "name": "opacity=80@itemFocus",
@@ -282288,7 +282288,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:opacity-80"
+            "expected": "group-fl-focus-visible-within/item:opacity-80"
         },
         {
             "name": "opacity=90@itemFocus",
@@ -282299,7 +282299,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:opacity-90"
+            "expected": "group-fl-focus-visible-within/item:opacity-90"
         },
         {
             "name": "opacity=95@itemFocus",
@@ -282310,7 +282310,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:opacity-95"
+            "expected": "group-fl-focus-visible-within/item:opacity-95"
         },
         {
             "name": "opacity=100@itemFocus",
@@ -282321,7 +282321,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:opacity-100"
+            "expected": "group-fl-focus-visible-within/item:opacity-100"
         },
         {
             "name": "opacity=0@styleFocus",
@@ -286325,7 +286325,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:blur-none"
+            "expected": "group-fl-focus-visible-within/item:blur-none"
         },
         {
             "name": "blur=xs@itemFocus",
@@ -286336,7 +286336,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:blur-xs"
+            "expected": "group-fl-focus-visible-within/item:blur-xs"
         },
         {
             "name": "blur=sm@itemFocus",
@@ -286347,7 +286347,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:blur-sm"
+            "expected": "group-fl-focus-visible-within/item:blur-sm"
         },
         {
             "name": "blur=md@itemFocus",
@@ -286358,7 +286358,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:blur-md"
+            "expected": "group-fl-focus-visible-within/item:blur-md"
         },
         {
             "name": "blur=lg@itemFocus",
@@ -286369,7 +286369,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:blur-lg"
+            "expected": "group-fl-focus-visible-within/item:blur-lg"
         },
         {
             "name": "blur=xl@itemFocus",
@@ -286380,7 +286380,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:blur-xl"
+            "expected": "group-fl-focus-visible-within/item:blur-xl"
         },
         {
             "name": "blur=2xl@itemFocus",
@@ -286391,7 +286391,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:blur-2xl"
+            "expected": "group-fl-focus-visible-within/item:blur-2xl"
         },
         {
             "name": "blur=3xl@itemFocus",
@@ -286402,7 +286402,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:blur-3xl"
+            "expected": "group-fl-focus-visible-within/item:blur-3xl"
         },
         {
             "name": "blur=none@styleFocus",
@@ -288261,7 +288261,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:backdrop-blur-none"
+            "expected": "group-fl-focus-visible-within/item:backdrop-blur-none"
         },
         {
             "name": "backdropBlur=xs@itemFocus",
@@ -288272,7 +288272,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:backdrop-blur-xs"
+            "expected": "group-fl-focus-visible-within/item:backdrop-blur-xs"
         },
         {
             "name": "backdropBlur=sm@itemFocus",
@@ -288283,7 +288283,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:backdrop-blur-sm"
+            "expected": "group-fl-focus-visible-within/item:backdrop-blur-sm"
         },
         {
             "name": "backdropBlur=md@itemFocus",
@@ -288294,7 +288294,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:backdrop-blur-md"
+            "expected": "group-fl-focus-visible-within/item:backdrop-blur-md"
         },
         {
             "name": "backdropBlur=lg@itemFocus",
@@ -288305,7 +288305,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:backdrop-blur-lg"
+            "expected": "group-fl-focus-visible-within/item:backdrop-blur-lg"
         },
         {
             "name": "backdropBlur=xl@itemFocus",
@@ -288316,7 +288316,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:backdrop-blur-xl"
+            "expected": "group-fl-focus-visible-within/item:backdrop-blur-xl"
         },
         {
             "name": "backdropBlur=2xl@itemFocus",
@@ -288327,7 +288327,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:backdrop-blur-2xl"
+            "expected": "group-fl-focus-visible-within/item:backdrop-blur-2xl"
         },
         {
             "name": "backdropBlur=3xl@itemFocus",
@@ -288338,7 +288338,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:backdrop-blur-3xl"
+            "expected": "group-fl-focus-visible-within/item:backdrop-blur-3xl"
         },
         {
             "name": "backdropBlur=none@styleFocus",
@@ -290516,7 +290516,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:scale-0"
+            "expected": "group-fl-focus-visible-within/item:scale-0"
         },
         {
             "name": "scale=50@itemFocus",
@@ -290527,7 +290527,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:scale-50"
+            "expected": "group-fl-focus-visible-within/item:scale-50"
         },
         {
             "name": "scale=75@itemFocus",
@@ -290538,7 +290538,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:scale-75"
+            "expected": "group-fl-focus-visible-within/item:scale-75"
         },
         {
             "name": "scale=90@itemFocus",
@@ -290549,7 +290549,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:scale-90"
+            "expected": "group-fl-focus-visible-within/item:scale-90"
         },
         {
             "name": "scale=95@itemFocus",
@@ -290560,7 +290560,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:scale-95"
+            "expected": "group-fl-focus-visible-within/item:scale-95"
         },
         {
             "name": "scale=97@itemFocus",
@@ -290571,7 +290571,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:scale-97"
+            "expected": "group-fl-focus-visible-within/item:scale-97"
         },
         {
             "name": "scale=100@itemFocus",
@@ -290582,7 +290582,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:scale-100"
+            "expected": "group-fl-focus-visible-within/item:scale-100"
         },
         {
             "name": "scale=105@itemFocus",
@@ -290593,7 +290593,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:scale-105"
+            "expected": "group-fl-focus-visible-within/item:scale-105"
         },
         {
             "name": "scale=110@itemFocus",
@@ -290604,7 +290604,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:scale-110"
+            "expected": "group-fl-focus-visible-within/item:scale-110"
         },
         {
             "name": "scale=125@itemFocus",
@@ -290615,7 +290615,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:scale-125"
+            "expected": "group-fl-focus-visible-within/item:scale-125"
         },
         {
             "name": "scale=150@itemFocus",
@@ -290626,7 +290626,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:scale-150"
+            "expected": "group-fl-focus-visible-within/item:scale-150"
         },
         {
             "name": "scale=0@styleFocus",
@@ -294003,7 +294003,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-rotate-180"
+            "expected": "group-fl-focus-visible-within/item:-rotate-180"
         },
         {
             "name": "rotate=-90@itemFocus",
@@ -294014,7 +294014,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-rotate-90"
+            "expected": "group-fl-focus-visible-within/item:-rotate-90"
         },
         {
             "name": "rotate=-45@itemFocus",
@@ -294025,7 +294025,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-rotate-45"
+            "expected": "group-fl-focus-visible-within/item:-rotate-45"
         },
         {
             "name": "rotate=-12@itemFocus",
@@ -294036,7 +294036,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-rotate-12"
+            "expected": "group-fl-focus-visible-within/item:-rotate-12"
         },
         {
             "name": "rotate=-6@itemFocus",
@@ -294047,7 +294047,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-rotate-6"
+            "expected": "group-fl-focus-visible-within/item:-rotate-6"
         },
         {
             "name": "rotate=-3@itemFocus",
@@ -294058,7 +294058,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-rotate-3"
+            "expected": "group-fl-focus-visible-within/item:-rotate-3"
         },
         {
             "name": "rotate=-2@itemFocus",
@@ -294069,7 +294069,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-rotate-2"
+            "expected": "group-fl-focus-visible-within/item:-rotate-2"
         },
         {
             "name": "rotate=-1@itemFocus",
@@ -294080,7 +294080,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-rotate-1"
+            "expected": "group-fl-focus-visible-within/item:-rotate-1"
         },
         {
             "name": "rotate=0@itemFocus",
@@ -294091,7 +294091,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:rotate-0"
+            "expected": "group-fl-focus-visible-within/item:rotate-0"
         },
         {
             "name": "rotate=1@itemFocus",
@@ -294102,7 +294102,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:rotate-1"
+            "expected": "group-fl-focus-visible-within/item:rotate-1"
         },
         {
             "name": "rotate=2@itemFocus",
@@ -294113,7 +294113,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:rotate-2"
+            "expected": "group-fl-focus-visible-within/item:rotate-2"
         },
         {
             "name": "rotate=3@itemFocus",
@@ -294124,7 +294124,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:rotate-3"
+            "expected": "group-fl-focus-visible-within/item:rotate-3"
         },
         {
             "name": "rotate=6@itemFocus",
@@ -294135,7 +294135,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:rotate-6"
+            "expected": "group-fl-focus-visible-within/item:rotate-6"
         },
         {
             "name": "rotate=12@itemFocus",
@@ -294146,7 +294146,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:rotate-12"
+            "expected": "group-fl-focus-visible-within/item:rotate-12"
         },
         {
             "name": "rotate=45@itemFocus",
@@ -294157,7 +294157,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:rotate-45"
+            "expected": "group-fl-focus-visible-within/item:rotate-45"
         },
         {
             "name": "rotate=90@itemFocus",
@@ -294168,7 +294168,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:rotate-90"
+            "expected": "group-fl-focus-visible-within/item:rotate-90"
         },
         {
             "name": "rotate=180@itemFocus",
@@ -294179,7 +294179,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:rotate-180"
+            "expected": "group-fl-focus-visible-within/item:rotate-180"
         },
         {
             "name": "rotate=-180@styleFocus",
@@ -299107,7 +299107,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-translate-x-full"
+            "expected": "group-fl-focus-visible-within/item:-translate-x-full"
         },
         {
             "name": "translateX=-1/2@itemFocus",
@@ -299118,7 +299118,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-translate-x-1/2"
+            "expected": "group-fl-focus-visible-within/item:-translate-x-1/2"
         },
         {
             "name": "translateX=-16@itemFocus",
@@ -299129,7 +299129,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-translate-x-16"
+            "expected": "group-fl-focus-visible-within/item:-translate-x-16"
         },
         {
             "name": "translateX=-12@itemFocus",
@@ -299140,7 +299140,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-translate-x-12"
+            "expected": "group-fl-focus-visible-within/item:-translate-x-12"
         },
         {
             "name": "translateX=-8@itemFocus",
@@ -299151,7 +299151,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-translate-x-8"
+            "expected": "group-fl-focus-visible-within/item:-translate-x-8"
         },
         {
             "name": "translateX=-6@itemFocus",
@@ -299162,7 +299162,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-translate-x-6"
+            "expected": "group-fl-focus-visible-within/item:-translate-x-6"
         },
         {
             "name": "translateX=-4@itemFocus",
@@ -299173,7 +299173,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-translate-x-4"
+            "expected": "group-fl-focus-visible-within/item:-translate-x-4"
         },
         {
             "name": "translateX=-3@itemFocus",
@@ -299184,7 +299184,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-translate-x-3"
+            "expected": "group-fl-focus-visible-within/item:-translate-x-3"
         },
         {
             "name": "translateX=-2@itemFocus",
@@ -299195,7 +299195,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-translate-x-2"
+            "expected": "group-fl-focus-visible-within/item:-translate-x-2"
         },
         {
             "name": "translateX=-1@itemFocus",
@@ -299206,7 +299206,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-translate-x-1"
+            "expected": "group-fl-focus-visible-within/item:-translate-x-1"
         },
         {
             "name": "translateX=-0.5@itemFocus",
@@ -299217,7 +299217,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-translate-x-0.5"
+            "expected": "group-fl-focus-visible-within/item:-translate-x-0.5"
         },
         {
             "name": "translateX=-px@itemFocus",
@@ -299228,7 +299228,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-translate-x-px"
+            "expected": "group-fl-focus-visible-within/item:-translate-x-px"
         },
         {
             "name": "translateX=0@itemFocus",
@@ -299239,7 +299239,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:translate-x-0"
+            "expected": "group-fl-focus-visible-within/item:translate-x-0"
         },
         {
             "name": "translateX=px@itemFocus",
@@ -299250,7 +299250,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:translate-x-px"
+            "expected": "group-fl-focus-visible-within/item:translate-x-px"
         },
         {
             "name": "translateX=0.5@itemFocus",
@@ -299261,7 +299261,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:translate-x-0.5"
+            "expected": "group-fl-focus-visible-within/item:translate-x-0.5"
         },
         {
             "name": "translateX=1@itemFocus",
@@ -299272,7 +299272,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:translate-x-1"
+            "expected": "group-fl-focus-visible-within/item:translate-x-1"
         },
         {
             "name": "translateX=2@itemFocus",
@@ -299283,7 +299283,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:translate-x-2"
+            "expected": "group-fl-focus-visible-within/item:translate-x-2"
         },
         {
             "name": "translateX=3@itemFocus",
@@ -299294,7 +299294,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:translate-x-3"
+            "expected": "group-fl-focus-visible-within/item:translate-x-3"
         },
         {
             "name": "translateX=4@itemFocus",
@@ -299305,7 +299305,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:translate-x-4"
+            "expected": "group-fl-focus-visible-within/item:translate-x-4"
         },
         {
             "name": "translateX=6@itemFocus",
@@ -299316,7 +299316,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:translate-x-6"
+            "expected": "group-fl-focus-visible-within/item:translate-x-6"
         },
         {
             "name": "translateX=8@itemFocus",
@@ -299327,7 +299327,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:translate-x-8"
+            "expected": "group-fl-focus-visible-within/item:translate-x-8"
         },
         {
             "name": "translateX=12@itemFocus",
@@ -299338,7 +299338,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:translate-x-12"
+            "expected": "group-fl-focus-visible-within/item:translate-x-12"
         },
         {
             "name": "translateX=16@itemFocus",
@@ -299349,7 +299349,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:translate-x-16"
+            "expected": "group-fl-focus-visible-within/item:translate-x-16"
         },
         {
             "name": "translateX=1/2@itemFocus",
@@ -299360,7 +299360,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:translate-x-1/2"
+            "expected": "group-fl-focus-visible-within/item:translate-x-1/2"
         },
         {
             "name": "translateX=full@itemFocus",
@@ -299371,7 +299371,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:translate-x-full"
+            "expected": "group-fl-focus-visible-within/item:translate-x-full"
         },
         {
             "name": "translateX=-full@styleFocus",
@@ -306257,7 +306257,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-translate-y-full"
+            "expected": "group-fl-focus-visible-within/item:-translate-y-full"
         },
         {
             "name": "translateY=-1/2@itemFocus",
@@ -306268,7 +306268,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-translate-y-1/2"
+            "expected": "group-fl-focus-visible-within/item:-translate-y-1/2"
         },
         {
             "name": "translateY=-16@itemFocus",
@@ -306279,7 +306279,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-translate-y-16"
+            "expected": "group-fl-focus-visible-within/item:-translate-y-16"
         },
         {
             "name": "translateY=-12@itemFocus",
@@ -306290,7 +306290,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-translate-y-12"
+            "expected": "group-fl-focus-visible-within/item:-translate-y-12"
         },
         {
             "name": "translateY=-8@itemFocus",
@@ -306301,7 +306301,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-translate-y-8"
+            "expected": "group-fl-focus-visible-within/item:-translate-y-8"
         },
         {
             "name": "translateY=-6@itemFocus",
@@ -306312,7 +306312,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-translate-y-6"
+            "expected": "group-fl-focus-visible-within/item:-translate-y-6"
         },
         {
             "name": "translateY=-4@itemFocus",
@@ -306323,7 +306323,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-translate-y-4"
+            "expected": "group-fl-focus-visible-within/item:-translate-y-4"
         },
         {
             "name": "translateY=-3@itemFocus",
@@ -306334,7 +306334,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-translate-y-3"
+            "expected": "group-fl-focus-visible-within/item:-translate-y-3"
         },
         {
             "name": "translateY=-2@itemFocus",
@@ -306345,7 +306345,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-translate-y-2"
+            "expected": "group-fl-focus-visible-within/item:-translate-y-2"
         },
         {
             "name": "translateY=-1@itemFocus",
@@ -306356,7 +306356,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-translate-y-1"
+            "expected": "group-fl-focus-visible-within/item:-translate-y-1"
         },
         {
             "name": "translateY=-0.5@itemFocus",
@@ -306367,7 +306367,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-translate-y-0.5"
+            "expected": "group-fl-focus-visible-within/item:-translate-y-0.5"
         },
         {
             "name": "translateY=-px@itemFocus",
@@ -306378,7 +306378,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-translate-y-px"
+            "expected": "group-fl-focus-visible-within/item:-translate-y-px"
         },
         {
             "name": "translateY=0@itemFocus",
@@ -306389,7 +306389,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:translate-y-0"
+            "expected": "group-fl-focus-visible-within/item:translate-y-0"
         },
         {
             "name": "translateY=px@itemFocus",
@@ -306400,7 +306400,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:translate-y-px"
+            "expected": "group-fl-focus-visible-within/item:translate-y-px"
         },
         {
             "name": "translateY=0.5@itemFocus",
@@ -306411,7 +306411,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:translate-y-0.5"
+            "expected": "group-fl-focus-visible-within/item:translate-y-0.5"
         },
         {
             "name": "translateY=1@itemFocus",
@@ -306422,7 +306422,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:translate-y-1"
+            "expected": "group-fl-focus-visible-within/item:translate-y-1"
         },
         {
             "name": "translateY=2@itemFocus",
@@ -306433,7 +306433,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:translate-y-2"
+            "expected": "group-fl-focus-visible-within/item:translate-y-2"
         },
         {
             "name": "translateY=3@itemFocus",
@@ -306444,7 +306444,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:translate-y-3"
+            "expected": "group-fl-focus-visible-within/item:translate-y-3"
         },
         {
             "name": "translateY=4@itemFocus",
@@ -306455,7 +306455,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:translate-y-4"
+            "expected": "group-fl-focus-visible-within/item:translate-y-4"
         },
         {
             "name": "translateY=6@itemFocus",
@@ -306466,7 +306466,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:translate-y-6"
+            "expected": "group-fl-focus-visible-within/item:translate-y-6"
         },
         {
             "name": "translateY=8@itemFocus",
@@ -306477,7 +306477,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:translate-y-8"
+            "expected": "group-fl-focus-visible-within/item:translate-y-8"
         },
         {
             "name": "translateY=12@itemFocus",
@@ -306488,7 +306488,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:translate-y-12"
+            "expected": "group-fl-focus-visible-within/item:translate-y-12"
         },
         {
             "name": "translateY=16@itemFocus",
@@ -306499,7 +306499,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:translate-y-16"
+            "expected": "group-fl-focus-visible-within/item:translate-y-16"
         },
         {
             "name": "translateY=1/2@itemFocus",
@@ -306510,7 +306510,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:translate-y-1/2"
+            "expected": "group-fl-focus-visible-within/item:translate-y-1/2"
         },
         {
             "name": "translateY=full@itemFocus",
@@ -306521,7 +306521,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:translate-y-full"
+            "expected": "group-fl-focus-visible-within/item:translate-y-full"
         },
         {
             "name": "translateY=-full@styleFocus",
@@ -311394,7 +311394,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-skew-x-12"
+            "expected": "group-fl-focus-visible-within/item:-skew-x-12"
         },
         {
             "name": "skewX=-6@itemFocus",
@@ -311405,7 +311405,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-skew-x-6"
+            "expected": "group-fl-focus-visible-within/item:-skew-x-6"
         },
         {
             "name": "skewX=-3@itemFocus",
@@ -311416,7 +311416,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-skew-x-3"
+            "expected": "group-fl-focus-visible-within/item:-skew-x-3"
         },
         {
             "name": "skewX=0@itemFocus",
@@ -311427,7 +311427,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:skew-x-0"
+            "expected": "group-fl-focus-visible-within/item:skew-x-0"
         },
         {
             "name": "skewX=3@itemFocus",
@@ -311438,7 +311438,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:skew-x-3"
+            "expected": "group-fl-focus-visible-within/item:skew-x-3"
         },
         {
             "name": "skewX=6@itemFocus",
@@ -311449,7 +311449,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:skew-x-6"
+            "expected": "group-fl-focus-visible-within/item:skew-x-6"
         },
         {
             "name": "skewX=12@itemFocus",
@@ -311460,7 +311460,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:skew-x-12"
+            "expected": "group-fl-focus-visible-within/item:skew-x-12"
         },
         {
             "name": "skewX=-12@styleFocus",
@@ -313088,7 +313088,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-skew-y-12"
+            "expected": "group-fl-focus-visible-within/item:-skew-y-12"
         },
         {
             "name": "skewY=-6@itemFocus",
@@ -313099,7 +313099,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-skew-y-6"
+            "expected": "group-fl-focus-visible-within/item:-skew-y-6"
         },
         {
             "name": "skewY=-3@itemFocus",
@@ -313110,7 +313110,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:-skew-y-3"
+            "expected": "group-fl-focus-visible-within/item:-skew-y-3"
         },
         {
             "name": "skewY=0@itemFocus",
@@ -313121,7 +313121,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:skew-y-0"
+            "expected": "group-fl-focus-visible-within/item:skew-y-0"
         },
         {
             "name": "skewY=3@itemFocus",
@@ -313132,7 +313132,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:skew-y-3"
+            "expected": "group-fl-focus-visible-within/item:skew-y-3"
         },
         {
             "name": "skewY=6@itemFocus",
@@ -313143,7 +313143,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:skew-y-6"
+            "expected": "group-fl-focus-visible-within/item:skew-y-6"
         },
         {
             "name": "skewY=12@itemFocus",
@@ -313154,7 +313154,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:skew-y-12"
+            "expected": "group-fl-focus-visible-within/item:skew-y-12"
         },
         {
             "name": "skewY=-12@styleFocus",
@@ -317026,7 +317026,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-current"
+            "expected": "group-fl-focus-visible-within/item:fill-current"
         },
         {
             "name": "svgFill=none@itemFocus",
@@ -317037,7 +317037,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-none"
+            "expected": "group-fl-focus-visible-within/item:fill-none"
         },
         {
             "name": "svgFill=white@itemFocus",
@@ -317048,7 +317048,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-white"
+            "expected": "group-fl-focus-visible-within/item:fill-white"
         },
         {
             "name": "svgFill=primary-50@itemFocus",
@@ -317059,7 +317059,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-primary-50)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-primary-50)]"
         },
         {
             "name": "svgFill=primary-100@itemFocus",
@@ -317070,7 +317070,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-primary-100)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-primary-100)]"
         },
         {
             "name": "svgFill=primary-200@itemFocus",
@@ -317081,7 +317081,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-primary-200)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-primary-200)]"
         },
         {
             "name": "svgFill=primary-300@itemFocus",
@@ -317092,7 +317092,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-primary-300)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-primary-300)]"
         },
         {
             "name": "svgFill=primary-400@itemFocus",
@@ -317103,7 +317103,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-primary-400)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-primary-400)]"
         },
         {
             "name": "svgFill=primary-500@itemFocus",
@@ -317114,7 +317114,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-primary-500)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-primary-500)]"
         },
         {
             "name": "svgFill=primary-600@itemFocus",
@@ -317125,7 +317125,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-primary-600)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-primary-600)]"
         },
         {
             "name": "svgFill=primary-700@itemFocus",
@@ -317136,7 +317136,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-primary-700)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-primary-700)]"
         },
         {
             "name": "svgFill=primary-800@itemFocus",
@@ -317147,7 +317147,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-primary-800)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-primary-800)]"
         },
         {
             "name": "svgFill=primary-900@itemFocus",
@@ -317158,7 +317158,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-primary-900)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-primary-900)]"
         },
         {
             "name": "svgFill=secondary-50@itemFocus",
@@ -317169,7 +317169,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-secondary-50)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-secondary-50)]"
         },
         {
             "name": "svgFill=secondary-100@itemFocus",
@@ -317180,7 +317180,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-secondary-100)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-secondary-100)]"
         },
         {
             "name": "svgFill=secondary-200@itemFocus",
@@ -317191,7 +317191,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-secondary-200)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-secondary-200)]"
         },
         {
             "name": "svgFill=secondary-300@itemFocus",
@@ -317202,7 +317202,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-secondary-300)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-secondary-300)]"
         },
         {
             "name": "svgFill=secondary-400@itemFocus",
@@ -317213,7 +317213,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-secondary-400)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-secondary-400)]"
         },
         {
             "name": "svgFill=secondary-500@itemFocus",
@@ -317224,7 +317224,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-secondary-500)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-secondary-500)]"
         },
         {
             "name": "svgFill=secondary-600@itemFocus",
@@ -317235,7 +317235,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-secondary-600)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-secondary-600)]"
         },
         {
             "name": "svgFill=secondary-700@itemFocus",
@@ -317246,7 +317246,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-secondary-700)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-secondary-700)]"
         },
         {
             "name": "svgFill=secondary-800@itemFocus",
@@ -317257,7 +317257,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-secondary-800)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-secondary-800)]"
         },
         {
             "name": "svgFill=secondary-900@itemFocus",
@@ -317268,7 +317268,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-secondary-900)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-secondary-900)]"
         },
         {
             "name": "svgFill=neutral-50@itemFocus",
@@ -317279,7 +317279,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-neutral-50)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-neutral-50)]"
         },
         {
             "name": "svgFill=neutral-100@itemFocus",
@@ -317290,7 +317290,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-neutral-100)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-neutral-100)]"
         },
         {
             "name": "svgFill=neutral-200@itemFocus",
@@ -317301,7 +317301,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-neutral-200)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-neutral-200)]"
         },
         {
             "name": "svgFill=neutral-300@itemFocus",
@@ -317312,7 +317312,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-neutral-300)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-neutral-300)]"
         },
         {
             "name": "svgFill=neutral-400@itemFocus",
@@ -317323,7 +317323,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-neutral-400)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-neutral-400)]"
         },
         {
             "name": "svgFill=neutral-500@itemFocus",
@@ -317334,7 +317334,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-neutral-500)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-neutral-500)]"
         },
         {
             "name": "svgFill=neutral-600@itemFocus",
@@ -317345,7 +317345,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-neutral-600)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-neutral-600)]"
         },
         {
             "name": "svgFill=neutral-700@itemFocus",
@@ -317356,7 +317356,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-neutral-700)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-neutral-700)]"
         },
         {
             "name": "svgFill=neutral-800@itemFocus",
@@ -317367,7 +317367,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-neutral-800)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-neutral-800)]"
         },
         {
             "name": "svgFill=neutral-900@itemFocus",
@@ -317378,7 +317378,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-neutral-900)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-neutral-900)]"
         },
         {
             "name": "svgFill=ink-strong@itemFocus",
@@ -317389,7 +317389,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-ink-strong)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-ink-strong)]"
         },
         {
             "name": "svgFill=ink@itemFocus",
@@ -317400,7 +317400,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-ink)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-ink)]"
         },
         {
             "name": "svgFill=ink-body@itemFocus",
@@ -317411,7 +317411,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-ink-body)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-ink-body)]"
         },
         {
             "name": "svgFill=ink-soft@itemFocus",
@@ -317422,7 +317422,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-ink-soft)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-ink-soft)]"
         },
         {
             "name": "svgFill=ink-muted@itemFocus",
@@ -317433,7 +317433,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-ink-muted)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-ink-muted)]"
         },
         {
             "name": "svgFill=ink-accent@itemFocus",
@@ -317444,7 +317444,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-ink-accent)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-ink-accent)]"
         },
         {
             "name": "svgFill=ink-accent-strong@itemFocus",
@@ -317455,7 +317455,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-[var(--fl-ink-accent-strong)]"
+            "expected": "group-fl-focus-visible-within/item:fill-[var(--fl-ink-accent-strong)]"
         },
         {
             "name": "svgFill=black@itemFocus",
@@ -317466,7 +317466,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fill-black"
+            "expected": "group-fl-focus-visible-within/item:fill-black"
         },
         {
             "name": "svgFill=current@styleFocus",
@@ -326948,7 +326948,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-current"
+            "expected": "group-fl-focus-visible-within/item:stroke-current"
         },
         {
             "name": "svgStroke=none@itemFocus",
@@ -326959,7 +326959,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-none"
+            "expected": "group-fl-focus-visible-within/item:stroke-none"
         },
         {
             "name": "svgStroke=white@itemFocus",
@@ -326970,7 +326970,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-white"
+            "expected": "group-fl-focus-visible-within/item:stroke-white"
         },
         {
             "name": "svgStroke=primary-50@itemFocus",
@@ -326981,7 +326981,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-primary-50)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-primary-50)]"
         },
         {
             "name": "svgStroke=primary-100@itemFocus",
@@ -326992,7 +326992,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-primary-100)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-primary-100)]"
         },
         {
             "name": "svgStroke=primary-200@itemFocus",
@@ -327003,7 +327003,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-primary-200)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-primary-200)]"
         },
         {
             "name": "svgStroke=primary-300@itemFocus",
@@ -327014,7 +327014,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-primary-300)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-primary-300)]"
         },
         {
             "name": "svgStroke=primary-400@itemFocus",
@@ -327025,7 +327025,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-primary-400)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-primary-400)]"
         },
         {
             "name": "svgStroke=primary-500@itemFocus",
@@ -327036,7 +327036,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-primary-500)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-primary-500)]"
         },
         {
             "name": "svgStroke=primary-600@itemFocus",
@@ -327047,7 +327047,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-primary-600)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-primary-600)]"
         },
         {
             "name": "svgStroke=primary-700@itemFocus",
@@ -327058,7 +327058,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-primary-700)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-primary-700)]"
         },
         {
             "name": "svgStroke=primary-800@itemFocus",
@@ -327069,7 +327069,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-primary-800)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-primary-800)]"
         },
         {
             "name": "svgStroke=primary-900@itemFocus",
@@ -327080,7 +327080,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-primary-900)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-primary-900)]"
         },
         {
             "name": "svgStroke=secondary-50@itemFocus",
@@ -327091,7 +327091,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-secondary-50)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-secondary-50)]"
         },
         {
             "name": "svgStroke=secondary-100@itemFocus",
@@ -327102,7 +327102,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-secondary-100)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-secondary-100)]"
         },
         {
             "name": "svgStroke=secondary-200@itemFocus",
@@ -327113,7 +327113,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-secondary-200)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-secondary-200)]"
         },
         {
             "name": "svgStroke=secondary-300@itemFocus",
@@ -327124,7 +327124,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-secondary-300)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-secondary-300)]"
         },
         {
             "name": "svgStroke=secondary-400@itemFocus",
@@ -327135,7 +327135,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-secondary-400)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-secondary-400)]"
         },
         {
             "name": "svgStroke=secondary-500@itemFocus",
@@ -327146,7 +327146,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-secondary-500)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-secondary-500)]"
         },
         {
             "name": "svgStroke=secondary-600@itemFocus",
@@ -327157,7 +327157,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-secondary-600)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-secondary-600)]"
         },
         {
             "name": "svgStroke=secondary-700@itemFocus",
@@ -327168,7 +327168,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-secondary-700)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-secondary-700)]"
         },
         {
             "name": "svgStroke=secondary-800@itemFocus",
@@ -327179,7 +327179,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-secondary-800)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-secondary-800)]"
         },
         {
             "name": "svgStroke=secondary-900@itemFocus",
@@ -327190,7 +327190,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-secondary-900)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-secondary-900)]"
         },
         {
             "name": "svgStroke=neutral-50@itemFocus",
@@ -327201,7 +327201,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-neutral-50)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-neutral-50)]"
         },
         {
             "name": "svgStroke=neutral-100@itemFocus",
@@ -327212,7 +327212,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-neutral-100)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-neutral-100)]"
         },
         {
             "name": "svgStroke=neutral-200@itemFocus",
@@ -327223,7 +327223,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-neutral-200)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-neutral-200)]"
         },
         {
             "name": "svgStroke=neutral-300@itemFocus",
@@ -327234,7 +327234,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-neutral-300)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-neutral-300)]"
         },
         {
             "name": "svgStroke=neutral-400@itemFocus",
@@ -327245,7 +327245,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-neutral-400)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-neutral-400)]"
         },
         {
             "name": "svgStroke=neutral-500@itemFocus",
@@ -327256,7 +327256,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-neutral-500)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-neutral-500)]"
         },
         {
             "name": "svgStroke=neutral-600@itemFocus",
@@ -327267,7 +327267,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-neutral-600)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-neutral-600)]"
         },
         {
             "name": "svgStroke=neutral-700@itemFocus",
@@ -327278,7 +327278,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-neutral-700)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-neutral-700)]"
         },
         {
             "name": "svgStroke=neutral-800@itemFocus",
@@ -327289,7 +327289,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-neutral-800)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-neutral-800)]"
         },
         {
             "name": "svgStroke=neutral-900@itemFocus",
@@ -327300,7 +327300,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-neutral-900)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-neutral-900)]"
         },
         {
             "name": "svgStroke=ink-strong@itemFocus",
@@ -327311,7 +327311,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-ink-strong)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-ink-strong)]"
         },
         {
             "name": "svgStroke=ink@itemFocus",
@@ -327322,7 +327322,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-ink)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-ink)]"
         },
         {
             "name": "svgStroke=ink-body@itemFocus",
@@ -327333,7 +327333,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-ink-body)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-ink-body)]"
         },
         {
             "name": "svgStroke=ink-soft@itemFocus",
@@ -327344,7 +327344,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-ink-soft)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-ink-soft)]"
         },
         {
             "name": "svgStroke=ink-muted@itemFocus",
@@ -327355,7 +327355,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-ink-muted)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-ink-muted)]"
         },
         {
             "name": "svgStroke=ink-accent@itemFocus",
@@ -327366,7 +327366,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-ink-accent)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-ink-accent)]"
         },
         {
             "name": "svgStroke=ink-accent-strong@itemFocus",
@@ -327377,7 +327377,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-[var(--fl-ink-accent-strong)]"
+            "expected": "group-fl-focus-visible-within/item:stroke-[var(--fl-ink-accent-strong)]"
         },
         {
             "name": "svgStroke=black@itemFocus",
@@ -327388,7 +327388,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:stroke-black"
+            "expected": "group-fl-focus-visible-within/item:stroke-black"
         },
         {
             "name": "svgStroke=current@styleFocus",
@@ -335352,7 +335352,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fl-motion-none"
+            "expected": "group-fl-focus-visible-within/item:fl-motion-none"
         },
         {
             "name": "motion=fade-in@itemFocus",
@@ -335363,7 +335363,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fl-motion-fade-in"
+            "expected": "group-fl-focus-visible-within/item:fl-motion-fade-in"
         },
         {
             "name": "motion=rise@itemFocus",
@@ -335374,7 +335374,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fl-motion-rise"
+            "expected": "group-fl-focus-visible-within/item:fl-motion-rise"
         },
         {
             "name": "motion=drop@itemFocus",
@@ -335385,7 +335385,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fl-motion-drop"
+            "expected": "group-fl-focus-visible-within/item:fl-motion-drop"
         },
         {
             "name": "motion=slide-in-left@itemFocus",
@@ -335396,7 +335396,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fl-motion-slide-in-left"
+            "expected": "group-fl-focus-visible-within/item:fl-motion-slide-in-left"
         },
         {
             "name": "motion=slide-in-right@itemFocus",
@@ -335407,7 +335407,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fl-motion-slide-in-right"
+            "expected": "group-fl-focus-visible-within/item:fl-motion-slide-in-right"
         },
         {
             "name": "motion=pop@itemFocus",
@@ -335418,7 +335418,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fl-motion-pop"
+            "expected": "group-fl-focus-visible-within/item:fl-motion-pop"
         },
         {
             "name": "motion=zoom-out@itemFocus",
@@ -335429,7 +335429,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fl-motion-zoom-out"
+            "expected": "group-fl-focus-visible-within/item:fl-motion-zoom-out"
         },
         {
             "name": "motion=blur-in@itemFocus",
@@ -335440,7 +335440,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fl-motion-blur-in"
+            "expected": "group-fl-focus-visible-within/item:fl-motion-blur-in"
         },
         {
             "name": "motion=reveal-up@itemFocus",
@@ -335451,7 +335451,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fl-motion-reveal-up"
+            "expected": "group-fl-focus-visible-within/item:fl-motion-reveal-up"
         },
         {
             "name": "motion=typing@itemFocus",
@@ -335462,7 +335462,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fl-motion-typing"
+            "expected": "group-fl-focus-visible-within/item:fl-motion-typing"
         },
         {
             "name": "motion=wiggle@itemFocus",
@@ -335473,7 +335473,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fl-motion-wiggle"
+            "expected": "group-fl-focus-visible-within/item:fl-motion-wiggle"
         },
         {
             "name": "motion=shake@itemFocus",
@@ -335484,7 +335484,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fl-motion-shake"
+            "expected": "group-fl-focus-visible-within/item:fl-motion-shake"
         },
         {
             "name": "motion=bounce@itemFocus",
@@ -335495,7 +335495,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fl-motion-bounce"
+            "expected": "group-fl-focus-visible-within/item:fl-motion-bounce"
         },
         {
             "name": "motion=pulse@itemFocus",
@@ -335506,7 +335506,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fl-motion-pulse"
+            "expected": "group-fl-focus-visible-within/item:fl-motion-pulse"
         },
         {
             "name": "motion=float@itemFocus",
@@ -335517,7 +335517,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fl-motion-float"
+            "expected": "group-fl-focus-visible-within/item:fl-motion-float"
         },
         {
             "name": "motion=spin@itemFocus",
@@ -335528,7 +335528,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fl-motion-spin"
+            "expected": "group-fl-focus-visible-within/item:fl-motion-spin"
         },
         {
             "name": "motion=blink@itemFocus",
@@ -335539,7 +335539,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:fl-motion-blink"
+            "expected": "group-fl-focus-visible-within/item:fl-motion-blink"
         },
         {
             "name": "motion=none@styleFocus",
@@ -339861,7 +339861,7 @@
                     }
                 }
             },
-            "expected": "text-white group-focus-within/item:text-[var(--fl-primary-50)]"
+            "expected": "text-white group-fl-focus-visible-within/item:text-[var(--fl-primary-50)]"
         },
         {
             "name": "stateRefs: md:itemFocus puts the breakpoint before the state",
@@ -339892,7 +339892,7 @@
                     }
                 }
             },
-            "expected": "text-white md:group-focus-within/item:text-[var(--fl-primary-50)]"
+            "expected": "text-white md:group-fl-focus-visible-within/item:text-[var(--fl-primary-50)]"
         },
         {
             "name": "stateRefs: groupHover gives the preset's appearance under its prefix, without its other groups",
@@ -340945,7 +340945,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
         },
         {
             "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@styleFocus",
@@ -343715,7 +343715,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:inset-shadow-[0px_1px_0px_0px_var(--fl-navy),0px_-0.5px_0px_0px_var(--fl-navy)]"
+            "expected": "group-fl-focus-visible-within/item:inset-shadow-[0px_1px_0px_0px_var(--fl-navy),0px_-0.5px_0px_0px_var(--fl-navy)]"
         },
         {
             "name": "custom: stroke=0px_1px_0px_0px_var(--fl-navy),0px_-0.5px_0px_0px_var(--fl-navy)@styleFocus",
@@ -344008,7 +344008,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:shadow-[0px_-4px_20px_0px_#0000001a,inset_0px_2px_4px_0px_color-mix(in_srgb,var(--fl-navy)_50%,transparent)]"
+            "expected": "group-fl-focus-visible-within/item:shadow-[0px_-4px_20px_0px_#0000001a,inset_0px_2px_4px_0px_color-mix(in_srgb,var(--fl-navy)_50%,transparent)]"
         },
         {
             "name": "custom: boxShadow=0px_-4px_20px_0px_#0000001a,inset_0px_2px_4px_0px_color-mix(in_srgb,var(--fl-navy)_50%,transparent)@styleFocus",
@@ -344468,7 +344468,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:opacity-[15%]"
+            "expected": "group-fl-focus-visible-within/item:opacity-[15%]"
         },
         {
             "name": "custom: opacity=15%@styleFocus",
@@ -344816,7 +344816,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:blur-[547px]"
+            "expected": "group-fl-focus-visible-within/item:blur-[547px]"
         },
         {
             "name": "custom: blur=547px@styleFocus",
@@ -345098,7 +345098,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:backdrop-blur-[547px]"
+            "expected": "group-fl-focus-visible-within/item:backdrop-blur-[547px]"
         },
         {
             "name": "custom: backdropBlur=547px@styleFocus",
@@ -345449,7 +345449,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:translate-x-[-7px]"
+            "expected": "group-fl-focus-visible-within/item:translate-x-[-7px]"
         },
         {
             "name": "custom: translateX=-7px@styleFocus",
@@ -345775,7 +345775,7 @@
                     }
                 }
             },
-            "expected": "group-focus-within/item:translate-y-[-7px]"
+            "expected": "group-fl-focus-visible-within/item:translate-y-[-7px]"
         },
         {
             "name": "custom: translateY=-7px@styleFocus",

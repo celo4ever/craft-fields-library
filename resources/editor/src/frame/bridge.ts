@@ -69,7 +69,10 @@ export const RENDER_EVENT = 'fl:render';
  *  Tailwind's `group-*` variants compose these, so `group-hover/fl:` follows the forced hover too: `:is(:where(
  *  .group\/fl):is(:hover, [data-fl-force-hover]) *)`, and forcing the root that carries `group/fl` shows the
  *  component hover, as forcing a form field shows `group-focus-within/field:`. Focus inside's `has-focus-visible:`
- *  looks for a focus inside the box, so it is redefined on the box's own mark, which the bridge sets on the box. */
+ *  looks for a focus inside the box, so it is redefined on the box's own mark, which the bridge sets on the box. The
+ *  plugin's own variants (resources/css/variants.css), which the site's CSS declares and this build never reads, are
+ *  declared here with the same selector and the mark: Item focus's `group-fl-focus-visible-within/item:` follows the
+ *  item the bridge forces. */
 export const FORCE_ATTRS: Readonly<Record<Exclude<ForceKind, RuntimeForceKind> | 'starting', string>> = Object.freeze({
   hover: 'data-fl-force-hover',
   focus: 'data-fl-force-focus',
@@ -83,6 +86,7 @@ export const FORCE_CSS = [
   `@custom-variant focus-visible (&:is(:focus-visible, [${FORCE_ATTRS.focus}]));`,
   `@custom-variant focus-within (&:is(:focus-within, [${FORCE_ATTRS.focusWithin}]));`,
   `@custom-variant has-focus-visible (&:is(:has(:focus-visible), [${FORCE_ATTRS.focusWithin}]));`,
+  `@custom-variant fl-focus-visible-within (&:is(:focus-visible, :has(:focus-visible), [${FORCE_ATTRS.focusWithin}]));`,
   `@custom-variant disabled (&:is(:disabled, [${FORCE_ATTRS.disabled}]));`,
   `@custom-variant active (&:is(:active, [${FORCE_ATTRS.pressed}]));`,
   `@custom-variant starting { @starting-style { @slot; } &[${FORCE_ATTRS.starting}] { @slot; } }`,

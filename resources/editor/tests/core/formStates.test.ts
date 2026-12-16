@@ -26,7 +26,7 @@ describe('form states (PHP Registry::CONTROL_STATES, FIELD_STATES, ComponentDefi
     const at = registry.states.findIndex((state) => state.key === 'focus');
     expect(registry.states.slice(at, at + 9)).toEqual([
       { key: 'focus', prefix: 'focus-visible:', label: 'Focus' },
-      { key: 'itemFocus', prefix: 'group-focus-within/item:', label: 'Item focus' },
+      { key: 'itemFocus', prefix: 'group-fl-focus-visible-within/item:', label: 'Item focus' },
       { key: 'styleFocus', prefix: 'group-focus-visible/style:', label: 'Style focus' },
       { key: 'focusInside', prefix: 'has-focus-visible:', label: 'Focus inside' },
       { key: 'fieldFocus', prefix: 'group-focus-within/field:', label: 'Field focus' },

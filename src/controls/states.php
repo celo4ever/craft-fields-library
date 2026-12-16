@@ -23,7 +23,9 @@
 //
 // Item focus and Style focus are the keyboard's twins of Item hover and Style hover (the motion standard: every hover look
 // has a focus look of the same care): Item focus applies while the item around the node, or anything inside it, has the
-// focus (:focus-within, so a card whose link is focused shows its hover look, and an item that is itself the button too);
+// keyboard focus (the plugin's variant fl-focus-visible-within, resources/css/variants.css: :focus-visible on the item or
+// inside it, so a card whose link the keyboard reaches shows its hover look, and an item that is itself the button too;
+// the focus a click gives a link or a button in Chromium and Firefox would keep the look after the pointer has left);
 // Style focus while the button or link a style dresses has the keyboard focus (:focus-visible).
 //
 // Focus inside is the keyboard's twin of a hover look on a box no visitor focuses, such as a FAQ's item around its
@@ -58,7 +60,7 @@ return [
     ['key' => 'active', 'prefix' => 'data-active:', 'label' => 'Active'],
     ['key' => 'activeTab', 'prefix' => 'in-data-active:', 'label' => 'Inside the active tab'],
     ['key' => 'focus', 'prefix' => 'focus-visible:', 'label' => 'Focus'],
-    ['key' => 'itemFocus', 'prefix' => 'group-focus-within/item:', 'label' => 'Item focus'],
+    ['key' => 'itemFocus', 'prefix' => 'group-fl-focus-visible-within/item:', 'label' => 'Item focus'],
     ['key' => 'styleFocus', 'prefix' => 'group-focus-visible/style:', 'label' => 'Style focus'],
     ['key' => 'focusInside', 'prefix' => 'has-focus-visible:', 'label' => 'Focus inside'],
     ['key' => 'fieldFocus', 'prefix' => 'group-focus-within/field:', 'label' => 'Field focus'],

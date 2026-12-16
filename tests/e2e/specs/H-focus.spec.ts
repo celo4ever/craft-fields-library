@@ -7,7 +7,9 @@ import { expect, test, type Page } from '../test';
 // visitor reaches with the Tab key draws a solid outline of at least 2 px that it lacks at rest, which nothing around
 // it clips, and keeps it in forced colours (Windows' high contrast), which drop box shadows; a button style shrinks to
 // 97 % while pressed; and a box that holds such an element takes its hover look while the element inside it has the
-// keyboard focus (Focus inside), and not after a click on it once the pointer has left, read on a FAQ item. The presets are the files of the plugin the fixture site runs, rendered by
+// keyboard focus (Focus inside), and not after a click on it once the pointer has left, read on a FAQ item; a card's
+// element takes its item hover look while the card, or something in it, has the keyboard focus (Item focus), and not
+// after a click once the pointer has left, read on a Portfolio grid card. The presets are the files of the plugin the fixture site runs, rendered by
 // the CP's preview from a POST (the editor's own render, which writes nothing); a style they refer to (a button's) is
 // the stored one, so run it with that plugin's presets installed (presets/install between db.sh snapshot and restore),
 // as a site that updates gets them. A checkbox or a radio the forms plugin hides is read on the label that draws it,
@@ -246,4 +248,66 @@ test('a FAQ item drops its hover look once the pointer leaves, even with its que
   await item.locator('[data-fl-node="question"]').click();
   await page.mouse.move(0, 0);
   expect(await background()).toBe(rest);
+});
+
+/**
+ * @pre page is signed in to the CP.
+ * @post The shipped Portfolio grid is shown. Returns its first two cards, a link added to the first card's title (its
+ *       click does nothing), and a reader of a card's picture opacity once its transition is done. The shipped cards
+ *       hold nothing the keyboard reaches (their button is hidden), so the link stands for a card's title link (the
+ *       title lies over the card's lower part, so only a link in it takes a click there), and the second card is made
+ *       focusable itself, as a card that is its own link is; the page changes, nothing is saved.
+ */
+async function portfolioCards(page: Page) {
+  const grid = shipped().find((preset) => preset.component === 'entries' && preset.handle === 'portfolio-grid');
+  expect(grid).toBeDefined();
+  await servePreviews(page, [grid!]);
+  await page.goto(`${RENDER}entries/portfolio-grid`, { waitUntil: 'networkidle' });
+  const cards = page.locator('[data-fl-node="item"]');
+  await cards.first().evaluate((card) => {
+    const link = card.ownerDocument.createElement('a');
+    link.href = '#';
+    link.textContent = 'Open';
+    link.setAttribute('data-h-focus', 'link');
+    link.addEventListener('click', (event) => event.preventDefault());
+    card.querySelector('[data-fl-node="title"]')!.append(link);
+  });
+  await cards.nth(1).evaluate((card) => card.setAttribute('tabindex', '0'));
+  const opacity = async (card: number): Promise<string> => {
+    const picture = cards.nth(card).locator('[data-fl-node="image"]');
+    await picture.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
+    return picture.evaluate((el) => getComputedStyle(el).opacity);
+  };
+  return { cards, link: cards.first().locator('[data-h-focus="link"]'), opacity };
+}
+
+test('a card takes its hover look while a link in it, or the card itself, has the keyboard focus (Item focus)', async ({ page, browserName }) => {
+  const { cards, opacity } = await portfolioCards(page);
+  const rest = await opacity(0);
+  await cards.first().hover();
+  const hovered = await opacity(0);
+  await page.mouse.move(0, 0);
+  expect(hovered).not.toBe(rest);
+  expect(await opacity(0)).toBe(rest);
+  for (let i = 0; i < 10 && (await page.evaluate(() => document.activeElement?.getAttribute('data-h-focus'))) !== 'link'; i++) {
+    await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+  }
+  expect(await page.evaluate(() => document.activeElement?.getAttribute('data-h-focus'))).toBe('link');
+  expect(await opacity(0)).toBe(hovered);
+  await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+  expect(await cards.nth(1).evaluate((card) => card === document.activeElement)).toBe(true);
+  expect([await opacity(0), await opacity(1)]).toEqual([rest, hovered]);
+});
+
+// Chromium and Firefox focus a link or a focusable box a click presses, without :focus-visible; WebKit leaves the focus
+// where it was.
+test('a card drops its hover look once the pointer leaves, even with its link or itself focused by a click', async ({ page }) => {
+  const { cards, link, opacity } = await portfolioCards(page);
+  const rest = await opacity(0);
+  await link.click();
+  await page.mouse.move(0, 0);
+  expect(await opacity(0)).toBe(rest);
+  await cards.nth(1).click();
+  await page.mouse.move(0, 0);
+  expect(await opacity(1)).toBe(rest);
 });

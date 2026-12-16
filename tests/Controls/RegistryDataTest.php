@@ -986,7 +986,7 @@ it('declares breakpoints, states and system bundles as the contract specifies', 
         ['key' => 'active', 'prefix' => 'data-active:', 'label' => 'Active'],
         ['key' => 'activeTab', 'prefix' => 'in-data-active:', 'label' => 'Inside the active tab'],
         ['key' => 'focus', 'prefix' => 'focus-visible:', 'label' => 'Focus'],
-        ['key' => 'itemFocus', 'prefix' => 'group-focus-within/item:', 'label' => 'Item focus'],
+        ['key' => 'itemFocus', 'prefix' => 'group-fl-focus-visible-within/item:', 'label' => 'Item focus'],
         ['key' => 'styleFocus', 'prefix' => 'group-focus-visible/style:', 'label' => 'Style focus'],
         ['key' => 'focusInside', 'prefix' => 'has-focus-visible:', 'label' => 'Focus inside'],
         ['key' => 'fieldFocus', 'prefix' => 'group-focus-within/field:', 'label' => 'Field focus'],
@@ -1166,6 +1166,17 @@ it('rings a form option while the control the forms plugin renders before it, or
         ->and(Registry::takesControlState('optionFocus', 'form:option', 'label'))->toBeTrue()
         ->and(Registry::takesControlState('optionFocus', 'form:text', 'label'))->toBeFalse()
         ->and(Registry::takesControlState('optionFocus', 'form:control', 'input'))->toBeFalse();
+});
+
+it('gives every item hover its keyboard twin: Item focus, while the item itself or something inside it has the keyboard focus', function () {
+    $src = fl_rdt_sources();
+    $groups = $src['groups'];
+    $itemHover = array_keys(array_filter($groups, fn (array $d): bool => in_array('itemHover', $d['states'], true)));
+
+    expect(Registry::ITEM_FOCUS)->toBe('itemFocus')
+        ->and(array_column($src['states'], 'prefix', 'key')['itemFocus'])->toBe('group-fl-focus-visible-within/item:')
+        ->and(Registry::STATE_TIMING['itemFocus'])->toBe(['fast', 'brand-out'])
+        ->and(array_keys(array_filter($groups, fn (array $d): bool => in_array('itemFocus', $d['states'], true))))->toBe($itemHover);
 });
 
 it('gives every hover look its keyboard twin on a box that takes no focus: Focus inside, while something inside it has the keyboard focus', function () {
