@@ -4,7 +4,9 @@ import { expect, test, type Locator, type Page } from '../test';
 
 // Animations (docs/specs/ANIMATIONS.md, resources/runtime/HOOKS.md §20) on the fixture site's /fixture-animation: the study
 // artifact's palette scene pasted in a Content block's visual, its --struct on the Brand's primary-600, and Features cards
-// holding the same scene in its own colours, a dot of our own and an image. Each scene draws in a capsule of its own, plays
+// holding the same scene in its own colours, a dot of our own and an image, a Hero with the owner's Grow, then a Content
+// block on Card and a Features block on Split showcase with the palette scene, whose pause controls H-focus measures
+// (fixture-animation-pauses.php). Each scene draws in a capsule of its own, plays
 // with a pause control, stands still under reduced motion until played, and its field shows it in the entry editor.
 // READ-ONLY.
 
@@ -43,7 +45,7 @@ async function brandColor(page: Page, variable: string): Promise<string> {
 
 test('draws each pasted scene in a capsule of its own, a chosen colour by the Brand\'s variable and the others as pasted', async ({ page }) => {
   await page.goto('/fixture-animation');
-  await expect(hosts(page)).toHaveCount(5);
+  await expect(hosts(page)).toHaveCount(7);
   const [content, palette, pulse] = await hosts(page).all();
 
   expect(await content!.evaluate((node) => node.shadowRoot !== null)).toBe(true);

@@ -10,7 +10,8 @@
 // helper writes goes to the run's output folder (the config's outputDir, FL_E2E_OUTPUT, which the release suite points
 // outside the site's synced tree), never to a test-results path of its own. db.sh's restore writes back, from the
 // restored database, the files a write spec rewrites besides it: Project Config's, and the Brand's stylesheet that
-// loading a Brand writes.
+// loading a Brand writes. H-focus reads how much of a focus ring is cut with Verify's own cutIn(), so the browser suite
+// and the importer's check measure it one way.
 
 $specs = glob(__DIR__ . '/e2e/specs/*.spec.ts') ?: [];
 
@@ -54,4 +55,12 @@ it('has db.sh\'s restore write back Project Config\'s files, then the Brand\'s s
         'ddev craft project-config/write',
         'ddev craft fields-library/brand/export',
     ]);
+});
+
+it('has H-focus measure a ring\'s cut with Verify\'s cutIn(), and read no overflow of its own', function () {
+    $source = (string) file_get_contents(__DIR__ . '/e2e/specs/H-focus.spec.ts');
+
+    expect($source)->toContain("import { cutIn } from '../../../resources/figma/fidelity.js';")
+        ->and($source)->toContain('page.evaluate(cutIn, ')
+        ->and($source)->not->toMatch('/\.overflow[XY]?\b/');
 });
