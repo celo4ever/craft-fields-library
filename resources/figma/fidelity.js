@@ -955,16 +955,18 @@ export function cutIn({ selector } = {}, doc = document) {
  * @pre focused and rest are two shots of the same clip, {width, height, data} with data RGBA (an ImageData): the
  *      element with the keyboard's focus, then at rest; box is the element's box in the shots' pixels, {x, y, w, h,
  *      radii [tl, tr, br, bl], scale} with scale the shots' pixels per CSS px; ring the ring's colour as [r, g, b] (its
- *      outline's, else its box shadow's), or null; limits are RING_CONTRAST's.
+ *      outline's, else its box shadow's), or null; limits are RING_CONTRAST's; open {top, bottom} says which of the
+ *      shots' top and bottom edges is the screen's with more of the page past it (none by default).
  * @post Returns {sides: {top, right, bottom, left}, ok}: each side's share of positions along its middle (limits.middle
  *       of its length) where a ring pixel within limits.bandPx of the edge, inside or outside it and following the
  *       corner radius at that end, reads limits.ratio or more (WCAG relative luminance) as RING_CONTRAST says, rounded
- *       to hundredths, or null when the side is not in the shots; ok true when every side in the shots holds
- *       limits.share, null when none is. Self-contained.
- * @param {{focused: {width: number, height: number, data: ArrayLike<number>}, rest: {width: number, height: number, data: ArrayLike<number>}, box: {x: number, y: number, w: number, h: number, radii: number[], scale: number}, ring: number[] | null, limits: {ratio: number, share: number, middle: number, bandPx: number, nearPx: number, channel: number}}} args
+ *       to hundredths, or null when the side is not in the shots; a position whose band runs past an open edge is
+ *       not counted, since scrolling shows what lies there; ok true when every side in the shots holds limits.share,
+ *       null when none is. Self-contained.
+ * @param {{focused: {width: number, height: number, data: ArrayLike<number>}, rest: {width: number, height: number, data: ArrayLike<number>}, box: {x: number, y: number, w: number, h: number, radii: number[], scale: number}, ring: number[] | null, limits: {ratio: number, share: number, middle: number, bandPx: number, nearPx: number, channel: number}, open?: {top?: boolean, bottom?: boolean}}} args
  * @returns {{sides: {top: number | null, right: number | null, bottom: number | null, left: number | null}, ok: boolean | null}}
  */
-export function ringContrast({ focused, rest, box, ring, limits }) {
+export function ringContrast({ focused, rest, box, ring, limits, open = {} }) {
   const { width, height } = focused;
   const linear = (v) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
   const luminance = (data, k) => 0.2126 * linear(data[k]) + 0.7152 * linear(data[k + 1]) + 0.0722 * linear(data[k + 2]);
@@ -990,6 +992,7 @@ export function ringContrast({ focused, rest, box, ring, limits }) {
     return r - Math.sqrt(Math.max(0, r * r - d * d));
   };
   const inShot = ([px, py]) => px >= 0 && py >= 0 && px < width && py < height;
+  const past = ([, py]) => (open.top === true && py < 0) || (open.bottom === true && py >= height);
   // A pixel at depth k that reads: against itself at rest, or, painted in the ring's colour, against a pixel across
   // the edge within reach.
   const reads = (at, t, k) => {
@@ -1011,7 +1014,7 @@ export function ringContrast({ focused, rest, box, ring, limits }) {
     let held = 0;
     for (let t = Math.ceil(((1 - limits.middle) / 2) * L); t < ((1 + limits.middle) / 2) * L; t++) {
       const edge = inset(t, L, r0, r1);
-      if (!inShot(at(t, edge))) continue;
+      if (!inShot(at(t, edge)) || past(at(t, edge - band)) || past(at(t, edge + band))) continue;
       reached++;
       for (let k = -band; k <= band; k++) {
         if (reads(at, t, edge + k)) { held++; break; }

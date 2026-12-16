@@ -642,7 +642,7 @@ const LIGHT_ACCENT = '#a5b4fc'; // a dark ground's lighter accent: 5.7:1 on NAVY
 const element = { x: 24, y: 20, w: 120, h: 40 };
 const at = (b, r = 0) => ({ ...b, radii: [r, r, r, r], scale: 1 });
 const outside = (hex) => [{ from: 2, to: 4, hex }];
-const contrastOf = (rest, focused, box, ring = null) => ringContrast({ focused, rest, box, ring: ring === null ? null : rgb(ring), limits: RING_CONTRAST });
+const contrastOf = (rest, focused, box, ring = null, open = undefined) => ringContrast({ focused, rest, box, ring: ring === null ? null : rgb(ring), limits: RING_CONTRAST, open });
 
 describe('a focus ring\'s contrast on what it sits on (ringContrast)', () => {
   const navy = shot(168, 80, () => rgb(NAVY));
@@ -691,6 +691,16 @@ describe('a focus ring\'s contrast on what it sits on (ringContrast)', () => {
 
     expect(contrastOf(navy, ringed(navy, cut, 0, outside(LIGHT_ACCENT)), at(cut))).toEqual({ sides: { top: 1, right: 1, bottom: 1, left: null }, ok: true });
     expect(contrastOf(navy, navy, at({ x: 400, y: 400, w: 20, h: 20 }))).toEqual({ sides: { top: null, right: null, bottom: null, left: null }, ok: null });
+  });
+
+  it('leaves out a side whose ring runs past an edge of the shot where the page goes on, and fails it at the page\'s own end', () => {
+    // A box Tab left flush with the screen's bottom, or a box taller than the screen: its ring lies past the shot.
+    const low = { x: 24, y: 20, w: 120, h: 60 };
+    const high = { x: 24, y: 0, w: 120, h: 40 };
+
+    expect(contrastOf(navy, ringed(navy, low, 0, outside(LIGHT_ACCENT)), at(low), null, { bottom: true })).toEqual({ sides: { top: 1, right: 1, bottom: null, left: 1 }, ok: true });
+    expect(contrastOf(navy, ringed(navy, high, 0, outside(LIGHT_ACCENT)), at(high), null, { top: true })).toEqual({ sides: { top: null, right: 1, bottom: 1, left: 1 }, ok: true });
+    expect(contrastOf(navy, ringed(navy, low, 0, outside(LIGHT_ACCENT)), at(low))).toEqual({ sides: { top: 1, right: 1, bottom: 0, left: 1 }, ok: false });
   });
 
   it('holds a ring laid on a line of its own luminance, against the unchanged ground beside it', () => {
