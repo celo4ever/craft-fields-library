@@ -1,8 +1,6 @@
 <?php
 
 use celo4ever\fieldslibrary\brand\BrandFile;
-use celo4ever\fieldslibrary\brand\FigmaFoundations;
-use celo4ever\fieldslibrary\brand\FoundationsMerge;
 use celo4ever\fieldslibrary\brand\SavedBrands;
 use celo4ever\fieldslibrary\tests\Brand\Support\BrandHarness;
 
@@ -10,15 +8,6 @@ require_once __DIR__ . '/Support/brand-files.php';
 
 // The Brands a site keeps aside (docs/specs/P4-BRAND.md §9): the tokens of each one loaded from a Figma file tell a preset
 // waiting for its Brand (the style presets made from a design system's sets, its imports) from a preset that is wrong.
-
-// Pre:  $fileKey, $fileName and $system name a design system's Figma file
-// Post: returns a Brand file of this site's Brand loaded from that file (its named colour '<system>-ink')
-function fl_sb_file(string $fileKey, string $fileName, string $system): array
-{
-    $model = FoundationsMerge::firstLoad(BrandHarness::site()->brand->current(), FigmaFoundations::fromExport(fl_bf_export($fileKey, $fileName, '#123456', $system))['figma']);
-
-    return BrandFile::of($model, '2026-10-23T10:00:00Z', 'Craft Base');
-}
 
 describe('the saved Brands', function () {
     it('are read from the directory\'s JSON files, by name, leaving out what does not decode', function () {
@@ -55,5 +44,18 @@ describe('the saved Brands', function () {
             ->and(SavedBrands::reason($errors, ['button' => 'ilumnia-ink', 'label' => 'blue'], $inactive))->toBeNull()
             ->and(SavedBrands::reason($errors, ['button' => 'ilumnia-ink'], $inactive))->toBeNull()
             ->and(SavedBrands::reason([], [], $inactive))->toBeNull();
+    });
+
+    it('make one rule: the import\'s lock first, then the saved Brands\' tokens, the failures keyed by node or by settings path', function () {
+        $import = 'promo is imported from “Other” (OTHER).';
+        $saved = "its values are tokens of the Brand saved in ilumnia.json (“Ilumnia”, ILU), whose Figma file is not the active Brand's.";
+        $waiting = SavedBrands::waiting(static fn (string $component): ?string => $component === 'promo' ? $import : null, SavedBrands::inactiveTokens(['ilumnia.json' => fl_sb_file('ILU', 'Ilumnia', 'ilumnia')], 'AREA'));
+
+        expect($waiting('promo', [], []))->toBe($import)
+            ->and($waiting('promo', ['button' => 'x'], ['button' => 'blue']))->toBe($import)
+            ->and($waiting('badge', ['button' => 'x'], ['button' => 'ilumnia-ink']))->toBe($saved)
+            ->and($waiting('badge', ['settings.nodes.root.style.textColor' => 'x'], ['settings.nodes.root.style.textColor' => 'ilumnia-ink']))->toBe($saved)
+            ->and($waiting('badge', ['button' => 'x'], ['button' => 'blue']))->toBeNull()
+            ->and($waiting('badge', [], []))->toBeNull();
     });
 });

@@ -124,7 +124,7 @@ export function openOnPanel(pinia: Pinia, search: string): void {
  * @post Returns the mounted app: Pinia installed, the boot store initialized from the boot data, the
  *       preset loaded in the editor store, the element of the page's `?node=` selected (openOnNode()) and the panel
  *       on the tab of its `?panel=` (openOnPanel()), the
- *       boot's brandNotice, customNotice and contextNotice shown (an import whose Brand is not active, docs/specs/P4-BRAND.md §9;
+ *       boot's brandNotice, customNotice and contextNotice shown (a preset that waits for its Brand, docs/specs/P4-BRAND.md §9;
  *       a site template or a fork rendering the preset, docs/specs/P2-CONTRACTS.md §1.6; a page in the address that no
  *       longer holds the preset there, docs/specs/PAGE-TEMPLATES.md §4.4), the
  *       referenced style presets and, for an imported preset, its review on the import line (the panel's Review

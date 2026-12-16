@@ -4,19 +4,22 @@ namespace celo4ever\fieldslibrary\presets;
 
 /**
  * The result of validating preset settings or a whole preset: errors as [{path, code, message}],
- * the normalized settings when valid, and non-blocking warnings in the same shape.
+ * the normalized settings when valid, non-blocking warnings in the same shape, and the value the registry lacks where
+ * an error failed on one (a token of a Brand that is not active, or a wrong value: docs/specs/P4-BRAND.md §9).
  *
  * @internal
  */
 final class ValidationOutcome
 {
     // Pre:  $errors and $warnings are lists of ['path' => string, 'code' => string, 'message' => string];
-    //       $normalized is the normalized settings when $errors is empty, else null
+    //       $normalized is the normalized settings when $errors is empty, else null; $unknown maps an error's path to
+    //       the value key the registry lacks there
     // Post: the outcome holds the given values unchanged
     public function __construct(
         private readonly array $errors,
         private readonly ?array $normalized,
         private readonly array $warnings = [],
+        private readonly array $unknown = [],
     ) {
     }
 
@@ -27,11 +30,11 @@ final class ValidationOutcome
         return new self([], $normalized, $warnings);
     }
 
-    // Pre:  $errors is a non-empty list of error() entries
+    // Pre:  $errors is a non-empty list of error() entries; $unknown is as the constructor's
     // Post: returns a failing outcome with no normalized settings
-    public static function invalid(array $errors, array $warnings = []): self
+    public static function invalid(array $errors, array $warnings = [], array $unknown = []): self
     {
-        return new self($errors, null, $warnings);
+        return new self($errors, null, $warnings, $unknown);
     }
 
     // Pre:  none
@@ -77,19 +80,31 @@ final class ValidationOutcome
         return $this->warnings;
     }
 
+    // Pre:  none
+    // Post: returns error path => the value key the registry lacks, for every error that failed on an unknown value
+    public function unknownValues(): array
+    {
+        return $this->unknown;
+    }
+
     // Pre:  $prefix is a path segment such as 'settings' (no trailing dot); $except lists paths that are
     //       not under it (e.g. 'component', 'variant')
-    // Post: returns a copy whose error and warning paths are '<prefix>.<path>', or '<prefix>' for an empty
-    //       path, except for paths in $except, which are kept
+    // Post: returns a copy whose error and warning paths, and the unknown values' keys, are '<prefix>.<path>', or
+    //       '<prefix>' for an empty path, except for paths in $except, which are kept
     public function withPathPrefix(string $prefix, array $except = []): self
     {
+        $path = static fn (string $p): string => in_array($p, $except, true) ? $p : self::joinPath($prefix, $p);
         $prefixed = static fn (array $e) => [
-            'path' => in_array((string) ($e['path'] ?? ''), $except, true) ? (string) $e['path'] : self::joinPath($prefix, (string) ($e['path'] ?? '')),
+            'path' => $path((string) ($e['path'] ?? '')),
             'code' => (string) ($e['code'] ?? PresetManager::E_INVALID),
             'message' => (string) ($e['message'] ?? ''),
         ];
+        $unknown = [];
+        foreach ($this->unknown as $at => $value) {
+            $unknown[$path((string) $at)] = $value;
+        }
 
-        return new self(array_map($prefixed, $this->errors), $this->normalized, array_map($prefixed, $this->warnings));
+        return new self(array_map($prefixed, $this->errors), $this->normalized, array_map($prefixed, $this->warnings), $unknown);
     }
 
     // Pre:  none

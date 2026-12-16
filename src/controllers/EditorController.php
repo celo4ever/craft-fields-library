@@ -9,9 +9,9 @@ use Craft;
 use celo4ever\fieldslibrary\assetbundles\EditorAsset;
 use celo4ever\fieldslibrary\BaseFields;
 use celo4ever\fieldslibrary\render\Renderer;
-use celo4ever\fieldslibrary\brand\Brand;
 use celo4ever\fieldslibrary\customise\CraftCustomisations;
 use celo4ever\fieldslibrary\customise\Customisations;
+use celo4ever\fieldslibrary\css\SafelistBuilder;
 use celo4ever\fieldslibrary\figma\build\ImportCatalog;
 use celo4ever\fieldslibrary\figma\Rebuild;
 use celo4ever\fieldslibrary\line\Line;
@@ -111,7 +111,7 @@ class EditorController extends Controller
                 UrlHelper::cpUrl(PresetsCpController::IMPORTS_PREFIX),
                 $imports->fileKeys(),
                 self::lineOf($imports, $component, $import, Line::available()),
-                self::brandNotice($imports->brandInactive($component, Brand::service()->sourceFileKey())),
+                self::brandNotice(self::brandWaiting($uid)),
                 $import !== null && $boot['canEdit'] && Craft::$app->getUser()->getIsAdmin() ? self::formPlacement(Rebuild::craft(), $component, UrlHelper::cpUrl('utilities/migrations')) : null,
                 Customisations::notice(CraftCustomisations::current()[$component] ?? null, (string) $boot['preset']['variant']),
                 StructureBoot::of(
@@ -136,9 +136,10 @@ class EditorController extends Controller
     // Post: returns the editor page's data-boot payload: $boot with urls.imports and importedFrom
     //       ($fileKeys, a map), so the editor links every preset into its component's section, and line, the
     //       edited import's item on the import line (null for a library component or without the line), so its
-    //       panel's Review tab reads and writes it, brandNotice, the notice of an import whose Brand is not active
-    //       (null when it is), formPlacement, which the panel's «Form» section reads, and customNotice, what renders
-    //       the preset in the site's code instead of or around its component's own template (null when nothing does),
+    //       panel's Review tab reads and writes it, brandNotice, the notice of a preset that waits for its Brand
+    //       (null when it does not), formPlacement, which the panel's «Form» section reads, and customNotice, what
+    //       renders the preset in the site's code instead of or around its component's own template (null when nothing
+    //       does),
     //       structure, what Structure mode starts from (StructureBoot::of(), null where it is not offered), and
     //       styleOrigins, the Figma file of each style preset an import made (PresetsCpController::styleOrigins(), a map),
     //       which the style picker groups by, and context, the page the preview draws around the preset (context(), null
@@ -187,12 +188,23 @@ class EditorController extends Controller
         return $places === [] ? null : ['form' => $rebuild->formOf($component), 'places' => $places, 'migrationsUrl' => $migrationsUrl];
     }
 
-    // Pre:  $reason is why the edited import's Brand is not active (ImportCatalog::brandInactive()), or null
+    // Pre:  a running plugin
+    // Post: returns why stored preset $uid waits for its Brand, the rule css/export and presets/install follow
+    //       (Presets::brandWaiting()) asked with its nodes' compile errors; null when it does not wait or is gone
+    private static function brandWaiting(string $uid): ?string
+    {
+        $presets = BaseFields::presetsService();
+        $preset = $presets->getManager()->byUid($uid);
+
+        return $preset === null ? null : (new SafelistBuilder(BaseFields::instance()->service(Renderer::SERVICE_ID, Renderer::class)->getEngine()))->waiting($preset, $presets->brandWaiting());
+    }
+
+    // Pre:  $reason is why the edited preset waits for its Brand (brandWaiting()), or null
     // Post: returns the notice the editor opens with: what it means for the preset and how to bring its Brand back
-    //       (docs/specs/P4-BRAND.md §9); null when the Brand is the import's
+    //       (docs/specs/P4-BRAND.md §9); null when it does not wait
     public static function brandNotice(?string $reason): ?string
     {
-        return $reason === null ? null : "This import's Brand is not active: {$reason} It draws with the Brand's tokens of the names it uses, without any the Brand lacks (and a save is refused while it uses one), until its Figma file is loaded into the Brand (figma/foundations, or a Brand file of it on the Brand page).";
+        return $reason === null ? null : "This preset's Brand is not active: {$reason} It draws with the Brand's tokens of the names it uses, without any the Brand lacks (and a save is refused while it uses one), until its Brand is loaded again (a Brand file of it on the Brand page, or its Figma file through figma/foundations).";
     }
 
     // Pre:  $import is the Figma file component $component was imported from (ImportCatalog::importOf()), or null;

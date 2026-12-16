@@ -4,6 +4,7 @@ namespace celo4ever\fieldslibrary\css;
 
 use celo4ever\fieldslibrary\controls\Compiler;
 use celo4ever\fieldslibrary\presets\Preset;
+use celo4ever\fieldslibrary\render\NodeClasses;
 use celo4ever\fieldslibrary\render\RenderEngine;
 
 // Builds the Tailwind safelist of the v2 presets (P3-CONTRACTS §5.2): every token of every compiled node
@@ -40,14 +41,11 @@ final class SafelistBuilder
         $presetCount = 0;
         $nodeCount = 0;
         foreach ($presets as $preset) {
-            $definition = $library->get($preset->component);
-            if ($definition === null) {
+            $classes = $this->compile($preset);
+            if ($classes === null) {
                 $skipped[$preset->uid] = "unknown component {$preset->component}";
                 continue;
             }
-            $variant = $definition->hasVariant($preset->variant) ? $preset->variant : $definition->variantNames()[0];
-            $settings = $this->engine->canonical($definition, $variant, $preset->variant === $variant ? $preset->settings : [], $preset->uid . ':' . $variant);
-            $classes = $this->engine->nodeClasses($definition, $variant, $settings, false, $preset->uid . ':' . $variant);
             $tokens = [];
             foreach ($classes->ids() as $id) {
                 $nodeCount++;
@@ -78,6 +76,32 @@ final class SafelistBuilder
         sort($tokens, SORT_STRING);
 
         return ['tokens' => $tokens, 'presets' => $presetCount, 'nodes' => $nodeCount, 'skipped' => $skipped, 'errors' => $errors, 'inactive' => $inactiveOnes, 'byPreset' => $byPreset];
+    }
+
+    // Pre:  $waiting is the Brand's rule, as build()'s $inactive
+    // Post: returns why stored preset $preset waits for its Brand, the rule asked with its nodes' compile errors and
+    //       unknown values (none when every node compiles, so an import of another Figma file still says so), as the
+    //       editor opens it; null when it does not wait or its component is unknown
+    public function waiting(Preset $preset, \Closure $waiting): ?string
+    {
+        $classes = $this->compile($preset);
+
+        return $classes === null ? null : $waiting($preset->component, $classes->errors(), $classes->unknownValues());
+    }
+
+    // Pre:  none
+    // Post: returns $preset's nodes compiled exactly as the renderer compiles them, in its variant or, when its
+    //       component no longer has that one, the component's first with no settings; null for an unknown component
+    private function compile(Preset $preset): ?NodeClasses
+    {
+        $definition = $this->engine->library()->get($preset->component);
+        if ($definition === null) {
+            return null;
+        }
+        $variant = $definition->hasVariant($preset->variant) ? $preset->variant : $definition->variantNames()[0];
+        $settings = $this->engine->canonical($definition, $variant, $preset->variant === $variant ? $preset->settings : [], $preset->uid . ':' . $variant);
+
+        return $this->engine->nodeClasses($definition, $variant, $settings, false, $preset->uid . ':' . $variant);
     }
 
     // Pre:  $tokens is build()['tokens']

@@ -65,14 +65,15 @@ final class ManifestCatalog implements ComponentCatalog
 
     // Pre:  none
     // Post: returns SettingsValidator's outcome for $settings: its errors (paths relative to the settings
-    //       object, 'component'/'variant' for an unknown one), or its canonical settings
+    //       object, 'component'/'variant' for an unknown one) with the values the registry lacks, or its canonical
+    //       settings
     public function validate(string $component, string $variant, array $settings): ValidationOutcome
     {
         $result = $this->library()->validate($component, $variant, $settings);
 
         return $result->ok()
             ? ValidationOutcome::valid($result->normalized())
-            : ValidationOutcome::invalid($result->errors());
+            : ValidationOutcome::invalid($result->errors(), [], $result->unknownValues());
     }
 
     // Pre:  none

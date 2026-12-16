@@ -29,13 +29,18 @@ final class PackageValidator
 
     private const ENGINES = ['modules', 'sections', 'globals'];
 
+    /** @var array<string, string> Each preset file of the last check() that waits for its Brand => why. */
+    private array $waiting = [];
+
     // Pre:  $render, when given, renders a preset of the package in preview mode (its variant, its settings) and
-    //       throws when it cannot
+    //       throws when it cannot; $brandWaiting, when given, is the Brand's rule (SavedBrands::waiting()):
+    //       (component, errors, unknown values) => why a preset waits for its Brand, or null
     // Post: the validator checks against $registry, loading manifests with $loader
     public function __construct(
         private readonly Registry $registry,
         private readonly ManifestLoader $loader,
         private readonly ?\Closure $render = null,
+        private readonly ?\Closure $brandWaiting = null,
     ) {
     }
 
@@ -46,6 +51,7 @@ final class PackageValidator
     //       its own and nothing else
     public function check(string $dir, bool $presets = true, bool $contentModel = true): array
     {
+        $this->waiting = [];
         $dir = rtrim($dir, '/');
         $handle = basename($dir);
         $problems = [];
@@ -84,6 +90,14 @@ final class PackageValidator
         $problems = [...$problems, ...$this->structureProblems($dir)];
 
         return $presets ? [...$problems, ...$this->presetProblems($dir, $definition)] : $problems;
+    }
+
+    // Pre:  none
+    // Post: returns each preset file of the last check() whose settings failed only as the Brand's rule lets a preset
+    //       wait for its Brand => why, by file; those are no problems
+    public function waiting(): array
+    {
+        return $this->waiting;
     }
 
     // Pre:  $dir is a package folder
@@ -254,8 +268,9 @@ final class PackageValidator
     }
 
     // Pre:  $definition is the package's manifest
-    // Post: returns the problems of its presets: a file that does not read, settings that do not validate, a preset
-    //       that does not render in the preview
+    // Post: returns the problems of its presets: a file that does not read, settings that do not validate unless the
+    //       Brand's rule says the preset waits for its Brand (recorded in waiting() instead), a preset that does not
+    //       render in the preview
     private function presetProblems(string $dir, ComponentDefinition $definition): array
     {
         $problems = [];
@@ -268,6 +283,11 @@ final class PackageValidator
                 continue;
             }
             $result = SettingsValidator::validate($definition, (string) $entry['variant'], $entry['settings'], $this->registry);
+            $reason = $result->ok() || $this->brandWaiting === null ? null : ($this->brandWaiting)($definition->handle(), array_column($result->errors(), 'message', 'path'), $result->unknownValues());
+            if ($reason !== null) {
+                $this->waiting[$file] = $reason;
+                continue;
+            }
             if (!$result->ok()) {
                 foreach ($result->errors() as $error) {
                     $problems[] = self::problem("preset.{$error['code']}", $file, "settings.{$error['path']}", $error['message']);

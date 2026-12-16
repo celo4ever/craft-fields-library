@@ -220,6 +220,26 @@ foundations at a time (D11, `contract.foundations`).
   - The Imports table and the file's page mark it, with the way back (the Brand page).
   - Its preset editor opens with a notice. A save is refused, as for any value the registry does not have.
   - Loading the Brand of its file brings it back.
+- **A preset built on a saved Brand** (`brand\SavedBrands`, 2026-10-23; one rule since 2026-12-16, roadmap #381).
+  - **The rule.** A preset that is no import's but whose every failing value is a token of a Brand saved in
+    `fields-library/brands/`, loaded from another Figma file than the active Brand's, waits for that Brand too.
+    Examples: the style presets made from a design system's button and link sets, a detached import, or a package of
+    the site's own built on that Brand.
+    - A value no saved Brand has, and any other failure, stays an error.
+    - The lock still defines an import, and a detached package still validates against the active Brand: it waits
+      only for what a saved Brand holds.
+  - **One rule, one place.** `SavedBrands::waiting()` asks the import's lock first, whatever failed, then the saved
+    Brands' tokens; `Presets::brandWaiting()` wires it.
+  - **Every place that meets a preset's failures asks it:**
+    - `css/export` and the Brand page, on the stored presets' compile errors (`SafelistBuilder::build()`);
+    - `presets/install`, and an import's migration, on the shipped files' validation errors
+      (`PresetManager::install()`): each value the registry lacks comes from `ValidationOutcome::unknownValues()`,
+      by error path, so the errors keep their `{path, code, message}` shape;
+    - `components/validate`, which notes a waiting preset instead of counting it as a problem
+      (`PackageValidator::waiting()`);
+    - the preset editor's notice (`SafelistBuilder::waiting()`).
+  - **Not this rule:** `figma/detach` asks whether the import's own Brand is active, a precondition of detaching from
+    the lock's file, and keeps `ImportCatalog::brandInactive()`.
 
 ## 10. Text marks of the Brand's own (2026-11-12)
 

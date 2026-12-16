@@ -168,6 +168,14 @@ describe('errors', function () {
         ]);
     });
 
+    it('names, apart from its errors, the value the registry lacks wherever a group fails on one', function () {
+        $result = fl_svt_validate(['nodes' => ['title' => ['style' => ['shadow' => 'lg', 'textSize' => 'huge', 'textColor' => ['hover' => 'pink']]], 'note' => ['style' => ['paddingX' => 4]]]]);
+
+        expect($result->unknownValues())->toBe(['nodes.title.style.textSize' => 'huge', 'nodes.title.style.textColor.hover' => 'pink'])
+            ->and(array_unique(array_map(static fn (array $e): string => implode(' ', array_keys($e)), $result->errors())))->toBe(['path code message'])
+            ->and(fl_svt_validate([])->unknownValues())->toBe([]);
+    });
+
     it('allows ref only on styleRef nodes and bg only on background nodes', function () {
         expect(fl_svt_errors(['nodes' => [
             'panel' => ['ref' => FL_SVT_UID_A],

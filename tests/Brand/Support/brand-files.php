@@ -63,3 +63,12 @@ function fl_bf_area(BrandHarness $h): array
 
     return BrandFile::of($model, '2026-10-23T09:00:00Z', 'Area test');
 }
+
+// Pre:  $fileKey, $fileName and $system name a design system's Figma file
+// Post: returns a Brand file of this site's Brand loaded from that file (its named colour '<system>-ink')
+function fl_sb_file(string $fileKey, string $fileName, string $system): array
+{
+    $model = FoundationsMerge::firstLoad(BrandHarness::site()->brand->current(), FigmaFoundations::fromExport(fl_bf_export($fileKey, $fileName, '#123456', $system))['figma']);
+
+    return BrandFile::of($model, '2026-10-23T10:00:00Z', 'Craft Base');
+}
