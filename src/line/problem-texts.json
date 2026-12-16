@@ -164,6 +164,11 @@
         "fix": null,
         "warning": null
     },
+    "focus.contrast": {
+        "what": "An element's keyboard focus ring can't be seen on what it sits on: it changes the colours under it by less than 3:1 along too much of a side. The message gives the share of each side that does change by 3:1, where 90 % is needed, and names what the ring sits on.",
+        "fix": null,
+        "warning": null
+    },
     "focus.cut": {
         "what": "A box that clips what it holds, or the side of the screen, cuts off part of an element's keyboard focus ring. The message says by how much, and what cuts it.",
         "fix": null,

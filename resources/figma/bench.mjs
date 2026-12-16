@@ -24,7 +24,8 @@ export const PIXEL_SLACK = 0.5;
 //       item hover, per preset and with its phone menu open (means; the open menu's nodes, and those within
 //       tolerance, too),
 //       its look checks and those that hold (null for a report from before looks), its focus checks and those that
-//       hold (null for a report from before the focus walk),
+//       hold (null for a report from before the focus walk), its rings whose contrast was measured and those that hold
+//       (null for a report from before the measure),
 //       its range problems, its issues by severity and by module, and the engine it was shot in
 export function measure(fidelity, issues) {
   const count = (severity) => issues.filter((issue) => issue.severity === severity).length;
@@ -44,6 +45,8 @@ export function measure(fidelity, issues) {
     looksWithin: fidelity.looks?.within ?? null,
     focus: fidelity.focus?.checks ?? null,
     focusWithin: fidelity.focus?.within ?? null,
+    contrast: fidelity.contrast?.rings ?? null,
+    contrastWithin: fidelity.contrast?.within ?? null,
     rangeProblems: fidelity.range ? fidelity.range.reduce((sum, r) => sum + r.problems.length, 0) : null,
     issues: { info: count('info'), warning: count('warning'), error: count('error') },
     byModule: Object.fromEntries(MODULES.map((module) => [module, issues.filter((issue) => issue.code.startsWith(module + '.')).length])),
@@ -53,7 +56,8 @@ export function measure(fidelity, issues) {
 
 // Pre:  result is measure()'s row of this run; before the baseline's row of the fixture, or undefined for a new one
 // Post: returns {change, regressed}: the change in words ('new' for a new fixture), and whether the run regressed:
-//       fewer nodes within tolerance (the open menu's too), more look or focus checks off, more than PIXEL_SLACK % more
+//       fewer nodes within tolerance (the open menu's too), more look or focus checks off, more rings that cannot be
+//       seen on what they sit on, more than PIXEL_SLACK % more
 //       differing pixels in any measure, more range problems, more errors, or more contract issues than a baseline
 //       that counts them
 export function compare(result, before) {
@@ -74,6 +78,8 @@ export function compare(result, before) {
   const looks = looksOff(result) - looksOff(before);
   const focusOff = (row) => (row.focus ?? 0) - (row.focusWithin ?? 0);
   const focus = focusOff(result) - focusOff(before);
+  const contrastOff = (row) => (row.contrast ?? 0) - (row.contrastWithin ?? 0);
+  const contrast = contrastOff(result) - contrastOff(before);
   const range = delta(result.rangeProblems, before.rangeProblems);
   const errors = result.issues.error - before.issues.error;
   const contract = delta(result.byModule.contract, before.byModule?.contract);
@@ -82,11 +88,12 @@ export function compare(result, before) {
     + (menuNodes === 0 ? '' : `, ${signed(menuNodes)} menu nodes`)
     + (looks === 0 ? '' : `, ${signed(looks)} looks off`)
     + (focus === 0 ? '' : `, ${signed(focus)} focus off`)
+    + (contrast === 0 ? '' : `, ${signed(contrast)} rings unseen`)
     + Object.entries(moved).filter(([, d]) => d !== 0).map(([what, d]) => `, ${signed(d)} % ${what}`).join('')
     + (range === 0 ? '' : `, ${signed(range)} range problems`)
     + (errors === 0 ? '' : `, ${signed(errors)} errors`)
     + (contract === 0 ? '' : `, ${signed(contract)} contract issues`);
-  const regressed = nodes < 0 || menuNodes < 0 || looks > 0 || focus > 0 || pixels > PIXEL_SLACK || Object.values(moved).some((d) => d > PIXEL_SLACK) || range > 0 || errors > 0 || contract > 0;
+  const regressed = nodes < 0 || menuNodes < 0 || looks > 0 || focus > 0 || contrast > 0 || pixels > PIXEL_SLACK || Object.values(moved).some((d) => d > PIXEL_SLACK) || range > 0 || errors > 0 || contract > 0;
   if (regressed) {
     change += '  REGRESSION';
   }
@@ -96,7 +103,8 @@ export function compare(result, before) {
 
 // The fidelity targets (owner decision D13, 2026-10-28): every node box within tolerance, the open menu's too; every
 // look check holding (2026-11-10, in every engine: a computed style is not drawn), and every focus check (2026-12-16,
-// the Brand's ring on each element the keyboard reaches, nothing cutting it); at
+// the Brand's ring on each element the keyboard reaches, nothing cutting it), and every ring seen on what it sits on
+// (2026-12-16, RING_CONTRAST: by pixels, in every engine); at
 // most PIXEL_TARGET % of pixels differing in every pixel measure; no range problem and no plan error. A fixture that
 // misses one names its cause in its fixture.json (`known`), except past PIXEL_LIMIT %, which nothing excuses.
 export const PIXEL_TARGET = 3;
@@ -108,6 +116,7 @@ export const TARGETS = [
   none('menuNodes', (r) => (r.menuNodes ?? 0) - (r.menuWithinTolerance ?? 0), 'out of tolerance with the menu open'),
   none('looks', (r) => (r.looks === null || r.looks === undefined ? null : r.looks - r.looksWithin), 'look checks off'),
   none('focus', (r) => (r.focus === null || r.focus === undefined ? null : r.focus - r.focusWithin), 'focus checks off'),
+  none('contrast', (r) => (r.contrast === null || r.contrast === undefined ? null : r.contrast - r.contrastWithin), 'rings unseen on what they sit on'),
   pixels('pixels', (r) => r.pixelsDiffering),
   pixels('hover', (r) => r.hoverPixelsDiffering),
   pixels('tabs', (r) => r.tabPixelsDiffering),

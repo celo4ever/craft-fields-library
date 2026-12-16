@@ -61,6 +61,25 @@ final class Ingest
 
     public const FOCUS_CUT = 'focus.cut';
 
+    // A ring that cannot be seen on what it sits on (CONTRACTS §8, fidelity.js RING_CONTRAST): it changes too little of
+    // it by 3:1, which only a report that photographs the ring measures (Verify's).
+    public const FOCUS_CONTRAST = 'focus.contrast';
+
+    // The ratio a ring must change what it sits on by, and the share of each side that must: fidelity.js RING_CONTRAST's
+    // ratio and share, which its messages name.
+    public const RING_RATIO = 3;
+
+    public const RING_SHARE = 0.9;
+
+    // What a person does about a ring that cannot be seen: on a fill, the node that paints it takes the Background tone
+    // of its fill, whose ink-accent the ring is; on an image, a video or a drawing, which no single colour reads on, the
+    // ring takes two tones 9:1 apart, or sits on the element's own fill; on the page, the ring takes a colour that reads.
+    private const CONTRAST_FIXES = [
+        'fill' => 'Give “%s” the Background tone of its fill in the preset editor (Background › Background tone): the ring is that tone\'s ink-accent, which reads on it.',
+        'media' => 'It sits on an image, a video or a drawing, where no single colour reads everywhere: give it a ring of two tones at least 9:1 apart, or one drawn on its own fill, in the preset editor under Focus › This element.',
+        'page' => 'Give it a ring whose colour reads on the page in the preset editor, under Focus › This element.',
+    ];
+
     // What a ring check's property is called in a problem's message, the unit its values are in, and what it is
     // compared with (fidelity.js compareRing()).
     private const RING_NAMES = ['style' => ['style', '', 'the Brand'], 'width' => ['width', ' px', 'the Brand'], 'offset' => ['offset', ' px', 'the Brand'], 'colour' => ['colour', '', 'the Brand'], 'corners' => ['corners', ' px', 'the box it fills']];
@@ -75,6 +94,10 @@ final class Ingest
 
     // Every property a ring check names: those above, the cut, and the ring a page without the Brand's skips.
     private const RING_PROPS = ['style', 'width', 'offset', 'colour', 'corners', 'cut', 'ring'];
+
+    // Why a report a browser sends is refused when it holds a ring's contrast: only Verify, which photographs the ring
+    // on the host, measures it.
+    private const NO_CONTRAST = 'A page cannot photograph its frame, so a report a browser sends measures no focus ring\'s contrast.';
 
     // A node at a breakpoint has its box and its look checks, and a range entry a problem or two: a measurement with
     // many more findings than the plan's nodes is no browser's report.
@@ -107,15 +130,18 @@ final class Ingest
 
     // Pre:  $fidelity is the figma-fidelity@1 report a check reads, or null without one
     // Post: returns the sources the check reads, whose problems it no longer finds it resolves (Line::check()): the
-    //       plan's always, the report's boxes, looks and range with a report, and its focus rings only when the report
+    //       plan's always, the report's boxes, looks and range with a report, its focus rings only when the report
     //       walked the focus: a browser that cannot show the keyboard's look walks none (measure.ts), and a report from
-    //       before the walk has none, so their focus problems stay as they are
+    //       before the walk has none, so their focus problems stay as they are; and the rings' contrast only when the
+    //       report photographed them: Verify's does, a page cannot photograph its frame, and a report from before the
+    //       measure has none
     public static function sources(?array $fidelity): array
     {
         return [
             ...Line::PLAN_SOURCES,
             ...($fidelity === null ? [] : [Problem::SOURCE_FIDELITY, Problem::SOURCE_RANGE]),
             ...(is_array($fidelity['focus'] ?? null) ? [Problem::SOURCE_FOCUS] : []),
+            ...(is_array($fidelity['contrast'] ?? null) ? [Problem::SOURCE_CONTRAST] : []),
         ];
     }
 
@@ -124,7 +150,8 @@ final class Ingest
     // Post: returns why the report is not one the plan's measurement can give, or null: every breakpoint a registry
     //       breakpoint, every node, parent and with key a node of the plan or the lock, every width a number, every
     //       look a known property (one check each at most), every range problem's kind a text, the focus walked at
-    //       every breakpoint or at none (focusRefusal()), and at most MAX_FINDINGS_PER_NODE findings per node and
+    //       every breakpoint or at none (focusRefusal()), no ring's contrast, which a page cannot photograph, and at
+    //       most MAX_FINDINGS_PER_NODE findings per node and
     //       breakpoint. The report's
     //       keys become a problem's place and its values its message, which reports and the console print as the line's
     //       own: a browser is the client, so the shape is checked here
@@ -134,6 +161,9 @@ final class Ingest
         $breakpoints = array_flip(Versions::BREAKPOINT_ORDER);
         $findings = 0;
         $walked = is_array($fidelity['focus'] ?? null);
+        if (array_key_exists('contrast', $fidelity)) {
+            return self::NO_CONTRAST;
+        }
         if (array_key_exists('focus', $fidelity) && !$walked) {
             return 'The focus is not a walk the plan measures.';
         }
@@ -196,15 +226,22 @@ final class Ingest
     // Pre:  $focus is a breakpoint's focus in a report a browser sent; $places the plan's
     // Post: returns why it is not a walk the plan's measurement can give, or null: a list of rings, each at a node of
     //       the plan or the lock, its checks each a property compareRing() checks (one each at most), its cut a number
-    //       of px by a node of the plan, the screen's side ('viewport') or a box's tag, as cutIn() names them
+    //       of px by a node of the plan, the screen's side ('viewport') or a box's tag, as cutIn() names them, and no
+    //       contrast, which a page cannot photograph
     private static function focusRefusal(mixed $focus, Places $places): ?string
     {
         if (!is_array($focus) || !is_array($focus['rings'] ?? null) || !array_is_list($focus['rings'])) {
             return 'A focus walk is not a list of rings.';
         }
+        if (array_key_exists('contrast', $focus)) {
+            return self::NO_CONTRAST;
+        }
         foreach ($focus['rings'] as $ring) {
             if (!is_array($ring) || !is_string($ring['key'] ?? null) || !$places->isKey($ring['key'])) {
                 return 'A focus ring of a node the plan does not have was measured.';
+            }
+            if (array_key_exists('contrast', $ring)) {
+                return self::NO_CONTRAST;
             }
             $checks = $ring['checks'] ?? [];
             if (!is_array($checks) || count($checks) > count(self::RING_PROPS)) {
@@ -374,22 +411,26 @@ final class Ingest
     // Pre:  $fidelity is a figma-fidelity@1 report
     // Post: returns, per ring of its focus walk that fails (breakpoints in order, rings in the walk's, CONTRACTS §8), a
     //       focus.ring.off draft naming each property off with the render's value and what it should be, its fix what a
-    //       person does about it (RING_FIXES, by whether the element is a button of a style preset), and a
-    //       focus.cut draft saying by how much and by what the ring is cut off, at the ring's node; a report without
-    //       the walk has none
+    //       person does about it (RING_FIXES, by whether the element is a button of a style preset), a focus.cut draft
+    //       saying by how much and by what the ring is cut off, and a focus.contrast draft (source contrast) naming each
+    //       side's share that changes by 3:1 and what the ring sits on, its fix by what that paints (CONTRAST_FIXES), at
+    //       the ring's node; a report without the walk has none, and one without the contrast none of the last
     private static function fromFocus(array $fidelity, Places $places): array
     {
         $drafts = [];
         foreach (self::ordered($fidelity['breakpoints'] ?? []) as $bp => $at) {
             $width = isset($at['width']) ? " ({$at['width']} px)" : '';
             foreach ($at['focus']['rings'] ?? [] as $ring) {
-                if (($ring['ok'] ?? true) !== false) {
-                    continue;
-                }
                 $key = (string) $ring['key'];
                 $id = $places->idOf($key);
                 $label = $places->label($id);
                 $place = [$key, $places->figmaId($key, (string) $bp), $id, $places->presetUid($id, null), (string) $bp];
+                if (($ring['contrast']['ok'] ?? null) === false) {
+                    $drafts[] = self::contrastDraft($ring['contrast'], $label, "{$bp}{$width}", $places, $place);
+                }
+                if (($ring['ok'] ?? true) !== false) {
+                    continue;
+                }
                 $off = [];
                 $cut = false;
                 foreach ($ring['checks'] ?? [] as $check) {
@@ -413,6 +454,22 @@ final class Ingest
         }
 
         return $drafts;
+    }
+
+    // Pre:  $contrast is a ring's contrast that does not hold (shoot.mjs contrastOf(): {sides, ok, over}); $label its
+    //       element's name, $at its breakpoint and width as a message writes them, $place its draft's place
+    // Post: returns its focus.contrast draft: each side in the shots with the share of it the ring changes by 3:1, what
+    //       it sits on (a node of the plan, else the page), and the fix for what that paints
+    private static function contrastDraft(array $contrast, string $label, string $at, Places $places, array $place): array
+    {
+        $sides = array_filter(is_array($contrast['sides'] ?? null) ? $contrast['sides'] : [], static fn (mixed $share): bool => is_int($share) || is_float($share));
+        $shares = implode(', ', array_map(static fn (string $side, int|float $share): string => (int) round($share * 100) . " % of its {$side}", array_keys($sides), $sides));
+        $over = is_array($contrast['over'] ?? null) ? $contrast['over'] : null;
+        $node = is_string($over['node'] ?? null) && $places->isKey($over['node']) ? $places->idOf($over['node']) : null;
+        $on = $node === null ? 'the page' : '“' . $places->label($node) . '”';
+        $fix = ($over['media'] ?? false) === true ? self::CONTRAST_FIXES['media'] : ($node === null ? self::CONTRAST_FIXES['page'] : sprintf(self::CONTRAST_FIXES['fill'], $places->label($node)));
+
+        return self::draft(Problem::SOURCE_CONTRAST, self::FOCUS_CONTRAST, Issues::WARNING, "“{$label}” at {$at} draws a keyboard focus ring that cannot be seen on {$on}: it changes what it sits on by " . self::RING_RATIO . ":1 along {$shares}, where each side needs " . (int) round(self::RING_SHARE * 100) . ' %.', $fix, ...$place);
     }
 
     // Pre:  $by is what cuts a ring off, as cutIn() names it: a node's id, 'viewport' for the screen's side, else a

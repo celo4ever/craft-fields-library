@@ -28,7 +28,7 @@ function fl_ig_by(array $drafts): array
 describe('a problem\'s vocabulary', function () {
     it('starts each source at its target: the design for the contract and Interpret, the importer for the rest', function () {
         expect(array_map(static fn (string $s): string => Problem::defaultTarget($s), array_combine(array_keys(array_filter(Problem::SOURCES)), array_keys(array_filter(Problem::SOURCES)))))->toBe([
-            'contract' => 'figma', 'interpret' => 'figma', 'translate' => 'importer', 'model' => 'importer', 'fidelity' => 'importer', 'range' => 'importer', 'focus' => 'importer',
+            'contract' => 'figma', 'interpret' => 'figma', 'translate' => 'importer', 'model' => 'importer', 'fidelity' => 'importer', 'range' => 'importer', 'focus' => 'importer', 'contrast' => 'preset',
         ])
             ->and(fn () => Problem::defaultTarget('manual'))->toThrow(InvalidArgumentException::class)
             ->and(array_keys(Problem::TARGETS))->toBe(['figma', 'preset', 'importer'])
@@ -202,7 +202,7 @@ describe('the verify report', function () {
             ->and($by('div'))->toEndWith(' cut off by 3 px by a <div> box.');
     });
 
-    it('reads the focus only from a report that measured it', function () {
+    it('reads the focus only from a report that measured it, and the rings\' contrast only from one that photographed them', function () {
         $focused = fl_ln_fidelity_focus();
         $unfocused = fl_ln_fidelity_focus();
         unset($unfocused['focus']);
@@ -211,7 +211,33 @@ describe('the verify report', function () {
             ->and(Ingest::sources(fl_ln_fidelity()))->toBe([...Line::PLAN_SOURCES, 'fidelity', 'range'])
             ->and(Ingest::sources($focused))->toBe([...Line::PLAN_SOURCES, 'fidelity', 'range', 'focus'])
             ->and(Ingest::sources($unfocused))->toBe([...Line::PLAN_SOURCES, 'fidelity', 'range'])
-            ->and(Line::VERIFY_SOURCES)->toBe(['fidelity', 'range', 'focus']);
+            ->and(Ingest::sources(fl_ln_fidelity_contrast()))->toBe([...Line::PLAN_SOURCES, 'fidelity', 'range', 'focus', 'contrast'])
+            ->and(Line::VERIFY_SOURCES)->toBe(['fidelity', 'range', 'focus', 'contrast']);
+    });
+
+    it('makes a problem of each ring that cannot be seen on what it sits on, with the fix for what that paints', function () {
+        [$structure, $styles, $content] = fl_ln_fixture();
+        $contrast = array_values(array_filter(Ingest::problems(FL_LN_HANDLE, $structure, $styles, $content, fl_ln_fidelity_contrast()), static fn (array $d): bool => $d['source'] === 'contrast'));
+
+        expect(array_map(static fn (array $d): string => "{$d['code']} {$d['cmsNode']} {$d['breakpoint']} → {$d['target']}", $contrast))->toBe([
+            'focus.contrast productDemo base → preset',
+            'focus.contrast article lg → preset',
+            'focus.contrast article lg → preset',
+        ])
+            ->and($contrast[0]['message'])->toEndWith(' at base (390 px) draws a keyboard focus ring that cannot be seen on the page: it changes what it sits on by 3:1 along 40 % of its top, 40 % of its bottom, where each side needs 90 %.')
+            ->and($contrast[0]['fix'])->toBe('Give it a ring whose colour reads on the page in the preset editor, under Focus › This element.')
+            ->and($contrast[1]['message'])->toEndWith(' at lg (1440 px) draws a keyboard focus ring that cannot be seen on “Articles”: it changes what it sits on by 3:1 along 12 % of its top, 100 % of its right, 0 % of its bottom, 100 % of its left, where each side needs 90 %.')
+            ->and($contrast[1]['fix'])->toBe('Give “Articles” the Background tone of its fill in the preset editor (Background › Background tone): the ring is that tone\'s ink-accent, which reads on it.')
+            ->and($contrast[1]['key'])->toBe(Problem::key('contrast', 'focus.contrast', 'article#2', 'lg'))
+            ->and($contrast[1]['figmaNodeId'])->toBe('93:32')
+            ->and($contrast[2]['fix'])->toStartWith('It sits on an image, a video or a drawing, where no single colour reads everywhere')
+            ->and(array_unique(array_column($contrast, 'severity')))->toBe(['warning']);
+    });
+
+    it('names in a contrast problem\'s message the ratio and the share fidelity.js measures by', function () {
+        preg_match('/RING_CONTRAST = \{ ratio: ([\d.]+), share: ([\d.]+),/', (string) file_get_contents(dirname(__DIR__, 2) . '/resources/figma/fidelity.js'), $limits);
+
+        expect([Ingest::RING_RATIO, Ingest::RING_SHARE])->toBe([(int) $limits[1], (float) $limits[2]]);
     });
 
     it('writes what is off, by how much, and where', function () {

@@ -17,7 +17,7 @@ describe('the bench (bench.mjs)', () => {
   it('measures a fixture: its nodes, its pixels per state, its range problems, its issues by severity and module, and its engine', () => {
     expect(measure(fidelity(), issues)).toEqual({
       nodes: 10, withinTolerance: 10, pixelsDiffering: 2.5, hoverPixelsDiffering: null,
-      tabPixelsDiffering: 3.5, itemPixelsDiffering: 1, presetPixelsDiffering: 5, menuPixelsDiffering: null, menuNodes: 0, menuWithinTolerance: 0, looks: null, looksWithin: null, focus: null, focusWithin: null, rangeProblems: 1,
+      tabPixelsDiffering: 3.5, itemPixelsDiffering: 1, presetPixelsDiffering: 5, menuPixelsDiffering: null, menuNodes: 0, menuWithinTolerance: 0, looks: null, looksWithin: null, focus: null, focusWithin: null, contrast: null, contrastWithin: null, rangeProblems: 1,
       issues: { info: 3, warning: 1, error: 1 },
       byModule: { interpret: 1, translate: 1, model: 1, contract: 2 },
       engine: 'chromium',
@@ -46,6 +46,19 @@ describe('the bench (bench.mjs)', () => {
     expect(compare(row, measure(fidelity(), issues)).regressed).toBe(false);
     expect(targets({ ...worse, engine: 'firefox' }).missed).toContain('focus 1 focus checks off');
     expect(targets(worse, { focus: 'a measured cause' }).known).toContain('focus');
+  });
+
+  it('counts the rings whose contrast a report measured and those that hold, and gates a run where more cannot be seen', () => {
+    const row = measure(fidelity({ contrast: { rings: 6, within: 5 } }), issues);
+    const worse = measure(fidelity({ contrast: { rings: 6, within: 3 } }), issues);
+
+    expect([row.contrast, row.contrastWithin]).toEqual([6, 5]);
+    expect(compare(worse, row)).toEqual({ change: '+0 nodes, 0 % pixels, +2 rings unseen  REGRESSION', regressed: true });
+    // A baseline from before the measure counts none unseen, and a run that sees more is no regression.
+    expect(compare(row, measure(fidelity(), issues)).regressed).toBe(true);
+    expect(compare(row, worse).regressed).toBe(false);
+    expect(targets({ ...worse, engine: 'webkit' }).missed).toContain('contrast 3 rings unseen on what they sit on');
+    expect(targets(worse, { contrast: 'its links sit on a fill that declares no ground' }).known).toContain('contrast');
   });
 
   it('passes a run no worse than its baseline, and calls a new fixture new', () => {

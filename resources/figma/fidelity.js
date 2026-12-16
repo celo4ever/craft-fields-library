@@ -20,6 +20,16 @@ export const LOOK = { deltaE: 2, sizePx: 0.5, lineHeightPx: 1, letterSpacingPx: 
 /** A focus walk reaches at most this many elements at a width: a render with more stops than this is not a component. */
 export const FOCUS_STOPS = 500;
 
+/**
+ * When a keyboard focus ring can be seen on what it sits on (WCAG 2.2 SC 1.4.11 and 2.4.13), ringContrast()'s limits:
+ * along the middle share of each side of the focused element, a position holds when a pixel within bandPx of the
+ * element's edge changes by ratio or more between the element focused and at rest, and a side holds when share of its
+ * positions do. The definition the site's ring check and web-blueprint's ring gate measure by. A ring of two tones 9:1
+ * apart holds on any backdrop: contrast is a ratio of the luminances plus 0.05, so with the tones' a ≥ 9b and a backdrop
+ * c, either c ≤ a/3 and the light tone reads a/c ≥ 3, or c > a/3 ≥ 3b and the dark one reads c/b > 3.
+ */
+export const RING_CONTRAST = { ratio: 3, share: 0.9, middle: 0.8, bandPx: 8 };
+
 // The narrowest width each breakpoint applies from (the registry's breakpoints; base from the narrowest phone the
 // design contract checks), and the widest the range check renders (DESIGN-CONTRACT §5.1).
 const RANGE_FROM = { base: 360, sm: 640, md: 768, lg: 1024, xl: 1280 };
@@ -935,6 +945,99 @@ export function cutIn({ selector } = {}, doc = document) {
   }
   const px = Math.round(cut * 100) / 100;
   return { px, by: px > 0 ? cutBy : null };
+}
+
+/**
+ * @pre focused and rest are two shots of the same clip, {width, height, data} with data RGBA (an ImageData): the
+ *      element with the keyboard's focus, then at rest; box is the element's box in the shots' pixels, {x, y, w, h,
+ *      radii [tl, tr, br, bl], scale} with scale the shots' pixels per CSS px; limits are RING_CONTRAST's.
+ * @post Returns {sides: {top, right, bottom, left}, ok}: each side's share of positions along its middle (limits.middle
+ *       of its length) where some pixel within limits.bandPx of the edge, inside or outside it and following the corner
+ *       radius at that end, changes by limits.ratio or more (WCAG relative luminance) from rest to focused, rounded to
+ *       hundredths, or null when the side is not in the shots; ok true when every side in the shots holds
+ *       limits.share, null when none is. Self-contained.
+ * @param {{focused: {width: number, height: number, data: ArrayLike<number>}, rest: {width: number, height: number, data: ArrayLike<number>}, box: {x: number, y: number, w: number, h: number, radii: number[], scale: number}, limits: {ratio: number, share: number, middle: number, bandPx: number}}} args
+ * @returns {{sides: {top: number | null, right: number | null, bottom: number | null, left: number | null}, ok: boolean | null}}
+ */
+export function ringContrast({ focused, rest, box, limits }) {
+  const { width, height } = focused;
+  const linear = (v) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const luminance = (data, k) => 0.2126 * linear(data[k]) + 0.7152 * linear(data[k + 1]) + 0.0722 * linear(data[k + 2]);
+  const changed = (px, py) => {
+    const k = (py * width + px) * 4;
+    const [a, b] = [luminance(focused.data, k), luminance(rest.data, k)];
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= limits.ratio;
+  };
+  const { x, y, w, h, scale } = box;
+  const band = Math.round(limits.bandPx * scale);
+  const half = (r) => Math.max(0, Math.min(r, w / 2, h / 2));
+  // How far the edge lies inside the box at t along a side of length L, its corners' radii r0 at its start and r1 at
+  // its end: on a corner's arc, the circle's depth there.
+  const inset = (t, L, r0, r1) => {
+    const [r, d] = t < r0 ? [r0, r0 - t] : t > L - r1 ? [r1, t - (L - r1)] : [0, 0];
+    return r - Math.sqrt(Math.max(0, r * r - d * d));
+  };
+  const inShot = ([px, py]) => px >= 0 && py >= 0 && px < width && py < height;
+  // A side as positions t along it and depths k into the box, the point at each.
+  const side = (L, r0, r1, at) => {
+    let reached = 0;
+    let held = 0;
+    for (let t = Math.ceil(((1 - limits.middle) / 2) * L); t < ((1 + limits.middle) / 2) * L; t++) {
+      const edge = inset(t, L, r0, r1);
+      if (!inShot(at(t, edge))) continue;
+      reached++;
+      for (let k = -band; k <= band; k++) {
+        const point = at(t, edge + k);
+        if (inShot(point) && changed(point[0], point[1])) { held++; break; }
+      }
+    }
+    return reached === 0 ? null : Math.round((held / reached) * 100) / 100;
+  };
+  const [tl, tr, br, bl] = box.radii.map(half);
+  const sides = {
+    top: side(w, tl, tr, (t, k) => [Math.round(x + t), Math.round(y + k)]),
+    right: side(h, tr, br, (t, k) => [Math.round(x + w - 1 - k), Math.round(y + t)]),
+    bottom: side(w, bl, br, (t, k) => [Math.round(x + t), Math.round(y + h - 1 - k)]),
+    left: side(h, tl, bl, (t, k) => [Math.round(x + k), Math.round(y + t)]),
+  };
+  const judged = Object.values(sides).filter((share) => share !== null);
+  return { sides, ok: judged.length === 0 ? null : judged.every((share) => share >= limits.share) };
+}
+
+/**
+ * @pre doc shows a render with the keyboard's focus on an element.
+ * @post Returns null without a focused element. Else, per side, what its ring sits on at the side's middle, {node,
+ *       media} or null when nothing there paints: the top element at the ring's middle line (its outline's offset
+ *       plus half its width outside the edge, 2 px without an outline) that paints a background, an image or a
+ *       drawing, the element's own content aside; node its closest node's id (data-fl-node), else null; media true
+ *       when it paints an image, a video, a canvas, a drawing (svg) or a background image, which no Background tone
+ *       makes a ring hold on. Self-contained.
+ * @param {Document} [doc]
+ * @returns {Record<'top' | 'right' | 'bottom' | 'left', {node: string | null, media: boolean} | null> | null}
+ */
+export function backdropIn(doc = document) {
+  const view = doc.defaultView;
+  const element = doc.activeElement;
+  if (element === null || element === doc.body) return null;
+  const own = view.getComputedStyle(element);
+  // A property an engine leaves uncomputed reads empty, as unset.
+  const set = (value) => value !== '' && value !== 'none';
+  const away = set(own.outlineStyle) ? (Number.parseFloat(own.outlineOffset) || 0) + (Number.parseFloat(own.outlineWidth) || 0) / 2 : 2;
+  const r = element.getBoundingClientRect();
+  const MEDIA = 'img, video, canvas, svg, picture';
+  const clear = (colour) => { const alpha = colour.match(/[\d.]+%?/g)?.[3]; return colour === '' || colour === 'transparent' || (alpha !== undefined && Number.parseFloat(alpha) === 0); };
+  const paints = (el) => {
+    const s = view.getComputedStyle(el);
+    return el.matches(MEDIA) || el.closest('svg') !== null || set(s.backgroundImage) || !clear(s.backgroundColor);
+  };
+  const at = (px, py) => {
+    const under = doc.elementsFromPoint(px, py).find((el) => (el === element || !element.contains(el)) && paints(el));
+    if (under === undefined || under === doc.documentElement || under === doc.body) return null;
+    const media = under.matches(MEDIA) || under.closest('svg') !== null || /url\(/.test(view.getComputedStyle(under).backgroundImage);
+    return { node: under.closest('[data-fl-node]')?.getAttribute('data-fl-node') ?? null, media };
+  };
+  const [cx, cy] = [r.left + r.width / 2, r.top + r.height / 2];
+  return { top: at(cx, r.top - away), right: at(r.right + away, cy), bottom: at(cx, r.bottom + away), left: at(r.left - away, cy) };
 }
 
 /**
