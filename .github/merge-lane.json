@@ -1,0 +1,65 @@
+{
+  "why": "The merge lane: a pull request into main, green at its head, merges without the owner's word unless one of these rules matches its files, read from main by the makers' guard before the merge. owner: paths whose change is always the owner's to merge (migrations and the schema version, CI and the git hooks, the licence lock, the release and the browser suite's own lists). browser: paths that change what runs in a browser, which the lane's first phase leaves to the owner. removed: a test file removed, or renamed away, under these paths. lines: a line added or removed under these paths that matches (a skipped test, a public API entry removed or changed, a version's heading in a changelog, which makes it the release). Changing this file is itself the owner's.",
+  "owner": [
+    "src/migrations/**",
+    "src/BaseFields.php",
+    ".github/**",
+    ".githooks/**",
+    "src/licence/**",
+    "tests/Licence/**",
+    "tests/e2e/specs/S-write-licence-lock.spec.ts",
+    "bin/release",
+    "tests/e2e/scripts/release-suite.sh",
+    "tests/e2e/known-failures.json",
+    "tests/e2e/a11y-known.json",
+    "tests/e2e/engines.json",
+    "tests/perf/budgets.json"
+  ],
+  "browser": [
+    "src/**",
+    "resources/**",
+    "templates/**",
+    "schemas/**",
+    "tests/e2e/**",
+    "composer.json",
+    "composer.lock",
+    "package.json",
+    "package-lock.json",
+    "vite.*.ts",
+    "vitest.config.ts",
+    "tsconfig*.json",
+    ".gitattributes",
+    "bin/**",
+    "scripts/**"
+  ],
+  "removed": [
+    "tests/e2e/specs/**",
+    "tests/**/*Test.php",
+    "resources/editor/tests/**"
+  ],
+  "lines": [
+    {
+      "paths": [
+        "tests/**",
+        "resources/editor/tests/**"
+      ],
+      "added": "\\.(skip|fixme)\\(|\\btest\\.fail\\(|->skip\\(|markTestSkipped|\\.todo\\(",
+      "why": "a skipped test"
+    },
+    {
+      "paths": [
+        "tests/golden/public-api.json"
+      ],
+      "removed": ".",
+      "why": "a public API entry removed or changed, a major version"
+    },
+    {
+      "paths": [
+        "CHANGELOG.md",
+        "docs/guide/reference/changelog.md"
+      ],
+      "added": "^## \\d+\\.\\d+\\.\\d+",
+      "why": "a version's heading: the release"
+    }
+  ]
+}
