@@ -1,8 +1,7 @@
 // The guide's screenshots of the Control Panel's type settings, taken on the E2E fixture site under the default Brand,
 // at twice their size: a page shows each at half its pixels (tests/Docs/GuideTest.php), sharp on a high-density screen
-// and in its usual room. The default Brand is loaded between the fixture checkout's db.sh snapshot and restore, and the
-// Brand's stylesheet, which loading a Brand writes, is exported again from the restored one, so the site is left as it
-// was; a failed snapshot writes nothing.
+// and in its usual room. The default Brand is loaded between the fixture checkout's db.sh snapshot and restore, whose
+// restore also writes the Brand's stylesheet back, so the site is left as it was; a failed snapshot writes nothing.
 //
 // Usage (host, Node 26, from the plugin's tests/e2e, the fixture site's plugin at the commit the shots show):
 //   FL_E2E_SITE_ROOT=<fixture checkout> node scripts/guide-shots.mjs [--base=https://fields-library-e2e.ddev.site]
@@ -107,5 +106,4 @@ try {
   await browser.close();
 } finally {
   execFileSync(db, ['restore'], { stdio: 'inherit' });
-  craft('fields-library/brand/export');
 }
