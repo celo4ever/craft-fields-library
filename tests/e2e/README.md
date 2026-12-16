@@ -197,8 +197,12 @@ Chromium aborts every request in flight when the host's network changes, as when
 included, and a navigation it aborts fails with `net::ERR_NETWORK_CHANGED`. `network-change.ts` retries a page's
 `goto` and `reload` once on that error alone, and records it: every page of `test.ts`'s context does, a context a spec
 opens itself through `retryNetworkChanges(context)` beside `serveRemoteCopies(context)`, and the global setup's
-sign-in. A click or a submit is never retried, since it may post twice; the release suite runs a failed spec file
-again once. A spec's retry is an `environment` annotation of its test, the global setup's a line of its run's log, and
+sign-in. A click or a submit is never retried, since it may post twice, unless the spec clicks through
+`clickToNavigate(page, click, annotate)`: when the navigation the click started fails so, and Playwright's request says
+it was a GET (S-write-structure's «Reload», which ends in `navigation.reload()`), it goes once to the request's URL; a
+POST, another failure or a second change fails the spec. A single-use URL goes through `gotoFresh(page, fresh, label,
+record)`, which takes a new one for its retry: Craft deletes an impersonation token once used, so the global setup's
+sign-in and S-write-structure's `elevate()` mint another. The release suite runs a failed spec file again once. A spec's retry is an `environment` annotation of its test, the global setup's a line of its run's log, and
 `scripts/release-suite.sh` lists both in `browser-<sha>.json` › `environment` and in its output, as no gate. Each record
 carries the host's clock time, and the suite prints beside it the changes `network.log` holds within 10 s of it: an
 address added or removed, an interface's change, a default route's (`browser-<sha>.json` › `network`; every other
