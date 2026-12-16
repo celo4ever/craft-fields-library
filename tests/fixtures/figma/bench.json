@@ -13,6 +13,8 @@
       "menuWithinTolerance": 0,
       "looks": 639,
       "looksWithin": 639,
+      "focus": 18,
+      "focusWithin": 15,
       "rangeProblems": 0,
       "issues": {
         "info": 26,
@@ -30,7 +32,7 @@
     "area-cta": {
       "nodes": 15,
       "withinTolerance": 15,
-      "pixelsDiffering": 1.41,
+      "pixelsDiffering": 1.42,
       "hoverPixelsDiffering": null,
       "tabPixelsDiffering": null,
       "itemPixelsDiffering": null,
@@ -40,6 +42,8 @@
       "menuWithinTolerance": 0,
       "looks": 69,
       "looksWithin": 69,
+      "focus": 3,
+      "focusWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 0,
@@ -67,6 +71,8 @@
       "menuWithinTolerance": 0,
       "looks": 267,
       "looksWithin": 267,
+      "focus": 0,
+      "focusWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 5,
@@ -94,6 +100,8 @@
       "menuWithinTolerance": 0,
       "looks": 129,
       "looksWithin": 129,
+      "focus": 9,
+      "focusWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 7,
@@ -121,6 +129,8 @@
       "menuWithinTolerance": 0,
       "looks": 51,
       "looksWithin": 51,
+      "focus": 0,
+      "focusWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 10,
@@ -138,7 +148,7 @@
     "area-highlights": {
       "nodes": 66,
       "withinTolerance": 66,
-      "pixelsDiffering": 1.57,
+      "pixelsDiffering": 1.54,
       "hoverPixelsDiffering": null,
       "tabPixelsDiffering": null,
       "itemPixelsDiffering": null,
@@ -148,6 +158,8 @@
       "menuWithinTolerance": 0,
       "looks": 255,
       "looksWithin": 255,
+      "focus": 3,
+      "focusWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 9,
@@ -175,6 +187,8 @@
       "menuWithinTolerance": 0,
       "looks": 246,
       "looksWithin": 246,
+      "focus": 18,
+      "focusWithin": 15,
       "rangeProblems": 0,
       "issues": {
         "info": 3,
@@ -202,6 +216,8 @@
       "menuWithinTolerance": 0,
       "looks": 60,
       "looksWithin": 60,
+      "focus": 0,
+      "focusWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 8,
@@ -229,6 +245,8 @@
       "menuWithinTolerance": 7,
       "looks": 95,
       "looksWithin": 95,
+      "focus": 30,
+      "focusWithin": 20,
       "rangeProblems": 0,
       "issues": {
         "info": 10,
@@ -256,6 +274,8 @@
       "menuWithinTolerance": 0,
       "looks": 9,
       "looksWithin": 9,
+      "focus": 0,
+      "focusWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 2,
@@ -283,6 +303,8 @@
       "menuWithinTolerance": 0,
       "looks": 75,
       "looksWithin": 75,
+      "focus": 0,
+      "focusWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 7,
@@ -310,6 +332,8 @@
       "menuWithinTolerance": 0,
       "looks": 14,
       "looksWithin": 14,
+      "focus": 0,
+      "focusWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 4,
@@ -337,6 +361,8 @@
       "menuWithinTolerance": 0,
       "looks": 118,
       "looksWithin": 118,
+      "focus": 0,
+      "focusWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 4,
@@ -364,6 +390,8 @@
       "menuWithinTolerance": 0,
       "looks": 34,
       "looksWithin": 34,
+      "focus": 2,
+      "focusWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 2,
@@ -391,6 +419,8 @@
       "menuWithinTolerance": 4,
       "looks": 38,
       "looksWithin": 38,
+      "focus": 19,
+      "focusWithin": 15,
       "rangeProblems": 0,
       "issues": {
         "info": 11,
@@ -418,6 +448,8 @@
       "menuWithinTolerance": 0,
       "looks": 72,
       "looksWithin": 72,
+      "focus": 6,
+      "focusWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 3,
@@ -445,6 +477,8 @@
       "menuWithinTolerance": 5,
       "looks": 36,
       "looksWithin": 36,
+      "focus": 9,
+      "focusWithin": 5,
       "rangeProblems": 0,
       "issues": {
         "info": 8,
@@ -472,6 +506,8 @@
       "menuWithinTolerance": 0,
       "looks": 62,
       "looksWithin": 62,
+      "focus": 14,
+      "focusWithin": 12,
       "rangeProblems": 0,
       "issues": {
         "info": 3,
@@ -499,6 +535,8 @@
       "menuWithinTolerance": 0,
       "looks": 30,
       "looksWithin": 30,
+      "focus": 0,
+      "focusWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 2,
@@ -526,6 +564,8 @@
       "menuWithinTolerance": 0,
       "looks": 198,
       "looksWithin": 198,
+      "focus": 12,
+      "focusWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 4,
@@ -553,6 +593,8 @@
       "menuWithinTolerance": 0,
       "looks": 39,
       "looksWithin": 39,
+      "focus": 0,
+      "focusWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 3,
@@ -580,6 +622,8 @@
       "menuWithinTolerance": 0,
       "looks": 24,
       "looksWithin": 24,
+      "focus": 0,
+      "focusWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 2,
@@ -607,6 +651,8 @@
       "menuWithinTolerance": 0,
       "looks": 54,
       "looksWithin": 54,
+      "focus": 6,
+      "focusWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 6,
@@ -624,7 +670,7 @@
     "ilumnia-pricing": {
       "nodes": 516,
       "withinTolerance": 516,
-      "pixelsDiffering": 1.13,
+      "pixelsDiffering": 1.11,
       "hoverPixelsDiffering": null,
       "tabPixelsDiffering": null,
       "itemPixelsDiffering": null,
@@ -634,6 +680,8 @@
       "menuWithinTolerance": 0,
       "looks": 1435,
       "looksWithin": 1435,
+      "focus": 12,
+      "focusWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 16,
@@ -661,6 +709,8 @@
       "menuWithinTolerance": 0,
       "looks": 297,
       "looksWithin": 297,
+      "focus": 9,
+      "focusWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 21,
@@ -688,6 +738,8 @@
       "menuWithinTolerance": 0,
       "looks": 208,
       "looksWithin": 208,
+      "focus": 30,
+      "focusWithin": 30,
       "rangeProblems": 0,
       "issues": {
         "info": 16,
@@ -715,6 +767,8 @@
       "menuWithinTolerance": 0,
       "looks": 54,
       "looksWithin": 54,
+      "focus": 2,
+      "focusWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 0,
@@ -742,6 +796,8 @@
       "menuWithinTolerance": 0,
       "looks": 87,
       "looksWithin": 87,
+      "focus": 0,
+      "focusWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 2,
@@ -759,7 +815,7 @@
     "kit-overlay": {
       "nodes": 14,
       "withinTolerance": 14,
-      "pixelsDiffering": 2.6,
+      "pixelsDiffering": 2.61,
       "hoverPixelsDiffering": null,
       "tabPixelsDiffering": null,
       "itemPixelsDiffering": null,
@@ -769,6 +825,8 @@
       "menuWithinTolerance": 0,
       "looks": 48,
       "looksWithin": 48,
+      "focus": 2,
+      "focusWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 1,
@@ -796,6 +854,8 @@
       "menuWithinTolerance": 0,
       "looks": 44,
       "looksWithin": 44,
+      "focus": 0,
+      "focusWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 9,
@@ -823,6 +883,8 @@
       "menuWithinTolerance": 0,
       "looks": 74,
       "looksWithin": 74,
+      "focus": 20,
+      "focusWithin": 20,
       "rangeProblems": 0,
       "issues": {
         "info": 2,
@@ -850,6 +912,8 @@
       "menuWithinTolerance": 0,
       "looks": 166,
       "looksWithin": 166,
+      "focus": 0,
+      "focusWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 1,
@@ -877,6 +941,8 @@
       "menuWithinTolerance": 0,
       "looks": 46,
       "looksWithin": 46,
+      "focus": 0,
+      "focusWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 0,
@@ -904,6 +970,8 @@
       "menuWithinTolerance": 0,
       "looks": 48,
       "looksWithin": 48,
+      "focus": 2,
+      "focusWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 1,
