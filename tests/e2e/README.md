@@ -126,7 +126,7 @@ sites. `release-suite.sh --full` runs every spec in every engine, about three ho
 go to the roadmap, and which no release waits on. A failure Playwright's own build causes, not the plugin, is listed
 with its cause in `known-failures.json`. The suite refuses a Mac on battery or in Low Power Mode (exit 75), which slow
 it enough to miss its timeouts, and writes the host's power and load at a run's start and end to `host.log` in its run
-folder. Each Playwright step of the suite writes its output there too, in a folder of its own (`read-chromium/`,
+folder; on macOS, `route -n monitor` logs the host's network messages to `network.log` there while the run lasts. Each Playwright step of the suite writes its output there too, in a folder of its own (`read-chromium/`,
 `performance/`…): its failed tests' traces, the audits' reports and the performance report, outside the site's
 synced tree, whose watcher would otherwise take every frame of the traces a step records until its worker stops. The
 folder is the config's `outputDir`, `FL_E2E_OUTPUT` (a relative one from this folder), else `test-results` as in a
@@ -199,7 +199,10 @@ included, and a navigation it aborts fails with `net::ERR_NETWORK_CHANGED`. `net
 opens itself through `retryNetworkChanges(context)` beside `serveRemoteCopies(context)`, and the global setup's
 sign-in. A click or a submit is never retried, since it may post twice; the release suite runs a failed spec file
 again once. A spec's retry is an `environment` annotation of its test, the global setup's a line of its run's log, and
-`scripts/release-suite.sh` lists both in `browser-<sha>.json` › `environment` and in its output, as no gate.
+`scripts/release-suite.sh` lists both in `browser-<sha>.json` › `environment` and in its output, as no gate. Each record
+carries the host's clock time, and the suite prints beside it the changes `network.log` holds within 10 s of it: an
+address added or removed, an interface's change, a default route's (`browser-<sha>.json` › `network`; every other
+message is only counted).
 
 A navigation that fails leaves the browser's own error page, which commits up to a few tens of milliseconds after the
 `goto` rejects and interrupts a navigation sent before then: Chromium's at `chrome-error://chromewebdata/`, Firefox's

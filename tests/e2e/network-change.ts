@@ -3,7 +3,8 @@ import { test, type BrowserContext, type Frame, type Page } from '@playwright/te
 // Chromium aborts every request in flight when the host's network changes (a Wi-Fi roam), one to a site on this
 // machine included, and a navigation it aborts fails with net::ERR_NETWORK_CHANGED: a spec would fail for the
 // environment's sake. A page's goto and reload, the navigations that only read, retry it once and record it, so a run
-// shows what its passes needed; a click or a submit is never retried, since it may post twice.
+// shows what its passes needed; a click or a submit is never retried, since it may post twice. Each record carries the
+// host's clock time, which scripts/release-suite.sh lines up with the network changes it logged.
 export const NETWORK_CHANGED = 'net::ERR_NETWORK_CHANGED';
 const RETRIES = Symbol('retries a network change');
 
@@ -62,8 +63,9 @@ export function retryNetworkChange(
 
 /**
  * @pre navigate starts a navigation of page to url; record is retryNetworkChange()'s.
- * @post Resolves to navigate()'s result, navigate run a second time after record and settleFailedNavigation() when the
- *       first failed with net::ERR_NETWORK_CHANGED; rejects with any other failure, or with the second one.
+ * @post Resolves to navigate()'s result, navigate run a second time after record (given the failure's local time,
+ *       HH:MM:SS) and settleFailedNavigation() when the first failed with net::ERR_NETWORK_CHANGED; rejects with any
+ *       other failure, or with the second one.
  */
 async function once<T>(
   page: Settling,
@@ -77,7 +79,7 @@ async function once<T>(
     if (!(error instanceof Error) || !error.message.includes(NETWORK_CHANGED)) {
       throw error;
     }
-    record(`${NETWORK_CHANGED} on ${url}: the navigation was retried once`);
+    record(`${NETWORK_CHANGED} on ${url} at ${new Date().toTimeString().slice(0, 8)}: the navigation was retried once`);
     await settleFailedNavigation(page);
     return navigate();
   }
