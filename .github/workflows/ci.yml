@@ -60,13 +60,19 @@ jobs:
         with:
           node-version: 26
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            tests/e2e/package-lock.json
       - run: npm ci
+      - run: npm ci --prefix tests/e2e
       - name: The font metrics are the build of @capsizecss/metrics
         run: node scripts/build-font-metrics.mjs --check
       - name: The social networks are the build of bootstrap-icons
         run: node scripts/build-social-icons.mjs --check
       - run: npx vitest run
       - run: npm run typecheck
+      - name: The browser specs type-check
+        run: npm run typecheck:e2e
       - run: npm run build:editor
       - name: The committed bundle is the build of these sources
         run: |

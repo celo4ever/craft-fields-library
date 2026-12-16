@@ -47,6 +47,14 @@ fixture produces the same preset uid every time — so a spec resolving a preset
 but never assume that's permanent for a new handle without checking). It never drifts from the plugin's current
 schema, unlike a frozen database dump or a long-lived branch would.
 
+## Type-checking the specs
+
+Playwright compiles a spec without checking its types, so a type error shows only when the spec runs. From the
+plugin's root, `npm run typecheck:e2e` checks every spec and helper strictly (`tsconfig.json` here); `fidelity.js`,
+which a spec imports, is read for its types but not checked. CI's Editor job runs it. It needs the root's packages
+(TypeScript) and this folder's (`npm ci` in each). The DDEV container never sees this folder, so run it on the host,
+where the specs run.
+
 ## Rebuilding from clean
 
 A seed proves itself only from nothing: a file or row an earlier run left can make a spec pass for the wrong
