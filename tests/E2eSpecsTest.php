@@ -11,7 +11,10 @@
 // outside the site's synced tree), never to a test-results path of its own. db.sh's restore writes back, from the
 // restored database, the files a write spec rewrites besides it: Project Config's, and the Brand's stylesheet that
 // loading a Brand writes. H-focus reads how much of a focus ring is cut with Verify's own cutIn(), so the browser suite
-// and the importer's check measure it one way.
+// and the importer's check measure it one way. A change's browser proof runs the specs the map tests/e2e/surfaces.json
+// says read what it touched (scripts/specs-for.mjs), so the map is held whole here: every spec declared with every
+// surface its pages, the files it names and its tier need, no inert path a spec or the seed reads, and a run records
+// the commits it ran, where the proof reads them.
 
 $specs = glob(__DIR__ . '/e2e/specs/*.spec.ts') ?: [];
 
@@ -77,4 +80,23 @@ it('has H-focus measure a ring\'s cut with Verify\'s cutIn(), and read no overfl
     expect($source)->toContain("import { cutIn } from '../../../resources/figma/fidelity.js';")
         ->and($source)->toContain('page.evaluate(cutIn, ')
         ->and($source)->not->toMatch('/\.overflow[XY]?\b/');
+});
+
+it('holds the map of what each browser spec reads whole (specs-for.mjs --lint)', function () {
+    $process = proc_open(['node', __DIR__ . '/e2e/scripts/specs-for.mjs', '--lint', '--json'], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+    $out = (string) stream_get_contents($pipes[1]);
+    $err = (string) stream_get_contents($pipes[2]);
+    $code = proc_close($process);
+
+    expect($err)->toBe('')
+        ->and(json_decode($out, true, 512, JSON_THROW_ON_ERROR))->toBe([])
+        ->and($code)->toBe(0);
+});
+
+it('records in a run\'s report the commits it ran, and refuses a focused test', function () {
+    $config = (string) file_get_contents(__DIR__ . '/e2e/playwright.config.ts');
+
+    expect($config)->toContain("metadata: { specsSha: checkout(resolve(here, '../..')), siteSha: sitePluginRoot ? checkout(sitePluginRoot) : null }")
+        ->and($config)->toContain('forbidOnly: true,')
+        ->and($config)->toContain("'status', '--porcelain', '--untracked-files=no'");
 });
