@@ -642,7 +642,7 @@ const LIGHT_ACCENT = '#a5b4fc'; // a dark ground's lighter accent: 5.7:1 on NAVY
 const element = { x: 24, y: 20, w: 120, h: 40 };
 const at = (b, r = 0) => ({ ...b, radii: [r, r, r, r], scale: 1 });
 const outside = (hex) => [{ from: 2, to: 4, hex }];
-const contrastOf = (rest, focused, box) => ringContrast({ focused, rest, box, limits: RING_CONTRAST });
+const contrastOf = (rest, focused, box, ring = null) => ringContrast({ focused, rest, box, ring: ring === null ? null : rgb(ring), limits: RING_CONTRAST });
 
 describe('a focus ring\'s contrast on what it sits on (ringContrast)', () => {
   const navy = shot(168, 80, () => rgb(NAVY));
@@ -691,6 +691,24 @@ describe('a focus ring\'s contrast on what it sits on (ringContrast)', () => {
 
     expect(contrastOf(navy, ringed(navy, cut, 0, outside(LIGHT_ACCENT)), at(cut))).toEqual({ sides: { top: 1, right: 1, bottom: 1, left: null }, ok: true });
     expect(contrastOf(navy, navy, at({ x: 400, y: 400, w: 20, h: 20 }))).toEqual({ sides: { top: null, right: null, bottom: null, left: null }, ok: null });
+  });
+
+  it('holds a ring laid on a line of its own luminance, against the unchanged ground beside it', () => {
+    // An active tab's underline, #1f4e79, under the ring: focus changes it by 1.02:1, yet the ring reads 8.9:1 on the white.
+    const white = shot(168, 80, () => rgb('#ffffff'));
+    const lined = ringed(white, element, 0, [{ from: 2, to: 4, hex: '#1f4e79' }]);
+    const focused = ringed(white, element, 0, outside(INK_ACCENT));
+
+    expect(contrastOf(lined, focused, at(element), INK_ACCENT)).toEqual({ sides: { top: 1, right: 1, bottom: 1, left: 1 }, ok: true });
+  });
+
+  it('fails the same ring on a block of that luminance, and counts no pixel that was the ring\'s colour at rest', () => {
+    const white = shot(168, 80, () => rgb('#ffffff'));
+    const block = shot(168, 80, (x, y) => (distance(element, 0)(x, y) < 10 ? rgb('#1f4e79') : rgb('#ffffff')));
+    const framed = ringed(white, element, 0, outside(INK_ACCENT));
+
+    expect(contrastOf(block, ringed(block, element, 0, outside(INK_ACCENT)), at(element), INK_ACCENT)).toEqual({ sides: { top: 0, right: 0, bottom: 0, left: 0 }, ok: false });
+    expect(contrastOf(framed, framed, at(element), INK_ACCENT).ok).toBe(false);
   });
 
   it('measures its band in CSS px, at the shots\' scale', () => {

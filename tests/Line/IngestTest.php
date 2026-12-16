@@ -224,9 +224,9 @@ describe('the verify report', function () {
             'focus.contrast article lg → preset',
             'focus.contrast article lg → preset',
         ])
-            ->and($contrast[0]['message'])->toEndWith(' at base (390 px) draws a keyboard focus ring that cannot be seen on the page: it changes what it sits on by 3:1 along 40 % of its top, 40 % of its bottom, where each side needs 90 %.')
+            ->and($contrast[0]['message'])->toEndWith(' at base (390 px) draws a keyboard focus ring that cannot be seen on the page: it reads 3:1 along 40 % of its top, 40 % of its bottom, where each side needs 90 %.')
             ->and($contrast[0]['fix'])->toBe('Give it a ring whose colour reads on the page in the preset editor, under Focus › This element.')
-            ->and($contrast[1]['message'])->toEndWith(' at lg (1440 px) draws a keyboard focus ring that cannot be seen on “Articles”: it changes what it sits on by 3:1 along 12 % of its top, 100 % of its right, 0 % of its bottom, 100 % of its left, where each side needs 90 %.')
+            ->and($contrast[1]['message'])->toEndWith(' at lg (1440 px) draws a keyboard focus ring that cannot be seen on “Articles”: it reads 3:1 along 12 % of its top, 100 % of its right, 0 % of its bottom, 100 % of its left, where each side needs 90 %.')
             ->and($contrast[1]['fix'])->toBe('Give “Articles” the Background tone of its fill in the preset editor (Background › Background tone): the ring is that tone\'s ink-accent, which reads on it.')
             ->and($contrast[1]['key'])->toBe(Problem::key('contrast', 'focus.contrast', 'article#2', 'lg'))
             ->and($contrast[1]['figmaNodeId'])->toBe('93:32')

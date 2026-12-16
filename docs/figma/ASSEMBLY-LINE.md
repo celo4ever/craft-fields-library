@@ -263,7 +263,7 @@ talks to people and channels, while `src/figma/` stays a toolkit of file-to-file
    width, offset or colour, or corners that do not follow the box it fills, each named with the render's value and
    what it should be) and `focus.cut` (a box that clips or the screen's side cuts the ring off, by how much and by
    what), at the node the ring's element lies in, and Verify's (2026-12-16, roadmap #408) `focus.contrast` (source
-   `contrast`, target `preset`: the ring changes what it sits on by 3:1 along too little of a side, each side's share
+   `contrast`, target `preset`: the ring reads 3:1 along too little of a side, each side's share
    named with what it sits on). Their Figma layer is the node's at that breakpoint; for a list's n-th item, that item's
    layer.
 7. **The preset** a problem is seen in (§2 `presetUid`) is the style variant's preset its issue names (`data.preset`),
