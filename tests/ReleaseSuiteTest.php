@@ -44,7 +44,8 @@ function fl_rs_remove(string $path): void
 //       is its lowpowermode; $resets says whether the reset succeeds
 // Post: returns the tree's paths (root, plugin, site, sites, bin, outputs, reports) and the plugin's commit (sha): the plugin a
 //       git repository at one commit holding release-suite.sh, a reset-fixture-site.sh that exits 0 when $resets
-//       else 1, a seed and a db.sh that exit 0, specs S-read, S-write-thing and P-performance, and engines.json listing
+//       else 1, a seed that exits 0, a db.sh that appends its FL_E2E_SITE_ROOT and argument to db-calls, specs S-read,
+//       S-write-thing and P-performance, and engines.json listing
 //       S-read; the site its clone with the vendor link and a DDEV name; bin the PATH, with a pmset stub that prints
 //       $power and $lowPower unless $power is null, a docker stub that prints one idle PHP-FPM worker, and an npx stub that appends FL_E2E_OUTPUT to outputs and writes
 //       reports/<step>.json as the step's report, else a report of no test, and prints reports/<step>.log when there is one
@@ -66,7 +67,7 @@ function fl_rs_tree(?string $power, int $lowPower = 0, bool $resets = false): ar
     $scripts = [
         'reset-fixture-site.sh' => $resets ? "exit 0\n" : "echo 'the reset fails' >&2\nexit 1\n",
         'seed-fixture-site.sh' => "exit 0\n",
-        'db.sh' => "exit 0\n",
+        'db.sh' => "echo \"\$FL_E2E_SITE_ROOT \$1\" >> '{$root}/db-calls'\n",
     ];
     foreach ($scripts as $name => $body) {
         file_put_contents("{$plugin}/tests/e2e/scripts/{$name}", "#!/usr/bin/env bash\n{$body}");
@@ -205,7 +206,9 @@ it('gives each Playwright step its own output folder in the run folder, outside 
         ->and(file($this->tree['outputs'], FILE_IGNORE_NEW_LINES))->toBe(array_map(
             static fn (string $label): string => "{$runs[0]}/{$label}",
             ['read-chromium', 'read-firefox', 'read-webkit', 'write-chromium', 'performance'],
-        ));
+        ))
+        // db.sh restores the site FL_E2E_SITE_ROOT names, which it inherits from the suite's own environment.
+        ->and(file("{$this->tree['root']}/db-calls", FILE_IGNORE_NEW_LINES))->toBe(["{$this->tree['site']} snapshot", "{$this->tree['site']} restore"]);
 });
 
 it('samples the load and the fixture\'s PHP-FPM workers while a run lasts, and stops sampling when it ends', function () {

@@ -2,6 +2,7 @@ import { expect, test, type Page } from '../test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { watchConsole } from '../console-errors';
+import { siteRoot } from '../site';
 
 // D (P4-CONTRACTS §2 API3/API5/§7.4, §7.1–7.5): read-only checks of the presets API additions, the presets
 // listing pages, the editor header slots and the PresetField picker. Nothing here saves or writes.
@@ -16,8 +17,8 @@ const LINK_PRIMARY = 'a0b79920-3572-49c4-9078-0a1c0d279bd9';
 const SAMPLE_ASSET = '41a4497d-f427-4030-8443-7e332b792c6f';
 // The sample's element id on the site under test: what its seed recorded (seed-fixture-content.php), else
 // FL_E2E_ASSET_ID, else fields-library-web's.
-const SITE_FACTS = process.env.FL_E2E_SITE_ROOT ? join(process.env.FL_E2E_SITE_ROOT, 'storage/e2e-fixture-site.json') : null;
-const SAMPLE_ASSET_ID = SITE_FACTS !== null && existsSync(SITE_FACTS)
+const SITE_FACTS = join(siteRoot, 'storage/e2e-fixture-site.json');
+const SAMPLE_ASSET_ID = existsSync(SITE_FACTS)
   ? String(JSON.parse(readFileSync(SITE_FACTS, 'utf8')).sampleAssetId)
   : (process.env.FL_E2E_ASSET_ID ?? '1208');
 const pretty = process.env.FL_E2E_PRETTY === '1';

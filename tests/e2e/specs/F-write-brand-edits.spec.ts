@@ -1,7 +1,6 @@
 import { execFileSync } from 'node:child_process';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '../test';
+import { siteRoot } from '../site';
 
 // An import is checked under the Brand at its Figma file's values (docs/specs/BRAND-TOKENS.md §6, phase 3): after the Brand
 // edits a colour and a text style's letter spacing that area-comparison uses, «Check automatically» finds what it found
@@ -10,9 +9,6 @@ import { expect, test, type Page } from '../test';
 // _fl-brand.css as they were; the checks write the line's tables. Run it between `db.sh snapshot` and `restore`.
 test.describe.configure({ mode: 'serial' });
 
-const here = dirname(fileURLToPath(import.meta.url));
-const plugin = resolve(here, '../../..');
-const siteRoot = process.env.FL_E2E_SITE_ROOT ?? resolve(plugin, '../..');
 const WORK = 'storage/fields-library/brand-edits';
 const FILE_KEY = 'KrkP1G5sLn8BNfmwEgMTyo';
 const HANDLE = 'area-comparison';

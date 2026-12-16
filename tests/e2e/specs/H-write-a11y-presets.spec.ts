@@ -4,6 +4,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '../test';
 import { audit, checkContrast, report } from '../a11y';
+import { siteRoot } from '../site';
 
 // Every preset the plugin ships, under the default Brand, the one a new site starts with (docs/specs/A11Y.md): each one
 // in the CP's preview frame, which inlines the stored Brand's CSS, as it starts and in every preview state its
@@ -14,7 +15,6 @@ test.describe.configure({ mode: 'serial' });
 
 const here = dirname(fileURLToPath(import.meta.url));
 const plugin = resolve(here, '../../..');
-const siteRoot = process.env.FL_E2E_SITE_ROOT ?? resolve(plugin, '../..');
 const WORK = '/var/www/html/storage/fields-library/a11y';
 
 /**

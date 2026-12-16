@@ -3,9 +3,9 @@ import { realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, devices } from '@playwright/test';
+import { siteRoot, siteUrl } from './site';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const siteRoot = process.env.FL_E2E_SITE_ROOT ?? resolve(here, '../../../..');
 
 /**
  * @pre  path is a folder.
@@ -53,7 +53,7 @@ export default defineConfig({
   metadata: { specsSha: checkout(resolve(here, '../..')), siteSha: sitePluginRoot ? checkout(sitePluginRoot) : null },
   globalSetup: './global-setup.ts',
   use: {
-    baseURL: process.env.FL_E2E_BASE_URL ?? 'https://fields-library.ddev.site',
+    baseURL: siteUrl,
     ignoreHTTPSErrors: true,
     trace: 'retain-on-failure',
   },

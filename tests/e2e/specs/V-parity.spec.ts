@@ -1,9 +1,9 @@
 import { existsSync, readdirSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { expect, test, type Locator, type Page } from '../test';
 import { pick, rows } from '../select-menu';
 import { watchConsole } from '../console-errors';
+import { siteRoot as SITE_ROOT } from '../site';
 
 // Verifier P4 (P4-CONTRACTS §10), READ-ONLY: the EI §3 parity rows and EI §4 quirks that the other specs do
 // not observe, checked live in the CP. Edits stay in the page's store and are undone or dropped with the
@@ -17,7 +17,6 @@ const shots = process.env.FL_E2E_SHOTS ?? null;
 
 // The plugin ships 21 components; the site adds its own packages (fields-library/components/<handle>/). The
 // presets index lists the hand-made ones the same way; the ones imported from Figma are under Imports.
-const SITE_ROOT = process.env.FL_E2E_SITE_ROOT ?? resolve(dirname(fileURLToPath(import.meta.url)), '../../../../..');
 const SITE_PACKAGES = join(SITE_ROOT, 'fields-library/components');
 const LIBRARY = 24;
 // Every site package, imports included: the index lists the library by category, then Custom, then Imported.

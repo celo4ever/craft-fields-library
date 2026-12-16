@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Locator, type Page } from '../test';
+import { siteRoot } from '../site';
 
 // Animations (docs/specs/ANIMATIONS.md, resources/runtime/HOOKS.md §20) on the fixture site's /fixture-animation: the study
 // artifact's palette scene pasted in a Content block's visual, its --struct on the Brand's primary-600, and Features cards
@@ -11,8 +12,8 @@ import { expect, test, type Locator, type Page } from '../test';
 // READ-ONLY.
 
 // The Content block's entry id, which the seed records (seed-fixture-content.php).
-const SITE_FACTS = process.env.FL_E2E_SITE_ROOT ? join(process.env.FL_E2E_SITE_ROOT, 'storage/e2e-fixture-site.json') : null;
-const BLOCK_ID = SITE_FACTS !== null && existsSync(SITE_FACTS) ? String(JSON.parse(readFileSync(SITE_FACTS, 'utf8')).animationBlockId ?? '') : '';
+const SITE_FACTS = join(siteRoot, 'storage/e2e-fixture-site.json');
+const BLOCK_ID = existsSync(SITE_FACTS) ? String(JSON.parse(readFileSync(SITE_FACTS, 'utf8')).animationBlockId ?? '') : '';
 
 const hosts = (page: Page): Locator => page.locator('[data-fl-animation]');
 const controlOf = (host: Locator): Locator => host.locator('xpath=..').locator(':scope > [data-fl-animation-control]');

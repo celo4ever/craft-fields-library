@@ -1,7 +1,6 @@
 import { execFileSync } from 'node:child_process';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '../test';
+import { siteRoot } from '../site';
 
 // An import follows the Brand's spacing (docs/specs/BRAND-TOKENS.md §8, phase 6): area-footer's content gap is bound in
 // Figma to Area's spacing variable space/80, so it draws the Brand's token space-80, and a person who changes that
@@ -11,9 +10,6 @@ import { expect, test, type Page } from '../test';
 // `db.sh snapshot` and `restore`.
 test.describe.configure({ mode: 'serial' });
 
-const here = dirname(fileURLToPath(import.meta.url));
-const plugin = resolve(here, '../../..');
-const siteRoot = process.env.FL_E2E_SITE_ROOT ?? resolve(plugin, '../..');
 const WORK = 'storage/fields-library/brand-spacing';
 const TOKEN = 'space-80';
 // The footer's content row, which names the token, and its credits row, which names another one.
