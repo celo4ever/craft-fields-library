@@ -197,6 +197,7 @@ return [
                                             'id' => 'playButton',
                                             'label' => 'Play button',
                                             'tag' => 'div',
+                                            'focusable' => true,
                                             'children' => [
                                                 [
                                                     'id' => 'iconWrap',

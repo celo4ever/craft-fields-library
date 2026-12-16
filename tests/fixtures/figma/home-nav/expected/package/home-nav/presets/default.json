@@ -76,6 +76,18 @@
                     "flexShrink": "shrink-0",
                     "imageHeight": "6",
                     "imageWidth": "24px",
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
                     "textColor": "neutral-900",
                     "visibility": {
                         "lg": "hidden"

@@ -95,6 +95,18 @@
                     "gap": "space-12",
                     "imageWidth": "full",
                     "justifyContent": "center",
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
                     "position": "relative"
                 }
             },
@@ -190,6 +202,18 @@
                     "imageHeight": "10",
                     "imageWidth": "10",
                     "justifyContent": "center",
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
                     "position": "absolute",
                     "right": "3",
                     "textColor": "white",
@@ -216,6 +240,18 @@
                     "insetAll": "0",
                     "justifyContent": "center",
                     "marginAll": "auto",
+                    "outlineColor": {
+                        "focus": "ink-accent"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
                     "position": "absolute",
                     "textColor": "white",
                     "zIndex": "10"

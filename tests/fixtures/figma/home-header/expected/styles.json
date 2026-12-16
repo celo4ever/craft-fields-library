@@ -262,6 +262,42 @@
                     "measure": null,
                     "rule": "sizing.fill_main",
                     "value": "fill"
+                },
+                {
+                    "breakpoint": "focus",
+                    "delta": null,
+                    "figma": null,
+                    "group": "outlineStyle",
+                    "measure": null,
+                    "rule": "keyboard.ring",
+                    "value": "solid"
+                },
+                {
+                    "breakpoint": "focus",
+                    "delta": null,
+                    "figma": null,
+                    "group": "outlineWidth",
+                    "measure": null,
+                    "rule": "keyboard.ring",
+                    "value": "medium"
+                },
+                {
+                    "breakpoint": "focus",
+                    "delta": null,
+                    "figma": null,
+                    "group": "outlineInset",
+                    "measure": null,
+                    "rule": "keyboard.ring",
+                    "value": "out-medium"
+                },
+                {
+                    "breakpoint": "focus",
+                    "delta": null,
+                    "figma": null,
+                    "group": "outlineColor",
+                    "measure": null,
+                    "rule": "keyboard.ring",
+                    "value": "ink-accent"
                 }
             ],
             "profile": "tag:div",
@@ -274,7 +310,19 @@
                     "lg": "fill"
                 },
                 "flexShrink": "shrink-0",
-                "gap": "space-12"
+                "gap": "space-12",
+                "outlineColor": {
+                    "focus": "ink-accent"
+                },
+                "outlineInset": {
+                    "focus": "out-medium"
+                },
+                "outlineStyle": {
+                    "focus": "solid"
+                },
+                "outlineWidth": {
+                    "focus": "medium"
+                }
             }
         },
         "container": {
@@ -789,6 +837,42 @@
                     "measure": null,
                     "rule": "menu.toggle",
                     "value": "pointer"
+                },
+                {
+                    "breakpoint": "focus",
+                    "delta": null,
+                    "figma": null,
+                    "group": "outlineStyle",
+                    "measure": null,
+                    "rule": "keyboard.ring",
+                    "value": "solid"
+                },
+                {
+                    "breakpoint": "focus",
+                    "delta": null,
+                    "figma": null,
+                    "group": "outlineWidth",
+                    "measure": null,
+                    "rule": "keyboard.ring",
+                    "value": "medium"
+                },
+                {
+                    "breakpoint": "focus",
+                    "delta": null,
+                    "figma": null,
+                    "group": "outlineInset",
+                    "measure": null,
+                    "rule": "keyboard.ring",
+                    "value": "out-medium"
+                },
+                {
+                    "breakpoint": "focus",
+                    "delta": null,
+                    "figma": null,
+                    "group": "outlineColor",
+                    "measure": null,
+                    "rule": "keyboard.ring",
+                    "value": "ink-accent"
                 }
             ],
             "profile": "tag:span",
@@ -798,6 +882,18 @@
                 "flexShrink": "shrink-0",
                 "imageHeight": "6",
                 "imageWidth": "24px",
+                "outlineColor": {
+                    "focus": "ink-accent"
+                },
+                "outlineInset": {
+                    "focus": "out-medium"
+                },
+                "outlineStyle": {
+                    "focus": "solid"
+                },
+                "outlineWidth": {
+                    "focus": "medium"
+                },
                 "textColor": "neutral-card-start",
                 "visibility": {
                     "lg": "hidden"
@@ -2012,6 +2108,42 @@
                             "measure": null,
                             "rule": "sizing.fill_main",
                             "value": "fill"
+                        },
+                        {
+                            "breakpoint": "focus",
+                            "delta": null,
+                            "figma": null,
+                            "group": "outlineStyle",
+                            "measure": null,
+                            "rule": "keyboard.ring",
+                            "value": "solid"
+                        },
+                        {
+                            "breakpoint": "focus",
+                            "delta": null,
+                            "figma": null,
+                            "group": "outlineWidth",
+                            "measure": null,
+                            "rule": "keyboard.ring",
+                            "value": "medium"
+                        },
+                        {
+                            "breakpoint": "focus",
+                            "delta": null,
+                            "figma": null,
+                            "group": "outlineInset",
+                            "measure": null,
+                            "rule": "keyboard.ring",
+                            "value": "out-medium"
+                        },
+                        {
+                            "breakpoint": "focus",
+                            "delta": null,
+                            "figma": null,
+                            "group": "outlineColor",
+                            "measure": null,
+                            "rule": "keyboard.ring",
+                            "value": "ink-accent"
                         }
                     ],
                     "profile": "tag:div",
@@ -2024,7 +2156,19 @@
                             "lg": "fill"
                         },
                         "flexShrink": "shrink-0",
-                        "gap": "space-12"
+                        "gap": "space-12",
+                        "outlineColor": {
+                            "focus": "ink-accent"
+                        },
+                        "outlineInset": {
+                            "focus": "out-medium"
+                        },
+                        "outlineStyle": {
+                            "focus": "solid"
+                        },
+                        "outlineWidth": {
+                            "focus": "medium"
+                        }
                     }
                 },
                 "container": {
@@ -2539,6 +2683,42 @@
                             "measure": null,
                             "rule": "menu.toggle",
                             "value": "pointer"
+                        },
+                        {
+                            "breakpoint": "focus",
+                            "delta": null,
+                            "figma": null,
+                            "group": "outlineStyle",
+                            "measure": null,
+                            "rule": "keyboard.ring",
+                            "value": "solid"
+                        },
+                        {
+                            "breakpoint": "focus",
+                            "delta": null,
+                            "figma": null,
+                            "group": "outlineWidth",
+                            "measure": null,
+                            "rule": "keyboard.ring",
+                            "value": "medium"
+                        },
+                        {
+                            "breakpoint": "focus",
+                            "delta": null,
+                            "figma": null,
+                            "group": "outlineInset",
+                            "measure": null,
+                            "rule": "keyboard.ring",
+                            "value": "out-medium"
+                        },
+                        {
+                            "breakpoint": "focus",
+                            "delta": null,
+                            "figma": null,
+                            "group": "outlineColor",
+                            "measure": null,
+                            "rule": "keyboard.ring",
+                            "value": "ink-accent"
                         }
                     ],
                     "profile": "tag:span",
@@ -2548,6 +2728,18 @@
                         "flexShrink": "shrink-0",
                         "imageHeight": "6",
                         "imageWidth": "24px",
+                        "outlineColor": {
+                            "focus": "ink-accent"
+                        },
+                        "outlineInset": {
+                            "focus": "out-medium"
+                        },
+                        "outlineStyle": {
+                            "focus": "solid"
+                        },
+                        "outlineWidth": {
+                            "focus": "medium"
+                        },
                         "textColor": "neutral-card-start",
                         "visibility": {
                             "lg": "hidden"
