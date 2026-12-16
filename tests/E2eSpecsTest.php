@@ -36,6 +36,20 @@ it('has every context a spec opens itself serve the remote files from the copy a
     expect(array_map('basename', $unserved))->toBe([]);
 });
 
+// Playwright compiles a spec without checking its types, so a type error showed only when the spec ran: the specs and
+// their helpers are type-checked strictly, by their own script, which CI's Editor job runs.
+it('type-checks the specs and their helpers, by a script CI runs', function () {
+    $tsconfig = json_decode((string) file_get_contents(__DIR__ . '/e2e/tsconfig.json'), true, 512, JSON_THROW_ON_ERROR);
+    $scripts = json_decode((string) file_get_contents(dirname(__DIR__) . '/package.json'), true, 512, JSON_THROW_ON_ERROR)['scripts'];
+    $ci = (string) file_get_contents(dirname(__DIR__) . '/.github/workflows/ci.yml');
+
+    expect($tsconfig['compilerOptions'])->toMatchArray(['strict' => true, 'isolatedModules' => true, 'allowJs' => true, 'noEmit' => true])
+        ->and($tsconfig['include'])->toBe(['*.ts', 'specs/**/*.ts'])
+        ->and($scripts['typecheck:e2e'] ?? null)->toBe('tsc --noEmit -p tests/e2e')
+        ->and($ci)->toContain('npm ci --prefix tests/e2e')
+        ->and($ci)->toContain('npm run typecheck:e2e');
+});
+
 it('has the global setup\'s sign-in retry a network change', function () {
     expect((string) file_get_contents(__DIR__ . '/e2e/global-setup.ts'))->toContain('retryNetworkChange(page, ');
 });
