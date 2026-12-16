@@ -247,9 +247,9 @@ already holds a Tabs module). The gotchas found building it:
   plugin's default Brand (`brand/save --defaults`, `brand/load`) before the first foundations: a load keeps the
   tokens a Brand has, so without it the fixture kept fields-library-web's own (its neutral stops) under Ilumnia's and Area's,
   and a change to fields-library-web's Brand changed what the specs measured here.
-  The two detached packages (`home-nav`, `home-pricing`: the site's own components, with no lock) do not wait for
-  their Brand, so the seed carries the five tokens they use from `site.json` into the default Brand (`SITE_TOKENS`,
-  `scripts/carry-brand-tokens.php`).
+  The two detached packages (`home-nav`, `home-pricing`: the site's own components, with no lock) use five tokens
+  of `site.json` that the default Brand lacks, so their presets would wait for it too. The seed carries those tokens
+  into the default Brand (`SITE_TOKENS`, `scripts/carry-brand-tokens.php`), so the packages draw their looks.
 - **The seed installs the version's shipped presets** (`presets/install`, which must exit 0) before `css/export` and
   the build, as a site that updates does: the specs read the presets of the plugin under test, not those the
   fixture's Project Config was last written with.
