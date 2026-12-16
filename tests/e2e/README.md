@@ -152,8 +152,8 @@ It reads `surfaces.json`, the map of what each spec reads:
   strictest.
 
 `--proof` reads the run's Playwright JSON reports, whose `metadata` records the commit of the specs' checkout and of the
-plugin the site loads (`playwright.config.ts`). It refuses a run that is not at the head, unless what changed since
-selects nothing; a checkout with uncommitted changes; a spec or an engine that did not run; a failed, flaky or rerun
+plugin the site loads (`playwright.config.ts`). It refuses a run that is not at the head, unless what differs between
+the two trees, either way, selects nothing; a checkout with uncommitted changes; a spec or an engine that did not run; a failed, flaky or rerun
 test; write specs outside `db.sh snapshot` and `restore` (the `db.log` the printed commands write); a full selection
 proved by anything but a release-suite.sh run; and a reseeded selection without its `seed.sha`, `reset.log` and
 `seed.log` from before the run.
