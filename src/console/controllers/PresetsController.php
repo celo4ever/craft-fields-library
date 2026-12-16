@@ -191,7 +191,7 @@ class PresetsController extends Controller
 
     // Pre:  writable unless --dry-run
     // Post: each preset presets/install leaves (a site's own, and a shipped one it edited) takes the keyboard looks the
-    //       shipped presets have and it lacks, a value it stores kept and the library's old box-shadow ring replaced
+    //       shipped presets have and it lacks, a value it stores kept and the rings the library wrote replaced
     //       (KeyboardLooksUpgrade::run()); prints each preset with what it replaces, takes and keeps
     //       (KeyboardLooksUpgrade::lines()); with --dry-run nothing is written; returns OK, NOPERM while admin changes
     //       are not allowed (nothing is written then), DATAERR when a preset could not be saved (the others are)
