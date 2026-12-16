@@ -609,14 +609,14 @@ describe('an item\'s review page', () => {
   });
 
   it('checks the import automatically: measured in the page, the check recorded, the notice saying what it found', async () => {
-    const report = { schema: 'figma-fidelity@1', breakpoints: {}, range: [] };
+    const report = { schema: 'figma-fidelity@1', focus: { checks: 0, within: 0 }, breakpoints: {}, range: [] };
     const widths: number[] = [];
     vi.mocked(measureImport).mockImplementation(async (spec, host, onWidth) => {
       expect(spec.previewUrl).toBe('/admin/fields-library/preview/p');
       expect(host).toBe(document);
       onWidth(800);
       widths.push(800);
-      return report;
+      return { report, unwalked: null };
     });
     const root = await mountPage(reviewBoot(ITEM));
     server.queue([200, { ok: true, data: { structure: { root: 'section' }, previewUrl: '/admin/fields-library/preview/p' } }], [CHECKED.status, CHECKED.body]);
@@ -628,6 +628,21 @@ describe('an item\'s review page', () => {
     expect(widths).toEqual([800]);
     expect(text($(root, '[data-fl-notice] .fl-pl__notice-text'))).toMatch(/^Checked against Figma: \d+ new problems?, \d+ problems? resolved, \d+ problems? still found\.$/);
     expect(text($(root, '[data-fl-measuring]'))).toBe('');
+  });
+
+  it.each([
+    [{ reason: 'browser' }, /still found\. This browser could not show the keyboard focus, so focus rings were not checked: check again in a current browser\.$/],
+    [{ reason: 'stops', width: 1440 }, /still found\. At 1440 px the keyboard focus reached more than 500 elements, more than one component holds, so focus rings were not checked\.$/],
+  ])('says why the check left the focus unchecked (%o)', async (unwalked, notice) => {
+    const report = { schema: 'figma-fidelity@1', breakpoints: {}, range: [] };
+    vi.mocked(measureImport).mockImplementation(async () => ({ report, unwalked: unwalked as never }));
+    const root = await mountPage(reviewBoot(ITEM));
+    server.queue([200, { ok: true, data: { structure: { root: 'section' }, previewUrl: '/admin/fields-library/preview/p' } }], [CHECKED.status, CHECKED.body]);
+    ($(root, '[data-action="check"]') as HTMLButtonElement).click();
+    await flushPromises();
+
+    expect(server.requests[1]!.body).toEqual({ fidelity: report });
+    expect(text($(root, '[data-fl-notice] .fl-pl__notice-text'))).toMatch(notice);
   });
 
   it('says why an import cannot be checked automatically, and measures nothing', async () => {

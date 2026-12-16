@@ -164,6 +164,16 @@
         "fix": null,
         "warning": null
     },
+    "focus.cut": {
+        "what": "A box that clips what it holds, or the side of the screen, cuts off part of an element's keyboard focus ring. The message says by how much, and what cuts it.",
+        "fix": null,
+        "warning": null
+    },
+    "focus.ring.off": {
+        "what": "An element's keyboard focus ring isn't your Brand's: its style, width, offset or colour differs, or its corners don't follow the rounded box it fills. The message names each one, with what it should be.",
+        "fix": null,
+        "warning": null
+    },
     "interpret.button.internals": {
         "what": "A button instance changes what's inside it, with a second text, its icon hidden, or another icon.",
         "fix": "Use an option of the button set that shows it that way.",

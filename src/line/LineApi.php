@@ -226,7 +226,8 @@ final class LineApi
     // Pre:  $body is {fidelity}: the figma-fidelity@1 report of the import's default preset as the reviewer's browser
     //       measured it (measure()), without pixels; $userId is the CP user
     // Post: the check of the import as figma/check runs it (Line::check()): its plan's problems and the report's
-    //       (Ingest::problems()), over the plan's and the verify sources, so a fix made in the preset editor is seen;
+    //       (Ingest::problems()), over the plan's and the verify sources the report measured (Ingest::sources(): the
+    //       focus only when the browser walked it), so a fix made in the preset editor is seen;
     //       answers {result: the check, view}; refuses 'invalid_value' at 'fidelity', recording nothing, for a report
     //       of another shape or one the plan's measurement cannot give (Ingest::refusal()), else as measure() and
     //       write() do
@@ -248,7 +249,7 @@ final class LineApi
             }
             $drafts = Ingest::problems((string) $ref->handle, $plan[0], $plan[1], $plan[2], $fidelity, $lockNodes);
 
-            return Outcome::success($this->line->check($ref, $drafts, [...Line::PLAN_SOURCES, ...Line::VERIFY_SOURCES], $userId, true));
+            return Outcome::success($this->line->check($ref, $drafts, Ingest::sources($fidelity), $userId, true));
         });
     }
 

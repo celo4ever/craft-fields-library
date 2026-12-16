@@ -20,7 +20,7 @@ function fl_pt_codes(): array
     require_once __DIR__ . '/../Figma/support.php';
     $ingest = new \ReflectionClass(Ingest::class);
 
-    return array_values(array_unique([...fl_fgc_emitted(), $ingest->getConstant('FIDELITY_OFF'), $ingest->getConstant('FIDELITY_MISSING'), $ingest->getConstant('FIDELITY_SHOWN'), ...array_values($ingest->getConstant('LOOK_CODES')), ...array_values($ingest->getConstant('RANGE_CODES'))]));
+    return array_values(array_unique([...fl_fgc_emitted(), $ingest->getConstant('FIDELITY_OFF'), $ingest->getConstant('FIDELITY_MISSING'), $ingest->getConstant('FIDELITY_SHOWN'), ...array_values($ingest->getConstant('LOOK_CODES')), ...array_values($ingest->getConstant('RANGE_CODES')), $ingest->getConstant('FOCUS_OFF'), $ingest->getConstant('FOCUS_CUT')]));
 }
 
 it('is the file the guide gives', function () {

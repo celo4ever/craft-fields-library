@@ -9,7 +9,8 @@ import type { ApiClient } from '../api/client';
 import type { ApiMessage, Result } from '../types/api';
 import type { ListingNotice } from '../presets/state';
 import { targetPlace } from './board';
-import { measureImport } from './measure';
+import { FOCUS_STOPS } from '../../../figma/fidelity.js';
+import { measureImport, type Unwalked } from './measure';
 import type { LineAddress, LineCheck, LineDelivery, LineProblemInput, LineView, LineWrite, ProblemTarget, Verdict } from './types';
 
 /** The reactive review state and its actions. */
@@ -63,12 +64,19 @@ export interface ReviewState {
 }
 
 /**
- * @pre check is a check's counts.
- * @post Returns the notice's sentence: what the check added and resolved, and what it found again.
+ * @pre check is a check's counts; unwalked is why its measurement walked no focus (measureImport()), or null.
+ * @post Returns the notice's sentence: what the check added and resolved, and what it found again; then, when the
+ *       focus was not walked, why its rings were not checked, whose problems the check left as they were.
  */
-export function checkText(check: LineCheck): string {
+export function checkText(check: LineCheck, unwalked: Unwalked = null): string {
   const count = (n: number, one: string): string => `${n} ${one}${n === 1 ? '' : 's'}`;
-  return `Checked against Figma: ${count(check.added, 'new problem')}, ${count(check.resolved, 'problem')} resolved, ${count(check.kept + check.reopened, 'problem')} still found.`;
+  const found = `Checked against Figma: ${count(check.added, 'new problem')}, ${count(check.resolved, 'problem')} resolved, ${count(check.kept + check.reopened, 'problem')} still found.`;
+  if (unwalked === null) {
+    return found;
+  }
+  return unwalked.reason === 'browser'
+    ? `${found} This browser could not show the keyboard focus, so focus rings were not checked: check again in a current browser.`
+    : `${found} At ${unwalked.width} px the keyboard focus reached more than ${FOCUS_STOPS} elements, more than one component holds, so focus rings were not checked.`;
 }
 
 /**
@@ -124,9 +132,9 @@ export function createReview(view: LineView, api: ApiClient, say: (notice: Listi
         say({ kind: 'error', text: 'The import could not be checked.', messages: spec.errors });
         return false;
       }
-      let fidelity: Record<string, unknown>;
+      let measured: Awaited<ReturnType<typeof measureImport>>;
       try {
-        fidelity = await measureImport(spec.data, host, (width) => {
+        measured = await measureImport(spec.data, host, (width) => {
           state.measuring = width;
         });
       } catch (error) {
@@ -136,7 +144,7 @@ export function createReview(view: LineView, api: ApiClient, say: (notice: Listi
       } finally {
         state.measuring = null;
       }
-      return (await write(() => api.lineCheck(address(), fidelity), checkText, 'The check was not recorded.')) !== null;
+      return (await write(() => api.lineCheck(address(), measured.report), (check) => checkText(check, measured.unwalked), 'The check was not recorded.')) !== null;
     },
 
     async addProblem(input: LineProblemInput): Promise<boolean> {

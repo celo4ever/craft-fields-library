@@ -19,7 +19,9 @@
   inside it. Rendered in CP mode by PreviewController.
 
   Inputs: body (Markup), component, layerOrder (the @layer statement), brandCss, brandFonts (Markup), fontFamilies (Markup:
-  the <meta name="fl-fonts"> of the families brandFonts must load, which «Check automatically» checks), runtimeUrl, tailwindBrowser,
+  the <meta name="fl-fonts"> of the families brandFonts must load, which «Check automatically» checks), focusRings (Markup:
+  a template per side of the Brand's focus ring, which renders nothing and from which «Check automatically» reads the
+  ring a focused element should draw), runtimeUrl, tailwindBrowser,
   editorFrame (null, or {js, css: url|null}), transparent (bool: a transparent, padded page for
   thumbnails, EI E75), specimen (bool: a style preset shown as a specimen, P7: a transparent page that
   centres the markup, wrapping several items with a gap, so the editor canvas shows behind it and the
@@ -61,5 +63,6 @@
 	</head>
 	<body class="min-h-full antialiased text-gray-900">
 		{{ body }}
+		{{ focusRings }}
 	</body>
 </html>

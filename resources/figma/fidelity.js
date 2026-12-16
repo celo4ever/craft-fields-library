@@ -17,6 +17,9 @@ export const TOLERANCE = 4;
  */
 export const LOOK = { deltaE: 2, sizePx: 0.5, lineHeightPx: 1, letterSpacingPx: 0.1, strokePx: 0.5, radiusPx: 1, shadowPx: 1 };
 
+/** A focus walk reaches at most this many elements at a width: a render with more stops than this is not a component. */
+export const FOCUS_STOPS = 500;
+
 // The narrowest width each breakpoint applies from (the registry's breakpoints; base from the narrowest phone the
 // design contract checks), and the widest the range check renders (DESIGN-CONTRACT §5.1).
 const RANGE_FROM = { base: 360, sm: 640, md: 768, lg: 1024, xl: 1280 };
@@ -758,6 +761,48 @@ export function styleIn({ switched }, doc = document) {
     styles[id] = [...doc.querySelectorAll(`[data-fl-node="${template}"]`)].map((item) => { const element = item.querySelector(`[data-fl-node="${id}"]`); return element ? read(element) : null; });
   }
   return styles;
+}
+
+/**
+ * @pre doc shows a render; root selects its root element.
+ * @post Returns the elements of root a visitor reaches with Tab, the root itself included, in the HTML focus order:
+ *       those with a positive tabindex, ascending (document order between equals), then those at 0 in document order.
+ *       An element counts when its tag or a tabindex makes it focusable, its tabIndex is 0 or more, and it is not
+ *       disabled, not inside an inert box, renders and is visible: «Check automatically» walks these, since a page
+ *       cannot press Tab in its frame. Self-contained.
+ * @param {{root: string}} args
+ * @param {Document} [doc]
+ * @returns {Element[]}
+ */
+export function focusablesIn({ root }, doc = document) {
+  const FOCUSABLE = 'a[href], area[href], button, input:not([type="hidden"]), select, textarea, summary, iframe, [contenteditable]:not([contenteditable="false"]), [tabindex], audio[controls], video[controls]';
+  const top = doc.querySelector(root);
+  if (top === null) return [];
+  const view = doc.defaultView;
+  const reached = (el) => el.tabIndex >= 0 && !el.matches(':disabled') && el.closest('[inert]') === null && el.getClientRects().length > 0 && view.getComputedStyle(el).visibility === 'visible';
+  const all = [...(top.matches(FOCUSABLE) ? [top] : []), ...top.querySelectorAll(FOCUSABLE)].filter(reached);
+  return [...all.filter((el) => el.tabIndex > 0).sort((a, b) => a.tabIndex - b.tabIndex), ...all.filter((el) => el.tabIndex === 0)];
+}
+
+/**
+ * @pre element is in a document.
+ * @post Moves the focus to element as a keyboard does, scrolling it into view: what had the focus blurred first, then
+ *       focus() with FocusOptions.focusVisible, which shows the keyboard's look (:focus-visible) whatever the page's
+ *       history. A plain focus() shows it or not by that history: none of Chromium, Firefox and WebKit shows it after a
+ *       mouse click focused an element of the same document. Returns 'shown' when element has the focus and the
+ *       keyboard's look, 'refused' when it took no focus, else 'plain': the browser does not know focusVisible (read
+ *       through the option's getter, which only a browser that implements it reads), or it shows no keyboard look.
+ *       Self-contained.
+ * @param {Element} element
+ * @returns {'shown' | 'refused' | 'plain'}
+ */
+export function keyboardFocus(element) {
+  const doc = element.ownerDocument;
+  if (doc.activeElement !== null && doc.activeElement !== doc.body) doc.activeElement.blur();
+  let known = false;
+  element.focus({ get focusVisible() { known = true; return true; } });
+  if (doc.activeElement !== element) return 'refused';
+  return known && element.matches(':focus-visible') ? 'shown' : 'plain';
 }
 
 /**

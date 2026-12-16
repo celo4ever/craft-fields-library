@@ -88,6 +88,39 @@ declare module '*/figma/fidelity.js' {
 
   export type Structure = Readonly<Record<string, unknown>>;
 
+  /** What a focused element computes for its ring (ringIn()). */
+  export interface Ring {
+    readonly style: string;
+    readonly width: string;
+    readonly offset: string;
+    readonly color: string;
+    readonly radii: number[];
+    readonly w: number;
+    readonly h: number;
+  }
+
+  /** The Brand's ring on one side, as the page computes it. */
+  export interface RingLook {
+    readonly style: string;
+    readonly width: string;
+    readonly offset: string;
+    readonly color: string;
+  }
+
+  export interface RingRead {
+    readonly key: string;
+    readonly seen: boolean;
+    readonly ring: Ring;
+    readonly around: number[] | null;
+    readonly want: { readonly outside: RingLook | null; readonly inside: RingLook | null };
+  }
+
+  /** How far a clip cuts a ring's outer edge, and by what (cutIn()). */
+  export interface Cut {
+    readonly px: number;
+    readonly by: string | null;
+  }
+
   export const TOLERANCE: number;
   export const LOOK: { readonly deltaE: number; readonly sizePx: number; readonly lineHeightPx: number; readonly letterSpacingPx: number; readonly strokePx: number; readonly radiusPx: number; readonly shadowPx: number };
   export function nodesById(structure: Structure): Record<string, Record<string, unknown>>;
@@ -95,7 +128,7 @@ declare module '*/figma/fidelity.js' {
   export function targetsOf(structure: Structure): { targets: Target[]; switched: Record<string, string> };
   export function compare(targets: ReadonlyArray<Target>, measured: Record<string, Box[]>, bp: string, open?: boolean): Record<string, NodeResult>;
   export function compareLooks(targets: ReadonlyArray<Target>, styles: Record<string, Array<Style | null>>, bp: string, open?: boolean): Record<string, LookResult>;
-  export function lookScore(looks: Record<string, LookResult>): { checks: number; within: number };
+  export function lookScore(looks: Record<string, LookResult> | ReadonlyArray<{ readonly checks: ReadonlyArray<Record<string, unknown>> }>): { checks: number; within: number };
   export function parseColor(css: string): { r: number; g: number; b: number; a: number } | null;
   export function deltaE2000(lab1: readonly number[], lab2: readonly number[]): number;
   export function rangeWidths(widths: Record<string, number>): Record<string, number[]>;
@@ -104,6 +137,12 @@ declare module '*/figma/fidelity.js' {
   export function unloadedIn(doc?: Document): Array<{ family: string; weight: string | null; style: string | null }>;
   export function unloadedMessage(unloaded: ReadonlyArray<{ family: string; weight: string | null; style: string | null }>, requests?: ReadonlyArray<{ url: string; reason: string }>): string;
   export function hideAdded(ids: string[], doc?: Document): string[];
+  export const FOCUS_STOPS: number;
+  export function focusablesIn(args: { root: string }, doc?: Document): Element[];
+  export function keyboardFocus(element: Element): 'shown' | 'refused' | 'plain';
+  export function ringIn(args: { root: string }, doc?: Document): RingRead | null;
+  export function cutIn(args?: { selector?: string }, doc?: Document): Cut | null;
+  export function compareRing(read: { ring: Ring; around: number[] | null; cut: Cut; want: RingRead['want'] }): { checks: Array<Record<string, unknown>>; ok: boolean };
   export function measureIn(args: { root: string; switched: Record<string, string> }, doc?: Document): Record<string, Box[]>;
   export function styleIn(args: { switched: Record<string, string> }, doc?: Document): Record<string, Array<Style | null>>;
   export function layoutIn(doc?: Document): Layout;

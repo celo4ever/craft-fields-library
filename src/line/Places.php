@@ -55,6 +55,14 @@ final class Places
     }
 
     // Pre:  none
+    // Post: returns whether importer node $id is a button or a link of a style preset (role button, CONTRACTS §3), whose
+    //       look, its focus ring included, is that preset's
+    public function isButton(?string $id): bool
+    {
+        return $id !== null && ($this->nodes[$id]['role'] ?? null) === 'button';
+    }
+
+    // Pre:  none
     // Post: returns how many importer nodes the structure and the lock have together
     public function size(): int
     {

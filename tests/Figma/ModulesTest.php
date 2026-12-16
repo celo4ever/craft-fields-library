@@ -4502,6 +4502,16 @@ describe('the rules the commands apply, each in its module', function () {
             . "<template data-fl-focus-ring=\"inside\" class=\"outline-solid outline-2 -outline-offset-2 outline-[var(--fl-ink-accent)]\"></template>\n",
         );
     });
+
+    it('gives the CP check\'s preview frame the same templates after its body, over the registry that compiled the page («Check automatically»)', function () {
+        $root = dirname(__DIR__, 2);
+        $frame = (string) file_get_contents("{$root}/src/templates/preview/frame.twig");
+        $controller = (string) file_get_contents("{$root}/src/controllers/PreviewController.php");
+
+        expect($frame)->toContain("{{ body }}\n\t\t{{ focusRings }}\n\t</body>")
+            ->and($controller)->toContain("'focusRings' => new Markup(PreviewRenderer::focusRings(\$engine->library()->registry()), 'UTF-8')")
+            ->and(substr_count($controller, '$this->document('))->toBe(substr_count($controller, ', $engine);'));
+    });
 });
 
 describe('a generated file runs nothing a Figma name holds (F1, F2)', function () {

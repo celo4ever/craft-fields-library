@@ -426,8 +426,12 @@ The `figma-verify` tool writes these, and **Check automatically** or the `figma/
 | `range.escape` | At a width between two versions, an element leaves its parent. |
 | `range.collision` | At a width between two versions, two elements run into each other. |
 | `range.detach` | At a width between two versions, an element Figma sets to fill its column no longer fills it. |
+| `focus.ring.off` | An element's keyboard focus ring isn't your Brand's: its style, width, offset or colour differs, or its corners don't follow the rounded box it fills. The message names each one, with what it should be. |
+| `focus.cut` | A box that clips what it holds, or the side of the screen, cuts off part of an element's keyboard focus ring. The message says by how much, and what cuts it. |
 
 A `range` problem is usually the design's, such as a fixed width left in a version, or a padding that reserves space it doesn't need. Fix it in Figma and import again.
+
+A `focus` problem is never the design's: a Figma design draws no keyboard focus, and the import gives each element your Brand's ring. An import made before it did has no ring, so import it again. A button's or a link's ring is its style preset's: fix it in that button or link style. Any other element's ring is fixed in the import's preset. In the preset editor, open the element's **Focus** › **This element** and give it the Brand's **Outline style**, **Outline width**, **Outline offset** and **Outline color**. Move a ring that's cut off inside the box with **Outline offset**. An element that fills a rounded box takes that box's **Border radius**. See [Keyboard focus](../presets/hover.md#keyboard-focus).
 
 ## Messages from Check Figma
 

@@ -50,7 +50,7 @@ The designer marks a set **Ready for dev** in Figma's Dev Mode, on the set itsel
 Review an import once it's installed. The automatic check measures the presets your site has stored, so it needs the import's migration to have run. It also measures them against the import's plan, which lives in its working folder, `storage/fields-library/figma/<handle>/`, so run it on the site the import was made on.
 
 1. On the import's row, click **Review**. It opens the import's default preset in the editor, on its **Review** tab. For the review page, click **Full review** there.
-2. Click **Check automatically**. Your browser measures the import as it's stored, including any edit to its presets, against its Figma design, at each version's width and at the widths between them. It records what it finds as problems, together with the warnings the importer gave. It needs nothing installed on your machine.
+2. Click **Check automatically**. Your browser measures the import as it's stored, including any edit to its presets, against its Figma design, at each version's width and at the widths between them. Then, at each version's width, it moves the keyboard focus through the import, as the Tab key does, and checks each element's focus ring against your Brand's. It records what it finds as problems, together with the warnings the importer gave. It needs nothing installed on your machine.
 3. Look at the import yourself. Open its presets in the editor, and a page that uses it. For anything wrong, fill in **Add a problem** with what's wrong, where it's fixed, the element and the breakpoint.
 4. Work through the problems, as described below.
 5. Give the verdict. Click **Ok** when nothing is left to fix, or **Needs changes**, with a **Note** if you like. **Ok** stays disabled, and says why, while a problem is still open or sent. If the import was rebuilt while the page was open, the verdict isn't recorded and the page shows the new import, the one to review.
@@ -69,6 +69,8 @@ On each problem you can choose another place under **Fixed in** and click **Move
 When you run **Check automatically** again, what it finds again is kept, what it no longer finds is resolved, and anything new is added. It resolves only the problems it measured itself, so a problem the `figma/check` command measured on the built package stays until that command or a person resolves it. A problem marked resolved that it still measures opens again, so a fix that changed nothing, yours or Claude Code's, doesn't get through to **Ok**. It never touches a problem a person added.
 
 When a font the import uses doesn't load in your browser, **Check automatically** measures nothing and says which font didn't load. A fallback font is never recorded as problems, and the board keeps the ones it has. Check your connection, then click it again.
+
+A page can only show the keyboard focus in a browser that supports it, as current Chrome, Edge, Firefox and Safari do. In one that doesn't, **Check automatically** checks everything else, leaves the focus ring problems as they are, and says the rings weren't checked. Click it again in a current browser.
 
 ## Brand edits
 

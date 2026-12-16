@@ -1371,9 +1371,8 @@ class FigmaController extends Controller
 
             return ExitCode::DATAERR;
         }
-        $sources = $read['fidelity'] ? [...Line::PLAN_SOURCES, ...Line::VERIFY_SOURCES] : Line::PLAN_SOURCES;
         try {
-            $result = Line::craft()->check($ref, $read['drafts'], $sources, null);
+            $result = Line::craft()->check($ref, $read['drafts'], $read['sources'], null);
         } catch (\RuntimeException $e) {
             $this->stderr($e->getMessage() . "\n", Console::FG_RED);
 

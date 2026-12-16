@@ -22,7 +22,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { TOLERANCE, compare, compareLooks, compareRing, cutIn, hideAdded, layoutIn, lookScore, measureIn, nodesById, rangeProblems, rangeWidths, ringIn, settleIn, styleIn, targetsOf, unloadedIn, unloadedMessage } from './fidelity.js';
+import { FOCUS_STOPS, TOLERANCE, compare, compareLooks, compareRing, cutIn, hideAdded, layoutIn, lookScore, measureIn, nodesById, rangeProblems, rangeWidths, ringIn, settleIn, styleIn, targetsOf, unloadedIn, unloadedMessage } from './fidelity.js';
 
 // A pixel differs when one of its colour channels is more than this far apart (of 255) in the render and in Figma:
 // the two rasterizers antialias edges and glyphs differently by less than this on shapes and texts that match, so a
@@ -235,8 +235,6 @@ async function shootMenu(bp, width) {
   return { pixels, score: { nodes: Object.keys(nodes).length, withinTolerance: within }, nodes };
 }
 
-// A walk never tabs more than this: a render with more stops than this is not a component.
-const FOCUS_STEPS = 500;
 // WebKit on macOS moves the focus to links and buttons only with Option held, as Safari does with its «Press Tab to
 // highlight each item» off; a plain Tab there would reach nothing and check nothing.
 const TAB = engineName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
@@ -268,7 +266,7 @@ const tabStops = (root) => {
 
 // Pre:  width is a version's design width
 // Post: tabs through the render at width, its tabs as the runtime leaves them (tabStops()), from the page's top until
-//       the focus leaves the render or comes back to where it began (at most FOCUS_STEPS), and returns {reached, rings,
+//       the focus leaves the render or comes back to where it began (at most FOCUS_STOPS), and returns {reached, rings,
 //       score}: each element the focus reached in order, ringIn()'s and cutIn()'s of it with compareRing()'s checks,
 //       and their score
 async function shootFocus(width) {
@@ -277,7 +275,7 @@ async function shootFocus(width) {
   await settle(page);
   await page.evaluate(tabStops, meta.root);
   const rings = [];
-  for (let step = 0; step < FOCUS_STEPS; step++) {
+  for (let step = 0; step < FOCUS_STOPS; step++) {
     await page.keyboard.press(TAB);
     await settle(page);
     const read = await page.evaluate(ringIn, { root: '#' + meta.root });

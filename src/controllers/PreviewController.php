@@ -12,6 +12,7 @@ use celo4ever\fieldslibrary\brand\Brand;
 use celo4ever\fieldslibrary\brand\BrandFonts;
 use celo4ever\fieldslibrary\brand\FoundationsMerge;
 use celo4ever\fieldslibrary\css\LayerOrder;
+use celo4ever\fieldslibrary\figma\verify\PreviewRenderer;
 use celo4ever\fieldslibrary\manifest\ManifestLoader;
 use celo4ever\fieldslibrary\presets\ApiEnvelope;
 use celo4ever\fieldslibrary\presets\PresetManager;
@@ -337,7 +338,7 @@ class PreviewController extends Controller
             'editorFrame' => ApiEnvelope::flag($this->request->getQueryParam('editor') ?? $this->request->getBodyParam('editor')) ? $this->editorFrame() : null,
             'transparent' => $transparent,
             'specimen' => !$transparent && self::isSpecimen($definition->category()),
-        ], $brand);
+        ], $brand, $engine);
     }
 
     // Pre:  $uid is a stored preset of $component; $context and $slot come from the request
@@ -354,7 +355,7 @@ class PreviewController extends Controller
             'editorFrame' => ApiEnvelope::flag($this->request->getQueryParam('editor')) ? $this->editorFrame() : null,
             'transparent' => false,
             'specimen' => false,
-        ], null);
+        ], null, $engine);
     }
 
     // Pre:  $settings are $presetUid's draft settings; $context and $slot come from the request
@@ -374,7 +375,7 @@ class PreviewController extends Controller
                 'editorFrame' => null,
                 'transparent' => false,
                 'specimen' => false,
-            ], null);
+            ], null, $engine);
         }
         $engine->useStage(new EditStage($slot, $component, $presetUid, $draft));
 
@@ -391,15 +392,17 @@ class PreviewController extends Controller
     {
         $engine = BaseFields::instance()->service($this->renderServiceId, Renderer::class)->getEngine();
 
-        return $this->document(self::templateBody($engine, $template, BaseFields::siteGlobals()), $template->name, ['editorFrame' => null, 'transparent' => false, 'specimen' => false], null);
+        return $this->document(self::templateBody($engine, $template, BaseFields::siteGlobals()), $template->name, ['editorFrame' => null, 'transparent' => false, 'specimen' => false], null, $engine);
     }
 
     // Pre:  $body is rendered markup; $title names the page; $flags holds the frame's editorFrame, transparent and
-    //       specimen; $brand is the Brand model the body was compiled over, or null for the stored one
+    //       specimen; $brand is the Brand model the body was compiled over, or null for the stored one; $engine the
+    //       engine that rendered it
     // Post: returns the HTML response: the frame shell (FRAME_TEMPLATE) around $body, with the site's cascade layer
     //       order, its Brand CSS, font tags and the families they must load ($brand's, else the site's;
-    //       BrandFonts::declaration(), which «Check automatically» checks before it measures) and the runtime
-    private function document(Markup $body, string $title, array $flags, ?array $brand): Response
+    //       BrandFonts::declaration(), which «Check automatically» checks before it measures), the Brand's focus ring
+    //       over $engine's registry (PreviewRenderer::focusRings(), which its focus walk reads) and the runtime
+    private function document(Markup $body, string $title, array $flags, ?array $brand, RenderEngine $engine): Response
     {
         $model = $brand ?? Brand::service()->current();
         $html = Craft::$app->getView()->renderTemplate(self::FRAME_TEMPLATE, [
@@ -409,6 +412,7 @@ class PreviewController extends Controller
             'brandCss' => self::inlineCss($brand === null ? self::siteBrandCss() : Brand::service()->css($brand)),
             'brandFonts' => new Markup(BrandFonts::tags($model), 'UTF-8'),
             'fontFamilies' => new Markup(BrandFonts::declaration($model), 'UTF-8'),
+            'focusRings' => new Markup(PreviewRenderer::focusRings($engine->library()->registry()), 'UTF-8'),
             'runtimeUrl' => self::runtimeUrl(),
             'tailwindBrowser' => self::tailwindBrowserUrl(),
         ] + $flags, View::TEMPLATE_MODE_CP);
