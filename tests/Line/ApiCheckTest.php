@@ -141,6 +141,11 @@ describe('the check of what the browser measured', function () {
         unset($cases['a breakpoint without the walk']['breakpoints']['base']['focus']);
         $cases['a walk without its total'] = fl_ln_fidelity_focus();
         unset($cases['a walk without its total']['focus']);
+        $cases['the rings\' contrast, which a page cannot photograph'] = fl_ln_fidelity_contrast();
+        $cases['a breakpoint\'s contrast'] = fl_ln_fidelity_focus();
+        $cases['a breakpoint\'s contrast']['breakpoints']['lg']['focus']['contrast'] = ['rings' => 3, 'within' => 3];
+        $cases['a ring\'s contrast'] = fl_ln_fidelity_focus();
+        $cases['a ring\'s contrast']['breakpoints']['lg']['focus']['rings'][0]['contrast'] = ['sides' => ['top' => 1, 'right' => 1, 'bottom' => 1, 'left' => 1], 'ok' => true, 'over' => null];
         $cases['rings that are no list'] = fl_ln_fidelity_focus();
         $cases['rings that are no list']['breakpoints']['lg']['focus']['rings'] = ['a' => $cases['rings that are no list']['breakpoints']['lg']['focus']['rings'][0]];
 
