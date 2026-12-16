@@ -272,12 +272,23 @@ const RING_MARGIN = 12;
 //       fidelity.js's
 // Post: returns ringContrast()'s of the element's ring, from a shot of it focused and one at rest, with over: what the
 //       first side that does not hold sits on (backdropIn()), else null. The element is blurred for the shot at rest,
-//       then given the keyboard's focus again, so the walk goes on from it as it was. The browser's own ring (outline
-//       auto, no box shadow) is not judged, as WCAG leaves the user agent's indicator out (2.4.13), nor an element out
-//       of the screen
+//       then given the keyboard's focus again, so the walk goes on from it as it was. The page is first scrolled to
+//       show the ring's reach (RING_MARGIN past the box) where the screen holds it, since Tab shows only the box: one
+//       Tab brought up from below the fold sits on the screen's edge, its ring past it. The browser's own ring
+//       (outline auto, no box shadow) is not judged, as WCAG leaves the user agent's indicator out (2.4.13), nor an
+//       element out of the screen
 async function contrastOf(page, canvas) {
   const unjudged = { sides: { top: null, right: null, bottom: null, left: null }, ok: null, over: null };
   const { width, height } = page.viewportSize();
+  const scrolled = await page.evaluate((margin) => {
+    const r = document.activeElement.getBoundingClientRect();
+    const below = Math.ceil(r.bottom + margin - innerHeight);
+    const above = Math.ceil(margin - r.top);
+    const by = r.height + 2 * margin > innerHeight ? 0 : below > 0 ? below : above > 0 ? -above : 0;
+    if (by !== 0) window.scrollBy({ top: by, behavior: 'instant' });
+    return by !== 0;
+  }, RING_MARGIN);
+  if (scrolled) await settle(page);
   const at = await page.evaluate(() => {
     const element = document.activeElement;
     const r = element.getBoundingClientRect();
@@ -293,7 +304,9 @@ async function contrastOf(page, canvas) {
     const shadow = s.boxShadow === 'none' ? null : s.boxShadow.match(/(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([^)]*\)|#[0-9a-f]{3,8}\b/i)?.[0] ?? null;
     const browser = s.outlineStyle === 'auto' && s.boxShadow === 'none';
     const ring = !browser && s.outlineStyle !== 'none' ? rgb(s.outlineColor) : shadow === null ? null : rgb(shadow);
-    return { x: r.left, y: r.top, w: r.width, h: r.height, scale: devicePixelRatio, radii: [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius].map(radius), ring, browser };
+    // The screen's top and bottom, where the page goes on past them.
+    const open = { top: scrollY > 0, bottom: Math.ceil(scrollY + innerHeight) < document.documentElement.scrollHeight };
+    return { x: r.left, y: r.top, w: r.width, h: r.height, scale: devicePixelRatio, radii: [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius].map(radius), ring, browser, open };
   });
   const [left, top] = [Math.max(0, Math.floor(at.x - RING_MARGIN)), Math.max(0, Math.floor(at.y - RING_MARGIN))];
   const clip = { x: left, y: top, width: Math.min(width, Math.ceil(at.x + at.w + RING_MARGIN)) - left, height: Math.min(height, Math.ceil(at.y + at.h + RING_MARGIN)) - top };
@@ -309,6 +322,8 @@ async function contrastOf(page, canvas) {
   await settle(page);
   const url = (shot) => 'data:image/png;base64,' + shot.toString('base64');
   const box = { x: (at.x - clip.x) * at.scale, y: (at.y - clip.y) * at.scale, w: at.w * at.scale, h: at.h * at.scale, radii: at.radii.map((r) => r * at.scale), scale: at.scale };
+  // An edge of the shot is open where it is the screen's: the clip reaches it and the page goes on.
+  const open = { top: at.open.top && clip.y === 0, bottom: at.open.bottom && clip.y + clip.height >= height };
   const result = await canvas.evaluate(async (args) => {
     const decode = async (src) => {
       const image = new Image();
@@ -320,7 +335,7 @@ async function contrastOf(page, canvas) {
       return g.getImageData(0, 0, image.width, image.height);
     };
     return window.ringContrast({ ...args, focused: await decode(args.focused), rest: await decode(args.rest) });
-  }, { focused: url(focused), rest: url(rest), box, ring: at.ring, limits: RING_CONTRAST });
+  }, { focused: url(focused), rest: url(rest), box, ring: at.ring, limits: RING_CONTRAST, open });
   const failing = Object.entries(result.sides).find(([, share]) => share !== null && share < RING_CONTRAST.share)?.[0];
   return { ...result, over: failing === undefined ? null : backdrop?.[failing] ?? null };
 }
