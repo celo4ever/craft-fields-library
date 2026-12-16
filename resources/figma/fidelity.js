@@ -229,7 +229,44 @@ export function compareLooks(targets, styles, bp, open = false) {
 }
 
 /**
- * @pre looks is compareLooks()'s.
+ * @pre read is ringIn()'s of a focused element, with cut, cutIn()'s of it.
+ * @post Returns {checks, ok}: its ring against the Brand's (DESIGN-CONTRACT §1, the library's keyboard focus), each
+ *       check {prop, brand, render, ok} or {prop, skipped}, ok when every check compared is. Its style must be the
+ *       Brand's; without one it is checked for nothing else. Its width within LOOK.strokePx, its offset within it of
+ *       the Brand's outside or inside ring (which side fits is Translate's rule), its colour within LOOK.deltaE, each
+ *       corner within LOOK.radiusPx of the rounded box it fills, where it fills one (both clamped to half its box, as a
+ *       browser draws them), and nothing cut off it by a box that clips or the screen's side (named in the check's
+ *       render). Skipped whole when the page has no Brand ring to read (a render from before the measure).
+ * @param {Record<string, any>} read
+ * @returns {{checks: Array<Record<string, any>>, ok: boolean}}
+ */
+export function compareRing({ ring, around, cut, want }) {
+  if (want.outside === null || want.inside === null) {
+    return { checks: [{ prop: 'ring', skipped: 'no Brand ring on the page' }], ok: true };
+  }
+  const checks = [{ prop: 'style', brand: want.outside.style, render: ring.style, ok: ring.style === want.outside.style }];
+  if (checks[0].ok) {
+    const offsets = [px(want.outside.offset), px(want.inside.offset)];
+    const offset = px(ring.offset);
+    const [brand, render] = [parseColor(want.outside.color), parseColor(ring.color)];
+    const deltaE = brand === null || render === null ? null : deltaE2000(lab(overWhite(brand)), lab(overWhite(render)));
+    checks.push(
+      { prop: 'width', brand: px(want.outside.width), render: round(px(ring.width)), ok: Math.abs(px(ring.width) - px(want.outside.width)) <= LOOK.strokePx + 1e-9 },
+      { prop: 'offset', brand: offsets.join(' or '), render: round(offset), ok: offsets.some((o) => Math.abs(o - offset) <= LOOK.strokePx + 1e-9) },
+      { prop: 'colour', brand: brand === null ? want.outside.color : colourText(brand), render: render === null ? ring.color : colourText(render), deltaE: deltaE === null ? undefined : round(deltaE), ok: deltaE !== null && deltaE <= LOOK.deltaE },
+    );
+    if (around !== null) {
+      const half = Math.min(ring.w, ring.h) / 2;
+      const [box, own] = [around, ring.radii].map((list) => list.map((r) => round(Math.min(r, half))));
+      checks.push({ prop: 'corners', brand: box.join(' '), render: own.join(' '), ok: box.every((r, k) => Math.abs(r - own[k]) <= LOOK.radiusPx + 1e-9) });
+    }
+    checks.push({ prop: 'cut', brand: 0, render: cut.by === null ? round(cut.px) : `${round(cut.px)} by ${cut.by}`, ok: cut.px <= LOOK.strokePx + 1e-9 });
+  }
+  return { checks, ok: checks.every((check) => check.skipped !== undefined || check.ok) };
+}
+
+/**
+ * @pre looks is compareLooks()'s, or the rings of compareRing().
  * @post Returns {checks, within}: how many checks it compared (skips left out), and how many of them hold.
  * @param {Record<string, {checks: Array<Record<string, any>>}>} looks
  * @returns {{checks: number, within: number}}
@@ -721,6 +758,125 @@ export function styleIn({ switched }, doc = document) {
     styles[id] = [...doc.querySelectorAll(`[data-fl-node="${template}"]`)].map((item) => { const element = item.querySelector(`[data-fl-node="${id}"]`); return element ? read(element) : null; });
   }
   return styles;
+}
+
+/**
+ * @pre doc shows a render at one width, an element of it may have the keyboard focus; root selects the render's root;
+ *      the page holds a template[data-fl-focus-ring] per side of the Brand's ring, its class the ring's classes
+ *      (PreviewRenderer), or none.
+ * @post Returns null when the focus is not on an element of root that lies in a node. Else what compareRing() checks
+ *       beside cutIn()'s of the same element, {key, seen, ring, around, want}:
+ *       - key: the closest node's id, '#<n>' from its second element on (as targetsOf()'s);
+ *       - seen: whether this element had the focus before (the walk is back where it began); the element is marked;
+ *       - ring: what it computes, {style, width, offset, color, radii [tl, tr, br, bl] in px, w, h};
+ *       - around: the radii of the rounded box it fills, the nearest ancestor with a radius whose box is its own
+ *         within 1 px, every box between too, or null;
+ *       - want: the Brand's ring as the page's CSS computes it, {outside, inside}, each {style, width, offset, color}
+ *         from a probe given its template's classes, or null without one.
+ *       Self-contained.
+ * @param {{root: string}} args
+ * @param {Document} [doc]
+ * @returns {Record<string, any> | null}
+ */
+export function ringIn({ root }, doc = document) {
+  const view = doc.defaultView;
+  const element = doc.activeElement;
+  const node = element?.closest('[data-fl-node]') ?? null;
+  if (element === null || node === null || !doc.querySelector(root)?.contains(element)) return null;
+  const id = node.getAttribute('data-fl-node');
+  const index = [...doc.querySelectorAll('[data-fl-node]')].filter((el) => el.getAttribute('data-fl-node') === id).indexOf(node);
+  const seen = element.hasAttribute('data-fl-focus-seen');
+  element.setAttribute('data-fl-focus-seen', '');
+  const length = (value) => Number.parseFloat(value) || 0;
+  const outline = (el) => { const s = view.getComputedStyle(el); return { style: s.outlineStyle, width: s.outlineWidth, offset: s.outlineOffset, color: s.outlineColor }; };
+  const radii = (el) => { const s = view.getComputedStyle(el); return [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius].map(length); };
+  const rect = element.getBoundingClientRect();
+  const ring = { ...outline(element), radii: radii(element), w: rect.width, h: rect.height };
+  const same = (r) => ['left', 'top', 'right', 'bottom'].every((side) => Math.abs(r[side] - rect[side]) <= 1);
+  let around = null;
+  for (let at = element.parentElement; around === null && at !== null && at !== doc.body && same(at.getBoundingClientRect()); at = at.parentElement) {
+    if (radii(at).some((r) => r > 0)) around = radii(at);
+  }
+  const probe = (side) => {
+    const template = doc.querySelector(`template[data-fl-focus-ring="${side}"]`);
+    if (template === null) return null;
+    const el = doc.createElement('div');
+    el.className = template.className;
+    el.style.cssText = 'position:absolute;left:-10000px;top:0;width:1px;height:1px';
+    doc.body.append(el);
+    const read = outline(el);
+    el.remove();
+    return read;
+  };
+  return { key: index > 0 ? `${id}#${index + 1}` : id, seen, ring, around, want: { outside: probe('outside'), inside: probe('inside') } };
+}
+
+/**
+ * @pre doc shows a render or a page; selector selects the element whose ring to measure (a hidden checkbox's label,
+ *      which draws its ring), else the focused element is.
+ * @post Returns null without such an element. Else {px, by}: the farthest, in px, the ring's outer edge reaches past
+ *       what clips it, and what that is: its closest node's id (data-fl-node), else its tag, 'viewport' for the
+ *       screen's side, null when nothing cuts it. The edge is the element's box grown by its outline's width and
+ *       offset, each rounded corner grown as much (a square one stays square), as a browser draws an outline. What
+ *       clips it is each ancestor whose overflow is hidden, clip, auto or scroll along an axis, at its padding box, its
+ *       corners rounded (the border's radius less the border's width there) where it clips along both, and the screen's
+ *       sides; the page's top and foot are left out, since a render stands at the page's top where a component on a
+ *       page does not. One definition for Verify's focus walk and the shipped presets' focus spec. Self-contained.
+ * @param {{selector?: string}} [args]
+ * @param {Document} [doc]
+ * @returns {{px: number, by: string | null} | null}
+ */
+export function cutIn({ selector } = {}, doc = document) {
+  const view = doc.defaultView;
+  const CLIPS = ['hidden', 'clip', 'auto', 'scroll'];
+  const element = selector ? doc.querySelector(selector) : doc.activeElement;
+  if (element === null || element === doc.body) return null;
+  const length = (value) => Number.parseFloat(value) || 0;
+  const radii = (el) => { const s = view.getComputedStyle(el); return [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius].map(length); };
+  const outline = view.getComputedStyle(element);
+  const rect = element.getBoundingClientRect();
+  // The ring's outer edge, as a browser draws an outline: the box grown by its width and offset, each rounded corner
+  // grown as much (a square one stays square), sampled along its corners' arcs. The edge is convex, so a box that
+  // holds the arcs' points holds the straight runs between them.
+  const half = (r, w, h) => Math.max(0, Math.min(r, w / 2, h / 2));
+  const grow = length(outline.outlineWidth) + length(outline.outlineOffset);
+  const edge = { left: rect.left - grow, top: rect.top - grow, right: rect.right + grow, bottom: rect.bottom + grow };
+  const bend = radii(element).map((r) => { const own = half(r, rect.width, rect.height); return own > 0 ? half(own + grow, edge.right - edge.left, edge.bottom - edge.top) : 0; });
+  const STEPS = 12;
+  const centres = [[edge.left + bend[0], edge.top + bend[0]], [edge.right - bend[1], edge.top + bend[1]], [edge.right - bend[2], edge.bottom - bend[2]], [edge.left + bend[3], edge.bottom - bend[3]]];
+  const points = centres.flatMap(([x, y], k) => Array.from({ length: STEPS + 1 }, (_, i) => { const a = Math.PI * (1 + k / 2 + i / (2 * STEPS)); return [x + bend[k] * Math.cos(a), y + bend[k] * Math.sin(a)]; }));
+  // How far a point lies outside a box that clips along x, y or both, past its rounded corner where it clips both.
+  const past = ([x, y], box, round, axes) => {
+    const dx = axes.x ? Math.max(box.left - x, x - box.right, 0) : 0;
+    const dy = axes.y ? Math.max(box.top - y, y - box.bottom, 0) : 0;
+    if (dx > 0 || dy > 0 || !axes.x || !axes.y) return Math.hypot(dx, dy);
+    const arcs = [[box.left + round[0], box.top + round[0], x < box.left + round[0] && y < box.top + round[0]], [box.right - round[1], box.top + round[1], x > box.right - round[1] && y < box.top + round[1]], [box.right - round[2], box.bottom - round[2], x > box.right - round[2] && y > box.bottom - round[2]], [box.left + round[3], box.bottom - round[3], x < box.left + round[3] && y > box.bottom - round[3]]];
+    const k = arcs.findIndex(([, , within]) => within);
+    return k === -1 || round[k] === 0 ? 0 : Math.max(0, Math.hypot(x - arcs[k][0], y - arcs[k][1]) - round[k]);
+  };
+  // The screen cuts sideways only: a render stands at the page's top, where a component on a page does not.
+  const clips = [{ by: 'viewport', box: { left: 0, top: -Infinity, right: doc.documentElement.clientWidth, bottom: Infinity }, round: [0, 0, 0, 0], axes: { x: true, y: false } }];
+  for (let at = element.parentElement; at !== null && at !== doc.documentElement; at = at.parentElement) {
+    const s = view.getComputedStyle(at);
+    const axes = { x: CLIPS.includes(s.overflowX), y: CLIPS.includes(s.overflowY) };
+    if (!axes.x && !axes.y) continue;
+    const r = at.getBoundingClientRect();
+    const [bt, br, bb, bl] = [s.borderTopWidth, s.borderRightWidth, s.borderBottomWidth, s.borderLeftWidth].map(length);
+    const box = { left: r.left + bl, top: r.top + bt, right: r.right - br, bottom: r.bottom - bb };
+    // Its padding box's corners: the border's radius less the border's width there.
+    const round = radii(at).map((radius, k) => half(radius - Math.max([bl, br, br, bl][k], [bt, bt, bb, bb][k]), box.right - box.left, box.bottom - box.top));
+    clips.push({ by: at.getAttribute('data-fl-node') ?? at.closest('[data-fl-node]')?.getAttribute('data-fl-node') ?? at.tagName.toLowerCase(), box, round, axes });
+  }
+  let cut = 0;
+  let cutBy = null;
+  for (const clip of clips) {
+    for (const point of points) {
+      const far = past(point, clip.box, clip.round, clip.axes);
+      if (far > cut) [cut, cutBy] = [far, clip.by];
+    }
+  }
+  const px = Math.round(cut * 100) / 100;
+  return { px, by: px > 0 ? cutBy : null };
 }
 
 /**

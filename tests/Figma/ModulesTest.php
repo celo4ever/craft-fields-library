@@ -23,6 +23,7 @@ use celo4ever\fieldslibrary\figma\translate\Vocabulary;
 use celo4ever\fieldslibrary\figma\validate\ContractValidator;
 use celo4ever\fieldslibrary\figma\validate\FoundationsCheck;
 use celo4ever\fieldslibrary\figma\validate\PrepareReport;
+use celo4ever\fieldslibrary\figma\verify\PreviewRenderer;
 use celo4ever\fieldslibrary\figma\verify\VerifyMeta;
 use celo4ever\fieldslibrary\figma\styles\StylePresetBuilder;
 use celo4ever\fieldslibrary\manifest\ComponentLibrary;
@@ -4491,6 +4492,13 @@ describe('the rules the commands apply, each in its module', function () {
             ->and($meta['presets'])->toBe(['editorial' => ['html' => 'render-editorial.html', 'images' => ['base' => 'images/2075-4008.png', 'lg' => 'images/251-921.png', 'md' => 'images/2129-4095.png']]])
             ->and(VerifyMeta::page())->toBe('render.html')
             ->and($meta['root'])->toBe('fl-verify');
+    });
+
+    it('gives the render page the Brand\'s focus ring on each side, as classes its CSS compiles, which the focus walk reads (Verify)', function () {
+        expect(PreviewRenderer::focusRings(fl_fg_figma_registry()))->toBe(
+            "<template data-fl-focus-ring=\"outside\" class=\"outline-solid outline-2 outline-offset-2 outline-[var(--fl-ink-accent)]\"></template>\n"
+            . "<template data-fl-focus-ring=\"inside\" class=\"outline-solid outline-2 -outline-offset-2 outline-[var(--fl-ink-accent)]\"></template>\n",
+        );
     });
 });
 

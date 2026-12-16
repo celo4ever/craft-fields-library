@@ -10,6 +10,7 @@ use celo4ever\fieldslibrary\tests\Brand\Support\BrandEdits;
 use celo4ever\fieldslibrary\tests\Brand\Support\BrandHarness;
 
 require_once __DIR__ . '/Support/brand-files.php';
+require_once dirname(__DIR__) . '/Manifest/support.php';
 
 // The brand CSS and fonts (docs/specs/P4-BRAND.md §5–§6, docs/specs/BRAND-TOKENS.md §3): build() for the site build,
 // rootCss() as plain CSS for a page the build does not compile.
@@ -236,7 +237,7 @@ describe('brand fonts', function () {
 
     it('declares them in the head of both pages Verify measures, figma-verify\'s render and the CP check\'s preview frame', function () {
         $model = fl_brand_with_serif(fl_brand_model());
-        $render = (new \ReflectionMethod(PreviewRenderer::class, 'document'))->invoke(null, '<p>x</p>', $model);
+        $render = (new \ReflectionMethod(PreviewRenderer::class, 'document'))->invoke(null, '<p>x</p>', $model, fl_mf_registry());
         $root = dirname(__DIR__, 2);
         $head = static fn (string $html): string => (string) strstr($html, '</head>', true);
 

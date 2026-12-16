@@ -10,10 +10,11 @@
 // component and diffed with that variant, and every style variant's preset with its own variants. The range
 // check renders the widths between the versions too, where Figma draws nothing: each version's range ends
 // must lay out as its design width does, without scrolling sideways, a node leaving its parent, siblings
-// running into each other or a node that fills its column's width no longer filling it. Runs on the host, with the Playwright of tests/e2e,
-// in Chromium unless another engine is named (firefox, webkit), which fidelity.json records. A page whose fonts or
-// stylesheets did not load stops the run before it is measured (exit 69, no fidelity.json): its text would draw in a
-// fallback font and read as a regression of the import.
+// running into each other or a node that fills its column's width no longer filling it. The focus walk tabs through
+// the render at each version's width and checks each focused element's ring against the Brand's. Runs on the host, with
+// the Playwright of tests/e2e, in Chromium unless another engine is named (firefox, webkit), which fidelity.json
+// records. A page whose fonts or stylesheets did not load stops the run before it is measured (exit 69, no
+// fidelity.json): its text would draw in a fallback font and read as a regression of the import.
 //
 // Usage: node shoot.mjs <workspace dir> <dir with @playwright/test installed> [chromium|firefox|webkit]
 
@@ -21,7 +22,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { TOLERANCE, compare, compareLooks, hideAdded, layoutIn, lookScore, measureIn, nodesById, rangeProblems, rangeWidths, settleIn, styleIn, targetsOf, unloadedIn, unloadedMessage } from './fidelity.js';
+import { TOLERANCE, compare, compareLooks, compareRing, cutIn, hideAdded, layoutIn, lookScore, measureIn, nodesById, rangeProblems, rangeWidths, ringIn, settleIn, styleIn, targetsOf, unloadedIn, unloadedMessage } from './fidelity.js';
 
 // A pixel differs when one of its colour channels is more than this far apart (of 255) in the render and in Figma:
 // the two rasterizers antialias edges and glyphs differently by less than this on shapes and texts that match, so a
@@ -234,6 +235,61 @@ async function shootMenu(bp, width) {
   return { pixels, score: { nodes: Object.keys(nodes).length, withinTolerance: within }, nodes };
 }
 
+// A walk never tabs more than this: a render with more stops than this is not a component.
+const FOCUS_STEPS = 500;
+// WebKit on macOS moves the focus to links and buttons only with Option held, as Safari does with its «Press Tab to
+// highlight each item» off; a plain Tab there would reach nothing and check nothing.
+const TAB = engineName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+
+// Pre:  root is the render's wrapper id; the page runs no runtime
+// Post: each tab group's stops are as the tabs runtime leaves them on load (resources/runtime/tabs.js, the WAI-ARIA
+//       tabs pattern): its active trigger tabindex 0 and the others -1, and each panel that has no tabindex of its own
+//       0 unless the first of its content in document order takes the focus; in accordion mode, where the triggers do
+//       not render, the panels take none
+const tabStops = (root) => {
+  const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), iframe, [contenteditable]:not([contenteditable="false"]), [tabindex]:not([tabindex="-1"]), audio[controls], video[controls]';
+  const MEDIA = 'img, picture, video, svg, canvas, audio, iframe';
+  const firstTakesFocus = (panel) => {
+    const walker = document.createTreeWalker(panel, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+      if (node.nodeType === Node.TEXT_NODE) { if (node.textContent.trim() !== '') return false; } else if (node.matches(FOCUSABLE)) return true; else if (node.matches(MEDIA)) return false;
+    }
+    return false;
+  };
+  for (const group of document.querySelectorAll(`#${root} [data-fl-tabs]`)) {
+    const tabs = [...group.querySelectorAll('[data-fl-tab]')];
+    const accordion = tabs.every((tab) => tab.getClientRects().length === 0);
+    tabs.forEach((tab) => tab.setAttribute('tabindex', tab.hasAttribute('data-active') ? '0' : '-1'));
+    for (const panel of group.querySelectorAll('[data-fl-tab-panel]')) {
+      if (!panel.hasAttribute('tabindex') && !accordion && !firstTakesFocus(panel)) panel.setAttribute('tabindex', '0');
+    }
+  }
+};
+
+// Pre:  width is a version's design width
+// Post: tabs through the render at width, its tabs as the runtime leaves them (tabStops()), from the page's top until
+//       the focus leaves the render or comes back to where it began (at most FOCUS_STEPS), and returns {reached, rings,
+//       score}: each element the focus reached in order, ringIn()'s and cutIn()'s of it with compareRing()'s checks,
+//       and their score
+async function shootFocus(width) {
+  const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+  await open(page);
+  await settle(page);
+  await page.evaluate(tabStops, meta.root);
+  const rings = [];
+  for (let step = 0; step < FOCUS_STEPS; step++) {
+    await page.keyboard.press(TAB);
+    await settle(page);
+    const read = await page.evaluate(ringIn, { root: '#' + meta.root });
+    if (read === null || read.seen) break;
+    const { seen, ...ring } = read;
+    const cut = await page.evaluate(cutIn, {});
+    rings.push({ ...ring, cut, ...compareRing({ ...ring, cut }) });
+  }
+  await page.close();
+  return { reached: rings.length, rings, score: lookScore(rings) };
+}
+
 // Pre:  id is the render's wrapper (meta.root), at the page's top left
 // Post: the wrapper holds a root that leaves the flow (a header over the first section, C21: fixed, or absolute) at the
 //       root's height, so a shot of the wrapper covers it instead of finding no box; a root in the flow leaves the
@@ -344,6 +400,7 @@ for (const [bp, width] of Object.entries(meta.widths)) {
   if (meta.menuImages?.[bp] && existsSync(join(workspace, meta.menuImages[bp]))) {
     breakpoints[bp].menu = await shootMenu(bp, width);
   }
+  breakpoints[bp].focus = await shootFocus(width);
 }
 const range = [];
 for (const [bp, widths] of Object.entries(rangeWidths(meta.widths))) {
@@ -364,6 +421,7 @@ const pixels = Math.round((Object.values(breakpoints).reduce((sum, b) => sum + b
 const hovered = Object.values(breakpoints).filter((b) => b.hover);
 const hoverPixels = hovered.length === 0 ? null : Math.round((hovered.reduce((sum, b) => sum + b.hover.pixels.differing, 0) / hovered.length) * 100) / 100;
 const looked = { checks: Object.values(breakpoints).reduce((sum, b) => sum + b.looks.score.checks, 0), within: Object.values(breakpoints).reduce((sum, b) => sum + b.looks.score.within, 0) };
+const focused = { checks: Object.values(breakpoints).reduce((sum, b) => sum + b.focus.score.checks, 0), within: Object.values(breakpoints).reduce((sum, b) => sum + b.focus.score.within, 0) };
 writeFileSync(join(workspace, 'verify/fidelity.json'), JSON.stringify({
   schema: 'figma-fidelity@1',
   handle: structure.handle,
@@ -372,6 +430,7 @@ writeFileSync(join(workspace, 'verify/fidelity.json'), JSON.stringify({
   score: { nodes: total, withinTolerance: matched, ratio: Math.round((matched / total) * 1000) / 1000 },
   pixels: { differing: pixels, hover: hoverPixels },
   looks: looked,
+  focus: focused,
   breakpoints,
   range,
   presets,
@@ -379,7 +438,7 @@ writeFileSync(join(workspace, 'verify/fidelity.json'), JSON.stringify({
 
 const pad = (s, n) => String(s).padEnd(n);
 const box = (b) => (b === null ? '—' : `${Math.round(b.x)},${Math.round(b.y)} ${Math.round(b.w)}×${Math.round(b.h)}`);
-console.log(`${structure.handle}: ${matched}/${total} node boxes within ${TOLERANCE} px over ${Object.keys(breakpoints).join(', ')}; ${pixels} % of pixels differ on average` + (hoverPixels === null ? '' : `, ${hoverPixels} % on hover`) + `; looks: ${looked.within}/${looked.checks} checks hold`);
+console.log(`${structure.handle}: ${matched}/${total} node boxes within ${TOLERANCE} px over ${Object.keys(breakpoints).join(', ')}; ${pixels} % of pixels differ on average` + (hoverPixels === null ? '' : `, ${hoverPixels} % on hover`) + `; looks: ${looked.within}/${looked.checks} checks hold; focus: ${focused.within}/${focused.checks} checks hold`);
 const failing = range.filter((r) => r.problems.length > 0);
 console.log(`range: ${range.length - failing.length}/${range.length} widths between the versions lay out as their design width (` + range.map((r) => `${r.width}${r.problems.length > 0 ? ' ✗' : ''}`).join(', ') + ')');
 for (const r of failing) {
@@ -409,6 +468,12 @@ for (const [bp, result] of Object.entries(breakpoints)) {
   for (const [key, look] of Object.entries(result.looks.nodes).filter(([, l]) => !l.ok)) {
     for (const check of look.checks.filter((c) => c.skipped === undefined && !c.ok)) {
       console.log(`    ${key.padEnd(18)}${check.prop} ${check.figma} → ${check.render}${check.deltaE === undefined ? '' : ` (ΔE ${check.deltaE})`} ✗`);
+    }
+  }
+  console.log(`  focus: ${result.focus.score.within}/${result.focus.score.checks} checks hold on ${result.focus.reached} elements`);
+  for (const ring of result.focus.rings.filter((r) => !r.ok)) {
+    for (const check of ring.checks.filter((c) => c.skipped === undefined && !c.ok)) {
+      console.log(`    ${ring.key.padEnd(18)}${check.prop} ${check.brand} → ${check.render}${check.deltaE === undefined ? '' : ` (ΔE ${check.deltaE})`} ✗`);
     }
   }
   for (const [item, shot] of Object.entries(result.items ?? {})) {

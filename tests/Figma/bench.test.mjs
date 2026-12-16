@@ -17,7 +17,7 @@ describe('the bench (bench.mjs)', () => {
   it('measures a fixture: its nodes, its pixels per state, its range problems, its issues by severity and module, and its engine', () => {
     expect(measure(fidelity(), issues)).toEqual({
       nodes: 10, withinTolerance: 10, pixelsDiffering: 2.5, hoverPixelsDiffering: null,
-      tabPixelsDiffering: 3.5, itemPixelsDiffering: 1, presetPixelsDiffering: 5, menuPixelsDiffering: null, menuNodes: 0, menuWithinTolerance: 0, looks: null, looksWithin: null, rangeProblems: 1,
+      tabPixelsDiffering: 3.5, itemPixelsDiffering: 1, presetPixelsDiffering: 5, menuPixelsDiffering: null, menuNodes: 0, menuWithinTolerance: 0, looks: null, looksWithin: null, focus: null, focusWithin: null, rangeProblems: 1,
       issues: { info: 3, warning: 1, error: 1 },
       byModule: { interpret: 1, translate: 1, model: 1, contract: 2 },
       engine: 'chromium',
@@ -34,6 +34,18 @@ describe('the bench (bench.mjs)', () => {
     expect(targets({ ...worse, engine: 'webkit' }).missed).toContain('looks 2 look checks off');
     expect(targets(worse, { looks: 'a measured cause' }).known).toContain('looks');
     expect(targets(row, { looks: 'a cause no longer needed' }).stale).toContain('looks');
+  });
+
+  it('counts the focus checks a report compared and those that hold, and gates a run that holds fewer, in every engine', () => {
+    const row = measure(fidelity({ focus: { checks: 12, within: 12 } }), issues);
+    const worse = measure(fidelity({ focus: { checks: 12, within: 11 } }), issues);
+
+    expect([row.focus, row.focusWithin]).toEqual([12, 12]);
+    expect(compare(worse, row)).toEqual({ change: '+0 nodes, 0 % pixels, +1 focus off  REGRESSION', regressed: true });
+    // A baseline from before the walk counts none off.
+    expect(compare(row, measure(fidelity(), issues)).regressed).toBe(false);
+    expect(targets({ ...worse, engine: 'firefox' }).missed).toContain('focus 1 focus checks off');
+    expect(targets(worse, { focus: 'a measured cause' }).known).toContain('focus');
   });
 
   it('passes a run no worse than its baseline, and calls a new fixture new', () => {

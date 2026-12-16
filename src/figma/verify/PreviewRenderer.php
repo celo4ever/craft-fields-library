@@ -5,6 +5,7 @@ namespace celo4ever\fieldslibrary\figma\verify;
 use celo4ever\fieldslibrary\BaseFields;
 use celo4ever\fieldslibrary\brand\Brand;
 use celo4ever\fieldslibrary\brand\BrandFonts;
+use celo4ever\fieldslibrary\controls\Registry;
 use celo4ever\fieldslibrary\figma\build\PackageBuilder;
 use celo4ever\fieldslibrary\manifest\ComponentLibrary;
 use celo4ever\fieldslibrary\render\CraftCollaborators;
@@ -41,7 +42,7 @@ final class PreviewRenderer
         $file = json_decode((string) file_get_contents("{$packageDir}/presets/{$preset}.json"), true, 512, JSON_THROW_ON_ERROR);
         $html = (string) $engine->renderPreset($handle, null, ['mode' => RenderEngine::MODE_PREVIEW, 'variant' => $file['variant'], 'settings' => $file['settings']]);
 
-        return self::document("<div id=\"" . self::ROOT_ID . "\">\n{$html}\n</div>", $brand);
+        return self::document("<div id=\"" . self::ROOT_ID . "\">\n{$html}\n</div>", $brand, $engine->library()->registry());
     }
 
     // Pre:  as page(); $styles are a button or link set's presets (StylePresetBuilder::build()'s, an import payload's
@@ -58,7 +59,7 @@ final class PreviewRenderer
             $body .= "<div data-fl-specimen=\"" . htmlspecialchars((string) $preset['handle'], ENT_QUOTES) . "\" style=\"display:flex;align-items:flex-start;padding:24px\">\n{$html}\n</div>\n";
         }
 
-        return self::document("<div id=\"" . self::ROOT_ID . "\">\n{$body}</div>", $brand);
+        return self::document("<div id=\"" . self::ROOT_ID . "\">\n{$body}</div>", $brand, $engine->library()->registry());
     }
 
     // Pre:  $packageDir holds the package of $handle, not installed (a structure draft's scratch folder, a plan's build)
@@ -104,16 +105,32 @@ final class PreviewRenderer
         return $engine;
     }
 
-    // Pre:  $body is the page's HTML; $brand as page()
+    // Pre:  $body is the page's HTML; $brand as page(); $registry the one its classes compile over
     // Post: returns the whole page: the brand font tags and the families they must load (BrandFonts::declaration(),
-    //       which Verify checks before it measures), a <style> placeholder '/*FL_CSS*/' for the compiled CSS, and
-    //       $body, its text drawn antialiased, as the site's layout and the editor's preview frame draw it
-    private static function document(string $body, ?array $brand): string
+    //       which Verify checks before it measures), a <style> placeholder '/*FL_CSS*/' for the compiled CSS, $body,
+    //       its text drawn antialiased, as the site's layout and the editor's preview frame draw it, and focusRings()
+    private static function document(string $body, ?array $brand, Registry $registry): string
     {
         $model = $brand ?? Brand::service()->current();
 
         // A browser's default smoothing draws light text on a dark ground heavier on macOS than the site does.
         return "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n" . BrandFonts::tags($model) . "\n" . BrandFonts::declaration($model)
-            . "\n<style>/*FL_CSS*/</style>\n</head>\n<body class=\"antialiased\" style=\"margin:0;background:#ffffff\">\n{$body}\n</body>\n</html>\n";
+            . "\n<style>/*FL_CSS*/</style>\n</head>\n<body class=\"antialiased\" style=\"margin:0;background:#ffffff\">\n{$body}\n" . self::focusRings($registry) . "</body>\n</html>\n";
+    }
+
+    // Pre:  $registry is the one the page's classes compile over
+    // Post: returns a template per side of the Brand's focus ring (Registry::FOCUS_RING), data-fl-focus-ring="<side>",
+    //       its class each group's class for the ring's value, under no state: the page's CSS compiles the ring with
+    //       the page, and Verify's focus walk reads the Brand's ring from it as the page computes it (fidelity.js
+    //       ringIn()). A template renders nothing and takes no focus
+    public static function focusRings(Registry $registry): string
+    {
+        $out = '';
+        foreach (Registry::FOCUS_RING as $side => $ring) {
+            $classes = array_map(static fn (string $group, string $value): string => (string) $registry->classFor($group, $value), array_keys($ring), $ring);
+            $out .= "<template data-fl-focus-ring=\"{$side}\" class=\"" . htmlspecialchars(implode(' ', $classes), ENT_QUOTES) . "\"></template>\n";
+        }
+
+        return $out;
     }
 }
