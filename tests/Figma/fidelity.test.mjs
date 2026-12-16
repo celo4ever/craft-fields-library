@@ -4,7 +4,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LOOK, TOLERANCE, compare, compareLooks, compareRing, deltaE2000, focusablesIn, keyboardFocus, nodesById, parseColor, parseShadows, rangeProblems, rangeWidths, settleIn, targetsOf, unloadedIn, unloadedMessage, widthsOf } from '../../resources/figma/fidelity.js';
+import { LOOK, RING_CONTRAST, TOLERANCE, compare, compareLooks, compareRing, deltaE2000, focusablesIn, keyboardFocus, nodesById, parseColor, parseShadows, rangeProblems, rangeWidths, ringContrast, settleIn, targetsOf, unloadedIn, unloadedMessage, widthsOf } from '../../resources/figma/fidelity.js';
 
 // The real plans read here are the design kits' fixtures, which only the makers' private repository holds, cloned at
 // docs/internal/ (tests/Figma/support.php, FL_FG_PRIVATE); their tests are skipped where it is not.
@@ -607,5 +607,99 @@ describe('what «Check automatically» focuses, and how (focusablesIn, keyboardF
     expect(keyboardFocus(focusable({ knows: false }).el)).toBe('plain');
     expect(keyboardFocus(focusable({ visible: false }).el)).toBe('plain');
     expect(keyboardFocus(focusable({ takes: false }).el)).toBe('refused');
+  });
+});
+
+// Pre:  width and height in px; paint(x, y) returns a pixel's [r, g, b]
+// Post: returns the image as ringContrast() reads a shot, {width, height, data} RGBA
+const shot = (width, height, paint) => {
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      data.set([...paint(x, y), 255], (y * width + x) * 4);
+    }
+  }
+  return { width, height, data };
+};
+const rgb = (hex) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+// A pixel's signed distance from a rounded box's edge, at its centre: negative inside.
+const distance = (b, r) => (x, y) => {
+  const [qx, qy] = [Math.abs(x + 0.5 - (b.x + b.w / 2)) - (b.w / 2 - r), Math.abs(y + 0.5 - (b.y + b.h / 2)) - (b.h / 2 - r)];
+  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
+};
+// Pre:  rest is a shot; b a box in it with corners of radius r; tones [{from, to, hex}] the ring's bands, from and to
+//       in px from the edge (negative inside), on the sides listed (all by default)
+// Post: returns the shot of the element focused: rest with the ring drawn over it
+const ringed = (rest, b, r, tones, sides = ['top', 'right', 'bottom', 'left']) => shot(rest.width, rest.height, (x, y) => {
+  const d = distance(b, r)(x, y);
+  const side = Math.abs(x + 0.5 - (b.x + b.w / 2)) / b.w > Math.abs(y + 0.5 - (b.y + b.h / 2)) / b.h ? (x < b.x + b.w / 2 ? 'left' : 'right') : y < b.y + b.h / 2 ? 'top' : 'bottom';
+  const tone = sides.includes(side) ? tones.find((t) => d >= t.from && d < t.to) : undefined;
+  return tone === undefined ? [...rest.data.slice((y * rest.width + x) * 4, (y * rest.width + x) * 4 + 3)] : rgb(tone.hex);
+});
+const NAVY = '#062c9c'; // the fill fieldslibrary.com's header paints under its links
+const INK_ACCENT = '#0e12f1'; // the page ground's ink-accent there: 1.29:1 on NAVY
+const LIGHT_ACCENT = '#a5b4fc'; // a dark ground's lighter accent: 5.7:1 on NAVY
+const element = { x: 24, y: 20, w: 120, h: 40 };
+const at = (b, r = 0) => ({ ...b, radii: [r, r, r, r], scale: 1 });
+const outside = (hex) => [{ from: 2, to: 4, hex }];
+const contrastOf = (rest, focused, box) => ringContrast({ focused, rest, box, limits: RING_CONTRAST });
+
+describe('a focus ring\'s contrast on what it sits on (ringContrast)', () => {
+  const navy = shot(168, 80, () => rgb(NAVY));
+
+  it('holds a ring that reads 3:1 on the fill it sits on, along every side', () => {
+    expect(contrastOf(navy, ringed(navy, element, 0, outside(LIGHT_ACCENT)), at(element))).toEqual({ sides: { top: 1, right: 1, bottom: 1, left: 1 }, ok: true });
+  });
+
+  it('fails the page ground\'s accent on a navy fill, which reads 1.29:1', () => {
+    expect(contrastOf(navy, ringed(navy, element, 0, outside(INK_ACCENT)), at(element))).toEqual({ sides: { top: 0, right: 0, bottom: 0, left: 0 }, ok: false });
+  });
+
+  it('judges each side on its own', () => {
+    expect(contrastOf(navy, ringed(navy, element, 0, outside(LIGHT_ACCENT), ['top', 'bottom']), at(element))).toEqual({ sides: { top: 1, right: 0, bottom: 1, left: 0 }, ok: false });
+  });
+
+  it('holds a ring of two tones 9:1 apart on any backdrop, where one tone fails on part of it', () => {
+    // From black to white along the element: every grey a photo could put under its top and bottom.
+    const sweep = shot(168, 80, (x) => { const v = Math.round((255 * x) / 167); return [v, v, v]; });
+    const twoTone = ringed(sweep, element, 0, [{ from: 0, to: 2, hex: '#ffffff' }, { from: 2, to: 4, hex: '#111111' }]);
+    const oneTone = ringed(sweep, element, 0, [{ from: 0, to: 4, hex: '#ffffff' }]);
+
+    expect(contrastOf(sweep, twoTone, at(element))).toMatchObject({ sides: { top: 1, bottom: 1 }, ok: true });
+    expect(contrastOf(sweep, oneTone, at(element)).ok).toBe(false);
+    expect(contrastOf(sweep, oneTone, at(element)).sides.top).toBeLessThan(RING_CONTRAST.share);
+  });
+
+  it('holds a ring drawn inside the element, on its own fill', () => {
+    const filled = shot(168, 80, (x, y) => (distance(element, 0)(x, y) < 0 ? rgb('#ffffff') : rgb(NAVY)));
+
+    expect(contrastOf(filled, ringed(filled, element, 0, [{ from: -4, to: -2, hex: INK_ACCENT }]), at(element)).ok).toBe(true);
+  });
+
+  it('follows the corners\' radius along a side its arcs take up', () => {
+    // A pill 100 px tall: at a tenth of its side, its arc lies 20 px inside the box, past a square box's band.
+    const tall = shot(200, 140, () => rgb(NAVY));
+    const pill = { x: 24, y: 20, w: 150, h: 100 };
+    const focused = ringed(tall, pill, 50, outside(LIGHT_ACCENT));
+
+    expect(contrastOf(tall, focused, at(pill, 50))).toEqual({ sides: { top: 1, right: 1, bottom: 1, left: 1 }, ok: true });
+    expect(contrastOf(tall, focused, at(pill, 0)).sides.left).toBeLessThan(RING_CONTRAST.share);
+  });
+
+  it('judges only the sides in the shots, and nothing when none is', () => {
+    const cut = { x: -40, y: 20, w: 120, h: 40 };
+
+    expect(contrastOf(navy, ringed(navy, cut, 0, outside(LIGHT_ACCENT)), at(cut))).toEqual({ sides: { top: 1, right: 1, bottom: 1, left: null }, ok: true });
+    expect(contrastOf(navy, navy, at({ x: 400, y: 400, w: 20, h: 20 }))).toEqual({ sides: { top: null, right: null, bottom: null, left: null }, ok: null });
+  });
+
+  it('measures its band in CSS px, at the shots\' scale', () => {
+    const wide = { x: 48, y: 40, w: 240, h: 80 };
+    const twice = shot(336, 160, () => rgb(NAVY));
+    // A ring 12 to 14 device px outside the edge: in the band at 2 px per CSS px (16), past it at 1 (8).
+    const far = ringed(twice, wide, 0, [{ from: 12, to: 14, hex: LIGHT_ACCENT }]);
+
+    expect(contrastOf(twice, far, { ...at(wide), scale: 2 }).ok).toBe(true);
+    expect(contrastOf(twice, far, at(wide)).ok).toBe(false);
   });
 });

@@ -11,7 +11,8 @@
 // check renders the widths between the versions too, where Figma draws nothing: each version's range ends
 // must lay out as its design width does, without scrolling sideways, a node leaving its parent, siblings
 // running into each other or a node that fills its column's width no longer filling it. The focus walk tabs through
-// the render at each version's width and checks each focused element's ring against the Brand's. Runs on the host, with
+// the render at each version's width and checks each focused element's ring against the Brand's, and by its pixels
+// whether it can be seen on what it sits on (RING_CONTRAST). Runs on the host, with
 // the Playwright of tests/e2e, in Chromium unless another engine is named (firefox, webkit), which fidelity.json
 // records. A page whose fonts or stylesheets did not load stops the run before it is measured (exit 69, no
 // fidelity.json): its text would draw in a fallback font and read as a regression of the import.
@@ -22,7 +23,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { FOCUS_STOPS, TOLERANCE, compare, compareLooks, compareRing, cutIn, hideAdded, layoutIn, lookScore, measureIn, nodesById, rangeProblems, rangeWidths, ringIn, settleIn, styleIn, targetsOf, unloadedIn, unloadedMessage } from './fidelity.js';
+import { FOCUS_STOPS, RING_CONTRAST, TOLERANCE, backdropIn, compare, compareLooks, compareRing, cutIn, hideAdded, layoutIn, lookScore, measureIn, nodesById, rangeProblems, rangeWidths, ringContrast, ringIn, settleIn, styleIn, targetsOf, unloadedIn, unloadedMessage } from './fidelity.js';
 
 // A pixel differs when one of its colour channels is more than this far apart (of 255) in the render and in Figma:
 // the two rasterizers antialias edges and glyphs differently by less than this on shapes and texts that match, so a
@@ -264,13 +265,63 @@ const tabStops = (root) => {
   }
 };
 
+// The shots of a ring's contrast reach this many CSS px past the element's box, past its band (RING_CONTRAST.bandPx).
+const RING_MARGIN = 12;
+
+// Pre:  page shows the render with the keyboard's focus on an element; canvas is a blank page whose ringContrast is
+//       fidelity.js's
+// Post: returns ringContrast()'s of the element's ring, from a shot of it focused and one at rest, with over: what the
+//       first side that does not hold sits on (backdropIn()), else null. The element is blurred for the shot at rest,
+//       then given the keyboard's focus again, so the walk goes on from it as it was
+async function contrastOf(page, canvas) {
+  const { width, height } = page.viewportSize();
+  const at = await page.evaluate(() => {
+    const element = document.activeElement;
+    const r = element.getBoundingClientRect();
+    const s = getComputedStyle(element);
+    const radius = (value) => (value.endsWith('%') ? (Math.min(r.width, r.height) * Number.parseFloat(value)) / 100 : Number.parseFloat(value) || 0);
+    return { x: r.left, y: r.top, w: r.width, h: r.height, scale: devicePixelRatio, radii: [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius].map(radius) };
+  });
+  const [left, top] = [Math.max(0, Math.floor(at.x - RING_MARGIN)), Math.max(0, Math.floor(at.y - RING_MARGIN))];
+  const clip = { x: left, y: top, width: Math.min(width, Math.ceil(at.x + at.w + RING_MARGIN)) - left, height: Math.min(height, Math.ceil(at.y + at.h + RING_MARGIN)) - top };
+  if (clip.width <= 0 || clip.height <= 0) {
+    return { sides: { top: null, right: null, bottom: null, left: null }, ok: null, over: null };
+  }
+  const focused = await page.screenshot({ clip });
+  const backdrop = await page.evaluate(backdropIn);
+  await page.evaluate(() => { window.flRingAt = document.activeElement; window.flRingAt.blur(); });
+  await settle(page);
+  const rest = await page.screenshot({ clip });
+  await page.evaluate(() => { window.flRingAt.focus({ focusVisible: true, preventScroll: true }); delete window.flRingAt; });
+  await settle(page);
+  const url = (shot) => 'data:image/png;base64,' + shot.toString('base64');
+  const box = { x: (at.x - clip.x) * at.scale, y: (at.y - clip.y) * at.scale, w: at.w * at.scale, h: at.h * at.scale, radii: at.radii.map((r) => r * at.scale), scale: at.scale };
+  const result = await canvas.evaluate(async (args) => {
+    const decode = async (src) => {
+      const image = new Image();
+      image.src = src;
+      await image.decode();
+      const c = new OffscreenCanvas(image.width, image.height);
+      const g = c.getContext('2d');
+      g.drawImage(image, 0, 0);
+      return g.getImageData(0, 0, image.width, image.height);
+    };
+    return window.ringContrast({ ...args, focused: await decode(args.focused), rest: await decode(args.rest) });
+  }, { focused: url(focused), rest: url(rest), box, limits: RING_CONTRAST });
+  const failing = Object.entries(result.sides).find(([, share]) => share !== null && share < RING_CONTRAST.share)?.[0];
+  return { ...result, over: failing === undefined ? null : backdrop?.[failing] ?? null };
+}
+
 // Pre:  width is a version's design width
 // Post: tabs through the render at width, its tabs as the runtime leaves them (tabStops()), from the page's top until
 //       the focus leaves the render or comes back to where it began (at most FOCUS_STOPS), and returns {reached, rings,
-//       score}: each element the focus reached in order, ringIn()'s and cutIn()'s of it with compareRing()'s checks,
-//       and their score
+//       score, contrast}: each element the focus reached in order, ringIn()'s and cutIn()'s of it with compareRing()'s
+//       checks and its contrast (contrastOf()), their checks' score, and {rings, within}: how many rings had a side in
+//       the shots, and how many of them hold
 async function shootFocus(width) {
   const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+  const canvas = await browser.newPage();
+  await canvas.addScriptTag({ content: `window.ringContrast = ${ringContrast};` });
   await open(page);
   await settle(page);
   await page.evaluate(tabStops, meta.root);
@@ -282,10 +333,13 @@ async function shootFocus(width) {
     if (read === null || read.seen) break;
     const { seen, ...ring } = read;
     const cut = await page.evaluate(cutIn, {});
-    rings.push({ ...ring, cut, ...compareRing({ ...ring, cut }) });
+    const contrast = await contrastOf(page, canvas);
+    rings.push({ ...ring, cut, ...compareRing({ ...ring, cut }), contrast });
   }
+  await canvas.close();
   await page.close();
-  return { reached: rings.length, rings, score: lookScore(rings) };
+  const measured = rings.filter((ring) => ring.contrast.ok !== null);
+  return { reached: rings.length, rings, score: lookScore(rings), contrast: { rings: measured.length, within: measured.filter((ring) => ring.contrast.ok).length } };
 }
 
 // Pre:  id is the render's wrapper (meta.root), at the page's top left
@@ -420,6 +474,7 @@ const hovered = Object.values(breakpoints).filter((b) => b.hover);
 const hoverPixels = hovered.length === 0 ? null : Math.round((hovered.reduce((sum, b) => sum + b.hover.pixels.differing, 0) / hovered.length) * 100) / 100;
 const looked = { checks: Object.values(breakpoints).reduce((sum, b) => sum + b.looks.score.checks, 0), within: Object.values(breakpoints).reduce((sum, b) => sum + b.looks.score.within, 0) };
 const focused = { checks: Object.values(breakpoints).reduce((sum, b) => sum + b.focus.score.checks, 0), within: Object.values(breakpoints).reduce((sum, b) => sum + b.focus.score.within, 0) };
+const contrasted = { rings: Object.values(breakpoints).reduce((sum, b) => sum + b.focus.contrast.rings, 0), within: Object.values(breakpoints).reduce((sum, b) => sum + b.focus.contrast.within, 0) };
 writeFileSync(join(workspace, 'verify/fidelity.json'), JSON.stringify({
   schema: 'figma-fidelity@1',
   handle: structure.handle,
@@ -429,6 +484,7 @@ writeFileSync(join(workspace, 'verify/fidelity.json'), JSON.stringify({
   pixels: { differing: pixels, hover: hoverPixels },
   looks: looked,
   focus: focused,
+  contrast: contrasted,
   breakpoints,
   range,
   presets,
@@ -436,7 +492,7 @@ writeFileSync(join(workspace, 'verify/fidelity.json'), JSON.stringify({
 
 const pad = (s, n) => String(s).padEnd(n);
 const box = (b) => (b === null ? '—' : `${Math.round(b.x)},${Math.round(b.y)} ${Math.round(b.w)}×${Math.round(b.h)}`);
-console.log(`${structure.handle}: ${matched}/${total} node boxes within ${TOLERANCE} px over ${Object.keys(breakpoints).join(', ')}; ${pixels} % of pixels differ on average` + (hoverPixels === null ? '' : `, ${hoverPixels} % on hover`) + `; looks: ${looked.within}/${looked.checks} checks hold; focus: ${focused.within}/${focused.checks} checks hold`);
+console.log(`${structure.handle}: ${matched}/${total} node boxes within ${TOLERANCE} px over ${Object.keys(breakpoints).join(', ')}; ${pixels} % of pixels differ on average` + (hoverPixels === null ? '' : `, ${hoverPixels} % on hover`) + `; looks: ${looked.within}/${looked.checks} checks hold; focus: ${focused.within}/${focused.checks} checks hold; contrast: ${contrasted.within}/${contrasted.rings} rings hold`);
 const failing = range.filter((r) => r.problems.length > 0);
 console.log(`range: ${range.length - failing.length}/${range.length} widths between the versions lay out as their design width (` + range.map((r) => `${r.width}${r.problems.length > 0 ? ' ✗' : ''}`).join(', ') + ')');
 for (const r of failing) {
@@ -473,6 +529,11 @@ for (const [bp, result] of Object.entries(breakpoints)) {
     for (const check of ring.checks.filter((c) => c.skipped === undefined && !c.ok)) {
       console.log(`    ${ring.key.padEnd(18)}${check.prop} ${check.brand} → ${check.render}${check.deltaE === undefined ? '' : ` (ΔE ${check.deltaE})`} ✗`);
     }
+  }
+  console.log(`  contrast: ${result.focus.contrast.within}/${result.focus.contrast.rings} rings hold ${RING_CONTRAST.ratio}:1 on ${RING_CONTRAST.share * 100} % of each side`);
+  for (const ring of result.focus.rings.filter((r) => r.contrast.ok === false)) {
+    const sides = Object.entries(ring.contrast.sides).filter(([, share]) => share !== null).map(([side, share]) => `${side} ${share}`).join(', ');
+    console.log(`    ${ring.key.padEnd(18)}${sides}` + (ring.contrast.over === null ? '' : ` on ${ring.contrast.over.node ?? 'the page'}${ring.contrast.over.media ? ' (media)' : ''}`) + ' ✗');
   }
   for (const [item, shot] of Object.entries(result.items ?? {})) {
     console.log(`  ${item} on its own hover: ${shot.pixels.differing} % pixels, ${join(workspace, `verify/diff-${bp}-item-${item}.png`)}`);

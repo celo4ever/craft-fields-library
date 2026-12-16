@@ -428,10 +428,17 @@ The `figma-verify` tool writes these, and **Check automatically** or the `figma/
 | `range.detach` | At a width between two versions, an element Figma sets to fill its column no longer fills it. |
 | `focus.ring.off` | An element's keyboard focus ring isn't your Brand's: its style, width, offset or colour differs, or its corners don't follow the rounded box it fills. The message names each one, with what it should be. |
 | `focus.cut` | A box that clips what it holds, or the side of the screen, cuts off part of an element's keyboard focus ring. The message says by how much, and what cuts it. |
+| `focus.contrast` | An element's keyboard focus ring can't be seen on what it sits on: it changes the colours under it by less than 3:1 along too much of a side. The message gives the share of each side that does change by 3:1, where 90 % is needed, and names what the ring sits on. |
 
 A `range` problem is usually the design's, such as a fixed width left in a version, or a padding that reserves space it doesn't need. Fix it in Figma and import again.
 
 A `focus` problem is never the design's: a Figma design draws no keyboard focus, and the import gives each element your Brand's ring. An import made before it did has no ring, so import it again. A button's or a link's ring is its style preset's. Run the `figma/keyboard-looks` command, which gives the imported button and link styles the ring they lack and keeps your edits ([Give older button and link styles the keyboard focus](updating.md#give-older-button-and-link-styles-the-keyboard-focus)), or fix it in that button or link style. Any other element's ring is fixed in the import's preset. In the preset editor, open the element's **Focus** › **This element** and give it the Brand's **Outline style**, **Outline width**, **Outline offset** and **Outline color**. Move a ring that's cut off inside the box with **Outline offset**. An element that fills a rounded box takes that box's **Border radius**. See [Keyboard focus](../presets/hover.md#keyboard-focus).
+
+A `focus.contrast` problem comes only from the `figma-verify` tool, which photographs each ring with the element focused and at rest. **Check automatically** can't photograph its preview, so it never finds or resolves one. Its fix depends on what the ring sits on:
+
+- **A fill.** Your Brand's ring is drawn in the accent ink of the background tone it sits on, which is the page's unless a box declares another. Give the box that paints the fill the tone of that fill: in the preset editor, its **Background** › **Background tone**, such as **Dark** for a navy band. The ring, and every ink inside the box, then take that tone's colours.
+- **An image, a video or a drawing.** No single colour can be seen everywhere on a photo. Give the element a ring of two tones at least 9:1 apart, such as white around near-black, or one drawn on the element's own fill, under its **Focus** › **This element**.
+- **The page.** Give the ring a colour that can be seen on the page, under the element's **Focus** › **This element**.
 
 ## Messages from Check Figma
 
