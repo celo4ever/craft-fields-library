@@ -153,7 +153,7 @@ API8 (class-string parse) and API9 (export, reset) are optional. S implements AP
 
 ### 4.1 Frame
 - **Loading.** The frame is a same-origin iframe. Its first load is `GET preview/<uid>?editor=1&repeat=…&states=…`, or `POST preview` for an unsaved new preset, through a form posted into the iframe.
-- **The shell** (`frame.twig`, from P3 §5.1) loads the site CSS, the pinned Tailwind browser 4.3.0, the runtime JS, the brand CSS and fonts, plus a bridge script built by C, served from `dist`, and loaded only when `editor=1`.
+- **The shell** (`frame.twig`, from P3 §5.1) loads the site CSS, the pinned Tailwind browser build from the editor bundle (`PreviewController::TAILWIND_BROWSER`, at `package.json`'s `@tailwindcss/browser`), the runtime JS, the brand CSS and fonts, plus a bridge script built by C, served from `dist`, and loaded only when `editor=1`.
 - **Updates.** Later updates never reload the iframe. The parent fetches `POST preview?format=json` (API7) and sends the HTML to the bridge, which swaps the component root, keeps the scroll position, and re-runs the runtime `init(root)` (PV6).
 - **Errors** show inside the editor and never inside the iframe (Q29).
 

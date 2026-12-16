@@ -1,7 +1,5 @@
 <?php
 
-use celo4ever\fieldslibrary\controllers\PreviewController;
-
 // THIRD-PARTY-NOTICES.md names the versions the plugin carries and loads, so a dependency bumped without its notice
 // fails here: the editor's own LICENSES.md is written by its build, this file by hand.
 
@@ -23,13 +21,8 @@ it('names the version of every package the plugin carries, as package.json pins 
     'axe-core source' => ['axe-core', 'axe-core/tree/v{v}'],
     'capsize' => ['@capsizecss/metrics', '| @capsizecss/metrics | {v} | MIT |'],
     'bootstrap-icons' => ['bootstrap-icons', '| bootstrap-icons | {v} | MIT |'],
+    'tailwind browser' => ['@tailwindcss/browser', '| Tailwind CSS\'s browser build (`@tailwindcss/browser`) | {v} | MIT |'],
 ]);
-
-it('names the Tailwind browser build the preview loads', function () {
-    preg_match('/@tailwindcss\/browser@([0-9.]+)$/', PreviewController::TAILWIND_BROWSER, $m);
-
-    expect(fl_tpn_notices())->toContain("`@tailwindcss/browser` {$m[1]}");
-});
 
 it('ships the notices and the editor build\'s licences in the Composer archive', function () {
     $attributes = (string) file_get_contents(dirname(__DIR__, 2) . '/.gitattributes');

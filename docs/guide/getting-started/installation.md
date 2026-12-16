@@ -10,6 +10,8 @@ To run Fields Library, a Craft CMS site needs the plugin, a front end that loads
 - Optional: [CKEditor](https://plugins.craftcms.com/ckeditor) 5 for formatted text and the Brand's text marks, [Formie](https://plugins.craftcms.com/formie) 4 for forms, [SEOmatic](https://plugins.craftcms.com/seomatic) 5 for SEO
 - Recommended: PHP's Imagick extension, which Craft then uses for images. With it, the text and fine lines of a screenshot keep their colour in the site's WebP images. With GD, Craft's other image library, they come out slightly softer.
 
+The preset editor's preview loads its Tailwind compiler from the plugin itself, so it draws a preset's looks without internet access. Only a Brand's Google fonts come from Google.
+
 > [!NOTE]
 > The commands are written for `php craft`. In a DDEV project, run them as `ddev craft`, `ddev composer` and `ddev npm`.
 

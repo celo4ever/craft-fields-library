@@ -557,8 +557,8 @@ describe('force (PV8)', () => {
     expect(document.querySelectorAll('[data-fl-force-hover]')).toHaveLength(0);
   });
 
-  // The rules the frame's Tailwind browser runtime (4.3.0, PreviewController::TAILWIND_BROWSER) builds under
-  // FORCE_CSS, as tailwindcss 4.3.0 compile() prints them: `group-*` composes the custom `hover`
+  // The rules the frame's Tailwind browser runtime (PreviewController::TAILWIND_BROWSER, at package.json's
+  // @tailwindcss/browser) builds under FORCE_CSS, as tailwindcss compile() prints them: `group-*` composes the custom `hover`
   // variant, so the component hover follows the force attribute on the group's element.
   //   .group-hover\/fl\:text-white { &:is(:where(.group\/fl):is(:hover, [data-fl-force-hover]) *) { … } }
   //   .hover\:text-black { &:is(:hover, [data-fl-force-hover]) { … } }

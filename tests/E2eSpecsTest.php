@@ -1,11 +1,9 @@
 <?php
 
-use celo4ever\fieldslibrary\controllers\PreviewController;
-
-// The browser specs take Playwright's test from tests/e2e/test.ts, whose fixture answers Google Fonts, the CP preview's
-// Tailwind script and CKEditor's import-map shim from a copy on the disk, so a page never waits on the internet nor
-// loses its looks to it (the fixture site's Brand loads its fonts from Google, the preview its script from jsdelivr, an
-// entry editor's CKEditor field its shim from jspm); a context a spec opens itself is not the fixture's, so it takes
+// The browser specs take Playwright's test from tests/e2e/test.ts, whose fixture answers Google Fonts and CKEditor's
+// import-map shim from a copy on the disk, so a page never waits on the internet nor loses its looks to it (the fixture
+// site's Brand loads its fonts from Google, an entry editor's CKEditor field its shim from jspm; the CP preview's
+// Tailwind script ships with the plugin); a context a spec opens itself is not the fixture's, so it takes
 // the same through serveRemoteCopies(). Every page a spec opens, and the global setup's sign-in, retries once a
 // navigation Chromium aborts when the host's network changes (network-change.ts), so a Wi-Fi roam fails no spec: the
 // fixture's context does it, and a context a spec opens itself through retryNetworkChanges(). Every file a spec or
@@ -37,12 +35,6 @@ it('has every context a spec opens itself serve the remote files from the copy a
 
 it('has the global setup\'s sign-in retry a network change', function () {
     expect((string) file_get_contents(__DIR__ . '/e2e/global-setup.ts'))->toContain('retryNetworkChange(page, ');
-});
-
-it('copies the Tailwind script the CP preview loads, at its version', function () {
-    preg_match("/^export const TAILWIND_BROWSER = '([^']+)';$/m", (string) file_get_contents(__DIR__ . '/e2e/test.ts'), $match);
-
-    expect($match[1] ?? null)->toBe(PreviewController::TAILWIND_BROWSER);
 });
 
 it('writes into the run\'s output folder only, never a test-results path of its own', function () {
