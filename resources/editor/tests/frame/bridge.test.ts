@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { compile } from 'tailwindcss';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FORCE_ATTRS, FORCE_CSS, RENDER_EVENT, STAGE_LEAD, type Bridge } from '../../src/frame/bridge';
 import { patchedClass } from '../../src/frame/classes';
@@ -603,10 +604,34 @@ describe('force a form state (docs/integrations/FORMS-PRESET-LOOK.md)', () => {
       `@custom-variant hover (&:is(:hover, [${FORCE_ATTRS.hover}]));`,
       `@custom-variant focus-visible (&:is(:focus-visible, [${FORCE_ATTRS.focus}]));`,
       `@custom-variant focus-within (&:is(:focus-within, [${FORCE_ATTRS.focusWithin}]));`,
+      `@custom-variant has-focus-visible (&:is(:has(:focus-visible), [${FORCE_ATTRS.focusWithin}]));`,
       `@custom-variant disabled (&:is(:disabled, [${FORCE_ATTRS.disabled}]));`,
       `@custom-variant active (&:is(:active, [${FORCE_ATTRS.pressed}]));`,
       `@custom-variant starting { @starting-style { @slot; } &[${FORCE_ATTRS.starting}] { @slot; } }`,
     ]);
+  });
+});
+
+describe('force Focus inside', () => {
+  // package.json's tailwindcss is the preview's Tailwind browser build (tests/Editor/PreviewTailwindTest.php). Its own
+  // has-focus-visible: looks for a forced focus inside the box, while the bridge marks the box itself.
+  it('compiles has-focus-visible: to the box\'s own mark under FORCE_CSS, which the bridge sets on the forced box', async () => {
+    const css = (await compile(`@tailwind utilities;\n${FORCE_CSS}`)).build(['has-focus-visible:bg-[red]']);
+    const rule = css.split('\n').find((line) => line.startsWith('.has-focus-visible'))?.replace(/ \{$/, '');
+    expect(rule).toBe(`.has-focus-visible\\:bg-\\[red\\]:is(:has(:focus-visible), [${FORCE_ATTRS.focusWithin}])`);
+    loadBody(
+      '<section data-fl-node="section" data-fl-component="faqs" data-fl-preset="">' +
+        '<div data-fl-node="item" class="has-focus-visible:bg-[red]"><button data-fl-node="question">Q</button></div>' +
+        '</section>',
+    );
+    const started = startBridge();
+    current = started.bridge;
+    const item = document.querySelector('[data-fl-node="item"]')!;
+    expect(item.matches(rule!)).toBe(false);
+    sendFromParent(started.parent, { type: 'force', nodeId: 'item', kind: 'focusWithin' });
+    expect(item.matches(rule!)).toBe(true);
+    sendFromParent(started.parent, { type: 'force', nodeId: null, kind: 'focusWithin' });
+    expect(item.matches(rule!)).toBe(false);
   });
 });
 
