@@ -60,15 +60,16 @@ async function servePreviews(page: Page, presets: Shipped[]): Promise<void> {
   });
 }
 
-type Stop = { name: string; style: string; width: number; offset: number; rest: string; clipped: string | null };
+type Stop = { name: string; style: string; width: number; offset: number; rest: string; clipped: string | null; square: string | null };
 
 /**
  * @pre page shows a preview; key is the engine's Tab.
  * @post Tabs from the top of the document through every element the keyboard reaches (a scene's shadow root and an
  *       embedded frame left out, being their own documents) and returns, for each, its node and text, its outline
- *       once its transition is done, its outline style at rest (read once the focus has moved on), and the first
- *       ancestor that clips its outline, if any; a control the forms plugin hides and draws on its label (a checkbox's
- *       or a radio's clipped 1 px input) is read on that label.
+ *       once its transition is done, its outline style at rest (read once the focus has moved on), the first
+ *       ancestor that clips its outline, if any, and the rounded box whose corners a square outside ring passes, if
+ *       any; a control the forms plugin hides and draws on its label (a checkbox's or a radio's clipped 1 px input) is
+ *       read on that label.
  */
 async function tabThrough(page: Page, key: string): Promise<Stop[]> {
   await page.evaluate(() => {
@@ -118,10 +119,27 @@ async function tabThrough(page: Page, key: string): Promise<Stop[]> {
         const y = s.overflowY !== 'visible' && (ring.top < inner.top - 0.5 || ring.bottom > inner.bottom + 0.5);
         if (x || y) clipped = a.closest('[data-fl-node]')?.getAttribute('data-fl-node') ?? a.tagName.toLowerCase();
       }
+      // An outline follows its element's corners: a square element that fills a rounded box (no margin on it or on the
+      // boxes between, no padding in them or in the rounded box) draws its outside ring square past the box's corners.
+      const sum = (s: CSSStyleDeclaration, sides: string[]) => sides.reduce((total, side) => total + parseFloat(s.getPropertyValue(side)), 0);
+      const corners = ['border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius'];
+      const margins = ['margin-top', 'margin-right', 'margin-bottom', 'margin-left'];
+      const paddings = ['padding-top', 'padding-right', 'padding-bottom', 'padding-left'];
+      let square: string | null = null;
+      if (style.outlineStyle !== 'none' && offset >= 0 && sum(style, corners) === 0 && sum(style, margins) === 0) {
+        for (let a = shown.parentElement; a !== null; a = a.parentElement) {
+          const s = getComputedStyle(a);
+          if (sum(s, corners) > 0) {
+            if (sum(s, paddings) === 0) square = a.closest('[data-fl-node]')?.getAttribute('data-fl-node') ?? a.tagName.toLowerCase();
+            break;
+          }
+          if (sum(s, paddings) > 0 || sum(s, margins) > 0) break;
+        }
+      }
       const node = el.closest('[data-fl-node]')?.getAttribute('data-fl-node') ?? el.tagName.toLowerCase();
       const text = (el.textContent ?? '').trim() || (el.getAttribute('aria-label') ?? '') || (shown.textContent ?? '').trim();
       const name = `${node} <${el.tagName.toLowerCase()}>${shown === el ? '' : ' › label'} «${text.slice(0, 30)}»`;
-      return { rest, stop: { name, style: style.outlineStyle, width, offset, rest: '', clipped }, done: false };
+      return { rest, stop: { name, style: style.outlineStyle, width, offset, rest: '', clipped, square }, done: false };
     });
     if (step.rest !== null && stops.length > 0) stops[stops.length - 1].rest = step.rest;
     if (step.done) break;
@@ -133,7 +151,7 @@ async function tabThrough(page: Page, key: string): Promise<Stop[]> {
 /**
  * @pre stops come from tabThrough().
  * @post Returns one line per stop whose focus draws no solid outline of 2 px or more, draws the one it has at rest,
- *       or is clipped.
+ *       is clipped, or draws square corners past a rounded box's.
  */
 function faults(preset: string, stops: Stop[]): string[] {
   return stops.flatMap((stop) => {
@@ -142,6 +160,7 @@ function faults(preset: string, stops: Stop[]): string[] {
     if (stop.style !== 'solid' || stop.width < 2) out.push(`${where}: focus outline ${stop.style} ${stop.width}px`);
     if (stop.rest === 'solid') out.push(`${where}: the same outline at rest`);
     if (stop.clipped !== null) out.push(`${where}: outline clipped by ${stop.clipped}`);
+    if (stop.square !== null) out.push(`${where}: square outline past the rounded corners of ${stop.square}`);
     return out;
   });
 }

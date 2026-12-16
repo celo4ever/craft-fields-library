@@ -98,6 +98,46 @@ it('draws the focus ring on every shipped element a visitor can focus, and no bo
         ]);
 });
 
+// An outline follows its element's border radius, so the outside ring of an element that fills a rounded box (no margin
+// on it or on the boxes between, no padding in them or in the rounded box) draws square corners past the box's rounded
+// ones unless the element is rounded too: it takes the box's radius, or keeps its own Full as a round control does.
+it('rounds the outside focus ring of every shipped element that fills a rounded box', function () {
+    $radius = ['borderRadius', 'borderRadiusTopLeft', 'borderRadiusTopRight', 'borderRadiusBottomLeft', 'borderRadiusBottomRight'];
+    $set = fn (array $style, callable $kind): array => array_filter($style, fn (mixed $value, string $group): bool => $kind($group) && array_diff((array) $value, ['none', '0']) !== [], ARRAY_FILTER_USE_BOTH);
+    $corners = fn (array $style): array => $set($style, fn (string $group): bool => in_array($group, $radius, true));
+    $spacing = fn (array $style, string $kind): array => $set($style, fn (string $group): bool => str_starts_with($group, $kind));
+    $filling = [];
+    foreach (ShippedPresets::load(dirname(__DIR__, 2) . '/src/components') as $entry) {
+        $walk = function (array $nodes, array $ancestors) use (&$walk, $entry, $corners, $spacing, &$filling): void {
+            foreach ($nodes as $node) {
+                $style = $entry['settings']['nodes'][$node['id']]['style'] ?? [];
+                if ((($style['outlineInset'] ?? [])['focus'] ?? null) === FL_FL_RING['outlineInset'] && $spacing($style, 'margin') === []) {
+                    foreach (array_reverse($ancestors) as $ancestor) {
+                        $around = $entry['settings']['nodes'][$ancestor]['style'] ?? [];
+                        if ($corners($around) !== []) {
+                            if ($spacing($around, 'padding') === []) {
+                                $filling["{$entry['component']}/{$entry['handle']}.{$node['id']}"] = [$corners($style), $corners($around)];
+                            }
+                            break;
+                        }
+                        if ($spacing($around, 'padding') !== [] || $spacing($around, 'margin') !== []) {
+                            break;
+                        }
+                    }
+                }
+                $walk($node['children'] ?? [], [...$ancestors, $node['id']]);
+            }
+        };
+        $walk(fl_mf_library()->get($entry['component'])->toArray()['variants'][$entry['variant']]['nodes'], []);
+    }
+    $square = array_keys(array_filter($filling, fn (array $pair): bool => $pair[0] === []));
+    $unlike = array_keys(array_filter($filling, fn (array $pair): bool => $pair[0] !== [] && $pair[0] !== $pair[1] && $pair[0] !== ['borderRadius' => 'full']));
+
+    expect($filling)->toHaveKey('faqs/two-columns.question')
+        ->and($square)->toBe([])
+        ->and($unlike)->toBe([]);
+});
+
 it('draws every shipped focus ring at once: no shipped transition names the outline\'s width, offset or colour', function () {
     $library = fl_mf_library();
     $source = ShippedPresetSource::shipped();

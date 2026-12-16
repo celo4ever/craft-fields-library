@@ -1,6 +1,7 @@
 <?php
 
 use celo4ever\fieldslibrary\controls\Registry;
+use celo4ever\fieldslibrary\manifest\ComponentDefinition;
 
 require_once dirname(__DIR__, 2) . '/Manifest/support.php';
 
@@ -255,7 +256,8 @@ function fl_sc_balance(string $component, string $handle, array $settings): arra
 //       group takes it and the twin is unset (a hover's twin is Focus on an element a visitor can focus, Focus inside
 //       on one that holds such an element, and none on another); on every focusable
 //       node drawing its own look (no style preset picked or by default), the ring on Focus (offset inside when an
-//       ancestor scrolls, overflow auto or scroll at some breakpoint) and no box-shadow on Focus; on a form option,
+//       ancestor scrolls, overflow auto or scroll at some breakpoint) and no box-shadow on Focus, and, where the ring
+//       is outside and the node fills a rounded box with no radius of its own, the box's corners; on a form option,
 //       whose control the forms plugin hides, the ring on Option focus; on a button style's button, Scale 97 while
 //       pressed
 function fl_sc_focus(string $component, string $handle, array $settings): array
@@ -305,6 +307,11 @@ function fl_sc_focus(string $component, string $handle, array $settings): array
             foreach ($inside ? ['outlineInset' => 'medium'] + FL_SC_RING : FL_SC_RING as $group => $ring) {
                 $style[$group] = fl_sc_state($style[$group] ?? null, 'focus', $ring);
             }
+            // An outline follows its element's border radius, so an element that fills a rounded box takes the box's
+            // corners, and its ring outside keeps them instead of drawing square corners past them.
+            if (!$inside && fl_sc_sets($style, 'borderRadius') === [] && fl_sc_sets($style, 'margin') === []) {
+                $style += fl_sc_corners($definition, $variant, $settings, $node['parent']);
+            }
         }
         if (!$focusable && Registry::takesControlState('optionFocus', (string) $node['profile'], (string) $node['tag'])) {
             foreach (FL_SC_RING as $group => $ring) {
@@ -320,6 +327,31 @@ function fl_sc_focus(string $component, string $handle, array $settings): array
     }
 
     return $settings;
+}
+
+// Pre:  $style is a node's style map; $prefix is padding, margin or borderRadius
+// Post: returns its groups of that kind that hold a value other than none or 0 at some breakpoint or state
+function fl_sc_sets(array $style, string $prefix): array
+{
+    return array_filter($style, fn (mixed $value, string $group): bool => str_starts_with($group, $prefix) && array_diff((array) $value, ['none', '0']) !== [], ARRAY_FILTER_USE_BOTH);
+}
+
+// Pre:  $parent is the parent of a node of $variant (null at the root); $settings a preset's settings for it
+// Post: returns the radius groups of the nearest box around the node that has one, when that box sets no padding and
+//       no box between sets padding or margin; else []
+function fl_sc_corners(ComponentDefinition $definition, string $variant, array $settings, ?string $parent): array
+{
+    for (; $parent !== null; $parent = $definition->node($variant, $parent)['parent'] ?? null) {
+        $around = $settings['nodes'][$parent]['style'] ?? [];
+        if (fl_sc_sets($around, 'borderRadius') !== []) {
+            return fl_sc_sets($around, 'padding') === [] ? fl_sc_sets($around, 'borderRadius') : [];
+        }
+        if (fl_sc_sets($around, 'padding') !== [] || fl_sc_sets($around, 'margin') !== []) {
+            return [];
+        }
+    }
+
+    return [];
 }
 
 // Pre:  $nodes is a manifest variant's node tree; $settings a preset's settings for it
