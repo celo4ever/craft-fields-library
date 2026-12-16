@@ -8,8 +8,12 @@ replays, the browser suite), or at an earlier commit since the last version whos
 a change to the makers' tooling or tests alone leaves what a site installs as it was, and CI still runs at the candidate
 itself. It prints a line per step, writes release-<version>-<sha>.json beside the test sites and
 exits 1 when a step fails. --publish runs the same checks, then tags the candidate, pushes the tag and checks what
-follows: the GitHub release the Plugin Store makes, Packagist; for a final version also the site's tag and the
-version's database dump. A step that fails is fixed and checked again: there is no flag that skips one.
+follows: the GitHub release the Plugin Store makes, Packagist; for a final version also the site's tag, at the site's
+HEAD once a branch of its origin holds it (main, or the canary's update branch), and the version's database dump. A step
+that fails is fixed and checked again: there is no flag that skips one. A version whose tag is already on origin, a
+publish that stopped after its tag, is caught up by --publish alone: it runs no check and tags nothing of the plugin,
+reads the GitHub release and Packagist, and makes the site's tag, at the site commit the version's dump row in
+UPGRADES.md §2 names, and the dump only where they are missing.
 
 Usage: plugins/fields-library/bin/release <version> --check | --publish        (on the host)
 """
@@ -245,6 +249,68 @@ def check(version):
     return checks, sha
 
 
+def published(version):
+    """Pre:  a version string. Post: whether the plugin's origin holds the version's tag."""
+    return bool(run(['git', 'ls-remote', '--tags', 'origin', f'refs/tags/{version}']))
+
+
+def on_remote(commit, cwd):
+    """Pre:  a commit id of the repository at cwd. Post: whether a branch of its origin holds it, after a fetch."""
+    git('fetch', '--quiet', 'origin', cwd=cwd)
+    return git('cat-file', '-t', commit, cwd=cwd) == 'commit' and git('branch', '-r', '--contains', commit, cwd=cwd) != ''
+
+
+def site_ready(sha):
+    """Pre:  a commit of the site. Post: (True, '') when the site has no change to a tracked file and a branch of its
+    origin holds sha, else (False, why)."""
+    if git('status', '--porcelain', '--untracked-files=no', cwd=SITE) != '':
+        return False, 'the site has uncommitted changes'
+    if not on_remote(sha, SITE):
+        return False, f'the site commit {sha[:7]} is on no branch of its origin (unpushed)'
+    return True, ''
+
+
+def dump_commit(version):
+    """Pre:  a version string. Post: the site commit the version's dump row in UPGRADES.md §2 names; None without a row."""
+    path = os.path.join(NOTES, 'records', 'UPGRADES.md')
+    text = open(path).read() if os.path.exists(path) else ''
+    row = re.search(rf'^\| `v{re.escape(version)}` \|.*\| `([0-9a-f]{{7,40}})` \|\s*$', text, re.M)
+    return row.group(1) if row else None
+
+
+def github_release(version):
+    """Pre:  a version string. Post: the GitHub release of its tag, {} when there is none."""
+    return json.loads(run(['gh', 'release', 'view', version, '-R', REPO, '--json', 'tagName,isPrerelease']) or '{}')
+
+
+def packagist(version):
+    """Pre:  a version string. Post: True when Packagist lists it, None when it does not or cannot be read."""
+    url = f'https://repo.packagist.org/p2/{REPO}.json?{int(time.time())}'
+    try:
+        data = json.load(urllib.request.urlopen(url, timeout=20))
+    except (OSError, ValueError):
+        return None
+    return version in [v['version'] for v in data['packages'].get(REPO, [])] or None
+
+
+def tag_site(version, commit):
+    """Pre:  a branch of the site's origin holds commit. Post: the site's tag of the version at commit, pushed."""
+    run(['git', 'tag', '-a', version, '-m', f"Fields Library {version}: the site at the plugin's release", commit], cwd=SITE, check=True)
+    run(['git', 'push', 'origin', version], cwd=SITE, check=True)
+
+
+def export_dump(version):
+    """Pre:  a final version. Post: (True, its path) once the site's database is exported as the version's dump, else
+    (False, why)."""
+    dump = os.path.join('storage', 'upgrade-replay', f'v{version}.sql.gz')
+    if 'No pending project config YAML changes' not in run(['ddev', 'craft', 'project-config/diff'], cwd=SITE):
+        return False, 'Project Config differs from the database; export it once they agree'
+    # ddev export-db prints nothing on success, so its exit code and the file it wrote are the evidence.
+    if succeeds(['ddev', 'export-db', f'--file={dump}'], cwd=SITE) and os.path.exists(os.path.join(SITE, dump)):
+        return True, dump
+    return False, f'ddev export-db failed to write {dump}'
+
+
 def wait(what, probe, minutes=15):
     """Pre:  a probe returning a truthy result when done. Post: its result, or None after the minutes."""
     print(f'…waiting for {what}', flush=True)
@@ -270,19 +336,11 @@ def publish(version, sha):
         return done[0] if done else None
 
     made = wait('the Plugin Store to make the GitHub release', release_run)
-    release = json.loads(run(['gh', 'release', 'view', version, '-R', REPO, '--json', 'tagName,isPrerelease']) or '{}')
+    release = github_release(version)
     ok = bool(made) and made['conclusion'] == 'success' and release.get('tagName') == version
     print(f"{'PASS' if ok else 'FAIL'}  GitHub release: {release or 'none'}")
 
-    def packagist():
-        url = f'https://repo.packagist.org/p2/{REPO}.json?{int(time.time())}'
-        try:
-            data = json.load(urllib.request.urlopen(url, timeout=20))
-        except (OSError, ValueError):
-            return None
-        return version in [v['version'] for v in data['packages'].get(REPO, [])] or None
-
-    listed = wait('Packagist to list it', packagist)
+    listed = wait('Packagist to list it', lambda: packagist(version))
     print(f"{'PASS' if listed else 'FAIL'}  Packagist: {'lists ' + version if listed else 'not listed yet'}")
     ok = ok and bool(listed)
     try:
@@ -294,23 +352,49 @@ def publish(version, sha):
         return ok
 
     site_sha = git('rev-parse', 'HEAD', cwd=SITE)
-    site_ready = git('status', '--porcelain', '--untracked-files=no', cwd=SITE) == '' and git('rev-parse', 'origin/main', cwd=SITE) == site_sha
-    if site_ready:
-        run(['git', 'tag', '-a', version, '-m', f'Fields Library {version}: the site at the plugin\'s release', site_sha], cwd=SITE, check=True)
-        run(['git', 'push', 'origin', version], cwd=SITE, check=True)
-    print(f"{'PASS' if site_ready else 'FAIL'}  site tag: " + (f'{version} at {site_sha[:7]}' if site_ready else 'the site has uncommitted or unpushed changes'))
+    tagged, why = site_ready(site_sha)
+    if tagged:
+        tag_site(version, site_sha)
+    print(f"{'PASS' if tagged else 'FAIL'}  site tag: " + (f'{version} at {site_sha[:7]}' if tagged else why))
 
-    clean = 'No pending project config YAML changes' in run(['ddev', 'craft', 'project-config/diff'], cwd=SITE)
-    dump = os.path.join('storage', 'upgrade-replay', f'v{version}.sql.gz')
-    # ddev export-db prints nothing on success, so its exit code and the file it wrote are the evidence.
-    dumped = clean and succeeds(['ddev', 'export-db', f'--file={dump}'], cwd=SITE) and os.path.exists(os.path.join(SITE, dump))
-    print(f"{'PASS' if dumped else 'FAIL'}  dump: " + (dump if dumped else f'ddev export-db failed to write {dump}' if clean
-                                                       else 'Project Config differs from the database; export it once they agree'))
+    dumped, detail = export_dump(version)
+    print(f"{'PASS' if dumped else 'FAIL'}  dump: {detail}")
     schema = re.search(r"schemaVersion = '([0-9.]+)'", git('show', f'{sha}:src/BaseFields.php'))
     craft = re.search(r'versions : \* (\S+)', run(['ddev', 'composer', 'show', 'craftcms/cms'], cwd=SITE))
     print(f"INFO  UPGRADES.md §2 row: | `v{version}` | {schema.group(1) if schema else '?'} | {craft.group(1) if craft else '?'} | "
           f"{datetime.datetime.now():%Y-%m-%d %H:%M} | `{site_sha[:7]}` |")
-    return ok and site_ready and dumped
+    return ok and tagged and dumped
+
+
+def catch_up(version):
+    """Pre:  the plugin's origin holds the version's tag. Post: the GitHub release and Packagist read, and for a final
+    version the site's tag (at the commit of its dump row) and the dump made where missing, each step reported; False
+    when one failed."""
+    print(f'{version} is already published: catch-up only (GitHub release, Packagist read; site tag and dump only if missing)')
+    release = github_release(version)
+    ok = release.get('tagName') == version
+    print(f"{'PASS' if ok else 'FAIL'}  GitHub release: {release or 'none'}")
+    listed = packagist(version)
+    print(f"{'PASS' if listed else 'FAIL'}  Packagist: {'lists ' + version if listed else 'not listed'}")
+    if VERSION.match(version).group(4) is not None:
+        return ok and bool(listed)
+
+    commit = dump_commit(version)
+    if run(['git', 'ls-remote', '--tags', 'origin', f'refs/tags/{version}'], cwd=SITE):
+        tagged, detail = True, f'{version} exists'
+    elif commit is None:
+        tagged, detail = False, f'UPGRADES.md §2 has no row for v{version}; add the row the publish printed'
+    elif not on_remote(commit, SITE):
+        tagged, detail = False, f'the site commit {commit} is on no branch of its origin; push it'
+    else:
+        tag_site(version, commit)
+        tagged, detail = True, f'{version} at {commit[:7]}'
+    print(f"{'PASS' if tagged else 'FAIL'}  site tag: {detail}")
+
+    dump = os.path.join('storage', 'upgrade-replay', f'v{version}.sql.gz')
+    dumped, detail = (True, f'{dump} exists') if os.path.exists(os.path.join(SITE, dump)) else export_dump(version)
+    print(f"{'PASS' if dumped else 'FAIL'}  dump: {detail}")
+    return ok and bool(listed) and tagged and dumped
 
 
 def main(argv):
@@ -318,6 +402,8 @@ def main(argv):
         print(__doc__.strip().splitlines()[-1], file=sys.stderr)
         return 64
     version, mode = argv[1], argv[2]
+    if mode == '--publish' and published(version):
+        return 0 if catch_up(version) else 70
     checks, sha = check(version)
     os.makedirs(SITES, exist_ok=True)
     record = os.path.join(SITES, f'release-{version}-{sha}.json')
