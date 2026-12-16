@@ -33,7 +33,8 @@ final class PackageInstaller
     // Pre:  the package $handle exists
     // Post: where Project Config is writable: held to ContentModelApplier::guard() first, changing nothing when a field
     //       it takes off holds content, then its content model applied, its retired lists deleted
-    //       (ContentModelApplier::retire()), its sample images and presets installed. Where it is read-only (readOnlyFor():
+    //       (ContentModelApplier::retire()), its sample images and presets installed, each preset the install skips or
+    //       adopts logged with its reason. Where it is read-only (readOnlyFor():
     //       production, where `craft up` has applied the YAML before this runs): installed(). Returns false (after
     //       logging why) when a step fails
     public static function install(string $handle, \Closure $log): bool
@@ -54,6 +55,11 @@ final class PackageInstaller
             return false;
         }
         $log('presets: ' . json_encode($report->counts()));
+        foreach ($report->items() as $item) {
+            if (isset($item['reason'])) {
+                $log("preset {$handle}/{$item['handle']} {$item['action']}: {$item['reason']}");
+            }
+        }
 
         return true;
     }

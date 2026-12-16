@@ -12,7 +12,8 @@ use celo4ever\fieldslibrary\tests\Presets\Support\Harness;
 require_once dirname(__DIR__) . '/Brand/Support/brand-files.php';
 
 // install() of the shipped defaults (docs/specs/P2-CONTRACTS.md §3): missing → add (source default,
-// shippedHash); present and unmodified → update; present and modified → skip and report.
+// shippedHash); present and unmodified → update; present and modified → skip and report, unless its settings are
+// already the shipped ones → adopted (an update that writes them unchanged with the new shippedHash).
 
 // Pre:  $settings is a settings object
 // Post: returns a stored 'promo' preset with those settings and $shippedHash
@@ -62,8 +63,8 @@ describe('InstallPlanner::decide', function () {
         expect(InstallPlanner::decide('promo', fl_it_stored($settings, $hash, 'badge'), null, $hash, 'default', 2)['action'])->toBe('conflict');
     });
 
-    it('skips a preset that was not installed from a shipped default', function () use ($hash, $settings) {
-        $decision = InstallPlanner::decide('promo', fl_it_stored($settings, null), null, $hash, 'default', 2);
+    it('skips a preset that was not installed from a shipped default', function () use ($hash) {
+        $decision = InstallPlanner::decide('promo', fl_it_stored(['nodes' => ['title' => ['style' => ['fontWeight' => 'normal']]]], null), null, $hash, 'default', 2);
 
         expect($decision['action'])->toBe('skip')->and($decision['reason'])->toContain('shippedHash');
     });
@@ -86,6 +87,22 @@ describe('InstallPlanner::decide', function () {
         expect(InstallPlanner::decide('promo', $stored, null, $newHash, 'default', 2)['action'])->toBe('update')
             ->and(InstallPlanner::decide('promo', $stored, null, $hash, 'wide', 2)['action'])->toBe('update')
             ->and(InstallPlanner::decide('promo', $stored, null, $hash, 'default', 3)['action'])->toBe('update');
+    });
+
+    it('adopts a modified or unrecorded preset whose settings are already the shipped ones', function () use ($hash, $settings) {
+        $older = SettingsHasher::hash(['nodes' => ['title' => ['style' => ['fontWeight' => 'normal']]]]);
+
+        expect(InstallPlanner::decide('promo', fl_it_stored($settings, $older), null, $hash, 'default', 2))->toBe(['action' => 'update', 'reason' => InstallPlanner::ADOPTED])
+            ->and(InstallPlanner::decide('promo', fl_it_stored($settings, null), null, $hash, 'default', 2))->toBe(['action' => 'update', 'reason' => InstallPlanner::ADOPTED])
+            ->and(InstallPlanner::decide('promo', fl_it_stored($settings, $older), null, $hash, 'wide', 3))->toBe(['action' => 'update', 'reason' => InstallPlanner::ADOPTED]);
+    });
+
+    it('adopts nothing it already records: the same hash is unchanged, or an update only for a new variant or settingsVersion', function () use ($hash, $settings) {
+        $stored = fl_it_stored($settings, $hash);
+
+        expect(InstallPlanner::decide('promo', $stored, null, $hash, 'default', 2))->toBe(['action' => 'unchanged', 'reason' => null])
+            ->and(InstallPlanner::decide('promo', $stored, null, $hash, 'wide', 2))->toBe(['action' => 'update', 'reason' => null])
+            ->and(InstallPlanner::decide('promo', $stored, null, $hash, 'default', 3))->toBe(['action' => 'update', 'reason' => null]);
     });
 
     it('compares hashes, not key order', function () use ($hash) {
@@ -147,6 +164,45 @@ describe('PresetManager::install with fakes', function () {
             ->and($split->isModified())->toBeFalse()
             ->and($h->manager()->byHandle('promo', 'wide')->settings['nodes']['content']['style']['padding'])->toBe('0')
             ->and($h->manager()->byHandle('promo', 'wide')->name)->toBe('My wide');
+    });
+
+    it('adopts a library preset edited to what a newer version ships, writing its settings unchanged, and still skips one a value apart', function () {
+        $h = Harness::make();
+        $h->manager()->install(ShippedPresets::load(Harness::shippedDir(fl_it_files())));
+        $caughtUp = ['nodes' => ['title' => ['style' => ['fontWeight' => 'normal']]]];
+        $split = $h->manager()->save($h->manager()->byHandle('promo', 'split')->with(['settings' => $caughtUp]))->preset;
+        $wide = $h->manager()->save($h->manager()->byHandle('promo', 'wide')->with(['settings' => ['nodes' => ['content' => ['style' => ['padding' => '0']]]]]))->preset;
+        expect($split->isModified())->toBeTrue()->and($wide->isModified())->toBeTrue();
+
+        $files = fl_it_files('normal');
+        $files['promo/wide.json']['settings']['nodes']['content']['style']['padding'] = '4';
+        $dir = Harness::shippedDir($files);
+        $dry = fl_it_items($h->manager()->install(ShippedPresets::load($dir), true)->toArray());
+        $items = fl_it_items($h->manager()->install(ShippedPresets::load($dir))->toArray());
+
+        expect($dry['promo/split'])->toMatchArray(['action' => 'update', 'reason' => InstallPlanner::ADOPTED])
+            ->and($items['promo/split'])->toMatchArray(['action' => 'update', 'reason' => InstallPlanner::ADOPTED])
+            ->and($items['promo/wide'])->toMatchArray(['action' => 'skip', 'reason' => 'modified since it was installed']);
+        $adopted = $h->manager()->byHandle('promo', 'split');
+        expect(json_encode($adopted->settings))->toBe(json_encode($split->settings))
+            ->and($adopted->shippedHash)->toBe(SettingsHasher::hash($adopted->settings))
+            ->and($adopted->isModified())->toBeFalse()
+            ->and($h->manager()->byHandle('promo', 'wide')->settings['nodes']['content']['style']['padding'])->toBe('0');
+    });
+
+    it('adopts an import\'s preset, shipped under its own uid, that the site set to what its file now declares', function () {
+        $uid = '7b0c1c52-3d4e-4f60-8a71-92b3c4d5e6f7';
+        $file = fn (string $weight): array => ['promo/hero.json' => ['uid' => $uid, 'name' => 'Hero', 'variant' => 'default', 'settings' => ['nodes' => ['title' => ['style' => ['fontWeight' => $weight]]]]]];
+        $h = Harness::make();
+        $h->manager()->install(ShippedPresets::load(Harness::shippedDir($file('bold'))));
+        $edited = $h->manager()->save($h->manager()->byUid($uid)->with(['settings' => ['nodes' => ['title' => ['style' => ['fontWeight' => 'normal']]]]]))->preset;
+
+        $items = fl_it_items($h->manager()->install(ShippedPresets::load(Harness::shippedDir($file('normal'))))->toArray());
+
+        expect($items['promo/hero'])->toMatchArray(['action' => 'update', 'reason' => InstallPlanner::ADOPTED, 'uid' => $uid]);
+        $adopted = $h->manager()->byUid($uid);
+        expect(json_encode($adopted->settings))->toBe(json_encode($edited->settings))
+            ->and($adopted->isModified())->toBeFalse();
     });
 
     it('keeps the name, handle and sortOrder a user gave an unmodified preset when updating it', function () {

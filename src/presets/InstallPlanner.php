@@ -17,11 +17,16 @@ final class InstallPlanner
     public const UNCHANGED = 'unchanged';
     public const SKIP = 'skip';
     public const CONFLICT = 'conflict';
+    // The reason an UPDATE gives when it only records as shipped a preset whose settings are already what is shipped.
+    public const ADOPTED = 'adopted: matches what this version ships';
 
     // Pre:  $existing is the stored preset with the shipped preset's uid (or null); $handleHolder is the
     //       stored preset of $component with the shipped handle (or null); $shippedHash is the
     //       SettingsHasher hash of the shipped settings in stored form
-    // Post: returns ['action' => ADD|UPDATE|UNCHANGED|SKIP|CONFLICT, 'reason' => ?string]
+    // Post: returns ['action' => ADD|UPDATE|UNCHANGED|SKIP|CONFLICT, 'reason' => ?string]: a stored preset edited since
+    //       it was installed, or never recorded as shipped, is skipped, unless its settings are already the shipped
+    //       ones: then it is adopted, an UPDATE with the reason ADOPTED that writes them unchanged with $shippedHash, so
+    //       later versions reach it
     public static function decide(
         string $component,
         ?Preset $existing,
@@ -40,6 +45,9 @@ final class InstallPlanner
 
         if ($existing->component !== $component) {
             return ['action' => self::CONFLICT, 'reason' => "uid already used by a '{$existing->component}' preset"];
+        }
+        if ($existing->shippedHash !== $shippedHash && $existing->settingsHash() === $shippedHash) {
+            return ['action' => self::UPDATE, 'reason' => self::ADOPTED];
         }
         if ($existing->shippedHash === null) {
             return ['action' => self::SKIP, 'reason' => 'not installed from a shipped default (no shippedHash)'];
