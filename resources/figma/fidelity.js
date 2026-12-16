@@ -821,7 +821,9 @@ export function ringIn({ root }, doc = document) {
  *       clips it is each ancestor whose overflow is hidden, clip, auto or scroll along an axis, at its padding box, its
  *       corners rounded (the border's radius less the border's width there) where it clips along both, and the screen's
  *       sides; the page's top and foot are left out, since a render stands at the page's top where a component on a
- *       page does not. One definition for Verify's focus walk and the shipped presets' focus spec. Self-contained.
+ *       page does not. Only a box that is the element's containing block or holds it clips it, as CSS clips; an
+ *       element with no outline has nothing cut. One definition for Verify's focus walk and the shipped presets' focus
+ *       spec. Self-contained.
  * @param {{selector?: string}} [args]
  * @param {Document} [doc]
  * @returns {{px: number, by: string | null} | null}
@@ -831,15 +833,16 @@ export function cutIn({ selector } = {}, doc = document) {
   const CLIPS = ['hidden', 'clip', 'auto', 'scroll'];
   const element = selector ? doc.querySelector(selector) : doc.activeElement;
   if (element === null || element === doc.body) return null;
+  const own = view.getComputedStyle(element);
+  if (own.outlineStyle === 'none') return { px: 0, by: null };
   const length = (value) => Number.parseFloat(value) || 0;
   const radii = (el) => { const s = view.getComputedStyle(el); return [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius].map(length); };
-  const outline = view.getComputedStyle(element);
   const rect = element.getBoundingClientRect();
   // The ring's outer edge, as a browser draws an outline: the box grown by its width and offset, each rounded corner
   // grown as much (a square one stays square), sampled along its corners' arcs. The edge is convex, so a box that
   // holds the arcs' points holds the straight runs between them.
   const half = (r, w, h) => Math.max(0, Math.min(r, w / 2, h / 2));
-  const grow = length(outline.outlineWidth) + length(outline.outlineOffset);
+  const grow = length(own.outlineWidth) + length(own.outlineOffset);
   const edge = { left: rect.left - grow, top: rect.top - grow, right: rect.right + grow, bottom: rect.bottom + grow };
   const bend = radii(element).map((r) => { const own = half(r, rect.width, rect.height); return own > 0 ? half(own + grow, edge.right - edge.left, edge.bottom - edge.top) : 0; });
   const STEPS = 12;
@@ -856,8 +859,18 @@ export function cutIn({ selector } = {}, doc = document) {
   };
   // The screen cuts sideways only: a render stands at the page's top, where a component on a page does not.
   const clips = [{ by: 'viewport', box: { left: 0, top: -Infinity, right: doc.documentElement.clientWidth, bottom: Infinity }, round: [0, 0, 0, 0], axes: { x: true, y: false } }];
+  // A box clips the element only when it is the element's containing block or holds it (CSS 2 §11.1.1): an absolute
+  // element escapes the boxes up to its nearest positioned or transformed one, a fixed one all but a transformed,
+  // filtered or contained one, and each containing block in turn escapes as its own position says. A property an
+  // engine leaves uncomputed reads empty, as unset.
+  const set = (value) => value !== '' && value !== 'none';
+  const holds = (s) => set(s.transform) || set(s.perspective) || set(s.filter) || /paint|layout|strict|content/.test(s.contain);
+  const escapes = (position) => (position === 'absolute' || position === 'fixed' ? position : null);
+  let escaping = escapes(own.position);
   for (let at = element.parentElement; at !== null && at !== doc.documentElement; at = at.parentElement) {
     const s = view.getComputedStyle(at);
+    if (escaping !== null && !holds(s) && !(escaping === 'absolute' && s.position !== '' && s.position !== 'static')) continue;
+    escaping = escapes(s.position);
     const axes = { x: CLIPS.includes(s.overflowX), y: CLIPS.includes(s.overflowY) };
     if (!axes.x && !axes.y) continue;
     const r = at.getBoundingClientRect();
