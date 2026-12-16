@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '../test';
+import { siteRoot } from '../site';
 
 // The Brand page's «Figma» tab (docs/specs/BRAND-TOKENS.md §5, phase 5), WRITES: on the fixture site, whose Brand was
 // loaded from Area's file, a newer export of that file changes Area's «Accent/Accent 1»; the Brand changes the same
@@ -15,7 +16,6 @@ test.describe.configure({ mode: 'serial' });
 
 const here = dirname(fileURLToPath(import.meta.url));
 const plugin = resolve(here, '../../..');
-const siteRoot = process.env.FL_E2E_SITE_ROOT ?? resolve(plugin, '../..');
 const WORK = 'storage/fields-library/brand-figma';
 const EXPORT = 'fields-library/figma/foundations.json';
 const COLOR = 'accent-accent-1';

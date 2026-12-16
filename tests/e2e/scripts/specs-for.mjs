@@ -161,7 +161,7 @@ function commands(sel, m, head) {
   const files = [...sel.specs.keys()].sort();
   const run = (label, list, projects) =>
     `(cd tests/e2e && PLAYWRIGHT_JSON_OUTPUT_NAME="$OUT/${label}.json" FL_E2E_OUTPUT="$OUT/${label}" npx playwright test ${list.map((f) => `specs/${f}`).join(' ')} ${projects.map((p) => `--project=${p}`).join(' ')} --workers=1 --reporter=list,json)`;
-  const lines = [`OUT="$(cd ../../.. && pwd)/test-sites/proof-${head.slice(0, 12)}/$(date +%Y%m%d-%H%M%S)" && mkdir -p "$OUT"    # FL_E2E_BASE_URL and FL_E2E_SITE_ROOT set`];
+  const lines = [`OUT="$(cd ../../.. && pwd)/test-sites/proof-${head.slice(0, 12)}/$(date +%Y%m%d-%H%M%S)" && mkdir -p "$OUT"    # FL_E2E_BASE_URL and FL_E2E_SITE_ROOT exported`];
   if (sel.reseed) {
     lines.push('git -C "$FL_E2E_SITE_ROOT/plugins/fields-library" rev-parse HEAD >"$OUT/seed.sha"');
     lines.push('tests/e2e/scripts/reset-fixture-site.sh >"$OUT/reset.log" 2>&1 && tests/e2e/scripts/seed-fixture-site.sh >"$OUT/seed.log" 2>&1');

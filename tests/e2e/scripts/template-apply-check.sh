@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # A page template's change arriving by `craft up`, as a deploy brings it (docs/specs/PAGE-TEMPLATES.md §4.6), on the E2E
-# fixture site. WRITES the database: run it only between scripts/db.sh snapshot and restore, from this folder.
+# fixture site. WRITES the database: run it only between scripts/db.sh snapshot and restore, from this folder, with
+# FL_E2E_SITE_ROOT set to the fixture site's checkout.
 # Each case copies the site's config/ into the web container's /tmp, changes the fixture template there, and runs
 # `craft up` against the copy with admin changes off, as production would:
 #   1. Section 2, holding content (its Anchor), removed: craft up stops naming the page, and the page is unchanged;
@@ -13,7 +14,16 @@
 #      names the draft, and applying the draft keeps the page as the template has it (Craft brings the new block in).
 # Prints PASS or FAIL per case, and exits 1 on a failure.
 set -u
-cd "$(dirname "$0")/../../../../.." || exit 1
+SITE_ROOT="${FL_E2E_SITE_ROOT:?set FL_E2E_SITE_ROOT to the E2E fixture site checkout}"
+cd "$SITE_ROOT" || exit 1
+
+# It writes a database: only a DDEV project of its own, named <site>-e2e as the README sets it up, never a real site.
+name="$(awk '/^name:/ { print $2; exit }' .ddev/config.yaml 2>/dev/null || true)"
+case "$name" in
+  *-e2e) ;;
+  *) echo "Refusing: ${SITE_ROOT} is the DDEV project «${name}», not an E2E fixture site's own (<site>-e2e)." >&2; exit 1 ;;
+esac
+
 RUN="/tmp/fl-template-apply-$(date +%s)"
 fail=0
 

@@ -4,6 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '../test';
 import { pick } from '../select-menu';
+import { siteRoot } from '../site';
 
 // Structure mode end to end (docs/specs/STRUCTURE-MODE.md §9, §11): a component made from a blank canvas in the CP,
 // built element by element, applied, migrated, validated, filled on a page, rendered on the site and styled in Look
@@ -13,7 +14,6 @@ import { pick } from '../select-menu';
 // migration files it wrote, so the restored database is never handed an orphan migration.
 
 const here = dirname(fileURLToPath(import.meta.url));
-const siteRoot = process.env.FL_E2E_SITE_ROOT ?? resolve(here, '../../../../..');
 const shots = process.env.FL_E2E_SHOTS ?? null;
 // The guide's example (docs/guide/extending/structure-mode.md), whose screenshots this spec takes under its own handle,
 // so what Apply lists is the guide's; a run that takes none uses a handle no other run shares.
