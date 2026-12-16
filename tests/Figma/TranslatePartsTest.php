@@ -284,10 +284,44 @@ describe('keyboard looks (Keyboard)', function () {
             'rowLink' => $translated('tag:div', []),
         ], $byId);
 
-        expect($out['playButton']['style'])->toBe($ring('medium'))
+        expect($out['playButton']['style'])->toBe($ring('medium') + ['borderRadius' => 'radius-10'])
             ->and($out['badge']['style'])->toBe($ring('out-medium'))
             // The row clips sideways only, and the link reaches its top edge alone.
             ->and($out['rowLink']['style'])->toBe($ring('out-medium'));
+    });
+
+    it('gives a focusable node that fills a rounded box and paints nothing the box\'s corners at rest, where they draw no pixel, so its ring follows them', function () use ($structure, $translated, $ring) {
+        $box = static fn (float $x, float $y, float $w, float $h): array => ['box' => ['x' => $x, 'y' => $y, 'w' => $w, 'h' => $h]];
+        $card = ['base' => $box(0, 0, 300, 200), 'lg' => $box(0, 0, 600, 300)];
+        $fill = ['paint' => ['base' => ['fills' => [['type' => 'solid', 'hex' => '#ffffff', 'opacity' => 1.0]], 'strokes' => [], 'effects' => []]]];
+        $byId = array_column([
+            $structure('section', null, 'container', 'section'),
+            $structure('card', 'section', 'container', 'div', ['size' => $card]),
+            $structure('cover', 'card', 'container', 'div', ['href' => 'link', 'size' => $card]),
+            $structure('painted', 'card', 'container', 'div', ['href' => 'link', 'size' => $card] + $fill),
+            $structure('clipping', 'card', 'container', 'div', ['href' => 'link', 'size' => $card]),
+            $structure('padded', 'section', 'container', 'div', ['size' => $card]),
+            $structure('inset', 'padded', 'container', 'div', ['href' => 'link', 'size' => ['base' => $box(16, 16, 268, 168), 'lg' => $box(16, 16, 568, 268)]]),
+        ], null, 'id');
+        $radius = ['base' => 'radius-10', 'lg' => 'radius-16'];
+        $out = Keyboard::apply(fl_fg_figma_registry(), [
+            'section' => $translated('tag:div', []),
+            'card' => $translated('tag:div', ['borderRadius' => $radius]),
+            'cover' => $translated('tag:div', []),
+            'painted' => $translated('tag:div', ['bgColor' => 'white']),
+            'clipping' => $translated('tag:div', ['overflow' => 'hidden']),
+            'padded' => $translated('tag:div', ['borderRadius' => $radius]),
+            'inset' => $translated('tag:div', []),
+        ], $byId);
+        $decision = static fn (string $bp, string $value): array => ['breakpoint' => $bp, 'group' => 'borderRadius', 'value' => $value, 'rule' => 'keyboard.ring', 'figma' => null, 'measure' => null, 'delta' => null];
+
+        expect($out['cover']['style'])->toBe($ring('out-medium') + ['borderRadius' => $radius])
+            ->and(array_slice($out['cover']['decisions'], -2))->toBe([$decision('base', 'radius-10'), $decision('lg', 'radius-16')])
+            // A radius would round what it paints, and what it clips that the card does not.
+            ->and($out['painted']['style'])->toBe(['bgColor' => 'white'] + $ring('out-medium'))
+            ->and($out['clipping']['style'])->toBe(['overflow' => 'hidden'] + $ring('out-medium'))
+            // A box of another size than the rounded one's is not filling it.
+            ->and($out['inset']['style'])->toBe($ring('out-medium'));
     });
 
     it('gives a part named after its node the ring by its own element, its node holding it', function () use ($structure, $translated, $ring) {

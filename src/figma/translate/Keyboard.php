@@ -16,7 +16,9 @@ use celo4ever\fieldslibrary\figma\toolkit\Focusable;
  * - holder: a box that holds one;
  * - inside: within or on a scroller, or reaching an edge of a box that clips, either of which would cut a ring drawn
  *   outside it, or a dialog;
- * - styled: a button a style preset dresses, whose ring is the preset's.
+ * - styled: a button a style preset dresses, whose ring is the preset's;
+ * - corners: the radius of the rounded box a focusable node fills, where at rest it draws no pixel (corners()), so the
+ *   ring follows the box's corners.
  * Each value it adds is a decision of its rule (keyboard.twin, keyboard.ring), so the import's review shows what the
  * library added. Pure.
  *
@@ -63,6 +65,7 @@ final class Keyboard
                 'holder' => isset($holders[$id]),
                 'inside' => $inside,
                 'styled' => ($byId[$id]['role'] ?? null) === 'button',
+                'corners' => isset($focusable[$id]) ? self::corners($id, $nodes, $byId, $parent, $order) : [],
             ]);
             $nodes[$id]['style'] = $style;
             if ($refs !== []) {
@@ -95,6 +98,66 @@ final class Keyboard
                     || (self::clipsAt($nodes[$up]['style'], 'overflowY', (string) $bp, $order) && min($top, $bottom) <= Box::SLACK)) {
                     return true;
                 }
+            }
+        }
+
+        return false;
+    }
+
+    // Pre:  as cut()'s
+    // Post: returns the radius groups of the nearest ancestor that sets one (a borderRadius group other than none or
+    //       0), when at every breakpoint both show, at least one, $id's structure box equals that ancestor's within
+    //       Box::SLACK on every side, and it clips along no axis the ancestor does not; and $id paints nothing
+    //       (paints()). Its radius then draws no pixel at rest, and its ring follows the box's corners instead of
+    //       drawing square ones past them or cut by them. Else [], and always for a part, which has no structure box
+    private static function corners(string $id, array $nodes, array $byId, \Closure $parent, array $order): array
+    {
+        if (!isset($byId[$id]['size']) || self::paints($byId[$id])) {
+            return [];
+        }
+        for ($up = $parent($id); $up !== null; $up = $parent($up)) {
+            $around = $nodes[$up]['style'] ?? [];
+            $radius = array_filter($around, static fn (mixed $value, string|int $group): bool => str_starts_with((string) $group, 'borderRadius') && array_diff((array) $value, ['none', '0']) !== [], ARRAY_FILTER_USE_BOTH);
+            if ($radius === []) {
+                continue;
+            }
+            $compared = false;
+            foreach ($byId[$id]['size'] as $bp => $size) {
+                $box = $size['box'] ?? null;
+                $frame = $byId[$up]['size'][$bp]['box'] ?? null;
+                if ($box === null || $frame === null) {
+                    continue;
+                }
+                [$top, $right, $bottom, $left] = Box::gaps($box, $frame);
+                if (max(abs($top), abs($right), abs($bottom), abs($left)) > Box::SLACK) {
+                    return [];
+                }
+                foreach (['overflowX', 'overflowY'] as $axis) {
+                    if (self::clipsAt($nodes[$id]['style'], $axis, (string) $bp, $order) && !self::clipsAt($around, $axis, (string) $bp, $order)) {
+                        return [];
+                    }
+                }
+                $compared = true;
+            }
+
+            return $compared ? $radius : [];
+        }
+
+        return [];
+    }
+
+    // Pre:  $node is a structure node
+    // Post: returns whether it paints at some breakpoint, where a radius would show: a fill or a stroke that is not
+    //       transparent, an effect, or an image, as Verify reads a node that paints (fidelity.js edgeChecks())
+    private static function paints(array $node): bool
+    {
+        if (($node['role'] ?? null) === 'image') {
+            return true;
+        }
+        $shown = static fn (array $paint): bool => (float) ($paint['opacity'] ?? 1) > 0;
+        foreach ($node['paint'] ?? [] as $paint) {
+            if (array_filter($paint['fills'] ?? [], $shown) !== [] || array_filter($paint['strokes'] ?? [], $shown) !== [] || ($paint['effects'] ?? []) !== []) {
+                return true;
             }
         }
 

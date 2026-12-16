@@ -1025,12 +1025,22 @@
                     "measure": null,
                     "rule": "keyboard.ring",
                     "value": "ink-accent"
+                },
+                {
+                    "breakpoint": "base",
+                    "delta": null,
+                    "figma": null,
+                    "group": "borderRadius",
+                    "measure": null,
+                    "rule": "keyboard.ring",
+                    "value": "radius-10"
                 }
             ],
             "profile": "tag:div",
             "ref": null,
             "style": {
                 "alignItems": "center",
+                "borderRadius": "radius-10",
                 "containerDisplay": "flex",
                 "flexDirection": "column",
                 "flexGrow": "fill",

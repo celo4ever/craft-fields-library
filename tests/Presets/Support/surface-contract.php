@@ -279,12 +279,9 @@ function fl_sc_focus(string $component, string $handle, array $settings): array
             'styled' => $styled,
             'option' => Registry::takesControlState('optionFocus', (string) $node['profile'], (string) $node['tag']),
             'press' => $component === 'button-style' && $id === 'button',
+            // An element with no margin of its own, outside a scroller, fills the box around it that sets no padding.
+            'corners' => $focusable && !$inside && fl_sc_sets($style, 'margin') === [] ? fl_sc_corners($definition, $variant, $settings, $node['parent']) : [],
         ]);
-        // An outline follows its element's border radius, so an element that fills a rounded box takes the box's
-        // corners, and its ring outside keeps them instead of drawing square corners past them.
-        if ($focusable && !$styled && !$inside && fl_sc_sets($style, 'borderRadius') === [] && fl_sc_sets($style, 'margin') === []) {
-            $style += fl_sc_corners($definition, $variant, $settings, $node['parent']);
-        }
         if ($style !== []) {
             $settings['nodes'][$id]['style'] = $style;
         }

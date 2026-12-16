@@ -87,3 +87,29 @@ it('rings a form option on Option focus unless it takes the focus itself, and sh
         ->and($button)->toBe(['scale' => ['base' => '100', 'pressed' => KeyboardLooks::PRESSED_SCALE]])
         ->and($added)->toBe([['pressed', 'scale', '97', 'keyboard.press']]);
 });
+
+it('gives a focusable node the corners of the rounded box it fills, at rest, so its ring follows them, and records each', function () {
+    $registry = fl_mf_registry();
+    $corners = ['borderRadius' => ['base' => 'radius-10', 'lg' => 'radius-16'], 'borderRadiusTopLeft' => 'radius-4'];
+    [$style, , $added] = KeyboardLooks::apply($registry, [], [], ['focusable' => true, 'inside' => true, 'corners' => $corners]);
+
+    expect(array_intersect_key($style, $corners))->toBe($corners)
+        ->and(array_slice($added, -3))->toBe([
+            ['base', 'borderRadius', 'radius-10', 'keyboard.ring'],
+            ['lg', 'borderRadius', 'radius-16', 'keyboard.ring'],
+            ['base', 'borderRadiusTopLeft', 'radius-4', 'keyboard.ring'],
+        ]);
+});
+
+it('gives no corners to a node a style preset dresses, one with a radius of its own, or one no visitor can focus', function () {
+    $registry = fl_mf_registry();
+    $corners = ['borderRadius' => 'radius-10'];
+    $looks = static fn (array $style, array $node): array => KeyboardLooks::apply($registry, $style, [], $node + ['corners' => $corners]);
+
+    expect($looks([], ['focusable' => true, 'styled' => true])[0])->toBe([])
+        ->and($looks(['borderRadiusBottomLeft' => 'radius-4'], ['focusable' => true])[0]['borderRadiusBottomLeft'])->toBe('radius-4')
+        ->and(isset($looks(['borderRadiusBottomLeft' => 'radius-4'], ['focusable' => true])[0]['borderRadius']))->toBeFalse()
+        ->and($looks([], ['holder' => true])[0])->toBe([])
+        // A radius of none is none of its own: the box's corners fill the groups it lacks.
+        ->and($looks(['borderRadiusTopLeft' => 'none'], ['focusable' => true])[0])->toMatchArray(['borderRadiusTopLeft' => 'none', 'borderRadius' => 'radius-10']);
+});
