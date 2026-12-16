@@ -12,7 +12,7 @@ namespace celo4ever\fieldslibrary\line;
 final class Problem
 {
     // Where a problem comes from: the plan's issues by module (a design-contract issue is 'contract' whichever
-    // module finds it), the verify report's node boxes and ranges, or a person.
+    // module finds it), the verify report's node boxes and looks, its ranges and its keyboard focus rings, or a person.
     public const SOURCE_CONTRACT = 'contract';
 
     public const SOURCE_INTERPRET = 'interpret';
@@ -25,6 +25,8 @@ final class Problem
 
     public const SOURCE_RANGE = 'range';
 
+    public const SOURCE_FOCUS = 'focus';
+
     public const SOURCE_MANUAL = 'manual';
 
     // Each source with the target a problem of it starts with.
@@ -35,6 +37,7 @@ final class Problem
         self::SOURCE_MODEL => self::TARGET_IMPORTER,
         self::SOURCE_FIDELITY => self::TARGET_IMPORTER,
         self::SOURCE_RANGE => self::TARGET_IMPORTER,
+        self::SOURCE_FOCUS => self::TARGET_IMPORTER,
         self::SOURCE_MANUAL => null,
     ];
 

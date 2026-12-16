@@ -3,6 +3,7 @@
 use celo4ever\fieldslibrary\figma\toolkit\Workspace;
 use celo4ever\fieldslibrary\helpers\StableUid;
 use celo4ever\fieldslibrary\line\Ingest;
+use celo4ever\fieldslibrary\line\Line;
 use celo4ever\fieldslibrary\line\Places;
 use celo4ever\fieldslibrary\line\Problem;
 
@@ -27,7 +28,7 @@ function fl_ig_by(array $drafts): array
 describe('a problem\'s vocabulary', function () {
     it('starts each source at its target: the design for the contract and Interpret, the importer for the rest', function () {
         expect(array_map(static fn (string $s): string => Problem::defaultTarget($s), array_combine(array_keys(array_filter(Problem::SOURCES)), array_keys(array_filter(Problem::SOURCES)))))->toBe([
-            'contract' => 'figma', 'interpret' => 'figma', 'translate' => 'importer', 'model' => 'importer', 'fidelity' => 'importer', 'range' => 'importer',
+            'contract' => 'figma', 'interpret' => 'figma', 'translate' => 'importer', 'model' => 'importer', 'fidelity' => 'importer', 'range' => 'importer', 'focus' => 'importer',
         ])
             ->and(fn () => Problem::defaultTarget('manual'))->toThrow(InvalidArgumentException::class)
             ->and(array_keys(Problem::TARGETS))->toBe(['figma', 'preset', 'importer'])
@@ -147,6 +148,70 @@ describe('the verify report', function () {
             ->and($looks[2]['key'])->toBe(Problem::key('fidelity', 'fidelity.visibility.off', 'article#2', 'lg'))
             ->and($looks[2]['figmaNodeId'])->toBe('93:32')
             ->and(array_unique(array_column($looks, 'severity')))->toBe(['warning']);
+    });
+
+    it('makes a problem of each element whose keyboard focus ring is not the Brand\'s, and of each ring cut off, at its node and breakpoint', function () {
+        [$structure, $styles, $content] = fl_ln_fixture();
+        $focus = array_values(array_filter(Ingest::problems(FL_LN_HANDLE, $structure, $styles, $content, fl_ln_fidelity_focus()), static fn (array $d): bool => $d['source'] === 'focus'));
+
+        expect(array_map(static fn (array $d): string => "{$d['code']} {$d['cmsNode']} {$d['breakpoint']} → {$d['target']}", $focus))->toBe([
+            'focus.ring.off productDemo base → importer',
+            'focus.ring.off article lg → importer',
+            'focus.cut article lg → importer',
+        ])
+            ->and($focus[0]['message'])->toEndWith(' at base (390 px) draws its keyboard focus ring with style none where the Brand has solid.')
+            ->and($focus[1]['message'])->toEndWith(' at lg (1440 px) draws its keyboard focus ring with width 1 px where the Brand has 2 px; colour #20211f where the Brand has #0c5fd6.')
+            ->and($focus[1]['key'])->toBe(Problem::key('focus', 'focus.ring.off', 'article#2', 'lg'))
+            ->and($focus[1]['figmaNodeId'])->toBe('93:32')
+            ->and($focus[2]['message'])->toEndWith(' at lg (1440 px) has its keyboard focus ring cut off by 3 px by “Articles”.')
+            ->and($focus[2]['key'])->toBe(Problem::key('focus', 'focus.cut', 'article#3', 'lg'))
+            ->and(array_unique(array_column($focus, 'severity')))->toBe(['warning']);
+    });
+
+    it('says what to do about a ring that is not the Brand\'s: a button\'s in its style preset, another element\'s by importing it again or in the preset editor', function () {
+        [$structure, $styles, $content] = fl_ln_fixture();
+        $ringFixes = static function (array $structure) use ($styles, $content): array {
+            $off = array_filter(Ingest::problems(FL_LN_HANDLE, $structure, $styles, $content, fl_ln_fidelity_focus()), static fn (array $d): bool => $d['code'] === 'focus.ring.off');
+
+            return array_column($off, 'fix', 'cmsNode');
+        };
+        $asButton = $structure;
+        foreach ($asButton['nodes'] as $n => $node) {
+            if ($node['id'] === 'productDemo') {
+                $asButton['nodes'][$n]['role'] = 'button';
+            }
+        }
+
+        expect($ringFixes($structure)['article'])->toBe('Import it again: a new import gives each element the Brand\'s ring. Or give it the ring in the preset editor, under Focus › This element.')
+            ->and($ringFixes($structure)['productDemo'])->toBe($ringFixes($structure)['article'])
+            ->and($ringFixes($asButton)['productDemo'])->toBe('Its ring is its style preset\'s: give that button or link style the Brand\'s ring in the preset editor, under Focus › This element.')
+            ->and(array_column(array_filter(Ingest::problems(FL_LN_HANDLE, $structure, $styles, $content, fl_ln_fidelity_focus()), static fn (array $d): bool => $d['code'] === 'focus.cut'), 'fix'))->toBe([null]);
+    });
+
+    it('names what cuts a ring off: a node by its name, the screen\'s side, or another box by its tag', function () {
+        [$structure, $styles, $content] = fl_ln_fixture();
+        $by = static function (string $what) use ($structure, $styles, $content): string {
+            $fidelity = fl_ln_fidelity_focus();
+            $fidelity['breakpoints']['lg']['focus']['rings'][2]['cut']['by'] = $what;
+            $cut = array_values(array_filter(Ingest::problems(FL_LN_HANDLE, $structure, $styles, $content, $fidelity), static fn (array $d): bool => $d['code'] === 'focus.cut'));
+
+            return $cut[0]['message'];
+        };
+
+        expect($by('viewport'))->toEndWith(' cut off by 3 px by the screen\'s side.')
+            ->and($by('div'))->toEndWith(' cut off by 3 px by a <div> box.');
+    });
+
+    it('reads the focus only from a report that measured it', function () {
+        $focused = fl_ln_fidelity_focus();
+        $unfocused = fl_ln_fidelity_focus();
+        unset($unfocused['focus']);
+
+        expect(Ingest::sources(null))->toBe(Line::PLAN_SOURCES)
+            ->and(Ingest::sources(fl_ln_fidelity()))->toBe([...Line::PLAN_SOURCES, 'fidelity', 'range'])
+            ->and(Ingest::sources($focused))->toBe([...Line::PLAN_SOURCES, 'fidelity', 'range', 'focus'])
+            ->and(Ingest::sources($unfocused))->toBe([...Line::PLAN_SOURCES, 'fidelity', 'range'])
+            ->and(Line::VERIFY_SOURCES)->toBe(['fidelity', 'range', 'focus']);
     });
 
     it('writes what is off, by how much, and where', function () {

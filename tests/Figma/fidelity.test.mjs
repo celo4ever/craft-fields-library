@@ -4,7 +4,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LOOK, TOLERANCE, compare, compareLooks, compareRing, deltaE2000, nodesById, parseColor, parseShadows, rangeProblems, rangeWidths, settleIn, targetsOf, unloadedIn, unloadedMessage, widthsOf } from '../../resources/figma/fidelity.js';
+import { LOOK, TOLERANCE, compare, compareLooks, compareRing, deltaE2000, focusablesIn, keyboardFocus, nodesById, parseColor, parseShadows, rangeProblems, rangeWidths, settleIn, targetsOf, unloadedIn, unloadedMessage, widthsOf } from '../../resources/figma/fidelity.js';
 
 // The real plans read here are the design kits' fixtures, which only the makers' private repository holds, cloned at
 // docs/internal/ (tests/Figma/support.php, FL_FG_PRIVATE); their tests are skipped where it is not.
@@ -530,5 +530,82 @@ describe('an element\'s focus ring against the Brand\'s (compareRing)', () => {
 
   it('skips a page with no Brand ring to read', () => {
     expect(compareRing(read({}, { want: { outside: null, inside: null } }))).toEqual({ checks: [{ prop: 'ring', skipped: 'no Brand ring on the page' }], ok: true });
+  });
+});
+
+describe('what «Check automatically» focuses, and how (focusablesIn, keyboardFocus)', () => {
+  /**
+   * @pre id names it; options override what it reports.
+   * @post Returns a stand-in element: tabindex 0, enabled, outside an inert box, rendered and visible.
+   */
+  const element = (id, options = {}) => ({ id, tabIndex: 0, disabled: false, inert: false, rects: 1, visibility: 'visible', self: false, ...options,
+    matches(selector) { return selector === ':disabled' ? this.disabled : this.self; },
+    closest() { return this.inert ? {} : null; },
+    getClientRects() { return { length: this.rects }; } });
+  /**
+   * @pre elements are stand-ins in document order, root (when given) the root itself.
+   * @post Returns a stand-in document whose root holds them.
+   */
+  const doc = (elements, root = element('root', { self: false })) => ({
+    defaultView: { getComputedStyle: (el) => ({ visibility: el.visibility }) },
+    querySelector: (selector) => (selector === '[data-fl-node="root"]' ? { ...root, querySelectorAll: () => elements } : null),
+  });
+  const ids = (list) => list.map((el) => el.id);
+
+  it('lists what Tab reaches in the HTML focus order: a positive tabindex first, ascending, then the rest in document order', () => {
+    const list = focusablesIn({ root: '[data-fl-node="root"]' }, doc([
+      element('a'), element('b', { tabIndex: 2 }), element('c'), element('d', { tabIndex: 1 }), element('e', { tabIndex: 2 }),
+    ]));
+
+    expect(ids(list)).toEqual(['d', 'b', 'e', 'a', 'c']);
+  });
+
+  it('leaves out what Tab skips: tabindex -1, disabled, inside an inert box, not rendered, invisible', () => {
+    const list = focusablesIn({ root: '[data-fl-node="root"]' }, doc([
+      element('kept'), element('skipped', { tabIndex: -1 }), element('disabled', { disabled: true }), element('inert', { inert: true }),
+      element('none', { rects: 0 }), element('hidden', { visibility: 'hidden' }),
+    ]));
+
+    expect(ids(list)).toEqual(['kept']);
+    expect(focusablesIn({ root: '[data-fl-node="other"]' }, doc([element('a')]))).toEqual([]);
+  });
+
+  it('counts the root itself when a visitor focuses it', () => {
+    expect(ids(focusablesIn({ root: '[data-fl-node="root"]' }, doc([element('a')], element('root', { self: true }))))).toEqual(['root', 'a']);
+  });
+
+  /**
+   * @pre knows says whether the browser reads FocusOptions.focusVisible; takes whether the element takes the focus;
+   *      visible whether it then matches :focus-visible.
+   * @post Returns a stand-in element in a document whose active element starts as another, and that document.
+   */
+  const focusable = ({ knows = true, takes = true, visible = true } = {}) => {
+    const document = { activeElement: null, body: {} };
+    const before = { blur: () => { document.activeElement = document.body; } };
+    document.activeElement = before;
+    const el = {
+      ownerDocument: document,
+      options: null,
+      focus(options) {
+        this.options = { preventScroll: options.preventScroll, focusVisible: knows ? options.focusVisible : undefined };
+        if (takes) document.activeElement = el;
+      },
+      matches: (selector) => selector === ':focus-visible' && visible,
+    };
+    return { el, document, before };
+  };
+
+  it('focuses an element as the keyboard shows it, blurring what had the focus, scrolling it into view as Tab does', () => {
+    const { el, document } = focusable();
+
+    expect(keyboardFocus(el)).toBe('shown');
+    expect(document.activeElement).toBe(el);
+    expect(el.options).toEqual({ preventScroll: undefined, focusVisible: true });
+  });
+
+  it('says plain where the browser does not know focusVisible or the element shows no keyboard look, and refused where it takes no focus', () => {
+    expect(keyboardFocus(focusable({ knows: false }).el)).toBe('plain');
+    expect(keyboardFocus(focusable({ visible: false }).el)).toBe('plain');
+    expect(keyboardFocus(focusable({ takes: false }).el)).toBe('refused');
   });
 });

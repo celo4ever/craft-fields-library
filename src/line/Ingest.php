@@ -13,8 +13,8 @@ use celo4ever\fieldslibrary\figma\translate\Translator;
 /**
  * The automatic problems of an import (docs/figma/ASSEMBLY-LINE.md §2): what `figma/check` finds in the
  * workspace, as problem drafts. The warnings and errors of the plan's three documents (info is left out on
- * purpose, CONTRACTS §11), and the verify report's node boxes that are not ok at a breakpoint and its range
- * problems. Each draft has its source, default target, place (the Figma layer, the importer node, the preset,
+ * purpose, CONTRACTS §11), and the verify report's node boxes and looks that are not ok at a breakpoint, its range
+ * problems and its keyboard focus rings that are not the Brand's or are cut off. Each draft has its source, default target, place (the Figma layer, the importer node, the preset,
  * the breakpoint, as far as its source knows them) and stable key; findings with the same key are one
  * problem, their messages and fixes joined. Pure over the documents; reading them is fromWorkspace()'s.
  *
@@ -54,15 +54,37 @@ final class Ingest
 
     public const RANGE_CODES = ['overflow' => 'range.overflow', 'escape' => 'range.escape', 'collision' => 'range.collision', 'detach' => 'range.detach'];
 
+    // A focus ring's codes (CONTRACTS §8): an element's keyboard focus ring that is not the Brand's (its style, width,
+    // offset or colour, or corners that do not follow the box it fills), and one a box that clips it or the screen's
+    // side cuts off.
+    public const FOCUS_OFF = 'focus.ring.off';
+
+    public const FOCUS_CUT = 'focus.cut';
+
+    // What a ring check's property is called in a problem's message, the unit its values are in, and what it is
+    // compared with (fidelity.js compareRing()).
+    private const RING_NAMES = ['style' => ['style', '', 'the Brand'], 'width' => ['width', ' px', 'the Brand'], 'offset' => ['offset', ' px', 'the Brand'], 'colour' => ['colour', '', 'the Brand'], 'corners' => ['corners', ' px', 'the box it fills']];
+
+    // What a person does about a ring that is not the Brand's: on a button or a link, whose ring is its style preset's,
+    // and on any other element of the import, which an import made before the ring has none of.
+    private const RING_FIXES = [
+        'button' => "Its ring is its style preset's: give that button or link style the Brand's ring in the preset editor, under Focus › This element.",
+        'node' => "Import it again: a new import gives each element the Brand's ring. Or give it the ring in the preset editor, under Focus › This element.",
+    ];
+
+    // Every property a ring check names: those above, the cut, and the ring a page without the Brand's skips.
+    private const RING_PROPS = ['style', 'width', 'offset', 'colour', 'corners', 'cut', 'ring'];
+
     // A node at a breakpoint has its box and its look checks, and a range entry a problem or two: a measurement with
     // many more findings than the plan's nodes is no browser's report.
     private const MAX_FINDINGS_PER_NODE = 8;
 
     // Pre:  $workspace holds the plan of component $handle (figma/plan); $lockNodes is its package lock's nodes
     //       (importer node => breakpoint => Figma layer) when the lock is of the plan's Figma node, else []
-    // Post: returns {drafts, fidelity, stale}: problems() of the plan's three documents and of verify/fidelity.json
-    //       when the workspace holds one (fidelity true), stale true when that report is older than the plan's
-    //       structure.json (verified before the last plan); throws \InvalidArgumentException naming the document
+    // Post: returns {drafts, fidelity, sources, stale}: problems() of the plan's three documents and of
+    //       verify/fidelity.json when the workspace holds one (fidelity true), the sources a check of them reads
+    //       (sources()), stale true when that report is older than the plan's structure.json (verified before the
+    //       last plan); throws \InvalidArgumentException naming the document
     //       when a plan document is missing or is not its schema, or the verify report is not figma-fidelity@1, and
     //       \JsonException when one is not JSON
     public static function fromWorkspace(Workspace $workspace, string $handle, array $lockNodes = []): array
@@ -77,7 +99,22 @@ final class Ingest
         return [
             'drafts' => self::problems($handle, $structure, $styles, $content, $fidelity, $lockNodes),
             'fidelity' => $fidelity !== null,
+            'sources' => self::sources($fidelity),
             'stale' => $stale,
+        ];
+    }
+
+    // Pre:  $fidelity is the figma-fidelity@1 report a check reads, or null without one
+    // Post: returns the sources the check reads, whose problems it no longer finds it resolves (Line::check()): the
+    //       plan's always, the report's boxes, looks and range with a report, and its focus rings only when the report
+    //       walked the focus: a browser that cannot show the keyboard's look walks none (measure.ts), and a report from
+    //       before the walk has none, so their focus problems stay as they are
+    public static function sources(?array $fidelity): array
+    {
+        return [
+            ...Line::PLAN_SOURCES,
+            ...($fidelity === null ? [] : [Problem::SOURCE_FIDELITY, Problem::SOURCE_RANGE]),
+            ...(is_array($fidelity['focus'] ?? null) ? [Problem::SOURCE_FOCUS] : []),
         ];
     }
 
@@ -85,7 +122,8 @@ final class Ingest
     //       and lock nodes $lockNodes
     // Post: returns why the report is not one the plan's measurement can give, or null: every breakpoint a registry
     //       breakpoint, every node, parent and with key a node of the plan or the lock, every width a number, every
-    //       look a known property (one check each at most), every range problem's kind a text, and at most MAX_FINDINGS_PER_NODE findings per node and
+    //       look a known property (one check each at most), every range problem's kind a text, the focus walked at
+    //       every breakpoint or at none (focusRefusal()), and at most MAX_FINDINGS_PER_NODE findings per node and
     //       breakpoint. The report's
     //       keys become a problem's place and its values its message, which reports and the console print as the line's
     //       own: a browser is the client, so the shape is checked here
@@ -94,9 +132,23 @@ final class Ingest
         $places = new Places($handle, $structure, $lockNodes);
         $breakpoints = array_flip(Versions::BREAKPOINT_ORDER);
         $findings = 0;
+        $walked = is_array($fidelity['focus'] ?? null);
+        if (array_key_exists('focus', $fidelity) && !$walked) {
+            return 'The focus is not a walk the plan measures.';
+        }
         foreach ($fidelity['breakpoints'] as $bp => $at) {
             if (!isset($breakpoints[$bp]) || !is_array($at) || (isset($at['width']) && !is_int($at['width']) && !is_float($at['width']))) {
                 return "The breakpoint “{$bp}” is not one the plan measures.";
+            }
+            if (array_key_exists('focus', $at) !== $walked) {
+                return 'The focus is walked at every breakpoint or at none.';
+            }
+            if ($walked) {
+                $refusal = self::focusRefusal($at['focus'], $places);
+                if ($refusal !== null) {
+                    return $refusal;
+                }
+                $findings += count($at['focus']['rings']);
             }
             foreach (['nodes' => $at['nodes'] ?? [], 'looks' => $at['looks']['nodes'] ?? []] as $kind => $nodes) {
                 if (!is_array($nodes)) {
@@ -140,12 +192,44 @@ final class Ingest
         return $findings > $cap ? "The measurement holds {$findings} findings, more than the plan's {$cap}." : null;
     }
 
+    // Pre:  $focus is a breakpoint's focus in a report a browser sent; $places the plan's
+    // Post: returns why it is not a walk the plan's measurement can give, or null: a list of rings, each at a node of
+    //       the plan or the lock, its checks each a property compareRing() checks (one each at most), its cut a number
+    //       of px by a node of the plan, the screen's side ('viewport') or a box's tag, as cutIn() names them
+    private static function focusRefusal(mixed $focus, Places $places): ?string
+    {
+        if (!is_array($focus) || !is_array($focus['rings'] ?? null) || !array_is_list($focus['rings'])) {
+            return 'A focus walk is not a list of rings.';
+        }
+        foreach ($focus['rings'] as $ring) {
+            if (!is_array($ring) || !is_string($ring['key'] ?? null) || !$places->isKey($ring['key'])) {
+                return 'A focus ring of a node the plan does not have was measured.';
+            }
+            $checks = $ring['checks'] ?? [];
+            if (!is_array($checks) || count($checks) > count(self::RING_PROPS)) {
+                return 'A focus ring holds more checks than the walk measures.';
+            }
+            foreach ($checks as $check) {
+                if (!is_array($check) || !is_string($check['prop'] ?? null) || !in_array($check['prop'], self::RING_PROPS, true)) {
+                    return 'A focus ring check names no property the walk measures.';
+                }
+            }
+            $cut = $ring['cut'] ?? ['px' => 0, 'by' => null];
+            $by = is_array($cut) ? ($cut['by'] ?? null) : null;
+            if (!is_array($cut) || (isset($cut['px']) && !is_int($cut['px']) && !is_float($cut['px'])) || ($by !== null && (!is_string($by) || ($by !== 'viewport' && !$places->isKey($by) && preg_match('/^[a-z][a-z0-9-]{0,63}$/D', $by) !== 1)))) {
+                return 'A focus ring is cut by no node, box or side the walk can name.';
+            }
+        }
+
+        return null;
+    }
+
     // Pre:  $structure, $styles and $content are the plan's figma-structure@1, figma-styles@1 and figma-content@1
     //       documents of component $handle; $fidelity is its figma-fidelity@1 verify report, or null; $lockNodes
     //       as fromWorkspace()
     // Post: returns the drafts, in finding order (the plan's issues by document, then the node boxes by breakpoint,
-    //       then the node looks by breakpoint, then the range): {key, source, code, severity, message, fix, target, figmaNodeId, cmsNode, presetUid,
-    //       breakpoint}. Findings with the same key are one draft: the first one's place, the most severe
+    //       then the node looks by breakpoint, then the range, then the focus rings by breakpoint): {key, source, code,
+    //       severity, message, fix, target, figmaNodeId, cmsNode, presetUid, breakpoint}. Findings with the same key are one draft: the first one's place, the most severe
     //       severity, the distinct messages and fixes joined by a line break, within Problem::MESSAGE_MAX
     public static function problems(string $handle, array $structure, array $styles, array $content, ?array $fidelity, array $lockNodes = []): array
     {
@@ -160,7 +244,7 @@ final class Ingest
             }
         }
         if ($fidelity !== null) {
-            array_push($found, ...self::fromBoxes($fidelity, $places), ...self::fromLooks($fidelity, $places), ...self::fromRange($fidelity, $places));
+            array_push($found, ...self::fromBoxes($fidelity, $places), ...self::fromLooks($fidelity, $places), ...self::fromRange($fidelity, $places), ...self::fromFocus($fidelity, $places));
         }
 
         return self::merged($found);
@@ -284,6 +368,62 @@ final class Ingest
         }
 
         return $drafts;
+    }
+
+    // Pre:  $fidelity is a figma-fidelity@1 report
+    // Post: returns, per ring of its focus walk that fails (breakpoints in order, rings in the walk's, CONTRACTS §8), a
+    //       focus.ring.off draft naming each property off with the render's value and what it should be, its fix what a
+    //       person does about it (RING_FIXES, by whether the element is a button of a style preset), and a
+    //       focus.cut draft saying by how much and by what the ring is cut off, at the ring's node; a report without
+    //       the walk has none
+    private static function fromFocus(array $fidelity, Places $places): array
+    {
+        $drafts = [];
+        foreach (self::ordered($fidelity['breakpoints'] ?? []) as $bp => $at) {
+            $width = isset($at['width']) ? " ({$at['width']} px)" : '';
+            foreach ($at['focus']['rings'] ?? [] as $ring) {
+                if (($ring['ok'] ?? true) !== false) {
+                    continue;
+                }
+                $key = (string) $ring['key'];
+                $id = $places->idOf($key);
+                $label = $places->label($id);
+                $place = [$key, $places->figmaId($key, (string) $bp), $id, $places->presetUid($id, null), (string) $bp];
+                $off = [];
+                $cut = false;
+                foreach ($ring['checks'] ?? [] as $check) {
+                    if (isset($check['skipped']) || ($check['ok'] ?? true) !== false) {
+                        continue;
+                    }
+                    if (!isset(self::RING_NAMES[$check['prop']])) {
+                        $cut = $cut || $check['prop'] === 'cut';
+                        continue;
+                    }
+                    [$name, $unit, $against] = self::RING_NAMES[$check['prop']];
+                    $off[] = sprintf('%s %s%s where %s has %s%s', $name, self::shown($check['render'] ?? null), $unit, $against, self::shown($check['brand'] ?? null), $unit);
+                }
+                if ($off !== []) {
+                    $drafts[] = self::draft(Problem::SOURCE_FOCUS, self::FOCUS_OFF, Issues::WARNING, "“{$label}” at {$bp}{$width} draws its keyboard focus ring with " . implode('; ', $off) . '.', self::RING_FIXES[$places->isButton($id) ? 'button' : 'node'], ...$place);
+                }
+                if ($cut) {
+                    $drafts[] = self::draft(Problem::SOURCE_FOCUS, self::FOCUS_CUT, Issues::WARNING, "“{$label}” at {$bp}{$width} has its keyboard focus ring cut off by " . self::number($ring['cut']['px'] ?? null) . ' px by ' . self::cutter($ring['cut']['by'] ?? null, $places) . '.', null, ...$place);
+                }
+            }
+        }
+
+        return $drafts;
+    }
+
+    // Pre:  $by is what cuts a ring off, as cutIn() names it: a node's id, 'viewport' for the screen's side, else a
+    //       box's tag
+    // Post: returns it as a message writes it: the node's name, the screen's side, or the box by its tag
+    private static function cutter(mixed $by, Places $places): string
+    {
+        return match (true) {
+            $by === 'viewport' => "the screen's side",
+            is_string($by) && $places->isKey($by) => '“' . $places->label($places->idOf($by)) . '”',
+            default => 'a <' . self::shown($by) . '> box',
+        };
     }
 
     // Pre:  $keyNode is the node the key names (the importer node, else the Figma layer)

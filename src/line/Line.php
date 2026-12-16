@@ -50,10 +50,11 @@ final class Line
 
     public const E_UNRESOLVED = 'unresolved_problems';
 
-    // The sources a check always reads (the plan's three documents), and those of the verify report.
+    // The sources a check always reads (the plan's three documents), and those of the verify report, which a check
+    // reads as far as the report measured them (Ingest::sources()).
     public const PLAN_SOURCES = [Problem::SOURCE_CONTRACT, Problem::SOURCE_INTERPRET, Problem::SOURCE_TRANSLATE, Problem::SOURCE_MODEL];
 
-    public const VERIFY_SOURCES = [Problem::SOURCE_FIDELITY, Problem::SOURCE_RANGE];
+    public const VERIFY_SOURCES = [Problem::SOURCE_FIDELITY, Problem::SOURCE_RANGE, Problem::SOURCE_FOCUS];
 
     // Pre:  none
     // Post: the line works over $store
@@ -170,14 +171,15 @@ final class Line
         return Station::of($item['figmaStatus'] ?? null, $item['figmaHash'] ?? null, $ref->imported, $ref->importHash, $item['verdict'] ?? null, $item['verdictHash'] ?? null, $unresolved, $ref->buildHash);
     }
 
-    // Pre:  $drafts are Ingest::problems() of $ref's plan; $sources are the sources the check read (PLAN_SOURCES,
-    //       and VERIFY_SOURCES when it read a verify report); $userId is who ran it, or null; $measuredPresets when
+    // Pre:  $drafts are Ingest::problems() of $ref's plan; $sources are the sources the check read (Ingest::sources():
+    //       PLAN_SOURCES, and the VERIFY_SOURCES its verify report measured); $userId is who ran it, or null; $measuredPresets when
     //       the verify sources measured the stored presets (the CP's «Check automatically»), not the plan's package
     // Post: in one transaction, $ref's item exists and its automatic problems are the check's (§2):
     //       - a draft whose key a problem of the item has: that problem takes the draft's text and place and keeps
     //         its target and its status (open, sent, dismissed), except that a resolved one opens again unless
     //         its target is the preset editor, whose fixes the plan does not see; a fidelity or range one opens
-    //         again whatever its target when $measuredPresets, since that measurement sees the stored preset;
+    //         again whatever its target when $measuredPresets, since that measurement sees the stored preset (and
+    //         so does a focus one);
     //       - an open or sent automatic problem of a source the check read that no draft finds is resolved, a measured
     //         one (a verify source's) only when the check's subject measured it last (Problem::SUBJECTS: the stored
     //         presets with $measuredPresets, else the package), or when no subject was recorded with it;

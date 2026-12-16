@@ -33,11 +33,11 @@ A verdict is given on a build: the sha1 of the import fingerprint and of the pac
 
 A **problem** belongs to an item and says what is wrong and where it is fixed.
 
-- **source:** `contract`, `interpret`, `translate`, `model` (the plan's issues), `fidelity`, `range` (the
+- **source:** `contract`, `interpret`, `translate`, `model` (the plan's issues), `fidelity`, `range`, `focus` (the
   verify report) or `manual` (a person's note).
 - **target**, where it is fixed: `figma` (the design), `preset` (the preset editor) or `importer` (the
   importer's rules, for Claude Code). Defaults: contract and interpret → `figma`; translate, model,
-  fidelity and range → `importer`; manual → the person's choice. A person can move a problem.
+  fidelity, range and focus → `importer`; manual → the person's choice. A person can move a problem.
 - **The importer target is the plugin makers' own** (owner, 2026-10-24): a quality tool while they test
   designs, never part of a published site. The setting `importerQa` (`models\Settings`, a site's
   `config/fields-library.php`, off by default) offers it. Off, a site offers `figma` and `preset` only
@@ -48,7 +48,7 @@ A **problem** belongs to an item and says what is wrong and where it is fixed.
   the item unable to reach Ok.
 - **where:** the Figma node (`figmaNodeId`), the CMS node (`cmsNode`) and preset (`presetUid`), the
   breakpoint, as far as the source knows them (the lock maps a CMS node to its Figma node per breakpoint).
-- **subject** of a measured problem (`fidelity`, `range`): what the check that last found it measured, the
+- **subject** of a measured problem (`fidelity`, `range`, `focus`): what the check that last found it measured, the
   import's `package` as Build wrote it (`figma/check` reading the workspace's verify report) or the stored
   `presets` the site renders («Check automatically»); `Problem::SUBJECTS`, schema 2.24.1.
 - **text:** the message and the fix, as the importer wrote them (`data.fix` of a contract issue).
@@ -57,7 +57,7 @@ A **problem** belongs to an item and says what is wrong and where it is fixed.
 
 **Automatic problems** come from `figma/check <handle>`, which reads the workspace: the warnings and
 errors of `structure.json`, `styles.json` and `content.json` (info is left out), and `verify/fidelity.json`
-(a node box not ok at a breakpoint, a range problem). Each has a stable key (source, code, node,
+(a node box or look not ok at a breakpoint, a range problem, a focus ring not the Brand's or cut off). Each has a stable key (source, code, node,
 breakpoint). A new check keeps the status of a problem it finds again, resolves an open one it no longer
 finds, and adds the new ones. A measured problem is resolved only by a check of its subject, since the other
 does not see what it measured: a console check reading an older verify report leaves open what «Check
@@ -243,10 +243,12 @@ talks to people and channels, while `src/figma/` stays a toolkit of file-to-file
    - found again: the problem takes the finding's text and place, and keeps its target and its status (`open`,
      `sent`, `dismissed`); a `resolved` one opens again, since the design or the importer did not fix it, unless its
      target is `preset`: a fix in the preset editor is in the stored preset, which the plan does not see. The CP's
-     «Check automatically» measures the stored preset itself, so there a `fidelity` or `range` problem found again
-     opens again whatever its target (SECURITY-REVIEW-2026-11.md F9);
+     «Check automatically» measures the stored preset itself, so there a `fidelity`, `range` or `focus` problem found
+     again opens again whatever its target (SECURITY-REVIEW-2026-11.md F9);
    - no longer found: an `open` or `sent` problem is resolved (a sent one's design was fixed), but only for the
-     sources the check read: without `verify/fidelity.json` the `fidelity` and `range` problems are left as they are;
+     sources the check read (`Ingest::sources()`): without `verify/fidelity.json` the `fidelity`, `range` and `focus`
+     problems are left as they are, and so are the `focus` ones when the report walked no focus (a report from before
+     the walk, or «Check automatically» in a browser that cannot show the keyboard's look);
    - new: added `open` at its source's default target. A verify report older than the plan's `structure.json` is
      still read, and the command says so.
 6. **The verify report's problems** (§2) are warnings with codes of their own: `fidelity.box.off` (a box more than the
@@ -255,8 +257,12 @@ talks to people and channels, while `src/figma/` stays a toolkit of file-to-file
    Figma shows it), `fidelity.color.off` (a text's colour or a background), `fidelity.type.off` (a font size,
    weight, line height or letter spacing), `fidelity.stroke.off` (a stroke's width on a side or its colour),
    `fidelity.radius.off` (a corner's radius) and `fidelity.shadow.off` (a shadow), one problem per node, breakpoint and kind, naming each property with the
-   render's value and Figma's, and `range.overflow`, `range.escape`, `range.collision`, `range.detach`. Their Figma layer is the node's at
-   that breakpoint; for a list's n-th item, that item's layer.
+   render's value and Figma's, and `range.overflow`, `range.escape`, `range.collision`, `range.detach`. The focus walk's
+   (2026-12-16, roadmap #398, CONTRACTS §8) are `focus.ring.off` (an element's ring is not the Brand's: its style,
+   width, offset or colour, or corners that do not follow the box it fills, each named with the render's value and
+   what it should be) and `focus.cut` (a box that clips or the screen's side cuts the ring off, by how much and by
+   what), at the node the ring's element lies in. Their Figma layer is the node's at that breakpoint; for a list's
+   n-th item, that item's layer.
 7. **The preset** a problem is seen in (§2 `presetUid`) is the style variant's preset its issue names (`data.preset`),
    else the package's default preset when the problem names a node (both `StableUid::forComponentPreset()`, as Build
    gives them), else none.
@@ -330,9 +336,11 @@ talks to people and channels, while `src/figma/` stays a toolkit of file-to-file
         `LineApi::measure()`);
       - `line/measure.ts` loads that frame hidden in the page and measures every version's design width and the range
         check's widths with `resources/figma/fidelity.js`, the module Verify's shooter uses;
+      - last, it walks the keyboard focus at every design width as Verify's walk tabs (2026-12-16, roadmap #398,
+        CONTRACTS §8), and gives the reviewer's page back its focus and scroll;
       - it posts the `figma-fidelity@1` report, without pixels (`POST …/check`).
     - **What it records.** `LineApi::check()` records the check as `figma/check` does: `Ingest::problems()` over the
-      plan and the report, with the plan's and the verify sources.
+      plan and the report, with the plan's sources and the verify sources the report measured (`Ingest::sources()`).
     - **What it leaves out, on purpose:**
       - re-reading Figma or re-planning: a changed set is the sync's to report, and rebuilding is console work;
       - the pixel share: a page cannot photograph a frame, and it stays in the makers' bench;

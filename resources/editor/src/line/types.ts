@@ -15,7 +15,7 @@ export type ProblemTarget = 'figma' | 'preset' | 'importer';
 export type ProblemStatus = 'open' | 'sent' | 'resolved' | 'dismissed';
 
 /** Where a problem comes from: the plan's modules, the verify report, or a person. */
-export type ProblemSource = 'contract' | 'interpret' | 'translate' | 'model' | 'fidelity' | 'range' | 'manual';
+export type ProblemSource = 'contract' | 'interpret' | 'translate' | 'model' | 'fidelity' | 'range' | 'focus' | 'manual';
 
 /** The Figma Dev Mode status a sync read (unknown: not read where Figma marks it). */
 export type FigmaStatus = 'none' | 'ready' | 'completed' | 'unknown';

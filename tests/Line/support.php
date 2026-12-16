@@ -141,6 +141,43 @@ function fl_ln_fidelity_looks(): array
     return $fidelity;
 }
 
+// Pre:  none
+// Post: returns fl_ln_fidelity() with Verify's focus walk (CONTRACTS §8): at lg the section's ring holding, the second
+//       card's 1 px thin and in the wrong colour, the third card's cut 3 px by the cards' row; at base the product
+//       demo drawing no ring
+function fl_ln_fidelity_focus(): array
+{
+    $brand = ['style' => 'solid', 'width' => '2px', 'offset' => '2px', 'color' => 'rgb(12, 95, 214)'];
+    $want = ['outside' => $brand, 'inside' => ['offset' => '-2px'] + $brand];
+    $ring = static fn (string $key, array $off = [], array $cut = ['px' => 0, 'by' => null]): array => [
+        'key' => $key,
+        'ring' => ['style' => 'solid', 'width' => '2px', 'offset' => '2px', 'color' => 'rgb(12, 95, 214)', 'radii' => [0, 0, 0, 0], 'w' => 320, 'h' => 400],
+        'around' => null,
+        'want' => $want,
+        'cut' => $cut,
+        'checks' => array_map(static fn (array $check): array => ($off[$check['prop']] ?? []) + $check, [
+            ['prop' => 'style', 'brand' => 'solid', 'render' => 'solid', 'ok' => true],
+            ['prop' => 'width', 'brand' => 2, 'render' => 2, 'ok' => true],
+            ['prop' => 'offset', 'brand' => '2 or -2', 'render' => 2, 'ok' => true],
+            ['prop' => 'colour', 'brand' => '#0c5fd6', 'render' => '#0c5fd6', 'deltaE' => 0, 'ok' => true],
+            ['prop' => 'cut', 'brand' => 0, 'render' => $cut['by'] === null ? $cut['px'] : "{$cut['px']} by {$cut['by']}", 'ok' => $cut['px'] <= 1],
+        ]),
+        'ok' => $off === [] && $cut['px'] <= 1,
+    ];
+    $fidelity = fl_ln_fidelity();
+    $fidelity['focus'] = ['checks' => 16, 'within' => 12];
+    $fidelity['breakpoints']['lg']['focus'] = ['reached' => 3, 'rings' => [
+        $ring('section'),
+        $ring('article#2', ['width' => ['render' => 1, 'ok' => false], 'colour' => ['render' => '#20211f', 'deltaE' => 38.56, 'ok' => false]]),
+        $ring('article#3', [], ['px' => 3, 'by' => 'articles']),
+    ], 'score' => ['checks' => 15, 'within' => 12]];
+    $fidelity['breakpoints']['base']['focus'] = ['reached' => 1, 'rings' => [
+        ['checks' => [['prop' => 'style', 'brand' => 'solid', 'render' => 'none', 'ok' => false]], 'ok' => false] + $ring('productDemo'),
+    ], 'score' => ['checks' => 1, 'within' => 0]];
+
+    return $fidelity;
+}
+
 // Pre:  $plan is [structure, styles, content]; $fidelity a verify report or null
 // Post: returns a new workspace directory holding the plan's three documents and, when given, verify/fidelity.json
 function fl_ln_workspace(array $plan, ?array $fidelity): string
@@ -239,7 +276,7 @@ function fl_ln_checked(Line $line): ItemRef
 {
     $ref = ItemRef::ofImport(FL_LN_HANDLE, (array) fl_ln_catalog()->sourceOf(FL_LN_HANDLE));
     [$structure, $styles, $content] = fl_ln_plan();
-    $line->check($ref, Ingest::problems(FL_LN_HANDLE, $structure, $styles, $content, fl_ln_fidelity()), [...Line::PLAN_SOURCES, ...Line::VERIFY_SOURCES], null);
+    $line->check($ref, Ingest::problems(FL_LN_HANDLE, $structure, $styles, $content, fl_ln_fidelity()), Ingest::sources(fl_ln_fidelity()), null);
 
     return $ref;
 }
