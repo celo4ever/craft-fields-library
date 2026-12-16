@@ -1,8 +1,10 @@
 <?php
 
+use celo4ever\fieldslibrary\controls\Registry;
 use celo4ever\fieldslibrary\manifest\ComponentDefinition;
 use celo4ever\fieldslibrary\manifest\SettingsValidator;
 use celo4ever\fieldslibrary\presets\CarouselControlsUpgrade;
+use celo4ever\fieldslibrary\presets\ShippedPresets;
 use celo4ever\fieldslibrary\presets\TemplateLooksUpgrade;
 
 require_once dirname(__DIR__) . '/support.php';
@@ -83,6 +85,9 @@ it('owns the carousel toggles by the slider wrapper, which holds the carousel ro
             $looked['nodes'][$id]['style'] = $node['style'] + fl_mf_ring();
         }
     }
+    // A new carousel's row of dots lets a click through since 1.12.0, its dots still targets.
+    $looked['nodes']['controls.dots']['style']['pointerEvents'] = 'none';
+    $looked['nodes']['controls.dotButton']['style']['pointerEvents'] = 'auto';
 
     expect(fl_carousel()->node('default', 'wrapper'))->toMatchArray(['tag' => 'div', 'parent' => 'section'])
         ->and(array_unique(array_merge(...array_column(fl_carousel()->toggles(), 'node'))))->toBe(['wrapper'])
@@ -100,6 +105,31 @@ it('makes its controls elements a preset styles: round buttons, a row of dots, a
         ->and(fl_carousel()->allowedGroups('default', 'controls.prev'))->not->toContain('paddingX', 'buttonVariant', 'containerDisplay')
         ->and(fl_carousel()->allowedGroups('default', 'controls.dots'))->toBe(fl_mf_with_universal(['gap', 'gapX', 'gapY', 'containerDisplay', 'flexWrap', 'justifyContent', 'marginTop', 'marginBottom']))
         ->and($dot)->toContain('bgColor', 'opacity', 'imageWidth', 'scale');
+});
+
+it('lets a click through its row of dots to what lies under it, each dot a target a visitor can click and reach with the keyboard, in both layouts', function () {
+    foreach (['carousel', 'hero-carousel'] as $handle) {
+        $definition = fl_mf_library()->get($handle);
+        $nodes = $definition->initialSettings('default')['nodes'];
+        $button = $definition->node('default', 'controls.dotButton');
+
+        expect($nodes['controls.dots']['style']['pointerEvents'])->toBe('none', $handle)
+            ->and($nodes['controls.dotButton']['style']['pointerEvents'])->toBe('auto', $handle)
+            ->and([$button['tag'], Registry::takesControlState('focus', (string) $button['profile'], (string) $button['tag'], (bool) ($button['focusable'] ?? false))])->toBe(['button', true]);
+    }
+});
+
+it('ships every preset of both carousels with its row of dots letting a click through and its dots targets', function () {
+    $root = dirname(__DIR__, 3) . '/src/components';
+    $entries = ShippedPresets::loadDirs(["{$root}/carousel", "{$root}/hero-carousel"]);
+    $pointers = array_map(static fn (array $entry): array => [
+        "{$entry['component']}/{$entry['handle']}",
+        $entry['settings']['nodes']['controls.dots']['style']['pointerEvents'] ?? null,
+        $entry['settings']['nodes']['controls.dotButton']['style']['pointerEvents'] ?? null,
+    ], $entries);
+
+    expect($pointers)->toBe(array_map(static fn (array $pointer): array => [$pointer[0], 'none', 'auto'], $pointers))
+        ->and(count($pointers))->toBe(6);
 });
 
 it('takes the current slide\'s look on its dot only, which every other element refuses', function () {

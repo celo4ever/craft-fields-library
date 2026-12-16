@@ -2,6 +2,11 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Fixed
+- **A carousel's row of dots no longer catches a click meant for what lies under it.** The row spans the carousel's width above the slides, so in the Hero carousel's **Full screen** a click or tap on the centre of the rotation control, or on a slide's own link beneath the row, reached the row and did nothing. The row now lets a click through, and only its dots take one. Its dots stay reachable with the keyboard. Run `presets/install` and build your site's CSS after updating, as [After updating the plugin](docs/guide/getting-started/deploying.md#after-updating-the-plugin) says: a shipped preset you haven't edited takes the fix, and its classes are new to your CSS. In a preset you made from **Full screen**, or one you edited, set **Pointer events** to **None** on its **Dots** and to **Auto** on its **Dot target**.
+
 ## 1.11.0 - 2026-12-16
 
 ### Added

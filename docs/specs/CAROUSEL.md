@@ -85,6 +85,7 @@ The owner asked for the controls' look to be a preset's, as every other element'
   | Dot | `controls.dot` | `carousel:dot` (new) | colour, opacity, size, shape, border, shadow, scale, transition, and the current slide's look |
 
   Each starts as the carousels looked, the values a new preset takes: white at 75 % on hover white, the Brand's `neutral-900` icon, 44 px, round; dots of 10 px in `neutral-900` at 25 %, 100 % on the current slide.
+  The row of dots spans the carousel's width on the controls' layer: in the hero's layout it lay over the rotation control's centre and the slide beneath it, and took their clicks. Since 1.12.0 it lets a click through (Pointer events none) and each dot's target takes one (auto); a dot stays a button the keyboard reaches. `S-carousel-controls.spec.ts` clicks each control every shipped preset of both carousels shows, at 390 and 1280 px.
 - **The registry:**
   - the state **`currentSlide`** («Current slide», `group-aria-[current=true]/dot:`; `in-aria-[current=true]:` since 2.19.0, so the dot's button needs no group class), on the dot only (`Registry::CONTROL_STATES`, as a form's error look is on a form control only);
   - on the groups the dot paints with (bgColor, opacity, borderColor, boxShadow, scale);

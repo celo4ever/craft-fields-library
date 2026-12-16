@@ -8474,7 +8474,8 @@
                                                             "containerDisplay": "flex",
                                                             "justifyContent": "center",
                                                             "gap": "0.5",
-                                                            "flexWrap": "wrap"
+                                                            "flexWrap": "wrap",
+                                                            "pointerEvents": "none"
                                                         },
                                                         "extra": null
                                                     },
@@ -8574,7 +8575,8 @@
                                                                     "outlineStyle": {
                                                                         "focus": "solid"
                                                                     },
-                                                                    "cursor": "pointer"
+                                                                    "cursor": "pointer",
+                                                                    "pointerEvents": "auto"
                                                                 },
                                                                 "extra": null
                                                             },
@@ -64052,7 +64054,8 @@
                                                             "containerDisplay": "flex",
                                                             "justifyContent": "center",
                                                             "gap": "0.5",
-                                                            "flexWrap": "wrap"
+                                                            "flexWrap": "wrap",
+                                                            "pointerEvents": "none"
                                                         },
                                                         "extra": null
                                                     },
@@ -64152,7 +64155,8 @@
                                                                     "outlineStyle": {
                                                                         "focus": "solid"
                                                                     },
-                                                                    "cursor": "pointer"
+                                                                    "cursor": "pointer",
+                                                                    "pointerEvents": "auto"
                                                                 },
                                                                 "extra": null
                                                             },
