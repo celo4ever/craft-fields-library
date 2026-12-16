@@ -507,11 +507,11 @@ describe('conformance fixture (tests/fixtures/compile-vocabulary.json)', functio
         ]);
     });
 
-    it('pins Focus inside for both engines: a box\'s look while something inside it has the focus, its own focus-within', function () {
+    it('pins Focus inside for both engines: a box\'s look while something inside it has the keyboard focus', function () {
         $fixture = json_decode(file_get_contents(dirname(__DIR__) . '/fixtures/compile-vocabulary.json'), true, 512, JSON_THROW_ON_ERROR);
         $cases = array_column($fixture['cases'], 'expected', 'name');
 
-        expect($cases['bgColor=ink-surface@focusInside'] ?? null)->toBe('focus-within:bg-[var(--fl-ink-surface)]')
+        expect($cases['bgColor=ink-surface@focusInside'] ?? null)->toBe('has-focus-visible:bg-[var(--fl-ink-surface)]')
             ->and($cases['bgColor=ink-surface@focus'] ?? null)->toBe('focus-visible:bg-[var(--fl-ink-surface)]');
     });
 

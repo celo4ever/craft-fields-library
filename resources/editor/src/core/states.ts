@@ -37,7 +37,7 @@ export const STYLE_STATES: ReadonlyArray<string> = Object.freeze([STYLE_HOVER, S
 
 /**
  * The state key of Focus inside (`Registry::FOCUS_INSIDE`), the hover's keyboard twin on a box that takes no focus
- * itself and holds an element that does: something inside it has the focus.
+ * itself and holds an element that does: something inside it has the keyboard focus.
  */
 export const FOCUS_INSIDE = 'focusInside';
 

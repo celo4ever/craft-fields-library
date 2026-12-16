@@ -7,7 +7,7 @@ import { expect, test, type Page } from '../test';
 // visitor reaches with the Tab key draws a solid outline of at least 2 px that it lacks at rest, which nothing around
 // it clips, and keeps it in forced colours (Windows' high contrast), which drop box shadows; a button style shrinks to
 // 97 % while pressed; and a box that holds such an element takes its hover look while the element inside it has the
-// focus (Focus inside), read on a FAQ item. The presets are the files of the plugin the fixture site runs, rendered by
+// keyboard focus (Focus inside), and not after a click on it once the pointer has left, read on a FAQ item. The presets are the files of the plugin the fixture site runs, rendered by
 // the CP's preview from a POST (the editor's own render, which writes nothing); a style they refer to (a button's) is
 // the stored one, so run it with that plugin's presets installed (presets/install between db.sh snapshot and restore),
 // as a site that updates gets them. A checkbox or a radio the forms plugin hides is read on the label that draws it,
@@ -187,7 +187,12 @@ test('every element of every shipped preset shows its focus ring by keyboard, in
   expect(found).toEqual([]);
 });
 
-test('a FAQ item takes its hover look while its question has the keyboard focus (Focus inside)', async ({ page, browserName }) => {
+/**
+ * @pre page is signed in to the CP.
+ * @post page shows the shipped FAQ Accordion's preview; returns its first item and a read of the item's background
+ *       once its transitions have ended.
+ */
+async function accordionItem(page: Page) {
   const accordion = shipped().find((preset) => preset.component === 'faqs' && preset.handle === 'accordion');
   expect(accordion).toBeDefined();
   await servePreviews(page, [accordion!]);
@@ -198,6 +203,11 @@ test('a FAQ item takes its hover look while its question has the keyboard focus 
     await item.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
     return item.evaluate((el) => getComputedStyle(el).backgroundColor);
   };
+  return { item, background };
+}
+
+test('a FAQ item takes its hover look while its question has the keyboard focus (Focus inside)', async ({ page, browserName }) => {
+  const { item, background } = await accordionItem(page);
   const rest = await background();
   await item.hover();
   const hovered = await background();
@@ -208,4 +218,13 @@ test('a FAQ item takes its hover look while its question has the keyboard focus 
   expect(await item.evaluate((el) => el.contains(document.activeElement))).toBe(true);
   expect(hovered).not.toBe(rest);
   expect(await background()).toBe(hovered);
+});
+
+// Chromium and Firefox focus a button a click presses, without :focus-visible; WebKit leaves the focus where it was.
+test('a FAQ item drops its hover look once the pointer leaves, even with its question focused by a click', async ({ page }) => {
+  const { item, background } = await accordionItem(page);
+  const rest = await background();
+  await item.locator('[data-fl-node="question"]').click();
+  await page.mouse.move(0, 0);
+  expect(await background()).toBe(rest);
 });

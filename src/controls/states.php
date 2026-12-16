@@ -26,6 +26,10 @@
 // focus (:focus-within, so a card whose link is focused shows its hover look, and an item that is itself the button too);
 // Style focus while the button or link a style dresses has the keyboard focus (:focus-visible).
 //
+// Focus inside is the keyboard's twin of a hover look on a box no visitor focuses, such as a FAQ's item around its
+// question: it applies while something inside the box has the keyboard focus (:has(:focus-visible)). The focus a click
+// gives a button in Chromium and Firefox would keep the hover look on the box after the pointer has left it.
+//
 // First item and Last item are a list item's look while it is the first or the last of its list (:first-child,
 // :last-child), such as the last one drawing no divider: a node the manifest marks item takes them, on its spacing and
 // its border widths (Registry::POSITION_STATES). Even item is its look on even positions (:nth-child(even)), and In an
@@ -56,7 +60,7 @@ return [
     ['key' => 'focus', 'prefix' => 'focus-visible:', 'label' => 'Focus'],
     ['key' => 'itemFocus', 'prefix' => 'group-focus-within/item:', 'label' => 'Item focus'],
     ['key' => 'styleFocus', 'prefix' => 'group-focus-visible/style:', 'label' => 'Style focus'],
-    ['key' => 'focusInside', 'prefix' => 'focus-within:', 'label' => 'Focus inside'],
+    ['key' => 'focusInside', 'prefix' => 'has-focus-visible:', 'label' => 'Focus inside'],
     ['key' => 'fieldFocus', 'prefix' => 'group-focus-within/field:', 'label' => 'Field focus'],
     ['key' => 'optionFocus', 'prefix' => '[[data-fl-choice]:focus-visible+&,&_:focus-visible]:', 'label' => 'Option focus'],
     ['key' => 'invalid', 'prefix' => 'aria-[invalid=true]:', 'label' => 'Error'],

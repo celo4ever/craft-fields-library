@@ -25032,7 +25032,7 @@
                 "widget": "pills"
             }
         },
-        "hash": "8c3424e93d500ae149d4cb136211d1aa7c6fc315",
+        "hash": "6c3b6fd970b39b3defe7a52abbb7edca08725b65",
         "order": [
             "textStyle",
             "textSize",
@@ -27426,7 +27426,7 @@
             {
                 "key": "focusInside",
                 "label": "Focus inside",
-                "prefix": "focus-within:"
+                "prefix": "has-focus-visible:"
             },
             {
                 "key": "fieldFocus",
@@ -122975,7 +122975,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-white"
+            "expected": "has-focus-visible:text-white"
         },
         {
             "name": "textColor=primary-50@focusInside",
@@ -122986,7 +122986,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-primary-50)]"
+            "expected": "has-focus-visible:text-[var(--fl-primary-50)]"
         },
         {
             "name": "textColor=primary-100@focusInside",
@@ -122997,7 +122997,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-primary-100)]"
+            "expected": "has-focus-visible:text-[var(--fl-primary-100)]"
         },
         {
             "name": "textColor=primary-200@focusInside",
@@ -123008,7 +123008,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-primary-200)]"
+            "expected": "has-focus-visible:text-[var(--fl-primary-200)]"
         },
         {
             "name": "textColor=primary-300@focusInside",
@@ -123019,7 +123019,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-primary-300)]"
+            "expected": "has-focus-visible:text-[var(--fl-primary-300)]"
         },
         {
             "name": "textColor=primary-400@focusInside",
@@ -123030,7 +123030,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-primary-400)]"
+            "expected": "has-focus-visible:text-[var(--fl-primary-400)]"
         },
         {
             "name": "textColor=primary-500@focusInside",
@@ -123041,7 +123041,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-primary-500)]"
+            "expected": "has-focus-visible:text-[var(--fl-primary-500)]"
         },
         {
             "name": "textColor=primary-600@focusInside",
@@ -123052,7 +123052,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-primary-600)]"
+            "expected": "has-focus-visible:text-[var(--fl-primary-600)]"
         },
         {
             "name": "textColor=primary-700@focusInside",
@@ -123063,7 +123063,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-primary-700)]"
+            "expected": "has-focus-visible:text-[var(--fl-primary-700)]"
         },
         {
             "name": "textColor=primary-800@focusInside",
@@ -123074,7 +123074,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-primary-800)]"
+            "expected": "has-focus-visible:text-[var(--fl-primary-800)]"
         },
         {
             "name": "textColor=primary-900@focusInside",
@@ -123085,7 +123085,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-primary-900)]"
+            "expected": "has-focus-visible:text-[var(--fl-primary-900)]"
         },
         {
             "name": "textColor=secondary-50@focusInside",
@@ -123096,7 +123096,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-secondary-50)]"
+            "expected": "has-focus-visible:text-[var(--fl-secondary-50)]"
         },
         {
             "name": "textColor=secondary-100@focusInside",
@@ -123107,7 +123107,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-secondary-100)]"
+            "expected": "has-focus-visible:text-[var(--fl-secondary-100)]"
         },
         {
             "name": "textColor=secondary-200@focusInside",
@@ -123118,7 +123118,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-secondary-200)]"
+            "expected": "has-focus-visible:text-[var(--fl-secondary-200)]"
         },
         {
             "name": "textColor=secondary-300@focusInside",
@@ -123129,7 +123129,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-secondary-300)]"
+            "expected": "has-focus-visible:text-[var(--fl-secondary-300)]"
         },
         {
             "name": "textColor=secondary-400@focusInside",
@@ -123140,7 +123140,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-secondary-400)]"
+            "expected": "has-focus-visible:text-[var(--fl-secondary-400)]"
         },
         {
             "name": "textColor=secondary-500@focusInside",
@@ -123151,7 +123151,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-secondary-500)]"
+            "expected": "has-focus-visible:text-[var(--fl-secondary-500)]"
         },
         {
             "name": "textColor=secondary-600@focusInside",
@@ -123162,7 +123162,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-secondary-600)]"
+            "expected": "has-focus-visible:text-[var(--fl-secondary-600)]"
         },
         {
             "name": "textColor=secondary-700@focusInside",
@@ -123173,7 +123173,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-secondary-700)]"
+            "expected": "has-focus-visible:text-[var(--fl-secondary-700)]"
         },
         {
             "name": "textColor=secondary-800@focusInside",
@@ -123184,7 +123184,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-secondary-800)]"
+            "expected": "has-focus-visible:text-[var(--fl-secondary-800)]"
         },
         {
             "name": "textColor=secondary-900@focusInside",
@@ -123195,7 +123195,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-secondary-900)]"
+            "expected": "has-focus-visible:text-[var(--fl-secondary-900)]"
         },
         {
             "name": "textColor=neutral-50@focusInside",
@@ -123206,7 +123206,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-neutral-50)]"
+            "expected": "has-focus-visible:text-[var(--fl-neutral-50)]"
         },
         {
             "name": "textColor=neutral-100@focusInside",
@@ -123217,7 +123217,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-neutral-100)]"
+            "expected": "has-focus-visible:text-[var(--fl-neutral-100)]"
         },
         {
             "name": "textColor=neutral-200@focusInside",
@@ -123228,7 +123228,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-neutral-200)]"
+            "expected": "has-focus-visible:text-[var(--fl-neutral-200)]"
         },
         {
             "name": "textColor=neutral-300@focusInside",
@@ -123239,7 +123239,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-neutral-300)]"
+            "expected": "has-focus-visible:text-[var(--fl-neutral-300)]"
         },
         {
             "name": "textColor=neutral-400@focusInside",
@@ -123250,7 +123250,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-neutral-400)]"
+            "expected": "has-focus-visible:text-[var(--fl-neutral-400)]"
         },
         {
             "name": "textColor=neutral-500@focusInside",
@@ -123261,7 +123261,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-neutral-500)]"
+            "expected": "has-focus-visible:text-[var(--fl-neutral-500)]"
         },
         {
             "name": "textColor=neutral-600@focusInside",
@@ -123272,7 +123272,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-neutral-600)]"
+            "expected": "has-focus-visible:text-[var(--fl-neutral-600)]"
         },
         {
             "name": "textColor=neutral-700@focusInside",
@@ -123283,7 +123283,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-neutral-700)]"
+            "expected": "has-focus-visible:text-[var(--fl-neutral-700)]"
         },
         {
             "name": "textColor=neutral-800@focusInside",
@@ -123294,7 +123294,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-neutral-800)]"
+            "expected": "has-focus-visible:text-[var(--fl-neutral-800)]"
         },
         {
             "name": "textColor=neutral-900@focusInside",
@@ -123305,7 +123305,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-neutral-900)]"
+            "expected": "has-focus-visible:text-[var(--fl-neutral-900)]"
         },
         {
             "name": "textColor=ink-strong@focusInside",
@@ -123316,7 +123316,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-ink-strong)]"
+            "expected": "has-focus-visible:text-[var(--fl-ink-strong)]"
         },
         {
             "name": "textColor=ink@focusInside",
@@ -123327,7 +123327,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-ink)]"
+            "expected": "has-focus-visible:text-[var(--fl-ink)]"
         },
         {
             "name": "textColor=ink-body@focusInside",
@@ -123338,7 +123338,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-ink-body)]"
+            "expected": "has-focus-visible:text-[var(--fl-ink-body)]"
         },
         {
             "name": "textColor=ink-soft@focusInside",
@@ -123349,7 +123349,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-ink-soft)]"
+            "expected": "has-focus-visible:text-[var(--fl-ink-soft)]"
         },
         {
             "name": "textColor=ink-muted@focusInside",
@@ -123360,7 +123360,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-ink-muted)]"
+            "expected": "has-focus-visible:text-[var(--fl-ink-muted)]"
         },
         {
             "name": "textColor=ink-accent@focusInside",
@@ -123371,7 +123371,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-ink-accent)]"
+            "expected": "has-focus-visible:text-[var(--fl-ink-accent)]"
         },
         {
             "name": "textColor=ink-accent-strong@focusInside",
@@ -123382,7 +123382,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-ink-accent-strong)]"
+            "expected": "has-focus-visible:text-[var(--fl-ink-accent-strong)]"
         },
         {
             "name": "textColor=black@focusInside",
@@ -123393,7 +123393,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-black"
+            "expected": "has-focus-visible:text-black"
         },
         {
             "name": "textColor=amber-400@focusInside",
@@ -123404,7 +123404,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-amber-400"
+            "expected": "has-focus-visible:text-amber-400"
         },
         {
             "name": "textColor=white/60@focusInside",
@@ -123415,7 +123415,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-white/60"
+            "expected": "has-focus-visible:text-white/60"
         },
         {
             "name": "textColor=white/70@focusInside",
@@ -123426,7 +123426,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-white/70"
+            "expected": "has-focus-visible:text-white/70"
         },
         {
             "name": "textColor=white/75@focusInside",
@@ -123437,7 +123437,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-white/75"
+            "expected": "has-focus-visible:text-white/75"
         },
         {
             "name": "textColor=white/80@focusInside",
@@ -123448,7 +123448,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-white/80"
+            "expected": "has-focus-visible:text-white/80"
         },
         {
             "name": "textColor=white/90@focusInside",
@@ -123459,7 +123459,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-white/90"
+            "expected": "has-focus-visible:text-white/90"
         },
         {
             "name": "textColor=neutral-500/80@focusInside",
@@ -123470,7 +123470,7 @@
                     }
                 }
             },
-            "expected": "focus-within:text-[var(--fl-neutral-500)]/80"
+            "expected": "has-focus-visible:text-[var(--fl-neutral-500)]/80"
         },
         {
             "name": "textColor=white@fieldFocus",
@@ -138595,7 +138595,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-white"
+            "expected": "has-focus-visible:decoration-white"
         },
         {
             "name": "textDecorationColor=black@focusInside",
@@ -138606,7 +138606,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-black"
+            "expected": "has-focus-visible:decoration-black"
         },
         {
             "name": "textDecorationColor=primary-50@focusInside",
@@ -138617,7 +138617,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-primary-50)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-primary-50)]"
         },
         {
             "name": "textDecorationColor=primary-100@focusInside",
@@ -138628,7 +138628,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-primary-100)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-primary-100)]"
         },
         {
             "name": "textDecorationColor=primary-200@focusInside",
@@ -138639,7 +138639,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-primary-200)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-primary-200)]"
         },
         {
             "name": "textDecorationColor=primary-300@focusInside",
@@ -138650,7 +138650,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-primary-300)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-primary-300)]"
         },
         {
             "name": "textDecorationColor=primary-400@focusInside",
@@ -138661,7 +138661,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-primary-400)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-primary-400)]"
         },
         {
             "name": "textDecorationColor=primary-500@focusInside",
@@ -138672,7 +138672,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-primary-500)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-primary-500)]"
         },
         {
             "name": "textDecorationColor=primary-600@focusInside",
@@ -138683,7 +138683,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-primary-600)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-primary-600)]"
         },
         {
             "name": "textDecorationColor=primary-700@focusInside",
@@ -138694,7 +138694,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-primary-700)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-primary-700)]"
         },
         {
             "name": "textDecorationColor=primary-800@focusInside",
@@ -138705,7 +138705,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-primary-800)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-primary-800)]"
         },
         {
             "name": "textDecorationColor=primary-900@focusInside",
@@ -138716,7 +138716,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-primary-900)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-primary-900)]"
         },
         {
             "name": "textDecorationColor=secondary-50@focusInside",
@@ -138727,7 +138727,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-secondary-50)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-secondary-50)]"
         },
         {
             "name": "textDecorationColor=secondary-100@focusInside",
@@ -138738,7 +138738,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-secondary-100)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-secondary-100)]"
         },
         {
             "name": "textDecorationColor=secondary-200@focusInside",
@@ -138749,7 +138749,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-secondary-200)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-secondary-200)]"
         },
         {
             "name": "textDecorationColor=secondary-300@focusInside",
@@ -138760,7 +138760,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-secondary-300)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-secondary-300)]"
         },
         {
             "name": "textDecorationColor=secondary-400@focusInside",
@@ -138771,7 +138771,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-secondary-400)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-secondary-400)]"
         },
         {
             "name": "textDecorationColor=secondary-500@focusInside",
@@ -138782,7 +138782,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-secondary-500)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-secondary-500)]"
         },
         {
             "name": "textDecorationColor=secondary-600@focusInside",
@@ -138793,7 +138793,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-secondary-600)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-secondary-600)]"
         },
         {
             "name": "textDecorationColor=secondary-700@focusInside",
@@ -138804,7 +138804,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-secondary-700)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-secondary-700)]"
         },
         {
             "name": "textDecorationColor=secondary-800@focusInside",
@@ -138815,7 +138815,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-secondary-800)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-secondary-800)]"
         },
         {
             "name": "textDecorationColor=secondary-900@focusInside",
@@ -138826,7 +138826,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-secondary-900)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-secondary-900)]"
         },
         {
             "name": "textDecorationColor=neutral-50@focusInside",
@@ -138837,7 +138837,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-neutral-50)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-neutral-50)]"
         },
         {
             "name": "textDecorationColor=neutral-100@focusInside",
@@ -138848,7 +138848,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-neutral-100)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-neutral-100)]"
         },
         {
             "name": "textDecorationColor=neutral-200@focusInside",
@@ -138859,7 +138859,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-neutral-200)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-neutral-200)]"
         },
         {
             "name": "textDecorationColor=neutral-300@focusInside",
@@ -138870,7 +138870,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-neutral-300)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-neutral-300)]"
         },
         {
             "name": "textDecorationColor=neutral-400@focusInside",
@@ -138881,7 +138881,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-neutral-400)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-neutral-400)]"
         },
         {
             "name": "textDecorationColor=neutral-500@focusInside",
@@ -138892,7 +138892,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-neutral-500)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-neutral-500)]"
         },
         {
             "name": "textDecorationColor=neutral-600@focusInside",
@@ -138903,7 +138903,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-neutral-600)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-neutral-600)]"
         },
         {
             "name": "textDecorationColor=neutral-700@focusInside",
@@ -138914,7 +138914,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-neutral-700)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-neutral-700)]"
         },
         {
             "name": "textDecorationColor=neutral-800@focusInside",
@@ -138925,7 +138925,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-neutral-800)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-neutral-800)]"
         },
         {
             "name": "textDecorationColor=neutral-900@focusInside",
@@ -138936,7 +138936,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-neutral-900)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-neutral-900)]"
         },
         {
             "name": "textDecorationColor=ink-strong@focusInside",
@@ -138947,7 +138947,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-ink-strong)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-ink-strong)]"
         },
         {
             "name": "textDecorationColor=ink@focusInside",
@@ -138958,7 +138958,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-ink)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-ink)]"
         },
         {
             "name": "textDecorationColor=ink-body@focusInside",
@@ -138969,7 +138969,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-ink-body)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-ink-body)]"
         },
         {
             "name": "textDecorationColor=ink-soft@focusInside",
@@ -138980,7 +138980,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-ink-soft)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-ink-soft)]"
         },
         {
             "name": "textDecorationColor=ink-muted@focusInside",
@@ -138991,7 +138991,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-ink-muted)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-ink-muted)]"
         },
         {
             "name": "textDecorationColor=ink-accent@focusInside",
@@ -139002,7 +139002,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-ink-accent)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-ink-accent)]"
         },
         {
             "name": "textDecorationColor=ink-accent-strong@focusInside",
@@ -139013,7 +139013,7 @@
                     }
                 }
             },
-            "expected": "focus-within:decoration-[var(--fl-ink-accent-strong)]"
+            "expected": "has-focus-visible:decoration-[var(--fl-ink-accent-strong)]"
         },
         {
             "name": "textDecorationColor=white@expanded",
@@ -149155,7 +149155,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-white"
+            "expected": "has-focus-visible:bg-white"
         },
         {
             "name": "bgColor=primary-50@focusInside",
@@ -149166,7 +149166,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-primary-50)]"
+            "expected": "has-focus-visible:bg-[var(--fl-primary-50)]"
         },
         {
             "name": "bgColor=primary-100@focusInside",
@@ -149177,7 +149177,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-primary-100)]"
+            "expected": "has-focus-visible:bg-[var(--fl-primary-100)]"
         },
         {
             "name": "bgColor=primary-200@focusInside",
@@ -149188,7 +149188,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-primary-200)]"
+            "expected": "has-focus-visible:bg-[var(--fl-primary-200)]"
         },
         {
             "name": "bgColor=primary-300@focusInside",
@@ -149199,7 +149199,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-primary-300)]"
+            "expected": "has-focus-visible:bg-[var(--fl-primary-300)]"
         },
         {
             "name": "bgColor=primary-400@focusInside",
@@ -149210,7 +149210,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-primary-400)]"
+            "expected": "has-focus-visible:bg-[var(--fl-primary-400)]"
         },
         {
             "name": "bgColor=primary-500@focusInside",
@@ -149221,7 +149221,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-primary-500)]"
+            "expected": "has-focus-visible:bg-[var(--fl-primary-500)]"
         },
         {
             "name": "bgColor=primary-600@focusInside",
@@ -149232,7 +149232,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-primary-600)]"
+            "expected": "has-focus-visible:bg-[var(--fl-primary-600)]"
         },
         {
             "name": "bgColor=primary-700@focusInside",
@@ -149243,7 +149243,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-primary-700)]"
+            "expected": "has-focus-visible:bg-[var(--fl-primary-700)]"
         },
         {
             "name": "bgColor=primary-800@focusInside",
@@ -149254,7 +149254,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-primary-800)]"
+            "expected": "has-focus-visible:bg-[var(--fl-primary-800)]"
         },
         {
             "name": "bgColor=primary-900@focusInside",
@@ -149265,7 +149265,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-primary-900)]"
+            "expected": "has-focus-visible:bg-[var(--fl-primary-900)]"
         },
         {
             "name": "bgColor=secondary-50@focusInside",
@@ -149276,7 +149276,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-secondary-50)]"
+            "expected": "has-focus-visible:bg-[var(--fl-secondary-50)]"
         },
         {
             "name": "bgColor=secondary-100@focusInside",
@@ -149287,7 +149287,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-secondary-100)]"
+            "expected": "has-focus-visible:bg-[var(--fl-secondary-100)]"
         },
         {
             "name": "bgColor=secondary-200@focusInside",
@@ -149298,7 +149298,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-secondary-200)]"
+            "expected": "has-focus-visible:bg-[var(--fl-secondary-200)]"
         },
         {
             "name": "bgColor=secondary-300@focusInside",
@@ -149309,7 +149309,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-secondary-300)]"
+            "expected": "has-focus-visible:bg-[var(--fl-secondary-300)]"
         },
         {
             "name": "bgColor=secondary-400@focusInside",
@@ -149320,7 +149320,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-secondary-400)]"
+            "expected": "has-focus-visible:bg-[var(--fl-secondary-400)]"
         },
         {
             "name": "bgColor=secondary-500@focusInside",
@@ -149331,7 +149331,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-secondary-500)]"
+            "expected": "has-focus-visible:bg-[var(--fl-secondary-500)]"
         },
         {
             "name": "bgColor=secondary-600@focusInside",
@@ -149342,7 +149342,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-secondary-600)]"
+            "expected": "has-focus-visible:bg-[var(--fl-secondary-600)]"
         },
         {
             "name": "bgColor=secondary-700@focusInside",
@@ -149353,7 +149353,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-secondary-700)]"
+            "expected": "has-focus-visible:bg-[var(--fl-secondary-700)]"
         },
         {
             "name": "bgColor=secondary-800@focusInside",
@@ -149364,7 +149364,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-secondary-800)]"
+            "expected": "has-focus-visible:bg-[var(--fl-secondary-800)]"
         },
         {
             "name": "bgColor=secondary-900@focusInside",
@@ -149375,7 +149375,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-secondary-900)]"
+            "expected": "has-focus-visible:bg-[var(--fl-secondary-900)]"
         },
         {
             "name": "bgColor=neutral-50@focusInside",
@@ -149386,7 +149386,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-neutral-50)]"
+            "expected": "has-focus-visible:bg-[var(--fl-neutral-50)]"
         },
         {
             "name": "bgColor=neutral-100@focusInside",
@@ -149397,7 +149397,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-neutral-100)]"
+            "expected": "has-focus-visible:bg-[var(--fl-neutral-100)]"
         },
         {
             "name": "bgColor=neutral-200@focusInside",
@@ -149408,7 +149408,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-neutral-200)]"
+            "expected": "has-focus-visible:bg-[var(--fl-neutral-200)]"
         },
         {
             "name": "bgColor=neutral-300@focusInside",
@@ -149419,7 +149419,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-neutral-300)]"
+            "expected": "has-focus-visible:bg-[var(--fl-neutral-300)]"
         },
         {
             "name": "bgColor=neutral-400@focusInside",
@@ -149430,7 +149430,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-neutral-400)]"
+            "expected": "has-focus-visible:bg-[var(--fl-neutral-400)]"
         },
         {
             "name": "bgColor=neutral-500@focusInside",
@@ -149441,7 +149441,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-neutral-500)]"
+            "expected": "has-focus-visible:bg-[var(--fl-neutral-500)]"
         },
         {
             "name": "bgColor=neutral-600@focusInside",
@@ -149452,7 +149452,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-neutral-600)]"
+            "expected": "has-focus-visible:bg-[var(--fl-neutral-600)]"
         },
         {
             "name": "bgColor=neutral-700@focusInside",
@@ -149463,7 +149463,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-neutral-700)]"
+            "expected": "has-focus-visible:bg-[var(--fl-neutral-700)]"
         },
         {
             "name": "bgColor=neutral-800@focusInside",
@@ -149474,7 +149474,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-neutral-800)]"
+            "expected": "has-focus-visible:bg-[var(--fl-neutral-800)]"
         },
         {
             "name": "bgColor=neutral-900@focusInside",
@@ -149485,7 +149485,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-neutral-900)]"
+            "expected": "has-focus-visible:bg-[var(--fl-neutral-900)]"
         },
         {
             "name": "bgColor=ink-strong@focusInside",
@@ -149496,7 +149496,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-ink-strong)]"
+            "expected": "has-focus-visible:bg-[var(--fl-ink-strong)]"
         },
         {
             "name": "bgColor=ink@focusInside",
@@ -149507,7 +149507,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-ink)]"
+            "expected": "has-focus-visible:bg-[var(--fl-ink)]"
         },
         {
             "name": "bgColor=ink-body@focusInside",
@@ -149518,7 +149518,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-ink-body)]"
+            "expected": "has-focus-visible:bg-[var(--fl-ink-body)]"
         },
         {
             "name": "bgColor=ink-soft@focusInside",
@@ -149529,7 +149529,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-ink-soft)]"
+            "expected": "has-focus-visible:bg-[var(--fl-ink-soft)]"
         },
         {
             "name": "bgColor=ink-muted@focusInside",
@@ -149540,7 +149540,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-ink-muted)]"
+            "expected": "has-focus-visible:bg-[var(--fl-ink-muted)]"
         },
         {
             "name": "bgColor=ink-accent@focusInside",
@@ -149551,7 +149551,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-ink-accent)]"
+            "expected": "has-focus-visible:bg-[var(--fl-ink-accent)]"
         },
         {
             "name": "bgColor=ink-accent-strong@focusInside",
@@ -149562,7 +149562,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-ink-accent-strong)]"
+            "expected": "has-focus-visible:bg-[var(--fl-ink-accent-strong)]"
         },
         {
             "name": "bgColor=ink-surface@focusInside",
@@ -149573,7 +149573,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-ink-surface)]"
+            "expected": "has-focus-visible:bg-[var(--fl-ink-surface)]"
         },
         {
             "name": "bgColor=ink-surface-accent@focusInside",
@@ -149584,7 +149584,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-ink-surface-accent)]"
+            "expected": "has-focus-visible:bg-[var(--fl-ink-surface-accent)]"
         },
         {
             "name": "bgColor=transparent@focusInside",
@@ -149595,7 +149595,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-transparent"
+            "expected": "has-focus-visible:bg-transparent"
         },
         {
             "name": "bgColor=black@focusInside",
@@ -149606,7 +149606,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-black"
+            "expected": "has-focus-visible:bg-black"
         },
         {
             "name": "bgColor=black/40@focusInside",
@@ -149617,7 +149617,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-black/40"
+            "expected": "has-focus-visible:bg-black/40"
         },
         {
             "name": "bgColor=white/75@focusInside",
@@ -149628,7 +149628,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-white/75"
+            "expected": "has-focus-visible:bg-white/75"
         },
         {
             "name": "bgColor=white/90@focusInside",
@@ -149639,7 +149639,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-white/90"
+            "expected": "has-focus-visible:bg-white/90"
         },
         {
             "name": "bgColor=primary-500/10@focusInside",
@@ -149650,7 +149650,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[var(--fl-primary-500)]/10"
+            "expected": "has-focus-visible:bg-[var(--fl-primary-500)]/10"
         },
         {
             "name": "bgColor=white@fieldFocus",
@@ -254909,7 +254909,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-white"
+            "expected": "has-focus-visible:border-white"
         },
         {
             "name": "borderColor=black@focusInside",
@@ -254920,7 +254920,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-black"
+            "expected": "has-focus-visible:border-black"
         },
         {
             "name": "borderColor=primary-50@focusInside",
@@ -254931,7 +254931,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-primary-50)]"
+            "expected": "has-focus-visible:border-[var(--fl-primary-50)]"
         },
         {
             "name": "borderColor=primary-100@focusInside",
@@ -254942,7 +254942,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-primary-100)]"
+            "expected": "has-focus-visible:border-[var(--fl-primary-100)]"
         },
         {
             "name": "borderColor=primary-200@focusInside",
@@ -254953,7 +254953,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-primary-200)]"
+            "expected": "has-focus-visible:border-[var(--fl-primary-200)]"
         },
         {
             "name": "borderColor=primary-300@focusInside",
@@ -254964,7 +254964,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-primary-300)]"
+            "expected": "has-focus-visible:border-[var(--fl-primary-300)]"
         },
         {
             "name": "borderColor=primary-400@focusInside",
@@ -254975,7 +254975,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-primary-400)]"
+            "expected": "has-focus-visible:border-[var(--fl-primary-400)]"
         },
         {
             "name": "borderColor=primary-500@focusInside",
@@ -254986,7 +254986,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-primary-500)]"
+            "expected": "has-focus-visible:border-[var(--fl-primary-500)]"
         },
         {
             "name": "borderColor=primary-600@focusInside",
@@ -254997,7 +254997,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-primary-600)]"
+            "expected": "has-focus-visible:border-[var(--fl-primary-600)]"
         },
         {
             "name": "borderColor=primary-700@focusInside",
@@ -255008,7 +255008,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-primary-700)]"
+            "expected": "has-focus-visible:border-[var(--fl-primary-700)]"
         },
         {
             "name": "borderColor=primary-800@focusInside",
@@ -255019,7 +255019,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-primary-800)]"
+            "expected": "has-focus-visible:border-[var(--fl-primary-800)]"
         },
         {
             "name": "borderColor=primary-900@focusInside",
@@ -255030,7 +255030,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-primary-900)]"
+            "expected": "has-focus-visible:border-[var(--fl-primary-900)]"
         },
         {
             "name": "borderColor=secondary-50@focusInside",
@@ -255041,7 +255041,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-secondary-50)]"
+            "expected": "has-focus-visible:border-[var(--fl-secondary-50)]"
         },
         {
             "name": "borderColor=secondary-100@focusInside",
@@ -255052,7 +255052,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-secondary-100)]"
+            "expected": "has-focus-visible:border-[var(--fl-secondary-100)]"
         },
         {
             "name": "borderColor=secondary-200@focusInside",
@@ -255063,7 +255063,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-secondary-200)]"
+            "expected": "has-focus-visible:border-[var(--fl-secondary-200)]"
         },
         {
             "name": "borderColor=secondary-300@focusInside",
@@ -255074,7 +255074,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-secondary-300)]"
+            "expected": "has-focus-visible:border-[var(--fl-secondary-300)]"
         },
         {
             "name": "borderColor=secondary-400@focusInside",
@@ -255085,7 +255085,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-secondary-400)]"
+            "expected": "has-focus-visible:border-[var(--fl-secondary-400)]"
         },
         {
             "name": "borderColor=secondary-500@focusInside",
@@ -255096,7 +255096,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-secondary-500)]"
+            "expected": "has-focus-visible:border-[var(--fl-secondary-500)]"
         },
         {
             "name": "borderColor=secondary-600@focusInside",
@@ -255107,7 +255107,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-secondary-600)]"
+            "expected": "has-focus-visible:border-[var(--fl-secondary-600)]"
         },
         {
             "name": "borderColor=secondary-700@focusInside",
@@ -255118,7 +255118,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-secondary-700)]"
+            "expected": "has-focus-visible:border-[var(--fl-secondary-700)]"
         },
         {
             "name": "borderColor=secondary-800@focusInside",
@@ -255129,7 +255129,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-secondary-800)]"
+            "expected": "has-focus-visible:border-[var(--fl-secondary-800)]"
         },
         {
             "name": "borderColor=secondary-900@focusInside",
@@ -255140,7 +255140,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-secondary-900)]"
+            "expected": "has-focus-visible:border-[var(--fl-secondary-900)]"
         },
         {
             "name": "borderColor=neutral-50@focusInside",
@@ -255151,7 +255151,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-neutral-50)]"
+            "expected": "has-focus-visible:border-[var(--fl-neutral-50)]"
         },
         {
             "name": "borderColor=neutral-100@focusInside",
@@ -255162,7 +255162,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-neutral-100)]"
+            "expected": "has-focus-visible:border-[var(--fl-neutral-100)]"
         },
         {
             "name": "borderColor=neutral-200@focusInside",
@@ -255173,7 +255173,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-neutral-200)]"
+            "expected": "has-focus-visible:border-[var(--fl-neutral-200)]"
         },
         {
             "name": "borderColor=neutral-300@focusInside",
@@ -255184,7 +255184,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-neutral-300)]"
+            "expected": "has-focus-visible:border-[var(--fl-neutral-300)]"
         },
         {
             "name": "borderColor=neutral-400@focusInside",
@@ -255195,7 +255195,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-neutral-400)]"
+            "expected": "has-focus-visible:border-[var(--fl-neutral-400)]"
         },
         {
             "name": "borderColor=neutral-500@focusInside",
@@ -255206,7 +255206,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-neutral-500)]"
+            "expected": "has-focus-visible:border-[var(--fl-neutral-500)]"
         },
         {
             "name": "borderColor=neutral-600@focusInside",
@@ -255217,7 +255217,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-neutral-600)]"
+            "expected": "has-focus-visible:border-[var(--fl-neutral-600)]"
         },
         {
             "name": "borderColor=neutral-700@focusInside",
@@ -255228,7 +255228,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-neutral-700)]"
+            "expected": "has-focus-visible:border-[var(--fl-neutral-700)]"
         },
         {
             "name": "borderColor=neutral-800@focusInside",
@@ -255239,7 +255239,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-neutral-800)]"
+            "expected": "has-focus-visible:border-[var(--fl-neutral-800)]"
         },
         {
             "name": "borderColor=neutral-900@focusInside",
@@ -255250,7 +255250,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-neutral-900)]"
+            "expected": "has-focus-visible:border-[var(--fl-neutral-900)]"
         },
         {
             "name": "borderColor=ink-strong@focusInside",
@@ -255261,7 +255261,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-ink-strong)]"
+            "expected": "has-focus-visible:border-[var(--fl-ink-strong)]"
         },
         {
             "name": "borderColor=ink@focusInside",
@@ -255272,7 +255272,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-ink)]"
+            "expected": "has-focus-visible:border-[var(--fl-ink)]"
         },
         {
             "name": "borderColor=ink-body@focusInside",
@@ -255283,7 +255283,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-ink-body)]"
+            "expected": "has-focus-visible:border-[var(--fl-ink-body)]"
         },
         {
             "name": "borderColor=ink-soft@focusInside",
@@ -255294,7 +255294,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-ink-soft)]"
+            "expected": "has-focus-visible:border-[var(--fl-ink-soft)]"
         },
         {
             "name": "borderColor=ink-muted@focusInside",
@@ -255305,7 +255305,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-ink-muted)]"
+            "expected": "has-focus-visible:border-[var(--fl-ink-muted)]"
         },
         {
             "name": "borderColor=ink-accent@focusInside",
@@ -255316,7 +255316,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-ink-accent)]"
+            "expected": "has-focus-visible:border-[var(--fl-ink-accent)]"
         },
         {
             "name": "borderColor=ink-accent-strong@focusInside",
@@ -255327,7 +255327,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-ink-accent-strong)]"
+            "expected": "has-focus-visible:border-[var(--fl-ink-accent-strong)]"
         },
         {
             "name": "borderColor=transparent@focusInside",
@@ -255338,7 +255338,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-transparent"
+            "expected": "has-focus-visible:border-transparent"
         },
         {
             "name": "borderColor=neutral-400/30@focusInside",
@@ -255349,7 +255349,7 @@
                     }
                 }
             },
-            "expected": "focus-within:border-[var(--fl-neutral-400)]/30"
+            "expected": "has-focus-visible:border-[var(--fl-neutral-400)]/30"
         },
         {
             "name": "borderColor=white@fieldFocus",
@@ -268736,7 +268736,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-white"
+            "expected": "has-focus-visible:outline-white"
         },
         {
             "name": "outlineColor=black@focusInside",
@@ -268747,7 +268747,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-black"
+            "expected": "has-focus-visible:outline-black"
         },
         {
             "name": "outlineColor=primary-50@focusInside",
@@ -268758,7 +268758,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-primary-50)]"
+            "expected": "has-focus-visible:outline-[var(--fl-primary-50)]"
         },
         {
             "name": "outlineColor=primary-100@focusInside",
@@ -268769,7 +268769,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-primary-100)]"
+            "expected": "has-focus-visible:outline-[var(--fl-primary-100)]"
         },
         {
             "name": "outlineColor=primary-200@focusInside",
@@ -268780,7 +268780,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-primary-200)]"
+            "expected": "has-focus-visible:outline-[var(--fl-primary-200)]"
         },
         {
             "name": "outlineColor=primary-300@focusInside",
@@ -268791,7 +268791,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-primary-300)]"
+            "expected": "has-focus-visible:outline-[var(--fl-primary-300)]"
         },
         {
             "name": "outlineColor=primary-400@focusInside",
@@ -268802,7 +268802,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-primary-400)]"
+            "expected": "has-focus-visible:outline-[var(--fl-primary-400)]"
         },
         {
             "name": "outlineColor=primary-500@focusInside",
@@ -268813,7 +268813,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-primary-500)]"
+            "expected": "has-focus-visible:outline-[var(--fl-primary-500)]"
         },
         {
             "name": "outlineColor=primary-600@focusInside",
@@ -268824,7 +268824,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-primary-600)]"
+            "expected": "has-focus-visible:outline-[var(--fl-primary-600)]"
         },
         {
             "name": "outlineColor=primary-700@focusInside",
@@ -268835,7 +268835,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-primary-700)]"
+            "expected": "has-focus-visible:outline-[var(--fl-primary-700)]"
         },
         {
             "name": "outlineColor=primary-800@focusInside",
@@ -268846,7 +268846,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-primary-800)]"
+            "expected": "has-focus-visible:outline-[var(--fl-primary-800)]"
         },
         {
             "name": "outlineColor=primary-900@focusInside",
@@ -268857,7 +268857,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-primary-900)]"
+            "expected": "has-focus-visible:outline-[var(--fl-primary-900)]"
         },
         {
             "name": "outlineColor=secondary-50@focusInside",
@@ -268868,7 +268868,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-secondary-50)]"
+            "expected": "has-focus-visible:outline-[var(--fl-secondary-50)]"
         },
         {
             "name": "outlineColor=secondary-100@focusInside",
@@ -268879,7 +268879,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-secondary-100)]"
+            "expected": "has-focus-visible:outline-[var(--fl-secondary-100)]"
         },
         {
             "name": "outlineColor=secondary-200@focusInside",
@@ -268890,7 +268890,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-secondary-200)]"
+            "expected": "has-focus-visible:outline-[var(--fl-secondary-200)]"
         },
         {
             "name": "outlineColor=secondary-300@focusInside",
@@ -268901,7 +268901,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-secondary-300)]"
+            "expected": "has-focus-visible:outline-[var(--fl-secondary-300)]"
         },
         {
             "name": "outlineColor=secondary-400@focusInside",
@@ -268912,7 +268912,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-secondary-400)]"
+            "expected": "has-focus-visible:outline-[var(--fl-secondary-400)]"
         },
         {
             "name": "outlineColor=secondary-500@focusInside",
@@ -268923,7 +268923,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-secondary-500)]"
+            "expected": "has-focus-visible:outline-[var(--fl-secondary-500)]"
         },
         {
             "name": "outlineColor=secondary-600@focusInside",
@@ -268934,7 +268934,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-secondary-600)]"
+            "expected": "has-focus-visible:outline-[var(--fl-secondary-600)]"
         },
         {
             "name": "outlineColor=secondary-700@focusInside",
@@ -268945,7 +268945,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-secondary-700)]"
+            "expected": "has-focus-visible:outline-[var(--fl-secondary-700)]"
         },
         {
             "name": "outlineColor=secondary-800@focusInside",
@@ -268956,7 +268956,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-secondary-800)]"
+            "expected": "has-focus-visible:outline-[var(--fl-secondary-800)]"
         },
         {
             "name": "outlineColor=secondary-900@focusInside",
@@ -268967,7 +268967,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-secondary-900)]"
+            "expected": "has-focus-visible:outline-[var(--fl-secondary-900)]"
         },
         {
             "name": "outlineColor=neutral-50@focusInside",
@@ -268978,7 +268978,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-neutral-50)]"
+            "expected": "has-focus-visible:outline-[var(--fl-neutral-50)]"
         },
         {
             "name": "outlineColor=neutral-100@focusInside",
@@ -268989,7 +268989,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-neutral-100)]"
+            "expected": "has-focus-visible:outline-[var(--fl-neutral-100)]"
         },
         {
             "name": "outlineColor=neutral-200@focusInside",
@@ -269000,7 +269000,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-neutral-200)]"
+            "expected": "has-focus-visible:outline-[var(--fl-neutral-200)]"
         },
         {
             "name": "outlineColor=neutral-300@focusInside",
@@ -269011,7 +269011,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-neutral-300)]"
+            "expected": "has-focus-visible:outline-[var(--fl-neutral-300)]"
         },
         {
             "name": "outlineColor=neutral-400@focusInside",
@@ -269022,7 +269022,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-neutral-400)]"
+            "expected": "has-focus-visible:outline-[var(--fl-neutral-400)]"
         },
         {
             "name": "outlineColor=neutral-500@focusInside",
@@ -269033,7 +269033,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-neutral-500)]"
+            "expected": "has-focus-visible:outline-[var(--fl-neutral-500)]"
         },
         {
             "name": "outlineColor=neutral-600@focusInside",
@@ -269044,7 +269044,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-neutral-600)]"
+            "expected": "has-focus-visible:outline-[var(--fl-neutral-600)]"
         },
         {
             "name": "outlineColor=neutral-700@focusInside",
@@ -269055,7 +269055,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-neutral-700)]"
+            "expected": "has-focus-visible:outline-[var(--fl-neutral-700)]"
         },
         {
             "name": "outlineColor=neutral-800@focusInside",
@@ -269066,7 +269066,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-neutral-800)]"
+            "expected": "has-focus-visible:outline-[var(--fl-neutral-800)]"
         },
         {
             "name": "outlineColor=neutral-900@focusInside",
@@ -269077,7 +269077,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-neutral-900)]"
+            "expected": "has-focus-visible:outline-[var(--fl-neutral-900)]"
         },
         {
             "name": "outlineColor=ink-strong@focusInside",
@@ -269088,7 +269088,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-ink-strong)]"
+            "expected": "has-focus-visible:outline-[var(--fl-ink-strong)]"
         },
         {
             "name": "outlineColor=ink@focusInside",
@@ -269099,7 +269099,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-ink)]"
+            "expected": "has-focus-visible:outline-[var(--fl-ink)]"
         },
         {
             "name": "outlineColor=ink-body@focusInside",
@@ -269110,7 +269110,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-ink-body)]"
+            "expected": "has-focus-visible:outline-[var(--fl-ink-body)]"
         },
         {
             "name": "outlineColor=ink-soft@focusInside",
@@ -269121,7 +269121,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-ink-soft)]"
+            "expected": "has-focus-visible:outline-[var(--fl-ink-soft)]"
         },
         {
             "name": "outlineColor=ink-muted@focusInside",
@@ -269132,7 +269132,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-ink-muted)]"
+            "expected": "has-focus-visible:outline-[var(--fl-ink-muted)]"
         },
         {
             "name": "outlineColor=ink-accent@focusInside",
@@ -269143,7 +269143,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-ink-accent)]"
+            "expected": "has-focus-visible:outline-[var(--fl-ink-accent)]"
         },
         {
             "name": "outlineColor=ink-accent-strong@focusInside",
@@ -269154,7 +269154,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-[var(--fl-ink-accent-strong)]"
+            "expected": "has-focus-visible:outline-[var(--fl-ink-accent-strong)]"
         },
         {
             "name": "outlineColor=transparent@focusInside",
@@ -269165,7 +269165,7 @@
                     }
                 }
             },
-            "expected": "focus-within:outline-transparent"
+            "expected": "has-focus-visible:outline-transparent"
         },
         {
             "name": "outlineColor=white@fieldFocus",
@@ -277624,7 +277624,7 @@
                     }
                 }
             },
-            "expected": "focus-within:inset-shadow-none"
+            "expected": "has-focus-visible:inset-shadow-none"
         },
         {
             "name": "stroke=none@expanded",
@@ -278471,7 +278471,7 @@
                     }
                 }
             },
-            "expected": "focus-within:shadow-none"
+            "expected": "has-focus-visible:shadow-none"
         },
         {
             "name": "boxShadow=sm@focusInside",
@@ -278482,7 +278482,7 @@
                     }
                 }
             },
-            "expected": "focus-within:shadow-sm"
+            "expected": "has-focus-visible:shadow-sm"
         },
         {
             "name": "boxShadow=md@focusInside",
@@ -278493,7 +278493,7 @@
                     }
                 }
             },
-            "expected": "focus-within:shadow-md"
+            "expected": "has-focus-visible:shadow-md"
         },
         {
             "name": "boxShadow=lg@focusInside",
@@ -278504,7 +278504,7 @@
                     }
                 }
             },
-            "expected": "focus-within:shadow-lg"
+            "expected": "has-focus-visible:shadow-lg"
         },
         {
             "name": "boxShadow=xl@focusInside",
@@ -278515,7 +278515,7 @@
                     }
                 }
             },
-            "expected": "focus-within:shadow-xl"
+            "expected": "has-focus-visible:shadow-xl"
         },
         {
             "name": "boxShadow=2xl@focusInside",
@@ -278526,7 +278526,7 @@
                     }
                 }
             },
-            "expected": "focus-within:shadow-2xl"
+            "expected": "has-focus-visible:shadow-2xl"
         },
         {
             "name": "boxShadow=inner@focusInside",
@@ -278537,7 +278537,7 @@
                     }
                 }
             },
-            "expected": "focus-within:shadow-inner"
+            "expected": "has-focus-visible:shadow-inner"
         },
         {
             "name": "boxShadow=none@fieldFocus",
@@ -282497,7 +282497,7 @@
                     }
                 }
             },
-            "expected": "focus-within:opacity-0"
+            "expected": "has-focus-visible:opacity-0"
         },
         {
             "name": "opacity=5@focusInside",
@@ -282508,7 +282508,7 @@
                     }
                 }
             },
-            "expected": "focus-within:opacity-5"
+            "expected": "has-focus-visible:opacity-5"
         },
         {
             "name": "opacity=10@focusInside",
@@ -282519,7 +282519,7 @@
                     }
                 }
             },
-            "expected": "focus-within:opacity-10"
+            "expected": "has-focus-visible:opacity-10"
         },
         {
             "name": "opacity=20@focusInside",
@@ -282530,7 +282530,7 @@
                     }
                 }
             },
-            "expected": "focus-within:opacity-20"
+            "expected": "has-focus-visible:opacity-20"
         },
         {
             "name": "opacity=25@focusInside",
@@ -282541,7 +282541,7 @@
                     }
                 }
             },
-            "expected": "focus-within:opacity-25"
+            "expected": "has-focus-visible:opacity-25"
         },
         {
             "name": "opacity=30@focusInside",
@@ -282552,7 +282552,7 @@
                     }
                 }
             },
-            "expected": "focus-within:opacity-30"
+            "expected": "has-focus-visible:opacity-30"
         },
         {
             "name": "opacity=40@focusInside",
@@ -282563,7 +282563,7 @@
                     }
                 }
             },
-            "expected": "focus-within:opacity-40"
+            "expected": "has-focus-visible:opacity-40"
         },
         {
             "name": "opacity=50@focusInside",
@@ -282574,7 +282574,7 @@
                     }
                 }
             },
-            "expected": "focus-within:opacity-50"
+            "expected": "has-focus-visible:opacity-50"
         },
         {
             "name": "opacity=60@focusInside",
@@ -282585,7 +282585,7 @@
                     }
                 }
             },
-            "expected": "focus-within:opacity-60"
+            "expected": "has-focus-visible:opacity-60"
         },
         {
             "name": "opacity=70@focusInside",
@@ -282596,7 +282596,7 @@
                     }
                 }
             },
-            "expected": "focus-within:opacity-70"
+            "expected": "has-focus-visible:opacity-70"
         },
         {
             "name": "opacity=75@focusInside",
@@ -282607,7 +282607,7 @@
                     }
                 }
             },
-            "expected": "focus-within:opacity-75"
+            "expected": "has-focus-visible:opacity-75"
         },
         {
             "name": "opacity=80@focusInside",
@@ -282618,7 +282618,7 @@
                     }
                 }
             },
-            "expected": "focus-within:opacity-80"
+            "expected": "has-focus-visible:opacity-80"
         },
         {
             "name": "opacity=90@focusInside",
@@ -282629,7 +282629,7 @@
                     }
                 }
             },
-            "expected": "focus-within:opacity-90"
+            "expected": "has-focus-visible:opacity-90"
         },
         {
             "name": "opacity=95@focusInside",
@@ -282640,7 +282640,7 @@
                     }
                 }
             },
-            "expected": "focus-within:opacity-95"
+            "expected": "has-focus-visible:opacity-95"
         },
         {
             "name": "opacity=100@focusInside",
@@ -282651,7 +282651,7 @@
                     }
                 }
             },
-            "expected": "focus-within:opacity-100"
+            "expected": "has-focus-visible:opacity-100"
         },
         {
             "name": "opacity=0@fieldFocus",
@@ -286501,7 +286501,7 @@
                     }
                 }
             },
-            "expected": "focus-within:blur-none"
+            "expected": "has-focus-visible:blur-none"
         },
         {
             "name": "blur=xs@focusInside",
@@ -286512,7 +286512,7 @@
                     }
                 }
             },
-            "expected": "focus-within:blur-xs"
+            "expected": "has-focus-visible:blur-xs"
         },
         {
             "name": "blur=sm@focusInside",
@@ -286523,7 +286523,7 @@
                     }
                 }
             },
-            "expected": "focus-within:blur-sm"
+            "expected": "has-focus-visible:blur-sm"
         },
         {
             "name": "blur=md@focusInside",
@@ -286534,7 +286534,7 @@
                     }
                 }
             },
-            "expected": "focus-within:blur-md"
+            "expected": "has-focus-visible:blur-md"
         },
         {
             "name": "blur=lg@focusInside",
@@ -286545,7 +286545,7 @@
                     }
                 }
             },
-            "expected": "focus-within:blur-lg"
+            "expected": "has-focus-visible:blur-lg"
         },
         {
             "name": "blur=xl@focusInside",
@@ -286556,7 +286556,7 @@
                     }
                 }
             },
-            "expected": "focus-within:blur-xl"
+            "expected": "has-focus-visible:blur-xl"
         },
         {
             "name": "blur=2xl@focusInside",
@@ -286567,7 +286567,7 @@
                     }
                 }
             },
-            "expected": "focus-within:blur-2xl"
+            "expected": "has-focus-visible:blur-2xl"
         },
         {
             "name": "blur=3xl@focusInside",
@@ -286578,7 +286578,7 @@
                     }
                 }
             },
-            "expected": "focus-within:blur-3xl"
+            "expected": "has-focus-visible:blur-3xl"
         },
         {
             "name": "blur=none@expanded",
@@ -288437,7 +288437,7 @@
                     }
                 }
             },
-            "expected": "focus-within:backdrop-blur-none"
+            "expected": "has-focus-visible:backdrop-blur-none"
         },
         {
             "name": "backdropBlur=xs@focusInside",
@@ -288448,7 +288448,7 @@
                     }
                 }
             },
-            "expected": "focus-within:backdrop-blur-xs"
+            "expected": "has-focus-visible:backdrop-blur-xs"
         },
         {
             "name": "backdropBlur=sm@focusInside",
@@ -288459,7 +288459,7 @@
                     }
                 }
             },
-            "expected": "focus-within:backdrop-blur-sm"
+            "expected": "has-focus-visible:backdrop-blur-sm"
         },
         {
             "name": "backdropBlur=md@focusInside",
@@ -288470,7 +288470,7 @@
                     }
                 }
             },
-            "expected": "focus-within:backdrop-blur-md"
+            "expected": "has-focus-visible:backdrop-blur-md"
         },
         {
             "name": "backdropBlur=lg@focusInside",
@@ -288481,7 +288481,7 @@
                     }
                 }
             },
-            "expected": "focus-within:backdrop-blur-lg"
+            "expected": "has-focus-visible:backdrop-blur-lg"
         },
         {
             "name": "backdropBlur=xl@focusInside",
@@ -288492,7 +288492,7 @@
                     }
                 }
             },
-            "expected": "focus-within:backdrop-blur-xl"
+            "expected": "has-focus-visible:backdrop-blur-xl"
         },
         {
             "name": "backdropBlur=2xl@focusInside",
@@ -288503,7 +288503,7 @@
                     }
                 }
             },
-            "expected": "focus-within:backdrop-blur-2xl"
+            "expected": "has-focus-visible:backdrop-blur-2xl"
         },
         {
             "name": "backdropBlur=3xl@focusInside",
@@ -288514,7 +288514,7 @@
                     }
                 }
             },
-            "expected": "focus-within:backdrop-blur-3xl"
+            "expected": "has-focus-visible:backdrop-blur-3xl"
         },
         {
             "name": "backdropBlur=none@expanded",
@@ -290758,7 +290758,7 @@
                     }
                 }
             },
-            "expected": "focus-within:scale-0"
+            "expected": "has-focus-visible:scale-0"
         },
         {
             "name": "scale=50@focusInside",
@@ -290769,7 +290769,7 @@
                     }
                 }
             },
-            "expected": "focus-within:scale-50"
+            "expected": "has-focus-visible:scale-50"
         },
         {
             "name": "scale=75@focusInside",
@@ -290780,7 +290780,7 @@
                     }
                 }
             },
-            "expected": "focus-within:scale-75"
+            "expected": "has-focus-visible:scale-75"
         },
         {
             "name": "scale=90@focusInside",
@@ -290791,7 +290791,7 @@
                     }
                 }
             },
-            "expected": "focus-within:scale-90"
+            "expected": "has-focus-visible:scale-90"
         },
         {
             "name": "scale=95@focusInside",
@@ -290802,7 +290802,7 @@
                     }
                 }
             },
-            "expected": "focus-within:scale-95"
+            "expected": "has-focus-visible:scale-95"
         },
         {
             "name": "scale=97@focusInside",
@@ -290813,7 +290813,7 @@
                     }
                 }
             },
-            "expected": "focus-within:scale-97"
+            "expected": "has-focus-visible:scale-97"
         },
         {
             "name": "scale=100@focusInside",
@@ -290824,7 +290824,7 @@
                     }
                 }
             },
-            "expected": "focus-within:scale-100"
+            "expected": "has-focus-visible:scale-100"
         },
         {
             "name": "scale=105@focusInside",
@@ -290835,7 +290835,7 @@
                     }
                 }
             },
-            "expected": "focus-within:scale-105"
+            "expected": "has-focus-visible:scale-105"
         },
         {
             "name": "scale=110@focusInside",
@@ -290846,7 +290846,7 @@
                     }
                 }
             },
-            "expected": "focus-within:scale-110"
+            "expected": "has-focus-visible:scale-110"
         },
         {
             "name": "scale=125@focusInside",
@@ -290857,7 +290857,7 @@
                     }
                 }
             },
-            "expected": "focus-within:scale-125"
+            "expected": "has-focus-visible:scale-125"
         },
         {
             "name": "scale=150@focusInside",
@@ -290868,7 +290868,7 @@
                     }
                 }
             },
-            "expected": "focus-within:scale-150"
+            "expected": "has-focus-visible:scale-150"
         },
         {
             "name": "scale=0@pressed",
@@ -294377,7 +294377,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-rotate-180"
+            "expected": "has-focus-visible:-rotate-180"
         },
         {
             "name": "rotate=-90@focusInside",
@@ -294388,7 +294388,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-rotate-90"
+            "expected": "has-focus-visible:-rotate-90"
         },
         {
             "name": "rotate=-45@focusInside",
@@ -294399,7 +294399,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-rotate-45"
+            "expected": "has-focus-visible:-rotate-45"
         },
         {
             "name": "rotate=-12@focusInside",
@@ -294410,7 +294410,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-rotate-12"
+            "expected": "has-focus-visible:-rotate-12"
         },
         {
             "name": "rotate=-6@focusInside",
@@ -294421,7 +294421,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-rotate-6"
+            "expected": "has-focus-visible:-rotate-6"
         },
         {
             "name": "rotate=-3@focusInside",
@@ -294432,7 +294432,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-rotate-3"
+            "expected": "has-focus-visible:-rotate-3"
         },
         {
             "name": "rotate=-2@focusInside",
@@ -294443,7 +294443,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-rotate-2"
+            "expected": "has-focus-visible:-rotate-2"
         },
         {
             "name": "rotate=-1@focusInside",
@@ -294454,7 +294454,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-rotate-1"
+            "expected": "has-focus-visible:-rotate-1"
         },
         {
             "name": "rotate=0@focusInside",
@@ -294465,7 +294465,7 @@
                     }
                 }
             },
-            "expected": "focus-within:rotate-0"
+            "expected": "has-focus-visible:rotate-0"
         },
         {
             "name": "rotate=1@focusInside",
@@ -294476,7 +294476,7 @@
                     }
                 }
             },
-            "expected": "focus-within:rotate-1"
+            "expected": "has-focus-visible:rotate-1"
         },
         {
             "name": "rotate=2@focusInside",
@@ -294487,7 +294487,7 @@
                     }
                 }
             },
-            "expected": "focus-within:rotate-2"
+            "expected": "has-focus-visible:rotate-2"
         },
         {
             "name": "rotate=3@focusInside",
@@ -294498,7 +294498,7 @@
                     }
                 }
             },
-            "expected": "focus-within:rotate-3"
+            "expected": "has-focus-visible:rotate-3"
         },
         {
             "name": "rotate=6@focusInside",
@@ -294509,7 +294509,7 @@
                     }
                 }
             },
-            "expected": "focus-within:rotate-6"
+            "expected": "has-focus-visible:rotate-6"
         },
         {
             "name": "rotate=12@focusInside",
@@ -294520,7 +294520,7 @@
                     }
                 }
             },
-            "expected": "focus-within:rotate-12"
+            "expected": "has-focus-visible:rotate-12"
         },
         {
             "name": "rotate=45@focusInside",
@@ -294531,7 +294531,7 @@
                     }
                 }
             },
-            "expected": "focus-within:rotate-45"
+            "expected": "has-focus-visible:rotate-45"
         },
         {
             "name": "rotate=90@focusInside",
@@ -294542,7 +294542,7 @@
                     }
                 }
             },
-            "expected": "focus-within:rotate-90"
+            "expected": "has-focus-visible:rotate-90"
         },
         {
             "name": "rotate=180@focusInside",
@@ -294553,7 +294553,7 @@
                     }
                 }
             },
-            "expected": "focus-within:rotate-180"
+            "expected": "has-focus-visible:rotate-180"
         },
         {
             "name": "rotate=-180@pressed",
@@ -299657,7 +299657,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-translate-x-full"
+            "expected": "has-focus-visible:-translate-x-full"
         },
         {
             "name": "translateX=-1/2@focusInside",
@@ -299668,7 +299668,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-translate-x-1/2"
+            "expected": "has-focus-visible:-translate-x-1/2"
         },
         {
             "name": "translateX=-16@focusInside",
@@ -299679,7 +299679,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-translate-x-16"
+            "expected": "has-focus-visible:-translate-x-16"
         },
         {
             "name": "translateX=-12@focusInside",
@@ -299690,7 +299690,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-translate-x-12"
+            "expected": "has-focus-visible:-translate-x-12"
         },
         {
             "name": "translateX=-8@focusInside",
@@ -299701,7 +299701,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-translate-x-8"
+            "expected": "has-focus-visible:-translate-x-8"
         },
         {
             "name": "translateX=-6@focusInside",
@@ -299712,7 +299712,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-translate-x-6"
+            "expected": "has-focus-visible:-translate-x-6"
         },
         {
             "name": "translateX=-4@focusInside",
@@ -299723,7 +299723,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-translate-x-4"
+            "expected": "has-focus-visible:-translate-x-4"
         },
         {
             "name": "translateX=-3@focusInside",
@@ -299734,7 +299734,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-translate-x-3"
+            "expected": "has-focus-visible:-translate-x-3"
         },
         {
             "name": "translateX=-2@focusInside",
@@ -299745,7 +299745,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-translate-x-2"
+            "expected": "has-focus-visible:-translate-x-2"
         },
         {
             "name": "translateX=-1@focusInside",
@@ -299756,7 +299756,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-translate-x-1"
+            "expected": "has-focus-visible:-translate-x-1"
         },
         {
             "name": "translateX=-0.5@focusInside",
@@ -299767,7 +299767,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-translate-x-0.5"
+            "expected": "has-focus-visible:-translate-x-0.5"
         },
         {
             "name": "translateX=-px@focusInside",
@@ -299778,7 +299778,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-translate-x-px"
+            "expected": "has-focus-visible:-translate-x-px"
         },
         {
             "name": "translateX=0@focusInside",
@@ -299789,7 +299789,7 @@
                     }
                 }
             },
-            "expected": "focus-within:translate-x-0"
+            "expected": "has-focus-visible:translate-x-0"
         },
         {
             "name": "translateX=px@focusInside",
@@ -299800,7 +299800,7 @@
                     }
                 }
             },
-            "expected": "focus-within:translate-x-px"
+            "expected": "has-focus-visible:translate-x-px"
         },
         {
             "name": "translateX=0.5@focusInside",
@@ -299811,7 +299811,7 @@
                     }
                 }
             },
-            "expected": "focus-within:translate-x-0.5"
+            "expected": "has-focus-visible:translate-x-0.5"
         },
         {
             "name": "translateX=1@focusInside",
@@ -299822,7 +299822,7 @@
                     }
                 }
             },
-            "expected": "focus-within:translate-x-1"
+            "expected": "has-focus-visible:translate-x-1"
         },
         {
             "name": "translateX=2@focusInside",
@@ -299833,7 +299833,7 @@
                     }
                 }
             },
-            "expected": "focus-within:translate-x-2"
+            "expected": "has-focus-visible:translate-x-2"
         },
         {
             "name": "translateX=3@focusInside",
@@ -299844,7 +299844,7 @@
                     }
                 }
             },
-            "expected": "focus-within:translate-x-3"
+            "expected": "has-focus-visible:translate-x-3"
         },
         {
             "name": "translateX=4@focusInside",
@@ -299855,7 +299855,7 @@
                     }
                 }
             },
-            "expected": "focus-within:translate-x-4"
+            "expected": "has-focus-visible:translate-x-4"
         },
         {
             "name": "translateX=6@focusInside",
@@ -299866,7 +299866,7 @@
                     }
                 }
             },
-            "expected": "focus-within:translate-x-6"
+            "expected": "has-focus-visible:translate-x-6"
         },
         {
             "name": "translateX=8@focusInside",
@@ -299877,7 +299877,7 @@
                     }
                 }
             },
-            "expected": "focus-within:translate-x-8"
+            "expected": "has-focus-visible:translate-x-8"
         },
         {
             "name": "translateX=12@focusInside",
@@ -299888,7 +299888,7 @@
                     }
                 }
             },
-            "expected": "focus-within:translate-x-12"
+            "expected": "has-focus-visible:translate-x-12"
         },
         {
             "name": "translateX=16@focusInside",
@@ -299899,7 +299899,7 @@
                     }
                 }
             },
-            "expected": "focus-within:translate-x-16"
+            "expected": "has-focus-visible:translate-x-16"
         },
         {
             "name": "translateX=1/2@focusInside",
@@ -299910,7 +299910,7 @@
                     }
                 }
             },
-            "expected": "focus-within:translate-x-1/2"
+            "expected": "has-focus-visible:translate-x-1/2"
         },
         {
             "name": "translateX=full@focusInside",
@@ -299921,7 +299921,7 @@
                     }
                 }
             },
-            "expected": "focus-within:translate-x-full"
+            "expected": "has-focus-visible:translate-x-full"
         },
         {
             "name": "translateX=-full@pressed",
@@ -306807,7 +306807,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-translate-y-full"
+            "expected": "has-focus-visible:-translate-y-full"
         },
         {
             "name": "translateY=-1/2@focusInside",
@@ -306818,7 +306818,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-translate-y-1/2"
+            "expected": "has-focus-visible:-translate-y-1/2"
         },
         {
             "name": "translateY=-16@focusInside",
@@ -306829,7 +306829,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-translate-y-16"
+            "expected": "has-focus-visible:-translate-y-16"
         },
         {
             "name": "translateY=-12@focusInside",
@@ -306840,7 +306840,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-translate-y-12"
+            "expected": "has-focus-visible:-translate-y-12"
         },
         {
             "name": "translateY=-8@focusInside",
@@ -306851,7 +306851,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-translate-y-8"
+            "expected": "has-focus-visible:-translate-y-8"
         },
         {
             "name": "translateY=-6@focusInside",
@@ -306862,7 +306862,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-translate-y-6"
+            "expected": "has-focus-visible:-translate-y-6"
         },
         {
             "name": "translateY=-4@focusInside",
@@ -306873,7 +306873,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-translate-y-4"
+            "expected": "has-focus-visible:-translate-y-4"
         },
         {
             "name": "translateY=-3@focusInside",
@@ -306884,7 +306884,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-translate-y-3"
+            "expected": "has-focus-visible:-translate-y-3"
         },
         {
             "name": "translateY=-2@focusInside",
@@ -306895,7 +306895,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-translate-y-2"
+            "expected": "has-focus-visible:-translate-y-2"
         },
         {
             "name": "translateY=-1@focusInside",
@@ -306906,7 +306906,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-translate-y-1"
+            "expected": "has-focus-visible:-translate-y-1"
         },
         {
             "name": "translateY=-0.5@focusInside",
@@ -306917,7 +306917,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-translate-y-0.5"
+            "expected": "has-focus-visible:-translate-y-0.5"
         },
         {
             "name": "translateY=-px@focusInside",
@@ -306928,7 +306928,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-translate-y-px"
+            "expected": "has-focus-visible:-translate-y-px"
         },
         {
             "name": "translateY=0@focusInside",
@@ -306939,7 +306939,7 @@
                     }
                 }
             },
-            "expected": "focus-within:translate-y-0"
+            "expected": "has-focus-visible:translate-y-0"
         },
         {
             "name": "translateY=px@focusInside",
@@ -306950,7 +306950,7 @@
                     }
                 }
             },
-            "expected": "focus-within:translate-y-px"
+            "expected": "has-focus-visible:translate-y-px"
         },
         {
             "name": "translateY=0.5@focusInside",
@@ -306961,7 +306961,7 @@
                     }
                 }
             },
-            "expected": "focus-within:translate-y-0.5"
+            "expected": "has-focus-visible:translate-y-0.5"
         },
         {
             "name": "translateY=1@focusInside",
@@ -306972,7 +306972,7 @@
                     }
                 }
             },
-            "expected": "focus-within:translate-y-1"
+            "expected": "has-focus-visible:translate-y-1"
         },
         {
             "name": "translateY=2@focusInside",
@@ -306983,7 +306983,7 @@
                     }
                 }
             },
-            "expected": "focus-within:translate-y-2"
+            "expected": "has-focus-visible:translate-y-2"
         },
         {
             "name": "translateY=3@focusInside",
@@ -306994,7 +306994,7 @@
                     }
                 }
             },
-            "expected": "focus-within:translate-y-3"
+            "expected": "has-focus-visible:translate-y-3"
         },
         {
             "name": "translateY=4@focusInside",
@@ -307005,7 +307005,7 @@
                     }
                 }
             },
-            "expected": "focus-within:translate-y-4"
+            "expected": "has-focus-visible:translate-y-4"
         },
         {
             "name": "translateY=6@focusInside",
@@ -307016,7 +307016,7 @@
                     }
                 }
             },
-            "expected": "focus-within:translate-y-6"
+            "expected": "has-focus-visible:translate-y-6"
         },
         {
             "name": "translateY=8@focusInside",
@@ -307027,7 +307027,7 @@
                     }
                 }
             },
-            "expected": "focus-within:translate-y-8"
+            "expected": "has-focus-visible:translate-y-8"
         },
         {
             "name": "translateY=12@focusInside",
@@ -307038,7 +307038,7 @@
                     }
                 }
             },
-            "expected": "focus-within:translate-y-12"
+            "expected": "has-focus-visible:translate-y-12"
         },
         {
             "name": "translateY=16@focusInside",
@@ -307049,7 +307049,7 @@
                     }
                 }
             },
-            "expected": "focus-within:translate-y-16"
+            "expected": "has-focus-visible:translate-y-16"
         },
         {
             "name": "translateY=1/2@focusInside",
@@ -307060,7 +307060,7 @@
                     }
                 }
             },
-            "expected": "focus-within:translate-y-1/2"
+            "expected": "has-focus-visible:translate-y-1/2"
         },
         {
             "name": "translateY=full@focusInside",
@@ -307071,7 +307071,7 @@
                     }
                 }
             },
-            "expected": "focus-within:translate-y-full"
+            "expected": "has-focus-visible:translate-y-full"
         },
         {
             "name": "translateY=-full@pressed",
@@ -311548,7 +311548,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-skew-x-12"
+            "expected": "has-focus-visible:-skew-x-12"
         },
         {
             "name": "skewX=-6@focusInside",
@@ -311559,7 +311559,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-skew-x-6"
+            "expected": "has-focus-visible:-skew-x-6"
         },
         {
             "name": "skewX=-3@focusInside",
@@ -311570,7 +311570,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-skew-x-3"
+            "expected": "has-focus-visible:-skew-x-3"
         },
         {
             "name": "skewX=0@focusInside",
@@ -311581,7 +311581,7 @@
                     }
                 }
             },
-            "expected": "focus-within:skew-x-0"
+            "expected": "has-focus-visible:skew-x-0"
         },
         {
             "name": "skewX=3@focusInside",
@@ -311592,7 +311592,7 @@
                     }
                 }
             },
-            "expected": "focus-within:skew-x-3"
+            "expected": "has-focus-visible:skew-x-3"
         },
         {
             "name": "skewX=6@focusInside",
@@ -311603,7 +311603,7 @@
                     }
                 }
             },
-            "expected": "focus-within:skew-x-6"
+            "expected": "has-focus-visible:skew-x-6"
         },
         {
             "name": "skewX=12@focusInside",
@@ -311614,7 +311614,7 @@
                     }
                 }
             },
-            "expected": "focus-within:skew-x-12"
+            "expected": "has-focus-visible:skew-x-12"
         },
         {
             "name": "skewX=-12@expanded",
@@ -313242,7 +313242,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-skew-y-12"
+            "expected": "has-focus-visible:-skew-y-12"
         },
         {
             "name": "skewY=-6@focusInside",
@@ -313253,7 +313253,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-skew-y-6"
+            "expected": "has-focus-visible:-skew-y-6"
         },
         {
             "name": "skewY=-3@focusInside",
@@ -313264,7 +313264,7 @@
                     }
                 }
             },
-            "expected": "focus-within:-skew-y-3"
+            "expected": "has-focus-visible:-skew-y-3"
         },
         {
             "name": "skewY=0@focusInside",
@@ -313275,7 +313275,7 @@
                     }
                 }
             },
-            "expected": "focus-within:skew-y-0"
+            "expected": "has-focus-visible:skew-y-0"
         },
         {
             "name": "skewY=3@focusInside",
@@ -313286,7 +313286,7 @@
                     }
                 }
             },
-            "expected": "focus-within:skew-y-3"
+            "expected": "has-focus-visible:skew-y-3"
         },
         {
             "name": "skewY=6@focusInside",
@@ -313297,7 +313297,7 @@
                     }
                 }
             },
-            "expected": "focus-within:skew-y-6"
+            "expected": "has-focus-visible:skew-y-6"
         },
         {
             "name": "skewY=12@focusInside",
@@ -313308,7 +313308,7 @@
                     }
                 }
             },
-            "expected": "focus-within:skew-y-12"
+            "expected": "has-focus-visible:skew-y-12"
         },
         {
             "name": "skewY=-12@expanded",
@@ -317928,7 +317928,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-current"
+            "expected": "has-focus-visible:fill-current"
         },
         {
             "name": "svgFill=none@focusInside",
@@ -317939,7 +317939,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-none"
+            "expected": "has-focus-visible:fill-none"
         },
         {
             "name": "svgFill=white@focusInside",
@@ -317950,7 +317950,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-white"
+            "expected": "has-focus-visible:fill-white"
         },
         {
             "name": "svgFill=primary-50@focusInside",
@@ -317961,7 +317961,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-primary-50)]"
+            "expected": "has-focus-visible:fill-[var(--fl-primary-50)]"
         },
         {
             "name": "svgFill=primary-100@focusInside",
@@ -317972,7 +317972,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-primary-100)]"
+            "expected": "has-focus-visible:fill-[var(--fl-primary-100)]"
         },
         {
             "name": "svgFill=primary-200@focusInside",
@@ -317983,7 +317983,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-primary-200)]"
+            "expected": "has-focus-visible:fill-[var(--fl-primary-200)]"
         },
         {
             "name": "svgFill=primary-300@focusInside",
@@ -317994,7 +317994,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-primary-300)]"
+            "expected": "has-focus-visible:fill-[var(--fl-primary-300)]"
         },
         {
             "name": "svgFill=primary-400@focusInside",
@@ -318005,7 +318005,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-primary-400)]"
+            "expected": "has-focus-visible:fill-[var(--fl-primary-400)]"
         },
         {
             "name": "svgFill=primary-500@focusInside",
@@ -318016,7 +318016,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-primary-500)]"
+            "expected": "has-focus-visible:fill-[var(--fl-primary-500)]"
         },
         {
             "name": "svgFill=primary-600@focusInside",
@@ -318027,7 +318027,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-primary-600)]"
+            "expected": "has-focus-visible:fill-[var(--fl-primary-600)]"
         },
         {
             "name": "svgFill=primary-700@focusInside",
@@ -318038,7 +318038,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-primary-700)]"
+            "expected": "has-focus-visible:fill-[var(--fl-primary-700)]"
         },
         {
             "name": "svgFill=primary-800@focusInside",
@@ -318049,7 +318049,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-primary-800)]"
+            "expected": "has-focus-visible:fill-[var(--fl-primary-800)]"
         },
         {
             "name": "svgFill=primary-900@focusInside",
@@ -318060,7 +318060,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-primary-900)]"
+            "expected": "has-focus-visible:fill-[var(--fl-primary-900)]"
         },
         {
             "name": "svgFill=secondary-50@focusInside",
@@ -318071,7 +318071,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-secondary-50)]"
+            "expected": "has-focus-visible:fill-[var(--fl-secondary-50)]"
         },
         {
             "name": "svgFill=secondary-100@focusInside",
@@ -318082,7 +318082,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-secondary-100)]"
+            "expected": "has-focus-visible:fill-[var(--fl-secondary-100)]"
         },
         {
             "name": "svgFill=secondary-200@focusInside",
@@ -318093,7 +318093,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-secondary-200)]"
+            "expected": "has-focus-visible:fill-[var(--fl-secondary-200)]"
         },
         {
             "name": "svgFill=secondary-300@focusInside",
@@ -318104,7 +318104,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-secondary-300)]"
+            "expected": "has-focus-visible:fill-[var(--fl-secondary-300)]"
         },
         {
             "name": "svgFill=secondary-400@focusInside",
@@ -318115,7 +318115,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-secondary-400)]"
+            "expected": "has-focus-visible:fill-[var(--fl-secondary-400)]"
         },
         {
             "name": "svgFill=secondary-500@focusInside",
@@ -318126,7 +318126,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-secondary-500)]"
+            "expected": "has-focus-visible:fill-[var(--fl-secondary-500)]"
         },
         {
             "name": "svgFill=secondary-600@focusInside",
@@ -318137,7 +318137,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-secondary-600)]"
+            "expected": "has-focus-visible:fill-[var(--fl-secondary-600)]"
         },
         {
             "name": "svgFill=secondary-700@focusInside",
@@ -318148,7 +318148,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-secondary-700)]"
+            "expected": "has-focus-visible:fill-[var(--fl-secondary-700)]"
         },
         {
             "name": "svgFill=secondary-800@focusInside",
@@ -318159,7 +318159,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-secondary-800)]"
+            "expected": "has-focus-visible:fill-[var(--fl-secondary-800)]"
         },
         {
             "name": "svgFill=secondary-900@focusInside",
@@ -318170,7 +318170,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-secondary-900)]"
+            "expected": "has-focus-visible:fill-[var(--fl-secondary-900)]"
         },
         {
             "name": "svgFill=neutral-50@focusInside",
@@ -318181,7 +318181,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-neutral-50)]"
+            "expected": "has-focus-visible:fill-[var(--fl-neutral-50)]"
         },
         {
             "name": "svgFill=neutral-100@focusInside",
@@ -318192,7 +318192,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-neutral-100)]"
+            "expected": "has-focus-visible:fill-[var(--fl-neutral-100)]"
         },
         {
             "name": "svgFill=neutral-200@focusInside",
@@ -318203,7 +318203,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-neutral-200)]"
+            "expected": "has-focus-visible:fill-[var(--fl-neutral-200)]"
         },
         {
             "name": "svgFill=neutral-300@focusInside",
@@ -318214,7 +318214,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-neutral-300)]"
+            "expected": "has-focus-visible:fill-[var(--fl-neutral-300)]"
         },
         {
             "name": "svgFill=neutral-400@focusInside",
@@ -318225,7 +318225,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-neutral-400)]"
+            "expected": "has-focus-visible:fill-[var(--fl-neutral-400)]"
         },
         {
             "name": "svgFill=neutral-500@focusInside",
@@ -318236,7 +318236,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-neutral-500)]"
+            "expected": "has-focus-visible:fill-[var(--fl-neutral-500)]"
         },
         {
             "name": "svgFill=neutral-600@focusInside",
@@ -318247,7 +318247,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-neutral-600)]"
+            "expected": "has-focus-visible:fill-[var(--fl-neutral-600)]"
         },
         {
             "name": "svgFill=neutral-700@focusInside",
@@ -318258,7 +318258,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-neutral-700)]"
+            "expected": "has-focus-visible:fill-[var(--fl-neutral-700)]"
         },
         {
             "name": "svgFill=neutral-800@focusInside",
@@ -318269,7 +318269,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-neutral-800)]"
+            "expected": "has-focus-visible:fill-[var(--fl-neutral-800)]"
         },
         {
             "name": "svgFill=neutral-900@focusInside",
@@ -318280,7 +318280,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-neutral-900)]"
+            "expected": "has-focus-visible:fill-[var(--fl-neutral-900)]"
         },
         {
             "name": "svgFill=ink-strong@focusInside",
@@ -318291,7 +318291,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-ink-strong)]"
+            "expected": "has-focus-visible:fill-[var(--fl-ink-strong)]"
         },
         {
             "name": "svgFill=ink@focusInside",
@@ -318302,7 +318302,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-ink)]"
+            "expected": "has-focus-visible:fill-[var(--fl-ink)]"
         },
         {
             "name": "svgFill=ink-body@focusInside",
@@ -318313,7 +318313,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-ink-body)]"
+            "expected": "has-focus-visible:fill-[var(--fl-ink-body)]"
         },
         {
             "name": "svgFill=ink-soft@focusInside",
@@ -318324,7 +318324,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-ink-soft)]"
+            "expected": "has-focus-visible:fill-[var(--fl-ink-soft)]"
         },
         {
             "name": "svgFill=ink-muted@focusInside",
@@ -318335,7 +318335,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-ink-muted)]"
+            "expected": "has-focus-visible:fill-[var(--fl-ink-muted)]"
         },
         {
             "name": "svgFill=ink-accent@focusInside",
@@ -318346,7 +318346,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-ink-accent)]"
+            "expected": "has-focus-visible:fill-[var(--fl-ink-accent)]"
         },
         {
             "name": "svgFill=ink-accent-strong@focusInside",
@@ -318357,7 +318357,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-[var(--fl-ink-accent-strong)]"
+            "expected": "has-focus-visible:fill-[var(--fl-ink-accent-strong)]"
         },
         {
             "name": "svgFill=black@focusInside",
@@ -318368,7 +318368,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fill-black"
+            "expected": "has-focus-visible:fill-black"
         },
         {
             "name": "svgFill=current@expanded",
@@ -327850,7 +327850,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-current"
+            "expected": "has-focus-visible:stroke-current"
         },
         {
             "name": "svgStroke=none@focusInside",
@@ -327861,7 +327861,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-none"
+            "expected": "has-focus-visible:stroke-none"
         },
         {
             "name": "svgStroke=white@focusInside",
@@ -327872,7 +327872,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-white"
+            "expected": "has-focus-visible:stroke-white"
         },
         {
             "name": "svgStroke=primary-50@focusInside",
@@ -327883,7 +327883,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-primary-50)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-primary-50)]"
         },
         {
             "name": "svgStroke=primary-100@focusInside",
@@ -327894,7 +327894,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-primary-100)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-primary-100)]"
         },
         {
             "name": "svgStroke=primary-200@focusInside",
@@ -327905,7 +327905,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-primary-200)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-primary-200)]"
         },
         {
             "name": "svgStroke=primary-300@focusInside",
@@ -327916,7 +327916,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-primary-300)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-primary-300)]"
         },
         {
             "name": "svgStroke=primary-400@focusInside",
@@ -327927,7 +327927,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-primary-400)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-primary-400)]"
         },
         {
             "name": "svgStroke=primary-500@focusInside",
@@ -327938,7 +327938,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-primary-500)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-primary-500)]"
         },
         {
             "name": "svgStroke=primary-600@focusInside",
@@ -327949,7 +327949,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-primary-600)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-primary-600)]"
         },
         {
             "name": "svgStroke=primary-700@focusInside",
@@ -327960,7 +327960,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-primary-700)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-primary-700)]"
         },
         {
             "name": "svgStroke=primary-800@focusInside",
@@ -327971,7 +327971,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-primary-800)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-primary-800)]"
         },
         {
             "name": "svgStroke=primary-900@focusInside",
@@ -327982,7 +327982,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-primary-900)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-primary-900)]"
         },
         {
             "name": "svgStroke=secondary-50@focusInside",
@@ -327993,7 +327993,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-secondary-50)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-secondary-50)]"
         },
         {
             "name": "svgStroke=secondary-100@focusInside",
@@ -328004,7 +328004,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-secondary-100)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-secondary-100)]"
         },
         {
             "name": "svgStroke=secondary-200@focusInside",
@@ -328015,7 +328015,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-secondary-200)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-secondary-200)]"
         },
         {
             "name": "svgStroke=secondary-300@focusInside",
@@ -328026,7 +328026,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-secondary-300)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-secondary-300)]"
         },
         {
             "name": "svgStroke=secondary-400@focusInside",
@@ -328037,7 +328037,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-secondary-400)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-secondary-400)]"
         },
         {
             "name": "svgStroke=secondary-500@focusInside",
@@ -328048,7 +328048,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-secondary-500)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-secondary-500)]"
         },
         {
             "name": "svgStroke=secondary-600@focusInside",
@@ -328059,7 +328059,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-secondary-600)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-secondary-600)]"
         },
         {
             "name": "svgStroke=secondary-700@focusInside",
@@ -328070,7 +328070,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-secondary-700)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-secondary-700)]"
         },
         {
             "name": "svgStroke=secondary-800@focusInside",
@@ -328081,7 +328081,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-secondary-800)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-secondary-800)]"
         },
         {
             "name": "svgStroke=secondary-900@focusInside",
@@ -328092,7 +328092,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-secondary-900)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-secondary-900)]"
         },
         {
             "name": "svgStroke=neutral-50@focusInside",
@@ -328103,7 +328103,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-neutral-50)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-neutral-50)]"
         },
         {
             "name": "svgStroke=neutral-100@focusInside",
@@ -328114,7 +328114,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-neutral-100)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-neutral-100)]"
         },
         {
             "name": "svgStroke=neutral-200@focusInside",
@@ -328125,7 +328125,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-neutral-200)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-neutral-200)]"
         },
         {
             "name": "svgStroke=neutral-300@focusInside",
@@ -328136,7 +328136,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-neutral-300)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-neutral-300)]"
         },
         {
             "name": "svgStroke=neutral-400@focusInside",
@@ -328147,7 +328147,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-neutral-400)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-neutral-400)]"
         },
         {
             "name": "svgStroke=neutral-500@focusInside",
@@ -328158,7 +328158,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-neutral-500)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-neutral-500)]"
         },
         {
             "name": "svgStroke=neutral-600@focusInside",
@@ -328169,7 +328169,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-neutral-600)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-neutral-600)]"
         },
         {
             "name": "svgStroke=neutral-700@focusInside",
@@ -328180,7 +328180,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-neutral-700)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-neutral-700)]"
         },
         {
             "name": "svgStroke=neutral-800@focusInside",
@@ -328191,7 +328191,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-neutral-800)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-neutral-800)]"
         },
         {
             "name": "svgStroke=neutral-900@focusInside",
@@ -328202,7 +328202,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-neutral-900)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-neutral-900)]"
         },
         {
             "name": "svgStroke=ink-strong@focusInside",
@@ -328213,7 +328213,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-ink-strong)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-ink-strong)]"
         },
         {
             "name": "svgStroke=ink@focusInside",
@@ -328224,7 +328224,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-ink)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-ink)]"
         },
         {
             "name": "svgStroke=ink-body@focusInside",
@@ -328235,7 +328235,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-ink-body)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-ink-body)]"
         },
         {
             "name": "svgStroke=ink-soft@focusInside",
@@ -328246,7 +328246,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-ink-soft)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-ink-soft)]"
         },
         {
             "name": "svgStroke=ink-muted@focusInside",
@@ -328257,7 +328257,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-ink-muted)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-ink-muted)]"
         },
         {
             "name": "svgStroke=ink-accent@focusInside",
@@ -328268,7 +328268,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-ink-accent)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-ink-accent)]"
         },
         {
             "name": "svgStroke=ink-accent-strong@focusInside",
@@ -328279,7 +328279,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-[var(--fl-ink-accent-strong)]"
+            "expected": "has-focus-visible:stroke-[var(--fl-ink-accent-strong)]"
         },
         {
             "name": "svgStroke=black@focusInside",
@@ -328290,7 +328290,7 @@
                     }
                 }
             },
-            "expected": "focus-within:stroke-black"
+            "expected": "has-focus-visible:stroke-black"
         },
         {
             "name": "svgStroke=current@expanded",
@@ -335748,7 +335748,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fl-motion-none"
+            "expected": "has-focus-visible:fl-motion-none"
         },
         {
             "name": "motion=fade-in@focusInside",
@@ -335759,7 +335759,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fl-motion-fade-in"
+            "expected": "has-focus-visible:fl-motion-fade-in"
         },
         {
             "name": "motion=rise@focusInside",
@@ -335770,7 +335770,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fl-motion-rise"
+            "expected": "has-focus-visible:fl-motion-rise"
         },
         {
             "name": "motion=drop@focusInside",
@@ -335781,7 +335781,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fl-motion-drop"
+            "expected": "has-focus-visible:fl-motion-drop"
         },
         {
             "name": "motion=slide-in-left@focusInside",
@@ -335792,7 +335792,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fl-motion-slide-in-left"
+            "expected": "has-focus-visible:fl-motion-slide-in-left"
         },
         {
             "name": "motion=slide-in-right@focusInside",
@@ -335803,7 +335803,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fl-motion-slide-in-right"
+            "expected": "has-focus-visible:fl-motion-slide-in-right"
         },
         {
             "name": "motion=pop@focusInside",
@@ -335814,7 +335814,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fl-motion-pop"
+            "expected": "has-focus-visible:fl-motion-pop"
         },
         {
             "name": "motion=zoom-out@focusInside",
@@ -335825,7 +335825,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fl-motion-zoom-out"
+            "expected": "has-focus-visible:fl-motion-zoom-out"
         },
         {
             "name": "motion=blur-in@focusInside",
@@ -335836,7 +335836,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fl-motion-blur-in"
+            "expected": "has-focus-visible:fl-motion-blur-in"
         },
         {
             "name": "motion=reveal-up@focusInside",
@@ -335847,7 +335847,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fl-motion-reveal-up"
+            "expected": "has-focus-visible:fl-motion-reveal-up"
         },
         {
             "name": "motion=typing@focusInside",
@@ -335858,7 +335858,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fl-motion-typing"
+            "expected": "has-focus-visible:fl-motion-typing"
         },
         {
             "name": "motion=wiggle@focusInside",
@@ -335869,7 +335869,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fl-motion-wiggle"
+            "expected": "has-focus-visible:fl-motion-wiggle"
         },
         {
             "name": "motion=shake@focusInside",
@@ -335880,7 +335880,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fl-motion-shake"
+            "expected": "has-focus-visible:fl-motion-shake"
         },
         {
             "name": "motion=bounce@focusInside",
@@ -335891,7 +335891,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fl-motion-bounce"
+            "expected": "has-focus-visible:fl-motion-bounce"
         },
         {
             "name": "motion=pulse@focusInside",
@@ -335902,7 +335902,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fl-motion-pulse"
+            "expected": "has-focus-visible:fl-motion-pulse"
         },
         {
             "name": "motion=float@focusInside",
@@ -335913,7 +335913,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fl-motion-float"
+            "expected": "has-focus-visible:fl-motion-float"
         },
         {
             "name": "motion=spin@focusInside",
@@ -335924,7 +335924,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fl-motion-spin"
+            "expected": "has-focus-visible:fl-motion-spin"
         },
         {
             "name": "motion=blink@focusInside",
@@ -335935,7 +335935,7 @@
                     }
                 }
             },
-            "expected": "focus-within:fl-motion-blink"
+            "expected": "has-focus-visible:fl-motion-blink"
         },
         {
             "name": "motion=none@expanded",
@@ -340967,7 +340967,7 @@
                     }
                 }
             },
-            "expected": "focus-within:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "has-focus-visible:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
         },
         {
             "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@fieldFocus",
@@ -343737,7 +343737,7 @@
                     }
                 }
             },
-            "expected": "focus-within:inset-shadow-[0px_1px_0px_0px_var(--fl-navy),0px_-0.5px_0px_0px_var(--fl-navy)]"
+            "expected": "has-focus-visible:inset-shadow-[0px_1px_0px_0px_var(--fl-navy),0px_-0.5px_0px_0px_var(--fl-navy)]"
         },
         {
             "name": "custom: stroke=0px_1px_0px_0px_var(--fl-navy),0px_-0.5px_0px_0px_var(--fl-navy)@expanded",
@@ -344030,7 +344030,7 @@
                     }
                 }
             },
-            "expected": "focus-within:shadow-[0px_-4px_20px_0px_#0000001a,inset_0px_2px_4px_0px_color-mix(in_srgb,var(--fl-navy)_50%,transparent)]"
+            "expected": "has-focus-visible:shadow-[0px_-4px_20px_0px_#0000001a,inset_0px_2px_4px_0px_color-mix(in_srgb,var(--fl-navy)_50%,transparent)]"
         },
         {
             "name": "custom: boxShadow=0px_-4px_20px_0px_#0000001a,inset_0px_2px_4px_0px_color-mix(in_srgb,var(--fl-navy)_50%,transparent)@fieldFocus",
@@ -344490,7 +344490,7 @@
                     }
                 }
             },
-            "expected": "focus-within:opacity-[15%]"
+            "expected": "has-focus-visible:opacity-[15%]"
         },
         {
             "name": "custom: opacity=15%@fieldFocus",
@@ -344838,7 +344838,7 @@
                     }
                 }
             },
-            "expected": "focus-within:blur-[547px]"
+            "expected": "has-focus-visible:blur-[547px]"
         },
         {
             "name": "custom: blur=547px@expanded",
@@ -345120,7 +345120,7 @@
                     }
                 }
             },
-            "expected": "focus-within:backdrop-blur-[547px]"
+            "expected": "has-focus-visible:backdrop-blur-[547px]"
         },
         {
             "name": "custom: backdropBlur=547px@expanded",
@@ -345471,7 +345471,7 @@
                     }
                 }
             },
-            "expected": "focus-within:translate-x-[-7px]"
+            "expected": "has-focus-visible:translate-x-[-7px]"
         },
         {
             "name": "custom: translateX=-7px@pressed",
@@ -345797,7 +345797,7 @@
                     }
                 }
             },
-            "expected": "focus-within:translate-y-[-7px]"
+            "expected": "has-focus-visible:translate-y-[-7px]"
         },
         {
             "name": "custom: translateY=-7px@pressed",
