@@ -14,7 +14,9 @@
 // and the importer's check measure it one way. A change's browser proof runs the specs the map tests/e2e/surfaces.json
 // says read what it touched (scripts/specs-for.mjs), so the map is held whole here: every spec declared with every
 // surface its pages, the files it names and its tier need, no inert path a spec or the seed reads, and a run records
-// the commits it ran, where the proof reads them.
+// the commits it ran, where the proof reads them. The suite runs only on an E2E fixture site: site.ts is the one place
+// that reads which, and refuses another, and every script that writes a site refuses one not named <site>-e2e, so no
+// run reaches the site whose plugins/fields-library holds this checkout.
 
 $specs = glob(__DIR__ . '/e2e/specs/*.spec.ts') ?: [];
 
@@ -100,3 +102,34 @@ it('records in a run\'s report the commits it ran, and refuses a focused test', 
         ->and($config)->toContain('forbidOnly: true,')
         ->and($config)->toContain("'status', '--porcelain', '--untracked-files=no'");
 });
+
+it('names the site it runs on only in site.ts, with no way back to the site that holds this checkout', function () {
+    $e2e = __DIR__ . '/e2e';
+    $files = [...(glob("{$e2e}/*.{ts,mjs}", GLOB_BRACE) ?: []), ...(glob("{$e2e}/specs/*.ts") ?: []), ...(glob("{$e2e}/scripts/*.{mjs,sh}", GLOB_BRACE) ?: [])];
+    $found = [];
+    foreach ($files as $file) {
+        $name = substr($file, strlen($e2e) + 1);
+        $code = (string) file_get_contents($file);
+        if ($name !== 'site.ts' && str_ends_with($name, '.ts') && preg_match('/process\.env\.FL_E2E_(SITE_ROOT|BASE_URL)/', $code)) {
+            $found[] = "{$name} reads the site's variables itself";
+        }
+        if (str_contains($code, 'fields-library.ddev.site')) {
+            $found[] = "{$name} names fields-library-web's URL";
+        }
+        if (str_contains($code, '"$(dirname "$0")/../../../../.."')) {
+            $found[] = "{$name} finds the site from the checkout it sits in";
+        }
+    }
+    $site = (string) file_get_contents("{$e2e}/site.ts");
+
+    expect($found)->toBe([])
+        ->and($site)->toContain("if (!name.endsWith('-e2e'))")
+        ->and($site)->toContain('new URL(url).hostname !== `${name}.ddev.site`');
+});
+
+it('refuses, in every script that writes a site, one that is not an E2E fixture\'s own', function (string $script) {
+    $code = (string) file_get_contents(__DIR__ . "/e2e/scripts/{$script}");
+
+    expect($code)->toContain('SITE_ROOT="${FL_E2E_SITE_ROOT:?set FL_E2E_SITE_ROOT to the E2E fixture site checkout}"')
+        ->and($code)->toContain("  *-e2e) ;;\n  *) echo \"Refusing: \${SITE_ROOT} is the DDEV project «\${name}», not an E2E fixture site's own (<site>-e2e).\" >&2; exit 1 ;;");
+})->with(['db.sh', 'reset-fixture-site.sh', 'seed-fixture-site.sh', 'template-apply-check.sh', 'fixture-composer.sh']);

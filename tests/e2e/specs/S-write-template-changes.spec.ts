@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '../test';
+import { siteRoot } from '../site';
 
 // A template's slot changes reaching the page that follows it (docs/specs/PAGE-TEMPLATES.md §4.6, phase B2), WRITES the
 // database and Project Config: run it only between the fixture checkout's scripts/db.sh snapshot and restore. On
@@ -9,8 +10,8 @@ import { expect, test, type Page } from '../test';
 // refuses its removal: TemplateManager's port in Pest, and Craft's own content in the B2 record (written by console, since
 // a nested edit in the entry editor does not script reliably).
 const TEMPLATE = 'c0ffee00-7e3a-4f1b-9c2d-1a2b3c4d5e6f';
-const SITE_FACTS = process.env.FL_E2E_SITE_ROOT ? join(process.env.FL_E2E_SITE_ROOT, 'storage/e2e-fixture-site.json') : null;
-const LINKED_ID = SITE_FACTS !== null && existsSync(SITE_FACTS) ? Number(JSON.parse(readFileSync(SITE_FACTS, 'utf8')).linkedPageId ?? 0) : 0;
+const SITE_FACTS = join(siteRoot, 'storage/e2e-fixture-site.json');
+const LINKED_ID = existsSync(SITE_FACTS) ? Number(JSON.parse(readFileSync(SITE_FACTS, 'utf8')).linkedPageId ?? 0) : 0;
 const ADDED = 'c0ffee0a-7e3a-4f1b-9c2d-1a2b3c4d5e6f';
 const HERO = 'de2cb205-d3a0-4dca-8ebd-d0872887cdf7';
 

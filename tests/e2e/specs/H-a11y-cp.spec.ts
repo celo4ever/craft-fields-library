@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Locator, type Page } from '../test';
 import { audit, checkContrast, report, type Finding } from '../a11y';
+import { siteRoot } from '../site';
 
 // The CP pages the plugin renders, in every state a person opens on them (docs/specs/A11Y.md §5): axe over WCAG 2.2 AA
 // within the plugin's own markup (a page's main region; on a global set, its preset picker), Craft's chrome and fields
@@ -15,8 +16,8 @@ const AREA_COMPARISON = `${IMPORTS}/${AREA}/area-comparison/54b9cbe5-47e1-48d0-8
 const TEMPLATE = 'c0ffee00-7e3a-4f1b-9c2d-1a2b3c4d5e6f';
 const MAIN = '#main-content';
 const PICKER = '[data-fl-preset-picker]';
-const SITE_FACTS = process.env.FL_E2E_SITE_ROOT ? join(process.env.FL_E2E_SITE_ROOT, 'storage/e2e-fixture-site.json') : null;
-const LINKED_ID = SITE_FACTS !== null && existsSync(SITE_FACTS) ? Number(JSON.parse(readFileSync(SITE_FACTS, 'utf8')).linkedPageId ?? 0) : 0;
+const SITE_FACTS = join(siteRoot, 'storage/e2e-fixture-site.json');
+const LINKED_ID = existsSync(SITE_FACTS) ? Number(JSON.parse(readFileSync(SITE_FACTS, 'utf8')).linkedPageId ?? 0) : 0;
 
 test.use({ actionTimeout: 10_000 });
 

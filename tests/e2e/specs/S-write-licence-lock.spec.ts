@@ -1,7 +1,6 @@
 import { execFileSync } from 'node:child_process';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '../test';
+import { siteRoot, siteUrl as SITE_URL } from '../site';
 
 // The licence lock (docs/guide/reference/compatibility.md § Your licence, src/licence/DesignAccess.php), WRITES Craft's
 // cache and an entry: run only between the fixture checkout's db.sh snapshot and db.sh restore. It simulates an
@@ -9,9 +8,6 @@ import { expect, test, type Page } from '../test';
 // be tried on, then checks that the design tools are read-only with the notice, a design write answers 403 unlicensed,
 // and the site and content editing keep working. Both cache values are written back after it, or deleted again where
 // Craft had none.
-const here = dirname(fileURLToPath(import.meta.url));
-const siteRoot = process.env.FL_E2E_SITE_ROOT ?? resolve(here, '../../../../..');
-const SITE_URL = process.env.FL_E2E_BASE_URL ?? 'https://fields-library.ddev.site';
 const HOST = new URL(SITE_URL).hostname;
 const TEXT_CENTER = '1a194a03-e0da-4669-b744-af57b030444d';
 

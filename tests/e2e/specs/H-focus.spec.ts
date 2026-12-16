@@ -1,9 +1,9 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import { cutIn } from '../../../resources/figma/fidelity.js';
 import { expect, test, type Page } from '../test';
+import { siteRoot } from '../site';
 
 // Keyboard focus and press on every shipped preset (the motion standard's press and focus, WCAG 2.4.7): each element a
 // visitor reaches with the Tab key draws a solid outline of at least 2 px that it lacks at rest, of which nothing that
@@ -21,9 +21,6 @@ import { expect, test, type Page } from '../test';
 // as a site that updates gets them. A checkbox or a radio the forms plugin hides is read on the label that draws it,
 // whose Option focus shows its focus, and a link in an option's text on itself. READ-ONLY.
 
-const here = dirname(fileURLToPath(import.meta.url));
-const plugin = resolve(here, '../../..');
-const siteRoot = process.env.FL_E2E_SITE_ROOT ?? resolve(plugin, '../..');
 const COMPONENTS = resolve(siteRoot, 'plugins/fields-library/src/components');
 const MANIFESTS = resolve(siteRoot, 'plugins/fields-library/schemas/manifests.json');
 const RENDER = '/fl-h-focus/';

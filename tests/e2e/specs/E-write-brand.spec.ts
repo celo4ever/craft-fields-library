@@ -1,8 +1,7 @@
 import { execFileSync } from 'node:child_process';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { expect, retryNetworkChanges, serveRemoteCopies, test, type Page } from '../test';
 import { pick } from '../select-menu';
+import { siteRoot } from '../site';
 
 // Brand v2 save (docs/specs/P4-BRAND.md §5, §7), WRITES: it saves a brand change through the page, checks it
 // persisted and reached _fl-brand.css, then saves the original brand back. Run by the orchestrator, with the
@@ -12,9 +11,6 @@ import { pick } from '../select-menu';
 
 test.describe.configure({ mode: 'serial' });
 
-const here = dirname(fileURLToPath(import.meta.url));
-// The site under test: the fixture checkout the run points at, else the one this plugin sits in.
-const siteRoot = process.env.FL_E2E_SITE_ROOT ?? resolve(here, '../../../../..');
 const PAGE = '/admin/fields-library/brand';
 
 /**

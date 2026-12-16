@@ -57,7 +57,7 @@
       "full": true
     },
     "harness": {
-      "paths": ["tests/e2e/test.ts", "tests/e2e/network-change.ts", "tests/e2e/global-setup.ts", "tests/e2e/playwright.config.ts", "tests/e2e/package.json", "tests/e2e/package-lock.json", "tests/e2e/tsconfig.json", "tests/e2e/engines.json", "tests/e2e/known-failures.json", "tests/e2e/scripts/release-suite.sh", "tests/e2e/scripts/fixture-composer.sh"],
+      "paths": ["tests/e2e/test.ts", "tests/e2e/network-change.ts", "tests/e2e/site.ts", "tests/e2e/global-setup.ts", "tests/e2e/playwright.config.ts", "tests/e2e/package.json", "tests/e2e/package-lock.json", "tests/e2e/tsconfig.json", "tests/e2e/engines.json", "tests/e2e/known-failures.json", "tests/e2e/scripts/release-suite.sh", "tests/e2e/scripts/fixture-composer.sh"],
       "why": "Playwright's config, the fixture every spec takes, the sign-in, the retries and the gate",
       "full": true
     },
