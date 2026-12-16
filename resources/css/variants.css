@@ -1,0 +1,7 @@
+/* The variants the plugin's state prefixes use beside Tailwind's own (src/controls/states.php). fl-focus-visible-within is
+   the keyboard's :focus-within: the element itself or something inside it has the keyboard focus (:focus-visible), so
+   the focus a click gives a link or a button in Chromium and Firefox leaves it alone. Item focus composes it with the
+   item's group (group-fl-focus-visible-within/item:), so a card's look follows the keyboard onto the card, or onto a
+   link inside it. The preview's Tailwind build reads no site CSS: frame/bridge.ts declares the same variant there, with
+   the mark the editor forces it by. */
+@custom-variant fl-focus-visible-within (&:is(:focus-visible, :has(:focus-visible)));

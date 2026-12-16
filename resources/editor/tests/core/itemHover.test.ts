@@ -138,7 +138,7 @@ describe('item hover rules (P10, PHP Registry + ComponentDefinition + NodeClasse
     const focused = settingsWith({ body: { style: { opacity: { itemFocus: '60' } } } });
     const display = completeDisplay(undefined);
     const ctx = (inItem: boolean): ChoiceContext => ({ registry, display, category: 'modules', rootId: 'root', node: { id: 'body' }, settings: undefined, inItem });
-    expect(registry.states.find((st) => st.key === ITEM_FOCUS)).toEqual({ key: 'itemFocus', prefix: 'group-focus-within/item:', label: 'Item focus' });
+    expect(registry.states.find((st) => st.key === ITEM_FOCUS)).toEqual({ key: 'itemFocus', prefix: 'group-fl-focus-visible-within/item:', label: 'Item focus' });
     expect(usesItemState(focused, 'card', itemOf, registry)).toBe(true);
     expect(groupedItems(nodes, focused, itemOf, registry)).toEqual(['card']);
     expect(forceTarget(ITEM_FOCUS, 'body', 'root', itemOf)).toEqual({ nodeId: 'card', kind: 'focusWithin' });

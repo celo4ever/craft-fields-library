@@ -37,8 +37,8 @@ final class Registry
     public const STYLE_HOVER_CATEGORIES = ['styles'];
 
     // The keyboard's twins of the item hover and the style hover (the motion standard: every hover look has a focus look
-    // of the same care): while the item, or anything inside it, has the focus; while the button or link a style dresses
-    // has the keyboard focus. Each is taken where its hover is.
+    // of the same care): while the item, or anything inside it, has the keyboard focus; while the button or link a style
+    // dresses has the keyboard focus. Each is taken where its hover is.
     public const ITEM_FOCUS = 'itemFocus';
     public const STYLE_FOCUS = 'styleFocus';
 
