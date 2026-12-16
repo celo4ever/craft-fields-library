@@ -28,8 +28,9 @@ test('a template\'s page previews its whole page, and a draft edit previews agai
   await page.goto(`${LIST}/${UID}`);
   const frame = page.frameLocator('iframe.fl-tp__frame');
   await expect(frame.locator('[data-fl-component="hero"]')).toBeVisible({ timeout: 20_000 });
+  // The page's own elements: the frame adds scripts and the Brand's focus-ring templates, which render nothing.
   const order = await frame.locator('body').evaluate((body) =>
-    [...body.children].filter((el) => el.tagName !== 'SCRIPT').map((el) => el.tagName.toLowerCase()),
+    [...body.children].filter((el) => el.tagName !== 'SCRIPT' && el.tagName !== 'TEMPLATE').map((el) => el.tagName.toLowerCase()),
   );
   expect(order).toEqual(['nav', 'section', 'section', 'footer']);
   await expect(frame.locator('section').nth(1).locator('[data-fl-component]')).toHaveCount(2);
