@@ -4190,10 +4190,12 @@ describe('video slots (C17)', function () use ($text) {
             ->and($library->get('teaser')->props()['videoLink'])->toMatchArray(['type' => 'embed', 'source' => 'videoLink', 'placeholder' => ''])
             ->and($library->validate('teaser', 'default', $preset['settings'])->errors())->toBe([])
             // The play control is a <button>: it takes the library's ring, inside, since it fills the player, whose
-            // rounded clip would cut a ring drawn outside it.
+            // rounded clip would cut a ring drawn outside it, and the player's corners, which it paints nothing to
+            // show at rest, so its ring follows them.
             ->and($preset['settings']['nodes']['player']['style']['overflow'] ?? null)->toBe('hidden')
             ->and($preset['settings']['nodes']['playButton']['style']['outlineStyle'] ?? null)->toBe(['focus' => 'solid'])
-            ->and($preset['settings']['nodes']['playButton']['style']['outlineInset'] ?? null)->toBe(['focus' => 'medium']);
+            ->and($preset['settings']['nodes']['playButton']['style']['outlineInset'] ?? null)->toBe(['focus' => 'medium'])
+            ->and($preset['settings']['nodes']['playButton']['style']['borderRadius'] ?? null)->toBe($preset['settings']['nodes']['player']['style']['borderRadius'] ?? 'none');
     });
 
     it('makes a layer marked #video a loop, its own node the video', function () use ($image, $plan) {

@@ -4,8 +4,9 @@ namespace celo4ever\fieldslibrary\controls;
 
 /**
  * A node's keyboard looks (the motion standard's focus and press, WCAG 2.4.7): each hover look takes its keyboard twin
- * with the hover's value, every element a visitor can focus whose look is its own draws the Brand's focus ring, a form
- * option draws it while its control has the focus, and a button style shrinks while pressed. A design draws none of
+ * with the hover's value, every element a visitor can focus whose look is its own draws the Brand's focus ring, with
+ * the corners of the rounded box it fills, a form option draws the ring while its control has the focus, and a button
+ * style shrinks while pressed. A design draws none of
  * them (docs/figma/DESIGN-CONTRACT.md): the shipped presets and a Figma import take them from this one rule, so the two
  * never differ. It writes state keys, never variants, so what a key compiles to may change without touching a preset.
  * Pure.
@@ -23,7 +24,8 @@ final class KeyboardLooks
     //       an element a visitor can focus), 'inside' (its ring is drawn just inside its box: within a scroller, which
     //       clips what is drawn outside it, on a scroller, or on a dialog, whose edges may be the screen's), 'styled' (a
     //       style preset dresses it, whose ring it shows), 'option' (a form option, Registry::takesControlState(
-    //       'optionFocus', …)) and 'press' (a button style's root)
+    //       'optionFocus', …)) and 'press' (a button style's root); and 'corners', the radius groups of the rounded box
+    //       the node fills where its caller found one (group => value or style map), else none
     // Post: returns [style, stateRefs, added]:
     //       - every hover value, at its breakpoint, also under its twin where the group takes that state and the node
     //         sets none there: Focus on a node a visitor can focus, else Focus inside on a holder, and Item focus and
@@ -33,8 +35,12 @@ final class KeyboardLooks
     //         in place of a box shadow ring under Focus; on a form option that cannot be focused, the outside ring
     //         under Option focus;
     //       - on a button style's root, PRESSED_SCALE under Pressed;
+    //       - on a focusable node no style preset dresses that sets no radius of its own (a borderRadius group other
+    //         than none or 0), each group of 'corners' it lacks, at rest: an outline follows its element's radius, so
+    //         its ring keeps the box's corners instead of drawing square ones past them or cut by them;
     //       added lists what it set, each [key, group ('stateRefs' for a style preset), value, rule]: rule
-    //       keyboard.twin, keyboard.ring or keyboard.press
+    //       keyboard.twin, keyboard.ring (a corner's under each breakpoint key it sets, 'base' at rest) or
+    //       keyboard.press
     public static function apply(Registry $registry, array $style, array $stateRefs, array $node): array
     {
         $added = [];
@@ -82,6 +88,14 @@ final class KeyboardLooks
             $style['scale'] = self::withState($style['scale'] ?? null, 'pressed', self::PRESSED_SCALE);
             $added[] = ['pressed', 'scale', self::PRESSED_SCALE, 'keyboard.press'];
         }
+        if (($node['focusable'] ?? false) && !($node['styled'] ?? false) && !self::rounded($style)) {
+            foreach (array_diff_key($node['corners'] ?? [], $style) as $group => $value) {
+                $style[$group] = $value;
+                foreach (is_array($value) ? $value : ['base' => $value] as $key => $at) {
+                    $added[] = [(string) $key, (string) $group, (string) $at, 'keyboard.ring'];
+                }
+            }
+        }
 
         return [$style, $stateRefs, $added];
     }
@@ -94,6 +108,19 @@ final class KeyboardLooks
             $style[$group] = self::withState($style[$group] ?? null, $key, $value);
             $added[] = [$key, $group, $value, 'keyboard.ring'];
         }
+    }
+
+    // Pre:  $style is a node's registry style
+    // Post: returns whether it sets a radius of its own: a borderRadius group with a value other than none or 0
+    private static function rounded(array $style): bool
+    {
+        foreach ($style as $group => $value) {
+            if (str_starts_with((string) $group, 'borderRadius') && array_diff((array) $value, ['none', '0']) !== []) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // Pre:  $key is a style key ('hover', 'lg:itemHover')

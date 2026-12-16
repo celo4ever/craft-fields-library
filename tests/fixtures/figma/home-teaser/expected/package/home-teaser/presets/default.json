@@ -89,6 +89,7 @@
             "playButton": {
                 "style": {
                     "alignItems": "center",
+                    "borderRadius": "radius-10",
                     "containerDisplay": "flex",
                     "flexDirection": "column",
                     "flexGrow": "fill",
