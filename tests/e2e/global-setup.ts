@@ -4,16 +4,13 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, firefox, webkit, type BrowserType, type FullConfig } from '@playwright/test';
 import { retryNetworkChange } from './network-change';
+import { siteRoot, siteUrl } from './site';
 
 const here = dirname(fileURLToPath(import.meta.url));
-// FL_E2E_SITE_ROOT points this at a different DDEV project's checkout (its own git worktree), so the suite can
-// run against the dedicated, rebuildable E2E fixture site (seed-fixture-site.sh) instead of fields-library-web's own,
-// without fields-library-web ever being a test fixture again.
-const siteRoot = process.env.FL_E2E_SITE_ROOT ?? resolve(here, '../../../..');
 const ENGINES: Readonly<Record<string, BrowserType>> = { chromium, firefox, webkit };
 
 /**
- * @pre  DDEV runs the site at siteRoot (FL_E2E_SITE_ROOT, default fields-library-web) and its single user is FL_E2E_USER
+ * @pre  DDEV runs the E2E fixture site at siteRoot (site.ts) and its single user is FL_E2E_USER
  *       (default 'admin')
  * @post .auth/admin.<project>.json holds a logged-in CP session for every configured project (Playwright hands
  *       global setup all of them, whichever --project a run selects), created through
@@ -29,7 +26,7 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
     if (!url) {
       throw new Error(`No impersonation URL in: ${output}`);
     }
-    const baseURL = project.use.baseURL ?? 'https://fields-library.ddev.site';
+    const baseURL = project.use.baseURL ?? siteUrl;
     const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = project.use;
     const browser = await ENGINES[project.use.browserName ?? 'chromium'].launch();
     const context = await browser.newContext({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch, ignoreHTTPSErrors: true, baseURL });

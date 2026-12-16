@@ -1,8 +1,7 @@
 import { execFileSync } from 'node:child_process';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { expect, test, type APIRequestContext, type Locator, type Page } from '../test';
 import { audit, report, type Finding } from '../a11y';
+import { siteRoot, siteUrl as SITE_URL } from '../site';
 
 // Writes the forms plugin's submissions: run between tests/e2e/scripts/db.sh snapshot and restore (docs/specs/A11Y.md §6).
 // Runs against the E2E fixture site (tests/e2e/README.md): Contact lives alone on /fixture-contact and the
@@ -13,13 +12,8 @@ import { audit, report, type Finding } from '../a11y';
 // which announces its success in a live region in view (WCAG 4.1.3), and the newsletter through Formie's page-reload
 // path, as without JavaScript, with its errors (3.3.1) and its success. Each submission is found saved by a token of
 // its own, past Formie's spam guards, and Contact's notification reaches Mailpit once the queue runs.
-const here = dirname(fileURLToPath(import.meta.url));
-// The site under test: the fixture checkout the run points at, else the one this plugin sits in.
-const siteRoot = process.env.FL_E2E_SITE_ROOT ?? resolve(here, '../../../../..');
 
-// The address a visitor opens the site at, same switch as playwright.config.ts's own baseURL, and DDEV's mail
-// catcher, derived from it unless FL_E2E_MAILPIT_URL names another.
-const SITE_URL = process.env.FL_E2E_BASE_URL ?? 'https://fields-library.ddev.site';
+// DDEV's mail catcher, derived from the site's URL unless FL_E2E_MAILPIT_URL names another.
 const MAILPIT_URL = process.env.FL_E2E_MAILPIT_URL ?? `http://${new URL(SITE_URL).hostname}:8025`;
 
 const FORMS = 'form[data-formie-form]';

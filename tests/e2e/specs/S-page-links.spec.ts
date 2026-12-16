@@ -1,13 +1,14 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '../test';
+import { siteRoot } from '../site';
 
 // A page that follows a template (docs/specs/PAGE-TEMPLATES.md §4.6, decision 2), READ-ONLY: the fixture's /fixture-linked,
 // made from the fixture template by New page from template. Its editor shows what it follows and offers no way to add,
 // move, delete or duplicate a Section; a tampered reorder is refused; a Section's preset reads «From the template»; the
 // site draws the template's presets. A free page offers Link and a template from it. Nothing is saved.
-const SITE_FACTS = process.env.FL_E2E_SITE_ROOT ? join(process.env.FL_E2E_SITE_ROOT, 'storage/e2e-fixture-site.json') : null;
-const LINKED_ID = SITE_FACTS !== null && existsSync(SITE_FACTS) ? Number(JSON.parse(readFileSync(SITE_FACTS, 'utf8')).linkedPageId ?? 0) : 0;
+const SITE_FACTS = join(siteRoot, 'storage/e2e-fixture-site.json');
+const LINKED_ID = existsSync(SITE_FACTS) ? Number(JSON.parse(readFileSync(SITE_FACTS, 'utf8')).linkedPageId ?? 0) : 0;
 const SECTIONS = '[data-attribute="fl_sections_engine"]';
 
 /**

@@ -42,6 +42,12 @@ Then point Playwright at it:
 FL_E2E_BASE_URL=https://fields-library-e2e.ddev.site FL_E2E_SITE_ROOT=/path/to/fields-library-e2e npx playwright test ...
 ```
 
+Both are required, and nothing else is accepted (`site.ts`, the one module that reads them): the run refuses to start
+when either is unset, when the checkout's DDEV project is not named `<site>-e2e`, or when the URL is not that project's
+`https://<name>.ddev.site`. `scripts/db.sh` and `scripts/template-apply-check.sh` take the site from `FL_E2E_SITE_ROOT`
+with the same name check, as the reset and the seed do. A write spec or a restore can therefore never reach the site
+whose `plugins/fields-library` holds this checkout.
+
 Rebuilding from the fixtures is repeatable (verified: `figma/build`'s uids are content-derived — the same
 fixture produces the same preset uid every time — so a spec resolving a preset by handle still doesn't need one,
 but never assume that's permanent for a new handle without checking). It never drifts from the plugin's current

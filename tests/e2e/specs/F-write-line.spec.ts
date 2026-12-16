@@ -1,9 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { expect, test, type Page } from '../test';
 import { pick } from '../select-menu';
 import { watchConsole } from '../console-errors';
+import { siteRoot } from '../site';
 
 // F write-mode specs of the import line (docs/figma/ASSEMBLY-LINE.md §7): «Check Figma» on the imports table, and
 // on ilumnia-services' review page «Check automatically», two problems a person reports, shown by target with their
@@ -15,7 +15,6 @@ import { watchConsole } from '../console-errors';
 test.describe.configure({ mode: 'serial' });
 
 const FILE_KEY = 'aBO6tKTGKPyZFnKAWRG9Vn';
-const siteRoot = process.env.FL_E2E_SITE_ROOT ?? resolve(dirname(fileURLToPath(import.meta.url)), '../../../../..');
 const env = join(siteRoot, '.env');
 const figmaToken = existsSync(env) && /^FIGMA_TOKEN=["']?[^\s"']+/m.test(readFileSync(env, 'utf8'));
 const REVIEW = `/admin/fields-library/imports/${FILE_KEY}/ilumnia-services/review`;

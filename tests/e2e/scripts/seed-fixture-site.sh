@@ -29,6 +29,12 @@ set -euo pipefail
 cd "$(dirname "$0")/../../.."
 PLUGIN_ROOT="$(pwd)"
 SITE_ROOT="${FL_E2E_SITE_ROOT:?set FL_E2E_SITE_ROOT to the E2E fixture site checkout}"
+# It writes a site's database and files: only a DDEV project of its own, named <site>-e2e as the README sets it up.
+name="$(awk '/^name:/ { print $2; exit }' "$SITE_ROOT/.ddev/config.yaml" 2>/dev/null || true)"
+case "$name" in
+  *-e2e) ;;
+  *) echo "Refusing: ${SITE_ROOT} is the DDEV project «${name}», not an E2E fixture site's own (<site>-e2e)." >&2; exit 1 ;;
+esac
 # The imports it seeds come from bought design kits, whose fixtures only the makers' private repository holds.
 [ -d "$PLUGIN_ROOT/docs/internal/fixtures/figma" ] || { echo "Clone the makers' private repository at docs/internal/: the fixture site's imports are its design kits' fixtures." >&2; exit 66; }
 
