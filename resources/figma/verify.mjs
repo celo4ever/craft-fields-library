@@ -2,7 +2,8 @@
 // it (figma/render, where Craft runs), then measures the render against its Figma versions in a browser (shoot.mjs,
 // where the browsers are), in Chromium unless --engine names firefox or webkit. Writes the workspace's
 // verify/fidelity.json, render-<bp>.png and diff-<bp>.png. Run from the project: bin/figma-verify (vendor/bin in a
-// project) starts it with the Node on the PATH. Where each part comes from is verify-env.mjs's.
+// project) starts it with the Node on the PATH. Where each part comes from is verify-env.mjs's. It exits with the
+// shooter's status: 69 when the render's fonts or stylesheets did not load, which it says, and nothing is measured.
 //
 // Usage: figma-verify <handle> [--engine=chromium|firefox|webkit] [--brand=<Brand file>]
 

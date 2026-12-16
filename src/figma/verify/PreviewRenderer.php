@@ -105,12 +105,15 @@ final class PreviewRenderer
     }
 
     // Pre:  $body is the page's HTML; $brand as page()
-    // Post: returns the whole page: the brand font tags, a <style> placeholder '/*FL_CSS*/' for the compiled CSS, and
+    // Post: returns the whole page: the brand font tags and the families they must load (BrandFonts::declaration(),
+    //       which Verify checks before it measures), a <style> placeholder '/*FL_CSS*/' for the compiled CSS, and
     //       $body, its text drawn antialiased, as the site's layout and the editor's preview frame draw it
     private static function document(string $body, ?array $brand): string
     {
+        $model = $brand ?? Brand::service()->current();
+
         // A browser's default smoothing draws light text on a dark ground heavier on macOS than the site does.
-        return "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n" . ($brand === null ? Brand::service()->fontTags() : BrandFonts::tags($brand))
+        return "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n" . BrandFonts::tags($model) . "\n" . BrandFonts::declaration($model)
             . "\n<style>/*FL_CSS*/</style>\n</head>\n<body class=\"antialiased\" style=\"margin:0;background:#ffffff\">\n{$body}\n</body>\n</html>\n";
     }
 }

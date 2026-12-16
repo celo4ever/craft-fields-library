@@ -62,7 +62,15 @@ for dir in "$fixtures"/*/ "$kits"/*/; do
    ddev craft fields-library/figma/plan "$name" --workspace="/var/www/html/storage/fields-library/figma/_bench/$name" --brand="$brand" --map="$(inside "map-$system.json")" >/dev/null 2>&1 || true
    ddev craft fields-library/figma/render "$name" --workspace="/var/www/html/storage/fields-library/figma/_bench/$name" --brand="$brand" ${presets[@]+"${presets[@]}"} >/dev/null
    ddev mutagen sync >/dev/null 2>&1 || true)
-  node "$plugin/resources/figma/shoot.mjs" "$bench/$name" "$plugin/tests/e2e" "$engine" >/dev/null
+  # A render whose fonts did not load stops the bench (shoot.mjs exits 69 and says which): its text would draw in a
+  # fallback font, so no fixture is compared and no baseline written while the environment fails.
+  node "$plugin/resources/figma/shoot.mjs" "$bench/$name" "$plugin/tests/e2e" "$engine" >/dev/null || {
+    status=$?
+    if [ "$status" -eq 69 ]; then
+      echo "figma-bench: stopped at $name: a font or stylesheet its render asks for did not load (above). That is this machine's network or the Brand's font URLs, not the import. No fixture was compared and no baseline written: run the bench again once the font loads." >&2
+    fi
+    exit "$status"
+  }
 done
 baseline="$fixtures/bench.json"
 [ "$engine" = chromium ] || baseline="$fixtures/bench.$engine.json"

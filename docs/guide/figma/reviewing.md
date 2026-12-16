@@ -68,6 +68,8 @@ On each problem you can choose another place under **Fixed in** and click **Move
 
 When you run **Check automatically** again, what it finds again is kept, what it no longer finds is resolved, and anything new is added. It resolves only the problems it measured itself, so a problem the `figma/check` command measured on the built package stays until that command or a person resolves it. A problem marked resolved that it still measures opens again, so a fix that changed nothing, yours or Claude Code's, doesn't get through to **Ok**. It never touches a problem a person added.
 
+When a font the import uses doesn't load in your browser, **Check automatically** measures nothing and says which font didn't load. A fallback font is never recorded as problems, and the board keeps the ones it has. Check your connection, then click it again.
+
 ## Brand edits
 
 The check measures the import with the values its Figma file gives, even when you have changed them on the Brand page since you loaded the file. For example, if you changed a colour or a text style's letter spacing, your site renders your value. The import still matches its design, so the check finds no problem in it.

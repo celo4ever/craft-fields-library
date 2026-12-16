@@ -4,7 +4,7 @@
  * (resources/figma/fidelity.js), at every version's design width and at the range check's widths, so the site needs
  * no browser of its own: each node's box and look. Only the pixel share is left out: a page cannot photograph a frame.
  */
-import { TOLERANCE, compare, compareLooks, hideAdded, layoutIn, lookScore, measureIn, nodesById, rangeProblems, rangeWidths, settleIn, styleIn, targetsOf, widthsOf } from '../../../figma/fidelity.js';
+import { TOLERANCE, compare, compareLooks, hideAdded, layoutIn, lookScore, measureIn, nodesById, rangeProblems, rangeWidths, settleIn, styleIn, targetsOf, unloadedIn, unloadedMessage, widthsOf } from '../../../figma/fidelity.js';
 import { frameLoaded, measuringFrame } from '../preview/measuringFrame';
 import type { LineMeasureSpec } from './types';
 
@@ -13,7 +13,9 @@ import type { LineMeasureSpec } from './types';
  * @post Loads spec.previewUrl in a frame of host that takes no room and no pointer, and resolves to the
  *       figma-fidelity@1 report Verify writes, without pixels: per version {width, score, nodes, looks}, measured at its
  *       design width, then the range check's widths against their version's; onWidth(width) is told each width
- *       before it is measured. The frame is removed whatever happens; rejects when the preview does not load.
+ *       before it is measured. The frame is removed whatever happens; rejects when the preview does not load, and
+ *       with unloadedMessage() when a font or a stylesheet it asked for did not load, which no measurement reports:
+ *       the check records nothing then, so the line's problems stay as they are.
  */
 export async function measureImport(spec: LineMeasureSpec, host: Document, onWidth: (width: number) => void): Promise<Record<string, unknown>> {
   const { structure } = spec;
@@ -38,6 +40,10 @@ export async function measureImport(spec: LineMeasureSpec, host: Document, onWid
     const at = async (width: number): Promise<void> => {
       frame.style.width = `${width}px`;
       await settleIn(doc);
+      const unloaded = unloadedIn(doc);
+      if (unloaded.length > 0) {
+        throw new Error(unloadedMessage(unloaded));
+      }
     };
     const breakpoints: Record<string, unknown> = {};
     let total = 0;
