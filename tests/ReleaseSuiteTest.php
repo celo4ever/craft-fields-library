@@ -4,11 +4,13 @@
 // first gate), and writes the host's power and load to its run's host.log at the start and the end, however the run
 // ends, sampling the load and the fixture's PHP-FPM workers every 5 s between; and each of its Playwright steps writes
 // its output to a folder of its run's, outside the site's synced tree; its summary lists every navigation a run retried
-// after the host's network changed, from the specs' reports and the global setup's log.
+// after the host's network changed, from the specs' reports and the global setup's log, beside the address, interface
+// and default-route changes route's monitor logged while the run lasted.
 // Each case runs tests/e2e/scripts/release-suite.sh in a tree of its own under the system's temporary folder: a plugin
 // repository with the script, stubs of the reset, the seed and db.sh, a read spec, a write spec and the performance
 // spec, and engines.json listing the read one; a site whose plugin is a clone of it; and a PATH of only the commands the
-// script runs, with stubs of pmset, of docker, which prints one idle worker, and of npx, which records each step's
+// script runs, with stubs of pmset, of route, which prints two dated messages and waits, of docker, which prints one
+// idle worker, and of npx, which records each step's
 // output folder and gives the report and the log the case left for it under reports/, else a report of no test, so no
 // case reaches a real site, a browser, ddev or docker.
 
@@ -47,9 +49,11 @@ function fl_rs_remove(string $path): void
 //       else 1, a seed that exits 0, a db.sh that appends its FL_E2E_SITE_ROOT and argument to db-calls, specs S-read,
 //       S-write-thing and P-performance, and engines.json listing
 //       S-read; the site its clone with the vendor link and a DDEV name; bin the PATH, with a pmset stub that prints
-//       $power and $lowPower unless $power is null, a docker stub that prints one idle PHP-FPM worker, and an npx stub that appends FL_E2E_OUTPUT to outputs and writes
+//       $power and $lowPower unless $power is null, a route stub unless $route is false, which answers `-n monitor`
+//       with an address removed from en0 at 18:17:02 and a host route deleted at 18:17:03 and then sleeps until
+//       killed, a docker stub that prints one idle PHP-FPM worker, and an npx stub that appends FL_E2E_OUTPUT to outputs and writes
 //       reports/<step>.json as the step's report, else a report of no test, and prints reports/<step>.log when there is one
-function fl_rs_tree(?string $power, int $lowPower = 0, bool $resets = false): array
+function fl_rs_tree(?string $power, int $lowPower = 0, bool $resets = false, bool $route = true): array
 {
     $root = sys_get_temp_dir() . '/fl-release-suite-' . bin2hex(random_bytes(6));
     $plugin = "{$root}/plugin";
@@ -96,6 +100,17 @@ function fl_rs_tree(?string $power, int $lowPower = 0, bool $resets = false): ar
     if ($power !== null) {
         file_put_contents("{$bin}/pmset", "#!/bin/sh\ncase \"\$*\" in\n  '-g batt') echo \"Now drawing from '{$power}'\"; echo ' -InternalBattery-0 (id=1)\t97%; charging; present: true' ;;\n  '-g') echo 'System-wide power settings:'; echo ' lowpowermode         {$lowPower}' ;;\nesac\n");
         chmod("{$bin}/pmset", 0755);
+    }
+    if ($route) {
+        file_put_contents("{$bin}/route", <<<SH
+            #!/bin/sh
+            [ "\$*" = '-n monitor' ] || exit 2
+            printf '%s\n' '' 'got message of size 96 on Wed Dec 16 18:17:02 2026' 'RTM_DELADDR: address being removed from iface: len 96, metric 0, flags:<CLONING>' 'sockaddrs: <NETMASK,IFP,IFA>' ' ffff:ffff:ffff:ffff:: index: 11 en0:56.d.45.8c.ff.4b fdbc:b648:9763:4c38:1cac:2ec0:df8:75bb'
+            printf '%s\n' '' 'got message of size 140 on Wed Dec 16 18:17:03 2026' 'RTM_DELETE: Delete Route: len 140, pid: 0, seq 0, errno 0, flags:<HOST,LOCAL,CONDEMNED>' 'sockaddrs: <DST,GATEWAY>' ' fdbc:b648:9763:4c38:1cac:2ec0:df8:75bb index: 11 56.d.45.8c.ff.4b'
+            exec '{$bin}/sleep' 300
+
+            SH);
+        chmod("{$bin}/route", 0755);
     }
     file_put_contents("{$bin}/docker", "#!/bin/sh\necho '  PID STAT     ELAPSED     TIME WCHAN                    COMMAND'\necho '  101 S          00:10 00:00:01 skb_wait_for_more_packet php-fpm: pool www'\n");
     chmod("{$bin}/docker", 0755);
@@ -235,7 +250,8 @@ it('samples the load and the fixture\'s PHP-FPM workers while a run lasts, and s
 
 it('lists every navigation a run retried after the host\'s network changed, from the reports and the global setup\'s log', function () {
     $this->tree = fl_rs_tree('AC Power', 0, true);
-    $retried = 'net::ERR_NETWORK_CHANGED on /docs: the navigation was retried once';
+    $removed = ['time' => '2026-12-16T18:17:02', 'kind' => 'RTM_DELADDR', 'iface' => 'en0'];
+    $retried = 'net::ERR_NETWORK_CHANGED on /docs at 18:17:05: the navigation was retried once';
     $report = ['suites' => [['title' => 'smoke.spec.ts', 'file' => 'smoke.spec.ts', 'specs' => [[
         'title' => 'the CP opens logged in',
         'file' => 'smoke.spec.ts',
@@ -254,8 +270,48 @@ it('lists every navigation a run retried after the host\'s network changed, from
 
     expect($code)->toBe(0, $err)
         ->and($record['environment'] ?? null)->toBe([
-            ['run' => 'read-chromium', 'engine' => 'chromium', 'file' => 'smoke.spec.ts', 'test' => 'the CP opens logged in', 'description' => $retried],
-            ['run' => 'write-chromium', 'engine' => 'firefox', 'file' => 'global-setup.ts', 'test' => 'global setup', 'description' => 'net::ERR_NETWORK_CHANGED on /admin/dashboard: the navigation was retried once'],
+            ['run' => 'read-chromium', 'engine' => 'chromium', 'file' => 'smoke.spec.ts', 'test' => 'the CP opens logged in', 'description' => $retried, 'networkNear' => [$removed]],
+            ['run' => 'write-chromium', 'engine' => 'firefox', 'file' => 'global-setup.ts', 'test' => 'global setup', 'description' => 'net::ERR_NETWORK_CHANGED on /admin/dashboard: the navigation was retried once', 'networkNear' => null],
         ])
-        ->and($out)->toContain("environment, not a gate: 2 events\n  read-chromium: smoke.spec.ts › the CP opens logged in: {$retried}\n  write-chromium: global-setup.ts › global setup in firefox: net::ERR_NETWORK_CHANGED on /admin/dashboard");
+        ->and($out)->toContain("environment, not a gate: 2 events\n  read-chromium: smoke.spec.ts › the CP opens logged in: {$retried} (network within 10 s: 18:17:02 RTM_DELADDR en0)\n  write-chromium: global-setup.ts › global setup in firefox: net::ERR_NETWORK_CHANGED on /admin/dashboard: the navigation was retried once\n");
+});
+
+it('logs the host\'s network changes while a run lasts, and stops route\'s monitor when it ends, passed or failed', function (bool $resets) {
+    $this->tree = fl_rs_tree('AC Power', 0, $resets);
+    $removed = ['time' => '2026-12-16T18:17:02', 'kind' => 'RTM_DELADDR', 'iface' => 'en0'];
+
+    [$code, $err, $out] = fl_rs_suite($this->tree);
+    $runs = glob("{$this->tree['sites']}/browser-{$this->tree['sha']}/*-gate") ?: [];
+    $monitor = "{$this->tree['bin']}/sleep 300";
+    $left = [];
+    for ($try = 0; $try < 20; $try++) {
+        [, $processes] = fl_rs_run(['ps', '-eo', 'args'], $this->tree['root']);
+        $left = array_values(array_filter(explode("\n", $processes), static fn (string $line): bool => str_contains($line, $monitor)));
+        if ($left === []) {
+            break;
+        }
+        usleep(50_000);
+    }
+
+    expect($code)->toBe($resets ? 0 : 70, $err)
+        ->and($runs)->toHaveCount(1)
+        ->and((string) @file_get_contents("{$runs[0]}/network.log"))->toContain('got message of size 96 on Wed Dec 16 18:17:02 2026')
+        ->and($left)->toBe([]);
+    if ($resets) {
+        $record = json_decode((string) @file_get_contents("{$this->tree['sites']}/browser-{$this->tree['sha']}.json"), true);
+        expect($record['network'] ?? null)->toBe(['changes' => [$removed], 'other' => 1])
+            ->and($out)->toContain("network, not a gate: 1 changes, 1 other messages\n  18:17:02 RTM_DELADDR en0\n");
+    }
+})->with(['a run that passes' => true, 'a run whose reset fails' => false]);
+
+it('runs where route is missing, its network not logged', function () {
+    $this->tree = fl_rs_tree('AC Power', 0, true, false);
+
+    [$code, $err, $out] = fl_rs_suite($this->tree);
+    $record = json_decode((string) @file_get_contents("{$this->tree['sites']}/browser-{$this->tree['sha']}.json"), true);
+
+    expect($code)->toBe(0, $err)
+        ->and($record)->toHaveKey('network')
+        ->and($record['network'])->toBeNull()
+        ->and($out)->toContain("network, not a gate: not logged\n");
 });
