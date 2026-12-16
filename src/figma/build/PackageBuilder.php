@@ -5,6 +5,7 @@ namespace celo4ever\fieldslibrary\figma\build;
 use celo4ever\fieldslibrary\controls\Registry;
 use celo4ever\fieldslibrary\figma\interpret\Interpreter;
 use celo4ever\fieldslibrary\figma\toolkit\Artifact;
+use celo4ever\fieldslibrary\figma\toolkit\Focusable;
 use celo4ever\fieldslibrary\figma\toolkit\Issues;
 use celo4ever\fieldslibrary\helpers\StableUid;
 use celo4ever\fieldslibrary\manifest\ComponentDefinition;
@@ -408,7 +409,8 @@ final class PackageBuilder
     }
 
     // Pre:  $node is a structure node; $form is the content's form slot ({in, place, id}) or null
-    // Post: returns its manifest node with its children, an item (Interpret's 'item', P10) marked 'item'; the form
+    // Post: returns its manifest node with its children, an item (Interpret's 'item', P10) marked 'item', an element the
+    //       keyboard reaches though its tag is no control's (Focusable) 'focusable'; the form
     //       slot's container holds the form node first or last, a div of no Figma layer the editor styles
     private static function manifestNode(array $node, array $byId, array $styles, ?array $form = null): array
     {
@@ -431,6 +433,10 @@ final class PackageBuilder
         // A card with its own hover (P10): the nodes inside it may use the item hover.
         if (isset($node['item']) && !in_array($node['role'], ['button', 'image'], true)) {
             $out['item'] = true;
+        }
+        // An element the keyboard reaches though its tag is no control's takes the focus look (its ring, Translate's).
+        if (Focusable::declared($node) && !in_array($node['role'], ['button', 'image'], true)) {
+            $out['focusable'] = true;
         }
         $children = array_map(static fn (string $id): array => self::manifestNode($byId[$id], $byId, $styles, $form), $node['children']);
         array_push($children, ...self::parts($node['id'], $styles));

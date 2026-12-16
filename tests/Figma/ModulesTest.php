@@ -3033,7 +3033,7 @@ describe('item hover (P10)', function () use ($text) {
             ->and($hovers['c:d']['interactions'])->toBe($prototype);
     });
 
-    it('makes the card an item: its hover-only layer and its looks under the item hover from the hover\'s breakpoint, timed by the prototype', function () use ($snapshot) {
+    it('makes the card an item: its hover-only layer and its looks under the item hover from the hover\'s breakpoint, timed by the prototype, and under the item focus', function () use ($snapshot) {
         $mapping = new Mapping(['schema' => Mapping::SCHEMA, 'components' => [
             'Button|Style=Dark' => ['component' => 'button-style', 'preset' => 'uid-dark', 'name' => 'Button · Dark', 'status' => 'confirmed'],
             'Button|Style=Light' => ['component' => 'button-style', 'preset' => 'uid-light', 'name' => 'Button · Light', 'status' => 'confirmed'],
@@ -3050,12 +3050,18 @@ describe('item hover (P10)', function () use ($text) {
             ->and($structure['source']['itemHoverImages'])->toBe(['card' => ['lg' => 'images/h-1.png']])
             ->and($title['textColor'])->toMatchArray(['lg:itemHover' => 'white'])
             ->and([$title['transitionDuration'], $title['transitionEase']])->toBe(['300', 'out'])
-            ->and($styles['nodes']['background']['style']['opacity'])->toBe(['base' => '0', 'lg:itemHover' => '100'])
-            ->and($styles['nodes']['overlay']['style']['opacity'])->toBe(['base' => '0', 'lg:itemHover' => '50'])
+            // A design draws no keyboard-focus look: each item hover's value is the card's focus look too (keyboard.twin).
+            ->and($styles['nodes']['background']['style']['opacity'])->toBe(['base' => '0', 'lg:itemHover' => '100', 'lg:itemFocus' => '100'])
+            ->and($styles['nodes']['overlay']['style']['opacity'])->toBe(['base' => '0', 'lg:itemHover' => '50', 'lg:itemFocus' => '50'])
+            ->and($title['textColor'])->toMatchArray(['lg:itemFocus' => 'white'])
             // The button component rules: on the card's hover it is the Light preset the design swaps in.
             ->and($styles['nodes']['button']['ref'])->toBe('uid-dark')
-            ->and($styles['nodes']['button']['stateRefs'])->toBe(['lg:itemHover' => 'uid-light'])
-            ->and($styles['nodes']['button']['style'])->not->toHaveKeys(['bgColor', 'textColor'])
+            ->and($styles['nodes']['button']['stateRefs'])->toBe(['lg:itemHover' => 'uid-light', 'lg:itemFocus' => 'uid-light'])
+            ->and(array_values(array_filter($styles['nodes']['button']['decisions'], static fn (array $d): bool => $d['rule'] === 'keyboard.twin')))->toBe([
+                ['breakpoint' => 'lg:itemFocus', 'group' => 'stateRefs', 'value' => 'uid-light', 'rule' => 'keyboard.twin', 'figma' => null, 'measure' => null, 'delta' => null],
+            ])
+            // Its style preset draws its ring, so the button takes none of its own.
+            ->and($styles['nodes']['button']['style'])->not->toHaveKeys(['bgColor', 'textColor', 'outlineStyle'])
             ->and($styles['nodes']['button']['style']['transitionDuration'])->toBe('300')
             ->and($files['presets/default.json'])->toContain('"lg:itemHover": "uid-light"')
             ->and($files['component.php'])->toContain("'item' => true")
@@ -4097,7 +4103,12 @@ describe('link boxes (C20)', function () use ($text) {
         $library = new ComponentLibrary(fl_fg_figma_registry(), [fl_fg_write_package('header', $files)]);
         $html = fl_fg_preview('header', $files);
 
+        $brand = json_decode($files['presets/default.json'], true, 512, JSON_THROW_ON_ERROR)['settings']['nodes']['brand']['style'];
+
         expect($library->validate('header', 'default', json_decode($files['presets/default.json'], true, 512, JSON_THROW_ON_ERROR)['settings'])->errors())->toBe([])
+            // A link the keyboard reaches: its manifest node declares it, and it takes the library's ring (keyboard.ring).
+            ->and($library->get('header')->toArray()['variants']['default']['nodes'][0]['children'][0]['focusable'] ?? null)->toBeTrue()
+            ->and(array_intersect_key($brand, array_flip(['outlineStyle', 'outlineColor'])))->toBe(['outlineStyle' => ['focus' => 'solid'], 'outlineColor' => ['focus' => 'ink-accent']])
             ->and($html)->toMatch('~<a href="https://example\.com/"[^>]*data-fl-node="brand"[^>]*>\s*<img [^>]*data-fl-node="logoMark"~')
             ->and($html)->toMatch('~Fields Library</p>\s*</a>~');
     });
@@ -4176,7 +4187,9 @@ describe('video slots (C17)', function () use ($text) {
 
         expect(array_keys($library->get('teaser')->props()))->toContain('video', 'videoPoster', 'videoCaptions', 'videoMode', 'videoLink')
             ->and($library->get('teaser')->props()['videoLink'])->toMatchArray(['type' => 'embed', 'source' => 'videoLink', 'placeholder' => ''])
-            ->and($library->validate('teaser', 'default', $preset['settings'])->errors())->toBe([]);
+            ->and($library->validate('teaser', 'default', $preset['settings'])->errors())->toBe([])
+            // The play control is a <button>: it takes the library's ring.
+            ->and($preset['settings']['nodes']['playButton']['style']['outlineStyle'] ?? null)->toBe(['focus' => 'solid']);
     });
 
     it('makes a layer marked #video a loop, its own node the video', function () use ($image, $plan) {
