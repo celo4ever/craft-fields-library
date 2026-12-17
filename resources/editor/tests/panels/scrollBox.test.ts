@@ -44,8 +44,8 @@ describe('scrollBoxAround (#369)', () => {
     const clipped = { grid: { style: { overflow: 'clip' } }, aspect: { style: { overflow: 'clip' } } };
     // Hidden from lg, where the motion plays With the scroll from base.
     expect(scrollBoxAround('image', nodes, cardWith({ ...clipped, image: parallax, aspect: { style: { overflow: { base: 'clip', lg: 'hidden' } } } }), registry)).toBe('aspect');
-    // Hidden on phones only, where the motion plays With the scroll from lg alone.
-    const fromLg = { style: { motion: 'parallax-10', motionTrigger: { lg: 'scroll' } } };
+    // Hidden on phones only, where the element has its motion from lg alone (Plays has no widths; Motion has).
+    const fromLg = { style: { motion: { base: 'none', lg: 'parallax-10' }, motionTrigger: 'scroll' } };
     expect(scrollBoxAround('image', nodes, cardWith({ ...clipped, image: fromLg, aspect: { style: { overflow: { base: 'hidden', lg: 'clip' } } } }), registry)).toBeNull();
     expect(scrollBoxAround('image', nodes, cardWith({ ...clipped, image: fromLg, aspect: { style: { overflow: { base: 'hidden' } } } }), registry)).toBe('aspect');
   });
