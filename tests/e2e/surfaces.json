@@ -327,6 +327,7 @@
     { "path": "tests/**/*.php", "why": "Pest (a path a surface claims is not inert)" },
     { "path": "tests/golden/**", "why": "Pest's goldens" },
     { "path": "tests/fixtures/**", "why": "Pest's fixtures (a path a surface claims is not inert)" },
+    { "path": "tests/*/fixtures/**", "why": "Pest's fixtures in an area's folder, as tests/Brand/fixtures (a path a surface claims is not inert)" },
     { "path": "tests/perf/**", "why": "Vitest (bundleBudget.test.ts); budgets.json is P-performance's too" },
     { "path": "tests/build/**", "why": "Vitest" },
     { "path": "tests/runtime/**", "why": "Vitest" },
