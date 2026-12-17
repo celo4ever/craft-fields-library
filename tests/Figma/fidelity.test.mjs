@@ -4,7 +4,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LOOK, RING_CONTRAST, TOLERANCE, compare, compareLooks, compareRing, deltaE2000, focusablesIn, keyboardFocus, nodesById, parseColor, parseShadows, rangeProblems, rangeWidths, ringContrast, settleIn, targetsOf, unloadedIn, unloadedMessage, widthsOf } from '../../resources/figma/fidelity.js';
+import { LOOK, RING_CONTRAST, TOLERANCE, compare, compareLooks, compareRing, deltaE2000, focusablesIn, keyboardFocus, nodesById, notLoadedMessage, parseColor, parseShadows, rangeProblems, rangeWidths, ringContrast, settleIn, targetsOf, unloadedIn, unloadedMessage, widthsOf } from '../../resources/figma/fidelity.js';
 
 // The real plans read here are the design kits' fixtures, which only the makers' private repository holds, cloned at
 // docs/internal/ (tests/Figma/support.php, FL_FG_PRIVATE); their tests are skipped where it is not.
@@ -496,6 +496,15 @@ describe('what a settled render asked for and did not load (unloadedIn, unloaded
     expect(message).toContain('https://fonts.googleapis.com/css2?family=Inter (net::ERR_INTERNET_DISCONNECTED)');
     expect(message).toContain('https://fonts.gstatic.com/s/manrope/v1/a.woff2 (HTTP 404)');
     expect(message).toContain('Check the network or the Brand\'s font URLs');
+  });
+
+  it('says a render whose page did not load was not measured, with the first line of why', () => {
+    const timeout = new Error('page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to "file:///w/verify/render.html", waiting until "load"');
+
+    expect(notLoadedMessage(timeout)).toContain('not measured: page.goto: Timeout 30000ms exceeded. A page waits');
+    expect(notLoadedMessage(timeout)).not.toContain('Call log');
+    expect(notLoadedMessage(timeout)).toContain('Check the network or the Brand\'s font URLs');
+    expect(notLoadedMessage('net::ERR_NETWORK_CHANGED')).toContain('not measured: net::ERR_NETWORK_CHANGED.');
   });
 });
 

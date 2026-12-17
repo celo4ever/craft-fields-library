@@ -14,26 +14,32 @@
 // the render at each version's width and checks each focused element's ring against the Brand's, and by its pixels
 // whether it can be seen on what it sits on (RING_CONTRAST). Runs on the host, with
 // the Playwright of tests/e2e, in Chromium unless another engine is named (firefox, webkit), which fidelity.json
-// records. A page whose fonts or stylesheets did not load stops the run before it is measured (exit 69, no
-// fidelity.json): its text would draw in a fallback font and read as a regression of the import.
+// records. A page whose fonts or stylesheets did not load, or that does not load within 30 s, stops the run before it
+// is measured (exit 69, no fidelity.json): its text would draw in a fallback font and read as a regression of the
+// import. With --offline, which the bench passes, a page sends nothing to the network: its Google Fonts are answered
+// from the copy bin/figma-bench --prefill fills (fonts.js), and a request the copy cannot answer stops the run the same
+// way. It then prints, on stderr since stdout is the report, how many requests the copy answered.
 //
-// Usage: node shoot.mjs <workspace dir> <dir with @playwright/test installed> [chromium|firefox|webkit]
+// Usage: node shoot.mjs <workspace dir> <dir with @playwright/test installed> [chromium|firefox|webkit] [--offline]
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { FOCUS_STOPS, RING_CONTRAST, TOLERANCE, backdropIn, compare, compareLooks, compareRing, cutIn, hideAdded, layoutIn, lookScore, measureIn, nodesById, rangeProblems, rangeWidths, ringContrast, ringIn, settleIn, styleIn, targetsOf, unloadedIn, unloadedMessage } from './fidelity.js';
+import { FOCUS_STOPS, RING_CONTRAST, TOLERANCE, backdropIn, compare, compareLooks, compareRing, cutIn, hideAdded, layoutIn, lookScore, measureIn, nodesById, notLoadedMessage, rangeProblems, rangeWidths, ringContrast, ringIn, settleIn, styleIn, targetsOf, unloadedIn, unloadedMessage } from './fidelity.js';
+import { NETWORK, answerOffline, copyOf } from './fonts.js';
 
 // A pixel differs when one of its colour channels is more than this far apart (of 255) in the render and in Figma:
 // the two rasterizers antialias edges and glyphs differently by less than this on shapes and texts that match, so a
 // smaller difference is noise, not a fidelity gap.
 const CHANNEL_TOLERANCE = 40;
 
-const [, , workspace, playwrightDir, engineName = 'chromium'] = process.argv;
+const args = process.argv.slice(2);
+const offline = args.includes('--offline');
+const [workspace, playwrightDir, engineName = 'chromium'] = args.filter((arg) => arg !== '--offline');
 const ENGINES = ['chromium', 'firefox', 'webkit'];
 if (!workspace || !playwrightDir || !ENGINES.includes(engineName)) {
-  console.error('usage: node shoot.mjs <workspace dir> <dir with @playwright/test> [chromium|firefox|webkit]');
+  console.error('usage: node shoot.mjs <workspace dir> <dir with @playwright/test> [chromium|firefox|webkit] [--offline]');
   process.exit(64);
 }
 const engine = createRequire(join(playwrightDir, 'package.json'))('@playwright/test')[engineName];
@@ -73,11 +79,27 @@ function watch(page) {
   });
 }
 
-// Pre:  page is open
+// Offline, what the copy answered of every page's requests, and what it could not (answerOffline()).
+const copy = copyOf(playwrightDir);
+const offlineRecord = { answered: 0, unanswered: [] };
+
+// Pre:  page is new; file is a page under verify/
+// Post: page shows it, its failed loads watched (watch()) and, offline, its network requests answered from the copy;
+//       stops the run (halt()) when it does not load
+async function load(page, file) {
+  watch(page);
+  if (offline) await page.route(NETWORK, answerOffline(copy, engineName, offlineRecord));
+  try {
+    await page.goto(pathToFileURL(join(workspace, 'verify', file)).href);
+  } catch (error) {
+    await halt(notLoadedMessage(error));
+  }
+}
+
+// Pre:  page is new
 // Post: page shows the render, without what the build added that Figma never drew (hideAdded())
 async function open(page) {
-  watch(page);
-  await page.goto(pathToFileURL(join(workspace, 'verify/render.html')).href);
+  await load(page, 'render.html');
   await page.evaluate(hideAdded, Object.keys(byId));
 }
 
@@ -384,23 +406,33 @@ const holdRoot = (id) => {
 
 // Pre:  page has loaded a render, and may just have changed its state (a hover, a tab)
 // Post: resolves once it is drawn and settled (settleIn()) and its wrapper holds its root (holdRoot()); stops the run
-//       when a font or a stylesheet it asked for did not load (unloadedIn())
+//       when, offline, a page asked for what the copy does not hold, or a font or a stylesheet it asked for did not
+//       load (unloadedIn())
 const settle = async (page) => {
   await page.evaluate(settleIn);
+  if (offlineRecord.unanswered.length > 0) {
+    await halt(unansweredMessage());
+  }
   const unloaded = await page.evaluate(unloadedIn);
   if (unloaded.length > 0) {
-    await stop(unloaded, failedLoads.get(page) ?? []);
+    await halt(unloadedMessage(unloaded, failedLoads.get(page) ?? []));
   }
   await page.evaluate(holdRoot, meta.root);
 };
 
-// Pre:  unloaded is a page's unloadedIn(), not empty; requests are its failed loads
-// Post: closes the browser, prints why the render was not measured, and exits 69 (EX_UNAVAILABLE, as verify.mjs gives
-//       an environment it cannot run in): no fidelity.json is written, an earlier one stays, and no problem is read
-//       from a measurement that did not happen
-async function stop(unloaded, requests) {
+// Pre:  offline, a page asked for what the copy does not hold (offlineRecord.unanswered is not empty)
+// Post: returns which requests, and where the copy is
+const unansweredMessage = () => `The render asked for what the font copy (${copy}) does not hold, so it was not measured offline: `
+  + offlineRecord.unanswered.map(({ url, why }) => `${url} (${why === 'missing' ? 'not in the copy' : 'not a Google font'})`).join('; ')
+  + '. Fill the copy, then measure again.';
+
+// Pre:  message says why the render was not measured
+// Post: closes the browser, prints the message, and exits 69 (EX_UNAVAILABLE, as verify.mjs gives an environment it
+//       cannot run in): no fidelity.json is written, an earlier one stays, and no problem is read from a measurement
+//       that did not happen
+async function halt(message) {
   await browser.close();
-  console.error(`${structure.handle}: ${unloadedMessage(unloaded, requests)}`);
+  console.error(`${structure.handle}: ${message}`);
   process.exit(69);
 }
 
@@ -427,8 +459,7 @@ async function shootPreset(preset, spec) {
   for (const [bp, width] of Object.entries(meta.widths)) {
     if (!spec.images[bp] || !existsSync(join(workspace, spec.images[bp]))) continue;
     const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
-    watch(page);
-    await page.goto(pathToFileURL(join(workspace, 'verify', spec.html)).href);
+    await load(page, spec.html);
     await page.evaluate(hideAdded, Object.keys(byId));
     await settle(page);
     await page.locator('#' + meta.root).screenshot({ path: join(workspace, `verify/render-${preset}-${bp}.png`) });
@@ -493,6 +524,9 @@ const presets = {};
 for (const [preset, spec] of Object.entries(meta.presets ?? {})) {
   presets[preset] = await shootPreset(preset, spec);
 }
+if (offlineRecord.unanswered.length > 0) {
+  await halt(unansweredMessage());
+}
 await browser.close();
 
 const total = Object.values(breakpoints).reduce((sum, b) => sum + b.score.nodes, 0);
@@ -517,6 +551,10 @@ writeFileSync(join(workspace, 'verify/fidelity.json'), JSON.stringify({
   range,
   presets,
 }, null, 2) + '\n');
+if (offline) {
+  const count = (why) => offlineRecord.unanswered.filter((request) => request.why === why).length;
+  console.error(`${structure.handle}: offline, ${offlineRecord.answered} requests answered from the font copy, ${count('missing')} missing from it, ${count('outside')} outside it`);
+}
 
 const pad = (s, n) => String(s).padEnd(n);
 const box = (b) => (b === null ? '—' : `${Math.round(b.x)},${Math.round(b.y)} ${Math.round(b.w)}×${Math.round(b.h)}`);
