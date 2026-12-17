@@ -64,8 +64,8 @@ it("replaces the library's old ring of a carousel's arrow with the media ring, k
 
 it("replaces only the library's exact old ring, with the Brand's ring where the control sits on the page", function () {
     $h = Harness::real();
-    $legacy = $h->create('brands', 'scroll', 'legacy', ['nodes' => ['marquee.pause' => ['style' => ['boxShadow' => ['focus' => '0px_0px_0px_3px_#1199ff'], 'outlineStyle' => ['focus' => 'none']]]]], 'Legacy')->preset;
-    $wider = $h->create('brands', 'scroll', 'wider', ['nodes' => ['marquee.pause' => ['style' => ['boxShadow' => ['focus' => '0px_0px_0px_4px_#1199ff'], 'outlineStyle' => ['focus' => 'none']]]]], 'Wider')->preset;
+    $legacy = $h->create('testimonials', 'scroll', 'legacy', ['nodes' => ['marquee.pause' => ['style' => ['boxShadow' => ['focus' => '0px_0px_0px_3px_#1199ff'], 'outlineStyle' => ['focus' => 'none']]]]], 'Legacy')->preset;
+    $wider = $h->create('testimonials', 'scroll', 'wider', ['nodes' => ['marquee.pause' => ['style' => ['boxShadow' => ['focus' => '0px_0px_0px_4px_#1199ff'], 'outlineStyle' => ['focus' => 'none']]]]], 'Wider')->preset;
     $run = KeyboardLooksUpgrade::run($h->manager(), false, []);
 
     expect(fl_klu_styles($h, $legacy->uid)['marquee.pause'])->toMatchArray(fl_klu_ring(Registry::FOCUS_RING, 'outside'))
@@ -89,7 +89,7 @@ it("replaces the Brand's ring 1.10.0 to 1.11.0 wrote on a control over media, ex
     $made['nodes']['bgVideo.pause']['style'] = array_replace(array_diff_key($made['nodes']['bgVideo.pause']['style'], ['boxShadow' => true]), fl_klu_ring(Registry::FOCUS_RING, 'inside'));
     $popup = $h->create('section', 'popup', 'accent-popup', $made, 'Accent popup')->preset;
     // On a control over the page the Brand's ring is the library's ring today: nothing to replace.
-    $brands = $h->create('brands', 'scroll', 'accent-brands', ['nodes' => ['marquee.pause' => ['style' => fl_klu_ring(Registry::FOCUS_RING, 'outside')]]], 'Accent brands')->preset;
+    $page = $h->create('testimonials', 'scroll', 'accent-page', ['nodes' => ['marquee.pause' => ['style' => fl_klu_ring(Registry::FOCUS_RING, 'outside')]]], 'Accent page')->preset;
     $run = KeyboardLooksUpgrade::run($h->manager(), false, []);
     $styles = fl_klu_styles($h, $carousel->uid);
     $kept = static fn (string $uid): array => array_values(array_filter(fl_klu_item($run, $uid)['looks'], static fn (array $look): bool => $look[0] !== '+'));
@@ -105,8 +105,21 @@ it("replaces the Brand's ring 1.10.0 to 1.11.0 wrote on a control over media, ex
         ])
         ->and(fl_klu_styles($h, $popup->uid)['bgVideo.pause'])->toMatchArray(fl_klu_ring(Registry::MEDIA_RING, 'inside'))
         ->and($kept($popup->uid))->toBe([['~', 'bgVideo.pause', 'solid medium medium ink-accent']])
-        ->and(fl_klu_styles($h, $brands->uid)['marquee.pause'])->toMatchArray(fl_klu_ring(Registry::FOCUS_RING, 'outside'))
-        ->and($kept($brands->uid))->toBe([]);
+        ->and(fl_klu_styles($h, $page->uid)['marquee.pause'])->toMatchArray(fl_klu_ring(Registry::FOCUS_RING, 'outside'))
+        ->and($kept($page->uid))->toBe([]);
+});
+
+it("gives a logo strip's pause the media ring in place of the Brand's ring 1.12.0 wrote or the library's old one: the logos pass under it", function () {
+    $h = Harness::real();
+    $accent = $h->create('brands', 'scroll', 'accent-strip', ['nodes' => ['marquee.pause' => ['style' => fl_klu_ring(Registry::FOCUS_RING, 'outside')]]], 'Accent strip')->preset;
+    $legacy = $h->create('brands', 'scroll', 'legacy-strip', ['nodes' => ['marquee.pause' => ['style' => ['boxShadow' => ['focus' => '0px_0px_0px_3px_#1199ff'], 'outlineStyle' => ['focus' => 'none']]]]], 'Legacy strip')->preset;
+    $run = KeyboardLooksUpgrade::run($h->manager(), false, []);
+    $kept = static fn (string $uid): array => array_values(array_filter(fl_klu_item($run, $uid)['looks'], static fn (array $look): bool => $look[0] !== '+'));
+
+    expect(fl_klu_styles($h, $accent->uid)['marquee.pause'])->toMatchArray(fl_klu_ring(Registry::MEDIA_RING, 'outside'))
+        ->and($kept($accent->uid))->toBe([['~', 'marquee.pause', 'solid medium out-medium ink-accent']])
+        ->and(fl_klu_styles($h, $legacy->uid)['marquee.pause'])->toMatchArray(fl_klu_ring(Registry::MEDIA_RING, 'outside'))
+        ->and($kept($legacy->uid))->toBe([['~', 'marquee.pause', '0px_0px_0px_3px_#1199ff']]);
 });
 
 it('takes a shipped preset the site edited, and leaves an unedited one to presets/install and an import to its own commands', function () {

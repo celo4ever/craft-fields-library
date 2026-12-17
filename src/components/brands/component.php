@@ -13,7 +13,8 @@
 // a CSS mask, so the fade shows over any background), each its own width per breakpoint. The doubled logo
 // list is template structure; the track's preset moves it with Effects › Animation's sideways marquee at its Loop
 // duration and Direction (2.25.0). The strip moves on its own, so it has a pause control, the marqueeControl fragment's 'marquee.pause'
-// (resources/runtime/HOOKS.md §14, WCAG 2.2.2), at its right end, outside the wrapper, whose mask would fade it.
+// (resources/runtime/HOOKS.md §14, WCAG 2.2.2), at its right end, outside the wrapper, whose mask would fade it. The logos
+// pass under it, so a logo of any colour is its ground: it draws the media ring (Registry::MEDIA_RING).
 return [
     'handle' => 'brands',
     'name' => 'Brands',
@@ -65,7 +66,7 @@ return [
                         [
                             'id' => 'strip', 'label' => 'Strip', 'tag' => 'div', 'initial' => ['style' => ['position' => 'relative', 'imageWidth' => 'full', 'minWidth' => '0']],
                             'children' => [
-                                ['use' => 'marqueeControl', 'id' => 'marquee', 'place' => ['insetY' => '0', 'right' => '2', 'marginY' => 'auto']],
+                                ['use' => 'marqueeControl', 'id' => 'marquee', 'place' => ['insetY' => '0', 'right' => '2', 'marginY' => 'auto'], 'focusRing' => 'media'],
                                 [
                                     'id' => 'wrapper', 'label' => 'Brands wrapper', 'tag' => 'div',
                                     'controls' => ['+fadeLeft', '+fadeRight'],
