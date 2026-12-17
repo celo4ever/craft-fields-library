@@ -57,8 +57,8 @@
       "full": true
     },
     "harness": {
-      "paths": ["tests/e2e/test.ts", "tests/e2e/network-change.ts", "tests/e2e/site.ts", "tests/e2e/global-setup.ts", "tests/e2e/playwright.config.ts", "tests/e2e/package.json", "tests/e2e/package-lock.json", "tests/e2e/tsconfig.json", "tests/e2e/engines.json", "tests/e2e/known-failures.json", "tests/e2e/scripts/release-suite.sh", "tests/e2e/scripts/fixture-composer.sh"],
-      "why": "Playwright's config, the fixture every spec takes, the sign-in, the retries and the gate",
+      "paths": ["tests/e2e/test.ts", "tests/e2e/network-change.ts", "tests/e2e/site.ts", "tests/e2e/global-setup.ts", "tests/e2e/playwright.config.ts", "tests/e2e/package.json", "tests/e2e/package-lock.json", "tests/e2e/tsconfig.json", "tests/e2e/engines.json", "tests/e2e/known-failures.json", "tests/e2e/scripts/release-suite.sh", "tests/e2e/scripts/fixture-composer.sh", "tests/e2e/fixture.json"],
+      "why": "Playwright's config, the fixture every spec takes, the sign-in, the retries, the gate and the fixture's pinned site and notes",
       "full": true
     },
     "seed": {
@@ -286,6 +286,10 @@
       "paths": ["tests/e2e/a11y.ts", "tests/e2e/a11y-known.json"],
       "why": "the accessibility audit and its known findings"
     },
+    "perf-budgets": {
+      "paths": ["tests/perf/budgets.json"],
+      "why": "the performance budgets P-performance holds the pages and the editor to"
+    },
     "console-errors": {
       "paths": ["tests/e2e/console-errors.ts"],
       "why": "the console error watch"
@@ -323,7 +327,7 @@
     { "path": "tests/**/*.php", "why": "Pest (a path a surface claims is not inert)" },
     { "path": "tests/golden/**", "why": "Pest's goldens" },
     { "path": "tests/fixtures/**", "why": "Pest's fixtures (a path a surface claims is not inert)" },
-    { "path": "tests/perf/**", "why": "Pest" },
+    { "path": "tests/perf/**", "why": "Vitest (bundleBudget.test.ts); budgets.json is P-performance's too" },
     { "path": "tests/build/**", "why": "Vitest" },
     { "path": "tests/runtime/**", "why": "Vitest" },
     { "path": "tests/**/*.test.mjs", "why": "Vitest" },
@@ -410,7 +414,7 @@
     "H-focus.spec.ts": { "surfaces": ["animation", "brand", "component:*", "controls", "cp:presets", "editor", "forms", "fragments", "preview-frame", "renderer", "runtime:animation", "runtime:inline-submit", "runtime:nav", "runtime:popup", "social", "verify"], "tier": "public" },
     "H-write-a11y-presets.spec.ts": { "surfaces": ["a11y", "brand", "component:*", "cp:brand", "editor", "preview-frame", "renderer"], "tier": "public" },
     "H-write-forms.spec.ts": { "surfaces": ["a11y", "component:button-style", "component:carousel", "component:footer", "component:form", "component:link-style", "component:nav", "component:pricing", "component:section", "component:tabs", "component:timeline", "forms", "fragments", "runtime:carousel", "runtime:faqs", "runtime:inline-submit", "runtime:nav", "runtime:popup", "runtime:pricing", "runtime:tabs", "social"], "tier": "public" },
-    "P-performance.spec.ts": { "surfaces": ["brand", "component:button-style", "component:carousel", "component:footer", "component:link-style", "component:nav", "component:pricing", "component:section", "component:tabs", "component:timeline", "cp:presets", "editor", "forms", "importer", "preview-frame", "renderer", "runtime:carousel", "runtime:faqs", "runtime:inline-submit", "runtime:nav", "runtime:popup", "runtime:pricing", "runtime:tabs", "social"], "tier": "licensed" },
+    "P-performance.spec.ts": { "surfaces": ["brand", "component:button-style", "component:carousel", "component:footer", "component:link-style", "component:nav", "component:pricing", "component:section", "component:tabs", "component:timeline", "cp:presets", "editor", "forms", "importer", "perf-budgets", "preview-frame", "renderer", "runtime:carousel", "runtime:faqs", "runtime:inline-submit", "runtime:nav", "runtime:popup", "runtime:pricing", "runtime:tabs", "social"], "tier": "licensed" },
     "S-animation.spec.ts": { "surfaces": ["animation", "component:button-style", "component:content", "component:feature", "component:footer", "component:hero", "component:link-style", "component:nav", "component:section", "editor", "forms", "fragments", "runtime:animation", "runtime:inline-submit", "runtime:nav", "runtime:popup", "social"], "tier": "public" },
     "S-carousel-controls.spec.ts": { "surfaces": ["brand", "component:carousel", "component:hero-carousel", "controls", "cp:presets", "editor", "fragments", "preview-frame", "renderer", "runtime:carousel"], "tier": "public" },
     "S-countdown.spec.ts": { "surfaces": ["component:brands", "component:button-style", "component:countdown", "component:footer", "component:hero", "component:link-style", "component:nav", "component:section", "component:testimonials", "forms", "fragments", "media", "renderer", "runtime:countdown", "runtime:inline-submit", "runtime:marquee", "runtime:nav", "runtime:popup", "runtime:video", "social"], "tier": "public" },

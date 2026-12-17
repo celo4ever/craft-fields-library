@@ -18,6 +18,7 @@ const MAP = 'tests/e2e/surfaces.json';
 const ENGINES = 'tests/e2e/engines.json';
 const SPECS = 'tests/e2e/specs';
 const SEED = 'tests/e2e/scripts/seed-fixture-site.sh';
+const FIXTURE = 'tests/e2e/fixture.json';
 const TIERS = ['public', 'site', 'licensed'];
 // The performance budgets are measured on a machine the other DDEV projects load: release-suite.sh reports them apart
 // and none fails it, so a proof counts them apart too.
@@ -228,6 +229,33 @@ function proof(base, head, folder) {
     }
   }
 
+  // The fixture's other two checkouts, held to the head's pins: the site's commit, and the notes' fixtures/ tree,
+  // committed (release-suite.sh refuses either elsewhere; a run specs-for prints is held to them here).
+  let pins = null;
+  try {
+    pins = JSON.parse(git('show', `${head}:${FIXTURE}`));
+  } catch {
+    refuse.push(`the head declares no fixture pins (${FIXTURE})`);
+  }
+  const recorded = (key) => [...new Set(found.map((r) => JSON.stringify(r.report.config.metadata?.[key] ?? null)))];
+  const site = recorded('fixtureSite');
+  const notes = recorded('fixtureNotes');
+  if (site.length !== 1 || site[0] === 'null') {
+    refuse.push(`the reports do not record one fixture site commit: ${site.join(', ')}`);
+  } else {
+    const sha = JSON.parse(site[0]);
+    lines.push(`fixtureSite: ${sha}`);
+    if (pins && sha !== pins.site) refuse.push(`the fixture site ran at ${sha.slice(0, 7)}, not at the ${pins.site.slice(0, 7)} ${FIXTURE} pins`);
+  }
+  if (notes.length !== 1 || notes[0] === 'null') {
+    refuse.push(`the reports do not record one notes checkout: ${notes.join(', ')}`);
+  } else {
+    const n = JSON.parse(notes[0]);
+    lines.push(`fixtureNotes: ${n.sha}, fixtures/ ${n.fixtures}`);
+    if (n.dirty) refuse.push("the notes' fixtures/ had uncommitted changes");
+    if (pins && n.fixtures !== pins.notes.fixtures) refuse.push(`the notes' fixtures/ tree ${n.fixtures.slice(0, 7)} is not the ${pins.notes.fixtures.slice(0, 7)} ${FIXTURE} pins`);
+  }
+
   const ran = new Map();
   const counts = {};
   for (const { report } of found) {
@@ -247,7 +275,7 @@ function proof(base, head, folder) {
     if (c.unexpected || c.flaky) refuse.push(`${project}: ${c.unexpected} failed and ${c.flaky} flaky`);
   }
   const again = found.filter((r) => r.name.includes('-again-')).map((r) => r.name);
-  if (again.length) refuse.push(`a spec failed its first run and passed again (${again.join(', ')}): its cause comes first`);
+  if (again.length) refuse.push(`a spec failed its first run and was run again (${again.join(', ')}): its cause comes first`);
   if (sel.full && !suite) refuse.push('the change reaches every spec: its proof is release-suite.sh from a clean fixture');
   if (sel.reseed && !suite) {
     const seeded = existsSync(join(folder, 'seed.sha')) ? readFileSync(join(folder, 'seed.sha'), 'utf8').trim() : '';
@@ -285,6 +313,13 @@ function named(source, from, files) {
     for (const ext of ['', '.ts', '.js', '.mjs']) if (files.includes(path + ext)) out.add(path + ext);
   }
   for (const [, raw] of source.matchAll(/['"`]([^'"`\s]*\/[^'"`\s]*)['"`]/g)) {
+    // A relative string is read from the naming file's folder (`resolve(here, '../../perf/budgets.json')`), as an
+    // import is; one that only climbs to a folder holding the file names no file of its own.
+    const stem = raw.split('${')[0];
+    if (/^\.{1,2}\//.test(stem)) {
+      const path = posix.normalize(posix.join(dirname(from), stem)).replace(/\/+$/, '');
+      if (path !== '.' && !path.startsWith('..') && !from.startsWith(`${path}/`)) hit(path);
+    }
     const tok = raw.split('${')[0].replace(/^\$\w+\//, '').replace(/^(?:\.{1,2}\/)+/, '').replace(/^\/var\/www\/html\/plugins\/fields-library\//, '').replace(/\/+$/, '');
     if (tok.includes('/')) hit(tok);
   }
