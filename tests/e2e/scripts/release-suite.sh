@@ -73,7 +73,7 @@ fi
 # The fixture's other two checkouts are the ones tests/e2e/fixture.json declares: the site's commit, whose config the
 # site-tier specs need (its tree always holds the seed's changes), and the notes' fixtures/ tree, which the seed and the
 # specs read (their records move every day). A plugin change that moves private fixtures moves the notes pin with it.
-pins="$(python3 -c 'import json, sys; p = json.load(open(sys.argv[1])); print(p["site"], p["notes"]["commit"], p["notes"]["fixtures"])' "$e2e/fixture.json" 2>/dev/null)" \
+pins="$(python3 -c 'import json, sys; p = json.load(open(sys.argv[1])); v = [p["site"], p["notes"]["commit"], p["notes"]["fixtures"]]; assert all(v); print(*v)' "$e2e/fixture.json" 2>/dev/null)" \
   || { echo "tests/e2e/fixture.json declares no site commit or notes pin." >&2; exit 65; }
 read -r site_pin notes_pin fixtures_pin <<<"$pins"
 if [ "$(git -C "$site_root" rev-parse HEAD 2>/dev/null)" != "$site_pin" ]; then
