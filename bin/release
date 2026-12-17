@@ -6,7 +6,9 @@ the branch, CI, the version the public surface and the minimums call for, a beta
 both changelogs, the guide review, and the evidence the tools wrote at that commit (the test sites, the upgrade
 replays, the browser suite), or at an earlier commit since the last version whose Composer archive holds the same files:
 a change to the makers' tooling or tests alone leaves what a site installs as it was, and CI still runs at the candidate
-itself. It prints a line per step, writes release-<version>-<sha>.json beside the test sites and
+itself. Failing those, at a commit outside the candidate's history, present here and descended from the last version,
+whose archive holds them too: the integration head a gate ran on before its pull requests reached main by rebase, which
+writes new commits. It prints a line per step, writes release-<version>-<sha>.json beside the test sites and
 exits 1 when a step fails. --publish runs the same checks, then tags the candidate, pushes the tag and checks what
 follows: the GitHub release the Plugin Store makes, Packagist; for a final version also the site's tag, at the site's
 HEAD once a branch of its origin holds it (main, or the canary's update branch), and the version's database dump. A step
@@ -121,20 +123,40 @@ def shipped(ref):
     return SHIPPED[ref]
 
 
-def evidence(sha, stable, passes):
-    """Pre:  the candidate, the last stable tag, passes(commit) whether the evidence recorded at that commit passed.
+def record_commits(prefix):
+    """Pre:  the prefix of a kind of record beside the test sites (report-, browser-). Post: the commits those records
+    are named after, sorted: a run's folder, a release's record or a name that is no full SHA is none."""
+    names = (os.path.basename(path)[len(prefix):-len('.json')] for path in glob.glob(os.path.join(SITES, f'{prefix}*.json')))
+    return sorted(name for name in names if re.fullmatch(r'[0-9a-f]{40}', name))
+
+
+def evidence(sha, stable, passes, recorded=()):
+    """Pre:  the candidate, the last stable tag, passes(commit) whether the evidence recorded at that commit passed,
+    recorded the commits evidence is recorded at.
     Post: the candidate when its own passed; else the newest commit since stable whose evidence passed and whose
     Composer archive holds the same files as the candidate's, since what differs between them (the makers' tooling and
-    tests) reaches no site; None when there is neither."""
-    for commit in git('rev-list', f'{stable}..{sha}').splitlines() or [sha]:
+    tests) reaches no site; else the first of recorded outside the candidate's history that is a commit here, descends
+    from stable, passed and holds those files, since a pull request merged by rebase reaches main as a new commit, so
+    the integration head a gate ran on is never in main's history; None when there is none of them."""
+    history = git('rev-list', f'{stable}..{sha}').splitlines() or [sha]
+    for commit in history:
         if passes(commit) and (commit == sha or (shipped(commit) and shipped(commit) == shipped(sha))):
+            return commit
+    for commit in recorded:
+        # A commit this checkout lacks descends from nothing here, so merge-base also keeps out one git archive cannot read.
+        if (commit not in history and succeeds(['git', 'merge-base', '--is-ancestor', stable, commit])
+                and passes(commit) and shipped(commit) == shipped(sha)):
             return commit
     return None
 
 
 def at(commit, sha):
-    """Pre:  the commit evidence() found, the candidate. Post: how a check names an earlier commit's evidence."""
-    return '' if commit in (None, sha) else f", at {commit[:7]}, which ships the same files"
+    """Pre:  the commit evidence() found, the candidate. Post: how a check names evidence recorded at another commit,
+    an earlier one or one outside the candidate's history."""
+    if commit in (None, sha):
+        return ''
+    where = '' if succeeds(['git', 'merge-base', '--is-ancestor', commit, sha]) else "outside the candidate's history, "
+    return f", at {commit[:7]}, {where}which ships the same files"
 
 
 def minimum(ref, package):
@@ -221,7 +243,7 @@ def check(version):
     sites = json.load(open(os.path.join(PLUGIN, 'bin', 'test-sites.json')))
     report = lambda commit: read_json(os.path.join(SITES, f'report-{commit}.json'))
     passed = lambda data: [s for s, e in data.get('sites', {}).items() if e.get('ok')]
-    found = evidence(sha, stable, lambda c: bool(report(c).get('ok')) and set(sites) <= set(passed(report(c))))
+    found = evidence(sha, stable, lambda c: bool(report(c).get('ok')) and set(sites) <= set(passed(report(c))), record_commits('report-'))
     checks.add('test sites', found is not None,
                f"report-{found or sha}.json{at(found, sha)}: {', '.join(passed(report(found or sha))) or 'missing'}")
 
@@ -232,13 +254,14 @@ def check(version):
     for dump in dumps:
         path = dump[:-len('.sql.gz')] + '.json'
         replay = read_json(path)
-        found = evidence(sha, stable, lambda c: bool(replay.get('ok')) and replay.get('plugin') == c and replay.get('pluginDirty') is False)
+        found = evidence(sha, stable, lambda c: bool(replay.get('ok')) and replay.get('plugin') == c and replay.get('pluginDirty') is False,
+                         [replay['plugin']] if replay.get('plugin') else [])
         replays.append((os.path.basename(path), found))
     checks.add('upgrade replays', dumps and all(found for _, found in replays),
                ', '.join(f"{name} {'ok' + at(found, sha) if found else 'missing, failed or of another commit'}" for name, found in replays) or 'no dump')
 
     suite = lambda commit: read_json(os.path.join(SITES, f'browser-{commit}.json'))
-    found = evidence(sha, stable, lambda c: bool(suite(c).get('ok')))
+    found = evidence(sha, stable, lambda c: bool(suite(c).get('ok')), record_commits('browser-'))
     browser = suite(found or sha)
     budgets = browser.get('performance') or {}
     timings = browser.get('timings') or {}
