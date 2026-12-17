@@ -298,7 +298,7 @@ const VEILED: Record<string, { fails: Record<string, string[]>; cause: string }>
     cause: "its overlay tints the slides under the content: white, swapped in, reads grey there, where both rings fail; every other ground reads darker, where the old ring holds and the accent ring fails but on black",
   },
 };
-// A pause control its own work puts where no picture is seen, and the cause: the page draws something opaque over its
+// A pause control its preset puts where no picture is seen, and the cause: the page draws something opaque over its
 // picture there, so no ground swapped in shows around it. The test passes its having no picture under it alone, its
 // ring judged on what it sits on, and fails once a picture is seen there, so the entry cannot outlive it.
 const OFF_PICTURE: Record<string, string> = {
@@ -1004,7 +1004,7 @@ test('every media control of every shipped preset draws a ring that holds on any
         test.info().annotations.push({ type: 'known', description: `${name} › ${id}: the ${known.side} side on every ground: ${known.cause}` });
       }
       // A video's pause control sits in the box of the picture it pauses: with no picture under its ring, the search
-      // missed that picture, and the grounds were never swapped in, unless its own work covers the picture there.
+      // missed that picture, and the grounds were never swapped in, unless OFF_PICTURE records it.
       const off = OFF_PICTURE[`${name} › ${id}`];
       const bare = reads.some((read) => !read.over);
       if (id.endsWith('.pause') && bare && off === undefined) found.push(`${name} › ${id}: no picture under it to swap`);
