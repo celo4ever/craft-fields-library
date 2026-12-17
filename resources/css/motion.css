@@ -23,9 +23,10 @@
   animation-play-state: paused;
 }
 
-/* With the scroll: the motion's progress follows its element across the screen (from its top at the viewport's bottom to
-   its bottom at the viewport's top) and back, linear as a scrub is (the motion standard's §3), at once and once, its ends
-   held. Outside a layer, so it wins over the animation shorthand of the motion's utility; a visitor who asks for reduced
+/* With the scroll: the motion's progress follows its element across the screen and back (from its top at the bottom
+   of the scrollport to its bottom at its top, the scrollport less its scroll padding, which is a sticky header's height:
+   view()'s inset auto, resources/runtime/nav.js), linear as a scrub is (the motion standard's §3), at once and once, its
+   ends held. Outside a layer, so it wins over the animation shorthand of the motion's utility; a visitor who asks for reduced
    motion still gets none, since that utility plays only without it. A browser without scroll-driven animations shows the
    element still, rather than playing the motion on a clock. */
 @supports (animation-timeline: view()) {
