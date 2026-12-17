@@ -70,6 +70,22 @@ fi
 if [ -n "$(git -C "$fixture/docs/internal" status --porcelain 2>/dev/null)" ]; then
   echo "The fixture site's notes have uncommitted changes: the seed reads their fixtures." >&2; exit 65
 fi
+# The fixture's other two checkouts are the ones tests/e2e/fixture.json declares: the site's commit, whose config the
+# site-tier specs need (its tree always holds the seed's changes), and the notes' fixtures/ tree, which the seed and the
+# specs read (their records move every day). A plugin change that moves private fixtures moves the notes pin with it.
+pins="$(python3 -c 'import json, sys; p = json.load(open(sys.argv[1])); print(p["site"], p["notes"]["commit"], p["notes"]["fixtures"])' "$e2e/fixture.json" 2>/dev/null)" \
+  || { echo "tests/e2e/fixture.json declares no site commit or notes pin." >&2; exit 65; }
+read -r site_pin notes_pin fixtures_pin <<<"$pins"
+if [ "$(git -C "$site_root" rev-parse HEAD 2>/dev/null)" != "$site_pin" ]; then
+  echo "The fixture site is not at the commit tests/e2e/fixture.json pins: git -C $site_root checkout --detach $site_pin" >&2; exit 65
+fi
+notes="$fixture/docs/internal"
+if git -C "$notes" cat-file -e "$notes_pin^{commit}" 2>/dev/null && [ "$(git -C "$notes" rev-parse "$notes_pin:fixtures" 2>/dev/null)" != "$fixtures_pin" ]; then
+  echo "tests/e2e/fixture.json's notes commit $notes_pin does not hold the fixtures tree it declares." >&2; exit 65
+fi
+if [ "$(git -C "$notes" rev-parse HEAD:fixtures 2>/dev/null)" != "$fixtures_pin" ]; then
+  echo "The fixture site's notes do not hold the fixtures tests/e2e/fixture.json pins: git -C $notes fetch && git -C $notes checkout --detach $notes_pin" >&2; exit 65
+fi
 # Through Mutagen, the burst of writes the suite causes (Craft's caches, compiled templates and logs) jams its staging,
 # and Twig then fails to write a compiled template: those paths stay out of the sync (README, «Setting up
 # fields-library-e2e once»).

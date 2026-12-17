@@ -43,17 +43,21 @@ function fl_rs_remove(string $path): void
 }
 
 // Pre:  $power is pmset's power source ('AC Power', 'Battery Power'), or null for a host without pmset; $lowPower
-//       is its lowpowermode; $resets says whether the reset succeeds
-// Post: returns the tree's paths (root, plugin, site, sites, bin, outputs, reports) and the plugin's commit (sha): the plugin a
-//       git repository at one commit holding release-suite.sh, a reset-fixture-site.sh that exits 0 when $resets
-//       else 1, a seed that exits 0, a db.sh that appends its FL_E2E_SITE_ROOT and argument to db-calls, specs S-read,
-//       S-write-thing and P-performance, and engines.json listing
-//       S-read; the site its clone with the vendor link and a DDEV name; bin the PATH, with a pmset stub that prints
-//       $power and $lowPower unless $power is null, a route stub unless $route is false, which answers `-n monitor`
-//       with an address removed from en0 at 18:17:02 and a host route deleted at 18:17:03 and then sleeps until
-//       killed, a docker stub that prints one idle PHP-FPM worker, and an npx stub that appends FL_E2E_OUTPUT to outputs and writes
-//       reports/<step>.json as the step's report, else a report of no test, and prints reports/<step>.log when there is one
-function fl_rs_tree(?string $power, int $lowPower = 0, bool $resets = false, bool $route = true): array
+//       is its lowpowermode; $resets says whether the reset succeeds; $declaredFixtures, when given, is the notes'
+//       fixtures tree fixture.json declares in place of the pinned commit's own
+// Post: returns the tree's paths (root, plugin, site, sites, bin, outputs, reports, notes), the plugin's commit (sha),
+//       the site's and the notes' (siteSha, notesSha) and the closure that commits a folder (commit): the site a git
+//       repository at one commit (a DDEV name and a tracked config file), the notes one at one commit (a fixture and a
+//       record), the plugin a git repository at one commit holding release-suite.sh, fixture.json pinning both, a
+//       reset-fixture-site.sh that exits 0 when $resets else 1, a seed that exits 0, a db.sh that appends its
+//       FL_E2E_SITE_ROOT and argument to db-calls, specs S-read, S-write-thing and P-performance, and engines.json
+//       listing S-read; the site's plugin its clone, with the notes cloned in its docs/internal and the vendor link;
+//       bin the PATH, with a pmset stub that prints $power and $lowPower unless $power is null, a route stub unless
+//       $route is false, which answers `-n monitor` with an address removed from en0 at 18:17:02 and a host route
+//       deleted at 18:17:03 and then sleeps until killed, a docker stub that prints one idle PHP-FPM worker, and an npx
+//       stub that appends FL_E2E_OUTPUT to outputs and writes reports/<step>.json as the step's report, else a report
+//       of no test, and prints reports/<step>.log when there is one
+function fl_rs_tree(?string $power, int $lowPower = 0, bool $resets = false, bool $route = true, ?string $declaredFixtures = null): array
 {
     $root = sys_get_temp_dir() . '/fl-release-suite-' . bin2hex(random_bytes(6));
     $plugin = "{$root}/plugin";
@@ -82,15 +86,40 @@ function fl_rs_tree(?string $power, int $lowPower = 0, bool $resets = false, boo
     }
     file_put_contents("{$plugin}/tests/e2e/engines.json", "{\"crossEngine\": [{\"file\": \"S-read.spec.ts\"}]}\n");
     $git = ['git', '-c', 'user.name=Release Suite Test', '-c', 'user.email=test@example.invalid', '-c', 'core.hooksPath=/dev/null', '-c', 'commit.gpgsign=false'];
-    foreach ([['init', '-q'], ['add', '-A'], ['commit', '-q', '-m', 'the suite under test']] as $step) {
-        [$code, , $err] = fl_rs_run([...$git, ...$step], $plugin);
-        expect($code)->toBe(0, $err);
-    }
+    $commit = function (string $dir, string $message) use ($git): string {
+        foreach ([['add', '-A'], ['commit', '-q', '-m', $message]] as $step) {
+            [$code, , $err] = fl_rs_run([...$git, ...$step], $dir);
+            expect($code)->toBe(0, $err);
+        }
+
+        return trim(fl_rs_run(['git', 'rev-parse', 'HEAD'], $dir)[1]);
+    };
+    // The site and the notes the plugin's fixture.json pins: a site commit with a DDEV name and a tracked config file,
+    // and a notes commit with a fixture and a record.
+    mkdir("{$site}/config", 0777, true);
+    file_put_contents("{$site}/.ddev/config.yaml", "name: fake\n");
+    file_put_contents("{$site}/config/project.yaml", "dateModified: 1\n");
+    file_put_contents("{$site}/.gitignore", "/plugins/\n/vendor/\n");
+    fl_rs_run([...$git, 'init', '-q'], $site);
+    $siteSha = $commit($site, 'the fixture site');
+    $notesOrigin = "{$root}/notes";
+    mkdir("{$notesOrigin}/fixtures/figma", 0777, true);
+    mkdir("{$notesOrigin}/records");
+    file_put_contents("{$notesOrigin}/fixtures/figma/area.json", "{}\n");
+    file_put_contents("{$notesOrigin}/records/ROADMAP.md", "the roadmap\n");
+    fl_rs_run([...$git, 'init', '-q'], $notesOrigin);
+    $notesSha = $commit($notesOrigin, 'the notes');
+    $fixturesTree = trim(fl_rs_run(['git', 'rev-parse', 'HEAD:fixtures'], $notesOrigin)[1]);
+    file_put_contents("{$plugin}/tests/e2e/fixture.json", json_encode(['site' => $siteSha, 'notes' => ['commit' => $notesSha, 'fixtures' => $declaredFixtures ?? $fixturesTree]]) . "\n");
+    file_put_contents("{$plugin}/.gitignore", "/docs/internal/\n");
+    fl_rs_run([...$git, 'init', '-q'], $plugin);
+    $commit($plugin, 'the suite under test');
     [, $sha] = fl_rs_run(['git', 'rev-parse', 'HEAD'], $plugin);
     [$code, , $err] = fl_rs_run(['git', 'clone', '-q', $plugin, "{$site}/plugins/fields-library"], $root);
     expect($code)->toBe(0, $err);
     symlink("{$site}/plugins/fields-library", "{$site}/vendor/celo4ever/craft-fields-library");
-    file_put_contents("{$site}/.ddev/config.yaml", "name: fake\n");
+    [$code, , $err] = fl_rs_run(['git', 'clone', '-q', $notesOrigin, "{$site}/plugins/fields-library/docs/internal"], $root);
+    expect($code)->toBe(0, $err);
 
     foreach (FL_RS_COMMANDS as $command) {
         [$code, $path] = fl_rs_run(['/bin/sh', '-c', 'command -v ' . $command], $root);
@@ -126,7 +155,8 @@ function fl_rs_tree(?string $power, int $lowPower = 0, bool $resets = false, boo
         SH);
     chmod("{$bin}/npx", 0755);
 
-    return ['root' => $root, 'plugin' => $plugin, 'site' => $site, 'sites' => "{$root}/sites", 'bin' => $bin, 'outputs' => "{$root}/outputs", 'reports' => "{$root}/reports", 'sha' => trim($sha)];
+    return ['root' => $root, 'plugin' => $plugin, 'site' => $site, 'sites' => "{$root}/sites", 'bin' => $bin, 'outputs' => "{$root}/outputs", 'reports' => "{$root}/reports", 'sha' => trim($sha),
+        'notes' => "{$site}/plugins/fields-library/docs/internal", 'siteSha' => $siteSha, 'notesSha' => $notesSha, 'commit' => $commit];
 }
 
 // Pre:  $tree is fl_rs_tree()'s
@@ -314,4 +344,56 @@ it('runs where route is missing, its network not logged', function () {
         ->and($record)->toHaveKey('network')
         ->and($record['network'])->toBeNull()
         ->and($out)->toContain("network, not a gate: not logged\n");
+});
+
+// The fixture's site and notes are the ones tests/e2e/fixture.json pins: a run refuses either elsewhere before it makes a
+// run folder, prints the checkout that fixes it, and moves neither itself.
+it('refuses a fixture site at another commit than fixture.json pins, and makes no run folder', function () {
+    $this->tree = fl_rs_tree('AC Power');
+    file_put_contents("{$this->tree['site']}/config/project.yaml", "dateModified: 2\n");
+    ($this->tree['commit'])($this->tree['site'], 'a later site commit');
+
+    [$code, $err] = fl_rs_suite($this->tree);
+
+    expect($code)->toBe(65)
+        ->and($err)->toContain("The fixture site is not at the commit tests/e2e/fixture.json pins: git -C {$this->tree['site']} checkout --detach {$this->tree['siteSha']}")
+        ->and(glob("{$this->tree['sites']}/browser-*"))->toBe([]);
+});
+
+it('refuses notes whose fixtures tree is not the pinned one, or whose fixtures have uncommitted changes', function (bool $commit) {
+    $this->tree = fl_rs_tree('AC Power');
+    file_put_contents("{$this->tree['notes']}/fixtures/figma/area.json", "{\"changed\": true}\n");
+    if ($commit) {
+        ($this->tree['commit'])($this->tree['notes'], 'a fixture changed');
+    }
+
+    [$code, $err] = fl_rs_suite($this->tree);
+
+    expect($code)->toBe(65)
+        ->and($err)->toContain($commit
+            ? "The fixture site's notes do not hold the fixtures tests/e2e/fixture.json pins: git -C {$this->tree['notes']} fetch && git -C {$this->tree['notes']} checkout --detach {$this->tree['notesSha']}"
+            : "The fixture site's notes have uncommitted changes")
+        ->and(glob("{$this->tree['sites']}/browser-*"))->toBe([]);
+})->with(['a commit that changes them' => true, 'an uncommitted change' => false]);
+
+it('refuses a fixture.json whose notes commit does not hold the fixtures tree it declares', function () {
+    $this->tree = fl_rs_tree('AC Power', declaredFixtures: str_repeat('0', 40));
+
+    [$code, $err] = fl_rs_suite($this->tree);
+
+    expect($code)->toBe(65)
+        ->and($err)->toContain("tests/e2e/fixture.json's notes commit {$this->tree['notesSha']} does not hold the fixtures tree it declares.");
+});
+
+it('runs on notes whose records moved past the pin and a site whose tree holds the seed\'s changes', function () {
+    $this->tree = fl_rs_tree('AC Power');
+    file_put_contents("{$this->tree['notes']}/records/ROADMAP.md", "the roadmap, a day later\n");
+    ($this->tree['commit'])($this->tree['notes'], 'a record moved');
+    file_put_contents("{$this->tree['site']}/config/project.yaml", "dateModified: 3\n");
+
+    [$code, $err] = fl_rs_suite($this->tree);
+
+    expect($code)->toBe(70)
+        ->and($err)->toContain('The reset failed')
+        ->and(glob("{$this->tree['sites']}/browser-{$this->tree['sha']}/*-gate"))->toHaveCount(1);
 });

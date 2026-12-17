@@ -48,8 +48,14 @@ function fl_sf_commit(string $repo, array $files): string
     return trim(fl_sf_run(['git', 'rev-parse', 'HEAD'], $repo)[1]);
 }
 
+// The fixture's site commit and notes the stub's fixture.json pins.
+const FL_SF_SITE = '1111111111111111111111111111111111111111';
+const FL_SF_NOTES = '2222222222222222222222222222222222222222';
+const FL_SF_FIXTURES = '3333333333333333333333333333333333333333';
+
 // Pre:  none
-// Post: returns a git repository at one commit holding specs-for.mjs, the small map, engines.json and the specs
+// Post: returns a git repository at one commit holding specs-for.mjs, the small map, engines.json, the specs and
+//       fixture.json pinning FL_SF_SITE and FL_SF_NOTES's FL_SF_FIXTURES
 function fl_sf_repo(): string
 {
     $repo = sys_get_temp_dir() . '/fl-specs-for-' . bin2hex(random_bytes(6));
@@ -83,6 +89,7 @@ function fl_sf_repo(): string
         'tests/e2e/surfaces.json' => json_encode($map, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
         'tests/e2e/engines.json' => json_encode(['crossEngine' => [['file' => 'S-tabs.spec.ts', 'why' => 'tabs']]]),
         'tests/e2e/scripts/seed-fixture-site.sh' => "exit 0\n",
+        'tests/e2e/fixture.json' => json_encode(['site' => FL_SF_SITE, 'notes' => ['commit' => FL_SF_NOTES, 'fixtures' => FL_SF_FIXTURES]]),
         'README.md' => "the plugin\n",
         'src/frame/frame.twig' => "<body></body>\n",
         'src/components/tabs/default.twig' => "<div></div>\n",
@@ -109,9 +116,10 @@ function fl_sf_select(string $repo, string $base, string $head): array
 }
 
 // Pre:  $runs maps a spec file to the engines and the status ('expected', 'unexpected', 'flaky') each ran with;
-//       $sha is the commit both checkouts held, $dirty whether a tracked file differed
+//       $sha is the commit both checkouts held, $dirty whether a tracked file differed; $fixture overrides the
+//       fixture's site and notes the run recorded, the pinned ones by default
 // Post: returns a Playwright JSON report of those runs, with the commits the run recorded (playwright.config.ts)
-function fl_sf_report(array $runs, string $sha, bool $dirty = false): string
+function fl_sf_report(array $runs, string $sha, bool $dirty = false, array $fixture = []): string
 {
     $suites = [];
     foreach ($runs as $file => $engines) {
@@ -123,7 +131,9 @@ function fl_sf_report(array $runs, string $sha, bool $dirty = false): string
     }
     $checkout = ['sha' => $sha, 'dirty' => $dirty];
 
-    return (string) json_encode(['config' => ['metadata' => ['specsSha' => $checkout, 'siteSha' => $checkout]], 'suites' => $suites]);
+    $metadata = ['specsSha' => $checkout, 'siteSha' => $checkout, 'fixtureSite' => FL_SF_SITE, 'fixtureNotes' => ['sha' => FL_SF_NOTES, 'fixtures' => FL_SF_FIXTURES, 'dirty' => false]];
+
+    return (string) json_encode(['config' => ['metadata' => array_replace($metadata, $fixture)], 'suites' => $suites]);
 }
 
 // Pre:  $repo is fl_sf_repo()'s; $files maps a run folder's file name to its content, written in this order, each a
@@ -236,7 +246,8 @@ it('refuses a run with a flaky or failed test, a missing engine, a rerun or unco
     'a failed test' => [['S-tabs.spec.ts' => ['chromium' => 'expected', 'firefox' => 'unexpected', 'webkit' => 'expected'], 'V-all.spec.ts' => ['chromium' => 'expected']], 'read-chromium.json', false, 'refused: firefox: 1 failed'],
     'a missing engine' => [['S-tabs.spec.ts' => ['chromium' => 'expected'], 'V-all.spec.ts' => ['chromium' => 'expected']], 'read-chromium.json', false, 'refused: S-tabs.spec.ts did not run in firefox, webkit'],
     'a missing spec' => [['S-tabs.spec.ts' => ['chromium' => 'expected', 'firefox' => 'expected', 'webkit' => 'expected']], 'read-chromium.json', false, 'refused: V-all.spec.ts did not run in chromium'],
-    'a rerun' => [['S-tabs.spec.ts' => ['chromium' => 'expected', 'firefox' => 'expected', 'webkit' => 'expected'], 'V-all.spec.ts' => ['chromium' => 'expected']], 'read-again-chromium.json', false, 'failed its first run and passed again'],
+    'a rerun that passed' => [['S-tabs.spec.ts' => ['chromium' => 'expected', 'firefox' => 'expected', 'webkit' => 'expected'], 'V-all.spec.ts' => ['chromium' => 'expected']], 'read-again-chromium.json', false, 'refused: a spec failed its first run and was run again (read-again-chromium.json)'],
+    'a rerun that failed again' => [['S-tabs.spec.ts' => ['chromium' => 'unexpected', 'firefox' => 'expected', 'webkit' => 'expected'], 'V-all.spec.ts' => ['chromium' => 'expected']], 'read-again-chromium.json', false, 'refused: a spec failed its first run and was run again (read-again-chromium.json)'],
     'uncommitted changes' => [['S-tabs.spec.ts' => ['chromium' => 'expected', 'firefox' => 'expected', 'webkit' => 'expected'], 'V-all.spec.ts' => ['chromium' => 'expected']], 'read-chromium.json', true, "refused: specsSha's checkout had uncommitted changes"],
 ]);
 
@@ -301,6 +312,84 @@ it('takes a reseeded selection only from a fixture reset and seeded at the head 
         [$seeded, $out] = fl_sf_proof($repo, $base, $head, ['seed.sha' => "{$head}\n", 'reset.log' => '', 'seed.log' => '', 'read-chromium.json' => $report]);
         expect($seeded)->toBe(0, $out)
             ->and($out)->toContain('selection: 1 spec files, on a fixture seeded at the head');
+    } finally {
+        fl_sf_remove($repo);
+    }
+});
+
+it('refuses a run whose fixture site or notes were not the head\'s pins, or whose reports record neither', function (array $fixture, string $refusal) {
+    $repo = fl_sf_repo();
+    try {
+        $base = trim(fl_sf_run(['git', 'rev-parse', 'HEAD'], $repo)[1]);
+        $head = fl_sf_commit($repo, ['src/components/tabs/default.twig' => "<div role=\"tablist\"></div>\n"]);
+        $runs = ['S-tabs.spec.ts' => ['chromium' => 'expected', 'firefox' => 'expected', 'webkit' => 'expected'], 'V-all.spec.ts' => ['chromium' => 'expected']];
+        [$code, $out] = fl_sf_proof($repo, $base, $head, ['read-chromium.json' => fl_sf_report($runs, $head, false, $fixture)]);
+
+        expect($code)->toBe(1, $out)
+            ->and($out)->toContain($refusal);
+    } finally {
+        fl_sf_remove($repo);
+    }
+})->with([
+    'another site commit' => [['fixtureSite' => str_repeat('4', 40)], 'refused: the fixture site ran at 4444444, not at the 1111111 tests/e2e/fixture.json pins'],
+    'another fixtures tree' => [['fixtureNotes' => ['sha' => str_repeat('5', 40), 'fixtures' => str_repeat('6', 40), 'dirty' => false]], "refused: the notes' fixtures/ tree 6666666 is not the 3333333 tests/e2e/fixture.json pins"],
+    'uncommitted fixtures' => [['fixtureNotes' => ['sha' => FL_SF_NOTES, 'fixtures' => FL_SF_FIXTURES, 'dirty' => true]], "refused: the notes' fixtures/ had uncommitted changes"],
+    'no record of them' => [['fixtureSite' => null, 'fixtureNotes' => null], 'refused: the reports do not record one fixture site commit: null'],
+]);
+
+it('takes a run at another notes commit whose fixtures tree is the pinned one', function () {
+    $repo = fl_sf_repo();
+    try {
+        $base = trim(fl_sf_run(['git', 'rev-parse', 'HEAD'], $repo)[1]);
+        $head = fl_sf_commit($repo, ['src/components/tabs/default.twig' => "<div role=\"tablist\"></div>\n"]);
+        $runs = ['S-tabs.spec.ts' => ['chromium' => 'expected', 'firefox' => 'expected', 'webkit' => 'expected'], 'V-all.spec.ts' => ['chromium' => 'expected']];
+        $later = ['fixtureNotes' => ['sha' => str_repeat('7', 40), 'fixtures' => FL_SF_FIXTURES, 'dirty' => false]];
+        [$code, $out] = fl_sf_proof($repo, $base, $head, ['read-chromium.json' => fl_sf_report($runs, $head, false, $later)]);
+
+        expect($code)->toBe(0, $out)
+            ->and($out)->toContain('fixtureSite: ' . FL_SF_SITE)
+            ->and($out)->toContain('fixtureNotes: ' . str_repeat('7', 40) . ', fixtures/ ' . FL_SF_FIXTURES);
+    } finally {
+        fl_sf_remove($repo);
+    }
+});
+
+it('finds a file a spec reads through a relative path, and holds it to the inert rule', function () {
+    $repo = fl_sf_repo();
+    try {
+        fl_sf_commit($repo, [
+            'tests/perf/budgets.json' => "{}\n",
+            'tests/e2e/specs/S-hero.spec.ts' => "const budgets = readFileSync(resolve(here, '../../perf/budgets.json'), 'utf8');\nconst up = resolve(here, '../..');\n",
+        ]);
+        $map = json_decode((string) file_get_contents("{$repo}/tests/e2e/surfaces.json"), true);
+        $map['inert'][] = ['path' => 'tests/perf/**', 'why' => 'Vitest'];
+        fl_sf_commit($repo, ['tests/e2e/surfaces.json' => json_encode($map, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)]);
+        [, $out, $err] = fl_sf_run(['node', 'tests/e2e/scripts/specs-for.mjs', '--lint'], $repo);
+
+        expect($out . $err)->toContain('tests/e2e/specs/S-hero.spec.ts names tests/perf/budgets.json, which is inert')
+            ->and($out . $err)->not->toContain('names tests/e2e/');
+    } finally {
+        fl_sf_remove($repo);
+    }
+});
+
+it('selects P-performance, in this repository\'s map, for a change to the performance budgets alone', function () {
+    $repo = fl_sf_repo();
+    try {
+        $files = [
+            'tests/e2e/surfaces.json' => (string) file_get_contents(__DIR__ . '/e2e/surfaces.json'),
+            'tests/e2e/engines.json' => (string) file_get_contents(__DIR__ . '/e2e/engines.json'),
+            'tests/perf/budgets.json' => "{\"pages\": {}}\n",
+        ];
+        foreach (glob(__DIR__ . '/e2e/specs/*.spec.ts') ?: [] as $spec) {
+            $files['tests/e2e/specs/' . basename($spec)] = "// a stub\n";
+        }
+        $base = fl_sf_commit($repo, $files);
+        $head = fl_sf_commit($repo, ['tests/perf/budgets.json' => "{\"pages\": {\"/fixture-kit\": {\"queries\": 166}}}\n"]);
+        $selection = fl_sf_select($repo, $base, $head);
+
+        expect($selection['full'])->toBeFalse()
+            ->and(array_column($selection['specs'], 'file'))->toBe(['P-performance.spec.ts']);
     } finally {
         fl_sf_remove($repo);
     }

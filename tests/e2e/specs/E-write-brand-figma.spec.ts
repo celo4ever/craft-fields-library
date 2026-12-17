@@ -1,7 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { expect, test } from '../test';
 import { siteRoot } from '../site';
 
@@ -14,8 +13,6 @@ import { siteRoot } from '../site';
 
 test.describe.configure({ mode: 'serial' });
 
-const here = dirname(fileURLToPath(import.meta.url));
-const plugin = resolve(here, '../../..');
 const WORK = 'storage/fields-library/brand-figma';
 const EXPORT = 'fields-library/figma/foundations.json';
 const COLOR = 'accent-accent-1';
@@ -57,7 +54,8 @@ test.beforeAll(() => {
   writeInSite(`${WORK}/.keep`, '');
   craft('brand/save', `${WORK}/saved.json`);
   exportBefore = readInSite(EXPORT);
-  const area = JSON.parse(readFileSync(resolve(plugin, 'docs/internal/fixtures/figma/foundations-area.json'), 'utf8')) as { variables: Array<{ name: string; values: Record<string, unknown> }> };
+  // The file the seed loaded the Brand from: the fixture's notes, at the fixtures tree fixture.json pins.
+  const area = JSON.parse(readFileSync(join(siteRoot, 'plugins/fields-library/docs/internal/fixtures/figma/foundations-area.json'), 'utf8')) as { variables: Array<{ name: string; values: Record<string, unknown> }> };
   const accent = area.variables.find((v) => v.name === 'Accent/Accent 1');
   expect(accent, 'Area\'s export has Accent/Accent 1').toBeDefined();
   for (const mode of Object.keys(accent!.values)) {

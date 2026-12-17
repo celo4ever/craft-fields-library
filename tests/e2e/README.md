@@ -66,19 +66,34 @@ where the specs run.
 A seed proves itself only from nothing: a file or row an earlier run left can make a spec pass for the wrong
 reason. `FL_E2E_SITE_ROOT=/path/to/fields-library-e2e scripts/reset-fixture-site.sh` takes the site back to a fresh
 install of its checkout (the seed's files, tracked and untracked, its uploads and its database gone; it refuses
-a DDEV project not named `<site>-e2e`), then seed it again. Take the site's checkout to the reference site's
-`main` first (`git -C /path/to/fields-library-e2e merge --ff-only origin/main`), so the suite runs against the site
-everyone works on, and run the read-only suite twice from clean before trusting a change to the seed.
-A new shipped preset reaches the fixture through the site's Project Config, not the plugin's files: the fresh
-install applies the site checkout's `config/project` and runs no `presets/install`. Before the reset, take the site
-checkout to the site commit that installed the preset (`git -C /path/to/fields-library-e2e checkout -- config
-fields-library src`, then `checkout --detach <that branch>`), or the seed fails where it asks for it (2026-11-26).
+a DDEV project not named `<site>-e2e`), then seed it again. Run the read-only suite twice from clean before trusting
+a change to the seed.
+
+**The fixture's three checkouts.** A run reads three commits, and each is declared:
+- the plugin is the candidate (`release-suite.sh` refuses its worktree at another commit);
+- the site is the fields-library-web commit `fixture.json`'s `site` pins;
+- the notes, at `plugins/fields-library/docs/internal`, hold the `fixtures/` tree `fixture.json`'s `notes` pins (its
+  `commit` and that commit's `fixtures` tree, `git rev-parse <commit>:fixtures`).
+
+`release-suite.sh` refuses a site at another commit, or notes whose `fixtures/` tree is not the pinned one or has
+uncommitted changes. `bin/figma-bench` refuses those notes too. Each prints the checkout that fixes it and moves none
+itself. The site's tree always holds the seed's changes, so only its commit is compared; the notes' records move
+every day, so only their `fixtures/` tree is. Every report records the three (its config's metadata), and `specs-for
+--proof` holds them to the head's pins. A change that needs another site commit (a new shipped preset, which the
+fresh install takes from the site's `config/project`, 2026-11-26) or private fixtures on a notes branch moves the pin
+in its own pull request, beside its code: a harness change, proved by a full run. Its notes branch is fast-forwarded
+into the notes' `main` once it merges, so the pinned commit stays reachable from it. Take the checkouts to the pins
+with `git -C /path/to/fields-library-e2e checkout -- config fields-library src && git -C /path/to/fields-library-e2e
+checkout --detach <site>` and `git -C /path/to/fields-library-e2e/plugins/fields-library/docs/internal fetch && …
+checkout --detach <notes commit>`.
 
 ## Setting up `fields-library-e2e` once
 
-1. `git worktree add ../fields-library-e2e main` (from fields-library-web), then `git worktree add --detach
-   ../fields-library-e2e/plugins/fields-library main` (from this plugin's own repo — its `main` is already checked
-   out in fields-library-web, so this one must be detached).
+1. `git worktree add --detach ../fields-library-e2e <fixture.json's site>` (from fields-library-web), then `git worktree
+   add --detach ../fields-library-e2e/plugins/fields-library main` (from this plugin's own repo — its `main` is already
+   checked out in fields-library-web, so this one must be detached), then `git worktree add --detach
+   ../fields-library-e2e/plugins/fields-library/docs/internal <fixture.json's notes commit>` (from the makers' notes
+   clone): the seed, the specs and the bench read the private fixtures there.
 2. A `.ddev/config.yaml` with a different `name:` (`fields-library-e2e`); `ddev start`. With Mutagen (DDEV's default on
    macOS), take `.ddev/mutagen/mutagen.yml` over (delete its `#ddev-generated` line) and add to its ignored paths
    `/storage/runtime`, `/storage/logs`, `/storage/config-deltas`, `/storage/backups`, `/web/cpresources`,
