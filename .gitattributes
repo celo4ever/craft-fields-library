@@ -27,6 +27,7 @@
 /bin/test-sites-sites.php export-ignore
 /bin/test-sites.json export-ignore
 /bin/upgrade-replay export-ignore
+/bin/upgrade-replay-media-ring.php export-ignore
 /phpunit.xml export-ignore
 /schemas/manifests.json export-ignore
 /scripts/ export-ignore
