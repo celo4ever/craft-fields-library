@@ -33,6 +33,10 @@ if [ -n "$prefill" ] && [ -n "$save" ]; then
   echo "$usage" >&2
   exit 64
 fi
+if [ -s "$HOME/.nvm/nvm.sh" ]; then
+  # shellcheck disable=SC1091
+  . "$HOME/.nvm/nvm.sh" >/dev/null 2>&1 && nvm use 26 >/dev/null 2>&1 || true
+fi
 plugin="$(cd "$(dirname "$0")/.." && pwd)"
 site="$(cd "$plugin/../.." && pwd)"
 fixtures="$plugin/tests/fixtures/figma"
@@ -42,13 +46,18 @@ kits="$plugin/docs/internal/fixtures/figma"
 # measured on other fixtures says nothing about this checkout's. The fix is printed; the bench never moves a checkout.
 notes="$plugin/docs/internal"
 if [ -d "$notes" ]; then
-  pin() { node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).notes[process.argv[2]])' "$plugin/tests/e2e/fixture.json" "$1"; }
-  if [ -n "$(git -C "$notes" status --porcelain -- fixtures)" ]; then
-    echo "figma-bench: the notes' fixtures/ have uncommitted changes. The bench measures the committed tree tests/e2e/fixture.json pins: commit them on a notes branch and move the pin to it." >&2
+  pin="$(node -e 'const n = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).notes ?? {}; process.stdout.write(n.commit && n.fixtures ? `${n.commit} ${n.fixtures}` : "")' "$plugin/tests/e2e/fixture.json" 2>/dev/null || true)"
+  if [ -z "$pin" ]; then
+    echo "figma-bench: tests/e2e/fixture.json has no notes pin (notes.commit and notes.fixtures)." >&2
     exit 65
   fi
-  if [ "$(git -C "$notes" rev-parse HEAD:fixtures 2>/dev/null)" != "$(pin fixtures)" ]; then
-    echo "figma-bench: the notes do not hold the fixtures tests/e2e/fixture.json pins: git -C $notes fetch && git -C $notes checkout --detach $(pin commit)" >&2
+  notes_commit="${pin% *}"
+  if [ -n "$(git -C "$notes" status --porcelain -- fixtures)" ]; then
+    echo "figma-bench: the notes' fixtures/ have uncommitted changes. The bench measures the committed tree tests/e2e/fixture.json pins: commit them on a notes branch and move the pin to it, or discard them." >&2
+    exit 65
+  fi
+  if [ "$(git -C "$notes" rev-parse HEAD:fixtures 2>/dev/null)" != "${pin#* }" ]; then
+    echo "figma-bench: the notes do not hold the fixtures tests/e2e/fixture.json pins: git -C $notes fetch && git -C $notes checkout --detach $notes_commit" >&2
     exit 65
   fi
   echo "The private fixtures: notes at $(git -C "$notes" rev-parse --short HEAD), the fixtures/ tree tests/e2e/fixture.json pins."
@@ -56,10 +65,6 @@ else
   echo "No notes clone at docs/internal: the bench measures the public fixtures only."
 fi
 bench="$site/storage/fields-library/figma/_bench"
-if [ -s "$HOME/.nvm/nvm.sh" ]; then
-  # shellcheck disable=SC1091
-  . "$HOME/.nvm/nvm.sh" >/dev/null 2>&1 && nvm use 26 >/dev/null 2>&1 || true
-fi
 # The workspaces are regenerated: one left by a fixture that is gone would still be reported.
 rm -rf "$bench" && mkdir -p "$bench"
 # Pre:  $1 is a file name under the fixtures (a system's Brand, map or presets file)
