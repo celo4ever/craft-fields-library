@@ -896,7 +896,10 @@ test('every media control of every shipped preset draws a ring that holds on any
   await test.info().attach('ring shares', { body: JSON.stringify(shares), contentType: 'application/json' });
   expect(found).toEqual([]);
   // A known fault, or a faded picture, is read where it is recorded, or its entry would pass unread.
-  expect([...Object.keys(KNOWN), ...Object.keys(FADED)].filter((where) => !reached.has(where))).toEqual([]);
+  expect(recordedFor(manifests, mediaNodes).filter((where) => !reached.has(where))).toEqual([]);
+  // Every entry is a media control's or a styled control's, which the test below reads: none outlives its control.
+  const recorded = [...recordedFor(manifests, mediaNodes), ...recordedFor(manifests, styledNodes)];
+  expect([...Object.keys(KNOWN), ...Object.keys(FADED)].filter((where) => !recorded.includes(where))).toEqual([]);
   // Each component with a video or carousel control had one measured, and each kind of control was calibrated over a
   // picture: a measure that never ran passes nothing.
   const kinds = [...new Set(presets.filter((p) => mediaNodes(p, manifests).some((id) => !id.endsWith('animation.pause'))).map((p) => p.component))].sort();
@@ -905,9 +908,23 @@ test('every media control of every shipped preset draws a ring that holds on any
   expect([...overPictures].filter((id) => !calibrated.has(id)), 'each kind of control over a picture, calibrated over one').toEqual([]);
 });
 
-// The styled controls over a picture of the shipped presets when Focus over an image shipped, each button after the
-// first included: the count a walk that reaches them gives.
+// The styled controls with a picture under their ring in the shipped presets when Focus over an image shipped, each
+// button after the first included: the count a walk that reaches them gives.
 const STYLED_OVER_PICTURES = 0;
+
+/**
+ * @pre manifests are that plugin's exported manifests; nodesOf picks a preset's nodes (mediaNodes(), styledNodes()).
+ * @post Returns the KNOWN and FADED entries whose control is one of the nodes nodesOf picks: the entries a test over
+ *       those nodes must reach.
+ */
+function recordedFor(manifests: Manifests, nodesOf: (preset: Shipped, manifests: Manifests) => string[]): string[] {
+  const presets = new Map(shipped().map((p) => [`${p.component}/${p.handle}`, p]));
+  return [...Object.keys(KNOWN), ...Object.keys(FADED)].filter((where) => {
+    const [name, id] = where.split(' › ');
+    const preset = presets.get(name);
+    return preset !== undefined && nodesOf(preset, manifests).includes(id.replace(/#\d+$/, ''));
+  });
+}
 
 test('every button and link a shipped preset puts over a picture draws the media ring there, a button after the first too: six grounds, where the single-ink rings fail', async ({ page, browserName }) => {
   test.setTimeout(1_800_000);
@@ -918,7 +935,8 @@ test('every button and link a shipped preset puts over a picture draws the media
   const photo = `data:image/jpeg;base64,${readFileSync(new URL('../fixtures/sample-photo.jpg', import.meta.url)).toString('base64')}`;
   const key = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
   const found: string[] = [];
-  const measured: string[] = [];
+  const overPictures: string[] = [];
+  const reached = new Set<string>();
   const calibrated = new Set<string>();
   for (const preset of presets) {
     const name = `${preset.component}/${preset.handle}`;
@@ -932,35 +950,45 @@ test('every button and link a shipped preset puts over a picture draws the media
       await expect(rotation).toHaveAttribute('data-fl-paused', '');
     }
     for (const id of marked) {
-      const over = await page.evaluate((id) => {
+      const where = `${name} › ${id}`;
+      const inMark = await page.evaluate((id) => {
         document.querySelector('[data-fl-h-focus-media]')?.removeAttribute('data-fl-h-focus-media');
         const el = document.querySelector(`[data-fl-h-focus-id="${CSS.escape(id)}"]`)!;
         el.setAttribute('data-fl-h-focus-media', '');
         return el.closest('[data-fl-media]') !== null;
       }, id);
-      if (!over) continue;
+      // Every styled control is read, marked or not: one with a picture under its ring and no mark around it draws the
+      // Brand's ring over a photo, the fault Focus over an image is for. With no picture under it, one shot.
       const kind = `${preset.component} ${id.replace(/#\d+$/, '')}`;
       const calibrate = calibrated.has(kind) ? [] : Object.keys(CALIBRATION);
-      const reads = await ringsOnGrounds(page, decoder, photo, calibrate, `${name} › ${id}`);
-      // A control inside the mark whose own card paints the ground in front of the picture has none under its ring.
-      if (!reads.some((read) => read.over)) {
-        test.info().annotations.push({ type: 'no picture under it', description: `${name} › ${id}` });
-        continue;
+      const reads = await ringsOnGrounds(page, decoder, photo, calibrate, where);
+      const over = reads.some((read) => read.over);
+      reached.add(where);
+      if (over && !inMark) found.push(`${where}: a picture under its ring, but no Focus over an image mark around it`);
+      if (!over && !inMark) continue;
+      if (over && calibrate.length > 0) calibrated.add(kind);
+      if (over) overPictures.push(where);
+      // Inside the mark with no picture under it (a card that paints its own ground in front of the picture): the
+      // media ring is judged on what it sits on, as the media test judges a control with no picture under it.
+      if (!over) test.info().annotations.push({ type: 'no picture under it', description: where });
+      const known = KNOWN[where];
+      found.push(...mediaFaults(where, reads, known?.side ?? null, FADED[where]?.fails ?? null));
+      if (known !== undefined && knownHolds(reads, known.side)) {
+        test.info().annotations.push({ type: 'known', description: `${where}: the ${known.side} side on every ground: ${known.cause}` });
       }
-      if (calibrate.length > 0) calibrated.add(kind);
-      found.push(...mediaFaults(`${name} › ${id}`, reads));
-      measured.push(`${name} › ${id}`);
       const own = reads.filter((read) => read.ring === 'own');
-      console.log(`${browserName} ${name} › ${id}: ${own.map((read) => `${read.ground} ${read.contrast.ok ? 'holds' : 'FAILS'}`).join(', ')}`);
+      console.log(`${browserName} ${where}: ${own.map((read) => `${read.ground} ${read.contrast.ok ? 'holds' : 'FAILS'}`).join(', ')}${over ? '' : ' (no picture under it)'}`);
     }
   }
   expect(found).toEqual([]);
+  // A known fault, or a faded picture, of a styled control is read where it is recorded.
+  expect(recordedFor(manifests, styledNodes).filter((where) => !reached.has(where))).toEqual([]);
   // A measure that never ran passes nothing: every styled control over a picture, a button after the first among them.
-  expect(measured.length).toBeGreaterThanOrEqual(STYLED_OVER_PICTURES);
-  expect(measured.filter((where) => /#\d+$/.test(where)), 'a button after the first, over a picture').not.toEqual([]);
+  expect(overPictures.length).toBeGreaterThanOrEqual(STYLED_OVER_PICTURES);
+  expect(overPictures.filter((where) => /#\d+$/.test(where)), 'a button after the first, over a picture').not.toEqual([]);
 });
 
-test('a button after the first keeps over a picture the media ring its first style draws, where its own style has no look there, and the accent ring on a plain ground', async ({ page }) => {
+test('a button after the first keeps over a picture the media ring its first style draws, where its own style has no look there, and the accent ring on a plain ground', async ({ page, browserName }) => {
   const hero = shipped().find((p) => p.component === 'hero' && p.handle === 'centered')!;
   await servePreviews(page, [hero], loopVideo(), MEDIA_SAMPLES);
   await page.goto(`${RENDER}hero/centered`, { waitUntil: 'networkidle' });
@@ -968,30 +996,36 @@ test('a button after the first keeps over a picture the media ring its first sty
   await page.evaluate(() => document.querySelectorAll('[data-fl-media] [data-fl-node="button"]').forEach((el, i) => el.setAttribute('data-fl-h-focus-tie', String(i))));
   const buttons = page.locator('[data-fl-h-focus-tie]');
   expect(await buttons.count()).toBeGreaterThanOrEqual(2);
-  // Focused by script, as ringsOnGrounds() does; strip takes out the button's own looks under Focus over an image, as
-  // a style after the first with none there has it: its accent ring under not-first:focus-visible: (0,3,0) is then all
-  // that answers the first style's media ring (0,4,0), whatever order the CSS writes them in.
-  const ring = (index: number, strip: boolean) =>
+  // A key press first, as the walk gives ringsOnGrounds(): a focus by script then matches :focus-visible in each engine.
+  await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+  // strip takes out the button's own looks under Focus over an image, as a style after the first with none there has it:
+  // its accent ring under not-first:focus-visible: (0,3,0) is then all that answers the first style's media ring
+  // (0,4,0), whatever order the CSS writes them in.
+  const ring = (index: number, strip = false) =>
     buttons.nth(index).evaluate((el, strip) => {
       if (strip) el.setAttribute('class', (el.getAttribute('class') ?? '').split(/\s+/).filter((token) => !token.startsWith('not-first:[[data-fl-media]')).join(' '));
       (el as HTMLElement).focus({ focusVisible: true, preventScroll: true } as FocusOptions);
       const style = getComputedStyle(el);
-      return { color: style.outlineColor, style: style.outlineStyle, shadow: style.boxShadow };
+      // The accent as it resolves where the button sits.
+      const probe = document.createElement('span');
+      probe.style.color = 'var(--fl-ink-accent)';
+      el.parentElement!.append(probe);
+      const accent = getComputedStyle(probe).color;
+      probe.remove();
+      return { visible: el.matches(':focus-visible'), color: style.outlineColor, style: style.outlineStyle, shadow: style.boxShadow, accent };
     }, strip);
   for (const [index, strip] of [[0, false], [1, false], [1, true]] as const) {
     const read = await ring(index, strip);
     const what = `button ${index + 1}${strip ? ', its own looks there taken out' : ''}`;
-    expect(read, what).toMatchObject({ color: 'rgb(0, 0, 0)', style: 'solid' });
+    expect(read, what).toMatchObject({ visible: true, color: 'rgb(0, 0, 0)', style: 'solid' });
     expect(read.shadow, what).toContain('rgb(255, 255, 255)');
   }
-  // The same buttons on a plain ground: the mark taken off.
+  // The same buttons on a plain ground, the mark taken off: the accent ring.
   await page.evaluate(() => document.querySelectorAll('[data-fl-media]').forEach((el) => el.removeAttribute('data-fl-media')));
   for (const index of [0, 1]) {
-    const read = await buttons.nth(index).evaluate((el) => {
-      (el as HTMLElement).focus({ focusVisible: true, preventScroll: true } as FocusOptions);
-      return getComputedStyle(el).outlineColor;
-    });
-    expect(read, `button ${index + 1} on a plain ground`).not.toBe('rgb(0, 0, 0)');
+    const read = await ring(index);
+    expect(read.accent, `button ${index + 1}: the accent is not black there`).not.toBe('rgb(0, 0, 0)');
+    expect(read, `button ${index + 1} on a plain ground`).toMatchObject({ visible: true, color: read.accent, style: 'solid' });
   }
 });
 
