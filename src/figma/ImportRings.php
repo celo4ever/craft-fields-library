@@ -85,14 +85,15 @@ final class ImportRings
 
     // Pre:  $items are run()'s, of a run that was not read-only
     // Post: returns the lines figma/keyboard-looks prints for them after the styles': each import with what it is, then
-    //       under it each ring it replaces (~), each control it gives the ring where there was none (+) and each ring of
-    //       its own it keeps (=), then the totals; the same lines for a dry run and the run that writes them
+    //       under it each ring it replaces (~), each value of the ring it gives a control that had none (+, as
+    //       presets/keyboard-looks lists a look) and each ring of its own it keeps (=), then the totals; the same lines
+    //       for a dry run and the run that writes them
     public static function lines(array $items): array
     {
         $lines = [];
         foreach ($items as $item) {
             $replaced = count(array_filter($item['looks'], static fn (array $look): bool => $look[0] === '~'));
-            $given = count(array_filter($item['looks'], static fn (array $look): bool => $look[0] === '+'));
+            $given = count(array_unique(array_column(array_filter($item['looks'], static fn (array $look): bool => $look[0] === '+'), 1)));
             $lines[] = "  {$item['component']}/{$item['handle']}  “{$item['name']}”  {$item['uid']}  " . match ($item['status']) {
                 self::REPLACES => implode(' and ', array_filter([$replaced > 0 ? "replaces {$replaced} ring(s) with the media ring" : '', $given > 0 ? "gives {$given} control(s) the media ring" : ''])) . ':',
                 self::COMPLETE => 'has the media ring',
@@ -102,7 +103,7 @@ final class ImportRings
             foreach ($item['looks'] as $look) {
                 $lines[] = '    ' . match ($look[0]) {
                     '~' => "~ {$look[1]}  replaces the Brand's ring {$look[2]}",
-                    '+' => "+ {$look[1]}  had no ring",
+                    '+' => "+ {$look[1]}  {$look[2]}  {$look[3]}  {$look[4]}",
                     default => "= {$look[1]}  keeps its own focus ring",
                 };
             }
