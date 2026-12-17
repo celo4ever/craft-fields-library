@@ -99,10 +99,12 @@ final class Keyboard
                 $worst = $worst === null || $ratio < $worst[0] ? [$ratio, $hex, $bp] : $worst;
             }
             if ($worst !== null && $worst[0] < self::RING_RATIO) {
-                if ($worst[0] < ($found[$under]['ratio'] ?? INF)) {
-                    $found[$under] = ['ratio' => $worst[0], 'colour' => $worst[1], 'breakpoint' => $worst[2], 'tone' => $tone, 'ring' => $ring, 'colours' => array_column($colours, 0)] + ($found[$under] ?? []);
+                $hit = $found[$under] ?? null;
+                if ($hit === null || $worst[0] < $hit['ratio']) {
+                    $hit = ['ratio' => $worst[0], 'colour' => $worst[1], 'breakpoint' => $worst[2], 'tone' => $tone, 'ring' => $ring, 'colours' => array_column($colours, 0), 'focusables' => $hit['focusables'] ?? []];
                 }
-                $found[$under]['focusables'][] = $id;
+                $hit['focusables'][] = $id;
+                $found[$under] = $hit;
             }
         }
         foreach ($found as $id => $hit) {
