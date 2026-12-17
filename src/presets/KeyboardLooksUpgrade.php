@@ -39,11 +39,12 @@ final class KeyboardLooksUpgrade
     // ever wrote (TemplateLooksUpgrade's CAROUSEL_CONTROL, MARQUEE and controls.dotButton, AnimationSlotsUpgrade's pause).
     public const LEGACY_RINGS = ['0px_0px_0px_2px_#1199ff', '0px_0px_0px_3px_#1199ff', '0px_0px_0px_5px_#1199ff'];
 
-    // The Brand's ring 1.10.0 to 1.11.0 gave a new preset's control over a photo, a video or a scene, outside its box or
-    // inside it, as they wrote it: the media ring replaces it there. Frozen here, since Registry::FOCUS_RING may change.
+    // The Brand's ring 1.10.0 to 1.11.0 gave a new preset's control over a photo, a video or a scene, and 1.11.0 an
+    // import's, outside its box or inside it, as they wrote it: the media ring on the same side replaces it there.
+    // Frozen here, since Registry::FOCUS_RING may change.
     public const ACCENT_RINGS = [
-        ['outlineStyle' => 'solid', 'outlineWidth' => 'medium', 'outlineInset' => 'out-medium', 'outlineColor' => 'ink-accent'],
-        ['outlineStyle' => 'solid', 'outlineWidth' => 'medium', 'outlineInset' => 'medium', 'outlineColor' => 'ink-accent'],
+        'outside' => ['outlineStyle' => 'solid', 'outlineWidth' => 'medium', 'outlineInset' => 'out-medium', 'outlineColor' => 'ink-accent'],
+        'inside' => ['outlineStyle' => 'solid', 'outlineWidth' => 'medium', 'outlineInset' => 'medium', 'outlineColor' => 'ink-accent'],
     ];
 
     // Pre:  $settings are settings of $definition's $variant
@@ -88,7 +89,8 @@ final class KeyboardLooksUpgrade
             $style = $own['style'] ?? [];
             $refs = $own['stateRefs'] ?? [];
             $state = ($facts['focusable'] && !$facts['styled']) ? 'focus' : ((!$facts['focusable'] && $facts['option']) ? 'optionFocus' : null);
-            $old = $state === 'focus' ? (self::legacyRing($registry, $style) ?? ($facts['media'] ? self::accentRing($registry, $style) : null)) : null;
+            $accent = $state === 'focus' && $facts['media'] ? self::accentRing($registry, $style) : null;
+            $old = $state === 'focus' ? (self::legacyRing($registry, $style) ?? ($accent === null ? null : implode(' ', self::ACCENT_RINGS[$accent]))) : null;
             if ($old !== null) {
                 $looks[] = ['~', $id, $old];
                 foreach ([...Registry::FOCUS_RING_GROUPS, 'boxShadow'] as $group) {
@@ -132,6 +134,41 @@ final class KeyboardLooksUpgrade
             }
             if ($own !== ($settings['nodes'][$id] ?? [])) {
                 $settings['nodes'][$id] = $own;
+            }
+        }
+
+        return [$settings, $looks];
+    }
+
+    // Pre:  $settings are settings of $definition's $variant
+    // Post: returns [$settings with the media ring on each control over media its manifest declares
+    //       (Registry::MEDIA_RING_NAMES) that a style preset does not dress, in place of the ACCENT_RINGS ring it holds
+    //       exactly under Focus, on that ring's side, looks]; nothing else is added or removed. looks lists, node by node
+    //       in the variant's order, ['~', node, the old ring's values] for a replaced ring and ['=', node] for a node
+    //       whose own ring is neither (figma/keyboard-looks on an import, ImportRings)
+    public static function mediaRings(Registry $registry, ComponentDefinition $definition, string $variant, array $settings): array
+    {
+        $looks = [];
+        $media = array_map(static fn (array $ring): array => self::ringOf($registry, array_map(static fn (string $value): array => ['focus' => $value], $ring), 'focus'), Registry::MEDIA_RING);
+        foreach ($definition->nodes($variant) as $node) {
+            $id = $node['id'];
+            $style = $settings['nodes'][$id]['style'] ?? [];
+            $styled = ($node['styleRef'] ?? []) !== [] && (isset($settings['nodes'][$id]['ref']) || ($node['defaultStyle'] ?? false));
+            if (!isset(Registry::MEDIA_RING_NAMES[$node['initial']['focusRing'] ?? '']) || $styled) {
+                continue;
+            }
+            $side = self::accentRing($registry, $style);
+            if ($side !== null) {
+                $looks[] = ['~', $id, implode(' ', self::ACCENT_RINGS[$side])];
+                foreach ([...Registry::FOCUS_RING_GROUPS, 'boxShadow'] as $group) {
+                    $style = self::without($style, $group, 'focus');
+                }
+                foreach (Registry::MEDIA_RING[$side] as $group => $value) {
+                    $style[$group] = ['focus' => $value] + self::map($style[$group] ?? null);
+                }
+                $settings['nodes'][$id]['style'] = $style;
+            } elseif (self::ringed($registry, $style, 'focus') && !in_array(self::ringOf($registry, $style, 'focus'), $media, true)) {
+                $looks[] = ['=', $id];
             }
         }
 
@@ -291,8 +328,8 @@ final class KeyboardLooksUpgrade
     }
 
     // Pre:  $style is a node's style map
-    // Post: returns an ACCENT_RINGS ring's values, joined by spaces, when its outline groups hold exactly that ring under
-    //       Focus, each its one Focus key, and its box shadow none there; else null
+    // Post: returns the side of the ACCENT_RINGS ring its outline groups hold exactly under Focus, each its one Focus
+    //       key, with its box shadow none there; else null
     private static function accentRing(Registry $registry, array $style): ?string
     {
         $focus = [];
@@ -303,9 +340,9 @@ final class KeyboardLooksUpgrade
                 }
             }
         }
-        foreach (self::ACCENT_RINGS as $ring) {
+        foreach (self::ACCENT_RINGS as $side => $ring) {
             if ($focus === array_map(static fn (string $value): array => ['focus' => $value], $ring)) {
-                return implode(' ', $ring);
+                return $side;
             }
         }
 

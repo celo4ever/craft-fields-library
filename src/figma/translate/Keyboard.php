@@ -20,6 +20,10 @@ use celo4ever\fieldslibrary\figma\toolkit\Numbers;
  * - inside: within or on a scroller, or reaching an edge of a box that clips, either of which would cut a ring drawn
  *   outside it, or a dialog;
  * - styled: a button a style preset dresses, whose ring is the preset's;
+ * - media: a control over a video (C17) no style preset dresses: the play control the design draws over its slot, and
+ *   the pause and play controls a video's parts draw on it, a part whose owner is a video slot or an image. It draws
+ *   the two-tone media ring (Registry::MEDIA_RING), whose name the node records as its 'focusRing' for Build, since no
+ *   single ink reads on every pixel of a video;
  * - corners: the radius of the rounded box a focusable node fills, where at rest it draws no pixel (corners()), so the
  *   ring follows the box's corners.
  * Each value it adds is a decision of its rule (keyboard.twin, keyboard.ring), so the import's review shows what the
@@ -40,10 +44,11 @@ final class Keyboard
     //       decisions, stateRefs?}}, a part (an icon's drawing, a video's controls) carrying its own parent and tag, or
     //       named '<node>.<part>' after its owner; $byId is the structure's nodes by id
     // Post: returns $nodes with each node's keyboard looks in its style and stateRefs, and each value added as a
-    //       decision after its others ({breakpoint: the state key, group, value, rule})
+    //       decision after its others ({breakpoint: the state key, group, value, rule}); a control over a video also
+    //       names its media ring, 'focusRing' (a Registry::MEDIA_RING_NAMES name, inside or outside as its ring is)
     public static function apply(Registry $registry, array $nodes, array $byId): array
     {
-        [$parent, $order, $focusable, $holders, $inside] = self::facts($registry, $nodes, $byId);
+        [$parent, $order, $focusable, $holders, $inside, $media] = self::facts($registry, $nodes, $byId);
         foreach ($nodes as $id => $node) {
             $id = (string) $id;
             [$style, $refs, $added] = KeyboardLooks::apply($registry, $node['style'], $node['stateRefs'] ?? [], [
@@ -51,9 +56,13 @@ final class Keyboard
                 'holder' => isset($holders[$id]),
                 'inside' => $inside[$id],
                 'styled' => ($byId[$id]['role'] ?? null) === 'button',
+                'media' => isset($media[$id]),
                 'corners' => isset($focusable[$id]) ? self::corners($id, $nodes, $byId, $parent, $order) : [],
             ]);
             $nodes[$id]['style'] = $style;
+            if (isset($media[$id])) {
+                $nodes[$id]['focusRing'] = (string) array_search($inside[$id] ? 'inside' : 'outside', Registry::MEDIA_RING_NAMES, true);
+            }
             if ($refs !== []) {
                 $nodes[$id]['stateRefs'] = $refs;
             }
@@ -73,12 +82,13 @@ final class Keyboard
     //       gradient stop, at a breakpoint the focusable shows, on which the ring reads under RING_RATIO, the backdrop
     //       gets the warning contract.ground (C22 · S2), once, naming its lowest colour, the focusables, and the tones
     //       whose ring reads on every colour it paints. An image, a translucent fill or the page is left to Verify's
-    //       pixels (CONTRACTS §8)
+    //       pixels (CONTRACTS §8), and a control over a video draws the media ring, one of whose two tones reads
+    //       4.5:1 on any colour (WCAG technique C40)
     public static function grounds(Vocabulary $vocabulary, array $nodes, array $byId, Issues $issues): void
     {
-        [$parent, , $focusable, , $inside] = self::facts($vocabulary->registry(), $nodes, $byId);
+        [$parent, , $focusable, , $inside, $media] = self::facts($vocabulary->registry(), $nodes, $byId);
         $found = [];
-        foreach (array_keys($focusable) as $id) {
+        foreach (array_keys(array_diff_key($focusable, $media)) as $id) {
             $id = (string) $id;
             $tone = 'page';
             for ($up = $id; $up !== null; $up = $parent($up)) {
@@ -127,8 +137,10 @@ final class Keyboard
 
     // Pre:  as apply()'s
     // Post: returns [parent (a node's parent id, or null), the breakpoint keys narrowest first, focusable {<id>: true},
-    //       holders {<id>: true} (a box that holds a focusable), inside {<id>: bool}]: whether a node is within or on a
-    //       scroller, or a dialog, or is a focusable a clipping box would cut (cut())
+    //       holders {<id>: true} (a box that holds a focusable), inside {<id>: bool}: whether a node is within or on a
+    //       scroller, or a dialog, or is a focusable a clipping box would cut (cut()), media {<id>: true}: a focusable
+    //       no style preset dresses that is a play control (C17) or a part whose owner, its nearest structure node up
+    //       its name, is a video slot or an image]
     private static function facts(Registry $registry, array $nodes, array $byId): array
     {
         // A part a fragment declares (the image fragment's video nodes) carries no parent: its owner is the node its
@@ -160,8 +172,20 @@ final class Keyboard
             }
             $inside[$id] = $in || (isset($focusable[$id]) && self::cut($id, $nodes, $byId, $parent, $order));
         }
+        $media = [];
+        foreach (array_keys($focusable) as $id) {
+            $id = (string) $id;
+            $owner = $id;
+            while (!isset($byId[$owner]) && $parent($owner) !== null) {
+                $owner = (string) $parent($owner);
+            }
+            $part = $owner !== $id && (isset($byId[$owner]['video']) || ($byId[$owner]['role'] ?? null) === 'image');
+            if (($byId[$id]['role'] ?? null) !== 'button' && (isset($byId[$id]['play']) || $part)) {
+                $media[$id] = true;
+            }
+        }
 
-        return [$parent, $order, $focusable, $holders, $inside];
+        return [$parent, $order, $focusable, $holders, $inside, $media];
     }
 
     // Pre:  $id is a focusable structure node, or a part (its owner's boxes stand for its own); $self whether its

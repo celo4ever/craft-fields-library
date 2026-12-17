@@ -27,6 +27,7 @@ use celo4ever\fieldslibrary\figma\interpret\Interpreter;
 use celo4ever\fieldslibrary\figma\model\Modeler;
 use celo4ever\fieldslibrary\figma\Doctor;
 use celo4ever\fieldslibrary\figma\ImportRemoval;
+use celo4ever\fieldslibrary\figma\ImportRings;
 use celo4ever\fieldslibrary\figma\ImportSteps;
 use celo4ever\fieldslibrary\figma\Pipeline;
 use celo4ever\fieldslibrary\figma\Rebuild;
@@ -85,7 +86,7 @@ use yii\helpers\Console;
  *   craft fields-library/figma/plan <handle> [--name=…] [--map=<file>]           Interpret, Translate, Model
  *   craft fields-library/figma/prepare <handle> [--name=…] [--map=<file>]        the plan, and prepare.md (J7)
  *   craft fields-library/figma/styles <handle> [--system=…] [--component=…] [--dry-run]   style presets from a button or link set (J8); --system names another design system's presets
- *   craft fields-library/figma/keyboard-looks [--dry-run]                       the imported style presets take the keyboard looks they lack
+ *   craft fields-library/figma/keyboard-looks [--dry-run]                       the imported style presets take the keyboard looks they lack, an import's controls over a video the media ring
  *   craft fields-library/figma/foundations [--file=<export>] [--dry-run] [--take=…] [--keep=…] [--drop=…] [--json]   foundations.json, or --file, loaded into the Brand (BRAND-TOKENS §5)
  *   craft fields-library/figma/build <handle> [--dry-run]                        Build: package + migration
  *   craft fields-library/figma/demo <handle,…> --page=… [--dry-run]              a page with their Figma content (J8)
@@ -654,10 +655,11 @@ class FigmaController extends Controller
     // Pre:  fields-library/figma/map.json is the site's map (figma/styles' entries), or there is none; Project Config is
     //       writable unless --dry-run
     // Post: each button or link style map.json names that figma/styles imported takes the keyboard looks it lacks, a
-    //       value the site stored kept wherever it is (StyleLooks::run()); prints each style with what it takes
-    //       (StyleLooks::lines()); with --dry-run nothing is written; returns OK, NOPERM while admin changes are not
-    //       allowed (nothing is written then), DATAERR when map.json cannot be read or a style could not be saved (the
-    //       others are)
+    //       value the site stored kept wherever it is (StyleLooks::run()), then each imported component's controls over
+    //       a video take the media ring in place of the Brand's ring an import gave them (ImportRings::run()); prints
+    //       each style and import with what it takes (StyleLooks::lines(), ImportRings::lines()); with --dry-run
+    //       nothing is written; returns OK, NOPERM while admin changes are not allowed (nothing is written then),
+    //       DATAERR when map.json cannot be read or a preset could not be saved (the others are)
     public function actionKeyboardLooks(): int
     {
         try {
@@ -665,18 +667,20 @@ class FigmaController extends Controller
         } catch (\InvalidArgumentException $e) {
             return $this->refuse($e->getMessage(), ExitCode::DATAERR);
         }
-        $run = StyleLooks::run(BaseFields::presetsService()->getManager(), new Mapping($map), $this->dryRun);
+        $manager = BaseFields::presetsService()->getManager();
+        $run = StyleLooks::run($manager, new Mapping($map), $this->dryRun);
         if ($run['readOnly']) {
             return $this->refuse('  ' . PresetManager::READ_ONLY_REASON . ' Nothing was changed: run it where admin changes are allowed, then deploy its Project Config. With --dry-run it lists what it would add.', ExitCode::NOPERM);
         }
-        foreach (StyleLooks::lines($run['items']) as $line) {
+        $rings = ImportRings::run($manager, $this->dryRun);
+        foreach ([...StyleLooks::lines($run['items']), ...ImportRings::lines($rings['items'])] as $line) {
             $this->stdout("{$line}\n");
         }
         if ($this->dryRun) {
             $this->stdout("  dry run: nothing written\n");
         }
 
-        return in_array(StyleLooks::ERROR, array_column($run['items'], 'status'), true) ? ExitCode::DATAERR : ExitCode::OK;
+        return in_array(StyleLooks::ERROR, array_column($run['items'], 'status'), true) || in_array(ImportRings::ERROR, array_column($rings['items'], 'status'), true) ? ExitCode::DATAERR : ExitCode::OK;
     }
 
     // Pre:  $snapshot is the snapshot in the workspace of $handle

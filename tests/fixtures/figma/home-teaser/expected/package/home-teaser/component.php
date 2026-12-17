@@ -151,6 +151,9 @@ return [
                                                             'label' => 'Play control',
                                                             'tag' => 'button',
                                                             'profile' => 'button',
+                                                            'initial' => [
+                                                                'focusRing' => 'media',
+                                                            ],
                                                             'controls' => ['+justifyContent'],
                                                             'children' => [
                                                                 [
@@ -175,6 +178,9 @@ return [
                                                     'label' => 'Pause control',
                                                     'tag' => 'button',
                                                     'profile' => 'button',
+                                                    'initial' => [
+                                                        'focusRing' => 'media',
+                                                    ],
                                                     'controls' => ['+justifyContent'],
                                                     'children' => [
                                                         [
@@ -198,6 +204,9 @@ return [
                                             'label' => 'Play button',
                                             'tag' => 'div',
                                             'focusable' => true,
+                                            'initial' => [
+                                                'focusRing' => 'media-inside',
+                                            ],
                                             'children' => [
                                                 [
                                                     'id' => 'iconWrap',
