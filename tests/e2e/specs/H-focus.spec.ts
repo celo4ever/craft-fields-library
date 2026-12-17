@@ -306,7 +306,7 @@ type Contrast = { sides: Record<string, number | null>; ok: boolean | null };
 type Shot = { width: number; height: number; data: number[] };
 // Where two shots at rest differ, in the shots' pixels, and the shots' size.
 type Moved = { x: [number, number]; y: [number, number]; width: number; height: number };
-type RingRead = { ground: string; ring: string; contrast: Contrast; over: boolean; moved: Moved | null; visible: boolean; window: boolean; fill: boolean };
+type RingRead = { ground: string; ring: string; contrast: Contrast; reread: Contrast; over: boolean; moved: Moved | null; visible: boolean; window: boolean; fill: boolean };
 
 /**
  * @pre a and b are colours as [r, g, b], each 0 to 255.
@@ -323,23 +323,41 @@ function contrastOf(a: number[], b: number[]): number {
 }
 
 /**
- * @pre still and later are two shots at rest of the same clip; ring is the ring's colour as [r, g, b], or null.
- * @post Returns where later differs from still by a change the measure would read as a ring, with the shots' size, or
- *       null where none does: a pixel that changed by RING_CONTRAST.ratio, or one later in the ring's colour (within
- *       RING_CONTRAST.channel in each channel) that was not that colour in still, ringContrast()'s painted rule, by
- *       which a backdrop that moves by less than 3:1 into the ring's colour would read as a ring.
+ * @pre still and later are two shots at rest of the same clip.
+ * @post Returns where later differs from still by RING_CONTRAST.ratio or more, with the shots' size, or null where no
+ *       pixel does: a backdrop that moves that much may move while the focused shot is taken, and read as a ring in
+ *       both readings alike. A smaller change counts where it changes what the measure reads (flips()).
  */
-function movedBetween(still: Shot, later: Shot, ring: number[] | null): Moved | null {
+function movedBetween(still: Shot, later: Shot): Moved | null {
   const colour = (shot: Shot, i: number) => [shot.data[i * 4], shot.data[i * 4 + 1], shot.data[i * 4 + 2]];
-  const close = (a: number[], b: number[]) => a.every((v, c) => Math.abs(v - b[c]) <= RING_CONTRAST.channel);
   let [left, right, top, bottom] = [Infinity, -Infinity, Infinity, -Infinity];
   for (let i = 0; i < still.width * still.height; i++) {
-    const [before, after] = [colour(still, i), colour(later, i)];
-    if (contrastOf(before, after) < RING_CONTRAST.ratio && !(ring !== null && close(after, ring) && !close(before, after))) continue;
+    if (contrastOf(colour(still, i), colour(later, i)) < RING_CONTRAST.ratio) continue;
     const [x, y] = [i % still.width, Math.floor(i / still.width)];
     [left, right, top, bottom] = [Math.min(left, x), Math.max(right, x), Math.min(top, y), Math.max(bottom, y)];
   }
   return right < 0 ? null : { x: [left, right], y: [top, bottom], width: still.width, height: still.height };
+}
+
+/**
+ * @pre first and second are ringContrast()'s readings of one focused shot, each against its own shot at rest.
+ * @post Returns the sides, in first's order, whose verdict differs between them: one holds (RING_CONTRAST.share or
+ *       more) where the other fails, or one is in the shots where the other is not. An edge's antialiasing that shifts
+ *       between two shots at rest changes no verdict; a backdrop that moved under the ring between the shot at rest and
+ *       the focused one changes the verdict its first reading gave.
+ */
+function flips(first: Contrast, second: Contrast): string[] {
+  const verdict = (share: number | null | undefined) => (share === null || share === undefined ? null : share >= RING_CONTRAST.share);
+  return Object.keys(first.sides).filter((side) => verdict(first.sides[side]) !== verdict(second.sides[side]));
+}
+
+/**
+ * @pre reads come from ringsOnGrounds() for the control named where.
+ * @post Returns a row per read: its ground and ring, and each side's share with the first shot at rest and with the
+ *       second, which the test attaches so a side's margin to RING_CONTRAST.share can be read off a run.
+ */
+function shareRows(where: string, reads: RingRead[]): { where: string; ground: string; ring: string; first: Contrast['sides']; second: Contrast['sides'] }[] {
+  return reads.map((read) => ({ where, ground: read.ground, ring: read.ring, first: read.contrast.sides, second: read.reread.sides }));
 }
 
 /**
@@ -352,9 +370,10 @@ function movedBetween(still: Shot, later: Shot, ring: number[] | null): Moved | 
  *       side), nothing is swapped and it returns one read of the element's own ring on what it sits on (UNDER_RING),
  *       over false. Pictures are found once, on the first ground, by hit testing with every element made to take it, so
  *       a layer that lets clicks through (a background video's) is found, and every ground is swapped into those. Each
- *       read's moved is where a second shot at rest differs from the first by a change the measure would read as a
- *       ring (movedBetween()), null when none does (a backdrop that moves would read as a ring), the two shots attached
- *       to the test then; visible whether the script's focus matched :focus-visible; window whether the shots stay
+ *       read's moved is where a second shot at rest, taken after the focus, differs from the first by 3:1
+ *       (movedBetween()), null when none does, and its reread ringContrast()'s with that second shot at rest, which
+ *       flips() holds to the first (a backdrop that moves would read as a ring), the two shots attached to the test
+ *       when either says so; visible whether the script's focus matched :focus-visible; window whether the shots stay
  *       within the photo's measured square; fill whether a calibration ring drawn against the element reads 3:1 against
  *       its fill beside it in the focused shot, at the middle of every side. The element is centred on the screen first; a side whose band
  *       runs past the screen's edge with more page there is left unjudged (ringContrast's open). The element keeps the
@@ -444,8 +463,10 @@ async function ringsOnGrounds(page: Page, decoder: Page, photo: string, calibrat
     const name = `${where} on ${ground?.name ?? UNDER_RING}${ring === 'own' ? '' : ` with ${ring}`}`;
     // Only a change the measure would read as a ring counts: an edge's antialiasing, repainted where a ring was drawn
     // and taken away, shifts by a few levels between two shots of a page that does not move.
-    const moved = rest.equals(again) ? null : movedBetween(still, await decode(again), look.ring);
-    if (moved !== null) {
+    const later = rest.equals(again) ? still : await decode(again);
+    const moved = later === still ? null : movedBetween(still, later);
+    const reread = later === still ? contrast : (ringContrast({ focused: lit, rest: later, box, ring: look.ring, limits: RING_CONTRAST, open }) as Contrast);
+    if (moved !== null || flips(contrast, reread).length > 0) {
       await test.info().attach(`${name}: at rest`, { body: rest, contentType: 'image/png' });
       await test.info().attach(`${name}: at rest again`, { body: again, contentType: 'image/png' });
     }
@@ -459,7 +480,7 @@ async function ringsOnGrounds(page: Page, decoder: Page, photo: string, calibrat
     };
     const ink = look.ring;
     const fill = ring !== 'own' && ink !== null && look.gap < RING_CONTRAST.nearPx && beside.every((point) => contrastOf(ink, pixel(point)) >= RING_CONTRAST.ratio);
-    return { ground: ground?.name ?? UNDER_RING, ring, contrast, over: ground !== null, moved, visible, window: ground?.at === undefined || Math.max(clip.width, clip.height) <= PHOTO_WINDOW, fill };
+    return { ground: ground?.name ?? UNDER_RING, ring, contrast, reread, over: ground !== null, moved, visible, window: ground?.at === undefined || Math.max(clip.width, clip.height) <= PHOTO_WINDOW, fill };
   };
   const reads: RingRead[] = [];
   for (const ground of GROUNDS) {
@@ -571,6 +592,8 @@ function mediaFaults(where: string, reads: RingRead[], known: string | null = nu
     const out: string[] = [];
     if (!read.visible) out.push(`${at}: a script's focus did not match :focus-visible`);
     if (read.moved !== null) out.push(`${at}: two shots at rest differ, at x ${read.moved.x.join('–')} and y ${read.moved.y.join('–')} of the ${read.moved.width}×${read.moved.height} px shot`);
+    const flipped = flips(read.contrast, read.reread);
+    if (flipped.length > 0) out.push(`${at}: two shots at rest read differently: ${flipped.map((side) => `${side} ${read.contrast.sides[side]} with the first, ${read.reread.sides[side]} with the second`).join('; ')}`);
     if (!read.window) out.push(`${at}: the shot is wider than the photo's measured ${PHOTO_WINDOW} px`);
     if (read.ring === 'own' && read.contrast.ok !== true && !(known !== null && failing(read) === known)) out.push(`${at}: the ring does not hold (${sides})${read.over ? '' : ', with no picture under it'}`);
     if (read.ring !== 'own' && read.over && CALIBRATION[read.ring].fails.includes(read.ground) && !read.fill && read.contrast.ok !== false) out.push(`${at}: holds (${sides}), where it must fail`);
@@ -733,6 +756,7 @@ test('every media control of every shipped preset draws a ring that holds on any
   const reached = new Set<string>();
   const calibrated = new Set<string>();
   const overPictures = new Set<string>();
+  const shares: ReturnType<typeof shareRows> = [];
   for (const preset of presets) {
     const name = `${preset.component}/${preset.handle}`;
     // The preview draws no animation: an animation's pause control is measured on /fixture-animation.
@@ -762,6 +786,7 @@ test('every media control of every shipped preset draws a ring that holds on any
       if (calibrate.length > 0 && reads.every((read) => read.over)) calibrated.add(id);
       if (reads.some((read) => read.over)) overPictures.add(id);
       const known = KNOWN[`${name} › ${id}`];
+      shares.push(...shareRows(`${name} › ${id}`, reads));
       found.push(...mediaFaults(`${name} › ${id}`, reads, known?.side ?? null));
       if (known !== undefined && knownHolds(reads, known.side)) {
         test.info().annotations.push({ type: 'known', description: `${name} › ${id}: the ${known.side} side on every ground: ${known.cause}` });
@@ -775,6 +800,7 @@ test('every media control of every shipped preset draws a ring that holds on any
       console.log(`${browserName} ${name} › ${id}: ${own.map((read) => `${read.ground} ${read.contrast.ok ? 'holds' : 'FAILS'}`).join(', ')}${own.some((read) => !read.over) ? ' (no picture under it)' : ''}`);
     }
   }
+  await test.info().attach('ring shares', { body: JSON.stringify(shares), contentType: 'application/json' });
   expect(found).toEqual([]);
   // A known fault is read where it is recorded, or its entry would pass unread.
   expect(Object.keys(KNOWN).filter((where) => !reached.has(where))).toEqual([]);
@@ -801,15 +827,18 @@ test('every animation\'s pause control on /fixture-animation draws a ring that h
   const marked = await markReached(page, key, '[data-fl-animation-control]', null);
   expect(marked.length).toBe(total);
   const found: string[] = [];
+  const shares: ReturnType<typeof shareRows> = [];
   for (const [i, id] of marked.entries()) {
     await page.evaluate((id) => {
       document.querySelector('[data-fl-h-focus-media]')?.removeAttribute('data-fl-h-focus-media');
       document.querySelector(`[data-fl-h-focus-id="${CSS.escape(id)}"]`)!.setAttribute('data-fl-h-focus-media', '');
     }, id);
     const reads = await ringsOnGrounds(page, decoder, photo, i === 0 ? Object.keys(CALIBRATION) : [], `pause control ${i + 1}`);
+    shares.push(...shareRows(`pause control ${i + 1}`, reads));
     found.push(...mediaFaults(`pause control ${i + 1}`, reads));
     if (reads.some((read) => !read.over)) found.push(`pause control ${i + 1}: no scene under it to swap`);
   }
+  await test.info().attach('ring shares', { body: JSON.stringify(shares), contentType: 'application/json' });
   expect(found).toEqual([]);
 });
 
@@ -836,20 +865,39 @@ test('a ring\'s cut is read off the engine\'s own layout: at a clipping edge, in
   expect(await cut('held')).toEqual({ px: 0, by: null });
 });
 
-test('two shots at rest differ where a change would read as a ring: by 3:1, or into the ring\'s colour by less, and nowhere else', () => {
-  // Two rows of two pixels, given row by row.
-  const shot = (...pixels: number[][]): Shot => ({ width: 2, height: 2, data: pixels.flatMap(([r, g, b]) => [r, g, b, 255]) });
-  const [white, grey, lighter, dark, near, black] = [[255, 255, 255], [119, 119, 119], [140, 140, 140], [40, 40, 40], [5, 5, 5], [0, 0, 0]];
-  expect(movedBetween(shot(grey, grey, grey, white), shot(grey, grey, grey, white), black)).toBeNull();
-  // White to grey reads 4.5:1.
-  expect(movedBetween(shot(grey, grey, grey, white), shot(grey, grey, grey, grey), black)).toEqual({ x: [1, 1], y: [1, 1], width: 2, height: 2 });
-  // Dark grey to black reads 1.4:1, and lands in the ring's colour: the measure would take it for the ring.
-  expect(movedBetween(shot(dark, grey, grey, white), shot(black, grey, grey, white), black)).toEqual({ x: [0, 0], y: [0, 0], width: 2, height: 2 });
-  expect(movedBetween(shot(dark, grey, grey, white), shot(black, grey, grey, grey), black)).toEqual({ x: [0, 1], y: [0, 1], width: 2, height: 2 });
-  // The same change with no ring colour, a 1.3:1 change away from it, and one already within its channel read nothing.
-  expect(movedBetween(shot(dark, grey, grey, white), shot(black, grey, grey, white), null)).toBeNull();
-  expect(movedBetween(shot(grey, grey, grey, white), shot(lighter, grey, grey, white), black)).toBeNull();
-  expect(movedBetween(shot(near, grey, grey, white), shot(black, grey, grey, white), black)).toBeNull();
+test('two shots at rest differ where a change of 3:1 lies, and read differently where a side holds with one and fails with the other', () => {
+  // A 40 px shot of a 16 px box at 12, 12, its pixels the fill but where paint gives one; around() is how far a pixel
+  // lies outside the box, 0 within it.
+  const shot = (fill: number[], paint: (x: number, y: number) => number[] | undefined = () => undefined): Shot => {
+    const data: number[] = [];
+    for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) data.push(...(paint(x, y) ?? fill), 255);
+    return { width: 40, height: 40, data };
+  };
+  const around = (x: number, y: number) => Math.max(12 - x, x - 27, 12 - y, y - 27, 0);
+  const read = (focused: Shot, rest: Shot) => ringContrast({ focused, rest, box: { x: 12, y: 12, w: 16, h: 16, radii: [0, 0, 0, 0], scale: 1 }, ring: black, limits: RING_CONTRAST }) as Contrast;
+  const [white, black, edge, light, dim] = [[255, 255, 255], [0, 0, 0], [30, 30, 30], [90, 90, 90], [80, 80, 80]];
+  // The media ring on a black ground: a white band against the box, the black outline past it. An edge beside the
+  // ring drifts 30 levels into the ring's black between the two shots at rest, under 3:1: no region, no flip.
+  const ringed = shot(black, (x, y) => ([1, 2].includes(around(x, y)) ? white : undefined));
+  const drifting = shot(black, (x, y) => ((x === 8 || x === 31) && y === 20 ? edge : undefined));
+  expect(movedBetween(drifting, drifting)).toBeNull();
+  expect(flips(read(ringed, drifting), read(ringed, drifting))).toEqual([]);
+  expect(movedBetween(drifting, shot(black))).toBeNull();
+  expect([read(ringed, drifting).ok, read(ringed, shot(black)).ok]).toEqual([true, true]);
+  expect(flips(read(ringed, drifting), read(ringed, shot(black)))).toEqual([]);
+  // A black ring on a grey that reads 3.04:1 against it, where the left of the box darkens to 2.6:1 before the focused
+  // shot: the first shot at rest has its left side hold, the second, as the focused shot, has it fail; under 3:1.
+  const box = (x: number, y: number) => (around(x, y) === 0 ? black : undefined);
+  const first = shot(light, box);
+  const second = shot(light, (x, y) => box(x, y) ?? (x < 12 ? dim : undefined));
+  const focused = shot(light, (x, y) => box(x, y) ?? ([1, 2].includes(around(x, y)) ? black : x < 12 ? dim : undefined));
+  expect(movedBetween(first, second)).toBeNull();
+  expect([read(focused, first).sides.left, read(focused, second).sides.left]).toEqual([1, 0]);
+  expect(flips(read(focused, first), read(focused, second))).toEqual(['left']);
+  // A change by 3:1 outside every side's band: a region, no flip.
+  const lit = shot(black, (x, y) => (x === 1 && y === 1 ? white : undefined));
+  expect(movedBetween(shot(black), lit)).toEqual({ x: [1, 1], y: [1, 1], width: 40, height: 40 });
+  expect(flips(read(ringed, shot(black)), read(ringed, lit))).toEqual([]);
 });
 
 /**
