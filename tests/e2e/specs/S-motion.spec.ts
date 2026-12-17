@@ -8,8 +8,9 @@ import { expect, test, type Locator, type Page } from '../test';
 // apart, and whose item titles wiggle while their item is hovered; and no motion at all under reduced motion. Below it, a
 // Features block whose items and their titles change colour on the item's hover with the transition «Only what changes»
 // at the Brand's fast duration (B5a): each transitions only its colour. On /fixture-parallax a Content block's picture
-// plays Parallax 10% With the scroll in a frame that clips: it moves with the scroll, both ways, drawn 1.1 times as
-// large so no edge shows; it stands still under reduced motion and in the page's first block. A preset's
+// plays Parallax 10% With the scroll in a frame that clips: it moves with the scroll, both ways, across the screen under
+// the sticky header, drawn 1.1 times as large so no edge shows; it stands still under reduced motion and in the page's
+// first block. A preset's
 // transitions (docs/specs/A11Y.md) run on the guide's live previews of the shipped presets, none runs under reduced
 // motion, and none transitions every property. A focus ring shows at once, at its full size and in its colour.
 // READ-ONLY.
@@ -367,6 +368,7 @@ type ParallaxRead = {
   height: number;
   scrolled: number;
   wanted: number;
+  padding: { top: number; bottom: number };
   drawn: { top: number; right: number; bottom: number; left: number };
   frame: { top: number; right: number; bottom: number; left: number };
   scrollers: string[];
@@ -374,18 +376,23 @@ type ParallaxRead = {
 
 /**
  * @pre image is a picture whose parent is its frame; at is how far its frame has crossed the screen, as the view
- *      timeline's cover range counts it: 0 with its top at the viewport's bottom, 1 with its bottom at the viewport's top.
+ *      timeline's cover range counts it over the scrollport: 0 with its top at the scrollport's bottom, 1 with its bottom
+ *      at the scrollport's top.
  * @post Scrolls the page there, lets two frames pass so the scroll's timeline has run, and returns the picture's computed
  *       transform, its scale and translateY (1 and 0 with none), its height without the transform, the scroll reached and
- *       the one asked for, the picture's box as the screen draws it and its frame's, and the boxes around the picture up
- *       to the page that are scroll containers (Hidden, Auto or Scroll), which a view timeline would follow instead of
- *       the page.
+ *       the one asked for, the root's scroll-padding it counted, the picture's box as the screen draws it and its
+ *       frame's, and the boxes around the picture up to the page that are scroll containers (Hidden, Auto or Scroll),
+ *       which a view timeline would follow instead of the page.
  */
 async function parallaxAt(image: Locator, at: number): Promise<ParallaxRead> {
   return image.evaluate(async (img: HTMLImageElement, share) => {
     const frame = img.parentElement!;
     const box = frame.getBoundingClientRect();
-    const wanted = box.top + scrollY - innerHeight + share * (innerHeight + box.height);
+    // view()'s inset is auto, so the scrollport is the viewport less the root's scroll-padding, which the nav runtime
+    // sets to a sticky header's height (resources/runtime/HOOKS.md §1.1); auto pads nothing.
+    const root = getComputedStyle(document.documentElement);
+    const padding = { top: parseFloat(root.scrollPaddingTop) || 0, bottom: parseFloat(root.scrollPaddingBottom) || 0 };
+    const wanted = box.top + scrollY - (innerHeight - padding.bottom) + share * (innerHeight - padding.top - padding.bottom + box.height);
     scrollTo(0, wanted);
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const style = getComputedStyle(img);
@@ -399,7 +406,7 @@ async function parallaxAt(image: Locator, at: number): Promise<ParallaxRead> {
       }
     }
     return {
-      transform: style.transform, scale: Math.hypot(m.a, m.b), y: m.f, height: img.offsetHeight, scrolled: scrollY, wanted,
+      transform: style.transform, scale: Math.hypot(m.a, m.b), y: m.f, height: img.offsetHeight, scrolled: scrollY, wanted, padding,
       drawn: edges(img.getBoundingClientRect()), frame: edges(frame.getBoundingClientRect()), scrollers,
     };
   }, at);
@@ -419,10 +426,12 @@ test('a picture that plays Parallax 10% With the scroll moves 10 % of its height
   for (const at of [0, 0.5, 1, 0.5, 0]) {
     const read = await parallaxAt(image, at);
     reads.push([at, read]);
-    const where = `at ${at} of the screen (${read.transform}; scroll containers around it: ${read.scrollers.join(', ') || 'none'})`;
+    const where = `at ${at} of the screen (${read.transform}; scroll-padding ${read.padding.top}/${read.padding.bottom} px; scroll containers around it: ${read.scrollers.join(', ') || 'none'})`;
     expect(Math.abs(read.scrolled - read.wanted), `the page scrolls ${where}`).toBeLessThanOrEqual(1);
     expect(read.scale, `scale ${where}`).toBeCloseTo(1.1, 3);
-    expect(Math.abs(read.y - (at - 0.5) * 0.1 * read.height), `translateY ${read.y} px of a ${read.height} px picture ${where}`).toBeLessThanOrEqual(1);
+    // Half a pixel: the timeline reads within a hundredth of one, and one that left out the header's padding would read
+    // about a pixel off at the middle.
+    expect(Math.abs(read.y - (at - 0.5) * 0.1 * read.height), `translateY ${read.y} px of a ${read.height} px picture ${where}`).toBeLessThanOrEqual(0.5);
     // The scale is the smallest that hides the travel, so at either end the far edge meets the frame's exactly (and is
     // off the screen then): half a pixel is the drawing's rounding.
     for (const side of ['top', 'left'] as const) {
