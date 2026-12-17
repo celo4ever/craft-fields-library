@@ -353,7 +353,7 @@ describe('an entry or preset background image', function () {
         $assets = new ArrayAssetSource(['bg-uid' => AssetView::fromElement(fl_im_asset('/uploads/node.jpg'), null, fl_im_transforms())]);
         $render = static fn (string $uid): DOMXPath => fl_rd_dom((string) RenderHarness::make(['assets' => $assets])->engine->renderPreset('section', null, ['mode' => 'site', 'settings' => ['nodes' => ['content' => ['bg' => ['image' => $uid]]]]]));
 
-        expect($render('bg-uid')->query('//section/div[@data-fl-media][@style]')->length)->toBe(1)
+        expect($render('bg-uid')->query('//section/div[@data-fl-media="image"][@style]')->length)->toBe(1)
             ->and($render('bg-uid')->query('//*[@data-fl-media]')->length)->toBe(1)
             ->and($render('gone-uid')->query('//*[@data-fl-media]')->length)->toBe(0);
     });

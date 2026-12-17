@@ -89,7 +89,8 @@ describe('hero-carousel · its content over the slides', function () {
         $x = fl_rd_dom((string) RenderHarness::make()->engine->renderPreset('hero-carousel', null, ['mode' => 'site']));
 
         expect(RenderHarness::library()->get('hero-carousel')->node('default', 'section')['media'] ?? null)->toBeTrue()
-            ->and($x->query('/html/body/div[@id="r"]/div')->item(0)?->hasAttribute('data-fl-media'))->toBeTrue()
+            // "image": its slides are a layer of pictures, a video among them or not, never the block's background video.
+            ->and($x->query('/html/body/div[@id="r"]/div')->item(0)?->getAttribute('data-fl-media'))->toBe('image')
             ->and($x->query('//*[@data-fl-media]')->length)->toBe(1);
     });
 });
