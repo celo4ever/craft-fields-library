@@ -24,6 +24,8 @@
 // - colours handed on, /fixture-hand-off: Sections on two fixture presets made from Vertical default, a dark one whose
 //   background changes at lg and a page one with Color from the Section before on, first on the page (which drops it),
 //   after the dark one, and after a Section over the sample photo, which hands nothing (S-hand-off);
+// - a label by the mouse, /fixture-cursor: a Carousel and a Hero carousel on fixture presets whose viewport has Cursor
+//   label › Drag, and the page's own Section on the shipped Cursor label preset (S-cursor);
 // - animations, /fixture-animation: a Content block and Features cards with a scene pasted in their Animation field,
 //   one on a Brand colour (S-animation);
 // - a video with renditions, /fixture-video-sources: a Hero's loop of fixtures/video-sources/clip.mp4, uploaded with
@@ -809,6 +811,62 @@ if (!Craft::$app->getElements()->saveElement($handPage)) {
     exit(1);
 }
 echo "fixtureHandOff entry saved.\n";
+
+// === /fixture-cursor (S-cursor; docs/specs/MOTION.md, resources/runtime/HOOKS.md §23): a Carousel on a fixture preset
+// made from Standard and a Hero carousel on one made from its default, each viewport given Cursor label › Drag, between
+// two Sections of text, and the page's own Section on the shipped Cursor label preset, its layer. The Hero carousel's
+// heading and button lie over its slides, outside its viewport; the Carousel's arrows and dots over its own. The text
+// after them is long enough that a wheel carries the Carousel away from a still pointer at 1280 × 800 ===
+$cursorPreset = static function (string $component, string $from, string $handle, string $name) use ($presets): string {
+    $existing = $presets->getByHandle($component, $handle);
+    if ($existing !== null) {
+        return $existing->uid;
+    }
+    $base = $presets->getByHandle($component, $from);
+    $settings = $base->settings;
+    $settings['nodes']['viewport']['style'] = array_replace($settings['nodes']['viewport']['style'] ?? [], ['cursorLabel' => 'drag']);
+    $saved = $presets->save(new Preset('', $component, $base->variant, $handle, $name, 94, $settings));
+    if (!$saved->ok) {
+        echo "ERROR saving the preset {$handle}: " . json_encode($saved->errors) . "\n";
+        exit(1);
+    }
+
+    return $saved->preset->uid;
+};
+$cursorCarousel = $cursorPreset('carousel', 'standard', 'fixture-cursor-carousel', 'Fixture: Cursor carousel');
+$cursorHero = $cursorPreset('hero-carousel', $presets->defaultFor('hero-carousel')->handle, 'fixture-cursor-hero', 'Fixture: Cursor hero');
+$cursorModule = static fn (string $type, array $fields): array => ['type' => 'fl_section_module', 'enabled' => true, 'fields' => [
+    'fl_section_dropdown' => $sectionPreset,
+    'fl_modules_engine' => ['sortOrder' => ['module'], 'entries' => ['module' => ['type' => $type, 'enabled' => true, 'fields' => $fields]]],
+]];
+$cursorPage = $fixturePage('fixtureCursor', 'Fixture: Cursor label', 'fixture-cursor', '_fixture/library.twig', 'Cursor label');
+$cursorPage->setFieldValue('fl_sections_engine', ['sortOrder' => ['intro', 'carousel', 'hero', 'outro', 'cursor'], 'entries' => [
+    'intro' => $introSection('A label by the mouse', '<p>Over a carousel that can be dragged, a label follows the pointer.</p>'),
+    'carousel' => $cursorModule('fl_carousel_module', [
+        'fl_carousel_style' => $cursorCarousel,
+        'fl_section_titles' => $title('Drag the gallery'),
+        'fl_image_multiple' => array_map(static fn (Asset $a): int => $a->id, $images),
+    ]),
+    'hero' => $cursorModule('fl_hero_carousel_module', [
+        'fl_hero_carousel_style' => $cursorHero,
+        'fl_titles' => ['fields' => [
+            'fl_title_field' => $inline('A hero that can be dragged'),
+            'fl_link_collection' => ['sortOrder' => ['contact'], 'entries' => ['contact' => ['type' => 'fl_entry_normalLink', 'enabled' => true, 'fields' => [
+                'fl_link' => ['type' => 'url', 'value' => '/fixture-contact', 'label' => 'Get in touch'],
+            ]]]],
+        ]],
+        'fl_image_multiple' => array_map(static fn (Asset $a): int => $a->id, $images),
+    ]),
+    'outro' => $introSection('After the carousels', str_repeat($long, 4)),
+    'cursor' => ['type' => 'fl_section_module', 'enabled' => true, 'fields' => [
+        'fl_section_dropdown' => $presets->getByHandle('section', 'cursor-label')->uid,
+    ]],
+]]);
+if (!Craft::$app->getElements()->saveElement($cursorPage)) {
+    echo 'ERROR saving the fixture cursor page: ' . json_encode($cursorPage->getErrors()) . "\n";
+    exit(1);
+}
+echo "fixtureCursor entry saved.\n";
 
 
 // === /fixture-animation (S-animation, docs/specs/ANIMATIONS.md): the study artifact's palette scene (tests/fixtures/animation/
