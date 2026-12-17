@@ -186,6 +186,10 @@
       "paths": ["resources/runtime/hand-off.js"],
       "why": "the runtime's hand-off module"
     },
+    "runtime:cursor": {
+      "paths": ["resources/runtime/cursor.js"],
+      "why": "the runtime's cursor label module"
+    },
     "runtime:inline-submit": {
       "paths": ["resources/runtime/inline-submit.js"],
       "why": "the runtime's inline-submit module"
@@ -382,6 +386,7 @@
     { "url": "/fixture-toc", "surfaces": ["component:toc", "runtime:toc", "runtime:sticky"] },
     { "url": "/fixture-motions", "surfaces": ["component:feature", "runtime:motion"] },
     { "url": "/fixture-hand-off", "surfaces": ["runtime:hand-off"] },
+    { "url": "/fixture-cursor", "surfaces": ["component:carousel", "component:hero-carousel", "runtime:carousel", "runtime:cursor"] },
     { "url": "/fixture-animation", "surfaces": ["component:content", "component:feature", "component:hero", "animation", "runtime:animation"] },
     { "url": "/fixture-video-sources", "surfaces": ["component:hero", "media", "runtime:video"], "tier": "site", "why": "its teaser is the site's home-teaser package" },
     { "url": "/fixture-post", "surfaces": ["component:rich-text-style"] },
@@ -427,6 +432,7 @@
     "S-dividers.spec.ts": { "surfaces": ["component:section", "controls", "cp:presets", "editor", "guide"], "tier": "site" },
     "S-form-row.spec.ts": { "surfaces": ["brand", "component:button-style", "component:carousel", "component:footer", "component:link-style", "component:nav", "component:pricing", "component:section", "component:tabs", "component:timeline", "forms", "importer", "runtime:carousel", "runtime:faqs", "runtime:inline-submit", "runtime:nav", "runtime:popup", "runtime:pricing", "runtime:tabs", "social"], "tier": "licensed" },
     "S-hand-off.spec.ts": { "surfaces": ["component:button-style", "component:footer", "component:link-style", "component:nav", "component:section", "controls", "forms", "renderer", "runtime:hand-off", "runtime:inline-submit", "runtime:nav", "runtime:popup", "social"], "tier": "public" },
+    "S-cursor.spec.ts": { "surfaces": ["component:button-style", "component:carousel", "component:footer", "component:hero-carousel", "component:link-style", "component:nav", "component:section", "controls", "forms", "renderer", "runtime:carousel", "runtime:cursor", "runtime:inline-submit", "runtime:nav", "runtime:popup", "social"], "tier": "public" },
     "S-marquee.spec.ts": { "surfaces": ["component:brands", "component:button-style", "component:countdown", "component:footer", "component:hero", "component:link-style", "component:nav", "component:section", "component:testimonials", "forms", "fragments", "media", "runtime:countdown", "runtime:inline-submit", "runtime:marquee", "runtime:nav", "runtime:popup", "runtime:video", "social"], "tier": "public" },
     "S-media-density.spec.ts": { "surfaces": ["animation", "component:brands", "component:button-style", "component:carousel", "component:content", "component:countdown", "component:feature", "component:footer", "component:form", "component:hero", "component:link-style", "component:nav", "component:pricing", "component:rich-text-style", "component:section", "component:tabs", "component:testimonials", "component:timeline", "component:toc", "forms", "fragments", "importer", "media", "page-templates", "renderer", "runtime:animation", "runtime:carousel", "runtime:countdown", "runtime:faqs", "runtime:inline-submit", "runtime:marquee", "runtime:motion", "runtime:nav", "runtime:popup", "runtime:pricing", "runtime:sticky", "runtime:tabs", "runtime:toc", "runtime:video", "social"], "tier": "licensed" },
     "S-motion.spec.ts": { "surfaces": ["brand", "component:*", "controls", "forms", "guide", "runtime:inline-submit", "runtime:motion", "runtime:nav", "runtime:popup", "social"], "tier": "site", "shell": "component:*" },

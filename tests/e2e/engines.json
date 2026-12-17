@@ -12,6 +12,7 @@
     { "file": "S-animation.spec.ts", "why": "pasted scenes in their shadow roots, and their pause control" },
     { "file": "S-motion.spec.ts", "why": "motions on load, on scroll into view, with the scroll and on hover" },
     { "file": "S-hand-off.spec.ts", "why": "a Section taking the colours of the Section before, and its own as its top crosses the middle" },
+    { "file": "S-cursor.spec.ts", "why": "the label by the mouse over a carousel: where it opens and follows, where it stays away, reduced motion and touch" },
     { "file": "S-countdown.spec.ts", "why": "the timer ticking, its pause control, the ended look" },
     { "file": "S-timeline.spec.ts", "why": "the timeline on both sides from md and on one side on phones" },
     { "file": "S-pricing.spec.ts", "why": "the billing switch by pointer and keyboard, the comparison table on a phone" },
