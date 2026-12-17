@@ -2,6 +2,11 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Added
+- **Your site's pages can crossfade into each other.** The Brand's **Motion** tab has a **Page transitions** card, off until you turn it on: the page a visitor opens then fades in over the one they leave, at the new **Page** duration of the Timing card (300 ms) and its **Ease out** curve. Chrome and Edge 126, Safari 18.2 and Firefox 162 crossfade, and any other browser opens the page as before; a visitor who asks for reduced motion gets no fade, and the preset editor's preview never crossfades. `fields-library/brand/motion` reports the switch and the Page duration ([Page transitions](docs/guide/brand/motion.md#page-transitions)).
+
 ## 1.12.0 - 2026-12-17
 
 ### Added

@@ -72,6 +72,7 @@ export const TIMING_TOKENS: ReadonlyArray<{ readonly token: TimingToken; readonl
   { token: 'fast', label: 'Fast', variable: '--fl-duration-fast', kind: 'ms', library: 120 },
   { token: 'base', label: 'Base', variable: '--fl-duration-base', kind: 'ms', library: 220 },
   { token: 'slow', label: 'Slow', variable: '--fl-duration-slow', kind: 'ms', library: 450 },
+  { token: 'page', label: 'Page', variable: '--fl-duration-page', kind: 'ms', library: 300 },
   { token: 'easeOut', label: 'Ease out', variable: '--fl-ease-out', kind: 'curve', library: 'cubic-bezier(0.22, 1, 0.36, 1)' },
   { token: 'easeInOut', label: 'Ease in-out', variable: '--fl-ease-in-out', kind: 'curve', library: 'cubic-bezier(0.65, 0, 0.35, 1)' },
   { token: 'stagger', label: 'Stagger step', variable: '--fl-stagger', kind: 'ms', library: 60 },

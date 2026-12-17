@@ -146,13 +146,14 @@ export type GroundTone = 'page' | 'tinted' | 'dark' | 'brand';
 export type GroundInk = 'ink-strong' | 'ink' | 'ink-body' | 'ink-soft' | 'ink-muted' | 'ink-accent' | 'ink-accent-strong' | 'ink-surface' | 'ink-surface-accent';
 
 /** A motion timing token (PHP BrandTiming::DEFAULTS). */
-export type TimingToken = 'fast' | 'base' | 'slow' | 'easeOut' | 'easeInOut' | 'stagger' | 'staggerSpan';
+export type TimingToken = 'fast' | 'base' | 'slow' | 'page' | 'easeOut' | 'easeInOut' | 'stagger' | 'staggerSpan';
 
-/** The motion timing (PHP BrandTiming): fast, base, slow, stagger and staggerSpan in ms, easeOut and easeInOut CSS easings. */
+/** The motion timing (PHP BrandTiming): fast, base, slow, page, stagger and staggerSpan in ms, easeOut and easeInOut CSS easings. */
 export interface BrandTiming {
   fast: number;
   base: number;
   slow: number;
+  page: number;
   easeOut: string;
   easeInOut: string;
   stagger: number;
@@ -178,6 +179,8 @@ export interface BrandModel {
   motions: BrandMotion[];
   /** The durations and curves transitions and motions follow when a preset names a token. */
   timing: BrandTiming;
+  /** Whether the site's pages crossfade into each other where the browser offers it (PHP BrandCss::PAGE_TRANSITION). */
+  pageTransition: boolean;
   /** The Figma file the Brand was last loaded from, or null. */
   source: BrandSource | null;
 }

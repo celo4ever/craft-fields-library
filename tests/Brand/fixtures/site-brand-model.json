@@ -1105,10 +1105,12 @@
         "fast": 120,
         "base": 220,
         "slow": 450,
+        "page": 300,
         "easeOut": "cubic-bezier(0.22, 1, 0.36, 1)",
         "easeInOut": "cubic-bezier(0.65, 0, 0.35, 1)",
         "stagger": 60,
         "staggerSpan": 400
     },
+    "pageTransition": false,
     "source": null
 }

@@ -4,8 +4,8 @@ namespace celo4ever\fieldslibrary\brand;
 
 /**
  * The Brand's motion timing (the motion standard's §3 tokens): the durations and curves transitions and motions follow
- * when a preset names a token instead of a number. A model's `timing` is {fast, base, slow: ms; easeOut, easeInOut: a
- * CSS easing; stagger, staggerSpan: ms}, every key present. The CSS writes each on :root as --fl-duration-<token>,
+ * when a preset names a token instead of a number, and a page transition. A model's `timing` is {fast, base, slow, page:
+ * ms; easeOut, easeInOut: a CSS easing; stagger, staggerSpan: ms}, every key present. The CSS writes each on :root as --fl-duration-<token>,
  * --fl-ease-out, --fl-ease-in-out, --fl-stagger and --fl-stagger-span. Project Config stores only the tokens a site
  * changed (changed()), so a default the library improves reaches every site that kept it. Pure: no Craft.
  *
@@ -14,19 +14,19 @@ namespace celo4ever\fieldslibrary\brand;
 final class BrandTiming
 {
     // The library's timing, the motion standard's: a hover's, a press's and a focus's 120 ms, a state change's 220 ms, an
-    // entrance's 450 ms; an ease out that decelerates into place and an ease in-out for what moves between two places; a
-    // list's items 60 ms apart, those past 400 ms starting together.
+    // entrance's 450 ms, a page transition's 300 ms; an ease out that decelerates into place and an ease in-out for what
+    // moves between two places; a list's items 60 ms apart, those past 400 ms starting together.
     public const DEFAULTS = [
-        'fast' => 120, 'base' => 220, 'slow' => 450,
+        'fast' => 120, 'base' => 220, 'slow' => 450, 'page' => 300,
         'easeOut' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'easeInOut' => 'cubic-bezier(0.65, 0, 0.35, 1)',
         'stagger' => 60, 'staggerSpan' => 400,
     ];
 
     // The tokens that are durations, in ms, and the CSS variable of every token.
-    public const DURATIONS = ['fast', 'base', 'slow', 'stagger', 'staggerSpan'];
+    public const DURATIONS = ['fast', 'base', 'slow', 'page', 'stagger', 'staggerSpan'];
 
     public const VARIABLES = [
-        'fast' => '--fl-duration-fast', 'base' => '--fl-duration-base', 'slow' => '--fl-duration-slow',
+        'fast' => '--fl-duration-fast', 'base' => '--fl-duration-base', 'slow' => '--fl-duration-slow', 'page' => '--fl-duration-page',
         'easeOut' => '--fl-ease-out', 'easeInOut' => '--fl-ease-in-out',
         'stagger' => '--fl-stagger', 'staggerSpan' => '--fl-stagger-span',
     ];
