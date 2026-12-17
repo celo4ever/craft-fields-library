@@ -23,7 +23,7 @@ async function settle(page: Page): Promise<void> {
 
 for (const path of PAGES) {
   for (const width of WIDTHS) {
-    test(`${path} at ${width} px lays out with no sideways scroll or script error, and its runtime works`, async ({ page }) => {
+    test(`${path} at ${width} px lays out with no sideways scroll or script error, and its runtime works`, async ({ page, browserName }) => {
       const errors = watchConsole(page);
       await page.setViewportSize({ width, height: 900 });
       await page.goto(path);
@@ -51,6 +51,22 @@ for (const path of PAGES) {
         await page.keyboard.press('Escape');
         await expect(toggle).toHaveAttribute('aria-expanded', 'false');
         await expect(toggle).toBeFocused();
+        // The keyboard leaving it closes it, so the focus never goes on to the page under the open menu: Tab from its
+        // last element closes it, and Tab into it and Shift+Tab back to its button keep it open. WebKit tabs to a link
+        // only with Alt, as in H-focus.
+        const menu = page.locator(`#${await toggle.getAttribute('aria-controls')}`);
+        const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+        await page.keyboard.press('Enter');
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        await page.keyboard.press(tab);
+        await expect(menu.locator(':focus')).toHaveCount(1);
+        await page.keyboard.press(`Shift+${tab}`);
+        await expect(toggle).toBeFocused();
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        await menu.locator('a:visible, button:visible').last().focus();
+        await page.keyboard.press(tab);
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await expect(menu.locator(':focus')).toHaveCount(0);
       }
 
       const faq = page.locator('[data-fl-faq-toggle]').first();
