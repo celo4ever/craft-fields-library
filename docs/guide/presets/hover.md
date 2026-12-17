@@ -19,6 +19,8 @@ A button or a link has three more tabs, **Focus**, **Disabled** and **Pressed**,
 
 Other elements have a tab for each look the page's script gives them: **Open** on a FAQ's question or the nav's menu button, **Paused** on a pause control, **Scrolled** and **Hidden on scroll** on the nav, **Ended** on a countdown and **Current** on a table of contents link. Each tab shows only on the elements that take it, and [The runtime](../reference/runtime.md) describes what sets each look.
 
+A block that can show a background video (Content, CTA, Hero and the Section) has **With a background video**, its look while one plays under it. The video's pause control sits at the block's bottom right, so a preset whose picture or text reaches that corner adds **Bottom padding** there, and the control never covers it. The shipped presets that need it have it.
+
 ## What the hover follows
 
 **Activates on**, at the top of the Hover tab, says where the pointer has to be for the element to change:

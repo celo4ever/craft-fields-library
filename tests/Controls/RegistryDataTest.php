@@ -135,7 +135,8 @@ const FL_RDT_FIXED = ['sceneTrigger', 'motionTrigger', 'motionDuration', 'motion
     'formButtonText', 'formRadius', 'formTextStyle',
 ];
 
-// P15: a list item's spacing and border widths take its first and last looks, and only those.
+// P15: a list item's spacing and border widths take its first and last looks, and only those; the bottom padding also
+// takes the room a block makes for its background video's pause control (With a background video).
 const FL_RDT_POSITION_STATEFUL = [
     'paddingAll', 'paddingY', 'paddingX', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
     'marginAll', 'marginY', 'marginX', 'marginTop', 'marginRight', 'marginBottom', 'marginLeft',
@@ -677,7 +678,7 @@ it('marks the appearance, fixed and stateful groups', function () {
     }
     foreach (FL_RDT_STATEFUL as $name) {
         if (in_array($name, FL_RDT_POSITION_STATEFUL, true)) {
-            expect($groups[$name]['states'])->toBe(['first', 'last', 'even', 'inEven'], $name);
+            expect($groups[$name]['states'])->toBe(['first', 'last', 'even', 'inEven', ...($name === 'paddingBottom' ? ['backgroundVideo'] : [])], $name);
             continue;
         }
         if (in_array($name, FL_RDT_EVEN_STATEFUL, true)) {
@@ -1020,6 +1021,7 @@ it('declares breakpoints, states and system bundles as the contract specifies', 
         ['key' => 'inEnded', 'prefix' => 'in-data-fl-ended:', 'label' => 'Inside an ended countdown'],
         ['key' => 'current', 'prefix' => 'aria-[current=true]:', 'label' => 'Current'],
         ['key' => 'loop', 'prefix' => 'data-[fl-video=loop]:', 'label' => 'Playing as a loop'],
+        ['key' => 'backgroundVideo', 'prefix' => 'data-[fl-media=video]:', 'label' => 'With a background video'],
     ]);
     expect($src['system'])->toBe([
         'bgImage'      => 'bg-[image:var(--fl-bg)]',

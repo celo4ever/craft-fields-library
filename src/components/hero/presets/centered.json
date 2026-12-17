@@ -15,7 +15,10 @@
                     "isolation": "isolate",
                     "bgSize": "cover",
                     "bgPosition": "center",
-                    "bgRepeat": "no-repeat"
+                    "bgRepeat": "no-repeat",
+                    "paddingBottom": {
+                        "backgroundVideo": "15"
+                    }
                 }
             },
             "bgVideo": {

@@ -181,5 +181,7 @@ return [
         ],
     ],
     // A popup's layer and panel fade in as it opens and out as it closes (the runtime's data-fl-open on both).
-    'editor' => ['previewStates' => [], 'repeat' => null, 'states' => ['closed' => ['popup', 'panel'], 'starting' => ['popup', 'panel']]],
+    // With a background video: the node the block's background video fills (a popup's panel), whose content keeps clear
+    // of its pause control.
+    'editor' => ['previewStates' => [], 'repeat' => null, 'states' => ['closed' => ['popup', 'panel'], 'starting' => ['popup', 'panel'], 'backgroundVideo' => ['section', 'panel']]],
 ];

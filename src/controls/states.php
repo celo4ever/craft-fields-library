@@ -101,4 +101,7 @@ return [
     ['key' => 'current', 'prefix' => 'aria-[current=true]:', 'label' => 'Current'],
     // A video slot playing as a loop (the video fragment's data-fl-video, the block's «Plays as» or the design's).
     ['key' => 'loop', 'prefix' => 'data-[fl-video=loop]:', 'label' => 'Playing as a loop'],
+    // A block drawing a background video under its content (data-fl-media="video" on the node the video fills): its own
+    // content keeps clear of that video's pause control at its bottom-right (docs/specs/A11Y.md).
+    ['key' => 'backgroundVideo', 'prefix' => 'data-[fl-media=video]:', 'label' => 'With a background video'],
 ];

@@ -116,6 +116,7 @@ export const RUNTIME_MARKS: Readonly<Record<Exclude<RuntimeForceKind, 'starting'
   inEnded: { attr: 'data-fl-ended', value: '', around: '[data-fl-countdown]' },
   current: { attr: 'aria-current', value: 'true' },
   loop: { attr: 'data-fl-video', value: 'loop' },
+  backgroundVideo: { attr: 'data-fl-media', value: 'video' },
 });
 
 /**

@@ -51,7 +51,7 @@ describe('hero · default on the site', function () {
 
         // The entry's background image covers the root once, so its background layer draws it as an <img>.
         expect($root->hasAttribute('style'))->toBeFalse()
-            ->and(explode(' ', $root->getAttribute('class')))->toEqualCanonicalizing(['relative', 'isolate', 'w-screen', 'ml-[50%]', '-translate-x-1/2', 'min-h-screen', 'flex', 'items-center', 'justify-center', 'bg-cover', 'bg-center', 'bg-no-repeat'])
+            ->and(explode(' ', $root->getAttribute('class')))->toEqualCanonicalizing(['relative', 'isolate', 'w-screen', 'ml-[50%]', '-translate-x-1/2', 'min-h-screen', 'flex', 'items-center', 'justify-center', 'data-[fl-media=video]:pb-15', 'bg-cover', 'bg-center', 'bg-no-repeat'])
             ->and([$background?->getAttribute('src'), $background?->getAttribute('alt')])->toBe(['/uploads/112-1600x900.jpg', ''])
             ->and($background === $root->firstChild)->toBeTrue()
             ->and($x->query('//h1')->item(0)->textContent)->toBe('Estudio Vela')

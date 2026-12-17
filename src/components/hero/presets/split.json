@@ -11,6 +11,9 @@
             "section": {
                 "style": {
                     "paddingY": "md",
+                    "paddingBottom": {
+                        "backgroundVideo": "15"
+                    },
                     "imageWidth": "full",
                     "position": "relative",
                     "isolation": "isolate",

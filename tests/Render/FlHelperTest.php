@@ -26,8 +26,8 @@ describe('fl.attrs', function () {
         $vars = $h->engine->context('hero', $h->presets->byHandle('hero', 'full-screen'), ['mode' => 'site'])['vars'];
         $out = (string) $vars['fl']->attrs($vars['c'], 'section', ['class' => 'relative flex extra-token', 'id' => 'x']);
 
-        expect($out)->toBe('class="ml-[50%] w-screen min-h-screen relative isolate flex justify-center items-center bg-cover bg-center bg-no-repeat -translate-x-1/2 extra-token" id="x"')
-            ->and($vars['fl']->cls($vars['c'], 'section'))->toBe('ml-[50%] w-screen min-h-screen relative isolate flex justify-center items-center bg-cover bg-center bg-no-repeat -translate-x-1/2');
+        expect($out)->toBe('class="data-[fl-media=video]:pb-15 ml-[50%] w-screen min-h-screen relative isolate flex justify-center items-center bg-cover bg-center bg-no-repeat -translate-x-1/2 extra-token" id="x"')
+            ->and($vars['fl']->cls($vars['c'], 'section'))->toBe('data-[fl-media=video]:pb-15 ml-[50%] w-screen min-h-screen relative isolate flex justify-center items-center bg-cover bg-center bg-no-repeat -translate-x-1/2');
     });
 
     it('merges the node bg variables with a given style and adds data-fl-node in preview only', function () {

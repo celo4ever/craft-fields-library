@@ -174,6 +174,7 @@ describe('stateTabs and tabOf', () => {
       // A table of contents' link to the section in view (docs/specs/TOC.md): a tab of its own.
       { key: 'current', label: 'Current', states: [{ state: 'current', label: 'Current' }] },
       { key: 'loop', label: 'Playing as a loop', states: [{ state: 'loop', label: 'Playing as a loop' }] },
+      { key: 'backgroundVideo', label: 'With a background video', states: [{ state: 'backgroundVideo', label: 'With a background video' }] },
     ]);
     expect(['base', 'hover', 'itemHover', 'groupHover', 'styleHover', 'active', 'activeTab'].map((state) => tabOf(state, registry, display))).toEqual(['base', 'hover', 'hover', 'hover', 'hover', 'active', 'active']);
     // The style hover is named after the style's root (P13).
@@ -222,6 +223,7 @@ describe('stateTabs and tabOf', () => {
       ['inEnded', 'Inside an ended countdown', ['Inside an ended countdown']],
       ['current', 'Current', ['Current']],
       ['loop', 'Playing as a loop', ['Playing as a loop']],
+      ['backgroundVideo', 'With a background video', ['With a background video']],
     ]);
     expect(tabOf('groupHover', registry, untriggered)).toBe('groupHover');
   });

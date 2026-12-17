@@ -120,6 +120,26 @@ const FL_SC_DOTS = [
     'hero-carousel' => ['cinematic' => FL_SC_DOTS_ROW, 'full-screen' => FL_SC_DOTS_ROW],
 ];
 
+// A block's background video keeps its content clear of its pause control, and the control over the video (CHANGELOG,
+// docs/specs/A11Y.md): the shipped presets whose picture reached the block's bottom right take room there With a
+// background video, and the two bands that draw a divider at their bottom lift the control above it and take room
+// under it
+// (BackgroundVideoRoomTest). A shipped design change of the same kind.
+const FL_SC_BG_ROOM_AT = ['section' => [['paddingBottom' => ['backgroundVideo' => '15']], []]];
+const FL_SC_BG_ABOVE_DIVIDER = [
+    'section' => [['paddingBottom' => ['base' => 'section', 'backgroundVideo' => '25', 'md:backgroundVideo' => '31']], []],
+    'bgVideo.pause' => [['bottom' => ['base' => '13', 'md' => '19']], []],
+];
+const FL_SC_BG_ROOM = [
+    'content' => ['image-right' => FL_SC_BG_ROOM_AT],
+    'hero' => ['centered' => FL_SC_BG_ROOM_AT, 'full-screen' => FL_SC_BG_ROOM_AT, 'split' => FL_SC_BG_ROOM_AT],
+    'section' => [
+        'band-dark-wave' => FL_SC_BG_ABOVE_DIVIDER, 'band-slant' => FL_SC_BG_ABOVE_DIVIDER,
+        'sticky-bar' => ['section' => [['paddingBottom' => ['base' => 'sm', 'backgroundVideo' => '15']], []]],
+        'vertical-default' => FL_SC_BG_ROOM_AT, 'vertical-none' => FL_SC_BG_ROOM_AT, 'vertical-wide' => FL_SC_BG_ROOM_AT,
+    ],
+];
+
 // Balanced headings (2026-12-14, the motion layer's base level): every heading node, its manifest tag h1 to h4, sets
 // Line balance › Balance at rest. A shipped design change of the same kind.
 const FL_SC_HEADINGS = ['h1', 'h2', 'h3', 'h4'];
@@ -170,13 +190,14 @@ const FL_SC_TIMING = [
 ];
 
 // Pre:  $settings are a preset's settings; $handle its current shipped handle
-// Post: returns them with the standard's, the review's, the frames' and the dots' edits for that preset: each group set at rest
+// Post: returns them with the standard's, the review's, the frames', the dots' and the background video's edits for
+//       that preset: each group set at rest
 //       (another breakpoint's or state's value kept, unless the value is a map), each removed group or reference gone;
 //       then with the focus ring, the hover looks' keyboard twins and the press (fl_sc_focus()), the balanced
 //       headings (fl_sc_balance()) and the transitions' Brand timing (fl_sc_timing())
 function fl_sc_apply(string $component, string $handle, array $settings): array
 {
-    foreach ([FL_SC_EDITS, FL_SC_REVIEW, FL_SC_FRAMES, FL_SC_DOTS] as $edits) {
+    foreach ([FL_SC_EDITS, FL_SC_REVIEW, FL_SC_FRAMES, FL_SC_DOTS, FL_SC_BG_ROOM] as $edits) {
         foreach ($edits[$component][$handle] ?? [] as $node => $edit) {
             if ($edit === null) {
                 unset($settings['nodes'][$node]);
