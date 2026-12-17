@@ -411,7 +411,12 @@ export function showToggleTarget(target, open) {
  *       or the page scrolls to what it names under the menu. Escape closes, as a disclosure does (WAI-ARIA): the
  *       innermost open target that holds the focus, or whose button has it, with the focus back on its button (a
  *       sub-list inside the menu first, the menu on the next Escape); with the focus elsewhere, every open target,
- *       the focus left where it is.
+ *       the focus left where it is. The keyboard moving the focus from a target or its button to an element outside
+ *       both closes it, so it never leaves a panel open behind the focus: a sub-list when the focus moves on through
+ *       the menu, the menu and its sub-lists when it leaves the menu. A focus a pointer moves (a click or a tap
+ *       elsewhere, which closes no disclosure), one that goes nowhere (the browser's own interface) and one moving
+ *       into an open dialog (a popup opened from the menu, which gives the focus back to its opener on close) close
+ *       nothing.
  * @param {Document} doc
  * @returns {void}
  */
@@ -460,6 +465,25 @@ function bindToggles(doc) {
     }
     if (innermost !== undefined) {
       /** @type {HTMLElement} */ (innermost.button).focus();
+    }
+  });
+
+  const pointer = dropdownState(doc);
+  doc.addEventListener('focusout', (event) => {
+    const next = event.relatedTarget;
+    if (next === null || focusFromPointer(pointer) || closestTo(next, 'dialog[open]') !== null) {
+      return;
+    }
+    for (const button of queryAll(doc, TOGGLE)) {
+      const target = toggleTarget(doc, button);
+      if (target === null || !isOpen(target) || isPinned(target)) {
+        continue;
+      }
+      const left = holds(target, event.target) || holds(button, event.target);
+      if (left && !holds(target, next) && !holds(button, next)) {
+        showToggleTarget(target, false);
+        decorateToggle(button, false);
+      }
     }
   });
 }

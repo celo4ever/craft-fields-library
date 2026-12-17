@@ -412,6 +412,119 @@ describe('mobile menu and mobile dropdowns', () => {
     expect(() => mouseClick(button)).not.toThrow();
     expect(button.getAttribute('aria-expanded')).toBeNull();
   });
+
+  it('closes the menu when the keyboard moves the focus out of it, or from its button', () => {
+    mount(navHtml() + OUTSIDE);
+    init();
+    const hamburger = $('[data-fl-toggle="fl-nav-7-menu"]');
+    const menu = $('#fl-nav-7-menu');
+    hamburger.focus();
+    keyActivate(hamburger);
+    $('a', menu).focus();
+    $('#outside').focus();
+    expect(menu.hasAttribute('data-fl-open')).toBe(false);
+    expect(hamburger.getAttribute('aria-expanded')).toBe('false');
+
+    hamburger.focus();
+    keyActivate(hamburger);
+    $('#outside').focus();
+    expect(menu.hasAttribute('data-fl-open')).toBe(false);
+    expect(hamburger.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('keeps the menu open while the focus moves inside it or back to its button', () => {
+    mount(navHtml() + OUTSIDE);
+    init();
+    const hamburger = $('[data-fl-toggle="fl-nav-7-menu"]');
+    const menu = $('#fl-nav-7-menu');
+    hamburger.focus();
+    keyActivate(hamburger);
+    $('a', menu).focus();
+    $('[data-fl-toggle="fl-nav-7-sub-2"]').focus();
+    hamburger.focus();
+    expect(menu.hasAttribute('data-fl-open')).toBe(true);
+    expect(hamburger.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('closes a sub-list when the focus moves on through the menu, and the menu with it when the focus leaves', () => {
+    mount(navHtml() + OUTSIDE);
+    init();
+    const hamburger = $('[data-fl-toggle="fl-nav-7-menu"]');
+    const services = $('[data-fl-toggle="fl-nav-7-sub-2"]');
+    const work = $('[data-fl-toggle="fl-nav-7-sub-3"]');
+    keyActivate(hamburger);
+    services.focus();
+    keyActivate(services);
+    $('#fl-nav-7-sub-2 a').focus();
+    work.focus();
+    expect($('#fl-nav-7-sub-2').hasAttribute('data-fl-open')).toBe(false);
+    expect(services.getAttribute('aria-expanded')).toBe('false');
+    expect($('#fl-nav-7-menu').hasAttribute('data-fl-open')).toBe(true);
+
+    keyActivate(work);
+    $('#fl-nav-7-sub-3 a').focus();
+    $('#outside').focus();
+    expect($('#fl-nav-7-sub-3').hasAttribute('data-fl-open')).toBe(false);
+    expect(work.getAttribute('aria-expanded')).toBe('false');
+    expect($('#fl-nav-7-menu').hasAttribute('data-fl-open')).toBe(false);
+    expect(hamburger.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('keeps the menu open when a click or a tap moves the focus elsewhere, or the focus goes nowhere', () => {
+    mount(navHtml() + OUTSIDE);
+    init();
+    const hamburger = $('[data-fl-toggle="fl-nav-7-menu"]');
+    const menu = $('#fl-nav-7-menu');
+    mouseClick(hamburger);
+    $('a', menu).focus();
+    mouseClick($('#outside'));
+    expect(menu.hasAttribute('data-fl-open')).toBe(true);
+
+    $('a', menu).focus();
+    touchTap($('#outside'));
+    expect(menu.hasAttribute('data-fl-open')).toBe(true);
+
+    $('a', menu).focus();
+    $('a', menu).blur();
+    expect(document.activeElement).toBe(document.body);
+    expect(menu.hasAttribute('data-fl-open')).toBe(true);
+    expect(hamburger.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('keeps the menu open when the focus moves into an open dialog, a popup opened from it', () => {
+    mount(navHtml() + '<dialog open><button type="button" id="in-dialog">Close</button></dialog>');
+    init();
+    const menu = $('#fl-nav-7-menu');
+    keyActivate($('[data-fl-toggle="fl-nav-7-menu"]'));
+    $('a', menu).focus();
+    $('#in-dialog').focus();
+    expect(menu.hasAttribute('data-fl-open')).toBe(true);
+  });
+
+  it('keeps a pinned target open when the focus leaves it', () => {
+    const host = mount(navHtml({ menuOpen: true }) + OUTSIDE);
+    $('#fl-nav-7-menu', host).setAttribute('data-fl-pinned', '');
+    init();
+    $('#fl-nav-7-menu a').focus();
+    $('#outside').focus();
+    expect($('#fl-nav-7-menu').hasAttribute('data-fl-open')).toBe(true);
+  });
+
+  it('keeps a panel that holds a form open while the focus moves between its fields, and closes it after', () => {
+    mount('<button type="button" data-fl-toggle="search">Search</button><div id="search"><input id="query"><select id="scope"><option>All</option></select></div>' + OUTSIDE);
+    init();
+    const button = $('[data-fl-toggle="search"]');
+    button.focus();
+    keyActivate(button);
+    $('#query').focus();
+    $('#scope').focus();
+    $('#query').focus();
+    expect($('#search').hasAttribute('data-fl-open')).toBe(true);
+
+    $('#outside').focus();
+    expect($('#search').hasAttribute('data-fl-open')).toBe(false);
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+  });
 });
 
 describe('the phone menu on Escape, a disclosure (WAI-ARIA)', () => {
