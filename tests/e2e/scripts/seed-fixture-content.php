@@ -19,6 +19,8 @@
 // - motions, /fixture-motions: a Features block below the fold on a fixture preset whose title fades in on load and
 //   whose items rise as they scroll into view, 100 ms apart, an item's title wiggling on its hover; then one whose items
 //   and their titles change colour on the item's hover with the transition «Only what changes» (S-motion);
+// - parallax, /fixture-parallax: a Content block whose picture plays Parallax 10% With the scroll in a frame that clips,
+//   first on the page (where it plays none) and again below the fold (S-motion, S-media-density);
 // - animations, /fixture-animation: a Content block and Features cards with a scene pasted in their Animation field,
 //   one on a Brand colour (S-animation);
 // - a video with renditions, /fixture-video-sources: a Hero's loop of fixtures/video-sources/clip.mp4, uploaded with
@@ -719,6 +721,47 @@ if (!Craft::$app->getElements()->saveElement($motionsPage)) {
     exit(1);
 }
 echo "fixtureMotions entry saved.\n";
+
+// === /fixture-parallax (S-motion, S-media-density; docs/guide/presets/motion.md#parallax): a Content block on a fixture
+// preset made from Card as the guide's recipe makes it: the picture's frame clips, and so does the card, with Clip,
+// since a box that is Hidden makes a scroll container the motion would follow instead of the page; the picture plays
+// Parallax 10% With the scroll. It comes first, where the page's first block plays no such motion, then again below the
+// fold between two tall Sections, so the second one's picture crosses the whole screen of the suite's 1600 × 1000
+// viewport ===
+$parallaxPreset = $presets->getByHandle('content', 'fixture-parallax')?->uid;
+if ($parallaxPreset === null) {
+    $from = $presets->getByHandle('content', 'card');
+    $settings = $from->settings;
+    $settings['nodes']['grid']['style'] = array_replace($settings['nodes']['grid']['style'] ?? [], ['overflow' => 'clip']);
+    $settings['nodes']['aspect']['style'] = array_replace($settings['nodes']['aspect']['style'] ?? [], ['overflow' => 'clip']);
+    $settings['nodes']['image']['style'] = array_replace($settings['nodes']['image']['style'] ?? [], ['motion' => 'parallax-10', 'motionTrigger' => 'scroll']);
+    $saved = $presets->save(new Preset('', 'content', $from->variant, 'fixture-parallax', 'Fixture: Parallax', 92, $settings));
+    if (!$saved->ok) {
+        echo 'ERROR saving the preset fixture-parallax: ' . json_encode($saved->errors) . "\n";
+        exit(1);
+    }
+    $parallaxPreset = $saved->preset->uid;
+}
+$parallaxBlock = static fn (string $heading): array => ['type' => 'fl_section_module', 'enabled' => true, 'fields' => [
+    'fl_section_dropdown' => $sectionPreset,
+    'fl_modules_engine' => ['sortOrder' => ['module'], 'entries' => ['module' => ['type' => 'fl_content_module', 'enabled' => true, 'fields' => [
+        'fl_content_dropdown' => $parallaxPreset,
+        'fl_titles' => ['fields' => ['fl_title_field' => $inline($heading)]],
+        'fl_image_video' => [Asset::find()->uid(SAMPLE_ASSET)->one()->id],
+    ]]]],
+]];
+$parallaxPage = $fixturePage('fixtureParallax', 'Fixture: Parallax', 'fixture-parallax', '_fixture/library.twig', 'Parallax');
+$parallaxPage->setFieldValue('fl_sections_engine', ['sortOrder' => ['first', 'before', 'below', 'after'], 'entries' => [
+    'first' => $parallaxBlock('A picture held still at the top'),
+    'before' => $introSection('Scroll on', str_repeat($long, 6)),
+    'below' => $parallaxBlock('A picture that moves with the scroll'),
+    'after' => $introSection('Past the picture', str_repeat($long, 6)),
+]]);
+if (!Craft::$app->getElements()->saveElement($parallaxPage)) {
+    echo 'ERROR saving the fixture parallax page: ' . json_encode($parallaxPage->getErrors()) . "\n";
+    exit(1);
+}
+echo "fixtureParallax entry saved.\n";
 
 
 // === /fixture-animation (S-animation, docs/specs/ANIMATIONS.md): the study artifact's palette scene (tests/fixtures/animation/

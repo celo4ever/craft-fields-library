@@ -7,7 +7,9 @@ import { expect, test, type Locator, type Page } from '../test';
 // below the fold on a fixture preset whose title fades in on load, whose items rise as they scroll into view, 100 ms
 // apart, and whose item titles wiggle while their item is hovered; and no motion at all under reduced motion. Below it, a
 // Features block whose items and their titles change colour on the item's hover with the transition «Only what changes»
-// at the Brand's fast duration (B5a): each transitions only its colour. A preset's
+// at the Brand's fast duration (B5a): each transitions only its colour. On /fixture-parallax a Content block's picture
+// plays Parallax 10% With the scroll in a frame that clips: it moves with the scroll, both ways, drawn 1.1 times as
+// large so no edge shows; it stands still under reduced motion and in the page's first block. A preset's
 // transitions (docs/specs/A11Y.md) run on the guide's live previews of the shipped presets, none runs under reduced
 // motion, and none transitions every property. A focus ring shows at once, at its full size and in its colour.
 // READ-ONLY.
@@ -347,4 +349,105 @@ test('an «Only what changes» transition runs only on what the hover changes, a
       expect(await item.evaluate((el) => getComputedStyle(el).transitionProperty)).toBe('background-color');
     }
   }
+});
+
+/**
+ * @pre page shows /fixture-parallax.
+ * @post Returns the picture of the Content block under heading. The site's markup carries no editor hooks: the block is
+ *       the Section around its heading, and the picture's frame, which clips it, is its parent.
+ */
+function parallaxPicture(page: Page, heading: string): Locator {
+  return page.locator('section', { has: page.getByRole('heading', { name: heading, exact: true }) }).last().locator('img');
+}
+
+type ParallaxRead = {
+  transform: string;
+  scale: number;
+  y: number;
+  height: number;
+  scrolled: number;
+  wanted: number;
+  drawn: { top: number; right: number; bottom: number; left: number };
+  frame: { top: number; right: number; bottom: number; left: number };
+  scrollers: string[];
+};
+
+/**
+ * @pre image is a picture whose parent is its frame; at is how far its frame has crossed the screen, as the view
+ *      timeline's cover range counts it: 0 with its top at the viewport's bottom, 1 with its bottom at the viewport's top.
+ * @post Scrolls the page there, lets two frames pass so the scroll's timeline has run, and returns the picture's computed
+ *       transform, its scale and translateY (1 and 0 with none), its height without the transform, the scroll reached and
+ *       the one asked for, the picture's box as the screen draws it and its frame's, and the boxes around the picture up
+ *       to the page that are scroll containers (Hidden, Auto or Scroll), which a view timeline would follow instead of
+ *       the page.
+ */
+async function parallaxAt(image: Locator, at: number): Promise<ParallaxRead> {
+  return image.evaluate(async (img: HTMLImageElement, share) => {
+    const frame = img.parentElement!;
+    const box = frame.getBoundingClientRect();
+    const wanted = box.top + scrollY - innerHeight + share * (innerHeight + box.height);
+    scrollTo(0, wanted);
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const style = getComputedStyle(img);
+    const m = new DOMMatrixReadOnly(style.transform === 'none' ? undefined : style.transform);
+    const edges = (r: DOMRect) => ({ top: r.top, right: r.right, bottom: r.bottom, left: r.left });
+    const scrollers: string[] = [];
+    for (let el = img.parentElement; el !== null && el !== document.body; el = el.parentElement) {
+      const s = getComputedStyle(el);
+      if ([s.overflowX, s.overflowY].some((value) => ['hidden', 'auto', 'scroll'].includes(value))) {
+        scrollers.push(`${el.tagName.toLowerCase()}.${[...el.classList].join('.')}`);
+      }
+    }
+    return {
+      transform: style.transform, scale: Math.hypot(m.a, m.b), y: m.f, height: img.offsetHeight, scrolled: scrollY, wanted,
+      drawn: edges(img.getBoundingClientRect()), frame: edges(frame.getBoundingClientRect()), scrollers,
+    };
+  }, at);
+}
+
+test('a picture that plays Parallax 10% With the scroll moves 10 % of its height inside its frame as it crosses the screen, and back, drawn 1.1 times as large with no edge showing', async ({ page }) => {
+  await page.goto('/fixture-parallax');
+  // Each engine the suite runs plays scroll-driven animations (Chromium 115, Safari 26, Firefox 159): without them the
+  // picture would stand still on purpose (resources/css/motion.css), which no check below could tell from a fault.
+  expect(await page.evaluate(() => CSS.supports('animation-timeline', 'view()'))).toBe(true);
+  const image = parallaxPicture(page, 'A picture that moves with the scroll');
+  await expect(image).toHaveClass(/(^|\s)fl-motion-parallax-10(\s|$)/);
+  await expect(image).toHaveClass(/(^|\s)fl-scroll-linked(\s|$)/);
+
+  const reads: Array<[number, ParallaxRead]> = [];
+  // Down the page, then back up it: the scroll drives the motion both ways.
+  for (const at of [0, 0.5, 1, 0.5, 0]) {
+    const read = await parallaxAt(image, at);
+    reads.push([at, read]);
+    const where = `at ${at} of the screen (${read.transform}; scroll containers around it: ${read.scrollers.join(', ') || 'none'})`;
+    expect(Math.abs(read.scrolled - read.wanted), `the page scrolls ${where}`).toBeLessThanOrEqual(1);
+    expect(read.scale, `scale ${where}`).toBeCloseTo(1.1, 3);
+    expect(Math.abs(read.y - (at - 0.5) * 0.1 * read.height), `translateY ${read.y} px of a ${read.height} px picture ${where}`).toBeLessThanOrEqual(1);
+    // The scale is the smallest that hides the travel, so at either end the far edge meets the frame's exactly (and is
+    // off the screen then): half a pixel is the drawing's rounding.
+    for (const side of ['top', 'left'] as const) {
+      expect(read.drawn[side], `the picture's ${side} edge ${where}`).toBeLessThanOrEqual(read.frame[side] + 0.5);
+    }
+    for (const side of ['bottom', 'right'] as const) {
+      expect(read.drawn[side], `the picture's ${side} edge ${where}`).toBeGreaterThanOrEqual(read.frame[side] - 0.5);
+    }
+  }
+  // A value at each place could still be one value held still: the two ends are 10 % of the picture apart.
+  expect(Math.abs(reads[2][1].y - reads[0][1].y)).toBeGreaterThan(1);
+});
+
+test('under reduced motion a parallax picture stands still', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/fixture-parallax');
+  const image = parallaxPicture(page, 'A picture that moves with the scroll');
+  for (const at of [0, 0.5, 1]) {
+    expect((await parallaxAt(image, at)).transform, `at ${at} of the screen`).toBe('none');
+  }
+});
+
+test('the page\'s first block plays no parallax: its picture carries no motion and stands still', async ({ page }) => {
+  await page.goto('/fixture-parallax');
+  const image = parallaxPicture(page, 'A picture held still at the top');
+  expect(await image.evaluate((img) => [...img.classList].filter((name) => name.startsWith('fl-motion-') || name === 'fl-scroll-linked'))).toEqual([]);
+  expect(await image.evaluate((img) => getComputedStyle(img).transform)).toBe('none');
 });
