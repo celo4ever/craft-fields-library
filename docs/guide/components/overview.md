@@ -32,7 +32,7 @@ The bands a page is made of, in its **Sections**.
 
 <!-- fl:cards -->
 
-- [Section](section.md) — 9 presets. A band of the page that holds blocks, with an optional heading and background, and the space above it.
+- [Section](section.md) — 10 presets. A band of the page that holds blocks, with an optional heading and background, and the space above it.
 
 ## Globals
 

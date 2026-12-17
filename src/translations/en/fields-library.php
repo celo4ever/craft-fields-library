@@ -16,6 +16,7 @@ return [
     'Captions' => 'Captions',
     'carousel' => 'carousel',
     'Days' => 'Days',
+    'Drag' => 'Drag',
     'Featured' => 'Featured',
     'Go to slide {n}' => 'Go to slide {n}',
     'Hours' => 'Hours',

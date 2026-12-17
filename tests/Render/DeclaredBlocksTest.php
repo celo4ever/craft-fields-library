@@ -26,7 +26,7 @@ it('defines in every plugin template exactly the blocks its variant declares', f
         }
     }
 
-    expect($checked)->toBe(40);
+    expect($checked)->toBe(41);
 });
 
 it('reads the blocks a template defines at its own level, not an embed\'s or a comment\'s', function () {

@@ -1,0 +1,47 @@
+{
+    "component": "section",
+    "handle": "cursor-label",
+    "name": "Cursor label",
+    "variant": "cursor",
+    "uid": "5a62800f-3c72-47c1-82df-469546633d7a",
+    "sortOrder": 18,
+    "isDefault": false,
+    "settings": {
+        "nodes": {
+            "cursor": {
+                "style": {
+                    "position": "fixed",
+                    "top": "0",
+                    "left": "0",
+                    "zIndex": "50",
+                    "pointerEvents": "none"
+                }
+            },
+            "cursorLabel": {
+                "style": {
+                    "containerDisplay": "block",
+                    "marginLeft": "3",
+                    "marginTop": "3",
+                    "paddingX": "3.5",
+                    "paddingY": "1.5",
+                    "bgColor": "primary-500",
+                    "textColor": "white",
+                    "borderRadius": "full",
+                    "textSize": "text-sm",
+                    "fontWeight": "semibold",
+                    "textWrap": "nowrap",
+                    "opacity": {
+                        "closed": "0"
+                    },
+                    "transition": "auto",
+                    "transitionDuration": "fast",
+                    "transitionEase": "brand-out"
+                }
+            }
+        },
+        "toggles": {},
+        "options": {},
+        "refs": {},
+        "samples": {}
+    }
+}

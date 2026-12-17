@@ -16,9 +16,9 @@ use celo4ever\fieldslibrary\controls\TokenSets;
 // 2026-11-29; a transition's classes under motion-safe: since 2026-12-13; a box shadow drawn at once under the
 // keyboard focus, as the media ring's band, since 1.12.0; Focus over an image, a control's ring over a picture, since
 // the state shipped; With a background video, a block's room for its video's pause control, since that state shipped;
-// a motion played With the scroll, its timing shown only on a clock, and a Section's Color from the Section before,
-// since 1.13.0): building with or without display gives it.
-const FL_DT_HASH = '489c792832f385711d29c1410022bcf834367004';
+// a motion played With the scroll, its timing shown only on a clock, a Section's Color from the Section before and a
+// carousel viewport's Cursor label, since 1.13.0): building with or without display gives it.
+const FL_DT_HASH = 'bf27e36dd0ba70ef425e851543d74e79c6f699e9';
 
 // Pre:  none
 // Post: returns the plugin root

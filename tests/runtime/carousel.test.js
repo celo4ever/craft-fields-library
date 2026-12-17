@@ -139,7 +139,7 @@ function carouselHtml(id, tokens, count = 3, deferred = false) {
  */
 function reducedMotion(reduce) {
   vi.spyOn(window, 'matchMedia').mockImplementation((query) => /** @type {MediaQueryList} */ (/** @type {unknown} */ ({
-    matches: reduce && query.includes('prefers-reduced-motion'), media: query,
+    matches: reduce && query.includes('prefers-reduced-motion'), media: query, addEventListener() {}, removeEventListener() {},
   })));
 }
 

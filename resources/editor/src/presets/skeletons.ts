@@ -51,12 +51,19 @@ const POPUP: Skeleton = page(
   ['accent', 48, 63, 28, 8],
 );
 
+/** A cursor label: a picture with the label a pointer over it shows. */
+const CURSOR: Skeleton = page(
+  ['media', 10, 12, 140, 76],
+  ['accent', 82, 54, 40, 12], ['onAccent', 90, 58.5, 24, 3],
+);
+
 const BUTTON_STYLE: Skeleton = specimen(['accent', 50, 40, 60, 20], ['onAccent', 62, 48.5, 28, 3.5], ['onAccent', 94, 47.5, 5, 5]);
 
 /** Each library component's skeleton, by the icon its manifest declares. */
 export const SKELETONS: Readonly<Record<string, Skeleton>> = {
   hero: HERO,
   popup: POPUP,
+  cursor: CURSOR,
   'hero-carousel': page(
     ['shade', 8, 8, 144, 84],
     ['onDarkStrong', 22, 38, 72, 7], ['onDarkStrong', 22, 48, 54, 7], ['onDark', 22, 60, 60, 3],

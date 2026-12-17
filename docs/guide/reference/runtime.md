@@ -132,6 +132,12 @@ No markup of your own is needed. The hover animation **Text swap** compiles to t
 - The runtime marks the page **`data-fl-motion-ready`** and holds each such element at the start of its motion until it first scrolls into view, then marks it **`data-fl-in-view`** and it plays. Without the runtime, every motion plays as the page loads.
 - A motion that plays on load, or on hover, needs no mark: its class plays it, and only for a visitor who hasn't asked for reduced motion.
 
+## Cursor label
+
+- **`data-fl-cursor`** sits on a carousel's viewport whose preset gives it a **Cursor label**, with the label's name, `drag`. The plugin writes it; a template doesn't.
+- **`data-fl-cursor-layer`** sits on the page's label, a Section on a Cursor label preset in Library · Popups, and **`data-fl-cursor-label`** on its label, which carries each label's translated text as `data-fl-cursor-text-drag`.
+- While a mouse is over the viewport, and not over a text, a form field or a control in it, the runtime writes the pointer's place as **`--fl-cursor-x`** and **`--fl-cursor-y`** on the layer, at most once a frame, sets the label's text, and marks the layer and its label **`data-fl-open`**, which the label's **Closed** look reads. It shows nothing for a touch or a pen, on a device without a fine pointer that hovers, or for a visitor who asks for reduced motion, and never changes the system's pointer.
+
 ## Smooth scroll
 
 No markup of your own is needed here either. Every link on the page whose `href` is a same-page fragment, such as `#section`, scrolls smoothly to the matching element, if one exists. Anything else is left to the browser. Under a sticky nav, the jump stops below the bar. For a visitor who asks for reduced motion, the jump is instant. As the browser's own jump does, the address takes the fragment and the target takes the focus. A click another script has already handled, such as a table of contents link, is left alone.

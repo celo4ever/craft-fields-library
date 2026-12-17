@@ -2,7 +2,7 @@
 
 A band of the page that holds blocks, with an optional heading and background, and the space above it.
 
-It's a section, a band of the page that holds its modules, so editors add it to a page's **Sections**. The library ships it with 9 presets.
+It's a section, a band of the page that holds its modules, so editors add it to a page's **Sections**. The library ships it with 10 presets.
 
 ## Presets
 
@@ -52,6 +52,12 @@ It opens over the page as a popup, from a link to its section's anchor or by its
 
 <!-- fl:preview section/popup-full -->
 
+### Cursor label
+
+It opens over the page as a popup, from a link to its section's anchor or by its own trigger: after a delay, at a scroll depth or when the visitor leaves the page. [Add a popup](../presets/content-editors.md#add-a-popup) shows how.
+
+<!-- fl:preview section/cursor-label -->
+
 ## Fields
 
 | Field | Tab | What it holds |
@@ -78,3 +84,5 @@ It opens over the page as a popup, from a link to its section's anchor or by its
 To change a look, open **Fields Library › Presets › Section** and edit one of its presets, or duplicate one to make a look of your own. Every block that uses a preset follows it. [The presets grid](../presets/grid.md) shows how to duplicate a preset, and [The editor](../presets/editor.md) how to change one.
 
 Its Popup presets have a grid of their own, **Popup**, listed right after Section in the sidebar.
+
+Its Cursor label presets have a grid of their own, **Cursor label**, listed right after Section in the sidebar.

@@ -52,17 +52,29 @@ it('leaves a preset that sets them all, and components without a chip, alone', f
         ->and(HeadingChipUpgrade::upgradeSettings('nav', ['nodes' => []]))->toBeNull();
 });
 
-it('names components whose every variant holds the chip and its icon, and every shipped preset of them holds what it gives', function () {
+it('names components whose every variant with a heading holds the chip and its icon, and every shipped preset of them holds what it gives', function () {
+    $headless = [];
     foreach (HeadingChipUpgrade::COMPONENTS as $component) {
         $definition = fl_mf_library()->get($component);
+        $headed = [];
         foreach ($definition->variantNames() as $variant) {
+            if (array_filter($definition->nodeIds($variant), static fn (string $id): bool => $id === 'heading' || str_starts_with($id, 'heading.')) === []) {
+                $headless[] = "{$component}/{$variant}";
+                continue;
+            }
+            $headed[] = $variant;
             expect($definition->node($variant, 'heading.chipIcon'))->not->toBeNull("{$component}/{$variant}");
         }
         foreach (glob(dirname(__DIR__, 2) . "/src/components/{$component}/presets/*.json") as $file) {
             $preset = json_decode(file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
-            expect(HeadingChipUpgrade::upgradeSettings($component, $preset['settings']))->toBeNull("{$component}/" . basename($file));
+            if (in_array($preset['variant'], $headed, true)) {
+                expect(HeadingChipUpgrade::upgradeSettings($component, $preset['settings']))->toBeNull("{$component}/" . basename($file));
+            }
         }
     }
+
+    // The Section's cursor label has no heading; it came after 2.17.0, so no preset of it is old enough to be upgraded.
+    expect($headless)->toBe(['section/cursor']);
 });
 
 it('is not a settings upgrade: a later rewrite or import leaves a chip without an icon as it is', function () {

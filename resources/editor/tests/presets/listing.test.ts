@@ -87,7 +87,7 @@ describe('layout per component (E88, E89, E91, E92)', () => {
     expect(isSingleNode(listingManifest('hero'), 'default')).toBe(false);
   });
 
-  it('groups the section presets as Default and Band, a preset that hides its heading among them, the popups last (E91)', () => {
+  it('groups the section presets as Default and Band, a preset that hides its heading among them, the layers last (E91)', () => {
     const manifest = listingManifest('section');
     const presets = presetsOf('section');
     const none = presets.find((p) => p.handle === 'vertical-none')!;
@@ -96,6 +96,7 @@ describe('layout per component (E88, E89, E91, E92)', () => {
       ['Default', ['vertical-none', 'site-no-heading', 'vertical-default', 'vertical-wide', 'sticky-bar']],
       ['Band', ['band-dark-wave', 'band-slant']],
       ['Popup', ['popup-centered', 'popup-side', 'popup-full']],
+      ['Cursor label', ['cursor-label']],
     ]);
   });
 
@@ -175,7 +176,7 @@ describe('originGroups', () => {
   });
 });
 
-describe('layer variants, listed apart (popups)', () => {
+describe('layer variants, listed apart (popups, the cursor label)', () => {
   it('lists each layer variant as an entry of its own after its component, drawn, counted and previewed as the layer', () => {
     const section = { handle: 'section', name: 'Section', category: 'sections', icon: 'section', variants: [], presetCount: 6, openReviews: 2, import: null, preview: { uid: 's', variant: 'default' }, layers: [{ name: 'popup', label: 'Popup', icon: 'popup', presetCount: 3, preview: { uid: 'p', variant: 'popup' } }] };
     const hero = { handle: 'hero', name: 'Hero', category: 'modules', icon: 'hero', variants: [], presetCount: 4, openReviews: 0, import: null };
@@ -190,8 +191,9 @@ describe('layer variants, listed apart (popups)', () => {
     const manifest = listingManifest('section');
     const presets = presetsOf('section');
     expect(listedPresets(presets, manifest, null).every((preset) => preset.variant === 'default')).toBe(true);
-    expect(listedPresets(presets, manifest, null)).toHaveLength(presets.filter((preset) => preset.variant !== 'popup').length);
+    expect(listedPresets(presets, manifest, null)).toHaveLength(presets.filter((preset) => preset.variant === 'default').length);
     expect(listedPresets(presets, manifest, 'popup').map((preset) => preset.handle)).toEqual(['popup-centered', 'popup-full', 'popup-side'].filter((h) => presets.some((p) => p.handle === h)).sort((a, b) => presets.findIndex((p) => p.handle === a) - presets.findIndex((p) => p.handle === b)));
+    expect(listedPresets(presets, manifest, 'cursor').map((preset) => preset.handle)).toEqual(['cursor-label']);
   });
 });
 

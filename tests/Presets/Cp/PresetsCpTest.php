@@ -248,17 +248,21 @@ describe('listing boot payload', function () {
             ->and($byHandle['faqs'])->toBeNull();
     });
 
-    it('lists a layer variant apart from its component, with its own count and preview, from the manifest (popups)', function () use ($stack, $urls, $labels) {
+    it('lists a layer variant apart from its component, with its own count and preview, from the manifest (popups, the cursor label)', function () use ($stack, $urls, $labels) {
         [$h, $views] = $stack();
         $presets = $h->manager()->all();
         $section = array_column(PresetsCpController::boot('index', null, $views, $presets, [], false, $labels, $urls, [])['components'], null, 'handle')['section'];
-        $popups = array_values(array_filter($h->manager()->all('section'), static fn (Preset $p): bool => $p->variant === 'popup'));
-        $first = array_reduce($popups, static fn (?Preset $carry, Preset $p): Preset => $carry === null || $p->sortOrder < $carry->sortOrder ? $p : $carry);
+        $of = static fn (string $variant): array => array_values(array_filter($h->manager()->all('section'), static fn (Preset $p): bool => $p->variant === $variant));
+        $first = static fn (array $layer): Preset => array_reduce($layer, static fn (?Preset $carry, Preset $p): Preset => $carry === null || $p->sortOrder < $carry->sortOrder ? $p : $carry);
+        [$popups, $cursors] = [$of('popup'), $of('cursor')];
 
-        expect($section['layers'])->toBe([['name' => 'popup', 'label' => 'Popup', 'url' => $urls['presets'] . '/section?variant=popup', 'icon' => 'popup', 'presetCount' => count($popups), 'preview' => ['uid' => $first->uid, 'variant' => 'popup']]])
-            ->and($section['presetCount'])->toBe(count($h->manager()->all('section')) - count($popups))
+        expect($section['layers'])->toBe([
+            ['name' => 'popup', 'label' => 'Popup', 'url' => $urls['presets'] . '/section?variant=popup', 'icon' => 'popup', 'presetCount' => count($popups), 'preview' => ['uid' => $first($popups)->uid, 'variant' => 'popup']],
+            ['name' => 'cursor', 'label' => 'Cursor label', 'url' => $urls['presets'] . '/section?variant=cursor', 'icon' => 'cursor', 'presetCount' => count($cursors), 'preview' => ['uid' => $first($cursors)->uid, 'variant' => 'cursor']],
+        ])
+            ->and($section['presetCount'])->toBe(count($h->manager()->all('section')) - count($popups) - count($cursors))
             ->and($section['preview']['variant'])->toBe('default')
-            ->and(array_column($section['variants'], 'layer', 'name'))->toBe(['default' => false, 'popup' => true]);
+            ->and(array_column($section['variants'], 'layer', 'name'))->toBe(['default' => false, 'popup' => true, 'cursor' => true]);
     });
 
     it('takes a layer variant of the component page as its variant, and no other', function () use ($stack, $urls, $labels) {
