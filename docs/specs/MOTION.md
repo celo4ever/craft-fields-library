@@ -139,7 +139,7 @@ The owner chose, from the premium catalogue's demo, a crossfade between the site
 
 ## With the scroll (#369 2A, 2026-12-17)
 
-The owner chose, from the premium catalogue's demo, a parallax at 10 % played with the scroll (the motion standard's §9: 5 to 15 % of the element's height, pictures and decoration only). It is the base every scroll-linked effect builds on, the colour hand-off (3A) next.
+The owner chose, from the premium catalogue's demo, a parallax at 10 % played with the scroll (the motion standard's §9: 5 to 15 % of the element's height, pictures and decoration only). It is the base every scroll-linked effect builds on.
 
 - **Plays «With the scroll»:** `motionTrigger` gains `scroll`, class `fl-scroll-linked`, outside the motions' `fl-motion-<slug>` names, so no Brand motion's name is reserved for it (`BrandNames::RESERVED_MOTIONS` is unchanged, and a Brand that stores its own `on-scroll` keeps it). `resources/css/motion.css` gives it, under `@supports (animation-timeline: view())` and outside any layer (so it wins over the motion utility's `animation` shorthand, as When in view's rule does), `animation-timeline: view()`, `animation-range: cover 0% cover 100%`, linear (the standard's §3 scrub), delay 0, one iteration and fill-mode both. `view()` keeps its inset `auto`, the scroll container's scroll padding: `nav.js` sets the root's `scroll-padding-top` to a sticky header's height, so the travel crosses the part of the screen under the header and is centred there, as S-motion reads in three engines; a header that hides on scrolling down keeps that padding, so the end of the travel is held for the stretch behind it. A browser without scroll-driven animations gets `animation-name: none`, so the element stands still instead of playing on a clock. Reduced motion needs nothing more: the motion's utility plays only under no-preference. No runtime and no hook.
 - **The boxes around it clip with Clip:** `view()` follows the element's nearest scroll container, and Overflow Hidden, Auto and Scroll each make one (CSS Overflow 3), even with nothing to scroll; Clip does not. A parallax inside a Hidden box would follow that box, which never scrolls, and stand at a fixed point of its travel. The guide's recipe sets every box around the picture to Clip (Content › Card's Grid, shipped Hidden, included), and the Plays help says so; no shipped preset changes, since Clip makes no formatting context of its own where Hidden did. The editor warns (the owner, 2026-12-17): while the selected node plays a motion With the scroll, its Motion section names the nearest box of the component around it that is a scroll container at a width where it does, from its Overflow, Overflow X or Overflow Y, or from its own classes, with **Select it** (`panels/scrollBox.ts`, `PanelPane`). The page's Section and a site's own templates are outside the component, so only the guide covers them.
@@ -149,7 +149,57 @@ The owner chose, from the premium catalogue's demo, a parallax at 10 % played wi
 - **The first block stays still** (the owner, 2026-12-17): `RenderEngine::withoutEntrances()` drops a motion With the scroll as it drops every motion that starts without the pointer, so the hero never moves, and its image's `sizes` are not widened.
 - **Browsers** (MDN browser-compat-data 8.1.14, 2026-12-17): scroll-driven animations in Chrome and Edge 115, Safari 26, Firefox 159.
 
-**Not built:** the demo's two other variants (a picture revealed or zoomed out with the scroll, range values); a range of the preset's own (3A brings one); any runtime; a clipping frame set by itself; a check that a parallax sits on a picture, not text (the guide, and the standard's count of one standout motion per Section, which a site's motion check reads from the report).
+**Not built:** the demo's two other variants (a picture revealed or zoomed out with the scroll, range values); a range of the preset's own; any runtime; a clipping frame set by itself; a check that a parallax sits on a picture, not text (the guide, and the standard's count of one standout motion per Section, which a site's motion check reads from the report).
+
+## Color from the Section before (#369 3A, 2026-12-17)
+
+The owner chose, from the premium catalogue's demo, a Section that takes over in the colours of the Section before it and changes to its own as it enters.
+- **The approved first design was a blend scrubbed with the scroll.** On the default Brand it left the body text under 4.5:1 for about 45 % of the travel between a light and a dark Section (`HandOff::leastContrast()`): a background passing through mid-tones has no ink that reads on it.
+- **The owner then chose a timed change at a line:** the colours change over the Brand's `page` duration when the Section's top crosses the middle of the screen, so the contrast dips for a fraction of a second and never on a still screen.
+
+**The control:** `handOff` («Color from the Section before», class `fl-hand-off`) in the Motion section.
+- The Section's root (`+handOff` on the `section` node) is the only node that takes it.
+- It is not responsive, since one Section hands off or not.
+- `withoutEntrances()` drops it from the page's first block, which has nothing before it.
+
+**The band, read by the renderer:** CSS cannot read another element's colours, so `RenderEngine` carries each page block's band to the next, as `HandOff::band()` reads it.
+- A band is the root's Background tone (`ground`, page when unset) and its background colour at the base state, per breakpoint, only where it changes.
+- **What hands nothing (null):** a block whose root paints a background image or whose content paints a picture or a video, and a background no colour names (a gradient, which `bgColor` takes as a custom value).
+- `renderBlocks()` records the band of each outermost block that is no layer as its `context()` runs. A block no component draws, such as a partial's, records none.
+- A block drawn alone hands off from the page (`HandOff::PAGE`).
+- **The editor's draft render** (`renderStageBlock()`) reads the band of the block before the stage in the page `PageContext` resolves, with the draft where that block is on the edited preset.
+
+**The attributes,** written by `fl.attrs()` on a root whose `handOff` is on (`HandOff::attributes()`):
+- `data-fl-before` is the tone before, or `none` unless both bands are solid colours (a popup's own band is none);
+- `--fl-before-bg[-bp]` is the background before;
+- `--fl-hand-switch[-bp]` is the switch point.
+
+**The switch point:**
+- **Mixing:** `HandOff::switchAt()` mixes the two backgrounds in gamma-encoded sRGB, each composited on white (the page the library's page inks are designed on), at 101 steps. That is the space the browsers interpolate the Brand's hex colours in.
+- **Reading:** at each step it reads every text ink's WCAG contrast over its need: 3:1 for `ink-strong` and `ink`, a title's; 4.5:1 for the others.
+- **Choosing:** it takes the point whose worst moment is the best (prefix and suffix minima), the one nearer the middle on a tie, and 0.5 where a colour is none the Brand draws.
+- `HandOff::leastContrast()` gives each ink's least contrast over the change at a point, which is the contrast report's prediction.
+
+**The runtime** (`hand-off.js`, `HOOKS.md` §22):
+- **The observer:** one IntersectionObserver whose root reaches far above the viewport and ends at its middle (rootMargin `100000px 0px -50% 0px`, threshold 0). It marks each Section `data-fl-hand="own"` while its top is above the middle and `before` below.
+- **The first report** marks `own` every Section whose top is above the viewport's bottom, so nothing on screen changes as the page loads.
+- **The jump:** a jump to an anchor that passes a whole Section still reports it.
+- **The line:** the middle of the viewport, the owner's words, with no header counted. An observer's margin cannot follow the sticky header's scroll padding without being rebuilt as it resizes.
+- **The «When in view» observer is one-shot,** so it is not reused.
+
+**The CSS** (`motion.css`, `grounds.css`):
+- **The before state:** `.fl-hand-off[data-fl-hand="before"]`, unlayered so it wins over the preset's utilities, takes `background-color: var(--fl-hand-bg)` (the band before at the width, through the `@variant` fallback chain) and the nine ink tokens of the tone before (`--fl-before-ink-*`, from `[data-fl-before=<tone>]`).
+- **The timing,** under `prefers-reduced-motion: no-preference`: the background changes over `--fl-duration-page`, linear, so time and colour share one fraction, and the inks switch after `--fl-duration-page × --fl-hand-switch` with a 0 s duration. The way back takes `× (1 − switch)`, the same point of the blend.
+- **The registration:** the nine ink tokens are registered `<color>` (`@property`, inherits) so a transition can time them. Without the registration (Firefox before 128) they switch as the background starts.
+- **Reduced motion:** no transition, so the change at the line is instant.
+- **Browsers:** IntersectionObserver everywhere; `@property` in Chrome and Edge 85, Safari 16.4, Firefox 128.
+
+**Not built:**
+- the demo's scrubbed blend (the finding above);
+- a line or a duration of the preset's own;
+- a hand-off from a picture, a video or a gradient;
+- a colour an inner element paints;
+- the next Section's draft colours in the editor: a draft render redraws the stage and its mirrors, so the Section after the edited one shows the colours before the edit until the page reloads.
 
 ## The standard's numbers (B5b, 2026-12-15)
 

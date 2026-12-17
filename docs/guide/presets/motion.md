@@ -59,6 +59,27 @@ As the frame crosses the screen, from the bottom edge to the top one (the bottom
 - **Browsers:** Chrome and Edge 115, Safari 26 and Firefox 159 follow the scroll. In an older browser, the picture stands still, whole in its frame.
 - **The first Section** plays none, as [below](#the-first-section) explains.
 
+## Color from the Section before
+
+A Section can take over from the Section before it in that Section's colours, and change to its own as the visitor scrolls into it. For example, to have a Section on the **Wave band** preset, dark, take over from the light Section above it:
+
+1. Edit the **Wave band** preset and select the Section itself, **Section**.
+2. In **Motion**, turn on **Color from the Section before**.
+
+The dark Section now shows the light Section's background and text colours until its top crosses the middle of the screen. Then its background changes to its own over 300 ms, the Brand's **Page** duration on its [Timing](../brand/motion.md) card, and its texts switch to theirs at the moment both read best on the changing background. Scrolling back up changes it back.
+
+- **What it reads:** each Section's own **Background color** and **Background tone**, set on the Section itself. A colour an element inside the Section paints isn't handed on.
+- **What shows its own colours at once:**
+  - a Section whose own background is a picture, a video or a gradient;
+  - a Section after one of those, or after a block that isn't a Section;
+  - the page's first Section, as [below](#the-first-section) explains;
+  - a popup;
+  - any Section in a browser without JavaScript.
+- **Reduced motion:** a visitor who asks for reduced motion sees the colours change at once as the Section's top crosses the middle.
+- **Dividers:** a divider keeps its own colour while the Section's colours change, so it shows against the colours before. Leave out the divider between two Sections that hand off.
+- **One standout motion:** the change of colour is the Section's standout motion. Give the Section's other elements only quiet motions.
+- **Browsers:** in Chrome and Edge 85, Safari 16.4 and Firefox 128, the texts switch at the moment both read best. In an older browser, they switch as the background starts to change.
+
 ## Motion on hover
 
 The **Motion** setting also takes a hover value. In the Hover tab, under **Activates on**, choose **The item** and give the card's title **Wiggle**. The title then wiggles while the visitor's pointer is anywhere on its card, as [Hover](hover.md) explains for other hover values.
@@ -67,7 +88,7 @@ Give a hover motion to an element inside the one that has the entrance, as this 
 
 ## The first Section
 
-On the site, the page's first Section plays no motion that starts on its own or follows the scroll, only its hover motions. The first Section is what a visitor sees as the page opens, and an element that fades or rises in is drawn late, so the page would look slower to its visitors and to search engines, which time how soon its largest element shows. So give entrances to the Sections further down, where they play as the visitor scrolls to them. The preset editor's preview still plays them, so you can see the motion you set.
+On the site, the page's first Section plays no motion that starts on its own or follows the scroll, only its hover motions, and it takes no [colour from the Section before](#color-from-the-section-before), since none is before it. The first Section is what a visitor sees as the page opens, and an element that fades or rises in is drawn late, so the page would look slower to its visitors and to search engines, which time how soon its largest element shows. So give entrances to the Sections further down, where they play as the visitor scrolls to them. The preset editor's preview still plays them, so you can see the motion you set.
 
 ## Scrolling strips
 
@@ -81,6 +102,6 @@ A strip has a pause control, and it stops under the pointer, with focus inside i
 
 ## Motion and accessibility
 
-A visitor whose system asks for reduced motion sees no motion at all. Elements that would have waited to play When in view show at once, so nothing stays hidden, and a parallax picture stands still.
+A visitor whose system asks for reduced motion sees no motion at all. Elements that would have waited to play When in view show at once, so nothing stays hidden, a parallax picture stands still, and a Section whose colours come from the Section before changes them at once.
 
 The library's loops stop within five seconds. **Repeats: Forever** keeps an element moving, and WCAG asks for a way to pause anything that moves for more than five seconds beside other content. So keep **Forever** for a hover look, which stops when the pointer leaves, or for a block with its own pause control.

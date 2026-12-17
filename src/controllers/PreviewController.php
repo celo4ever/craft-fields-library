@@ -380,8 +380,8 @@ class PreviewController extends Controller
         $engine->useStage(new EditStage($slot, $component, $presetUid, $draft));
 
         return $this->envelope(self::contextResult(
-            $engine->renderStageBlock($resolved['stage']),
-            array_map(static fn (array $mirror): array => ['slot' => $mirror['slot'], 'html' => $engine->renderStageBlock($mirror['block'])], $resolved['mirrors']),
+            $engine->renderStageBlock($resolved['stage'], $resolved['blocks']),
+            array_map(static fn (array $mirror): array => ['slot' => $mirror['slot'], 'html' => $engine->renderStageBlock($mirror['block'], $resolved['blocks'])], $resolved['mirrors']),
         ));
     }
 
