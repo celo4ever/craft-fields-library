@@ -431,7 +431,9 @@ The `figma/keyboard-looks` command gives each button and link style that the `fi
 php craft fields-library/figma/keyboard-looks
 ```
 
-The `--dry-run` option lists each style and the looks it would take, without writing anything. It leaves the styles you made or duplicated in the editor, and the library's own, as they are. See [Give older button and link styles the keyboard focus](../figma/updating.md#give-older-button-and-link-styles-the-keyboard-focus).
+Then it gives the pause and play buttons of each imported component's video, and a play button drawn over it, the media ring in place of the Brand's ring an earlier import gave them, and changes nothing else. A ring you changed stays, and a component built before its controls named their ring is listed with the commands that rebuild it.
+
+The `--dry-run` option lists each style and the looks it would take, then each component and the rings it would replace, without writing anything. It leaves the styles and presets you made or duplicated in the editor, and the library's own, as they are. See [Give older button and link styles the keyboard focus](../figma/updating.md#give-older-button-and-link-styles-the-keyboard-focus) and [Give older video controls the media ring](../figma/updating.md#give-older-video-controls-the-media-ring).
 
 ### `figma/foundations`
 
