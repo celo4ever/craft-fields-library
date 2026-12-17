@@ -698,6 +698,18 @@ export function unloadedMessage(unloaded, requests = []) {
 }
 
 /**
+ * @pre error is what opening a render's page threw (a navigation's timeout or failure).
+ * @post Returns why the render was not measured, with the error's first line: a page's load waits for its stylesheets
+ *       and fonts, so one that does not load is most likely one of them stalled on the network, not the import.
+ * @param {unknown} error
+ * @returns {string}
+ */
+export function notLoadedMessage(error) {
+  const reason = String(error instanceof Error ? error.message : error).split('\n')[0].replace(/\.+$/, '');
+  return `The render did not load, so it was not measured: ${reason}. A page waits for its stylesheets and fonts, so one of them most likely stalled on the network. Check the network or the Brand's font URLs, then measure again.`;
+}
+
+/**
  * @pre doc shows a render; ids are its structure's node ids.
  * @post Hides, with one style rule, every element whose data-fl-node is neither a structure node nor an element Build
  *       writes for one, named '<node>.<part>' (a drawing, a list, a video's controls, a background image: Translate's
