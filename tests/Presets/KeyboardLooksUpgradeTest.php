@@ -186,6 +186,58 @@ it('gives the edited preset of a rebuilt imported component the media ring on it
         ->and([fl_klu_ring(Registry::MEDIA_RING, 'outside'), fl_klu_ring(Registry::MEDIA_RING, 'inside')])->toContainEqual(array_intersect_key($styles['playButton'], Registry::MEDIA_RING['outside']));
 });
 
+it('leaves for a rebuild a package preset as installed whose picture slot\'s video pause holds no ring, which presets/install would store again as it is', function () {
+    // The Home's home-code, home-figma, home-modular, home-reuse and home-templates.
+    $h = fl_pkg_slot_harness();
+    $stored = fl_pkg_install($h, fl_pkg_slot_preset(true));
+    $writes = count($h->config->writes);
+    $run = KeyboardLooksUpgrade::run($h->manager(), false, ['home-code']);
+    $lines = KeyboardLooksUpgrade::lines($run['items']);
+
+    expect(array_column($run['items'], 'status'))->toBe([KeyboardLooksUpgrade::REBUILD])
+        ->and($h->manager()->byUid($stored->uid)->settings)->toBe($stored->settings)
+        ->and(count($h->config->writes))->toBe($writes)
+        ->and($lines[0])->toContain('figma/plan home-code and figma/build home-code')
+        ->and($lines[array_key_last($lines)])->toContain(', 1 to rebuild first');
+});
+
+it('gives the ringless video pause of an edited package preset the media ring, and leaves one with its ring as installed to presets/install', function () {
+    $h = fl_pkg_slot_harness();
+    $edited = fl_pkg_edit($h, fl_pkg_install($h, fl_pkg_slot_preset(true)), 'title');
+    $ringed = fl_pkg_slot_harness();
+    fl_pkg_install($ringed, fl_pkg_slot_preset());
+    $run = KeyboardLooksUpgrade::run($h->manager(), false, ['home-code']);
+    $shipped = KeyboardLooksUpgrade::run($ringed->manager(), false, ['home-code']);
+
+    expect(fl_klu_item($run, $edited->uid)['status'])->toBe(KeyboardLooksUpgrade::ADDS)
+        ->and(array_intersect_key(fl_klu_styles($h, $edited->uid)[fl_pkg_slot_pause()], Registry::MEDIA_RING['outside']))->toEqual(fl_klu_ring(Registry::MEDIA_RING, 'outside'))
+        ->and(array_column($shipped['items'], 'status'))->toBe([KeyboardLooksUpgrade::SHIPPED]);
+});
+
+it('finds a ring on every control over a video of the importer\'s goldens\' presets, and each such control once its ring is taken out', function () {
+    $ringed = [];
+    foreach (glob(dirname(__DIR__) . '/fixtures/figma/*/expected/package/*/component.php') ?: [] as $file) {
+        $handle = basename(dirname($file));
+        $registry = fl_fg_system(fl_fg_cases()[basename(dirname($file, 4))][2])['registry'];
+        $definition = (new ComponentLibrary($registry, ComponentLibrary::discover(Harness::componentsDir([$handle => require $file]))))->get($handle);
+        foreach (glob(dirname($file) . '/presets/*.json') ?: [] as $presetFile) {
+            $preset = json_decode((string) file_get_contents($presetFile), true, 512, JSON_THROW_ON_ERROR);
+            $media = array_column(array_filter($definition->nodes($preset['variant']), static fn (array $node): bool => isset(Registry::MEDIA_RING_NAMES[$node['initial']['focusRing'] ?? ''])), 'id');
+            $ringed["{$handle}/" . basename($presetFile)] = [
+                KeyboardLooksUpgrade::ringless($registry, $definition, $preset['variant'], $preset['settings']),
+                KeyboardLooksUpgrade::ringless($registry, $definition, $preset['variant'], fl_pkg_unring($preset, $media)['settings']),
+                $media,
+            ];
+        }
+    }
+
+    expect($ringed)->toHaveKey('home-teaser/default.json');
+    foreach ($ringed as [$built, $unringed, $media]) {
+        expect($built)->toBe([])
+            ->and($unringed)->toBe(array_values($media));
+    }
+});
+
 it('reads every package of the importer\'s goldens that declares the media ring as built before it did, once its declarations are taken out', function () {
     $declaring = [];
     $packages = glob(dirname(__DIR__) . '/fixtures/figma/*/expected/package/*/component.php') ?: [];
@@ -270,7 +322,7 @@ it('prints each preset with what it replaces, takes and keeps, then the totals',
         '    = controls.next  keeps its own focus ring',
         '  carousel/shipped  “Shipped”  u-shipped  left as it is: presets/install updates it',
         '  carousel/imported  “Imported”  u-imported  left as it is: an import, which figma/keyboard-looks or importing it again updates',
-        '  carousel/rebuild  “Rebuild”  u-rebuild  left as it is: its package was built before its controls over a video declared the media ring. Rebuild it from its workspace with figma/plan carousel and figma/build carousel, install what the build lists, then run figma/keyboard-looks and this command again',
+        '  carousel/rebuild  “Rebuild”  u-rebuild  left as it is: its package was built before the importer gave its controls over a video the media ring. Rebuild it from its workspace with figma/plan carousel and figma/build carousel, install what the build lists, then run figma/keyboard-looks and this command again',
         '  carousel/error  “Error”  u-error  not saved: Invalid value.',
         '    + controls.prev  outlineColor  focus  black',
         "  1 take looks (1 replacing the library's old ring), 1 have them, 1 left to presets/install, 1 import left as it is, 1 to rebuild first, 1 not saved",
