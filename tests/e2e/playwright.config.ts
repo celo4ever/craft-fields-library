@@ -34,6 +34,20 @@ function sitePlugin(): string | null {
 
 const sitePluginRoot = sitePlugin();
 
+/**
+ * @pre  path is a folder.
+ * @post Returns the commit its notes checkout holds, the tree of its fixtures/ and whether fixtures/ has uncommitted
+ *       changes, or null when it is no checkout or holds no fixtures/.
+ */
+function notesCheckout(path: string): { sha: string; fixtures: string; dirty: boolean } | null {
+  try {
+    const git = (...args: string[]): string => execFileSync('git', ['-C', path, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    return { sha: git('rev-parse', 'HEAD'), fixtures: git('rev-parse', 'HEAD:fixtures'), dirty: git('status', '--porcelain', '--', 'fixtures') !== '' };
+  } catch {
+    return null;
+  }
+}
+
 // Editor v2 end-to-end tests (docs/specs/P4-CONTRACTS.md §9). They run on the host with Node 26 against the
 // DDEV site; global-setup.ts logs the single Craft Solo user in through an impersonation URL.
 export default defineConfig({
@@ -49,8 +63,15 @@ export default defineConfig({
   forbidOnly: true,
   reporter: [['list'], ['html', { open: 'never' }]],
   // The run's report records the commits it ran: the specs' checkout and the plugin the site loads (specs-for.mjs
-  // --proof reads both), so a PR's browser proof is read from the run, never claimed beside it.
-  metadata: { specsSha: checkout(resolve(here, '../..')), siteSha: sitePluginRoot ? checkout(sitePluginRoot) : null },
+  // --proof reads both), so a PR's browser proof is read from the run, never claimed beside it; and the fixture's other
+  // two checkouts, which fixture.json pins: the site's commit (its tree always holds the seed's changes) and the notes'
+  // fixtures/ tree the seed and the specs read.
+  metadata: {
+    specsSha: checkout(resolve(here, '../..')),
+    siteSha: sitePluginRoot ? checkout(sitePluginRoot) : null,
+    fixtureSite: checkout(siteRoot)?.sha ?? null,
+    fixtureNotes: sitePluginRoot ? notesCheckout(join(sitePluginRoot, 'docs/internal')) : null,
+  },
   globalSetup: './global-setup.ts',
   use: {
     baseURL: siteUrl,

@@ -104,10 +104,11 @@ it('holds the map of what each browser spec reads whole (specs-for.mjs --lint)',
         ->and($code)->toBe(0);
 });
 
-it('records in a run\'s report the commits it ran, and refuses a focused test', function () {
+it('records in a run\'s report the commits it ran, the fixture\'s site and notes included, and refuses a focused test', function () {
     $config = (string) file_get_contents(__DIR__ . '/e2e/playwright.config.ts');
 
-    expect($config)->toContain("metadata: { specsSha: checkout(resolve(here, '../..')), siteSha: sitePluginRoot ? checkout(sitePluginRoot) : null }")
+    expect($config)->toContain("    specsSha: checkout(resolve(here, '../..')),\n    siteSha: sitePluginRoot ? checkout(sitePluginRoot) : null,\n    fixtureSite: checkout(siteRoot)?.sha ?? null,\n    fixtureNotes: sitePluginRoot ? notesCheckout(join(sitePluginRoot, 'docs/internal')) : null,\n")
+        ->and($config)->toContain("fixtures: git('rev-parse', 'HEAD:fixtures'), dirty: git('status', '--porcelain', '--', 'fixtures') !== ''")
         ->and($config)->toContain('forbidOnly: true,')
         ->and($config)->toContain("'status', '--porcelain', '--untracked-files=no'");
 });
@@ -134,6 +135,24 @@ it('names the site it runs on only in site.ts, with no way back to the site that
     expect($found)->toBe([])
         ->and($site)->toContain("if (!name.endsWith('-e2e'))")
         ->and($site)->toContain('new URL(url).hostname !== `${name}.ddev.site`');
+});
+
+// The private fixtures a spec reads are the fixture's notes, whose fixtures/ tree fixture.json pins and every run
+// records; the notes of the checkout that runs the specs are neither, and a worktree may have none (the gate of
+// 2026-12-17 failed E-write-brand-figma so).
+it('reads the private fixtures only from the fixture site\'s notes, through siteRoot', function () {
+    $e2e = __DIR__ . '/e2e';
+    $found = [];
+    foreach ([...(glob("{$e2e}/*.ts") ?: []), ...(glob("{$e2e}/specs/*.ts") ?: [])] as $file) {
+        foreach (file($file) ?: [] as $i => $line) {
+            if (preg_match('/[\'"`][^\'"`]*docs\/internal\//', $line) && !str_contains($line, 'siteRoot')) {
+                $found[] = substr($file, strlen($e2e) + 1) . ':' . ($i + 1);
+            }
+        }
+    }
+
+    expect($found)->toBe([])
+        ->and((string) file_get_contents("{$e2e}/specs/E-write-brand-figma.spec.ts"))->toContain("join(siteRoot, 'plugins/fields-library/docs/internal/fixtures/figma/foundations-area.json')");
 });
 
 it('refuses, in every script that writes a site, one that is not an E2E fixture\'s own', function (string $script) {

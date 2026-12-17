@@ -38,6 +38,23 @@ site="$(cd "$plugin/../.." && pwd)"
 fixtures="$plugin/tests/fixtures/figma"
 # The design kits' fixtures and their systems' files live in the makers' private repository, cloned at docs/internal/.
 kits="$plugin/docs/internal/fixtures/figma"
+# They are the notes' fixtures/ tree tests/e2e/fixture.json pins, the one the browser suite reads, committed: a baseline
+# measured on other fixtures says nothing about this checkout's. The fix is printed; the bench never moves a checkout.
+notes="$plugin/docs/internal"
+if [ -d "$notes" ]; then
+  pin() { node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).notes[process.argv[2]])' "$plugin/tests/e2e/fixture.json" "$1"; }
+  if [ -n "$(git -C "$notes" status --porcelain -- fixtures)" ]; then
+    echo "figma-bench: the notes' fixtures/ have uncommitted changes. The bench measures the committed tree tests/e2e/fixture.json pins: commit them on a notes branch and move the pin to it." >&2
+    exit 65
+  fi
+  if [ "$(git -C "$notes" rev-parse HEAD:fixtures 2>/dev/null)" != "$(pin fixtures)" ]; then
+    echo "figma-bench: the notes do not hold the fixtures tests/e2e/fixture.json pins: git -C $notes fetch && git -C $notes checkout --detach $(pin commit)" >&2
+    exit 65
+  fi
+  echo "The private fixtures: notes at $(git -C "$notes" rev-parse --short HEAD), the fixtures/ tree tests/e2e/fixture.json pins."
+else
+  echo "No notes clone at docs/internal: the bench measures the public fixtures only."
+fi
 bench="$site/storage/fields-library/figma/_bench"
 if [ -s "$HOME/.nvm/nvm.sh" ]; then
   # shellcheck disable=SC1091
