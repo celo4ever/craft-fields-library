@@ -90,6 +90,9 @@
                 "style": {
                     "alignItems": "center",
                     "borderRadius": "radius-10",
+                    "boxShadow": {
+                        "focus": "inset_0px_0px_0px_4px_#ffffff"
+                    },
                     "containerDisplay": "flex",
                     "flexDirection": "column",
                     "flexGrow": "fill",
@@ -97,7 +100,7 @@
                     "imageWidth": "full",
                     "justifyContent": "center",
                     "outlineColor": {
-                        "focus": "ink-accent"
+                        "focus": "black"
                     },
                     "outlineInset": {
                         "focus": "medium"
@@ -199,12 +202,15 @@
                     "bgColor": "black",
                     "borderRadius": "full",
                     "bottom": "3",
+                    "boxShadow": {
+                        "focus": "0px_0px_0px_2px_#ffffff"
+                    },
                     "containerDisplay": "inline",
                     "imageHeight": "10",
                     "imageWidth": "10",
                     "justifyContent": "center",
                     "outlineColor": {
-                        "focus": "ink-accent"
+                        "focus": "black"
                     },
                     "outlineInset": {
                         "focus": "out-medium"
@@ -235,6 +241,9 @@
                     "alignItems": "center",
                     "bgColor": "black",
                     "borderRadius": "full",
+                    "boxShadow": {
+                        "focus": "0px_0px_0px_2px_#ffffff"
+                    },
                     "containerDisplay": "inline",
                     "imageHeight": "16",
                     "imageWidth": "16",
@@ -242,7 +251,7 @@
                     "justifyContent": "center",
                     "marginAll": "auto",
                     "outlineColor": {
-                        "focus": "ink-accent"
+                        "focus": "black"
                     },
                     "outlineInset": {
                         "focus": "out-medium"

@@ -4194,13 +4194,21 @@ describe('video slots (C17)', function () use ($text) {
         expect(array_keys($library->get('teaser')->props()))->toContain('video', 'videoPoster', 'videoCaptions', 'videoMode', 'videoLink')
             ->and($library->get('teaser')->props()['videoLink'])->toMatchArray(['type' => 'embed', 'source' => 'videoLink', 'placeholder' => ''])
             ->and($library->validate('teaser', 'default', $preset['settings'])->errors())->toBe([])
-            // The play control is a <button>: it takes the library's ring, inside, since it fills the player, whose
-            // rounded clip would cut a ring drawn outside it, and the player's corners, which it paints nothing to
-            // show at rest, so its ring follows them.
+            // The play control is a <button> over the video: it takes the two-tone media ring, inside, since it fills
+            // the player, whose rounded clip would cut a ring drawn outside it, and the player's corners, which it
+            // paints nothing to show at rest, so its ring follows them. Its package node names that ring, as the
+            // video's own controls do, which is what figma/keyboard-looks reads.
             ->and($preset['settings']['nodes']['player']['style']['overflow'] ?? null)->toBe('hidden')
             ->and($preset['settings']['nodes']['playButton']['style']['outlineStyle'] ?? null)->toBe(['focus' => 'solid'])
             ->and($preset['settings']['nodes']['playButton']['style']['outlineInset'] ?? null)->toBe(['focus' => 'medium'])
-            ->and($preset['settings']['nodes']['playButton']['style']['borderRadius'] ?? null)->toBe($preset['settings']['nodes']['player']['style']['borderRadius'] ?? 'none');
+            ->and($preset['settings']['nodes']['playButton']['style']['outlineColor'] ?? null)->toBe(['focus' => 'black'])
+            ->and($preset['settings']['nodes']['playButton']['style']['boxShadow'] ?? null)->toBe(['focus' => 'inset_0px_0px_0px_4px_#ffffff'])
+            ->and($preset['settings']['nodes']['playButton']['style']['borderRadius'] ?? null)->toBe($preset['settings']['nodes']['player']['style']['borderRadius'] ?? 'none')
+            ->and($library->get('teaser')->node('default', 'playButton')['initial']['focusRing'] ?? null)->toBe('media-inside')
+            ->and($library->get('teaser')->node('default', 'video.video.pause')['initial']['focusRing'] ?? null)->toBe('media')
+            ->and($library->get('teaser')->node('default', 'video.video.play')['initial']['focusRing'] ?? null)->toBe('media')
+            ->and($library->get('teaser')->node('default', 'video')['initial']['focusRing'] ?? null)->toBeNull()
+            ->and(array_key_exists('focusRing', $preset['settings']['nodes']['playButton']))->toBeFalse();
         // With a video in the slot (the sample's asset a video here), the player renders with its native controls,
         // which the keyboard reaches; the runtime takes them away, and the video out of the Tab order, only while its
         // play control shows (resources/runtime/video.js).
@@ -4227,6 +4235,8 @@ describe('video slots (C17)', function () use ($text) {
         $x = fl_rd_dom(fl_fg_preview('teaser', $files, [SampleAssets::uid('teaser', 'media') => AssetView::fromElement(new FakeAsset('/uploads/loop.mp4', null, null, 1920, 1080, 'video', 'video/mp4'))]));
 
         expect($library->validate('teaser', 'default', json_decode($files['presets/default.json'], true, 512, JSON_THROW_ON_ERROR)['settings'])->errors())->toBe([])
+            ->and($library->get('teaser')->node('default', 'media.video.pause')['initial']['focusRing'] ?? null)->toBe('media')
+            ->and(json_decode($files['presets/default.json'], true, 512, JSON_THROW_ON_ERROR)['settings']['nodes']['media.video.pause']['style']['outlineColor'] ?? null)->toBe(['focus' => 'black'])
             ->and($x->query('//video')->item(0)?->getAttribute('data-fl-video'))->toBe('loop')
             ->and($x->query('//video')->item(0)->getAttribute('tabindex'))->toBe('-1')
             ->and($x->query('//button[@data-fl-video-pause]')->item(0)?->hasAttribute('tabindex'))->toBeFalse();

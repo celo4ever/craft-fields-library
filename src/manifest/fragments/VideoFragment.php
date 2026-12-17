@@ -7,7 +7,8 @@ use celo4ever\fieldslibrary\manifest\Fragment;
 // A video slot (resources/runtime/HOOKS.md §video, docs/figma/MEDIA-ASSETS.md): the <video>, or a YouTube or Vimeo
 // embed's box, styled by the registry 'tag:video' profile, the groups of an image, since it is sized and fitted as
 // one; its loop's pause control, '$id.pause', and its embed's play control, '$id.play', buttons whose look a preset
-// gives (they start dark and round, 40 and 64 px wide). The fragment template, _fragments/video.twig, renders a
+// gives (they start dark and round, 40 and 64 px wide, with the media ring of a control over a picture,
+// Registry::MEDIA_RING, since they sit on the video). The fragment template, _fragments/video.twig, renders a
 // player, a loop or an embed. 'sample' names the component sample the CP preview renders in it, the poster. As a prop
 // it is the slot's video with, beside it, its poster, its captions, its mode («Plays as») and its link.
 /** @internal */
@@ -59,14 +60,14 @@ final class VideoFragment implements Fragment
                     'label' => 'Pause',
                     'tag' => 'button',
                     'profile' => 'button',
-                    'initial' => ['style' => ['bgColor' => 'black', 'textColor' => 'white', 'borderRadius' => 'full', 'imageWidth' => '10', 'imageHeight' => '10'], 'focusRing' => 'outside'],
+                    'initial' => ['style' => ['bgColor' => 'black', 'textColor' => 'white', 'borderRadius' => 'full', 'imageWidth' => '10', 'imageHeight' => '10'], 'focusRing' => 'media'],
                 ],
                 [
                     'id' => "{$id}.play",
                     'label' => 'Play',
                     'tag' => 'button',
                     'profile' => 'button',
-                    'initial' => ['style' => ['bgColor' => 'black', 'textColor' => 'white', 'borderRadius' => 'full', 'imageWidth' => '16', 'imageHeight' => '16'], 'focusRing' => 'outside'],
+                    'initial' => ['style' => ['bgColor' => 'black', 'textColor' => 'white', 'borderRadius' => 'full', 'imageWidth' => '16', 'imageHeight' => '16'], 'focusRing' => 'media'],
                 ],
             ],
             'toggles' => [],
