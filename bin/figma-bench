@@ -10,18 +10,29 @@
 # Its buttons are read through the system's own map (map-<system>.json: figma/plan --map) and drawn with its own
 # style presets (presets-<system>.json, when it has any: figma/render --presets), as the tests read them, so neither
 # the site's map.json nor the presets it stores move a number.
+# The renders' Google Fonts come from a copy on the disk, tests/e2e/.cache/google-fonts/ (resources/figma/fonts.js, the
+# browser specs' copy too), so the network neither stops nor slows a timed run: --prefill renders every fixture and
+# fills the copy, untimed (figma-bench-fonts.mjs); every other run measures offline (shoot.mjs --offline), each fixture
+# saying how many requests the copy answered, and one the copy cannot answer stops the bench at that fixture.
 #
-# Usage: plugins/fields-library/bin/figma-bench [--engine=chromium|firefox|webkit] [--save]      (DDEV running; Node 26 on the host)
+# Usage: plugins/fields-library/bin/figma-bench [--engine=chromium|firefox|webkit] [--prefill | --save]      (DDEV running; Node 26 on the host)
 set -euo pipefail
 engine=chromium
 save=""
+prefill=""
+usage="usage: figma-bench [--engine=chromium|firefox|webkit] [--prefill | --save]"
 for arg in "$@"; do
   case "$arg" in
     --save) save=--save ;;
+    --prefill) prefill=1 ;;
     --engine=*) engine="${arg#--engine=}" ;;
-    *) echo "usage: figma-bench [--engine=chromium|firefox|webkit] [--save]" >&2; exit 64 ;;
+    *) echo "$usage" >&2; exit 64 ;;
   esac
 done
+if [ -n "$prefill" ] && [ -n "$save" ]; then
+  echo "$usage" >&2
+  exit 64
+fi
 plugin="$(cd "$(dirname "$0")/.." && pwd)"
 site="$(cd "$plugin/../.." && pwd)"
 fixtures="$plugin/tests/fixtures/figma"
@@ -62,16 +73,22 @@ for dir in "$fixtures"/*/ "$kits"/*/; do
    ddev craft fields-library/figma/plan "$name" --workspace="/var/www/html/storage/fields-library/figma/_bench/$name" --brand="$brand" --map="$(inside "map-$system.json")" >/dev/null 2>&1 || true
    ddev craft fields-library/figma/render "$name" --workspace="/var/www/html/storage/fields-library/figma/_bench/$name" --brand="$brand" ${presets[@]+"${presets[@]}"} >/dev/null
    ddev mutagen sync >/dev/null 2>&1 || true)
-  # A render whose fonts did not load stops the bench (shoot.mjs exits 69 and says which): its text would draw in a
-  # fallback font, so no fixture is compared and no baseline written while the environment fails.
-  node "$plugin/resources/figma/shoot.mjs" "$bench/$name" "$plugin/tests/e2e" "$engine" >/dev/null || {
+  # The prefill reads only the renders' pages.
+  [ -z "$prefill" ] || continue
+  # A render whose fonts did not load, or that asked for what the copy does not hold, stops the bench (shoot.mjs exits
+  # 69 and says which): its text would draw in a fallback font, so no fixture is compared and no baseline written while
+  # the environment fails.
+  node "$plugin/resources/figma/shoot.mjs" "$bench/$name" "$plugin/tests/e2e" "$engine" --offline >/dev/null || {
     status=$?
     if [ "$status" -eq 69 ]; then
-      echo "figma-bench: stopped at $name: a font or stylesheet its render asks for did not load (above). That is this machine's network or the Brand's font URLs, not the import. No fixture was compared and no baseline written: run the bench again once the font loads." >&2
+      echo "figma-bench: stopped at $name: its render, or a font or stylesheet it asks for, did not load (above). The bench reads fonts only from its copy, $plugin/tests/e2e/.cache/google-fonts/: fill it with bin/figma-bench --prefill --engine=$engine, then run the bench again. That is the environment, not the import. No fixture was compared and no baseline written." >&2
     fi
     exit "$status"
   }
 done
+if [ -n "$prefill" ]; then
+  exec node "$plugin/bin/figma-bench-fonts.mjs" "$bench" "$plugin/tests/e2e" "$engine"
+fi
 baseline="$fixtures/bench.json"
 [ "$engine" = chromium ] || baseline="$fixtures/bench.$engine.json"
 node "$plugin/resources/figma/bench-report.mjs" "$bench" "$baseline" "$save"
