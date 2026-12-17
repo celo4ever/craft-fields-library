@@ -902,6 +902,25 @@ describe('PanelPane: Motion (docs/specs/MOTION.md)', () => {
       expect(section('motion').find(`[data-group="${group}"]`).exists(), group).toBe(true);
     }
   });
+
+  it('warns in Motion when a box around a motion With the scroll takes the scroll it follows, and selects that box (#369)', async () => {
+    const card = shipped('content', 'card');
+    const image = card.settings.nodes['image'] ?? {};
+    const parallax = { ...card, settings: { ...card.settings, nodes: { ...card.settings.nodes, image: { ...image, style: { ...image.style, motion: 'parallax-10', motionTrigger: 'scroll' } } } } };
+
+    const { editor, boot } = await mountPresetPanel(parallax, 'image', true, ['motion']);
+    const notice = section('motion').find('[data-fl-scroll-box]');
+    expect(notice.exists()).toBe(true);
+    expect(notice.text()).toContain(`“${boot.node('grid')?.label}”`);
+    expect(notice.text()).toContain('Set its Overflow to Clip');
+    await notice.find('button').trigger('click');
+    expect(editor.selection).toBe('grid');
+
+    editor.select('image');
+    editor.execute(setStyle('grid', 'overflow', { bp: 'base', state: null }, 'clip'));
+    await nextTick();
+    expect(section('motion').find('[data-fl-scroll-box]').exists()).toBe(false);
+  });
 });
 
 
