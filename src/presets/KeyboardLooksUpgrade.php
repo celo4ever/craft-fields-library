@@ -95,7 +95,7 @@ final class KeyboardLooksUpgrade
             $style = $own['style'] ?? [];
             $refs = $own['stateRefs'] ?? [];
             $state = ($facts['focusable'] && !$facts['styled']) ? 'focus' : ((!$facts['focusable'] && $facts['option']) ? 'optionFocus' : null);
-            $accent = $state === 'focus' && $facts['media'] ? self::accentRing($registry, $style) : null;
+            $accent = $state === 'focus' && $facts['media'] ? self::heldRing($registry, $style, self::ACCENT_RINGS) : null;
             $old = $state === 'focus' ? (self::legacyRing($registry, $style) ?? ($accent === null ? null : implode(' ', self::ACCENT_RINGS[$accent]))) : null;
             if ($old !== null) {
                 $looks[] = ['~', $id, $old];
@@ -148,25 +148,29 @@ final class KeyboardLooksUpgrade
 
     // Pre:  $settings are settings of $definition's $variant
     // Post: returns [$settings with the media ring on each control over media its manifest declares
-    //       (Registry::MEDIA_RING_NAMES) that a style preset does not dress: in place of the ACCENT_RINGS ring it holds
-    //       exactly under Focus, on that ring's side, or the declared one where it holds no ring (ringless()), looks];
-    //       nothing else is added or removed. looks lists, node by node in the variant's order, ['~', node, the old
-    //       ring's values] for a replaced ring, ['+', node, group, 'focus', value] for each value of a ring given where
-    //       there was none and ['=', node] for a node whose own ring is neither (figma/keyboard-looks on an import,
-    //       ImportRings)
+    //       (Registry::MEDIA_RING_NAMES) that a style preset does not dress, on the side facts() reads for it (inside
+    //       where its manifest declares the ring inside, as an import does where a box would cut it): in place of the
+    //       ACCENT_RINGS ring it holds exactly under Focus, or of the media ring it holds exactly on the other side, or
+    //       where it holds no ring (ringless()), looks]; nothing else is added or removed. looks lists, node by node in
+    //       the variant's order, ['~', node, the old ring's values] for a replaced or moved ring, ['+', node, group,
+    //       'focus', value] for each value of a ring given where there was none and ['=', node] for a node whose own
+    //       ring is none of them (figma/keyboard-looks on an import, ImportRings)
     public static function mediaRings(Registry $registry, ComponentDefinition $definition, string $variant, array $settings): array
     {
         $looks = [];
         $media = array_map(static fn (array $ring): array => self::ringOf($registry, array_map(static fn (string $value): array => ['focus' => $value], $ring), 'focus'), Registry::MEDIA_RING);
+        $tree = self::tree($definition, $variant, $settings);
         foreach ($definition->nodes($variant) as $node) {
             $id = $node['id'];
             $style = $settings['nodes'][$id]['style'] ?? [];
             if (!self::mediaControl($node, $settings)) {
                 continue;
             }
-            $side = self::accentRing($registry, $style);
-            if ($side !== null) {
-                $looks[] = ['~', $id, implode(' ', self::ACCENT_RINGS[$side])];
+            $side = self::facts($definition, $variant, $settings, $node, $tree)['inside'] ? 'inside' : 'outside';
+            $accent = self::heldRing($registry, $style, self::ACCENT_RINGS);
+            $other = self::heldRing($registry, $style, Registry::MEDIA_RING);
+            if ($accent !== null || ($other !== null && $other !== $side)) {
+                $looks[] = ['~', $id, implode(' ', $accent !== null ? self::ACCENT_RINGS[$accent] : Registry::MEDIA_RING[$other])];
                 foreach ([...Registry::FOCUS_RING_GROUPS, 'boxShadow'] as $group) {
                     $style = self::without($style, $group, 'focus');
                 }
@@ -175,7 +179,7 @@ final class KeyboardLooksUpgrade
                 }
                 $settings['nodes'][$id]['style'] = $style;
             } elseif (!self::ringed($registry, $style, 'focus')) {
-                foreach (Registry::MEDIA_RING[Registry::MEDIA_RING_NAMES[$node['initial']['focusRing']]] as $group => $value) {
+                foreach (Registry::MEDIA_RING[$side] as $group => $value) {
                     $looks[] = ['+', $id, $group, 'focus', $value];
                     $style[$group] = ['focus' => $value] + self::map($style[$group] ?? null);
                 }
@@ -359,16 +363,19 @@ final class KeyboardLooksUpgrade
     // Pre:  $node is a node of $definition's $variant; $tree is tree()'s; $settings the settings as they stand when the
     //       node's turn comes, the nodes before it done
     // Post: returns what KeyboardLooks::apply() is told the node is: focusable, holding a focusable node, inside a
-    //       scroller (its own overflow or an ancestor's) or a dialog, dressed by a style preset (picked or by default), a
-    //       form option, a button style's button, a control over media (its manifest's ring a Registry::MEDIA_RING_NAMES
-    //       one); and, where its ring is outside and it fills a rounded box with no margin of its own, the box's corners
+    //       scroller (its own overflow or an ancestor's), a dialog or a box that would cut a ring drawn outside it (its
+    //       manifest's ring declared inside, as an import declares it there), dressed by a style preset (picked or by
+    //       default), a form option, a button style's button, a control over media (its manifest's ring a
+    //       Registry::MEDIA_RING_NAMES one); and, where its ring is outside and it fills a rounded box with no margin of
+    //       its own, the box's corners
     private static function facts(ComponentDefinition $definition, string $variant, array $settings, array $node, array $tree): array
     {
         $id = $node['id'];
         $own = $settings['nodes'][$id] ?? [];
         $style = $own['style'] ?? [];
         $focusable = isset($tree['focusable'][$id]);
-        $inside = isset($tree['scrolled'][$id]) || self::scrolls($style) || $node['tag'] === 'dialog';
+        $ring = (string) ($node['initial']['focusRing'] ?? '');
+        $inside = isset($tree['scrolled'][$id]) || self::scrolls($style) || $node['tag'] === 'dialog' || (Registry::MEDIA_RING_NAMES[$ring] ?? $ring) === 'inside';
 
         return [
             'focusable' => $focusable,
@@ -377,7 +384,7 @@ final class KeyboardLooksUpgrade
             'styled' => ($node['styleRef'] ?? []) !== [] && (isset($own['ref']) || ($node['defaultStyle'] ?? false)),
             'option' => Registry::takesControlState('optionFocus', (string) $node['profile'], (string) $node['tag']),
             'press' => $definition->handle() === 'button-style' && $id === 'button',
-            'media' => isset(Registry::MEDIA_RING_NAMES[$node['initial']['focusRing'] ?? '']),
+            'media' => isset(Registry::MEDIA_RING_NAMES[$ring]),
             // An element with no margin of its own, outside a scroller, fills the box around it that sets no padding.
             'corners' => $focusable && !$inside && self::sets($style, 'margin') === [] ? self::corners($definition, $variant, $settings, $node['parent']) : [],
         ];
@@ -403,10 +410,11 @@ final class KeyboardLooksUpgrade
         return $focusKeys($shadow) === ['focus'] && $focusKeys($outline) === ['focus'] ? $shadow['focus'] : null;
     }
 
-    // Pre:  $style is a node's style map
-    // Post: returns the side of the ACCENT_RINGS ring its outline groups hold exactly under Focus, each its one Focus
-    //       key, with its box shadow none there; else null
-    private static function accentRing(Registry $registry, array $style): ?string
+    // Pre:  $style is a node's style map; $rings a ring's values by side, as ACCENT_RINGS and Registry::MEDIA_RING hold
+    //       them
+    // Post: returns the side of the $rings ring its outline groups and box shadow hold exactly under Focus, each its one
+    //       Focus key, and nothing else there; else null
+    private static function heldRing(Registry $registry, array $style, array $rings): ?string
     {
         $focus = [];
         foreach ([...Registry::FOCUS_RING_GROUPS, 'boxShadow'] as $group) {
@@ -416,7 +424,7 @@ final class KeyboardLooksUpgrade
                 }
             }
         }
-        foreach (self::ACCENT_RINGS as $side => $ring) {
+        foreach ($rings as $side => $ring) {
             if ($focus === array_map(static fn (string $value): array => ['focus' => $value], $ring)) {
                 return $side;
             }
