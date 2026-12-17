@@ -328,8 +328,8 @@ function contrastOf(a: number[], b: number[]): number {
  *       side), nothing is swapped and it returns one read of the element's own ring on what it sits on (UNDER_RING),
  *       over false. Pictures are found by hit testing with every element made to take it, so a layer that lets clicks
  *       through (a background video's) is found. Each read's moved is where a second shot at rest differs from the
- *       first by more than RING_CONTRAST.channel in a colour channel, null when it does not (a backdrop that moves
- *       would read as a ring), the two shots attached to the test then; visible whether the script's focus matched :focus-visible; window whether the shots stay within the
+ *       first by a change the measure reads as a ring (RING_CONTRAST.ratio), null when it does not (a backdrop that
+ *       moves would read as a ring), the two shots attached to the test then; visible whether the script's focus matched :focus-visible; window whether the shots stay within the
  *       photo's measured square; fill whether a calibration ring drawn against the element reads 3:1 against its fill
  *       at rest beside it, at the middle of every side. The element is centred on the screen first; a side whose band
  *       runs past the screen's edge with more page there is left unjudged (ringContrast's open). The element keeps the
@@ -369,7 +369,8 @@ async function ringsOnGrounds(page: Page, decoder: Page, photo: string, calibrat
       style.textContent = `[data-fl-h-focus-media]:focus-visible { ${css} }`;
       document.head.append(style);
     }, ring === 'own' ? null : CALIBRATION[ring].css);
-    await control.evaluate((el) => (el as HTMLElement).blur());
+    // At rest nothing has the focus: the control measured before keeps it, and its ring may lie in this one's shots.
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     await settle();
     const at = await control.evaluate((el) => {
       const r = el.getBoundingClientRect();
@@ -420,10 +421,12 @@ async function ringsOnGrounds(page: Page, decoder: Page, photo: string, calibrat
     if (!rest.equals(again)) {
       const later = await decode(again);
       const [xs, ys] = [[] as number[], [] as number[]];
-      // A pixel moved when a colour channel changed by more than the measure's own tolerance for one colour: a round
-      // edge's antialiasing shifts by a few levels between two shots of a page that does not move.
+      // A pixel moved when it changed as the measure reads a ring (RING_CONTRAST.ratio): an edge's antialiasing,
+      // repainted where a ring was drawn and taken away, shifts by a few levels between two shots of a page that does
+      // not move.
+      const colour = (shot: Shot, i: number) => [shot.data[i * 4], shot.data[i * 4 + 1], shot.data[i * 4 + 2]];
       for (let i = 0; i < still.width * still.height; i++) {
-        if ([0, 1, 2].some((c) => Math.abs(still.data[i * 4 + c] - later.data[i * 4 + c]) > RING_CONTRAST.channel)) {
+        if (contrastOf(colour(still, i), colour(later, i)) >= RING_CONTRAST.ratio) {
           xs.push(i % still.width);
           ys.push(Math.floor(i / still.width));
         }
