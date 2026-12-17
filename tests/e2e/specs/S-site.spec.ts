@@ -52,18 +52,20 @@ for (const path of PAGES) {
         await expect(toggle).toHaveAttribute('aria-expanded', 'false');
         await expect(toggle).toBeFocused();
         // The keyboard leaving it closes it, so the focus never goes on to the page under the open menu: Tab from its
-        // last element closes it, and Tab into it and Shift+Tab back to its button keep it open. WebKit tabs to a link
-        // only with Alt, as in H-focus.
+        // button reaches its first item (the bar, then the menu), Shift+Tab back to its button keeps it open, and Tab
+        // from its last item closes it. WebKit tabs to a link only with Alt, as in H-focus.
         const menu = page.locator(`#${await toggle.getAttribute('aria-controls')}`);
+        const items = menu.locator('a:visible, button:visible');
         const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
         await page.keyboard.press('Enter');
         await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        await expect(items, "the fixture's phone menu has no items (seed: fl_global_nav.fl_nav)").not.toHaveCount(0);
         await page.keyboard.press(tab);
-        await expect(menu.locator(':focus')).toHaveCount(1);
+        await expect(items.first()).toBeFocused();
         await page.keyboard.press(`Shift+${tab}`);
         await expect(toggle).toBeFocused();
         await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-        await menu.locator('a:visible, button:visible').last().focus();
+        await items.last().focus();
         await page.keyboard.press(tab);
         await expect(toggle).toHaveAttribute('aria-expanded', 'false');
         await expect(menu.locator(':focus')).toHaveCount(0);
