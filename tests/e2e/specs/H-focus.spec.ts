@@ -279,6 +279,7 @@ const KNOWN: Record<string, { side: string; cause: string }> = {
 // there in place of CALIBRATION's, every ring named, and the cause: a ground swapped into a faded picture shows only in
 // part, the page beside it through the rest. The fade is read (faded): an entry whose control no longer fades, or where
 // no calibration ran, fails, so the entry cannot outlive it; a faded control without one keeps CALIBRATION's grounds.
+// A moving strip's grounds are read with it standing still at one place (stillMarquees()), so an entry holds for it.
 const FADED: Record<string, { fails: Record<string, string[]>; cause: string }> = {
   'brands/scroll › marquee.pause': {
     fails: { 'the old #1199ff ring': ['grey', 'old blue', 'sky'], 'the accent ring': ['black'] },
@@ -768,6 +769,39 @@ async function markReached(page: Page, key: string, selector: string, ids: strin
   return marked;
 }
 
+/**
+ * @pre page shows a render, the walk done (markReached()).
+ * @post Every track of each marquee on it that has a control stands still: its animation off and the track moved along
+ *       its axis so that the item nearest past the control, among the items listed twice, has its centre in line with
+ *       the control's centre, a move within the loop's own range (from minus half the track to 0), so a place the
+ *       strip passes through. Returns, per track, its axis and the move in px, or null where no item lies past the
+ *       control within that range (the track then stands where it starts).
+ *       A strip runs while its own control has the focus (marquee.js holds it for focus on anything else) and at
+ *       rest, so its control's shots would meet the strip wherever its clock had carried it; this place, from the
+ *       layout alone, is the same in every engine and every run, and puts an item under the control's ring.
+ */
+async function stillMarquees(page: Page): Promise<Array<{ axis: string; move: number | null }>> {
+  return page.evaluate(() =>
+    [...document.querySelectorAll('[data-fl-marquee]')].flatMap((marquee) => {
+      const control = marquee.querySelector('[data-fl-marquee-control]');
+      if (control === null) return [];
+      return [...marquee.querySelectorAll<HTMLElement>('[data-fl-marquee-track]')].map((track) => {
+        const vertical = /marquee-y/.test(getComputedStyle(track).animationName);
+        track.style.setProperty('animation', 'none', 'important');
+        track.style.setProperty('transform', 'none', 'important');
+        const centre = (r: DOMRect) => (vertical ? r.top + r.height / 2 : r.left + r.width / 2);
+        const at = centre(control.getBoundingClientRect());
+        const box = track.getBoundingClientRect();
+        const half = (vertical ? box.height : box.width) / 2;
+        const moves = [...track.children].map((item) => at - centre(item.getBoundingClientRect())).filter((move) => move <= 0 && move > -half);
+        const move = moves.length > 0 ? Math.max(...moves) : null;
+        if (move !== null) track.style.setProperty('transform', vertical ? `translateY(${move}px)` : `translateX(${move}px)`, 'important');
+        return { axis: vertical ? 'y' : 'x', move: move === null ? null : Math.round(move * 10) / 10 };
+      });
+    }),
+  );
+}
+
 test('every media control of every shipped preset draws a ring that holds on any picture under it: six grounds, where the single-ink rings it replaced fail', async ({ page, browserName }) => {
   test.setTimeout(1_800_000);
   const manifests = JSON.parse(readFileSync(MANIFESTS, 'utf8')) as Manifests;
@@ -803,6 +837,13 @@ test('every media control of every shipped preset draws a ring that holds on any
       if (!(await rotation.isVisible()) || (await rotation.getAttribute('data-fl-paused')) !== null) continue;
       await rotation.press('Enter');
       await expect(rotation).toHaveAttribute('data-fl-paused', '');
+    }
+    // A strip runs under its own control's focus and at rest: it stands still at one place, from the layout.
+    const strips = await stillMarquees(page);
+    if (strips.length > 0) {
+      const at = strips.map((strip) => `${strip.axis} ${strip.move === null ? '0px, no item past its control' : `${strip.move}px`}`).join(', ');
+      test.info().annotations.push({ type: 'still strip', description: `${name}: ${at}` });
+      console.log(`${browserName} ${name}: strip stilled at ${at}`);
     }
     for (const id of marked) {
       await page.evaluate((id) => {
