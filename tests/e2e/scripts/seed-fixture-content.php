@@ -19,6 +19,9 @@
 //   and their titles change colour on the item's hover with the transition «Only what changes» (S-motion);
 // - parallax, /fixture-parallax: a Content block whose picture plays Parallax 10% With the scroll in a frame that clips,
 //   first on the page (where it plays none) and again below the fold (S-motion, S-media-density);
+// - colours handed on, /fixture-hand-off: Sections on two fixture presets made from Vertical default, a dark one whose
+//   background changes at lg and a page one with Color from the Section before on, first on the page (which drops it),
+//   after the dark one, and after a Section over the sample photo, which hands nothing (S-hand-off);
 // - animations, /fixture-animation: a Content block and Features cards with a scene pasted in their Animation field,
 //   one on a Brand colour (S-animation);
 // - a video with renditions, /fixture-video-sources: a Hero's loop of fixtures/video-sources/clip.mp4, uploaded with
@@ -735,6 +738,50 @@ if (!Craft::$app->getElements()->saveElement($parallaxPage)) {
     exit(1);
 }
 echo "fixtureParallax entry saved.\n";
+
+// === /fixture-hand-off (S-hand-off; docs/guide/presets/motion.md, resources/runtime/HOOKS.md §21): two fixture presets
+// made from Vertical default, «Hand-off before» on the dark tone, whose background changes at lg so the band before is
+// read per width, and «Hand-off» on the page tone with Color from the Section before on. The page opens on a Section of
+// the second, which the renderer drops there; then one of the first, the pair's Section of the second, a Section over
+// the sample photo, and one of the second after it, which a picture hands nothing. Each holds enough text that the
+// pair's Section starts below the screen at 390 × 844 and 1280 × 800 and its top can be scrolled past the middle ===
+$handPreset = static function (string $handle, string $name, array $style) use ($presets): string {
+    $existing = $presets->getByHandle('section', $handle);
+    if ($existing !== null) {
+        return $existing->uid;
+    }
+    $from = $presets->getByHandle('section', 'vertical-default');
+    $settings = $from->settings;
+    $settings['nodes']['section']['style'] = array_replace($settings['nodes']['section']['style'] ?? [], $style);
+    $saved = $presets->save(new Preset('', 'section', $from->variant, $handle, $name, 93, $settings));
+    if (!$saved->ok) {
+        echo "ERROR saving the preset {$handle}: " . json_encode($saved->errors) . "\n";
+        exit(1);
+    }
+
+    return $saved->preset->uid;
+};
+$handBefore = $handPreset('fixture-hand-before', 'Fixture: Hand-off before', ['ground' => 'dark', 'bgColor' => ['base' => 'neutral-900', 'lg' => 'primary-900']]);
+$handOff = $handPreset('fixture-hand-off', 'Fixture: Hand-off', ['ground' => 'page', 'bgColor' => 'white', 'handOff' => 'on']);
+$handSection = static fn (string $preset, string $heading, array $fields = []): array => ['type' => 'fl_section_module', 'enabled' => true, 'fields' => [
+    'fl_section_dropdown' => $preset,
+    'fl_section_titles' => ['fields' => ['fl_title_field' => $inline($heading), 'fl_description_field' => ['fields' => ['fl_simple_rich_text' => str_repeat($long, 3)]]]],
+] + $fields];
+$handPage = $fixturePage('fixtureHandOff', 'Fixture: Hand-off', 'fixture-hand-off', '_fixture/library.twig', 'Hand-off');
+$handPage->setFieldValue('fl_sections_engine', ['sortOrder' => ['first', 'before', 'pair', 'picture', 'afterPicture'], 'entries' => [
+    'first' => $handSection($handOff, 'A page that opens on a hand-off Section'),
+    'before' => $handSection($handBefore, 'A dark band before'),
+    'pair' => $handSection($handOff, 'Colours handed on from the band before'),
+    'picture' => $handSection($presets->getByHandle('section', 'vertical-default')->uid, 'A band over a picture', [
+        'fl_assets_content' => ['fields' => ['fl_background_content' => ['fields' => ['fl_image_video' => [Asset::find()->uid(SAMPLE_ASSET)->one()->id]]]]],
+    ]),
+    'afterPicture' => $handSection($handOff, 'Nothing handed on after a picture'),
+]]);
+if (!Craft::$app->getElements()->saveElement($handPage)) {
+    echo 'ERROR saving the fixture hand-off page: ' . json_encode($handPage->getErrors()) . "\n";
+    exit(1);
+}
+echo "fixtureHandOff entry saved.\n";
 
 
 // === /fixture-animation (S-animation, docs/specs/ANIMATIONS.md): the study artifact's palette scene (tests/fixtures/animation/
