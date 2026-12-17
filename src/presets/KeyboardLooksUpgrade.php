@@ -14,15 +14,18 @@ use celo4ever\fieldslibrary\manifest\ComponentDefinition;
  * that draws a focus ring of its own keeps it. It replaces only the rings the library itself wrote, value for value:
  * the box-shadow ring before 1.10.0 (TemplateLooksUpgrade, AnimationSlotsUpgrade, the shipped presets of then), which
  * a system's high-contrast mode drops, and on a control over media the Brand's ring 1.10.0 to 1.11.0 started it with;
- * no single ink of either holds on a photo.
+ * no single ink of either holds on a photo. A preset of a component imported from Figma before its controls over a
+ * video declared the media ring (undeclared()) is left for a rebuild, which declares it: until then this rule would
+ * take those controls for plain ones and give them the Brand's ring.
  *
  * @internal
  */
 final class KeyboardLooksUpgrade
 {
     // What a preset of the run is: it takes looks it lacked; it lacks none; an unedited shipped preset, which
-    // presets/install updates; an import, which figma/keyboard-looks or importing it again updates; a preset of a
-    // component or variant the site no longer has; its save failed.
+    // presets/install updates; an import, which figma/keyboard-looks or importing it again updates; a preset of an
+    // imported component whose package a rebuild must give the media ring first; a preset of a component or variant the
+    // site no longer has; its save failed.
     public const ADDS = 'adds';
 
     public const COMPLETE = 'complete';
@@ -30,6 +33,8 @@ final class KeyboardLooksUpgrade
     public const SHIPPED = 'shipped';
 
     public const IMPORTED = 'imported';
+
+    public const REBUILD = 'rebuild';
 
     public const UNKNOWN = 'unknown';
 
@@ -175,18 +180,22 @@ final class KeyboardLooksUpgrade
         return [$settings, $looks];
     }
 
-    // Pre:  $manager holds the site's presets
+    // Pre:  $manager holds the site's presets; $imports are the handles of the site's components imported from Figma
+    //       (ImportCatalog::handles())
     // Post: returns {readOnly, items}. readOnly: a run that is not $dryRun while the manager cannot edit, and then items
     //       is [] and nothing is written. items: one per stored preset, in the manager's order, each {uid, component,
     //       handle, name, status, looks, errors}:
-    //       - IMPORTED for an import, and SHIPPED for a shipped preset as it was installed (isModified() false), each
-    //         left as it is;
+    //       - IMPORTED for an import;
+    //       - REBUILD for any other preset of a component of $imports whose variant is undeclared(), shipped by its
+    //         package, edited or made by the site;
+    //       - SHIPPED for a shipped preset as it was installed (isModified() false);
+    //       each left as it is;
     //       - UNKNOWN for a preset whose component or variant the site no longer has, left as it is;
     //       - ADDS with lacking()'s looks when it adds one, saved through PresetManager::save() unless $dryRun (its
     //         shippedHash kept, so an edited shipped preset stays edited);
     //       - COMPLETE when it adds none (its kept rings listed), and it is not saved;
     //       - ERROR with the messages of a save that failed
-    public static function run(PresetManager $manager, bool $dryRun): array
+    public static function run(PresetManager $manager, bool $dryRun, array $imports): array
     {
         if (!$dryRun && !$manager->canEdit()) {
             return ['readOnly' => true, 'items' => []];
@@ -198,6 +207,10 @@ final class KeyboardLooksUpgrade
             $view = $catalog->component($preset->component);
             if ($preset->source === Preset::SOURCE_IMPORT) {
                 $items[] = ['status' => self::IMPORTED] + $item;
+                continue;
+            }
+            if (in_array($preset->component, $imports, true) && $view !== null && $view->hasVariant($preset->variant) && self::undeclared($view->definition(), $preset->variant)) {
+                $items[] = ['status' => self::REBUILD] + $item;
                 continue;
             }
             if ($preset->isModified() === false) {
@@ -240,6 +253,7 @@ final class KeyboardLooksUpgrade
                 self::COMPLETE => 'has every keyboard look',
                 self::SHIPPED => 'left as it is: presets/install updates it',
                 self::IMPORTED => 'left as it is: an import, which figma/keyboard-looks or importing it again updates',
+                self::REBUILD => "left as it is: its package was built before its controls over a video declared the media ring. Rebuild it from its workspace with figma/plan {$item['component']} and figma/build {$item['component']}, install what the build lists, then run figma/keyboard-looks and this command again",
                 self::UNKNOWN => 'left as it is: the site has no such component or variant',
                 default => 'not saved: ' . implode(' ', $item['errors']),
             };
@@ -255,10 +269,27 @@ final class KeyboardLooksUpgrade
         $replacing = count(array_filter($items, static fn (array $item): bool => in_array($item['status'], [self::ADDS, self::ERROR], true) && in_array('~', array_column($item['looks'], 0), true)));
         $lines[] = "  {$count(self::ADDS)} take looks ({$replacing} replacing the library's old ring), {$count(self::COMPLETE)} have them, {$count(self::SHIPPED)} left to presets/install, "
             . $count(self::IMPORTED) . ' import' . ($count(self::IMPORTED) === 1 ? ' left as it is' : 's left as they are')
+            . ($count(self::REBUILD) > 0 ? ", {$count(self::REBUILD)} to rebuild first" : '')
             . ($count(self::UNKNOWN) > 0 ? ", {$count(self::UNKNOWN)} with no such component" : '')
             . ($count(self::ERROR) > 0 ? ", {$count(self::ERROR)} not saved" : '');
 
         return $lines;
+    }
+
+    // Pre:  $variant is a variant of $definition
+    // Post: returns whether a video of the variant (a node its editor block puts in the loop state, as the importer's
+    //       video slot does) has a pause control, '<video>.pause', that declares no media ring: a package the importer
+    //       built before its controls over a video declared one. A video the image fragment draws declares it itself.
+    public static function undeclared(ComponentDefinition $definition, string $variant): bool
+    {
+        foreach ($definition->editor()['states']['loop'] ?? [] as $video) {
+            $pause = $definition->node($variant, "{$video}.pause");
+            if ($pause !== null && !isset(Registry::MEDIA_RING_NAMES[$pause['initial']['focusRing'] ?? ''])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // Pre:  $settings are settings of $definition's $variant
