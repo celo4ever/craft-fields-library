@@ -14,9 +14,10 @@ use celo4ever\fieldslibrary\manifest\ComponentDefinition;
  * that draws a focus ring of its own keeps it. It replaces only the rings the library itself wrote, value for value:
  * the box-shadow ring before 1.10.0 (TemplateLooksUpgrade, AnimationSlotsUpgrade, the shipped presets of then), which
  * a system's high-contrast mode drops, and on a control over media the Brand's ring 1.10.0 to 1.11.0 started it with;
- * no single ink of either holds on a photo. A preset of a component imported from Figma before its controls over a
- * video declared the media ring (undeclared()) is left for a rebuild, which declares it: until then this rule would
- * take those controls for plain ones and give them the Brand's ring.
+ * no single ink of either holds on a photo. A preset of a component imported from Figma before the importer gave its
+ * controls over a video the media ring is left for a rebuild (rebuild()), which gives it: until then this rule would
+ * take those controls for plain ones and give them the Brand's ring where the package declares none (undeclared()),
+ * and presets/install would store again a package's preset that holds none (ringless()).
  *
  * @internal
  */
@@ -147,10 +148,11 @@ final class KeyboardLooksUpgrade
 
     // Pre:  $settings are settings of $definition's $variant
     // Post: returns [$settings with the media ring on each control over media its manifest declares
-    //       (Registry::MEDIA_RING_NAMES) that a style preset does not dress, in place of the ACCENT_RINGS ring it holds
-    //       exactly under Focus, on that ring's side, looks]; nothing else is added or removed. looks lists, node by node
-    //       in the variant's order, ['~', node, the old ring's values] for a replaced ring and ['=', node] for a node
-    //       whose own ring is neither (figma/keyboard-looks on an import, ImportRings)
+    //       (Registry::MEDIA_RING_NAMES) that a style preset does not dress: in place of the ACCENT_RINGS ring it holds
+    //       exactly under Focus, on that ring's side, or the declared one where it holds no ring (ringless()), looks];
+    //       nothing else is added or removed. looks lists, node by node in the variant's order, ['~', node, the old
+    //       ring's values] for a replaced ring, ['+', node] for a ring given where there was none and ['=', node] for a
+    //       node whose own ring is neither (figma/keyboard-looks on an import, ImportRings)
     public static function mediaRings(Registry $registry, ComponentDefinition $definition, string $variant, array $settings): array
     {
         $looks = [];
@@ -158,8 +160,7 @@ final class KeyboardLooksUpgrade
         foreach ($definition->nodes($variant) as $node) {
             $id = $node['id'];
             $style = $settings['nodes'][$id]['style'] ?? [];
-            $styled = ($node['styleRef'] ?? []) !== [] && (isset($settings['nodes'][$id]['ref']) || ($node['defaultStyle'] ?? false));
-            if (!isset(Registry::MEDIA_RING_NAMES[$node['initial']['focusRing'] ?? '']) || $styled) {
+            if (!self::mediaControl($node, $settings)) {
                 continue;
             }
             $side = self::accentRing($registry, $style);
@@ -172,7 +173,13 @@ final class KeyboardLooksUpgrade
                     $style[$group] = ['focus' => $value] + self::map($style[$group] ?? null);
                 }
                 $settings['nodes'][$id]['style'] = $style;
-            } elseif (self::ringed($registry, $style, 'focus') && !in_array(self::ringOf($registry, $style, 'focus'), $media, true)) {
+            } elseif (!self::ringed($registry, $style, 'focus')) {
+                $looks[] = ['+', $id];
+                foreach (Registry::MEDIA_RING[Registry::MEDIA_RING_NAMES[$node['initial']['focusRing']]] as $group => $value) {
+                    $style[$group] = ['focus' => $value] + self::map($style[$group] ?? null);
+                }
+                $settings['nodes'][$id]['style'] = $style;
+            } elseif (!in_array(self::ringOf($registry, $style, 'focus'), $media, true)) {
                 $looks[] = ['=', $id];
             }
         }
@@ -186,8 +193,8 @@ final class KeyboardLooksUpgrade
     //       is [] and nothing is written. items: one per stored preset, in the manager's order, each {uid, component,
     //       handle, name, status, looks, errors}:
     //       - IMPORTED for an import;
-    //       - REBUILD for any other preset of a component of $imports whose variant is undeclared(), shipped by its
-    //         package, edited or made by the site;
+    //       - REBUILD for any other preset of a component of $imports that rebuild() holds, shipped by its package,
+    //         edited or made by the site;
     //       - SHIPPED for a shipped preset as it was installed (isModified() false);
     //       each left as it is;
     //       - UNKNOWN for a preset whose component or variant the site no longer has, left as it is;
@@ -209,7 +216,7 @@ final class KeyboardLooksUpgrade
                 $items[] = ['status' => self::IMPORTED] + $item;
                 continue;
             }
-            if (in_array($preset->component, $imports, true) && $view !== null && $view->hasVariant($preset->variant) && self::undeclared($view->definition(), $preset->variant)) {
+            if (in_array($preset->component, $imports, true) && $view !== null && $view->hasVariant($preset->variant) && self::rebuild($catalog->registry(), $view->definition(), $preset)) {
                 $items[] = ['status' => self::REBUILD] + $item;
                 continue;
             }
@@ -253,7 +260,7 @@ final class KeyboardLooksUpgrade
                 self::COMPLETE => 'has every keyboard look',
                 self::SHIPPED => 'left as it is: presets/install updates it',
                 self::IMPORTED => 'left as it is: an import, which figma/keyboard-looks or importing it again updates',
-                self::REBUILD => "left as it is: its package was built before its controls over a video declared the media ring. Rebuild it from its workspace with figma/plan {$item['component']} and figma/build {$item['component']}, install what the build lists, then run figma/keyboard-looks and this command again",
+                self::REBUILD => "left as it is: its package was built before the importer gave its controls over a video the media ring. Rebuild it from its workspace with figma/plan {$item['component']} and figma/build {$item['component']}, install what the build lists, then run figma/keyboard-looks and this command again",
                 self::UNKNOWN => 'left as it is: the site has no such component or variant',
                 default => 'not saved: ' . implode(' ', $item['errors']),
             };
@@ -290,6 +297,43 @@ final class KeyboardLooksUpgrade
         }
 
         return false;
+    }
+
+    // Pre:  $settings are settings of $definition's $variant
+    // Post: returns the ids of the variant's controls over media its manifest declares (Registry::MEDIA_RING_NAMES)
+    //       and no style preset dresses whose $settings hold no focus ring at all (ringed()): the importer before
+    //       1.12.0 stored none on the pause of a picture slot's video, which the image fragment itself declares
+    public static function ringless(Registry $registry, ComponentDefinition $definition, string $variant, array $settings): array
+    {
+        $ids = [];
+        foreach ($definition->nodes($variant) as $node) {
+            if (self::mediaControl($node, $settings) && !self::ringed($registry, $settings['nodes'][$node['id']]['style'] ?? [], 'focus')) {
+                $ids[] = $node['id'];
+            }
+        }
+
+        return $ids;
+    }
+
+    // Pre:  $preset is a stored preset of a component imported from Figma whose definition is $definition, and of one
+    //       of its variants
+    // Post: returns whether only a rebuild of its package gives its controls over a video the media ring: the package
+    //       declares none (undeclared()), or the preset is its package's as presets/install stored it and holds none on
+    //       one (ringless()), which presets/install would store again as it is
+    public static function rebuild(Registry $registry, ComponentDefinition $definition, Preset $preset): bool
+    {
+        return self::undeclared($definition, $preset->variant)
+            || ($preset->source === Preset::SOURCE_DEFAULT && $preset->isModified() === false && self::ringless($registry, $definition, $preset->variant, $preset->settings) !== []);
+    }
+
+    // Pre:  $node is a node of a variant whose settings are $settings
+    // Post: returns whether it is a control over media its manifest declares (Registry::MEDIA_RING_NAMES) that no
+    //       style preset dresses, whose ring is then its own
+    private static function mediaControl(array $node, array $settings): bool
+    {
+        $styled = ($node['styleRef'] ?? []) !== [] && (isset($settings['nodes'][$node['id']]['ref']) || ($node['defaultStyle'] ?? false));
+
+        return isset(Registry::MEDIA_RING_NAMES[$node['initial']['focusRing'] ?? '']) && !$styled;
     }
 
     // Pre:  $settings are settings of $definition's $variant

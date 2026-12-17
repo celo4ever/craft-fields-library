@@ -656,10 +656,11 @@ class FigmaController extends Controller
     //       writable unless --dry-run
     // Post: each button or link style map.json names that figma/styles imported takes the keyboard looks it lacks, a
     //       value the site stored kept wherever it is (StyleLooks::run()), then each imported component's controls over
-    //       a video take the media ring in place of the Brand's ring an import gave them (ImportRings::run()); prints
-    //       each style and import with what it takes (StyleLooks::lines(), ImportRings::lines()); with --dry-run
-    //       nothing is written; returns OK, NOPERM while admin changes are not allowed (nothing is written then),
-    //       DATAERR when map.json cannot be read or a preset could not be saved (the others are)
+    //       a video take the media ring in place of the Brand's ring an import gave them, or where it gave none
+    //       (ImportRings::run()); prints each style and import with what it takes (StyleLooks::lines(),
+    //       ImportRings::lines()); with --dry-run nothing is written; returns OK, NOPERM while admin changes are not
+    //       allowed (nothing is written then), DATAERR when map.json cannot be read or a preset could not be saved (the
+    //       others are)
     public function actionKeyboardLooks(): int
     {
         try {
