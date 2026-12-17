@@ -543,7 +543,7 @@
       "focus": 22,
       "focusWithin": 22,
       "contrast": 4,
-      "contrastWithin": 1,
+      "contrastWithin": 3,
       "rangeProblems": 0,
       "issues": {
         "info": 3,
