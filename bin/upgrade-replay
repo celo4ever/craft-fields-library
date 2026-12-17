@@ -223,8 +223,11 @@ else:
                 rings.append({'page': page, 'control': control, 'before': sorted(was), 'after': sorted(now)})
 # The controls over media that hold no ring after the commands, each with what each command said of its preset: a
 # preset left for a rebuild, or one read as holding the media ring that holds none. A note, not a failure: what a site
-# does with them is the commands' to say.
-unringed = [{'preset': stored[f[1]]['preset'], 'node': f[2], 'commands': listed.get(f[1], {})} for f in helper if f[0] == 'unringed' and len(f) == 3 and f[1] in stored]
+# does with them is the commands' to say. A preset every command left to presets/install, which the replay runs dry
+# only, or found no component for, is presets/install's.
+DEFERRED = ('left as it is: presets/install updates it', 'left as it is: the site has no such component or variant')
+unringed = [{'preset': stored[f[1]]['preset'], 'node': f[2], 'commands': listed.get(f[1], {})} for f in helper
+            if f[0] == 'unringed' and len(f) == 3 and f[1] in stored and not all(status in DEFERRED for status in listed.get(f[1], {}).values() or [None])]
 # A link that points nowhere (a title read as a URL, an empty href) is a page that renders and is still broken.
 bad_links = {}
 for page in sorted(glob.glob(os.path.join(e['html'], '*.html'))):
