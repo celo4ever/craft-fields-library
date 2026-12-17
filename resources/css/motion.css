@@ -110,6 +110,21 @@
   }
 }
 
+/* The page's cursor label (#369 4A, HOOKS.md §23): its layer stands at the pointer the runtime writes (--fl-cursor-x and
+   --fl-cursor-y, once a frame) and, while shown (data-fl-open), follows it at the Brand's fast duration, ease-out, so it
+   trails the pointer by a frame or two; closed, it moves at once, so a label that opens appears where the pointer is
+   instead of sliding from where it last was. The runtime never shows it to a visitor who asks for reduced motion, and
+   should the preference change while it shows, it stops following. */
+[data-fl-cursor-layer] {
+  translate: var(--fl-cursor-x, 0) var(--fl-cursor-y, 0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-fl-cursor-layer][data-fl-open] {
+    transition: translate var(--fl-duration-fast) var(--fl-ease-out);
+  }
+}
+
 .fl-motion-stagger-brand { --fl-motion-step: var(--fl-stagger); }
 .fl-motion-stagger-50 { --fl-motion-step: 50ms; }
 .fl-motion-stagger-60 { --fl-motion-step: 60ms; }

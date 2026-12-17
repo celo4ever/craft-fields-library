@@ -205,6 +205,48 @@ The owner chose, from the premium catalogue's demo, a Section that takes over in
 - the next Section's draft colours in the editor: a draft render redraws the stage and its mirrors, so the Section after the edited one shows the colours before the edit until the page reloads;
 - a page of another colour: the switch is derived with transparent and alpha bands drawn on white, since the Brand has no page colour (the site's body paints it).
 
+## The cursor label (#369 4A, 2026-12-17)
+
+The owner chose, from the premium catalogue's demo, «Solo una etiqueta»: a label by the pointer over what a mouse can act on, and nothing anywhere else (the motion standard's §6 and §9: only under `(hover: hover) and (pointer: fine)`, never over a text or a form, the system cursor never hidden, only over cards, galleries and media).
+
+**Where it is true:** a label says what a click or a drag does there.
+- Today that is a carousel's viewport, where a drag anywhere moves the slides: «Drag», on the Carousel and the Hero carousel.
+- No library card is a link as a whole (an Entries card links through its «Read more» button), so «View» over a card would promise a click that does nothing. It waits for a card linked as a whole (the owner, 2026-12-17: the next version).
+- A video starts only from its play control, a button, and no image opens anything.
+
+**The label's look is one layer's:** the Section's `cursor` variant («Cursor label», a layer as the popup is), placed once in Library · Popups and drawn by `fl.sitePopups()` (`renderLayers()`).
+- **Nodes:** `cursor`, the root (fixed at the top left, letting every click through, `aria-hidden`), and `cursorLabel`, the pill. The root offers only its place and stacking, since the stylesheet moves it.
+- **The shipped preset** «Cursor label» is the primary button's pair: white on `primary-500`, full corners, small semibold text, 12 px right of and below the pointer (its margin), fading at `fast` with its Closed look.
+- One look for the whole site, outside every card and carousel, so nothing clips it and no transformed ancestor moves it.
+
+**The hook:** `cursorLabel` («Cursor label», class `fl-cursor-drag`, a marker) in the Motion section.
+- Only the profile `carousel:viewport` offers it. It is not responsive.
+- `fl.attrs()` writes `data-fl-cursor="drag"` (`NodeClasses::cursorLabel()`).
+
+**The words are the plugin's:** a fixed choice, not text in a preset (the owner, 2026-12-17). The layer's template translates each label (`'Drag'|t('fields-library')`) into `data-fl-cursor-text-drag`, so a site's own `translations/<language>/fields-library.php` reaches it and the runtime holds no words.
+
+**The runtime** (`resources/runtime/cursor.js`, HOOKS.md §23):
+- One set of listeners on the document: `pointermove`, `pointerout` leaving the page, `scroll`, and the two media queries' changes, bound only in a browser with the `translate` property. A pointer that is no mouse closes the label.
+- It writes at most once a frame: `--fl-cursor-x/y` on the layer, the label's text, and `data-fl-open` on the layer and its label.
+- **It stays away from** a text, a form field or a control inside the hook: `p`, `h1`–`h6`, `li`, `blockquote`, `figcaption`, `label`, `input`, `select`, `textarea`, `button`, `a`, an editable element.
+- A scroll reads again what lies under a still pointer (`elementFromPoint()`), so a carousel scrolled away closes it.
+- **The layer opens where the pointer is:** it is placed while closed, its style read, then opened, so the follow transition, which runs only while open, never slides it in from where it last was.
+
+**The follow** (`resources/css/motion.css`): `translate` from the two variables, over the Brand's `fast` duration and `ease-out` while open.
+
+**Reduced motion:** the runtime never opens it, and the follow stops should the preference change while it shows.
+
+**Browsers** (MDN browser-compat-data 8.1.14, 2026-12-17): the `translate` property, the latest of what it needs (Pointer Events, the `hover` and `pointer` media features, a media query's `change` event), in Chrome and Edge 104, Safari 14.1, Firefox 72. An older browser shows no label: the runtime binds nothing there, which also keeps it from Safari before 14, whose media queries have no `addEventListener`.
+
+**Budget:** the preview frame, which bundles the runtime, grew 18.55 → 19.13 KB gzipped, over its 19; raised by the owner's rule (+10 %, rounded up) to 22 KB, which the owner approved on 2026-12-17 (PERFORMANCE.md).
+
+**Not built:**
+- a label over a card or a picture (above);
+- the demo's dot that grows and ring (4B, 4C);
+- a cursor in place of the system one;
+- a look per block (the site has one cursor look);
+- touch.
+
 ## The standard's numbers (B5b, 2026-12-15)
 
 - **The defaults** are the standard's: fast 120 ms, base 220 ms, slow 450 ms, ease out `cubic-bezier(0.22, 1, 0.36, 1)`, ease in-out `cubic-bezier(0.65, 0, 0.35, 1)`, stagger 60 ms, span 400 ms. A site that set a token keeps it.

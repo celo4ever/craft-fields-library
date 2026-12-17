@@ -25,7 +25,7 @@ describe('no legacyUid', function () {
         $entries = ShippedPresets::load(Harness::shippedComponentsDir());
         $legacy = ShippedPresets::load(Harness::shippedDir(['promo/split.json' => ['name' => 'Split', 'variant' => 'default', 'settings' => [], 'legacyUid' => '36fd3b19-95b4-4041-814d-a095ba8dc454']]));
 
-        expect($files)->toHaveCount(90)
+        expect($files)->toHaveCount(91)
             ->and($withKey)->toBe([])
             ->and(array_filter($entries, static fn (array $e): bool => array_key_exists('legacyUid', $e)))->toBe([])
             ->and($legacy[0]['errors'])->toBe([])
@@ -49,7 +49,7 @@ describe('no legacyUid', function () {
 });
 
 describe('installing the shipped presets', function () {
-    it('adds all 90 without legacyUid on a new site, and a second install leaves them unchanged', function () {
+    it('adds all 91 without legacyUid on a new site, and a second install leaves them unchanged', function () {
         $h = Harness::real();
         $shipped = ShippedPresets::load(Harness::shippedComponentsDir());
         $first = $h->manager()->install($shipped);
@@ -57,10 +57,10 @@ describe('installing the shipped presets', function () {
         $writes = count($h->config->writes);
         $second = $h->manager()->install($shipped);
 
-        expect($first->counts())->toBe(['add' => 90])
-            ->and($payloads)->toHaveCount(90)
+        expect($first->counts())->toBe(['add' => 91])
+            ->and($payloads)->toHaveCount(91)
             ->and(array_filter($payloads, static fn (array $p): bool => array_key_exists('legacyUid', $p)))->toBe([])
-            ->and($second->counts())->toBe(['unchanged' => 90])
+            ->and($second->counts())->toBe(['unchanged' => 91])
             ->and(count($h->config->writes))->toBe($writes)
             ->and(fl_lu_payloads($h))->toBe($payloads);
     });
@@ -78,7 +78,7 @@ describe('installing the shipped presets', function () {
         $writes = count($h->config->writes);
         $before = $h->manager()->install($shipped);
 
-        expect($before->counts())->toBe(['unchanged' => 90])
+        expect($before->counts())->toBe(['unchanged' => 91])
             ->and(count($h->config->writes))->toBe($writes);
 
         foreach (fl_lu_payloads($h) as $path => $payload) {
@@ -87,9 +87,9 @@ describe('installing the shipped presets', function () {
         $stripped = count($h->config->writes);
         $after = $h->manager()->install($shipped);
 
-        expect($stripped - $writes)->toBe(90)
+        expect($stripped - $writes)->toBe(91)
             ->and(fl_lu_payloads($h))->toBe($installed)
-            ->and($after->counts())->toBe(['unchanged' => 90])
+            ->and($after->counts())->toBe(['unchanged' => 91])
             ->and(count($h->config->writes))->toBe($stripped)
             ->and(array_map(static fn (Preset $p): ?string => $p->shippedHash, $h->manager()->all()))->toBe($hashes);
     });
