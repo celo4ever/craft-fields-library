@@ -2,10 +2,13 @@
 
 namespace celo4ever\fieldslibrary\figma\translate;
 
+use celo4ever\fieldslibrary\brand\BrandGrounds;
 use celo4ever\fieldslibrary\controls\KeyboardLooks;
 use celo4ever\fieldslibrary\controls\Registry;
 use celo4ever\fieldslibrary\figma\toolkit\Box;
 use celo4ever\fieldslibrary\figma\toolkit\Focusable;
+use celo4ever\fieldslibrary\figma\toolkit\Issues;
+use celo4ever\fieldslibrary\figma\toolkit\Numbers;
 
 /**
  * A translation's keyboard looks (docs/figma/CONTRACTS.md §4, DESIGN-CONTRACT.md): a design draws no keyboard-focus
@@ -20,18 +23,113 @@ use celo4ever\fieldslibrary\figma\toolkit\Focusable;
  * - corners: the radius of the rounded box a focusable node fills, where at rest it draws no pixel (corners()), so the
  *   ring follows the box's corners.
  * Each value it adds is a decision of its rule (keyboard.twin, keyboard.ring), so the import's review shows what the
- * library added. Pure.
+ * library added. grounds() then checks, before any browser, that each ring reads on the solid colours it sits on
+ * (DESIGN-CONTRACT C22). Pure.
  *
  * @internal
  */
 final class Keyboard
 {
+    // The contrast a ring needs on what it sits on (WCAG 2.2 SC 1.4.11), Verify's RING_CONTRAST ratio (fidelity.js).
+    public const RING_RATIO = 3.0;
+
+    // The ink a keyboard ring takes (Registry's keyboard looks): it follows the tone in force.
+    private const RING_INK = 'ink-accent';
+
     // Pre:  $registry gives each group's states; $nodes are a translation's nodes {<id>: {profile, style, ref, controls,
     //       decisions, stateRefs?}}, a part (an icon's drawing, a video's controls) carrying its own parent and tag, or
     //       named '<node>.<part>' after its owner; $byId is the structure's nodes by id
     // Post: returns $nodes with each node's keyboard looks in its style and stateRefs, and each value added as a
     //       decision after its others ({breakpoint: the state key, group, value, rule})
     public static function apply(Registry $registry, array $nodes, array $byId): array
+    {
+        [$parent, $order, $focusable, $holders, $inside] = self::facts($registry, $nodes, $byId);
+        foreach ($nodes as $id => $node) {
+            $id = (string) $id;
+            [$style, $refs, $added] = KeyboardLooks::apply($registry, $node['style'], $node['stateRefs'] ?? [], [
+                'focusable' => isset($focusable[$id]),
+                'holder' => isset($holders[$id]),
+                'inside' => $inside[$id],
+                'styled' => ($byId[$id]['role'] ?? null) === 'button',
+                'corners' => isset($focusable[$id]) ? self::corners($id, $nodes, $byId, $parent, $order) : [],
+            ]);
+            $nodes[$id]['style'] = $style;
+            if ($refs !== []) {
+                $nodes[$id]['stateRefs'] = $refs;
+            }
+            foreach ($added as [$key, $group, $value, $rule]) {
+                $nodes[$id]['decisions'][] = ['breakpoint' => $key, 'group' => $group, 'value' => $value, 'rule' => $rule, 'figma' => null, 'measure' => null, 'delta' => null];
+            }
+        }
+
+        return $nodes;
+    }
+
+    // Pre:  as apply()'s, $nodes with their keyboard looks; $issues the translation's
+    // Post: for each focusable node whose ring the Brand draws in a solid colour, the ink-accent of the tone in force
+    //       (the nearest ground of it or its ancestors, else page; Vocabulary::groundInk()), the ring's backdrop is
+    //       found (backdrop()): what paints under it, from the node itself for a ring drawn inside, else from its
+    //       parent (a button's ring is its style preset's, drawn outside). Where that paints an opaque solid colour or
+    //       gradient stop, at a breakpoint the focusable shows, on which the ring reads under RING_RATIO, the backdrop
+    //       gets the warning contract.ground (C22 · S2), once, naming its lowest colour, the focusables, and the tones
+    //       whose ring reads on every colour it paints. An image, a translucent fill or the page is left to Verify's
+    //       pixels (CONTRACTS §8)
+    public static function grounds(Vocabulary $vocabulary, array $nodes, array $byId, Issues $issues): void
+    {
+        [$parent, , $focusable, , $inside] = self::facts($vocabulary->registry(), $nodes, $byId);
+        $found = [];
+        foreach (array_keys($focusable) as $id) {
+            $id = (string) $id;
+            $tone = 'page';
+            for ($up = $id; $up !== null; $up = $parent($up)) {
+                if (is_string($nodes[$up]['style']['ground'] ?? null)) {
+                    $tone = $nodes[$up]['style']['ground'];
+                    break;
+                }
+            }
+            $ring = $vocabulary->groundInk($tone, self::RING_INK);
+            $backdrop = $ring === null ? null : self::backdrop($id, $inside[$id] && ($byId[$id]['role'] ?? null) !== 'button', $byId, $parent);
+            if ($backdrop === null) {
+                continue;
+            }
+            [$under, $colours] = $backdrop;
+            $worst = null;
+            foreach ($colours as [$hex, $bp]) {
+                $ratio = self::ratio($ring, $hex);
+                $worst = $worst === null || $ratio < $worst[0] ? [$ratio, $hex, $bp] : $worst;
+            }
+            if ($worst !== null && $worst[0] < self::RING_RATIO) {
+                if ($worst[0] < ($found[$under]['ratio'] ?? INF)) {
+                    $found[$under] = ['ratio' => $worst[0], 'colour' => $worst[1], 'breakpoint' => $worst[2], 'tone' => $tone, 'ring' => $ring, 'colours' => array_column($colours, 0)] + ($found[$under] ?? []);
+                }
+                $found[$under]['focusables'][] = $id;
+            }
+        }
+        foreach ($found as $id => $hit) {
+            $label = (string) ($byId[$id]['label'] ?? $id);
+            $reads = array_values(array_filter(BrandGrounds::TONES, static function (string $tone) use ($vocabulary, $hit): bool {
+                $ink = $vocabulary->groundInk($tone, self::RING_INK);
+
+                return $ink !== null && array_filter($hit['colours'], static fn (string $hex): bool => self::ratio($ink, $hex) < self::RING_RATIO) === [];
+            }));
+            $named = array_map(static fn (string $tone): string => ucfirst($tone), $reads);
+            $fix = $reads === []
+                ? "No Background tone's ring reads on {$hit['colour']}: paint “{$label}” a colour one of them reads on, or draw its focusable elements on their own fill."
+                : "Set the «Ground» mode of “{$label}” to the tone of its fill (" . implode(' or ', $named) . '), in every version.';
+            // Floored, so the ratio a message names never reads as passing when it does not.
+            $floored = floor($hit['ratio'] * 100) / 100;
+            $ratio = Numbers::format($floored);
+            $issues->add('contract.ground', Issues::WARNING, $id, "C22 · S2: “{$label}” paints {$hit['colour']}, on which the keyboard ring ({$hit['tone']}'s ink-accent, {$hit['ring']}) reads {$ratio}:1, under " . Numbers::format(self::RING_RATIO) . ':1. ' . $fix, [
+                'colour' => $hit['colour'], 'ring' => $hit['ring'], 'tone' => $hit['tone'], 'ratio' => $floored, 'breakpoint' => $hit['breakpoint'], 'focusables' => $hit['focusables'], 'tones' => $reads,
+            ] + Declarations::cite('C22', 'S2', $fix));
+        }
+    }
+
+    // Pre:  as apply()'s
+    // Post: returns [parent (a node's parent id, or null), the breakpoint keys narrowest first, focusable {<id>: true},
+    //       holders {<id>: true} (a box that holds a focusable), inside {<id>: bool}]: whether a node is within or on a
+    //       scroller, or a dialog, or is a focusable a clipping box would cut (cut())
+    private static function facts(Registry $registry, array $nodes, array $byId): array
     {
         // A part a fragment declares (the image fragment's video nodes) carries no parent: its owner is the node its
         // name extends, '<node>.<part>' (CONTRACTS §4).
@@ -53,30 +151,121 @@ final class Keyboard
                 $scrollers[$id] = true;
             }
         }
-        foreach ($nodes as $id => $node) {
+        $inside = [];
+        foreach (array_keys($nodes) as $id) {
             $id = (string) $id;
-            $inside = isset($scrollers[$id]) || $tag($id) === 'dialog';
-            for ($up = $parent($id); $up !== null && !$inside; $up = $parent($up)) {
-                $inside = isset($scrollers[$up]);
+            $in = isset($scrollers[$id]) || $tag($id) === 'dialog';
+            for ($up = $parent($id); $up !== null && !$in; $up = $parent($up)) {
+                $in = isset($scrollers[$up]);
             }
-            $inside = $inside || (isset($focusable[$id]) && self::cut($id, $nodes, $byId, $parent, $order));
-            [$style, $refs, $added] = KeyboardLooks::apply($registry, $node['style'], $node['stateRefs'] ?? [], [
-                'focusable' => isset($focusable[$id]),
-                'holder' => isset($holders[$id]),
-                'inside' => $inside,
-                'styled' => ($byId[$id]['role'] ?? null) === 'button',
-                'corners' => isset($focusable[$id]) ? self::corners($id, $nodes, $byId, $parent, $order) : [],
-            ]);
-            $nodes[$id]['style'] = $style;
-            if ($refs !== []) {
-                $nodes[$id]['stateRefs'] = $refs;
+            $inside[$id] = $in || (isset($focusable[$id]) && self::cut($id, $nodes, $byId, $parent, $order));
+        }
+
+        return [$parent, $order, $focusable, $holders, $inside];
+    }
+
+    // Pre:  $id is a focusable structure node, or a part (its owner's boxes stand for its own); $self whether its
+    //       ring is drawn inside it; $byId the structure's nodes by id in document order; $parent gives a node's parent
+    // Post: returns [the id of what paints under the ring, its painted() colours], or null when nothing in the
+    //       component does (the page). Walking up from the node: the node itself when $self, then at each level the
+    //       earlier siblings of the branch that lie under it (absolute, overlapping its box at a breakpoint it shows:
+    //       a background or decoration outside the flow, DESIGN-CONTRACT S7), the topmost first, then the parent. A
+    //       sibling that paints nothing itself but holds what does is left to the pixels ([])
+    private static function backdrop(string $id, bool $self, array $byId, \Closure $parent): ?array
+    {
+        $own = $id;
+        while (!isset($byId[$own]['size']) && $parent($own) !== null) {
+            $own = (string) $parent($own);
+        }
+        $boxes = array_filter(array_map(static fn (array $size): ?array => $size['box'] ?? null, $byId[$own]['size'] ?? []));
+        $shown = array_keys($boxes);
+        if ($self && ($colours = self::painted($byId[$id] ?? [], $shown)) !== null) {
+            return [$id, $colours];
+        }
+        for ($branch = $id, $up = $parent($id); $up !== null; $branch = $up, $up = $parent($up)) {
+            $siblings = array_keys(array_filter($byId, static fn (array $node): bool => ($node['parent'] ?? null) === $up));
+            $earlier = array_slice($siblings, 0, max(0, (int) array_search($branch, $siblings, true)));
+            foreach (array_reverse($earlier) as $sibling) {
+                $node = $byId[$sibling];
+                $lies = array_filter($boxes, static fn (array $box, string|int $bp): bool => ($node['size'][$bp]['absolute'] ?? false) && isset($node['size'][$bp]['box']) && self::overlaps($box, $node['size'][$bp]['box']), ARRAY_FILTER_USE_BOTH);
+                if ($lies === []) {
+                    continue;
+                }
+                $colours = self::painted($node, array_keys($lies));
+                if ($colours !== null) {
+                    return [$sibling, $colours];
+                }
+                foreach ($byId as $below) {
+                    for ($at = $below['parent'] ?? null; $at !== null; $at = $byId[$at]['parent'] ?? null) {
+                        if ($at === $sibling && self::painted($below, array_keys($lies)) !== null) {
+                            return [$sibling, []];
+                        }
+                    }
+                }
             }
-            foreach ($added as [$key, $group, $value, $rule]) {
-                $nodes[$id]['decisions'][] = ['breakpoint' => $key, 'group' => $group, 'value' => $value, 'rule' => $rule, 'figma' => null, 'measure' => null, 'delta' => null];
+            if (($colours = self::painted($byId[$up] ?? [], $shown)) !== null) {
+                return [$up, $colours];
             }
         }
 
-        return $nodes;
+        return null;
+    }
+
+    // Pre:  $a and $b are boxes {x, y, w, h}
+    // Post: returns whether they share more than Box::SLACK of area along both axes
+    private static function overlaps(array $a, array $b): bool
+    {
+        return min($a['x'] + $a['w'], $b['x'] + $b['w']) - max($a['x'], $b['x']) > Box::SLACK
+            && min($a['y'] + $a['h'], $b['y'] + $b['h']) - max($a['y'], $b['y']) > Box::SLACK;
+    }
+
+    // Pre:  $node is a structure node, or []; $shown the breakpoints a focusable shows at
+    // Post: returns null when it paints nothing at any of $shown; else [[hex, breakpoint]] of its opaque solid fills and
+    //       gradient stops at each of them where it paints no image, [] when it paints only an image (an image layer,
+    //       or a fill above its colours) or translucent colours, which the pixels judge
+    private static function painted(array $node, array $shown): ?array
+    {
+        $colours = [];
+        $paints = ($node['role'] ?? null) === 'image' && array_intersect($shown, array_keys($node['size'] ?? [])) !== [];
+        foreach (array_intersect_key($node['paint'] ?? [], array_flip($shown)) as $bp => $paint) {
+            $fills = array_values(array_filter($paint['fills'] ?? [], static fn (array $fill): bool => (float) ($fill['opacity'] ?? 1) > 0));
+            $paints = $paints || $fills !== [];
+            if (($node['role'] ?? null) === 'image' || array_filter($fills, static fn (array $fill): bool => ($fill['type'] ?? null) === 'image') !== []) {
+                continue;
+            }
+            foreach ($fills as $fill) {
+                $stops = match ($fill['type'] ?? null) {
+                    'solid' => [$fill],
+                    'gradient' => $fill['stops'] ?? [],
+                    default => [],
+                };
+                foreach ($stops as $stop) {
+                    if ((float) ($stop['opacity'] ?? 1) >= Numbers::OPAQUE && is_string($stop['hex'] ?? null)) {
+                        $colours[] = [strtolower(substr($stop['hex'], 0, 7)), (string) $bp];
+                    }
+                }
+            }
+        }
+
+        return $paints ? $colours : null;
+    }
+
+    // Pre:  $a and $b are '#rrggbb'
+    // Post: returns their WCAG 2.2 contrast ratio, 1 to 21
+    private static function ratio(string $a, string $b): float
+    {
+        $luminance = static function (string $hex): float {
+            $linear = array_map(static function (string $pair): float {
+                $c = hexdec($pair) / 255;
+
+                return $c <= 0.04045 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4;
+            }, [substr($hex, 1, 2), substr($hex, 3, 2), substr($hex, 5, 2)]);
+
+            return 0.2126 * $linear[0] + 0.7152 * $linear[1] + 0.0722 * $linear[2];
+        };
+        [$x, $y] = [$luminance($a), $luminance($b)];
+
+        return (max($x, $y) + 0.05) / (min($x, $y) + 0.05);
     }
 
     // Pre:  $id is a node of $nodes; $byId the structure's nodes by id; $parent gives a node's parent; $order the

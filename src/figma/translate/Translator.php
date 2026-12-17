@@ -235,6 +235,7 @@ final class Translator
         }
         // A design draws no keyboard-focus look: every node takes the library's (DESIGN-CONTRACT), its looks decided.
         $out = Keyboard::apply($this->vocabulary->registry(), $out, $byId);
+        Keyboard::grounds($this->vocabulary, $out, $byId, $this->issues);
         // Every node, the parts and the values set after its own translation included, declares what it sets.
         foreach ($out as $id => $translated) {
             $out[$id]['controls'] = $this->controls($translated['profile'], $translated['style']);
@@ -491,6 +492,7 @@ final class Translator
 
         $this->paint->blends($node, $present);
         $out = new NodeStyle($this->responsive->merge($values, $breakpoints, $node['id'], $this->issues), $decisions);
+        $this->ground($node, $present, $out);
         if ($this->block && Placement::clips($node, $byId)) {
             $out->style['overflowY'] = 'clip';
             $out->decide(null, 'overflowY', 'clip', 'layout.root_clip', 'nothing drawn below it');
@@ -584,6 +586,29 @@ final class Translator
         }
 
         return ['profile' => $profile, 'style' => $out->style, 'ref' => $ref, 'controls' => $this->controls($profile, $out->style), 'decisions' => $out->decisions] + ($out->stateRefs === [] ? [] : ['stateRefs' => $out->stateRefs]);
+    }
+
+    // Pre:  $node is a structure node shown at $present, narrowest first; $out its translation
+    // Post: when a version of it sets the Ground collection's mode itself (C22, Declarations::ground()), $out takes
+    //       ground = that tone (ground.mode), which holds at every width: where the versions differ, or one sets none,
+    //       the widest that sets one stands, with the warning translate.ground.versions
+    private function ground(array $node, array $present, NodeStyle $out): void
+    {
+        $tones = [];
+        foreach ($present as $bp) {
+            $tones[$bp] = $this->declarations->ground($node['modes'][$bp] ?? null);
+        }
+        $set = array_filter($tones);
+        if ($set === []) {
+            return;
+        }
+        [$tone, $mode] = end($set);
+        $out->style['ground'] = $tone;
+        $out->decide(null, 'ground', $tone, 'ground.mode', $mode);
+        if (count(array_unique(array_map(static fn (?array $t): string => $t[0] ?? '', $tones))) > 1) {
+            $at = implode(', ', array_map(static fn (string $bp, ?array $t): string => "{$bp} " . ($t[0] ?? 'none'), array_keys($tones), $tones));
+            $this->issues->add('translate.ground.versions', Issues::WARNING, $node['id'], "“{$node['label']}” sets its Ground mode otherwise per version ({$at}): a tone holds at every width, so it takes {$tone}, its widest version's.", ['tones' => array_map(static fn (?array $t): ?string => $t[0] ?? null, $tones), 'ground' => $tone]);
+        }
     }
 
     // Pre:  $node has the look $look (Interpret's 'hover', 'active' or 'itemHover'); $values are its values by

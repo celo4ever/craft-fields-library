@@ -1,0 +1,168 @@
+{
+  "schema": "figma-foundations@1",
+  "fingerprint": "38952f40",
+  "collections": [
+    {
+      "id": "C:1",
+      "name": "Ground",
+      "defaultModeId": "M:2",
+      "modes": [
+        {
+          "id": "M:2",
+          "name": "Page"
+        },
+        {
+          "id": "M:3",
+          "name": "Tinted"
+        },
+        {
+          "id": "M:4",
+          "name": "Dark"
+        },
+        {
+          "id": "M:5",
+          "name": "Brand"
+        }
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "id": "V:6",
+      "name": "ink-strong",
+      "type": "COLOR",
+      "collection": "C:1",
+      "scopes": [
+        "ALL_SCOPES"
+      ],
+      "values": {
+        "M:2": "#1008c8",
+        "M:3": "#3808aa",
+        "M:4": "#60088c",
+        "M:5": "#88086e"
+      }
+    },
+    {
+      "id": "V:7",
+      "name": "ink",
+      "type": "COLOR",
+      "collection": "C:1",
+      "scopes": [
+        "ALL_SCOPES"
+      ],
+      "values": {
+        "M:2": "#1020c8",
+        "M:3": "#3820aa",
+        "M:4": "#60208c",
+        "M:5": "#88206e"
+      }
+    },
+    {
+      "id": "V:8",
+      "name": "ink-body",
+      "type": "COLOR",
+      "collection": "C:1",
+      "scopes": [
+        "ALL_SCOPES"
+      ],
+      "values": {
+        "M:2": "#1038c8",
+        "M:3": "#3838aa",
+        "M:4": "#60388c",
+        "M:5": "#88386e"
+      }
+    },
+    {
+      "id": "V:9",
+      "name": "ink-soft",
+      "type": "COLOR",
+      "collection": "C:1",
+      "scopes": [
+        "ALL_SCOPES"
+      ],
+      "values": {
+        "M:2": "#1050c8",
+        "M:3": "#3850aa",
+        "M:4": "#60508c",
+        "M:5": "#88506e"
+      }
+    },
+    {
+      "id": "V:10",
+      "name": "ink-muted",
+      "type": "COLOR",
+      "collection": "C:1",
+      "scopes": [
+        "ALL_SCOPES"
+      ],
+      "values": {
+        "M:2": "#1068c8",
+        "M:3": "#3868aa",
+        "M:4": "#60688c",
+        "M:5": "#88686e"
+      }
+    },
+    {
+      "id": "V:11",
+      "name": "ink-accent",
+      "type": "COLOR",
+      "collection": "C:1",
+      "scopes": [
+        "ALL_SCOPES"
+      ],
+      "values": {
+        "M:2": "#1080c8",
+        "M:3": "#3880aa",
+        "M:4": "#60808c",
+        "M:5": "#88806e"
+      }
+    },
+    {
+      "id": "V:12",
+      "name": "ink-accent-strong",
+      "type": "COLOR",
+      "collection": "C:1",
+      "scopes": [
+        "ALL_SCOPES"
+      ],
+      "values": {
+        "M:2": "#1098c8",
+        "M:3": "#3898aa",
+        "M:4": "#60988c",
+        "M:5": "#88986e"
+      }
+    },
+    {
+      "id": "V:13",
+      "name": "ink-surface",
+      "type": "COLOR",
+      "collection": "C:1",
+      "scopes": [
+        "ALL_SCOPES"
+      ],
+      "values": {
+        "M:2": "#10b0c8",
+        "M:3": "#38b0aa",
+        "M:4": "#ffffff1a",
+        "M:5": "#ffffff1a"
+      }
+    },
+    {
+      "id": "V:14",
+      "name": "ink-surface-accent",
+      "type": "COLOR",
+      "collection": "C:1",
+      "scopes": [
+        "ALL_SCOPES"
+      ],
+      "values": {
+        "M:2": "#10c8c8",
+        "M:3": "#38c8aa",
+        "M:4": "#60c88c",
+        "M:5": "#88c86e"
+      }
+    }
+  ],
+  "textStyles": [],
+  "paintStyles": []
+}

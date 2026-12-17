@@ -785,14 +785,16 @@ final class Paint
     //       (figma.variable); a colour bound to none, or to one the registry has no token of, is the error
     //       contract.token (C4), and decides no value. A colour Figma paints other than its variable's value in the
     //       foundations (the collection's default mode) is the warning translate.color.mode: the layer is in another
-    //       mode of the collection, or the foundations are older than the file, and the token draws the Brand's
+    //       mode of the collection, or the foundations are older than the file, and the token draws the Brand's. A
+    //       Ground ink (C22) takes its ink token, which follows the tone in force as Figma's mode does, so it paints
+    //       other than its default mode's value without a warning
     public function color(string $group, array $paint, string $id, \Closure $set): void
     {
         $variable = $this->declarations->color($paint['variable'] ?? null);
         $token = $variable === null ? null : $variable['slug'];
         if ($token !== null && $this->vocabulary->colorOf($group, $token) !== null) {
             $set($group, $token, 'figma.variable', $paint['hex'], $variable['hex'], Vocabulary::colorDistance($paint['hex'], $variable['hex']));
-            if (strtolower($paint['hex']) !== strtolower($variable['hex'])) {
+            if (strtolower($paint['hex']) !== strtolower($variable['hex']) && !($variable['ink'] ?? false)) {
                 $this->issues->add('translate.color.mode', Issues::WARNING, $id, "Figma paints {$paint['hex']} with the colour variable “{$variable['name']}”, whose value in the Brand's foundations (its collection's default mode) is {$variable['hex']}: the CMS draws {$variable['hex']}.", ['group' => $group, 'figma' => $paint['hex'], 'variable' => $paint['variable'], 'brand' => $variable['hex']]);
             }
 

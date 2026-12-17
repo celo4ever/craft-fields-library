@@ -91,3 +91,59 @@ it('writes, in the default Brand, the colours the stylesheet set until 2.19.0, w
     expect($written)->toBe(FL_GC_2_18)
         ->and(BrandCss::rootCss(BrandModel::defaults()))->toContain('  --fl-ground-dark-ink-surface: color-mix(in srgb, var(--fl-white) 10%, transparent);');
 });
+
+// Pre:  $model is a model
+// Post: returns tone => ink => the colour --fl-ground-<tone>-<ink> draws, read from the Brand CSS's own declarations: the
+//       variable's value, with a color-mix()'s share as its alpha byte
+function fl_gc_drawn(array $model): array
+{
+    $vars = [];
+    foreach (BrandCss::sections($model) as [, $values]) {
+        $vars += $values;
+    }
+    $drawn = [];
+    foreach (BrandGrounds::declarations($model) as $name => $value) {
+        preg_match('/^--fl-ground-(page|tinted|dark|brand)-(.+)$/', $name, $m);
+        preg_match('/^(?:color-mix\(in srgb, )?var\((--fl-[\w-]+)\)(?: (\d+)%, transparent\))?$/', $value, $v);
+        $drawn[$m[1]][$m[2]] = strtolower($vars[$v[1]]) . (isset($v[2]) ? sprintf('%02x', (int) round(((int) $v[2]) * 255 / 100)) : '');
+    }
+
+    return $drawn;
+}
+
+// Pre:  $grounds is a stored grounds map; $secondary whether the secondary group is on
+// Post: returns the default Brand with them
+function fl_gc_model(array $grounds, bool $secondary = true): array
+{
+    $model = BrandModel::defaults();
+    $model['grounds'] = BrandGrounds::read($grounds);
+    foreach ($model['colorGroups'] as $i => $group) {
+        if ($group['slug'] === 'secondary') {
+            $model['colorGroups'][$i]['enabled'] = $secondary;
+        }
+    }
+
+    return $model;
+}
+
+it('gives each ink the colour its declaration draws, so a tool that needs the colour reads what the CSS paints', function (array $grounds, bool $secondary) {
+    $model = fl_gc_model($grounds, $secondary);
+
+    expect(BrandGrounds::colours($model))->toBe(fl_gc_drawn($model))
+        ->and(array_keys(BrandGrounds::colours($model)))->toBe(BrandGrounds::TONES)
+        ->and(array_keys(BrandGrounds::colours($model)['dark']))->toBe(BrandGrounds::INKS);
+})->with([
+    'the default Brand' => [[], true],
+    'inks it changes, one translucent' => [['dark' => ['ink-accent' => 'primary-200', 'ink-surface' => 'black/40'], 'brand' => ['ink-body' => 'secondary-100']], true],
+    'an ink on a group that is off' => [['page' => ['ink-accent' => 'secondary-500']], false],
+]);
+
+it('writes a translucent ink with its alpha, and a colour the CSS does not draw as its default\'s', function () {
+    $defaults = BrandModel::activeColors(BrandModel::defaults());
+    $colours = BrandGrounds::colours(fl_gc_model(['page' => ['ink-accent' => 'secondary-500'], 'dark' => ['ink-surface' => 'white/12']], false));
+
+    expect($colours['dark']['ink-surface'])->toBe('#ffffff1f')
+        ->and($colours['brand']['ink-surface-accent'])->toBe('#ffffff33')
+        ->and($colours['page']['ink-accent'])->toBe(strtolower($defaults['primary-500']))
+        ->and($colours['dark']['ink-strong'])->toBe('#ffffff');
+});

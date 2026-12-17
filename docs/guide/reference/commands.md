@@ -332,6 +332,16 @@ It prints:
 
 The `format` line says which version of this output you have, `fields-library-brand-motion@1`. Later versions of the plugin may add keys, but they never rename or remove one, so a script should ignore keys it doesn't know.
 
+### `brand/grounds`
+
+The `brand/grounds` command prints, as JSON, the colour each ink takes on each of your Brand's Background tones: `page`, `tinted`, `dark` and `brand`, each with `ink-strong`, `ink`, `ink-body`, `ink-soft`, `ink-muted`, `ink-accent`, `ink-accent-strong`, `ink-surface` and `ink-surface-accent`. A colour is `#rrggbb`, or `#rrggbbaa` when the ink is translucent. It only reads:
+
+```bash
+php craft fields-library/brand/grounds
+```
+
+Claude Code's `figma-prepare` copies these colours into a Figma file's `Ground` collection, so designers see each tone's inks as the site draws them ([Preparing](../figma/preparing.md#foundations)). The site reads a frame's tone from its `Ground` mode, never these colours, so run it again after you change the Brand's tones to bring the file up to date.
+
 ## Import from Figma
 
 These commands run the importer step by step, which is what Claude Code does for you when you [import a component with it](../figma/importing.md). [How importing works](../figma/overview.md) explains what each step makes, and [When an import stops](../figma/messages.md) what each message means.

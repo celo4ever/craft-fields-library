@@ -2,6 +2,7 @@
 
 namespace celo4ever\fieldslibrary\figma\translate;
 
+use celo4ever\fieldslibrary\brand\BrandGrounds;
 use celo4ever\fieldslibrary\brand\BrandNames;
 use celo4ever\fieldslibrary\controls\Registry;
 
@@ -206,9 +207,10 @@ final class Vocabulary
             return self::BLURS[$m[1]];
         }
         // A colour of the Brand (its slug, the variable's of a Figma file's foundations), the one kind of colour
-        // Translate decides (D11, C4), and the keywords white and black a file's variables may name.
+        // Translate decides (D11, C4), and the keywords white and black a file's variables may name. An ink follows
+        // the tone in force, and reads the page's where none is set, as :root does (resources/css/grounds.css).
         if (preg_match('/^(?:text|bg|border|outline)-\[var\(--fl-([a-z0-9]+(?:-[a-z0-9]+)*)\)\]$/D', $class, $m) === 1) {
-            return $this->varHex("--fl-{$m[1]}");
+            return in_array($m[1], BrandGrounds::INKS, true) ? $this->groundInk('page', $m[1]) : $this->varHex("--fl-{$m[1]}");
         }
         if (preg_match('/^(?:text|bg|border|outline)-(white|black)$/D', $class, $m) === 1) {
             return $m[1] === 'white' ? '#ffffff' : '#000000';
@@ -250,6 +252,16 @@ final class Vocabulary
         }
 
         return null;
+    }
+
+    // Pre:  $tone is one of BrandGrounds::TONES and $ink one of BrandGrounds::INKS
+    // Post: returns the colour the Brand gives $ink on $tone ('#rrggbb', its variable followed), or null when that is
+    //       translucent (a color-mix()) or not written
+    public function groundInk(string $tone, string $ink): ?string
+    {
+        $value = trim((string) ($this->brandVars["--fl-ground-{$tone}-{$ink}"] ?? ''));
+
+        return preg_match('/^var\((--fl-[a-z0-9-]+)\)$/D', $value, $m) === 1 ? $this->varHex($m[1]) : null;
     }
 
     // Pre:  none

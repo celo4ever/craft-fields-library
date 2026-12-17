@@ -42,8 +42,14 @@ figma: {
               lineHeights? {<breakpoint>: ratio}, letterSpacings? {<breakpoint>: em}, sortOrder}}
   marks {<slug>: {name, fill? ({color, opacity?} | {gradient {angle, stops [{color | null, opacity, position}]}}),
          text? {family, weight, italic, letterSpacing, size | null, case?, decoration?}, sortOrder}}?
+  ground {collection, modes {<mode id>: tone}, inks {<ink>: {name, id, hex, sortOrder}}}?   the collection named Ground (C22)
 }
 ```
+
+- **The ground** (2026-12-16, DESIGN-CONTRACT C22, roadmap #408). The variable collection named `Ground` (in any case) is the section's `ground`, not colours of the Brand:
+  - **its modes** are the Background tones, each mode's name one of `Page`, `Tinted`, `Dark`, `Brand` (in any case);
+  - **its colour variables** are the inks, each named after one (`ink-accent`, «Ink accent»), its `hex` its value in the collection's default mode;
+  - **errors:** a second collection named so, a mode that names no tone, a variable that names no ink or is no colour, or one without a colour value. A file without the collection keeps its section.
 
 - **Text marks** (2026-11-11, docs/figma/TEXT-MARKS.md). A paint style and a text style named `Marks/<name>` make one mark, its slug the name's after `Marks/`:
   - **its fill** comes from the paint style: one solid colour, or one linear gradient whose direction is read in a square box, each colour a colour of the section; a stop at 0 opacity is transparent;
@@ -108,3 +114,4 @@ Colours and text styles since J4a (CONTRACTS §4, Declarations); spacing comes w
 - A maximum width bound to the content width gets `maxWidth` `section`, the Brand's content width (2026-11-11, CONTRACTS §4).
 - A corner radius bound to a radius variable (or to a spacing one) gets its exact value too (CONTRACTS §4).
 - A value without a variable is a contract error (C4), never a nearest token.
+- A frame's explicit mode of the Ground collection gets `ground`, its tone, and a layer bound to a Ground ink gets the ink token (C22, CONTRACTS §4 «The ground»).

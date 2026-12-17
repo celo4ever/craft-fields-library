@@ -6,6 +6,7 @@ use celo4ever\fieldslibrary\brand\BrandFonts;
 use celo4ever\fieldslibrary\brand\BrandModel;
 use celo4ever\fieldslibrary\brand\BrandMarks;
 use celo4ever\fieldslibrary\brand\BrandNames;
+use celo4ever\fieldslibrary\brand\BrandGrounds;
 use celo4ever\fieldslibrary\brand\FigmaFoundations;
 use celo4ever\fieldslibrary\brand\FoundationsMerge;
 use celo4ever\fieldslibrary\controls\CraftTokenSets;
@@ -509,5 +510,91 @@ describe('text marks (docs/figma/TEXT-MARKS.md)', function () {
 
         expect(BrandMarks::specimens($model))->toBe(['accent' => ['name' => 'Accent', 'css' => "color: #051b1d; font-family: 'Inter', 'Inter Fallback', sans-serif; font-weight: 700; font-style: italic; letter-spacing: 0.1em; text-transform: uppercase; text-decoration-line: underline; font-size: 36px;"]])
             ->and(BrandMarks::specimens(fl_ff_loaded(fl_ff_export())))->toBe([]);
+    });
+});
+
+describe('the ground (DESIGN-CONTRACT C22)', function () {
+    // Pre:  $modes and $variables replace the Ground collection's
+    // Post: returns fl_ff_export() with a collection named Ground: its modes the Background tones, its colour variables
+    //       the inks, ink-accent aliased to the colour collection on the page and #a5b4fc on dark
+    $export = static function (?array $modes = null, ?array $variables = null): array {
+        $base = fl_ff_export();
+        $base['collections'][] = ['id' => 'C:ground', 'name' => ' Ground ', 'defaultModeId' => 'g:page', 'modes' => $modes ?? [['id' => 'g:page', 'name' => 'Page'], ['id' => 'g:dark', 'name' => 'Dark'], ['id' => 'g:brand', 'name' => 'Brand']]];
+        array_push($base['variables'], ...($variables ?? [
+            ['id' => 'V:accent', 'name' => 'ink-accent', 'type' => 'COLOR', 'collection' => 'C:ground', 'values' => ['g:page' => ['alias' => 'V:ink'], 'g:dark' => '#A5B4FC', 'g:brand' => '#FFFFFF']],
+            ['id' => 'V:inkbody', 'name' => 'Ink body', 'type' => 'COLOR', 'collection' => 'C:ground', 'values' => ['g:page' => '#334155', 'g:dark' => '#F1F5F9', 'g:brand' => '#EEF2FF']],
+        ]));
+
+        return $base;
+    };
+
+    it('reads its modes as tones and its colour variables as inks, which are no colours of the Brand', function () use ($export) {
+        $r = FigmaFoundations::fromExport($export());
+
+        expect($r['errors'])->toBe([])
+            ->and($r['figma']['ground'])->toBe(['collection' => 'C:ground', 'modes' => ['g:page' => 'page', 'g:dark' => 'dark', 'g:brand' => 'brand'], 'inks' => [
+                ['slug' => 'ink-accent', 'name' => 'ink-accent', 'id' => 'V:accent', 'hex' => '#051b1d'],
+                ['slug' => 'ink-body', 'name' => 'Ink body', 'id' => 'V:inkbody', 'hex' => '#334155'],
+            ]])
+            ->and(array_column($r['figma']['colors'], 'slug'))->toBe(['black-ink-1', 'text-default']);
+    });
+
+    it('reads the collection figma-prepare\'s groundCollection() builds from brand/grounds, as tests/Figma/groundCollection.test.mjs froze its export', function () {
+        $built = json_decode((string) file_get_contents(__DIR__ . '/../fixtures/figma/foundations-ground.json'), true);
+        $base = fl_ff_export();
+        array_push($base['collections'], ...$built['collections']);
+        array_push($base['variables'], ...$built['variables']);
+        $r = FigmaFoundations::fromExport($base);
+
+        expect($r['errors'])->toBe([])
+            ->and(array_values($r['figma']['ground']['modes']))->toBe(BrandGrounds::TONES)
+            ->and(array_column($r['figma']['ground']['inks'], 'slug'))->toBe(BrandGrounds::INKS)
+            ->and($r['figma']['ground']['inks'][0]['hex'])->toBe($built['variables'][0]['values'][$built['collections'][0]['defaultModeId']]);
+    });
+
+    it('writes no ground for a file without the collection, so its section and Project Config stay as they were', function () {
+        $f = FigmaFoundations::fromExport(fl_ff_export())['figma'];
+
+        expect($f)->not->toHaveKey('ground')->and(FigmaFoundations::toConfig($f))->not->toHaveKey('ground');
+    });
+
+    it('stores the ground and reads it back the same', function () use ($export) {
+        $f = FigmaFoundations::fromExport($export())['figma'];
+        $config = FigmaFoundations::toConfig($f);
+
+        expect($config['ground'])->toBe(['collection' => 'C:ground', 'modes' => ['g:page' => 'page', 'g:dark' => 'dark', 'g:brand' => 'brand'], 'inks' => [
+            'ink-accent' => ['name' => 'ink-accent', 'id' => 'V:accent', 'hex' => '#051b1d', 'sortOrder' => 0],
+            'ink-body' => ['name' => 'Ink body', 'id' => 'V:inkbody', 'hex' => '#334155', 'sortOrder' => 1],
+        ]])
+            ->and(FigmaFoundations::fromConfig($config))->toBe($f)
+            ->and(FigmaFoundations::check($f))->toBe([]);
+    });
+
+    it('refuses a mode that names no tone, a variable that names no ink or is no colour, and a second Ground collection', function () use ($export) {
+        $modes = [['id' => 'g:page', 'name' => 'Page'], ['id' => 'g:night', 'name' => 'Night']];
+        $variables = [
+            ['id' => 'V:accent', 'name' => 'accent', 'type' => 'COLOR', 'collection' => 'C:ground', 'values' => ['g:page' => '#0E12F1']],
+            ['id' => 'V:gap', 'name' => 'ink', 'type' => 'FLOAT', 'collection' => 'C:ground', 'values' => ['g:page' => 4]],
+        ];
+        $twice = $export();
+        $twice['collections'][] = ['id' => 'C:ground2', 'name' => 'ground', 'defaultModeId' => 'x', 'modes' => [['id' => 'x', 'name' => 'Page']]];
+
+        expect(FigmaFoundations::fromExport($export($modes, $variables)))->toBe(['figma' => null, 'errors' => [
+            'The Ground collection\'s mode “Night” names no Background tone (Page, Tinted, Dark or Brand).',
+            'The Ground collection\'s variable “accent” is no ink: name each of its colour variables after one (ink-strong, ink, ink-body, ink-soft, ink-muted, ink-accent, ink-accent-strong, ink-surface, ink-surface-accent).',
+            'The Ground collection\'s variable “ink” is no ink: name each of its colour variables after one (ink-strong, ink, ink-body, ink-soft, ink-muted, ink-accent, ink-accent-strong, ink-surface, ink-surface-accent).',
+        ]])
+            ->and(FigmaFoundations::fromExport($twice)['errors'])->toBe(['Two variable collections are named “Ground”: keep one, whose modes are the Background tones.']);
+    });
+
+    it('checks a stored ground as a Brand file holds it', function () use ($export) {
+        $f = FigmaFoundations::fromExport($export())['figma'];
+        $f['ground']['modes']['g:dark'] = 'night';
+        $f['ground']['inks'][0]['slug'] = 'accent';
+
+        expect(FigmaFoundations::check($f))->toBe([
+            'The Ground mode "night" names no Background tone (page, tinted, dark, brand).',
+            'The Ground variable "accent" names no ink (ink-strong, ink, ink-body, ink-soft, ink-muted, ink-accent, ink-accent-strong, ink-surface, ink-surface-accent).',
+        ]);
     });
 });
