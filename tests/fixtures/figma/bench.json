@@ -15,6 +15,8 @@
       "looksWithin": 639,
       "focus": 30,
       "focusWithin": 30,
+      "contrast": 6,
+      "contrastWithin": 6,
       "rangeProblems": 0,
       "issues": {
         "info": 26,
@@ -44,6 +46,8 @@
       "looksWithin": 69,
       "focus": 15,
       "focusWithin": 15,
+      "contrast": 3,
+      "contrastWithin": 3,
       "rangeProblems": 0,
       "issues": {
         "info": 0,
@@ -73,6 +77,8 @@
       "looksWithin": 267,
       "focus": 0,
       "focusWithin": 0,
+      "contrast": 0,
+      "contrastWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 5,
@@ -102,6 +108,8 @@
       "looksWithin": 129,
       "focus": 45,
       "focusWithin": 45,
+      "contrast": 9,
+      "contrastWithin": 9,
       "rangeProblems": 0,
       "issues": {
         "info": 7,
@@ -131,6 +139,8 @@
       "looksWithin": 51,
       "focus": 0,
       "focusWithin": 0,
+      "contrast": 0,
+      "contrastWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 10,
@@ -160,6 +170,8 @@
       "looksWithin": 255,
       "focus": 15,
       "focusWithin": 15,
+      "contrast": 3,
+      "contrastWithin": 3,
       "rangeProblems": 0,
       "issues": {
         "info": 9,
@@ -189,6 +201,8 @@
       "looksWithin": 246,
       "focus": 30,
       "focusWithin": 30,
+      "contrast": 6,
+      "contrastWithin": 6,
       "rangeProblems": 0,
       "issues": {
         "info": 3,
@@ -218,6 +232,8 @@
       "looksWithin": 60,
       "focus": 0,
       "focusWithin": 0,
+      "contrast": 0,
+      "contrastWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 8,
@@ -235,7 +251,7 @@
     "area-nav": {
       "nodes": 48,
       "withinTolerance": 48,
-      "pixelsDiffering": 1.61,
+      "pixelsDiffering": 1.62,
       "hoverPixelsDiffering": null,
       "tabPixelsDiffering": null,
       "itemPixelsDiffering": null,
@@ -247,6 +263,8 @@
       "looksWithin": 95,
       "focus": 70,
       "focusWithin": 70,
+      "contrast": 14,
+      "contrastWithin": 14,
       "rangeProblems": 0,
       "issues": {
         "info": 10,
@@ -276,6 +294,8 @@
       "looksWithin": 9,
       "focus": 0,
       "focusWithin": 0,
+      "contrast": 0,
+      "contrastWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 2,
@@ -305,6 +325,8 @@
       "looksWithin": 75,
       "focus": 0,
       "focusWithin": 0,
+      "contrast": 0,
+      "contrastWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 7,
@@ -334,6 +356,8 @@
       "looksWithin": 14,
       "focus": 0,
       "focusWithin": 0,
+      "contrast": 0,
+      "contrastWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 4,
@@ -363,6 +387,8 @@
       "looksWithin": 118,
       "focus": 0,
       "focusWithin": 0,
+      "contrast": 0,
+      "contrastWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 4,
@@ -392,6 +418,8 @@
       "looksWithin": 34,
       "focus": 10,
       "focusWithin": 10,
+      "contrast": 2,
+      "contrastWithin": 2,
       "rangeProblems": 0,
       "issues": {
         "info": 2,
@@ -421,6 +449,8 @@
       "looksWithin": 38,
       "focus": 35,
       "focusWithin": 35,
+      "contrast": 7,
+      "contrastWithin": 7,
       "rangeProblems": 0,
       "issues": {
         "info": 11,
@@ -450,6 +480,8 @@
       "looksWithin": 72,
       "focus": 30,
       "focusWithin": 30,
+      "contrast": 6,
+      "contrastWithin": 6,
       "rangeProblems": 0,
       "issues": {
         "info": 3,
@@ -479,6 +511,8 @@
       "looksWithin": 36,
       "focus": 25,
       "focusWithin": 25,
+      "contrast": 5,
+      "contrastWithin": 5,
       "rangeProblems": 0,
       "issues": {
         "info": 8,
@@ -508,6 +542,8 @@
       "looksWithin": 62,
       "focus": 22,
       "focusWithin": 22,
+      "contrast": 4,
+      "contrastWithin": 1,
       "rangeProblems": 0,
       "issues": {
         "info": 3,
@@ -537,6 +573,8 @@
       "looksWithin": 30,
       "focus": 0,
       "focusWithin": 0,
+      "contrast": 0,
+      "contrastWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 2,
@@ -566,6 +604,8 @@
       "looksWithin": 198,
       "focus": 60,
       "focusWithin": 60,
+      "contrast": 12,
+      "contrastWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 4,
@@ -595,6 +635,8 @@
       "looksWithin": 39,
       "focus": 0,
       "focusWithin": 0,
+      "contrast": 0,
+      "contrastWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 3,
@@ -624,6 +666,8 @@
       "looksWithin": 24,
       "focus": 0,
       "focusWithin": 0,
+      "contrast": 0,
+      "contrastWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 2,
@@ -653,6 +697,8 @@
       "looksWithin": 54,
       "focus": 30,
       "focusWithin": 30,
+      "contrast": 6,
+      "contrastWithin": 6,
       "rangeProblems": 0,
       "issues": {
         "info": 6,
@@ -670,7 +716,7 @@
     "ilumnia-pricing": {
       "nodes": 516,
       "withinTolerance": 516,
-      "pixelsDiffering": 1.12,
+      "pixelsDiffering": 1.13,
       "hoverPixelsDiffering": null,
       "tabPixelsDiffering": null,
       "itemPixelsDiffering": null,
@@ -682,6 +728,8 @@
       "looksWithin": 1435,
       "focus": 60,
       "focusWithin": 60,
+      "contrast": 12,
+      "contrastWithin": 4,
       "rangeProblems": 0,
       "issues": {
         "info": 16,
@@ -711,6 +759,8 @@
       "looksWithin": 297,
       "focus": 45,
       "focusWithin": 45,
+      "contrast": 9,
+      "contrastWithin": 9,
       "rangeProblems": 0,
       "issues": {
         "info": 21,
@@ -740,6 +790,8 @@
       "looksWithin": 208,
       "focus": 30,
       "focusWithin": 30,
+      "contrast": 6,
+      "contrastWithin": 6,
       "rangeProblems": 0,
       "issues": {
         "info": 16,
@@ -769,6 +821,8 @@
       "looksWithin": 54,
       "focus": 10,
       "focusWithin": 10,
+      "contrast": 2,
+      "contrastWithin": 2,
       "rangeProblems": 0,
       "issues": {
         "info": 0,
@@ -798,6 +852,8 @@
       "looksWithin": 87,
       "focus": 0,
       "focusWithin": 0,
+      "contrast": 0,
+      "contrastWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 2,
@@ -827,6 +883,8 @@
       "looksWithin": 48,
       "focus": 10,
       "focusWithin": 10,
+      "contrast": 2,
+      "contrastWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 1,
@@ -856,6 +914,8 @@
       "looksWithin": 44,
       "focus": 0,
       "focusWithin": 0,
+      "contrast": 0,
+      "contrastWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 9,
@@ -885,6 +945,8 @@
       "looksWithin": 74,
       "focus": 20,
       "focusWithin": 20,
+      "contrast": 4,
+      "contrastWithin": 4,
       "rangeProblems": 0,
       "issues": {
         "info": 2,
@@ -914,6 +976,8 @@
       "looksWithin": 166,
       "focus": 0,
       "focusWithin": 0,
+      "contrast": 0,
+      "contrastWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 1,
@@ -943,6 +1007,8 @@
       "looksWithin": 46,
       "focus": 0,
       "focusWithin": 0,
+      "contrast": 0,
+      "contrastWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 0,
@@ -972,6 +1038,8 @@
       "looksWithin": 48,
       "focus": 10,
       "focusWithin": 10,
+      "contrast": 2,
+      "contrastWithin": 0,
       "rangeProblems": 0,
       "issues": {
         "info": 1,
