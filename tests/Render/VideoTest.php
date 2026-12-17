@@ -136,15 +136,15 @@ describe('a video background', function () {
             ->and($render(null))->toBe('');
     });
 
-    it('marks the node that draws the background data-fl-media, a picture or a video, and none without one', function () {
+    it('marks the node that draws the background data-fl-media, "video" for a video and "image" for a picture, and none without one', function () {
         $render = static fn (array $background): DOMXPath => fl_rd_dom((string) RenderHarness::make()->engine->renderBlock(fl_rd_hero_block(background: $background, fields: ['fl_hero_dropdown' => '88dd1d99-290b-4047-9a83-bd755bce7b5e'])));
         $video = $render(['fl_image_video' => new FakeQuery([fl_rd_video_asset()])]);
         $image = $render(['fl_image_video' => new FakeQuery([new FakeAsset('/uploads/a.jpg', null, 'A', 1600, 900)])]);
         $none = $render(['fl_image_video' => new FakeQuery([])]);
 
-        expect($video->query('/html/body/div[@id="r"]/div')->item(0)->hasAttribute('data-fl-media'))->toBeTrue()
+        expect($video->query('/html/body/div[@id="r"]/div')->item(0)->getAttribute('data-fl-media'))->toBe('video')
             ->and($video->query('//*[@data-fl-media]')->length)->toBe(1)
-            ->and($image->query('/html/body/div[@id="r"]/div')->item(0)->hasAttribute('data-fl-media'))->toBeTrue()
+            ->and($image->query('/html/body/div[@id="r"]/div')->item(0)->getAttribute('data-fl-media'))->toBe('image')
             ->and($image->query('//*[@data-fl-media]')->length)->toBe(1)
             ->and($none->query('//*[@data-fl-media]')->length)->toBe(0);
     });

@@ -10,7 +10,7 @@
   - an element whose preset gives it a background image;
   - a hero carousel, whose slides pass under its content.
 
-  That element carries `data-fl-media`, and a component's manifest can mark such a node with the node key `media`. A link style now shows a **Shadow** group, which draws the two-tone ring's white band.
+  That element carries `data-fl-media` (`video` for a background video, `image` for any other picture), and a component's manifest can mark such a node with the node key `media`. A link style now shows a **Shadow** group, which draws the two-tone ring's white band.
 
 ### Changed
 - **The shipped button and link styles draw the media ring over a photo or a video.** On a plain ground a button still draws your Brand's accent ring, but over a picture no single colour shows on every pixel. There it now draws a black outline with a white band against it, as a carousel's and a video's controls do. A shipped style you haven't edited takes it with `presets/install`. `presets/keyboard-looks` gives it to a style you made or edited, unless the style draws a focus ring of its own or already has a look under **Over an image**. `figma/keyboard-looks` gives it to the styles you imported from Figma.
