@@ -19,10 +19,11 @@ afterEach(() => {
 });
 
 // Pre:  html is a render's markup; focus selects the element to focus
-// Post: returns ringIn() of it, the page holding the Brand's ring templates and their rules
+// Post: returns ringIn() of it, the page holding the Brand's and the media ring's templates and their rules
 const focused = (html, focus) => {
-  document.head.innerHTML = '<style>.ring-solid{outline-style:solid}.ring-2{outline-width:2px}.ring-out{outline-offset:2px}.ring-in{outline-offset:-2px}.ring-ink{outline-color:rgb(12, 95, 214)}</style>';
-  document.body.innerHTML = `${html}<template data-fl-focus-ring="outside" class="ring-solid ring-2 ring-out ring-ink"></template><template data-fl-focus-ring="inside" class="ring-solid ring-2 ring-in ring-ink"></template>`;
+  document.head.innerHTML = '<style>.ring-solid{outline-style:solid}.ring-2{outline-width:2px}.ring-out{outline-offset:2px}.ring-in{outline-offset:-2px}.ring-ink{outline-color:rgb(12, 95, 214)}.ring-black{outline-color:rgb(0, 0, 0)}.band-out{box-shadow:0px 0px 0px 2px #ffffff}.band-in{box-shadow:inset 0px 0px 0px 4px #ffffff}</style>';
+  document.body.innerHTML = `${html}<template data-fl-focus-ring="outside" class="ring-solid ring-2 ring-out ring-ink"></template><template data-fl-focus-ring="inside" class="ring-solid ring-2 ring-in ring-ink"></template>`
+    + '<template data-fl-focus-ring="media" class="ring-solid ring-2 ring-out ring-black band-out"></template><template data-fl-focus-ring="media-inside" class="ring-solid ring-2 ring-in ring-black band-in"></template>';
   document.querySelector(focus).focus();
   return ringIn({ root: '#fl-verify' });
 };
@@ -33,7 +34,17 @@ describe('the focused element\'s ring (ringIn)', () => {
     const read = focused(`<div id="fl-verify" data-box="0 0 800 400"><a href="#" data-fl-node="more" data-box="10 10 80 20"></a><a href="#" data-fl-node="more" data-box="10 40 80 20" style="${ring}"></a></div>`, '[data-box="10 40 80 20"]');
 
     expect(read).toMatchObject({ key: 'more#2', seen: false, around: null, ring: { style: 'solid', width: '2px', offset: '2px', w: 80, h: 20 } });
-    expect(read.want).toEqual({ outside: { style: 'solid', width: '2px', offset: '2px', color: 'rgb(12, 95, 214)' }, inside: { style: 'solid', width: '2px', offset: '-2px', color: 'rgb(12, 95, 214)' } });
+    expect(read.want).toMatchObject({ outside: { style: 'solid', width: '2px', offset: '2px', color: 'rgb(12, 95, 214)' }, inside: { style: 'solid', width: '2px', offset: '-2px', color: 'rgb(12, 95, 214)' } });
+  });
+
+  it('reads the band a control over media draws beside its outline, and the media ring on both sides', () => {
+    const read = focused(`<div id="fl-verify" data-box="0 0 800 400"><button data-fl-node="pause" data-box="10 10 40 40" class="ring-solid ring-2 ring-out ring-black band-out">Pause</button></div>`, 'button');
+
+    expect(read.ring).toMatchObject({ style: 'solid', color: 'rgb(0, 0, 0)' });
+    expect(read.ring.shadow).toContain('2px');
+    expect(read.want.media.outside).toMatchObject({ style: 'solid', width: '2px', offset: '2px', color: 'rgb(0, 0, 0)' });
+    expect(read.want.media.inside).toMatchObject({ offset: '-2px', color: 'rgb(0, 0, 0)' });
+    expect(read.want.media.inside.shadow).toContain('inset');
   });
 
   it('says when the element had the focus before, and reads nothing outside the render', () => {

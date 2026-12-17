@@ -540,6 +540,33 @@ describe('an element\'s focus ring against the Brand\'s (compareRing)', () => {
   it('skips a page with no Brand ring to read', () => {
     expect(compareRing(read({}, { want: { outside: null, inside: null } }))).toEqual({ checks: [{ prop: 'ring', skipped: 'no Brand ring on the page' }], ok: true });
   });
+
+  // The media ring of a control over a picture as a page computes it (Registry::MEDIA_RING): a black outline and a white
+  // band against it, outside the box or inside it; Tailwind composes the band with its unset ring layers.
+  const unset = 'rgba(0, 0, 0, 0) 0px 0px 0px 0px';
+  const media = {
+    outside: { style: 'solid', width: '2px', offset: '2px', color: 'rgb(0, 0, 0)', shadow: `${unset}, rgb(255, 255, 255) 0px 0px 0px 2px` },
+    inside: { style: 'solid', width: '2px', offset: '-2px', color: 'rgb(0, 0, 0)', shadow: `${unset}, rgb(255, 255, 255) 0px 0px 0px 4px inset` },
+  };
+  const control = (ring = {}, extra = {}) => read({ color: 'rgb(0, 0, 0)', shadow: media.outside.shadow, ...ring }, { want: { ...want, media }, ...extra });
+
+  it('holds a control that draws the media ring\'s band against the media ring, on the band\'s side, and says so', () => {
+    expect(compareRing(control())).toMatchObject({ ok: true, against: 'media' });
+    expect(compareRing(control({ offset: '-2px', shadow: media.inside.shadow })).ok).toBe(true);
+    expect(compareRing(control()).checks.find((check) => check.prop === 'colour')).toMatchObject({ brand: '#000000', ok: true });
+  });
+
+  it('fails a media ring on the other side than its band, or in another colour', () => {
+    expect(failing(compareRing(control({ offset: '-2px' })))).toEqual(['offset']);
+    expect(failing(compareRing(control({ color: 'rgb(12, 95, 214)' })))).toEqual(['colour']);
+  });
+
+  it('holds a black ring without its band against the Brand\'s, which it is not, and a page with no media ring against the Brand\'s', () => {
+    expect(compareRing(control({ shadow: unset })).against).toBeUndefined();
+    expect(failing(compareRing(control({ shadow: unset })))).toEqual(['colour']);
+    expect(compareRing(control({}, { want })).against).toBeUndefined();
+    expect(compareRing(read({}, { want: { ...want, media: { outside: null, inside: null } } }))).toMatchObject({ ok: true });
+  });
 });
 
 describe('what «Check automatically» focuses, and how (focusablesIn, keyboardFocus)', () => {

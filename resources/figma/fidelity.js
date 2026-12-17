@@ -247,30 +247,35 @@ export function compareLooks(targets, styles, bp, open = false) {
 
 /**
  * @pre read is ringIn()'s of a focused element, with cut, cutIn()'s of it.
- * @post Returns {checks, ok}: its ring against the Brand's (DESIGN-CONTRACT §1, the library's keyboard focus), each
- *       check {prop, brand, render, ok} or {prop, skipped}, ok when every check compared is. Its style must be the
- *       Brand's; without one it is checked for nothing else. Its width within LOOK.strokePx, its offset within it of
- *       the Brand's outside or inside ring (which side fits is Translate's rule), its colour within LOOK.deltaE, each
- *       corner within LOOK.radiusPx of the rounded box it fills, where it fills one (both clamped to half its box, as a
- *       browser draws them), and nothing cut off it by a box that clips or the screen's side (named in the check's
- *       render). Skipped whole when the page has no Brand ring to read (a render from before the measure).
+ * @post Returns {checks, ok, against?}: its ring against the Brand's (DESIGN-CONTRACT §1, the library's keyboard focus),
+ *       or, on an element that draws the band of the media ring a page holds (bandSide()), against that side of the
+ *       media ring, a control over a picture's (Registry::MEDIA_RING), against 'media' then. Each check is {prop, brand,
+ *       render, ok} or {prop, skipped}, ok when every check compared is. Its style must be the ring's; without one it is
+ *       checked for nothing else. Its width within LOOK.strokePx, its offset within it of the Brand's outside or inside
+ *       ring (which side fits is Translate's rule) or of the media ring's side its band draws, its colour within
+ *       LOOK.deltaE, each corner within LOOK.radiusPx of the rounded box it fills, where it fills one (both clamped to
+ *       half its box, as a browser draws them), and nothing cut off it by a box that clips or the screen's side (named
+ *       in the check's render). Skipped whole when the page has no Brand ring to read (a render from before the
+ *       measure).
  * @param {Record<string, any>} read
- * @returns {{checks: Array<Record<string, any>>, ok: boolean}}
+ * @returns {{checks: Array<Record<string, any>>, ok: boolean, against?: 'media'}}
  */
 export function compareRing({ ring, around, cut, want }) {
   if (want.outside === null || want.inside === null) {
     return { checks: [{ prop: 'ring', skipped: 'no Brand ring on the page' }], ok: true };
   }
-  const checks = [{ prop: 'style', brand: want.outside.style, render: ring.style, ok: ring.style === want.outside.style }];
+  const side = bandSide(ring, want.media);
+  const sides = side === null ? [want.outside, want.inside] : [want.media[side]];
+  const checks = [{ prop: 'style', brand: sides[0].style, render: ring.style, ok: ring.style === sides[0].style }];
   if (checks[0].ok) {
-    const offsets = [px(want.outside.offset), px(want.inside.offset)];
+    const offsets = sides.map((one) => px(one.offset));
     const offset = px(ring.offset);
-    const [brand, render] = [parseColor(want.outside.color), parseColor(ring.color)];
+    const [brand, render] = [parseColor(sides[0].color), parseColor(ring.color)];
     const deltaE = brand === null || render === null ? null : deltaE2000(lab(overWhite(brand)), lab(overWhite(render)));
     checks.push(
-      { prop: 'width', brand: px(want.outside.width), render: round(px(ring.width)), ok: Math.abs(px(ring.width) - px(want.outside.width)) <= LOOK.strokePx + 1e-9 },
+      { prop: 'width', brand: px(sides[0].width), render: round(px(ring.width)), ok: Math.abs(px(ring.width) - px(sides[0].width)) <= LOOK.strokePx + 1e-9 },
       { prop: 'offset', brand: offsets.join(' or '), render: round(offset), ok: offsets.some((o) => Math.abs(o - offset) <= LOOK.strokePx + 1e-9) },
-      { prop: 'colour', brand: brand === null ? want.outside.color : colourText(brand), render: render === null ? ring.color : colourText(render), deltaE: deltaE === null ? undefined : round(deltaE), ok: deltaE !== null && deltaE <= LOOK.deltaE },
+      { prop: 'colour', brand: brand === null ? sides[0].color : colourText(brand), render: render === null ? ring.color : colourText(render), deltaE: deltaE === null ? undefined : round(deltaE), ok: deltaE !== null && deltaE <= LOOK.deltaE },
     );
     if (around !== null) {
       const half = Math.min(ring.w, ring.h) / 2;
@@ -279,7 +284,24 @@ export function compareRing({ ring, around, cut, want }) {
     }
     checks.push({ prop: 'cut', brand: 0, render: cut.by === null ? round(cut.px) : `${round(cut.px)} by ${cut.by}`, ok: cut.px <= LOOK.strokePx + 1e-9 });
   }
-  return { checks, ok: checks.every((check) => check.skipped !== undefined || check.ok) };
+  return { checks, ok: checks.every((check) => check.skipped !== undefined || check.ok), ...(side === null ? {} : { against: 'media' }) };
+}
+
+// Pre:  ring is ringIn()'s ring; media ringIn()'s want.media, or none (a read from before it)
+// Post: returns the side of the media ring, 'outside' or 'inside', whose band (every visible layer of its box shadow)
+//       the ring's box shadow draws, each layer within LOOK.shadowPx and LOOK.deltaE; else null. The band is what tells
+//       the media ring from the Brand's: a black outline without it is no media ring.
+function bandSide(ring, media) {
+  const band = (css) => parseShadows(css).filter(visibleLayer);
+  const own = band(ring.shadow);
+  const same = (a, b) => a.inset === b.inset && ['x', 'y', 'blur', 'spread'].every((k) => Math.abs(a[k] - b[k]) <= LOOK.shadowPx + 1e-9)
+    && a.color !== null && b.color !== null && deltaE2000(lab(overWhite(a.color)), lab(overWhite(b.color))) <= LOOK.deltaE;
+  for (const side of ['outside', 'inside']) {
+    const want = media?.[side] ?? null;
+    const layers = want === null ? [] : band(want.shadow);
+    if (layers.length > 0 && layers.every((layer) => own.some((mine) => same(layer, mine)))) return side;
+  }
+  return null;
 }
 
 /**
@@ -843,8 +865,10 @@ export function keyboardFocus(element) {
  *       - around: the radii of the rounded box it fills, the nearest ancestor with a radius whose box is its own
  *         within 1 px, every box between too, or null;
  *       - want: the Brand's ring as the page's CSS computes it, {outside, inside}, each {style, width, offset, color}
- *         from a probe given its template's classes, or null without one.
- *       Self-contained.
+ *         from a probe given its template's classes, or null without one; and media, the media ring of a control over
+ *         a picture, {outside, inside} from the templates 'media' and 'media-inside', each with its band, shadow, the
+ *         box shadow it computes.
+ *       The ring holds the element's computed box shadow as shadow beside its outline. Self-contained.
  * @param {{root: string}} args
  * @param {Document} [doc]
  * @returns {Record<string, any> | null}
@@ -862,24 +886,25 @@ export function ringIn({ root }, doc = document) {
   const outline = (el) => { const s = view.getComputedStyle(el); return { style: s.outlineStyle, width: s.outlineWidth, offset: s.outlineOffset, color: s.outlineColor }; };
   const radii = (el) => { const s = view.getComputedStyle(el); return [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius].map(length); };
   const rect = element.getBoundingClientRect();
-  const ring = { ...outline(element), radii: radii(element), w: rect.width, h: rect.height };
+  const ring = { ...outline(element), shadow: view.getComputedStyle(element).boxShadow, radii: radii(element), w: rect.width, h: rect.height };
   const same = (r) => ['left', 'top', 'right', 'bottom'].every((side) => Math.abs(r[side] - rect[side]) <= 1);
   let around = null;
   for (let at = element.parentElement; around === null && at !== null && at !== doc.body && same(at.getBoundingClientRect()); at = at.parentElement) {
     if (radii(at).some((r) => r > 0)) around = radii(at);
   }
-  const probe = (side) => {
-    const template = doc.querySelector(`template[data-fl-focus-ring="${side}"]`);
+  const probe = (name, band = false) => {
+    const template = doc.querySelector(`template[data-fl-focus-ring="${name}"]`);
     if (template === null) return null;
     const el = doc.createElement('div');
     el.className = template.className;
     el.style.cssText = 'position:absolute;left:-10000px;top:0;width:1px;height:1px';
     doc.body.append(el);
-    const read = outline(el);
+    const read = band ? { ...outline(el), shadow: view.getComputedStyle(el).boxShadow } : outline(el);
     el.remove();
     return read;
   };
-  return { key: index > 0 ? `${id}#${index + 1}` : id, seen, ring, around, want: { outside: probe('outside'), inside: probe('inside') } };
+  const want = { outside: probe('outside'), inside: probe('inside'), media: { outside: probe('media', true), inside: probe('media-inside', true) } };
+  return { key: index > 0 ? `${id}#${index + 1}` : id, seen, ring, around, want };
 }
 
 /**

@@ -46,7 +46,7 @@ describe('«Check automatically» with a font that did not load', () => {
 
 describe('«Check automatically» walks the keyboard focus', () => {
   const want = { outside: { style: 'solid', width: '2px', offset: '2px', color: 'rgb(12, 95, 214)' }, inside: { style: 'solid', width: '2px', offset: '-2px', color: 'rgb(12, 95, 214)' } };
-  const ring = { style: 'solid', width: '2px', offset: '2px', color: 'rgb(12, 95, 214)', radii: [0, 0, 0, 0], w: 120, h: 40 };
+  const ring = { style: 'solid', width: '2px', offset: '2px', color: 'rgb(12, 95, 214)', shadow: 'none', radii: [0, 0, 0, 0], w: 120, h: 40 };
   const widths = Object.keys(structure.nodes.find((node: { id: string }) => node.id === structure.root).size);
   type Box = { id: string; scrollLeft: number; scrollTop: number; parentElement: Box | null };
 
@@ -94,7 +94,7 @@ describe('«Check automatically» walks the keyboard focus', () => {
     return { host, button, active, html, strip };
   };
   const spec = { structure, previewUrl: 'about:blank' } as unknown as LineMeasureSpec;
-  type Report = { breakpoints: Record<string, { focus?: { reached: number; rings: Array<{ key: string; ok: boolean; checks: Array<{ prop: string; ok?: boolean }> }>; score: { checks: number; within: number } } }>; focus?: { checks: number; within: number } };
+  type Report = { breakpoints: Record<string, { focus?: { reached: number; rings: Array<{ key: string; ok: boolean; against?: string; checks: Array<{ prop: string; ok?: boolean }> }>; score: { checks: number; within: number } } }>; focus?: { checks: number; within: number } };
 
   it('checks each focusable element\'s ring at every design width, as Verify\'s walk does, once every other measure is taken', async () => {
     const { host } = pages();
@@ -111,6 +111,21 @@ describe('«Check automatically» walks the keyboard focus', () => {
     expect(report.focus).toEqual({ checks: 10 * widths.length, within: 9 * widths.length });
     const last = Math.max(...[fidelity.measureIn, fidelity.layoutIn].flatMap((reader) => vi.mocked(reader).mock.invocationCallOrder));
     expect(Math.min(...vi.mocked(fidelity.keyboardFocus).mock.invocationCallOrder)).toBeGreaterThan(last);
+  });
+
+  it('holds a control over a video to the media ring the page holds, by the band it draws beside its black outline', async () => {
+    const media = {
+      outside: { ...want.outside, color: 'rgb(0, 0, 0)', shadow: 'rgb(255, 255, 255) 0px 0px 0px 2px' },
+      inside: { ...want.inside, color: 'rgb(0, 0, 0)', shadow: 'rgb(255, 255, 255) 0px 0px 0px 4px inset' },
+    };
+    const { host } = pages();
+    const read = vi.mocked(fidelity.ringIn).getMockImplementation()!;
+    vi.mocked(fidelity.ringIn).mockImplementation((...args) => ({ ...read(...args)!, ring: { ...ring, color: 'rgb(0, 0, 0)', shadow: media.outside.shadow }, want: { ...want, media } }));
+    const { report } = await measureImport(spec, host as unknown as Document, () => undefined) as { report: Report; unwalked: unknown };
+
+    for (const bp of widths) {
+      expect(report.breakpoints[bp]!.focus!.rings.map((r) => [r.key, r.ok, r.against])).toEqual([['link', true, 'media'], ['cta', true, 'media']]);
+    }
   });
 
   it('goes on in the focus order as it stands after each step, so what a focus opened is reached, and stops where it began', async () => {

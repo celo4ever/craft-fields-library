@@ -86,10 +86,12 @@ final class Ingest
 
     // What a person does about a ring that is not the Brand's: on a button or a link, whose ring is its style preset's,
     // which figma/keyboard-looks gives an imported style that lacks it, and on any other element of the import, which an
-    // import made before the ring has none of.
+    // import made before the ring has none of; and about a control over a video whose ring is off the media ring it
+    // draws the band of (fidelity.js compareRing()'s against).
     private const RING_FIXES = [
         'button' => "Its ring is its style preset's: run php craft fields-library/figma/keyboard-looks, which gives the imported button and link styles the keyboard looks they lack and keeps every edit, or give that style the Brand's ring in the preset editor, under Focus › This element.",
         'node' => "Import it again: a new import gives each element the Brand's ring. Or give it the ring in the preset editor, under Focus › This element.",
+        'media' => 'Its ring is the media ring of a control over a picture, a black outline with a white band against it: import it again, or give it that ring in the preset editor, under Focus › This element.',
     ];
 
     // Every property a ring check names: those above, the cut, and the ring a page without the Brand's skips.
@@ -410,8 +412,9 @@ final class Ingest
 
     // Pre:  $fidelity is a figma-fidelity@1 report
     // Post: returns, per ring of its focus walk that fails (breakpoints in order, rings in the walk's, CONTRACTS §8), a
-    //       focus.ring.off draft naming each property off with the render's value and what it should be, its fix what a
-    //       person does about it (RING_FIXES, by whether the element is a button of a style preset), a focus.cut draft
+    //       focus.ring.off draft naming each property off with the render's value and what it should be, the Brand's or,
+    //       for a ring checked against the media ring, that ring's, its fix what a person does about it (RING_FIXES, by
+    //       whether it is the media ring or the element a button of a style preset), a focus.cut draft
     //       saying by how much and by what the ring is cut off, and a focus.contrast draft (source contrast) naming each
     //       side's share that changes by 3:1 and what the ring sits on, its fix by what that paints (CONTRAST_FIXES), at
     //       the ring's node; a report without the walk has none, and one without the contrast none of the last
@@ -433,6 +436,7 @@ final class Ingest
                 }
                 $off = [];
                 $cut = false;
+                $media = ($ring['against'] ?? null) === 'media';
                 foreach ($ring['checks'] ?? [] as $check) {
                     if (isset($check['skipped']) || ($check['ok'] ?? true) !== false) {
                         continue;
@@ -442,10 +446,11 @@ final class Ingest
                         continue;
                     }
                     [$name, $unit, $against] = self::RING_NAMES[$check['prop']];
+                    $against = $media && $against === 'the Brand' ? 'the media ring' : $against;
                     $off[] = sprintf('%s %s%s where %s has %s%s', $name, self::shown($check['render'] ?? null), $unit, $against, self::shown($check['brand'] ?? null), $unit);
                 }
                 if ($off !== []) {
-                    $drafts[] = self::draft(Problem::SOURCE_FOCUS, self::FOCUS_OFF, Issues::WARNING, "“{$label}” at {$bp}{$width} draws its keyboard focus ring with " . implode('; ', $off) . '.', self::RING_FIXES[$places->isButton($id) ? 'button' : 'node'], ...$place);
+                    $drafts[] = self::draft(Problem::SOURCE_FOCUS, self::FOCUS_OFF, Issues::WARNING, "“{$label}” at {$bp}{$width} draws its keyboard focus ring with " . implode('; ', $off) . '.', self::RING_FIXES[$media ? 'media' : ($places->isButton($id) ? 'button' : 'node')], ...$place);
                 }
                 if ($cut) {
                     $drafts[] = self::draft(Problem::SOURCE_FOCUS, self::FOCUS_CUT, Issues::WARNING, "“{$label}” at {$bp}{$width} has its keyboard focus ring cut off by " . self::number($ring['cut']['px'] ?? null) . ' px by ' . self::cutter($ring['cut']['by'] ?? null, $places) . '.', null, ...$place);
