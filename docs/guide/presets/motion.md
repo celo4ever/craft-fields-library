@@ -51,7 +51,7 @@ A parallax moves a picture inside its frame, more slowly than the page, as the v
 4. In **Motion**, choose **Parallax 10%**.
 5. In **Plays**, choose **With the scroll**.
 
-The boxes around the picture clip with **Clip**, never **Hidden**, **Auto** or **Scroll**. Each of those makes its box something the browser can scroll, even when nothing in it overflows, and the picture would then follow that box, which never moves, instead of the page. The same goes for the boxes of your own templates around the block.
+The boxes around the picture clip with **Clip**, never **Hidden**, **Auto** or **Scroll**. Each of those makes its box something the browser can scroll, even when nothing in it overflows, and the picture would then follow that box, which never moves, instead of the page. When a box of the block does, the picture's **Motion** section says so and names the box; **Select it** takes you there. The same goes for the boxes of your own templates around the block, which the editor cannot see.
 
 As the frame crosses the screen, from the bottom edge to the top one, the picture moves 10% of its height within it. It's drawn 10% larger so the frame never shows its edge, and the site asks for a correspondingly larger image file so it stays sharp. **Parallax 5%** and **Parallax 15%** move it less or more.
 

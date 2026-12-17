@@ -39,6 +39,7 @@ import TagSection from './TagSection.vue';
 import ToggleField from './ToggleField.vue';
 import { buildPanel, type SectionModel } from './model';
 import { provideOpenSections } from './openSections';
+import { scrollBoxAround } from './scrollBox';
 import { replacedMatches, searchPanel } from './search';
 import { tabTokenCount } from './stateExtra';
 import { effectiveTag } from './tags';
@@ -138,6 +139,8 @@ const playsMotion = computed(() => {
   const motion = nodeStyle.value?.motion;
   return motion !== undefined && motion !== null && (typeof motion === 'string' ? [motion] : Object.values(motion)).some((value) => value !== 'none');
 });
+/** The box around the node that a motion it plays With the scroll would follow instead of the page, or null. */
+const scrollBox = computed(() => (node.value === null ? null : scrollBoxAround(node.value.id, boot.nodes, editor.settings, boot.registry)));
 /** The tag the selected node renders with in this preset: its own, else the manifest's. */
 const tag = computed(() => effectiveTag(node.value, nodeSettings.value?.tag));
 const effective = computed<string | null>(() => (node.value === null ? null : editor.styleRefOf(node.value.id)));
@@ -340,6 +343,10 @@ watch(
           @toggle="toggleSection(section.id)"
         >
           <button v-if="section.id === 'motion' && playsMotion" type="button" class="fl-panel__play" data-fl-play-motion @click="view.replayMotion(node!.id)">Play the motion</button>
+          <div v-if="section.id === 'motion' && scrollBox !== null" class="fl-panel__scroll-box" data-fl-scroll-box>
+            <p>“{{ boot.node(scrollBox)?.label ?? scrollBox }}” around this element has Overflow Hidden, Auto or Scroll, so this motion follows that box instead of the page, and stands still. Set its Overflow to Clip, which clips it the same way.</p>
+            <button type="button" class="fl-panel__link" @click="editor.select(scrollBox)">Select it</button>
+          </div>
           <p v-if="sectionWide(section) && view.breakpoint !== 'base'" class="fl-panel__wide" data-section-all-sizes>All sizes: these settings apply at every breakpoint.</p>
           <template v-for="(row, index) in section.rows" :key="row.kind === 'group' ? row.group : `box-${row.domain}`">
             <button
@@ -624,6 +631,22 @@ watch(
   font: inherit;
   font-size: 0.75rem;
   cursor: pointer;
+}
+
+/* The Motion section's notice that a box around the element takes the scroll a motion With the scroll follows. */
+.fl-panel__scroll-box {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: var(--fl-ed-radius-sm);
+  background: var(--fl-ed-notice-bg);
+  color: var(--fl-ed-fg);
+  font-size: 0.75rem;
+}
+
+.fl-panel__scroll-box p {
+  margin: 0;
 }
 
 .fl-panel__play:hover {
