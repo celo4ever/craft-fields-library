@@ -76,7 +76,7 @@ The preset then matches the design again, and later imports update it as usual.
 
 ### Give older button and link styles the keyboard focus
 
-An import gives the button and link styles that the `figma/styles` command makes the library's keyboard looks: the Brand's focus ring, the hover's look while the keyboard focus is on them, and a button's press. Styles imported by an earlier version have none of these. Importing their file again updates only the styles you haven't edited, so your edited button and link styles keep their looks and stay without a ring. The `figma/keyboard-looks` command adds only what each style lacks, and keeps every value you set.
+An import gives the button and link styles that the `figma/styles` command makes the library's keyboard looks: the Brand's focus ring, the two-tone ring over a photo or a video, the hover's look while the keyboard focus is on them, and a button's press. Styles imported by an earlier version have none of these. Importing their file again updates only the styles you haven't edited, so your edited button and link styles keep their looks and stay without a ring. The `figma/keyboard-looks` command adds only what each style lacks, and keeps every value you set.
 
 Ask Claude Code:
 

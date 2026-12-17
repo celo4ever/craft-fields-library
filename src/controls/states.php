@@ -51,6 +51,14 @@
 // look an element starts from as it appears (@starting-style), so its transition fades or slides it in: only with
 // motion, so a visitor who asks for reduced motion sees it at once. The nodes that take each are the ones the
 // manifest's editor.states names (ComponentDefinition::takesRuntimeState()).
+//
+// Focus over an image is an element's focus look while it sits over a picture or a video: the renderer marks the
+// element that draws one under its content data-fl-media (a block's own background, a node's own background image, or a
+// node its manifest declares 'media', such as a hero carousel's slides), and a button or link style draws its ring there
+// in two tones (Registry::MEDIA_RING), since no single ink holds on every pixel of a photo. Its variant names that mark
+// twice, so its rule outranks by specificity the element's own focus look and a style after the first's (not-first:,
+// whose :first-child counts as much as one mark), whatever order the CSS writes them in: over a picture, a button
+// after the first keeps the media ring its first style draws there unless its own style draws one of its own.
 
 return [
     ['key' => 'hover', 'prefix' => 'hover:', 'label' => 'Hover'],
@@ -65,6 +73,7 @@ return [
     ['key' => 'focusInside', 'prefix' => 'has-focus-visible:', 'label' => 'Focus inside'],
     ['key' => 'fieldFocus', 'prefix' => 'group-focus-within/field:', 'label' => 'Field focus'],
     ['key' => 'optionFocus', 'prefix' => '[[data-fl-choice]:focus-visible+&,&_:focus-visible]:', 'label' => 'Option focus'],
+    ['key' => 'mediaFocus', 'prefix' => '[[data-fl-media][data-fl-media]_&]:focus-visible:', 'label' => 'Focus over an image'],
     ['key' => 'invalid', 'prefix' => 'aria-[invalid=true]:', 'label' => 'Error'],
     ['key' => 'fieldInvalid', 'prefix' => 'group-has-[[aria-invalid=true]]/field:', 'label' => 'Field error'],
     ['key' => 'disabled', 'prefix' => 'disabled:', 'label' => 'Disabled'],

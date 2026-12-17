@@ -731,3 +731,12 @@ CSS animations move on their own, so the scene has the pause control WCAG 2.2.2 
       `item`, or the capsule where it sits in no item;
     - it turns `paused` once both have left. Running `init` again keeps a scene whose trigger is still engaged playing.
   - **Elsewhere** (no pointer that hovers, or reduced motion), it behaves as a capsule without the attribute.
+
+## 21. media (an element that draws a picture or a video under its content)
+
+A control that sits over a photo or a video draws its keyboard ring in two tones there, since no single ink holds on every pixel of a picture: the **Focus over an image** look (`mediaFocus`, `src/controls/states.php`), which the shipped button and link styles give the media ring (`Registry::MEDIA_RING`). It answers a mark on the element that draws the picture. The runtime neither sets nor reads it.
+
+- **Owner:** the element of a block whose background is an image or a video (the `background` param of `fl.attrs`), an element whose preset gives it a background image that resolves to an asset, and a node its manifest declares `media` (a hero carousel's section, under which its slides pass). The `<img>` that draws a block's background image (`_fragments/background-video.twig`) is the picture itself and takes none.
+- **`data-fl-media`** (valueless) on that element, written by `fl.attrs` (`NodeClasses::drawsMedia()`), on the site and in the preview. No template writes it.
+- **The look** is `[[data-fl-media][data-fl-media]_&]:focus-visible:`: the mark named twice, so its rule outranks by specificity the element's own Focus look and a style after the first's (`not-first:focus-visible:`), in whatever order the CSS writes them.
+- **Every control inside** the element counts as over the picture, a card that paints its own ground in front of it included; the two-tone ring holds there too.

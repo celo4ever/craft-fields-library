@@ -58,4 +58,24 @@ describe('after the first (notFirst)', function () {
             ->and(Compiler::splitTokens($c->get('button')))->not->toContain('group/item')
             ->and(Compiler::splitTokens($c->get('row')))->not->toContain('group/item');
     });
+
+    it("keeps over a picture the media ring the first style draws, on a button after the first whose style draws none there, by the mark's specificity", function () {
+        $compiler = new Compiler(RenderHarness::registry());
+        $ring = ['outlineColor' => ['focus' => 'ink-accent', 'mediaFocus' => 'black'], 'boxShadow' => ['mediaFocus' => '0px_0px_0px_2px_#ffffff']];
+        $presets = [
+            'primary' => ['style' => $ring],
+            'secondary' => ['style' => ['outlineColor' => ['focus' => 'ink-accent']]],
+            'secondary-media' => ['style' => $ring],
+        ];
+        $resolve = static fn (string $uid): ?array => $presets[$uid] ?? null;
+        $tokens = static fn (string $second): array => Compiler::splitTokens($compiler->compileNode(['ref' => 'primary', 'stateRefs' => ['notFirst' => $second]], $resolve));
+        $media = '[[data-fl-media][data-fl-media]_&]:focus-visible:';
+
+        expect($tokens('secondary'))->toBe([
+            'focus-visible:outline-[var(--fl-ink-accent)]', "{$media}outline-black", "{$media}shadow-[0px_0px_0px_2px_#ffffff]",
+            'not-first:focus-visible:outline-[var(--fl-ink-accent)]',
+        ])
+            ->and($tokens('secondary-media'))->toContain("not-first:{$media}outline-black")
+            ->and(array_column(RenderHarness::registry()->toArray()['states'], 'prefix', 'key')['mediaFocus'] ?? null)->toBe($media);
+    });
 });

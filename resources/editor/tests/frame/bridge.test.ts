@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { compile } from 'tailwindcss';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { FORCE_ATTRS, FORCE_CSS, RENDER_EVENT, STAGE_LEAD, type Bridge } from '../../src/frame/bridge';
+import { FORCE_ATTRS, FORCE_CSS, MEDIA_MARK, RENDER_EVENT, STAGE_LEAD, type Bridge } from '../../src/frame/bridge';
 import { patchedClass } from '../../src/frame/classes';
 import { labelSpot, spacingBands } from '../../src/frame/overlay';
 import { OVERLAY_ATTR, isTopLevel, nodeElements, scopeOf, topLevelRoots } from '../../src/frame/hooks';
@@ -612,6 +612,35 @@ describe('force a form state (docs/integrations/FORMS-PRESET-LOOK.md)', () => {
       `@custom-variant active (&:is(:active, [${FORCE_ATTRS.pressed}]));`,
       `@custom-variant starting { @starting-style { @slot; } &[${FORCE_ATTRS.starting}] { @slot; } }`,
     ]);
+  });
+});
+
+describe('force Focus over an image', () => {
+  // Focus over an image answers the mark of an element around the control that draws a picture under it: a style
+  // previewed alone has none, so the bridge sets it on the forced node's parent while it forces the focus.
+  it('compiles the state to the mark around the forced focus, which the bridge sets on the parent and gives back', async () => {
+    const css = (await compile(`@tailwind utilities;\n${FORCE_CSS}`)).build(['[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[red]']);
+    const rule = css.split('\n').find((line) => line.includes('outline-\\[red\\]'))?.replace(/ \{$/, '');
+    expect(MEDIA_MARK).toBe('data-fl-media');
+    expect(rule).toBe(`[data-fl-media][data-fl-media] .\\[\\[data-fl-media\\]\\[data-fl-media\\]_\\&\\]\\:focus-visible\\:outline-\\[red\\]:is(:focus-visible, [${FORCE_ATTRS.focus}])`);
+    loadBody(
+      '<section data-fl-node="section" data-fl-component="hero" data-fl-preset="">' +
+        '<div data-fl-node="buttons"><a data-fl-node="button" href="#" class="[[data-fl-media][data-fl-media]_&amp;]:focus-visible:outline-[red]">Go</a></div>' +
+        '<div data-fl-node="row" data-fl-media=""><a data-fl-node="link" href="#">More</a></div>' +
+        '</section>',
+    );
+    const started = startBridge();
+    current = started.bridge;
+    const button = document.querySelector('[data-fl-node="button"]')!;
+    const buttons = document.querySelector('[data-fl-node="buttons"]')!;
+    const row = document.querySelector('[data-fl-node="row"]')!;
+    expect(button.matches(rule!)).toBe(false);
+    sendFromParent(started.parent, { type: 'force', nodeId: 'button', kind: 'mediaFocus' });
+    expect([button.matches(rule!), button.hasAttribute(FORCE_ATTRS.focus), buttons.getAttribute(MEDIA_MARK)]).toEqual([true, true, '']);
+    sendFromParent(started.parent, { type: 'force', nodeId: 'link', kind: 'mediaFocus' });
+    expect([button.matches(rule!), buttons.hasAttribute(MEDIA_MARK), row.getAttribute(MEDIA_MARK)]).toEqual([false, false, '']);
+    sendFromParent(started.parent, { type: 'force', nodeId: null, kind: 'mediaFocus' });
+    expect([row.getAttribute(MEDIA_MARK), document.querySelectorAll(`[${FORCE_ATTRS.focus}]`).length]).toEqual(['', 0]);
   });
 });
 

@@ -106,12 +106,29 @@ it('gives an edited style only the looks it lacks, and keeps every value the sit
 
     expect(array_column($run['items'], 'status'))->toBe([StyleLooks::ADDS])
         ->and(array_intersect_key(fl_sl_values($after->settings['nodes']), $before))->toBe($before)
-        ->and($gained)->toBe(['button.bgColor.focus' => 'ink', 'button.outlineInset.focus' => 'out-medium', 'button.outlineStyle.focus' => 'solid', 'button.outlineWidth.focus' => 'medium'])
+        ->and($gained)->toBe([
+            'button.bgColor.focus' => 'ink', 'button.boxShadow.mediaFocus' => '0px_0px_0px_2px_#ffffff', 'button.outlineColor.mediaFocus' => 'black',
+            'button.outlineInset.focus' => 'out-medium', 'button.outlineInset.mediaFocus' => 'out-medium', 'button.outlineStyle.focus' => 'solid',
+            'button.outlineStyle.mediaFocus' => 'solid', 'button.outlineWidth.focus' => 'medium', 'button.outlineWidth.mediaFocus' => 'medium',
+        ])
         ->and(count($run['items'][0]['added']))->toBe(count($gained))
         ->and($after->shippedHash)->toBe($edited->shippedHash)
         ->and($after->isModified())->toBeTrue()
         ->and(array_column($again->items(), 'action'))->toBe(['skip'])
         ->and(array_column($again->items()[0]['warnings'], 'code'))->toContain(PresetManager::W_EDITED_KEPT);
+});
+
+it("gives a button or link style from Figma the media ring under Focus over an image, its white band kept by the groups the style's root takes", function () {
+    $h = Harness::real();
+    $media = [];
+    foreach (StylePresetBuilder::COMPONENTS as $component => $root) {
+        $definition = $h->catalog->component($component)->definition();
+        $allowed = array_combine($definition->nodeIds('default'), array_map(static fn (string $id): array => $definition->allowedGroups('default', $id) ?? [], $definition->nodeIds('default')));
+        $style = StylePresetBuilder::keyboardLooks($h->catalog->registry(), $component, [$root => ['style' => []]], $allowed)[$root]['style'];
+        $media[$component] = array_map(static fn (string $group): ?string => $style[$group][Registry::MEDIA_FOCUS] ?? null, array_keys(Registry::MEDIA_RING['outside']));
+    }
+
+    expect($media)->toBe(array_fill_keys(array_keys(StylePresetBuilder::COMPONENTS), array_values(Registry::MEDIA_RING['outside'])));
 });
 
 it('leaves a style that has the looks an import gives as it is', function () {
@@ -143,7 +160,7 @@ it('keeps a style as imported when it was, so importing its file again still upd
         ->and(fl_sl_stored($h)->settings['nodes']['button']['style']['textColor'])->toBe('black');
 });
 
-it('draws no outline on a style whose box shadow is its focus ring', function () {
+it('draws no outline on a style whose box shadow is its focus ring, nor the media ring over an image', function () {
     $h = Harness::real();
     $h->manager()->import(fl_sl_payload(['boxShadow' => ['focus' => 'md']] + fl_sl_old()));
     $run = StyleLooks::run($h->manager(), fl_sl_map(fl_sl_uid()), false);
@@ -154,6 +171,18 @@ it('draws no outline on a style whose box shadow is its focus ring', function ()
         ->and(array_keys(array_intersect_key($style, Registry::FOCUS_RING['outside'])))->toBe([])
         ->and($style['bgColor'])->toBe(['base' => 'black', 'hover' => 'ink', 'focus' => 'ink'])
         ->and($style['scale'])->toBe(['pressed' => '97']);
+});
+
+it('keeps a look a style has under Focus over an image, and adds no media ring around it', function () {
+    $h = Harness::real();
+    $h->manager()->import(fl_sl_payload(['outlineColor' => ['mediaFocus' => 'white']] + fl_sl_old()));
+    $run = StyleLooks::run($h->manager(), fl_sl_map(fl_sl_uid()), false);
+    $style = fl_sl_stored($h)->settings['nodes']['button']['style'];
+    $media = array_filter(array_map(static fn (mixed $value): mixed => is_array($value) ? ($value[Registry::MEDIA_FOCUS] ?? null) : null, $style), static fn (mixed $value): bool => $value !== null);
+
+    expect(array_column($run['items'], 'status'))->toBe([StyleLooks::ADDS])
+        ->and($media)->toBe(['outlineColor' => 'white'])
+        ->and($style['outlineColor']['focus'] ?? null)->toBe(Registry::FOCUS_RING['outside']['outlineColor']);
 });
 
 it('reads the style presets of map.json, every file and status, once each', function () {
@@ -200,12 +229,17 @@ it('writes nothing while admin changes are off, and its dry run lists the same l
         ->and($dry['readOnly'])->toBeFalse()
         ->and(StyleLooks::lines($dry['items']))->toBe($editable)
         ->and($editable)->toBe([
-            '  primary  “Button · Primary”  ' . fl_sl_uid() . '  takes 6 keyboard look(s):',
+            '  primary  “Button · Primary”  ' . fl_sl_uid() . '  takes 11 keyboard look(s):',
             '    + button  bgColor  focus  ink',
             '    + button  outlineStyle  focus  solid',
+            '    + button  outlineStyle  mediaFocus  solid',
             '    + button  outlineWidth  focus  medium',
+            '    + button  outlineWidth  mediaFocus  medium',
             '    + button  outlineInset  focus  out-medium',
+            '    + button  outlineInset  mediaFocus  out-medium',
             '    + button  outlineColor  focus  ink-accent',
+            '    + button  outlineColor  mediaFocus  black',
+            '    + button  boxShadow  mediaFocus  0px_0px_0px_2px_#ffffff',
             '    + button  scale  pressed  97',
             '  1 take looks, 0 have them, 0 not stored, 0 left as they are',
         ])

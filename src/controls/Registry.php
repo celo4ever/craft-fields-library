@@ -41,6 +41,8 @@ final class Registry
     // dresses has the keyboard focus. Each is taken where its hover is.
     public const ITEM_FOCUS = 'itemFocus';
     public const STYLE_FOCUS = 'styleFocus';
+    // An element's focus look over a picture or a video (states.php): the media ring a button or link style draws there.
+    public const MEDIA_FOCUS = 'mediaFocus';
 
     // The keyboard's twin of a hover look on a box a visitor cannot focus, such as a FAQ's item around its question:
     // while something inside the box has the keyboard focus (states.php).
@@ -77,6 +79,7 @@ final class Registry
     public const CONTROL_STATES = [
         'focus' => ['form:control', 'button', 'link', 'tag:a', 'tag:button'],
         'optionFocus' => ['form:option'],
+        'mediaFocus' => ['form:control', 'button', 'link', 'tag:a', 'tag:button'],
         'invalid' => ['form:control'],
         'disabled' => ['form:control', 'button', 'link', 'tag:a', 'tag:button'],
         'pressed' => ['button', 'link', 'tag:a', 'tag:button', 'carousel:viewport'],
@@ -86,7 +89,7 @@ final class Registry
     // A button or a link takes its focus and pressed looks by its element as well as by its profile: a tab, a pricing
     // switch's button or a table of contents' link is drawn with a span's or a div's groups, and is still focused and
     // pressed. A dialog takes its focus look so: a popup scrolls, and Firefox puts a scroller in the tab order.
-    public const CONTROL_TAGS = ['focus' => ['a', 'button', 'dialog'], 'pressed' => ['a', 'button']];
+    public const CONTROL_TAGS = ['focus' => ['a', 'button', 'dialog'], 'mediaFocus' => ['a', 'button', 'dialog'], 'pressed' => ['a', 'button']];
 
     // What a focus ring is drawn with. Every element a visitor can focus may draw one (WCAG 2.4.7), whatever its profile
     // or its controls list, so the manifest loader adds them to its groups.
@@ -113,6 +116,11 @@ final class Registry
     // The names of the media ring's sides in a manifest's initial 'focusRing', beside FOCUS_RING's 'outside' and
     // 'inside'.
     public const MEDIA_RING_NAMES = ['media' => 'outside', 'media-inside' => 'inside'];
+
+    // The root of each button and link style, the element a visitor focuses: it draws the Brand's ring under Focus and
+    // the outside MEDIA_RING under Focus over an image (MEDIA_FOCUS), a control dressed by it sitting on the page or
+    // over a picture.
+    public const STYLE_ROOTS = ['button-style' => 'button', 'link-style' => 'link'];
 
     // A list item's place among its siblings (states.php), for the nodes the manifest marks item.
     public const POSITION_STATES = ['first', 'last', 'notFirst', 'even'];
@@ -148,7 +156,7 @@ final class Registry
     // The states the keyboard focus sets (states.php: each a focus-visible or focus-within mark). A focus indicator shows
     // at once, at its full size and in its colour (the motion standard), so a focus ring's colour fades in none of them
     // (groups/border.php, outlineColor's animatesIn).
-    public const FOCUS_STATES = ['focus', 'itemFocus', 'styleFocus', 'focusInside', 'fieldFocus', 'optionFocus'];
+    public const FOCUS_STATES = ['focus', 'itemFocus', 'styleFocus', 'focusInside', 'fieldFocus', 'optionFocus', 'mediaFocus'];
 
     // The states whose look applies at once, whatever transition the node sets (the motion standard's §4 and its
     // States table): a place in a list and a video's loop, fixed as the page renders, and an error, which never
@@ -161,7 +169,7 @@ final class Registry
     // eases out. AT_ONCE_STATES start none.
     public const STATE_TIMING = [
         'hover' => ['fast', 'brand-out'], 'itemHover' => ['fast', 'brand-out'], 'groupHover' => ['fast', 'brand-out'], 'styleHover' => ['fast', 'brand-out'],
-        'focus' => ['fast', 'brand-out'], 'itemFocus' => ['fast', 'brand-out'], 'styleFocus' => ['fast', 'brand-out'], 'focusInside' => ['fast', 'brand-out'], 'fieldFocus' => ['fast', 'brand-out'], 'optionFocus' => ['fast', 'brand-out'], 'pressed' => ['fast', 'brand-out'],
+        'focus' => ['fast', 'brand-out'], 'itemFocus' => ['fast', 'brand-out'], 'styleFocus' => ['fast', 'brand-out'], 'focusInside' => ['fast', 'brand-out'], 'fieldFocus' => ['fast', 'brand-out'], 'optionFocus' => ['fast', 'brand-out'], 'mediaFocus' => ['fast', 'brand-out'], 'pressed' => ['fast', 'brand-out'],
         'active' => ['base', 'brand-in-out'], 'activeTab' => ['base', 'brand-in-out'], 'disabled' => ['base', 'brand-in-out'], 'currentSlide' => ['base', 'brand-in-out'],
         'expanded' => ['base', 'brand-in-out'], 'inExpanded' => ['base', 'brand-in-out'], 'closed' => ['base', 'brand-in-out'], 'paused' => ['base', 'brand-in-out'],
         'inPaused' => ['base', 'brand-in-out'], 'scrolled' => ['base', 'brand-out'], 'scrollHidden' => ['base', 'brand-out'], 'stuck' => ['base', 'brand-out'],
@@ -699,12 +707,13 @@ final class Registry
 
     // Pre:  $state is a key of CONTROL_STATES; $focusable is the node's manifest 'focusable'
     // Post: returns whether a node of profile $profile whose element is $tag takes the control state $state: by its
-    //       profile, or for the focus and pressed looks by its element too (CONTROL_TAGS), and for the focus look by its
-    //       manifest's declaring it focusable (a tab panel, a scroll area the keyboard reaches by its tabindex)
+    //       profile, or for the focus and pressed looks by its element too (CONTROL_TAGS), and for the focus looks (Focus,
+    //       Focus over an image) by its manifest's declaring it focusable (a tab panel, a scroll area the keyboard reaches
+    //       by its tabindex)
     public static function takesControlState(string $state, string $profile, string $tag, bool $focusable = false): bool
     {
         return in_array($profile, self::CONTROL_STATES[$state] ?? [], true) || in_array($tag, self::CONTROL_TAGS[$state] ?? [], true)
-            || ($state === 'focus' && $focusable);
+            || (in_array($state, ['focus', self::MEDIA_FOCUS], true) && $focusable);
     }
 
     // Pre:  none

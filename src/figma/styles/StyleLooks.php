@@ -83,18 +83,20 @@ final class StyleLooks
     // Post: returns [$nodes with each look StylePresetBuilder::keyboardLooks() gives where the node sets nothing at that
     //       group and state key, added: [node, group, state key, value] each, in the looks' order]: a value $nodes hold
     //       is kept wherever it is and none is removed, a group that held a plain value keeps it under 'base'; a node
-    //       whose box shadow already draws a ring under Focus takes no outline under Focus, so it never draws two
+    //       whose box shadow already draws a ring under Focus takes no outline under Focus, so it never draws two, and
+    //       no media ring under Focus over an image, nor does one that has a ring's look there already
     public static function lacking(Registry $registry, string $component, array $nodes, array $allowed): array
     {
         $added = [];
         foreach (StylePresetBuilder::keyboardLooks($registry, $component, $nodes, $allowed) as $id => $node) {
             $style = is_array($nodes[$id]['style'] ?? null) ? $nodes[$id]['style'] : [];
             $ringed = self::shadowRing($style);
+            $mediaRinged = $ringed || self::holds($style, Registry::MEDIA_RING['outside'], Registry::MEDIA_FOCUS);
             $before = count($added);
             foreach ($node['style'] as $group => $value) {
                 foreach (is_array($value) ? $value : ['base' => $value] as $key => $at) {
                     $map = self::map($style[$group] ?? null);
-                    if (isset($map[$key]) || ($ringed && self::isFocus((string) $key) && isset(Registry::FOCUS_RING['outside'][$group]))) {
+                    if (isset($map[$key]) || ($ringed && self::isState((string) $key, 'focus') && isset(Registry::FOCUS_RING['outside'][$group])) || ($mediaRinged && self::isState((string) $key, Registry::MEDIA_FOCUS) && isset(Registry::MEDIA_RING['outside'][$group]))) {
                         continue;
                     }
                     $map[$key] = $at;
@@ -155,16 +157,29 @@ final class StyleLooks
     // Post: returns whether its box shadow draws under a Focus key ('focus', 'lg:focus'): a ring of its own
     private static function shadowRing(array $style): bool
     {
-        $shadow = $style['boxShadow'] ?? null;
-
-        return is_array($shadow) && array_filter(array_keys($shadow), static fn (string|int $key): bool => self::isFocus((string) $key)) !== [];
+        return self::holds($style, ['boxShadow' => true], 'focus');
     }
 
-    // Pre:  $key is a style key ('focus', 'lg:focus', 'hover')
-    // Post: returns whether its state is Focus
-    private static function isFocus(string $key): bool
+    // Pre:  $style is a node's registry style; $groups is keyed by group; $state a state key
+    // Post: returns whether one of $groups holds a value under $state, at any breakpoint
+    private static function holds(array $style, array $groups, string $state): bool
     {
-        return $key === 'focus' || str_ends_with($key, ':focus');
+        foreach (array_intersect_key($style, $groups) as $value) {
+            foreach (is_array($value) ? array_keys($value) : [] as $key) {
+                if (self::isState((string) $key, $state)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    // Pre:  $key is a style key ('focus', 'lg:focus', 'hover'); $state a state key
+    // Post: returns whether its state is $state
+    private static function isState(string $key, string $state): bool
+    {
+        return $key === $state || str_ends_with($key, ':' . $state);
     }
 
     // Pre:  $value is a group's stored value (a key, a style map or null)

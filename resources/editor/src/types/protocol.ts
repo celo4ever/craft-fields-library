@@ -124,8 +124,11 @@ export interface StatesMessage {
 /** A runtime state the frame forces by setting the mark the runtime sets (frame/bridge.ts RUNTIME_MARKS). */
 export type RuntimeForceKind = 'expanded' | 'inExpanded' | 'closed' | 'starting' | 'paused' | 'inPaused' | 'scrolled' | 'scrollHidden' | 'stuck' | 'inStuck' | 'ended' | 'inEnded' | 'current' | 'loop';
 
-/** What the frame forces on a node: its hover, its keyboard focus, the focus inside it (a form field's), disabled, or a runtime state. */
-export type ForceKind = 'hover' | 'focus' | 'focusWithin' | 'disabled' | 'pressed' | RuntimeForceKind;
+/**
+ * What the frame forces on a node: its hover, its keyboard focus, its keyboard focus over an image (the mark of an
+ * element that draws a picture set around it), the focus inside it (a form field's), disabled, or a runtime state.
+ */
+export type ForceKind = 'hover' | 'focus' | 'mediaFocus' | 'focusWithin' | 'disabled' | 'pressed' | RuntimeForceKind;
 
 /** parent → frame: force one state on one node (PV8, optional; docs/integrations/FORMS-PRESET-LOOK.md). */
 export interface ForceMessage {
