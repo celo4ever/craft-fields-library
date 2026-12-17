@@ -188,6 +188,16 @@ describe('the verify report', function () {
             ->and(array_column(array_filter(Ingest::problems(FL_LN_HANDLE, $structure, $styles, $content, fl_ln_fidelity_focus()), static fn (array $d): bool => $d['code'] === 'focus.cut'), 'fix'))->toBe([null]);
     });
 
+    it('says a control over a video whose ring draws the media ring\'s band is off the media ring, not the Brand\'s, and how to give it back', function () {
+        [$structure, $styles, $content] = fl_ln_fixture();
+        $fidelity = fl_ln_fidelity_focus();
+        $fidelity['breakpoints']['lg']['focus']['rings'][1]['against'] = 'media';
+        $off = array_values(array_filter(Ingest::problems(FL_LN_HANDLE, $structure, $styles, $content, $fidelity), static fn (array $d): bool => $d['code'] === 'focus.ring.off' && $d['breakpoint'] === 'lg'));
+
+        expect($off[0]['message'])->toEndWith(' at lg (1440 px) draws its keyboard focus ring with width 1 px where the media ring has 2 px; colour #20211f where the media ring has #0c5fd6.')
+            ->and($off[0]['fix'])->toBe('Its ring is the media ring of a control over a picture, a black outline with a white band against it: import it again, or give it that ring in the preset editor, under Focus › This element.');
+    });
+
     it('names what cuts a ring off: a node by its name, the screen\'s side, or another box by its tag', function () {
         [$structure, $styles, $content] = fl_ln_fixture();
         $by = static function (string $what) use ($structure, $styles, $content): string {

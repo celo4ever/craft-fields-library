@@ -88,12 +88,13 @@ declare module '*/figma/fidelity.js' {
 
   export type Structure = Readonly<Record<string, unknown>>;
 
-  /** What a focused element computes for its ring (ringIn()). */
+  /** What a focused element computes for its ring (ringIn()): its outline, and its box shadow, where a media ring's band is. */
   export interface Ring {
     readonly style: string;
     readonly width: string;
     readonly offset: string;
     readonly color: string;
+    readonly shadow: string;
     readonly radii: number[];
     readonly w: number;
     readonly h: number;
@@ -107,12 +108,21 @@ declare module '*/figma/fidelity.js' {
     readonly color: string;
   }
 
+  /** The media ring of a control over a picture on one side, as the page computes it, its band a box shadow. */
+  export interface MediaRingLook extends RingLook {
+    readonly shadow: string;
+  }
+
   export interface RingRead {
     readonly key: string;
     readonly seen: boolean;
     readonly ring: Ring;
     readonly around: number[] | null;
-    readonly want: { readonly outside: RingLook | null; readonly inside: RingLook | null };
+    readonly want: {
+      readonly outside: RingLook | null;
+      readonly inside: RingLook | null;
+      readonly media?: { readonly outside: MediaRingLook | null; readonly inside: MediaRingLook | null };
+    };
   }
 
   /** How far a clip cuts a ring's outer edge, and by what (cutIn()). */
@@ -142,7 +152,7 @@ declare module '*/figma/fidelity.js' {
   export function keyboardFocus(element: Element): 'shown' | 'refused' | 'plain';
   export function ringIn(args: { root: string }, doc?: Document): RingRead | null;
   export function cutIn(args?: { selector?: string }, doc?: Document): Cut | null;
-  export function compareRing(read: { ring: Ring; around: number[] | null; cut: Cut; want: RingRead['want'] }): { checks: Array<Record<string, unknown>>; ok: boolean };
+  export function compareRing(read: { ring: Ring; around: number[] | null; cut: Cut; want: RingRead['want'] }): { checks: Array<Record<string, unknown>>; ok: boolean; against?: 'media' };
   export function measureIn(args: { root: string; switched: Record<string, string> }, doc?: Document): Record<string, Box[]>;
   export function styleIn(args: { switched: Record<string, string> }, doc?: Document): Record<string, Array<Style | null>>;
   export function layoutIn(doc?: Document): Layout;
