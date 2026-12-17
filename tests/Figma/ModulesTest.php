@@ -4525,10 +4525,12 @@ describe('the rules the commands apply, each in its module', function () {
             ->and($meta['root'])->toBe('fl-verify');
     });
 
-    it('gives the render page the Brand\'s focus ring on each side, as classes its CSS compiles, which the focus walk reads (Verify)', function () {
+    it('gives the render page the Brand\'s focus ring and the media ring on each side, as classes its CSS compiles, which the focus walk reads (Verify)', function () {
         expect(PreviewRenderer::focusRings(fl_fg_figma_registry()))->toBe(
             "<template data-fl-focus-ring=\"outside\" class=\"outline-solid outline-2 outline-offset-2 outline-[var(--fl-ink-accent)]\"></template>\n"
-            . "<template data-fl-focus-ring=\"inside\" class=\"outline-solid outline-2 -outline-offset-2 outline-[var(--fl-ink-accent)]\"></template>\n",
+            . "<template data-fl-focus-ring=\"inside\" class=\"outline-solid outline-2 -outline-offset-2 outline-[var(--fl-ink-accent)]\"></template>\n"
+            . "<template data-fl-focus-ring=\"media\" class=\"outline-solid outline-2 outline-offset-2 outline-black shadow-[0px_0px_0px_2px_#ffffff]\"></template>\n"
+            . "<template data-fl-focus-ring=\"media-inside\" class=\"outline-solid outline-2 -outline-offset-2 outline-black shadow-[inset_0px_0px_0px_4px_#ffffff]\"></template>\n",
         );
     });
 

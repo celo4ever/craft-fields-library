@@ -120,15 +120,20 @@ final class PreviewRenderer
 
     // Pre:  $registry is the one the page's classes compile over
     // Post: returns a template per side of the Brand's focus ring (Registry::FOCUS_RING), data-fl-focus-ring="<side>",
-    //       its class each group's class for the ring's value, under no state: the page's CSS compiles the ring with
-    //       the page, and Verify's focus walk reads the Brand's ring from it as the page computes it (fidelity.js
-    //       ringIn()). A template renders nothing and takes no focus
+    //       then per side of the media ring of a control over a picture (Registry::MEDIA_RING), data-fl-focus-ring=
+    //       "<its name>" (MEDIA_RING_NAMES), its class each group's class for the ring's value, under no state: the
+    //       page's CSS compiles the rings with the page, and Verify's focus walk reads them from it as the page
+    //       computes them (fidelity.js ringIn()). A template renders nothing and takes no focus
     public static function focusRings(Registry $registry): string
     {
+        $rings = Registry::FOCUS_RING;
+        foreach (Registry::MEDIA_RING_NAMES as $name => $side) {
+            $rings[$name] = Registry::MEDIA_RING[$side];
+        }
         $out = '';
-        foreach (Registry::FOCUS_RING as $side => $ring) {
+        foreach ($rings as $name => $ring) {
             $classes = array_map(static fn (string $group, string $value): string => (string) $registry->classFor($group, $value), array_keys($ring), $ring);
-            $out .= "<template data-fl-focus-ring=\"{$side}\" class=\"" . htmlspecialchars(implode(' ', $classes), ENT_QUOTES) . "\"></template>\n";
+            $out .= "<template data-fl-focus-ring=\"{$name}\" class=\"" . htmlspecialchars(implode(' ', $classes), ENT_QUOTES) . "\"></template>\n";
         }
 
         return $out;
