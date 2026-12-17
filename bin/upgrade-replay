@@ -123,7 +123,9 @@ pages="$(render "$html")"
 # presets' looks (getting-started/deploying.md, presets/hover.md, figma/updating.md), each with --dry-run and then as
 # the site runs it, inside the restore above: a version that ships another adds it here. Their output is kept in
 # <dump>.upgrade/, and the pages are rendered again after them into <dump>.pages.upgraded/, where each control over
-# media they gave a ring is held to the media ring's tokens, which this checkout's Compiler writes.
+# media they gave a ring is held to the media ring's tokens, which this checkout's Compiler writes. The ring looks they
+# print are held to its values too, on every control over media the site's components declare, so a preset no page
+# shows is judged as well.
 upgrade=(fields-library/presets/keyboard-looks fields-library/figma/keyboard-looks)
 commands="${dump%.sql.gz}.upgrade"
 rm -rf "$commands" && mkdir -p "$commands"
@@ -182,11 +184,35 @@ def controls(folder, page):
     except OSError:
         return None
     return parser.found
-media = {side: frozenset(t for t in tokens.split() if RING.match(t)) for side, _, tokens in (line.partition('\t') for line in e['rings_out'].splitlines()) if tokens}
+# The helper's lines (bin/upgrade-replay-media-ring.php): the media ring as tokens and as the commands' looks, the
+# controls over media the site's components declare, the stored presets, and those controls left with no ring.
+helper = [line.split('\t') for line in e['rings_out'].splitlines()]
+media = {f[1]: frozenset(t for t in f[2].split() if RING.match(t)) for f in helper if f[0] == 'ring' and len(f) == 3}
+values = {f[1]: dict(pair.split('=', 1) for pair in f[2].split()) for f in helper if f[0] == 'values' and len(f) == 3}
+declared = {}
+for f in helper:
+    if f[0] == 'media' and len(f) == 4:
+        declared.setdefault((f[1], f[2]), set()).add(f[3])
+stored = {f[1]: {'kind': (f[2], f[3]), 'preset': f'{f[2]}/{f[4]}'} for f in helper if f[0] == 'preset' and len(f) == 5}
+# Each command's real run, preset by preset: its header (its uid, what it does with it) and the looks it adds under it.
+HEADER = re.compile(r'^  \S+  “.*”  ([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})  (.*)$')
+LOOK = re.compile(r'^    \+ (\S+)  (\S+)  (\S+)  (\S+)$')
+listed, added = {}, {}
+for command in upgrade:
+    uid = None
+    for line in open(os.path.join(e['commands'], command.removeprefix('fields-library/').replace('/', '-') + '.txt'), errors='replace').read().splitlines():
+        if (header := HEADER.match(line)) is not None:
+            uid = header[1]
+            listed.setdefault(uid, {})[command.removeprefix('fields-library/')] = header[2].split('. ')[0]
+        elif uid in stored and (look := LOOK.match(line)) is not None and look[3] == 'focus' and look[1] in declared.get(stored[uid]['kind'], ()):
+            added.setdefault((command.removeprefix('fields-library/'), uid, look[1]), {})[look[2]] = look[4]
 rings = []
-if e['rings_exit'] != '0' or set(media) != {'outside', 'inside'}:
+if e['rings_exit'] != '0' or set(media) != {'outside', 'inside'} or set(values) != {'outside', 'inside'}:
     rings.append({'page': None, 'control': 'the media ring', 'before': None, 'after': tail(e['rings_out'], 4)})
 else:
+    for (command, uid, node), looks in sorted(added.items()):
+        if not any(all(ring.get(group) == value for group, value in looks.items()) for ring in values.values()):
+            rings.append({'page': None, 'control': f"{stored[uid]['preset']} › {node} ({command})", 'before': None, 'after': sorted(f'{group} focus {value}' for group, value in looks.items())})
     for page in sorted(os.listdir(e['html'])):
         before, after = controls(e['html'], page), controls(e['upgraded'], page)
         if after is None or len(before) != len(after):
@@ -195,6 +221,10 @@ else:
         for (control, was), (_, now) in zip(before, after):
             if now != was and now not in media.values():
                 rings.append({'page': page, 'control': control, 'before': sorted(was), 'after': sorted(now)})
+# The controls over media that hold no ring after the commands, each with what each command said of its preset: a
+# preset left for a rebuild, or one read as holding the media ring that holds none. A note, not a failure: what a site
+# does with them is the commands' to say.
+unringed = [{'preset': stored[f[1]]['preset'], 'node': f[2], 'commands': listed.get(f[1], {})} for f in helper if f[0] == 'unringed' and len(f) == 3 and f[1] in stored]
 # A link that points nowhere (a title read as a URL, an empty href) is a page that renders and is still broken.
 bad_links = {}
 for page in sorted(glob.glob(os.path.join(e['html'], '*.html'))):
@@ -222,7 +252,7 @@ report = {
     'checks': checks, 'ok': all(checks.values()),
     'missingMigrations': e['missing'].split(), 'pages': dict(part.split('=', 1) for part in e['pages'].split()), 'badLinks': bad_links,
     'up': tail(e['up_out']), 'diff': tail(e['diff_out'], 4), 'css': tail(e['css_out'], 4), 'plan': tail(e['plan_out'], 4), 'presets': tail(e['presets_out'], 6),
-    'upgrade': upgrade, 'upgradeSeconds': int(e['upgrade_seconds']), 'mediaRings': rings,
+    'upgrade': upgrade, 'upgradeSeconds': int(e['upgrade_seconds']), 'mediaRings': rings, 'mediaUnringed': unringed,
     'pagesUpgraded': dict(part.split('=', 1) for part in e['pages_upgraded'].split()),
 }
 open(sys.argv[1], 'w').write(json.dumps(report, indent=2, ensure_ascii=False) + '\n')
