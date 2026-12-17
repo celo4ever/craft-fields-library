@@ -81,11 +81,11 @@ itself. The site's tree always holds the seed's changes, so only its commit is c
 every day, so only their `fixtures/` tree is. Every report records the three (its config's metadata), and `specs-for
 --proof` holds them to the head's pins. A change that needs another site commit (a new shipped preset, which the
 fresh install takes from the site's `config/project`, 2026-11-26) or private fixtures on a notes branch moves the pin
-in its own pull request, beside its code: a harness change, proved by a full run. Its notes branch is fast-forwarded
-into the notes' `main` once it merges, so the pinned commit stays reachable from it. Take the checkouts to the pins
-with `git -C /path/to/fields-library-e2e checkout -- config fields-library src && git -C /path/to/fields-library-e2e
-checkout --detach <site>` and `git -C /path/to/fields-library-e2e/plugins/fields-library/docs/internal fetch && …
-checkout --detach <notes commit>`.
+in its own pull request, beside its code: a harness change, proved by a full run. Its notes branch lands on the
+notes' `main` once it merges, rebased onto it when the records moved meanwhile: the `fixtures/` tree, which is what
+is compared, stays the pinned one. Take the checkouts to the pins with `git -C /path/to/fields-library-e2e checkout
+-- config fields-library src && git -C /path/to/fields-library-e2e checkout --detach <site>` and `git -C
+/path/to/fields-library-e2e/plugins/fields-library/docs/internal fetch && … checkout --detach <notes commit>`.
 
 ## Setting up `fields-library-e2e` once
 
