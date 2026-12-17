@@ -101,10 +101,10 @@ final class HandOff
     // Pre:  $beforeTone and $ownTone are Background tones; $before and $own colours band() gives; $hex the Brand's
     //       colours, slug => '#rrggbb', with white and black; $inks BrandGrounds::colours() of the Brand
     // Post: returns the point of the travel, 0.01 to 0.99, from which the texts take $ownTone's inks instead of
-    //       $beforeTone's while the background blends from $before to $own (in gamma-encoded sRGB, each composited on
-    //       white, the page): the one whose worst step is the best, the nearer to the middle on a tie; 0.5 when a colour
-    //       is none the Brand draws. The band at the switch carries both tones' inks, the own leaving the one before's
-    //       there on the way down and the one before's coming back there on the way up.
+    //       $beforeTone's while the background blends from $before to $own as blend() draws it: the one whose worst step
+    //       is the best, the nearer to the middle on a tie; 0.5 when a colour is none the Brand draws. The band at the
+    //       switch carries both tones' inks, the own leaving the one before's there on the way down and the one before's
+    //       coming back there on the way up.
     public static function switchAt(string $beforeTone, string $before, string $ownTone, string $own, array $hex, array $inks): float
     {
         $bands = self::blend($beforeTone, $before, $ownTone, $own, $hex, $inks);
@@ -165,8 +165,8 @@ final class HandOff
 
     // Pre:  as switchAt()
     // Post: returns the background at each step of the travel, 0 to STEPS, as [r, g, b], each 0 to 1: $before blending
-    //       into $own in gamma-encoded sRGB, each drawn on white (the page); null when a colour is none the Brand draws or
-    //       a tone has no inks
+    //       into $own as a transition blends them, drawn on white (the page); null when a colour is none the Brand draws
+    //       or a tone has no inks
     private static function blend(string $beforeTone, string $before, string $ownTone, string $own, array $hex, array $inks): ?array
     {
         $from = self::rgba($before, $beforeTone, $hex, $inks);
@@ -174,11 +174,12 @@ final class HandOff
         if ($from === null || $to === null || !isset($inks[$beforeTone], $inks[$ownTone])) {
             return null;
         }
-        [$from, $to] = [self::over([1.0, 1.0, 1.0], $from), self::over([1.0, 1.0, 1.0], $to)];
+        // A colour at an alpha is a color-mix(), not a legacy colour, and a transition between colours not all legacy
+        // interpolates in Oklab (CSS Color 4); between legacy colours, in sRGB.
+        $oklab = preg_match(self::MIXED, $before) === 1 || preg_match(self::MIXED, $own) === 1;
         $bands = [];
         for ($step = 0; $step <= self::STEPS; $step++) {
-            $t = $step / self::STEPS;
-            $bands[$step] = [$from[0] + ($to[0] - $from[0]) * $t, $from[1] + ($to[1] - $from[1]) * $t, $from[2] + ($to[2] - $from[2]) * $t];
+            $bands[$step] = self::over([1.0, 1.0, 1.0], self::mix($from, $to, $step / self::STEPS, $oklab));
         }
 
         return $bands;
@@ -260,6 +261,57 @@ final class HandOff
         }
 
         return [...Contrast::rgb(strtolower($colour)), strlen($colour) === 9 ? hexdec(substr($colour, 7, 2)) / 255 : 1.0];
+    }
+
+    // Pre:  $from and $to are [r, g, b, alpha], each 0 to 1, gamma-encoded sRGB; $t 0 to 1
+    // Post: returns the colour $t of the way from $from to $to as a transition draws it, as [r, g, b, alpha]: each
+    //       premultiplied by its alpha, interpolated in Oklab when $oklab, else in sRGB
+    private static function mix(array $from, array $to, float $t, bool $oklab): array
+    {
+        [$start, $end] = $oklab ? [[...self::oklab($from), $from[3]], [...self::oklab($to), $to[3]]] : [$from, $to];
+        $alpha = $start[3] + ($end[3] - $start[3]) * $t;
+        if ($alpha <= 0.0) {
+            return [0.0, 0.0, 0.0, 0.0];
+        }
+        $mixed = array_map(static fn (int $i): float => ($start[$i] * $start[3] + ($end[$i] * $end[3] - $start[$i] * $start[3]) * $t) / $alpha, [0, 1, 2]);
+
+        return [...($oklab ? self::fromOklab($mixed) : $mixed), $alpha];
+    }
+
+    // Pre:  $rgb is [r, g, b, ...], each 0 to 1, gamma-encoded sRGB
+    // Post: returns it as Oklab [L, a, b]
+    private static function oklab(array $rgb): array
+    {
+        [$r, $g, $b] = array_map(static fn (float $c): float => $c <= 0.04045 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4, array_slice($rgb, 0, 3));
+        [$l, $m, $s] = array_map(static fn (float $v): float => $v <= 0.0 ? 0.0 : $v ** (1 / 3), [
+            0.4122214708 * $r + 0.5363325363 * $g + 0.0514459929 * $b,
+            0.2119034982 * $r + 0.6806995451 * $g + 0.1073969566 * $b,
+            0.0883024619 * $r + 0.2817188376 * $g + 0.6299787005 * $b,
+        ]);
+
+        return [
+            0.2104542553 * $l + 0.7936177850 * $m - 0.0040720468 * $s,
+            1.9779984951 * $l - 2.4285922050 * $m + 0.4505937099 * $s,
+            0.0259040371 * $l + 0.7827717662 * $m - 0.8086757660 * $s,
+        ];
+    }
+
+    // Pre:  $lab is Oklab [L, a, b]
+    // Post: returns it as [r, g, b], each 0 to 1, gamma-encoded sRGB, clipped to its gamut
+    private static function fromOklab(array $lab): array
+    {
+        [$L, $a, $b] = $lab;
+        [$l, $m, $s] = array_map(static fn (float $v): float => $v ** 3, [
+            $L + 0.3963377774 * $a + 0.2158037573 * $b,
+            $L - 0.1055613458 * $a - 0.0638541728 * $b,
+            $L - 0.0894841775 * $a - 1.2914855480 * $b,
+        ]);
+
+        return array_map(static fn (float $c): float => max(0.0, min(1.0, $c <= 0.0031308 ? 12.92 * $c : 1.055 * $c ** (1 / 2.4) - 0.055)), [
+            4.0767416621 * $l - 3.3077115913 * $m + 0.2309699292 * $s,
+            -1.2684380046 * $l + 2.6097574011 * $m - 0.3413193965 * $s,
+            -0.0041960863 * $l - 0.7034186147 * $m + 1.7076147010 * $s,
+        ]);
     }
 
     // Pre:  $under is [r, g, b]; $over [r, g, b, alpha], each 0 to 1

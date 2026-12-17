@@ -148,6 +148,20 @@ it('meets the band at the switch in both tones\' inks: the Section\'s own on the
     }
 });
 
+it('blends as a transition does: in sRGB between legacy colours, in Oklab when either band is at an alpha', function () {
+    [$registry, $hex, $inks] = fl_ho_brand();
+    $dark = HandOff::band(['bgColor' => 'neutral-900', 'ground' => 'dark'], false, $registry)['colours']['base'];
+    $mist = HandOff::band(['bgColor' => 'white/75', 'ground' => 'page'], false, $registry)['colours']['base'];
+    // Read in Chromium 159 with the transitions seeked at each ms, the texts switching at 0.53 of the way, to the
+    // browser's 8-bit colour (#369 3A's browser check): the page into dark, both legacy colours, mixes in sRGB; white at
+    // 75 %, a color-mix(), into dark mixes in Oklab, lighter midway, so the body reads less there and the title more.
+    $page = HandOff::leastContrast('page', 'transparent', 'dark', $dark, $hex, $inks, 0.53);
+    $veiled = HandOff::leastContrast('page', $mist, 'dark', $dark, $hex, $inks, 0.53);
+
+    expect($page['ink-strong'])->toEqualWithDelta(3.0697, 0.01)->and($page['ink-body'])->toEqualWithDelta(2.4973, 0.01)
+        ->and($veiled['ink-strong'])->toEqualWithDelta(3.3077, 0.01)->and($veiled['ink-body'])->toEqualWithDelta(2.3177, 0.01);
+});
+
 it('writes the tone before, and the band and switch per width only where they change; none unless both bands are solid colours', function () {
     [$registry] = fl_ho_brand();
     $breakpoints = array_column($registry->breakpoints(), 'key');
