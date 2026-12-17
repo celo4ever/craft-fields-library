@@ -175,9 +175,12 @@ The owner chose, from the premium catalogue's demo, a Section that takes over in
 - `--fl-hand-switch[-bp]` is the switch point.
 
 **The switch point:**
-- **Mixing:** `HandOff::switchAt()` mixes the two backgrounds in gamma-encoded sRGB, each composited on white (the page the library's page inks are designed on), at 101 steps. That is the space the browsers interpolate the Brand's hex colours in.
+- **Mixing:** `HandOff::switchAt()` mixes the two backgrounds as the transition does, at 101 steps, each premultiplied by its alpha and drawn on white (the page the library's page inks are designed on).
+  - Between legacy colours (the Brand's hex colours, `white`, `black`, `transparent`) it mixes in gamma-encoded sRGB.
+  - When either band is at an alpha it mixes in Oklab, because that band is a `color-mix()` (Tailwind's class and `--fl-before-bg` alike), and CSS Color 4 interpolates colours that are not all legacy in Oklab. White at 75 % into the dark Section is lighter midway in Oklab, so its body text reads 2.32:1 at worst, where an sRGB mix would say 2.50.
+  - Chromium 159 and WebKit 27.2 mix such a band in Oklab. Firefox 159 mixes it in sRGB, its `color-mix()` computing to `color(srgb …)`, so there it reads as the sRGB mix does. With the switch derived on Oklab, white at 75 % into the dark Section reads its title at 2.84:1 at worst in Firefox, under 3:1 for 7 ms, against 3.06 in the other two. At rest every engine shows the same colours.
 - **Reading:** at each step it reads every text ink's WCAG contrast over its need: 3:1 for `ink-strong` and `ink`, a title's; 4.5:1 for the others.
-- **Choosing:** it takes the point whose worst moment is the best (prefix and suffix minima), the one nearer the middle on a tie, and 0.5 where a colour is none the Brand draws.
+- **Choosing:** it takes the point whose worst moment is the best (prefix and suffix minima), the one nearer the middle on a tie, and 0.5 where a colour is none the Brand draws. The band at the switch carries both tones' inks: the Section's own take over there on the way down, and the inks before come back there on the way up.
 - `HandOff::leastContrast()` gives each ink's least contrast over the change at a point, which is the contrast report's prediction.
 
 **The runtime** (`hand-off.js`, `HOOKS.md` §22):
@@ -199,7 +202,8 @@ The owner chose, from the premium catalogue's demo, a Section that takes over in
 - a line or a duration of the preset's own;
 - a hand-off from a picture, a video or a gradient;
 - a colour an inner element paints;
-- the next Section's draft colours in the editor: a draft render redraws the stage and its mirrors, so the Section after the edited one shows the colours before the edit until the page reloads.
+- the next Section's draft colours in the editor: a draft render redraws the stage and its mirrors, so the Section after the edited one shows the colours before the edit until the page reloads;
+- a page of another colour: the switch is derived with transparent and alpha bands drawn on white, since the Brand has no page colour (the site's body paints it).
 
 ## The standard's numbers (B5b, 2026-12-15)
 
