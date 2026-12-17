@@ -84,11 +84,12 @@ it('has db.sh\'s restore write back Project Config\'s files, then the Brand\'s s
     ]);
 });
 
-it('has H-focus measure a ring\'s cut with Verify\'s cutIn(), and read no overflow of its own', function () {
+it('has H-focus measure a ring\'s cut with Verify\'s cutIn() and its contrast with ringContrast(), and read no overflow of its own', function () {
     $source = (string) file_get_contents(__DIR__ . '/e2e/specs/H-focus.spec.ts');
 
-    expect($source)->toContain("import { cutIn } from '../../../resources/figma/fidelity.js';")
+    expect($source)->toContain("import { RING_CONTRAST, cutIn, ringContrast } from '../../../resources/figma/fidelity.js';")
         ->and($source)->toContain('page.evaluate(cutIn, ')
+        ->and($source)->toContain('ringContrast({ focused: ')
         ->and($source)->not->toMatch('/\.overflow[XY]?\b/');
 });
 
