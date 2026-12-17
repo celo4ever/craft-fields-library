@@ -248,13 +248,15 @@ const GROUNDS: Ground[] = [
   { name: 'forest', at: [1200, 576] },
 ];
 // The square around each photo point whose luminance the grounds' figures hold for. Under a control whose shot is
-// wider, the square is magnified to cover the shot, bilinearly: each pixel a blend of the square's, inside its
-// luminance range, so the figures hold under any control.
+// wider, the square is magnified to cover the shot, bilinearly: each pixel a blend of the square's, and the magnified
+// square's luminance range is read against the square's own (within PHOTO_DRIFT, a blend's rounding), so the figures
+// hold under any control.
 const PHOTO_WINDOW = 96;
+const PHOTO_DRIFT = 0.005;
 // The shots reach this far past a control's box: past its outside ring and the measure's band (RING_CONTRAST.bandPx).
 const RING_MARGIN = 12;
 // How far, on any channel, a pixel of the band around a control moves between the white and the black ground for that
-// ground to be seen there, and how far from white or black a seen pixel may be before the picture reads as veiled.
+// ground to be seen there, and how far from white or black a moving pixel may be before it counts toward a veil.
 const SEEN_LEVELS = 8;
 // The single-ink rings the media ring replaced, drawn on a control while it has the keyboard focus, and the grounds
 // each reads under 3:1 on: the measure tells them from the media ring there, or its passes would prove nothing. A ring
@@ -430,15 +432,17 @@ function bandSamples(white: Shot, black: Shot, box: ShotBox): Record<string, Arr
 /**
  * @pre samples come from bandSamples().
  * @post Returns whether the ground swapped in is seen around the element: on some side, most samples move by more than
- *       SEEN_LEVELS on a channel between the white and the black ground; and whether it is veiled there: a seen sample
- *       on the white ground is not white, or on the black ground not black, within SEEN_LEVELS (a mask's fade, an
- *       overlay's tint).
+ *       SEEN_LEVELS on a channel between the white and the black ground; and whether it is veiled there: on some seen
+ *       side, most moving samples are not white on the white ground, or not black on the black ground, within
+ *       SEEN_LEVELS (a mask's fade, an overlay's tint), so an edge's antialiasing or a stray pixel does not veil it.
  */
 function seenAround(samples: Record<string, Array<[number[], number[]]>>): { seen: boolean; veiled: boolean } {
   const moves = ([white, black]: [number[], number[]]) => white.some((v, i) => Math.abs(v - black[i]) > SEEN_LEVELS);
-  const seenSides = Object.values(samples).filter((side) => side.length > 0 && side.filter(moves).length * 2 > side.length);
-  const veiled = seenSides.some((side) => side.filter(moves).some(([white, black]) => white.some((v) => v < 255 - SEEN_LEVELS) || black.some((v) => v > SEEN_LEVELS)));
-  return { seen: seenSides.length > 0, veiled };
+  const off = ([white, black]: [number[], number[]]) => white.some((v) => v < 255 - SEEN_LEVELS) || black.some((v) => v > SEEN_LEVELS);
+  const seenSides = Object.values(samples)
+    .filter((side) => side.filter(moves).length * 2 > side.length)
+    .map((side) => side.filter(moves));
+  return { seen: seenSides.length > 0, veiled: seenSides.some((moving) => moving.filter(off).length * 2 > moving.length) };
 }
 
 /**
@@ -455,9 +459,10 @@ function seenAround(samples: Record<string, Array<[number[], number[]]>>): { see
  *       (movedBetween()), null when none does, and its reread ringContrast()'s with that second shot at rest, which
  *       flips() holds to the first (a backdrop that moves would read as a ring), the two shots attached to the test
  *       when either says so; visible whether the script's focus matched :focus-visible; window whether the photo's
- *       measured square, magnified to the shot, covers it; fill whether a calibration ring drawn against the element
- *       reads 3:1 against its fill beside it in the focused shot, at the middle of every side; veiled whether the
- *       ground is seen veiled around it (seenAround()), so a ground swapped in shows only in part, or tinted. A picture
+ *       measured square, magnified to the shot, covers it within its luminance range; fill whether a calibration ring
+ *       drawn against the element reads 3:1 against its fill beside it in the focused shot, at the middle of every
+ *       side; veiled whether the ground is seen veiled around it (seenAround()), so a ground swapped in shows only in
+ *       part, or tinted. A picture
  *       found under the ring that the shots at rest on the white and the black ground do not see around the element (a
  *       card that paints its own ground in front of it) makes it one with no picture under it: one read, on what it
  *       sits on, from the white ground's shot. The element is centred on the screen first; a side whose band runs past
@@ -570,7 +575,7 @@ async function ringsOnGrounds(page: Page, decoder: Page, photo: string, calibrat
   const reads: RingRead[] = [];
   // The own ring's shots at rest on each ground, which tell whether the ground is seen around the element.
   const rests = new Map<string, { shot: Shot; box: ShotBox }>();
-  // The side of the photo's square, magnified to the shot, under the element.
+  // The side of the photo's square, magnified to the shot, under the element: 0 where its luminance left the square's.
   let cover = PHOTO_WINDOW;
   // Whether the ground is seen veiled around the element (seenAround()).
   let veiled = false;
@@ -581,13 +586,24 @@ async function ringsOnGrounds(page: Page, decoder: Page, photo: string, calibrat
     // the ring, within 4 px of the control's edge on either side, makes the control one over a picture, for every
     // ground alike.
     const swapped = await control.evaluate(
-      async (el, { colour, at: point, photo, margin, squareSide, first }) => {
+      async (el, { colour, at: point, photo, margin, squareSide, drift, first }) => {
         const r = el.getBoundingClientRect();
         // A photo ground is its measured square around the point, magnified to cover the shot: drawn bilinearly from a
-        // copy of the square alone, every pixel a blend of the square's own, within their luminance range.
+        // copy of the square alone, every pixel a blend of the square's own, its luminance range read against theirs.
         let src = photo;
         let at = point;
         let side = squareSide;
+        let held = true;
+        const range = (canvas: HTMLCanvasElement) => {
+          const d = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data;
+          const linear = (v: number) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
+          let [low, high] = [1, 0];
+          for (let i = 0; i < d.length; i += 4) {
+            const l = 0.2126 * linear(d[i]) + 0.7152 * linear(d[i + 1]) + 0.0722 * linear(d[i + 2]);
+            [low, high] = [Math.min(low, l), Math.max(high, l)];
+          }
+          return [low, high];
+        };
         if (colour !== undefined) {
           src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="${colour}"/></svg>`)}`;
         } else if (point !== undefined) {
@@ -605,6 +621,8 @@ async function ringsOnGrounds(page: Page, decoder: Page, photo: string, calibrat
           g.imageSmoothingEnabled = true;
           g.imageSmoothingQuality = 'low';
           g.drawImage(square, 0, 0, side, side);
+          const [[low, high], [mlow, mhigh]] = [range(square), range(magnified)];
+          held = mlow >= low - drift && mhigh <= high + drift;
           src = magnified.toDataURL();
           at = [side / 2, side / 2];
         }
@@ -645,7 +663,7 @@ async function ringsOnGrounds(page: Page, decoder: Page, photo: string, calibrat
           } finally {
             reach.remove();
           }
-          if (!under) return { over: false, side };
+          if (!under) return { over: false, side, held };
           found.forEach((m) => m.setAttribute('data-fl-h-focus-under', ''));
         }
         const c = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
@@ -677,15 +695,15 @@ async function ringsOnGrounds(page: Page, decoder: Page, photo: string, calibrat
           g.style.setProperty('object-fit', at === undefined ? 'cover' : 'none', 'important');
           g.style.setProperty('object-position', position, 'important');
         }
-        return { over: true, side };
+        return { over: true, side, held };
       },
-      { colour: ground.colour, at: ground.at, photo, margin: RING_MARGIN, squareSide: PHOTO_WINDOW, first: ground === GROUNDS[0] },
+      { colour: ground.colour, at: ground.at, photo, margin: RING_MARGIN, squareSide: PHOTO_WINDOW, drift: PHOTO_DRIFT, first: ground === GROUNDS[0] },
     );
     if (!swapped.over) {
       reads.push(await shoot(null, 'own'));
       break;
     }
-    cover = swapped.side;
+    cover = swapped.held ? swapped.side : 0;
     reads.push(await shoot(ground, 'own'));
     // A picture lies under the ring where the ground swapped into it is seen around the element, which the first two
     // grounds, white and black, tell. One the page covers there (a card's own fill in front of it) leaves the element
@@ -725,7 +743,7 @@ function mediaFaults(where: string, reads: RingRead[], known: string | null = nu
     if (read.moved !== null) out.push(`${at}: two shots at rest differ, at x ${read.moved.x.join('–')} and y ${read.moved.y.join('–')} of the ${read.moved.width}×${read.moved.height} px shot`);
     const flipped = flips(read.contrast, read.reread);
     if (flipped.length > 0) out.push(`${at}: two shots at rest read differently: ${flipped.map((side) => `${side} ${read.contrast.sides[side]} with the first, ${read.reread.sides[side]} with the second`).join('; ')}`);
-    if (!read.window) out.push(`${at}: the photo's measured ${PHOTO_WINDOW} px square, magnified, does not cover the shot`);
+    if (!read.window) out.push(`${at}: the photo's measured ${PHOTO_WINDOW} px square, magnified, does not cover the shot or leaves its luminance range`);
     if (read.ring === 'own' && read.contrast.ok !== true && !(known !== null && failing(read) === known)) out.push(`${at}: the ring does not hold (${sides})${read.over ? '' : ', with no picture under it'}`);
     if (read.ring !== 'own' && read.over && (fails?.[read.ring] ?? CALIBRATION[read.ring].fails).includes(read.ground) && !read.fill && read.contrast.ok !== false) out.push(`${at}: holds (${sides}), where it must fail`);
     return out;
