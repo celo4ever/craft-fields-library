@@ -16,23 +16,26 @@ final class BrandMotionReport
     public const FORMAT = 'fields-library-brand-motion@1';
 
     // The standard's token name of each BrandTiming key: the Brand's stored camelCase keys never reach the report.
-    private const TOKENS = ['fast' => 'fast', 'base' => 'base', 'slow' => 'slow', 'easeOut' => 'ease-out', 'easeInOut' => 'ease-in-out', 'stagger' => 'stagger', 'staggerSpan' => 'stagger-span'];
+    private const TOKENS = ['fast' => 'fast', 'base' => 'base', 'slow' => 'slow', 'page' => 'page', 'easeOut' => 'ease-out', 'easeInOut' => 'ease-in-out', 'stagger' => 'stagger', 'staggerSpan' => 'stagger-span'];
 
     // What each moving piece does when the visitor asks for reduced motion, as the code does it: transitions and the
     // hover animations compile under motion-safe: (Compiler, effects.php), a motion's class plays only under
     // no-preference (BrandMotions::css()), a loop video, a marquee and a scene start paused with their pause control
     // pressed (video.js, marquee.js, animation.js, Snippet::CAPSULE_CSS), a carousel never rotates by itself and steps
-    // without scrolling (carousel.js), and an anchor jumps (scroll.js).
+    // without scrolling (carousel.js), an anchor jumps (scroll.js), and the page transitions are written under
+    // no-preference only (BrandCss::PAGE_TRANSITION).
     private const REDUCED = [
         'transitions' => 'none', 'motions' => 'none', 'hoverAnimations' => 'none', 'loops' => 'paused',
         'marquees' => 'paused', 'scenes' => 'paused', 'carousels' => 'stopped', 'anchorScroll' => 'jump',
+        'pageTransitions' => 'none',
     ];
 
     // Pre:  $model is a Brand model (BrandModel::fromConfig()); $plugin is the plugin's version
     // Post: returns the report: format, plugin, timing (token => {ms or curve, variable, set: the site's Brand sets it}),
     //       staggerSteps, motions (each {slug, name, class, source: library, changed or own, duration {ms, token},
     //       easing {curve, token}, iterations: an int or 'infinite', totalMs: duration × iterations, null for
-    //       infinite}) and reducedMotion
+    //       infinite}), pageTransitions ({on: the Brand turns them on, duration {ms, token}, easing {curve, token}}) and
+    //       reducedMotion
     public static function of(array $model, string $plugin): array
     {
         $timing = BrandTiming::read($model['timing'] ?? null);
@@ -66,6 +69,11 @@ final class BrandMotionReport
             'timing' => $tokens,
             'staggerSteps' => BrandTiming::STAGGER_STEPS,
             'motions' => $motions,
+            'pageTransitions' => [
+                'on' => ($model['pageTransition'] ?? false) === true,
+                'duration' => ['ms' => $timing['page'], 'token' => self::TOKENS['page']],
+                'easing' => ['curve' => $timing['easeOut'], 'token' => self::TOKENS['easeOut']],
+            ],
             'reducedMotion' => self::REDUCED,
         ];
     }

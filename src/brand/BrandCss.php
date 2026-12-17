@@ -21,11 +21,29 @@ final class BrandCss
     // reference to a file (the site build resolves a url() on the build host).
     private const UNSAFE_VALUE = '/[;{}<>\\\\]|url\(|image-set\(/i';
 
+    // A crossfade between the site's pages, at the page duration and the ease out, where the browser offers
+    // cross-document View Transitions; a browser without them navigates as before. Only with motion: a visitor who asks
+    // for reduced motion gets no transition at all (the motion standard's §5).
+    public const PAGE_TRANSITION = <<<'CSS'
+        @media (prefers-reduced-motion: no-preference) {
+          @view-transition {
+            navigation: auto;
+          }
+
+          ::view-transition-group(root),
+          ::view-transition-old(root),
+          ::view-transition-new(root) {
+            animation-duration: var(--fl-duration-page);
+            animation-timing-function: var(--fl-ease-out);
+          }
+        }
+        CSS;
+
     // Pre:  $model is a Brand model; $fontFile maps an asset uid to ['url' => string, 'filename' => string]
     //       or null when the asset is unknown (null: no uploaded font is resolved)
     // Post: returns the site build's input (_fl-brand.css): rootCss() with, after the text styles' media queries, the
-    //       text styles' utilities (TextStyles::utilities()), ending with a newline. Throws \InvalidArgumentException as
-    //       rootCss() does
+    //       text styles' utilities (TextStyles::utilities()), and last, when the Brand turns them on, the page
+    //       transitions (PAGE_TRANSITION), ending with a newline. Throws \InvalidArgumentException as rootCss() does
     public static function build(array $model, ?\Closure $fontFile = null): string
     {
         return self::css($model, $fontFile, true);
@@ -76,6 +94,10 @@ final class BrandCss
         }
         $blocks[] = ['brand text marks: one class each, on the words an editor marks (docs/figma/TEXT-MARKS.md)', BrandMarks::css($model)];
         $blocks[] = ['brand motions: their keyframes and one class each, which a preset\'s Motion gives an element (docs/specs/MOTION.md)', BrandMotions::css($model, $utilities)];
+        // Only the site's own pages cross-fade: rootCss() styles pages that are no site page (the docs previews, Verify).
+        if ($utilities && ($model['pageTransition'] ?? false) === true) {
+            $blocks[] = ['page transitions: a crossfade between the site\'s pages where the browser offers it (docs/specs/MOTION.md)', self::PAGE_TRANSITION];
+        }
         foreach ($blocks as [$comment, $css]) {
             if ($css !== '') {
                 array_push($lines, '', "/* {$comment} */", $css);

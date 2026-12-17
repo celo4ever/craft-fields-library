@@ -33,7 +33,7 @@ function fl_dn_ms(string $cell): ?int
 }
 
 it('states the Brand timing a site starts with, every token once', function () {
-    $keys = ['Fast' => 'fast', 'Base' => 'base', 'Slow' => 'slow', 'Ease out' => 'easeOut', 'Ease in and out' => 'easeInOut', 'Stagger' => 'stagger', 'Stagger span' => 'staggerSpan'];
+    $keys = ['Fast' => 'fast', 'Base' => 'base', 'Slow' => 'slow', 'Page' => 'page', 'Ease out' => 'easeOut', 'Ease in and out' => 'easeInOut', 'Stagger' => 'stagger', 'Stagger span' => 'staggerSpan'];
     $stated = [];
     foreach (fl_dn_table("The plugin's default timing") as [$token, $default]) {
         $key = $keys[$token] ?? $token;

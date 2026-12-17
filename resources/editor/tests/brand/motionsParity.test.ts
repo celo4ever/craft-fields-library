@@ -21,7 +21,7 @@ describe('parseKeyframes', () => {
 
 describe('a motion that follows the Brand\'s timing', () => {
   const rise = { slug: 'rise', name: 'Rise', keyframes: [{ at: ['from'], declarations: [['opacity', '0']] as Array<[string, string]> }], duration: 'slow' as const, easing: 'brand-out', iterations: '1' };
-  const timing: BrandTiming = { fast: 120, base: 200, slow: 450, easeOut: 'cubic-bezier(0.2, 0, 0, 1)', easeInOut: 'ease-in-out', stagger: 60, staggerSpan: 400 };
+  const timing: BrandTiming = { fast: 120, base: 200, slow: 450, page: 300, easeOut: 'cubic-bezier(0.2, 0, 0, 1)', easeInOut: 'ease-in-out', stagger: 60, staggerSpan: 400 };
 
   it('writes the token\'s variable, as PHP BrandMotions::css() does (BrandMotionsTest)', () => {
     expect(motionsCss({ motions: [rise] } as unknown as BrandModel)).toContain('animation: fl-motion-rise var(--fl-motion-duration, var(--fl-duration-slow)) var(--fl-motion-ease, var(--fl-ease-out)) calc(var(--fl-motion-delay, 0ms) + min(var(--fl-motion-index, 0) * var(--fl-motion-step, 0ms), var(--fl-stagger-span, 400ms)))');

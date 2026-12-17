@@ -16,6 +16,7 @@ The durations and curves a site moves at. A site's Brand can change each one (th
 | Fast | 120 ms | 100–150 ms | a hover or a press |
 | Base | 220 ms | 200–300 ms | a change of state: a tab, a menu, a disclosure or a popup opening |
 | Slow | 450 ms | 300–500 ms | what appears: an entrance or an attention motion |
+| Page | 300 ms | 250–400 ms | a page transition, when the site's Brand turns them on: the page opened fading in over the one left |
 | Ease out | `cubic-bezier(0.22, 1, 0.36, 1)` | the same curve to 2 decimals | what appears or answers a person: a hover, a press, a popup opening |
 | Ease in and out | `cubic-bezier(0.65, 0, 0.35, 1)` | the same curve to 2 decimals | what moves from one place to another and stays: a tab, a menu, a disclosure |
 | Stagger | 60 ms | 50, 60 or 80 ms | the delay between a list's items |

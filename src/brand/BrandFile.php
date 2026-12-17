@@ -56,7 +56,7 @@ final class BrandFile
     // Pre:  $current and $next are Brand models
     // Post: returns what loading $next over $current changes, a line per part that differs, in the Brand page's
     //       order: the colour groups (each named, with its CSS name, on/off and whose stops changed), the gradient, the
-    //       Background tones, the
+    //       Background tones, the timing, the page transitions, the
     //       fonts, the text styles, the text marks (each named, with its CSS name), the motions (each named, with its CSS
     //       name), the spacing, the layout, the radius
     //       and the Figma file the Brand was loaded from (the file, and whether its foundations changed); [] when nothing
@@ -89,6 +89,9 @@ final class BrandFile
         }
         if (BrandTiming::read($current['timing'] ?? null) != BrandTiming::read($next['timing'] ?? null)) {
             $lines[] = 'Timing';
+        }
+        if (($current['pageTransition'] ?? false) !== ($next['pageTransition'] ?? false)) {
+            $lines[] = 'Page transitions';
         }
         foreach (['fonts' => ['Fonts', 'family'], 'textStyles' => ['Text styles', 'name']] as $list => [$label, $nameKey]) {
             $was = array_column($current[$list], null, 'slug');
