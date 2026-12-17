@@ -4,7 +4,8 @@
 # is exactly what that database stored) and, with --site, puts the site's own files of that commit on disk (its
 # packages and Brand files, templates, migrations and generated CSS: a plugin upgrade leaves them as they were). Then
 # it runs `craft up`, checks what came out, runs the upgrade commands a site runs after it (the keyboard looks', each
-# with --dry-run and then for real) and restores the site whatever happens: its snapshot, then those paths from HEAD.
+# with --dry-run, then for real, then dry once more) and restores the site whatever happens: its snapshot, then those
+# paths from HEAD.
 # The result is <dump>.json beside the dump, with the pages it rendered in <dump>.pages/, those it rendered again
 # after the upgrade commands in <dump>.pages.upgraded/ and the commands' output in <dump>.upgrade/; the exit code is
 # 1 when a check failed.
@@ -137,6 +138,14 @@ for command in "${upgrade[@]}"; do
   ddev craft "$command" --interactive=0 >"$file.txt" 2>&1; real=$?
   upgrade_exits="$upgrade_exits $command=$dry,$real"
 done
+# Each command once more, dry, in the same order, after all ran for real: on a site that has run them they find nothing
+# left to do, or they would write on every deploy and their dry run would no longer say what a site has left.
+again_exits=""
+for command in "${upgrade[@]}"; do
+  file="${command#fields-library/}"; file="$commands/${file//\//-}"
+  ddev craft "$command" --dry-run --interactive=0 >"$file.again.txt" 2>&1
+  again_exits="$again_exits $command=$?"
+done
 upgraded="${dump%.sql.gz}.pages.upgraded"
 pages_upgraded="$(render "$upgraded")"
 rings_out="$(ddev exec php "/var/www/html/${plugin#"$site"/}/bin/upgrade-replay-media-ring.php" 2>&1)"; rings_exit=$?
@@ -146,7 +155,7 @@ upgrade_seconds=$(( $(date +%s) - upgrade_started ))
 plugin_sha="$(git -C "$plugin" rev-parse HEAD)"
 plugin_dirty="$(git -C "$plugin" status --porcelain --untracked-files=no)"
 export plugin_sha plugin_dirty declared html name="$(basename "$dump" .sql.gz)" commit from to craft_from craft_to up_exit seconds missing diff_out css_exit css_out plan_exit plan_out presets_exit presets_out pages up_out
-export commands upgrade_exits upgraded pages_upgraded rings_out rings_exit upgrade_seconds
+export commands upgrade_exits again_exits upgraded pages_upgraded rings_out rings_exit upgrade_seconds
 python3 - "$report" <<'PY'
 import glob, json, os, re, sys
 from html.parser import HTMLParser
@@ -162,6 +171,13 @@ for word in e['upgrade_exits'].split():
     if dry and dry[-1].strip() == 'dry run: nothing written':
         dry = dry[:-1]
     upgrade[command] = {'dryExit': int(dry_exit), 'exit': int(real_exit), 'same': dry == real, 'summary': (tail('\n'.join(real), 1) or [''])[0].strip()}
+# Each command's second dry run: a look it still gives (+), or a ring it still replaces or moves (~), is work the first
+# runs left; a ring a preset keeps (=) and the totals are not.
+for word in e['again_exits'].split():
+    command, again_exit = word.split('=', 1)
+    lines = [line for line in open(os.path.join(e['commands'], command.removeprefix('fields-library/').replace('/', '-') + '.again.txt'), errors='replace').read().splitlines() if line.strip() and line.strip() != 'dry run: nothing written']
+    left = [line.strip() for line in lines if re.match(r'^    [+~] ', line)]
+    upgrade[command]['again'] = {'exit': int(again_exit), 'left': len(left), 'lines': left[:12], 'summary': lines[-1].strip() if lines else ''}
 # The controls the runtime drives over a picture, a video or a scene, as each page draws them, with their ring: the
 # focus-visible outline, shadow and ring tokens of their classes.
 CONTROLS = ('data-fl-video-pause', 'data-fl-video-play', 'data-fl-carousel-control', 'data-fl-animation-control')
@@ -249,6 +265,7 @@ checks = {
     'every link points somewhere': bad_links == {},
     'the upgrade commands run cleanly (' + ', '.join(c.removeprefix('fields-library/') for c in upgrade) + ')': all(u['dryExit'] == 0 and u['exit'] == 0 for u in upgrade.values()),
     'a dry run lists what the run does': all(u['same'] for u in upgrade.values()),
+    'a second run finds nothing left to do': all(u['again']['exit'] == 0 and u['again']['left'] == 0 for u in upgrade.values()),
     'a control over media gets only the media ring': rings == [],
     'pages render after the upgrade commands': all(part.endswith('=ok') for part in e['pages_upgraded'].split()),
 }
