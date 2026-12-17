@@ -127,7 +127,7 @@ const FL_SC_HEADINGS = ['h1', 'h2', 'h3', 'h4'];
 // The motion standard's state rows (its part 2): each role's transition, its Brand duration and curve, and its duration
 // while closing where it closes faster.
 const FL_SC_TIMING_ROLES = [
-    // a hover, focus or press look: a button, a link, a control, a box's own hover
+    // a hover, focus or press look: a button, a link, a control, a box's own hover, the cursor label a hover shows
     'hover' => ['fast', 'brand-out', null],
     // a card's picture on the card's hover
     'picture' => ['base', 'brand-out', null],
@@ -162,7 +162,7 @@ const FL_SC_TIMING = [
         'link' => 'hover', 'dropdownPanel' => 'header', 'nav' => 'header',
     ],
     'pricing' => ['switchButton' => 'tab'],
-    'section' => ['close' => 'hover', 'panel' => 'dialog', 'popup' => 'dialog', 'section' => 'header'],
+    'section' => ['close' => 'hover', 'cursorLabel' => 'hover', 'panel' => 'dialog', 'popup' => 'dialog', 'section' => 'header'],
     'tabs' => ['headerButton' => 'tab', 'headerIcon' => 'disclosure', 'media.animation.pause' => 'hover', 'panel' => 'panel', 'tab' => 'tab'],
     'testimonials' => ['marquee.pause' => 'hover'],
     'timeline' => ['media.animation.pause' => 'hover'],

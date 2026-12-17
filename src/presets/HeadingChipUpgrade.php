@@ -15,7 +15,8 @@ namespace celo4ever\fieldslibrary\presets;
  */
 final class HeadingChipUpgrade
 {
-    // The components whose every variant's heading (node 'heading') holds a chip from 2.17.0.
+    // The components whose every variant's heading (node 'heading') holds a chip from 2.17.0. The Section's cursor label,
+    // a variant without a heading, came after 2.17.0, so no preset of it is old enough to meet this upgrade.
     public const COMPONENTS = ['brands', 'carousel', 'columns', 'content', 'cta', 'entries', 'faqs', 'feature', 'hero', 'hero-carousel', 'pricing', 'section', 'tabs', 'testimonials'];
 
     public const ICON = ['style' => ['imageWidth' => '3.5', 'imageHeight' => '3.5']];

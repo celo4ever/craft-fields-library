@@ -81,6 +81,19 @@ The dark Section now shows the light Section's background and text colours until
 - **One standout motion:** the change of colour is the Section's standout motion. Give the Section's other elements only quiet motions.
 - **Browsers:** in Chrome and Edge 85, Safari 16.4 and Firefox 128, the texts switch at the moment both read best. In an older browser, they switch as the background starts to change.
 
+## A cursor label
+
+A cursor label is a small label, «Drag», that follows the mouse pointer over a carousel, so a visitor sees they can drag the slides. Two steps turn it on:
+
+1. **Place the label once.** In **Library · Popups**, add a Section and choose the **Cursor label** preset. That Section draws the label on every page, in its preset's look: white on your Brand's primary colour, round, 12 px from the pointer. Edit that preset to change it.
+2. **Give a carousel the label.** In the preset editor, open a **Carousel** or **Hero carousel** preset, select its **Viewport**, and in **Motion**, set **Cursor label** to **Drag**.
+
+The label shows only for a mouse or a trackpad, never on a touch screen, and never for a visitor who asks for reduced motion. It stays away from the slides' texts, buttons and links and from the carousel's arrows and dots, and the system's own pointer stays.
+
+- **Its words:** «Drag» is the plugin's. To show it in another language, translate it in your site's `translations/<language>/fields-library.php`, as `'Drag' => 'Arrastrar'`.
+- **Where:** a carousel's viewport only, where a drag anywhere moves the slides. Give a Section one at most: it is the Section's one standout motion.
+- **Browsers:** Chrome and Edge 104, Safari 14.1 and Firefox 72. An older browser shows no label.
+
 ## Motion on hover
 
 The **Motion** setting also takes a hover value. In the Hover tab, under **Activates on**, choose **The item** and give the card's title **Wiggle**. The title then wiggles while the visitor's pointer is anywhere on its card, as [Hover](hover.md) explains for other hover values.
@@ -103,6 +116,6 @@ A strip has a pause control, and it stops under the pointer, with focus inside i
 
 ## Motion and accessibility
 
-A visitor whose system asks for reduced motion sees no motion at all. Elements that would have waited to play When in view show at once, so nothing stays hidden, a parallax picture stands still, and a Section whose colours come from the Section before changes them at once.
+A visitor whose system asks for reduced motion sees no motion at all. Elements that would have waited to play When in view show at once, so nothing stays hidden, a parallax picture stands still, a Section whose colours come from the Section before changes them at once, and no cursor label shows.
 
 The library's loops stop within five seconds. **Repeats: Forever** keeps an element moving, and WCAG asks for a way to pause anything that moves for more than five seconds beside other content. So keep **Forever** for a hover look, which stops when the pointer leaves, or for a block with its own pause control.

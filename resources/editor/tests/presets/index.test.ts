@@ -168,9 +168,9 @@ describe('index (E86, E87)', () => {
     const categories = [...root.querySelectorAll<HTMLElement>('[data-category]')].map((el) => el.dataset.category);
     expect(categories).toEqual(['modules', 'sections', 'globals', 'styles']);
     expect($(root, '[data-category="modules"] [data-fl-category-count]').textContent?.trim()).toBe(String(boot.components.filter((c) => c.category === 'modules').length));
-    // The Section's popups are an entry of their own, and of its category's count.
-    expect($(root, '[data-fl-index-count]').textContent?.trim()).toBe(`${boot.components.length + 1} components`);
-    expect($(root, '[data-category="sections"] [data-fl-category-count]').textContent?.trim()).toBe('2');
+    // The Section's layers, its popups and its cursor label, are entries of their own, and of its category's count.
+    expect($(root, '[data-fl-index-count]').textContent?.trim()).toBe(`${boot.components.length + 2} components`);
+    expect($(root, '[data-category="sections"] [data-fl-category-count]').textContent?.trim()).toBe('3');
     const heroCard = $(root, '[data-component="hero"]');
     expect($(heroCard, '[data-fl-skeleton]').dataset.flSkeleton).toBe('hero');
     expect($(heroCard, '[data-link="grid"]').getAttribute('href')).toBe(`${URLS.presets}/hero`);
@@ -198,8 +198,8 @@ describe('index (E86, E87)', () => {
   it('finds components by name or handle as you type, says how many of all it shows, and when none matches', async () => {
     const hero = presetsOf('hero')[0]!;
     const boot = listingBoot(null, {}, [reviewFor(hero, 'open')]);
-    // The Section's popups are an entry of their own.
-    const total = boot.components.length + 1;
+    // The Section's layers, its popups and its cursor label, are entries of their own.
+    const total = boot.components.length + 2;
     const root = await mountPage(boot);
     const shown = (): string[] => [...root.querySelectorAll<HTMLElement>('[data-component]')].map((el) => el.dataset.component!);
     const search = $(root, 'input[data-field="search"]');
@@ -316,12 +316,14 @@ describe('grid (E88–E92)', () => {
     expect(root.querySelector(`[data-preset="${unused!.handle}"] [data-badge="usage"]`)).toBeNull();
   });
 
-  it('gives a layer variant a card of its own after its component on the index, opening its grid (popups)', async () => {
+  it('gives a layer variant a card of its own after its component on the index, opening its grid (popups, the cursor label)', async () => {
     const root = await mountPage(listingBoot(null));
     const cards = [...root.querySelectorAll<HTMLElement>('[data-category="sections"] [data-component]')];
-    expect(cards.map((card) => [card.dataset.component, card.dataset.variant ?? null])).toEqual([['section', null], ['section', 'popup']]);
+    expect(cards.map((card) => [card.dataset.component, card.dataset.variant ?? null])).toEqual([['section', null], ['section', 'popup'], ['section', 'cursor']]);
     expect(cards[1]?.querySelector<HTMLAnchorElement>('[data-link="grid"]')?.textContent).toBe('Popup');
     expect(cards[1]?.querySelector<HTMLAnchorElement>('[data-link="grid"]')?.getAttribute('href')).toBe(`${URLS.presets}/section?variant=popup`);
+    expect(cards[2]?.querySelector<HTMLAnchorElement>('[data-link="grid"]')?.textContent).toBe('Cursor label');
+    expect(cards[2]?.querySelector<HTMLAnchorElement>('[data-link="grid"]')?.getAttribute('href')).toBe(`${URLS.presets}/section?variant=cursor`);
   });
 
   it('searches and filters by review, starting from the review query', async () => {

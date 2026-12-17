@@ -308,7 +308,8 @@ $profiles['carousel:dot'] = ['bgColor', 'opacity', 'imageWidth', 'imageHeight', 
 // flip and its opacity; the universal groups place it and set its layer. No other element takes a shape.
 $profiles['section:divider'] = ['shape', 'shapeRepeat', 'bgColor', 'opacity', 'imageHeight', 'scaleX', 'scaleY'];
 
-// A carousel's viewport, which the visitor drags: a box, which also takes the pressed look (its cursor while dragging).
-$profiles['carousel:viewport'] = $profiles['tag:div'];
+// A carousel's viewport, which the visitor drags: a box, which also takes the pressed look (its cursor while dragging),
+// and the label a mouse pointer shows over it (cursorLabel).
+$profiles['carousel:viewport'] = [...$profiles['tag:div'], 'cursorLabel'];
 
 return $profiles;

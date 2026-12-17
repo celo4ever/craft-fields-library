@@ -49,7 +49,7 @@ function fl_rd_engine_without(string $hidden): RenderEngine
 }
 
 describe('preview of every preset', function () {
-    it('renders the 90 presets in preview mode without errors', function () {
+    it('renders the 91 presets in preview mode without errors', function () {
         $h = RenderHarness::make();
         $presets = ShippedPresetSource::shipped()->all();
         $templates = [];
@@ -67,7 +67,7 @@ describe('preview of every preset', function () {
             $templates[$context['template']] = true;
         }
 
-        expect(count($presets))->toBe(90)
+        expect(count($presets))->toBe(91)
             ->and($templates)->not->toHaveKey(RenderEngine::FALLBACK_TEMPLATE);
         foreach ($presets as $preset) {
             expect($templates)->toHaveKey(RenderEngine::templateName($preset->component, $preset->variant));

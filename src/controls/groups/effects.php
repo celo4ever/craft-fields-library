@@ -938,6 +938,29 @@ return [
             ['value' => 'on', 'class' => 'fl-hand-off'],
         ],
     ],
+    // A label the page's cursor layer shows by a mouse pointer over the element (docs/specs/MOTION.md, #369 4A), saying
+    // what a drag there does. Offered on a carousel's viewport alone, where a drag anywhere moves the slides; fl.attrs
+    // writes the hook the runtime reads (HOOKS.md §22), so its class is a marker with no rule of its own (CssVerifier).
+    'cursorLabel' => [
+        'label'       => 'Cursor label',
+        'section'     => 'motion',
+        'widget'      => 'pills',
+        'responsive'  => false,
+        'ranges'      => false,
+        'states'      => [],
+        'appearance'  => false,
+        'universal'   => false,
+        'boxModel'    => null,
+        'match'       => '^fl-cursor-drag$',
+        'visibleWhen' => null,
+        'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
+        'custom'      => null,
+        'values'      => [
+            ['value' => 'drag', 'class' => 'fl-cursor-drag'],
+        ],
+    ],
     // When a block's animated scene plays (docs/specs/ANIMATIONS.md): always (unset), while the pointer or the focus is on
     // its box, or on its item. Offered on an animation's capsule alone (ImageFragment); the runtime reads the hook
     // fl.attrs writes from it (HOOKS.md §20), so its classes are markers with no rule of their own (CssVerifier).

@@ -362,6 +362,11 @@
                 "label": "Cursor",
                 "widget": "pills"
             },
+            "cursorLabel": {
+                "help": "While a mouse is over it, and not over a text, a form field or a control, the page's Cursor label shows this label by the pointer, in the look of its preset (a Section on a Cursor label preset in Library · Popups). Not on a touch screen, nor with reduced motion; the system cursor stays.",
+                "label": "Cursor label",
+                "widget": "pills"
+            },
             "fadeLeft": {
                 "custom": {
                     "kind": "length",
@@ -3817,6 +3822,11 @@
                 },
                 "text": {
                     "label": "Text"
+                }
+            },
+            "cursorLabel": {
+                "drag": {
+                    "label": "Drag"
                 }
             },
             "fadeLeft": {
@@ -24577,6 +24587,29 @@
                 {
                     "class": "cursor-grabbing",
                     "value": "grabbing"
+                }
+            ],
+            "visibleWhen": null,
+            "widget": "pills"
+        },
+        "cursorLabel": {
+            "aliases": {},
+            "animates": null,
+            "animatesIn": null,
+            "appearance": false,
+            "boxModel": null,
+            "custom": null,
+            "label": "Cursor label",
+            "match": "^fl-cursor-drag$",
+            "ranges": false,
+            "responsive": false,
+            "section": "motion",
+            "states": [],
+            "universal": false,
+            "values": [
+                {
+                    "class": "fl-cursor-drag",
+                    "value": "drag"
                 }
             ],
             "visibleWhen": null,
@@ -46673,7 +46706,7 @@
             "widget": "pills"
         }
     },
-    "hash": "da007136ac8a30454791d07d0234c85d1850d1e6",
+    "hash": "7f15ec0098d0693ef1a35fc4fa99a2f7e7e6cba9",
     "order": [
         "textStyle",
         "textSize",
@@ -46838,6 +46871,7 @@
         "motion",
         "motionTrigger",
         "handOff",
+        "cursorLabel",
         "sceneTrigger",
         "motionDuration",
         "motionDelay",
@@ -47108,7 +47142,8 @@
             "fxDistance",
             "fxGap",
             "fxDuration",
-            "fxEase"
+            "fxEase",
+            "cursorLabel"
         ],
         "form:box": [
             "textStyle",

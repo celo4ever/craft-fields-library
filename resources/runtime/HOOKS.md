@@ -769,3 +769,34 @@ CSS cannot read another element's colours, so the renderer names them (`render\H
   - Without the runtime, or without an IntersectionObserver, no Section carries `data-fl-hand` and each shows its own
     colours. Under reduced motion the change at the middle is instant.
 - Running `init` again sets up only new Sections.
+
+## 22. cursor (a cursor label)
+
+A carousel viewport's **Cursor label** (the group `cursorLabel`, plugin `docs/specs/MOTION.md`) names a label the page's
+cursor layer shows by a mouse pointer over it, saying what a drag there does. The layer is a Section on a **Cursor
+label** preset (the Section's `cursor` variant), placed once in Library · Popups; its look is that preset's.
+
+- **Owner:** `fl.attrs()`, on a node whose preset sets the group (`NodeClasses::cursorLabel()`), with its marker class
+  `fl-cursor-drag`, and the Section's `cursor` template for the layer.
+- **`data-fl-cursor`** on that node: the label's name, `drag`.
+- **`data-fl-cursor-layer`** on the layer's root, **`data-fl-cursor-label`** on its label, which carries each label's
+  text, translated by the template, as **`data-fl-cursor-text-<name>`** (`data-fl-cursor-text-drag`). The runtime holds
+  no text of its own.
+- **Set by the runtime** (`resources/runtime/cursor.js`), at most once a frame, while a mouse is over a node with
+  `data-fl-cursor` and not over a text, a form field or a control inside it (`p`, `h1`–`h6`, `li`, `blockquote`,
+  `figcaption`, `label`, `input`, `select`, `textarea`, `button`, `a`, an editable element):
+  - **`--fl-cursor-x`** and **`--fl-cursor-y`**, inline on the layer: the pointer's place in the viewport, in px;
+  - the label's text, from its `data-fl-cursor-text-<name>`;
+  - **`data-fl-open`** on the layer and on its label, removed when the pointer leaves the node, the page or its mouse
+    use.
+  - Never under `prefers-reduced-motion: reduce`, nor on a device that does not match `(hover: hover) and (pointer:
+    fine)`, nor for a touch or a pen. A scroll reads again what lies under a still pointer.
+  - In a browser without the `translate` property, which could not move the layer, nothing is bound.
+  - A layer with `data-fl-pinned` (the editor's preview, which renders it shown) is left alone.
+- **CSS the runtime relies on** (`resources/css/motion.css`):
+  - `[data-fl-cursor-layer]` stands at `translate: var(--fl-cursor-x) var(--fl-cursor-y)`;
+  - while it carries `data-fl-open`, and the visitor has not asked for reduced motion, it follows over
+    `--fl-duration-fast`, `--fl-ease-out`; closed, it moves at once, so it opens where the pointer is.
+  - The preset places the layer (fixed at the top left, letting every click through) and fades the label (its Closed
+    look).
+- Without the runtime, or without a layer on the page, nothing shows; the system cursor is never changed.

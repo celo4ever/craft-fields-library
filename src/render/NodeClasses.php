@@ -239,6 +239,16 @@ final class NodeClasses
     }
 
     // Pre:  none
+    // Post: returns the label the page's cursor layer shows by a mouse pointer over node $id (its Cursor label,
+    //       docs/specs/MOTION.md): 'drag'; null when it shows none
+    public function cursorLabel(string $id): ?string
+    {
+        $label = $this->settings['nodes'][$id]['style']['cursorLabel'] ?? null;
+
+        return $label === 'drag' ? $label : null;
+    }
+
+    // Pre:  none
     // Post: returns when node $id's animated scene plays (its Animation plays, sceneTrigger, docs/specs/ANIMATIONS.md):
     //       'hover', while the pointer or the focus is on its box, or 'item', on its item; null when it always plays
     public function sceneTrigger(string $id): ?string

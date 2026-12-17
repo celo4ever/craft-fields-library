@@ -3025,6 +3025,29 @@
                 "visibleWhen": null,
                 "widget": "pills"
             },
+            "cursorLabel": {
+                "aliases": {},
+                "animates": null,
+                "animatesIn": null,
+                "appearance": false,
+                "boxModel": null,
+                "custom": null,
+                "label": "Cursor label",
+                "match": "^fl-cursor-drag$",
+                "ranges": false,
+                "responsive": false,
+                "section": "motion",
+                "states": [],
+                "universal": false,
+                "values": [
+                    {
+                        "class": "fl-cursor-drag",
+                        "value": "drag"
+                    }
+                ],
+                "visibleWhen": null,
+                "widget": "pills"
+            },
             "fadeLeft": {
                 "aliases": {},
                 "animates": null,
@@ -25116,7 +25139,7 @@
                 "widget": "pills"
             }
         },
-        "hash": "da007136ac8a30454791d07d0234c85d1850d1e6",
+        "hash": "7f15ec0098d0693ef1a35fc4fa99a2f7e7e6cba9",
         "order": [
             "textStyle",
             "textSize",
@@ -25281,6 +25304,7 @@
             "motion",
             "motionTrigger",
             "handOff",
+            "cursorLabel",
             "sceneTrigger",
             "motionDuration",
             "motionDelay",
@@ -25551,7 +25575,8 @@
                 "fxDistance",
                 "fxGap",
                 "fxDuration",
-                "fxEase"
+                "fxEase",
+                "cursorLabel"
             ],
             "form:box": [
                 "textStyle",
@@ -67579,6 +67604,15 @@
                 }
             },
             "expected": "fl-hand-off"
+        },
+        {
+            "name": "cursorLabel=drag@base",
+            "node": {
+                "style": {
+                    "cursorLabel": "drag"
+                }
+            },
+            "expected": "fl-cursor-drag"
         },
         {
             "name": "sceneTrigger=hover@base",
