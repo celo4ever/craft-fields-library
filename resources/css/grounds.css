@@ -70,3 +70,109 @@
 }
 
 @source inline("fl-ground-{page,tinted,dark,brand}");
+
+/* A Section whose colours come from the Section before (#369 3A, render\HandOff, docs/specs/MOTION.md): its ink tokens
+   switch from that Section's tone to its own at a delay within the change (resources/css/motion.css), so they are
+   registered colours a transition can time, and the tone before, which the renderer names, gives the inks it starts
+   with. */
+@property --fl-ink-strong {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: black;
+}
+
+@property --fl-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: black;
+}
+
+@property --fl-ink-body {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: black;
+}
+
+@property --fl-ink-soft {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: black;
+}
+
+@property --fl-ink-muted {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: black;
+}
+
+@property --fl-ink-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: black;
+}
+
+@property --fl-ink-accent-strong {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: black;
+}
+
+@property --fl-ink-surface {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --fl-ink-surface-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+.fl-hand-off[data-fl-before="page"] {
+  --fl-before-ink-strong: var(--fl-ground-page-ink-strong);
+  --fl-before-ink: var(--fl-ground-page-ink);
+  --fl-before-ink-body: var(--fl-ground-page-ink-body);
+  --fl-before-ink-soft: var(--fl-ground-page-ink-soft);
+  --fl-before-ink-muted: var(--fl-ground-page-ink-muted);
+  --fl-before-ink-accent: var(--fl-ground-page-ink-accent);
+  --fl-before-ink-accent-strong: var(--fl-ground-page-ink-accent-strong);
+  --fl-before-ink-surface: var(--fl-ground-page-ink-surface);
+  --fl-before-ink-surface-accent: var(--fl-ground-page-ink-surface-accent);
+}
+
+.fl-hand-off[data-fl-before="tinted"] {
+  --fl-before-ink-strong: var(--fl-ground-tinted-ink-strong);
+  --fl-before-ink: var(--fl-ground-tinted-ink);
+  --fl-before-ink-body: var(--fl-ground-tinted-ink-body);
+  --fl-before-ink-soft: var(--fl-ground-tinted-ink-soft);
+  --fl-before-ink-muted: var(--fl-ground-tinted-ink-muted);
+  --fl-before-ink-accent: var(--fl-ground-tinted-ink-accent);
+  --fl-before-ink-accent-strong: var(--fl-ground-tinted-ink-accent-strong);
+  --fl-before-ink-surface: var(--fl-ground-tinted-ink-surface);
+  --fl-before-ink-surface-accent: var(--fl-ground-tinted-ink-surface-accent);
+}
+
+.fl-hand-off[data-fl-before="dark"] {
+  --fl-before-ink-strong: var(--fl-ground-dark-ink-strong);
+  --fl-before-ink: var(--fl-ground-dark-ink);
+  --fl-before-ink-body: var(--fl-ground-dark-ink-body);
+  --fl-before-ink-soft: var(--fl-ground-dark-ink-soft);
+  --fl-before-ink-muted: var(--fl-ground-dark-ink-muted);
+  --fl-before-ink-accent: var(--fl-ground-dark-ink-accent);
+  --fl-before-ink-accent-strong: var(--fl-ground-dark-ink-accent-strong);
+  --fl-before-ink-surface: var(--fl-ground-dark-ink-surface);
+  --fl-before-ink-surface-accent: var(--fl-ground-dark-ink-surface-accent);
+}
+
+.fl-hand-off[data-fl-before="brand"] {
+  --fl-before-ink-strong: var(--fl-ground-brand-ink-strong);
+  --fl-before-ink: var(--fl-ground-brand-ink);
+  --fl-before-ink-body: var(--fl-ground-brand-ink-body);
+  --fl-before-ink-soft: var(--fl-ground-brand-ink-soft);
+  --fl-before-ink-muted: var(--fl-ground-brand-ink-muted);
+  --fl-before-ink-accent: var(--fl-ground-brand-ink-accent);
+  --fl-before-ink-accent-strong: var(--fl-ground-brand-ink-accent-strong);
+  --fl-before-ink-surface: var(--fl-ground-brand-ink-surface);
+  --fl-before-ink-surface-accent: var(--fl-ground-brand-ink-surface-accent);
+}

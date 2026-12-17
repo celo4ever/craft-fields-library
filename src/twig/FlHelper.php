@@ -354,6 +354,12 @@ final class FlHelper
         $static = isset($attrs['class']) ? (string) $attrs['class'] : '';
         $class = HtmlAttributes::classes($compiled, $static);
         $style = HtmlAttributes::style($node ? $c->bgStyle($id) : '', isset($attrs['style']) ? (string) $attrs['style'] : '');
+        // A Section whose colours come from the Section before: the band it starts from, which the renderer carries
+        // (render\HandOff, docs/specs/MOTION.md).
+        $handOff = $node && $c->handsOff((string) $id) ? $this->engine()->handOff($c, (string) $id) : null;
+        if ($handOff !== null) {
+            $style = HtmlAttributes::style($style, $handOff['style']);
+        }
 
         $map = [];
         if (!array_key_exists('class', $attrs)) {
@@ -382,6 +388,9 @@ final class FlHelper
         // A sticky element's hook, which the runtime marks while it sticks (resources/runtime/HOOKS.md §15).
         if ($node && $c->isSticky((string) $id)) {
             $map['data-fl-sticky'] = true;
+        }
+        if ($handOff !== null) {
+            $map['data-fl-before'] = $handOff['data-fl-before'];
         }
         // An element whose motion plays once it scrolls into view, which the runtime marks then (HOOKS.md §19).
         if ($node && $c->playsInView((string) $id)) {
