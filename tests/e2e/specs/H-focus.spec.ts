@@ -293,6 +293,10 @@ const VEILED: Record<string, { fails: Record<string, string[]>; cause: string }>
     fails: { 'the old #1199ff ring': ['grey', 'old blue', 'sky'], 'the accent ring': ['black'] },
     cause: "the strip fades its logos toward its end (its wrapper's right fade), where its pause sits: only black, swapped in, still darkens the logos beside it enough to fail the accent ring",
   },
+  'hero-carousel/cinematic › button': {
+    fails: { 'the old #1199ff ring': ['white'], 'the accent ring': ['white', 'grey', 'old blue', 'sky', 'forest'] },
+    cause: "its overlay tints the slides under the content: white, swapped in, reads grey there, where both rings fail; every other ground reads darker, where the old ring holds and the accent ring fails but on black",
+  },
 };
 // Each component's samples that take a video: its picture slot's and its background's.
 const MEDIA_SAMPLES: Record<string, string[]> = {
@@ -1016,8 +1020,9 @@ test('every media control of every shipped preset draws a ring that holds on any
 });
 
 // The styled controls with a picture under their ring in the shipped presets when Focus over an image shipped, each
-// button after the first included: the count a walk that reaches them gives.
-const STYLED_OVER_PICTURES = 0;
+// button after the first included: the count a walk that reaches them gives, 21 in Chromium on the fixture site on
+// 2026-12-18 at 5034946 (content/card's button, on its card's white, has none seen under it).
+const STYLED_OVER_PICTURES = 21;
 
 /**
  * @pre manifests are that plugin's exported manifests; nodesOf picks a preset's nodes (mediaNodes(), styledNodes()).
