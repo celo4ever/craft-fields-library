@@ -83,6 +83,15 @@ function fl_irg_media(): array
 }
 
 /**
+ * @pre $id is a control over a video with no ring.
+ * @post Returns the looks figma/keyboard-looks lists for it as it gives it the outside media ring, one per value.
+ */
+function fl_irg_given(string $id): array
+{
+    return array_map(static fn (string $group, string $value): array => ['+', $id, $group, 'focus', $value], array_keys(Registry::MEDIA_RING['outside']), Registry::MEDIA_RING['outside']);
+}
+
+/**
  * @pre $preset is fl_irg_preset()'s.
  * @post Stores it as presets/import brings in an import's preset, as imported.
  */
@@ -244,14 +253,18 @@ it('gives the media ring to a picture slot\'s video pause that holds no ring in 
     $expected['nodes'][fl_pkg_slot_pause()] = fl_pkg_slot_preset()['settings']['nodes'][fl_pkg_slot_pause()];
 
     expect(array_column($run['items'], 'status'))->toBe([ImportRings::REPLACES])
-        ->and($run['items'][0]['looks'])->toBe([['+', fl_pkg_slot_pause()]])
+        ->and($run['items'][0]['looks'])->toBe(fl_irg_given(fl_pkg_slot_pause()))
         // The ring a build of this version stores there, and nothing else changed.
         ->and($after->settings)->toEqual($expected)
         ->and($after->isModified())->toBeTrue()
         ->and($after->shippedHash)->toBe($mine->shippedHash)
         ->and(ImportRings::lines($run['items']))->toBe([
             '  home-code/default  “Default”  ' . $mine->uid . '  gives 1 control(s) the media ring:',
-            '    + ' . fl_pkg_slot_pause() . '  had no ring',
+            '    + ' . fl_pkg_slot_pause() . '  outlineStyle  focus  solid',
+            '    + ' . fl_pkg_slot_pause() . '  outlineWidth  focus  medium',
+            '    + ' . fl_pkg_slot_pause() . '  outlineInset  focus  out-medium',
+            '    + ' . fl_pkg_slot_pause() . '  outlineColor  focus  black',
+            '    + ' . fl_pkg_slot_pause() . '  boxShadow  focus  0px_0px_0px_2px_#ffffff',
             '  1 import takes the media ring, 0 have it, 0 to rebuild',
         ]);
 });
@@ -264,7 +277,7 @@ it('gives the media ring to a control over a video that holds no ring in an impo
 
     expect($after->source)->toBe(Preset::SOURCE_IMPORT)
         ->and(array_column($run['items'], 'status'))->toBe([ImportRings::REPLACES])
-        ->and($run['items'][0]['looks'])->toBe([['+', fl_pkg_slot_pause()]])
+        ->and($run['items'][0]['looks'])->toBe(fl_irg_given(fl_pkg_slot_pause()))
         ->and($after->settings)->toEqual(fl_pkg_slot_preset()['settings']);
 });
 

@@ -115,7 +115,7 @@ It runs the commands below, which you can also run yourself. First see what woul
 php craft fields-library/figma/keyboard-looks --dry-run
 ```
 
-After the button and link styles, it lists each imported component with a video, then a line for each ring it would replace, such as `~ video.video.pause  replaces the Brand's ring solid medium out-medium ink-accent`, and a line with `+` for each control with no ring, which takes the media ring. A line with `=` is a control whose ring you changed: it keeps your ring. Nothing else of the preset changes, and a preset you never edited stays as imported, so importing its design again still updates it.
+After the button and link styles, it lists each imported component with a video, then a line for each ring it would replace, such as `~ video.video.pause  replaces the Brand's ring solid medium out-medium ink-accent`, and a line with `+` for each value of the media ring it would give a control that has no ring. A line with `=` is a control whose ring you changed: it keeps your ring. Nothing else of the preset changes, and a preset you never edited stays as imported, so importing its design again still updates it.
 
 A component built before this version may not say which of its controls sit on a video, or its presets may give them no ring at all. The command then lists it as `left as it is` and gives the two commands that rebuild it from what it imported, without reading Figma again:
 

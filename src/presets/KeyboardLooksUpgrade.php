@@ -151,8 +151,9 @@ final class KeyboardLooksUpgrade
     //       (Registry::MEDIA_RING_NAMES) that a style preset does not dress: in place of the ACCENT_RINGS ring it holds
     //       exactly under Focus, on that ring's side, or the declared one where it holds no ring (ringless()), looks];
     //       nothing else is added or removed. looks lists, node by node in the variant's order, ['~', node, the old
-    //       ring's values] for a replaced ring, ['+', node] for a ring given where there was none and ['=', node] for a
-    //       node whose own ring is neither (figma/keyboard-looks on an import, ImportRings)
+    //       ring's values] for a replaced ring, ['+', node, group, 'focus', value] for each value of a ring given where
+    //       there was none and ['=', node] for a node whose own ring is neither (figma/keyboard-looks on an import,
+    //       ImportRings)
     public static function mediaRings(Registry $registry, ComponentDefinition $definition, string $variant, array $settings): array
     {
         $looks = [];
@@ -174,8 +175,8 @@ final class KeyboardLooksUpgrade
                 }
                 $settings['nodes'][$id]['style'] = $style;
             } elseif (!self::ringed($registry, $style, 'focus')) {
-                $looks[] = ['+', $id];
                 foreach (Registry::MEDIA_RING[Registry::MEDIA_RING_NAMES[$node['initial']['focusRing']]] as $group => $value) {
+                    $looks[] = ['+', $id, $group, 'focus', $value];
                     $style[$group] = ['focus' => $value] + self::map($style[$group] ?? null);
                 }
                 $settings['nodes'][$id]['style'] = $style;
