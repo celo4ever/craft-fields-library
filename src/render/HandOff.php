@@ -103,7 +103,8 @@ final class HandOff
     // Post: returns the point of the travel, 0.01 to 0.99, from which the texts take $ownTone's inks instead of
     //       $beforeTone's while the background blends from $before to $own (in gamma-encoded sRGB, each composited on
     //       white, the page): the one whose worst step is the best, the nearer to the middle on a tie; 0.5 when a colour
-    //       is none the Brand draws
+    //       is none the Brand draws. The band at the switch carries both tones' inks, the own leaving the one before's
+    //       there on the way down and the one before's coming back there on the way up.
     public static function switchAt(string $beforeTone, string $before, string $ownTone, string $own, array $hex, array $inks): float
     {
         $bands = self::blend($beforeTone, $before, $ownTone, $own, $hex, $inks);
@@ -127,7 +128,7 @@ final class HandOff
         $best = self::STEPS / 2;
         $bestWorst = -INF;
         for ($switch = 1; $switch < self::STEPS; $switch++) {
-            $worst = min($worstBefore[$switch - 1], $worstOwn[$switch]);
+            $worst = min($worstBefore[$switch], $worstOwn[$switch]);
             if ($worst > $bestWorst + 1e-9 || (abs($worst - $bestWorst) <= 1e-9 && abs($switch - self::STEPS / 2) < abs($best - self::STEPS / 2))) {
                 [$best, $bestWorst] = [$switch, $worst];
             }
@@ -137,21 +138,24 @@ final class HandOff
     }
 
     // Pre:  as switchAt(); $switch a point of the travel, 0 to 1
-    // Post: returns text ink => the least contrast it has on the blended background over the travel, the texts switching
-    //       from $beforeTone's inks to $ownTone's at $switch; [] when a colour is none the Brand draws
+    // Post: returns text ink => the least contrast it has on the blended background over the travel, both ways, the texts
+    //       switching from $beforeTone's inks to $ownTone's at $switch, where the band carries both; [] when a colour is
+    //       none the Brand draws
     public static function leastContrast(string $beforeTone, string $before, string $ownTone, string $own, array $hex, array $inks, float $switch): array
     {
         $bands = self::blend($beforeTone, $before, $ownTone, $own, $hex, $inks);
         if ($bands === null) {
             return [];
         }
+        $at = (int) round($switch * self::STEPS);
         $least = [];
         foreach ($bands as $step => $band) {
-            $tone = $step < (int) round($switch * self::STEPS) ? $beforeTone : $ownTone;
-            foreach (array_keys(self::TEXT_INKS) as $ink) {
-                $ratio = self::contrast($band, $inks[$tone][$ink] ?? null);
-                if ($ratio !== null) {
-                    $least[$ink] = min($least[$ink] ?? INF, $ratio);
+            foreach ($step === $at ? [$beforeTone, $ownTone] : [$step < $at ? $beforeTone : $ownTone] as $tone) {
+                foreach (array_keys(self::TEXT_INKS) as $ink) {
+                    $ratio = self::contrast($band, $inks[$tone][$ink] ?? null);
+                    if ($ratio !== null) {
+                        $least[$ink] = min($least[$ink] ?? INF, $ratio);
+                    }
                 }
             }
         }
