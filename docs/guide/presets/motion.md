@@ -69,6 +69,7 @@ A Section can take over from the Section before it in that Section's colours, an
 The dark Section now shows the light Section's background and text colours until its top crosses the middle of the screen. Then its background changes to its own over 300 ms, the Brand's **Page** duration on its [Timing](../brand/motion.md) card, and its texts switch to theirs at the moment both read best on the changing background. Scrolling back up changes it back.
 
 - **What it reads:** each Section's own **Background color** and **Background tone**, set on the Section itself. A colour an element inside the Section paints isn't handed on.
+- **A white page:** the switch is derived on a white page, so a Section with no background colour or a translucent one is read as drawn on white.
 - **What shows its own colours at once:**
   - a Section whose own background is a picture, a video or a gradient;
   - a Section after one of those, or after a block that isn't a Section;
