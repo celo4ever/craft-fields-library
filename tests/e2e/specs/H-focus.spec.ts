@@ -298,6 +298,14 @@ const VEILED: Record<string, { fails: Record<string, string[]>; cause: string }>
     cause: "its overlay tints the slides under the content: white, swapped in, reads grey there, where both rings fail; every other ground reads darker, where the old ring holds and the accent ring fails but on black",
   },
 };
+// A pause control its own work puts where no picture is seen, and the cause: the page draws something opaque over its
+// picture there, so no ground swapped in shows around it. The test passes its having no picture under it alone, its
+// ring judged on what it sits on, and fails once a picture is seen there, so the entry cannot outlive it.
+const OFF_PICTURE: Record<string, string> = {
+  'section/band-slant › bgVideo.pause': "the band's bottom divider, a white slant drawn over the background video, covers the corner where the pause sits; the pause is to move above the divider, onto the video",
+};
+// Every recorded control, each of which a test reaches.
+const RECORDED = [...Object.keys(KNOWN), ...Object.keys(VEILED), ...Object.keys(OFF_PICTURE)];
 // Each component's samples that take a video: its picture slot's and its background's.
 const MEDIA_SAMPLES: Record<string, string[]> = {
   content: ['visual', 'background'],
@@ -996,8 +1004,12 @@ test('every media control of every shipped preset draws a ring that holds on any
         test.info().annotations.push({ type: 'known', description: `${name} › ${id}: the ${known.side} side on every ground: ${known.cause}` });
       }
       // A video's pause control sits in the box of the picture it pauses: with no picture under its ring, the search
-      // missed that picture, and the grounds were never swapped in.
-      if (id.endsWith('.pause') && reads.some((read) => !read.over)) found.push(`${name} › ${id}: no picture under it to swap`);
+      // missed that picture, and the grounds were never swapped in, unless its own work covers the picture there.
+      const off = OFF_PICTURE[`${name} › ${id}`];
+      const bare = reads.some((read) => !read.over);
+      if (id.endsWith('.pause') && bare && off === undefined) found.push(`${name} › ${id}: no picture under it to swap`);
+      if (off !== undefined && !bare) found.push(`${name} › ${id}: a picture is seen under it: take it out of OFF_PICTURE`);
+      if (off !== undefined && bare) test.info().annotations.push({ type: 'known', description: `${name} › ${id}: no picture under it: ${off}` });
       measured.add(`${preset.component} ${id}`);
       reached.add(`${name} › ${id}`);
       const own = reads.filter((read) => read.ring === 'own');
@@ -1006,11 +1018,12 @@ test('every media control of every shipped preset draws a ring that holds on any
   }
   await test.info().attach('ring shares', { body: JSON.stringify(shares), contentType: 'application/json' });
   expect(found).toEqual([]);
-  // A known fault, or a veiled picture, is read where it is recorded, or its entry would pass unread.
+  // A known fault, a veiled picture, or a pause off its picture is read where it is recorded, or its entry would pass
+  // unread.
   expect(recordedFor(manifests, mediaNodes).filter((where) => !reached.has(where))).toEqual([]);
   // Every entry is a media control's or a styled control's, which the test below reads: none outlives its control.
   const recorded = [...recordedFor(manifests, mediaNodes), ...recordedFor(manifests, styledNodes)];
-  expect([...Object.keys(KNOWN), ...Object.keys(VEILED)].filter((where) => !recorded.includes(where))).toEqual([]);
+  expect(RECORDED.filter((where) => !recorded.includes(where))).toEqual([]);
   // Each component with a video or carousel control had one measured, and each kind of control was calibrated over a
   // picture: a measure that never ran passes nothing.
   const kinds = [...new Set(presets.filter((p) => mediaNodes(p, manifests).some((id) => !id.endsWith('animation.pause'))).map((p) => p.component))].sort();
@@ -1026,12 +1039,12 @@ const STYLED_OVER_PICTURES = 21;
 
 /**
  * @pre manifests are that plugin's exported manifests; nodesOf picks a preset's nodes (mediaNodes(), styledNodes()).
- * @post Returns the KNOWN and VEILED entries whose control is one of the nodes nodesOf picks: the entries a test over
+ * @post Returns the RECORDED entries whose control is one of the nodes nodesOf picks: the entries a test over
  *       those nodes must reach.
  */
 function recordedFor(manifests: Manifests, nodesOf: (preset: Shipped, manifests: Manifests) => string[]): string[] {
   const presets = new Map(shipped().map((p) => [`${p.component}/${p.handle}`, p]));
-  return [...Object.keys(KNOWN), ...Object.keys(VEILED)].filter((where) => {
+  return RECORDED.filter((where) => {
     const [name, id] = where.split(' › ');
     const preset = presets.get(name);
     return preset !== undefined && nodesOf(preset, manifests).includes(id.replace(/#\d+$/, ''));
