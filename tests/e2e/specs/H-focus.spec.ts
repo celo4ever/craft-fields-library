@@ -266,11 +266,15 @@ const CALIBRATION: Record<string, { css: string; fails: string[] }> = {
 // What a control whose ring no picture lies under (a carousel's dots below its slides) is judged on, once: no ground
 // is swapped in, and its ring holds on what it sits on.
 const UNDER_RING = 'what it sits on';
-// A known fault, its own work, with the one side its ring fails on, on every ground. content/image-right puts its
-// picture's video pause control at the corner its background video's sits in, and that control, drawn above the
-// background's layer, covers the left side of the background's control and of its ring. The test passes that side's
-// fault alone, and fails once it is gone or has changed, so the entry cannot outlive it.
-const KNOWN: Record<string, string> = { 'content/image-right › bgVideo.pause': 'left' };
+// A known fault, its own work, with the one side its ring fails on, on every ground, and its cause. The test passes
+// that side's fault alone, and fails once it is gone or has changed, so the entry cannot outlive it; while it holds, a
+// `known` annotation says so, which the release suite's summary lists beside the known failures.
+const KNOWN: Record<string, { side: string; cause: string }> = {
+  'content/image-right › bgVideo.pause': {
+    side: 'left',
+    cause: "the picture's video pause control sits at the corner the background video's does and, drawn above the background's layer, covers the left side of the background's control and of its ring (roadmap #429)",
+  },
+};
 // Each component's samples that take a video: its picture slot's and its background's.
 const MEDIA_SAMPLES: Record<string, string[]> = {
   content: ['visual', 'background'],
@@ -319,6 +323,26 @@ function contrastOf(a: number[], b: number[]): number {
 }
 
 /**
+ * @pre still and later are two shots at rest of the same clip; ring is the ring's colour as [r, g, b], or null.
+ * @post Returns where later differs from still by a change the measure would read as a ring, with the shots' size, or
+ *       null where none does: a pixel that changed by RING_CONTRAST.ratio, or one later in the ring's colour (within
+ *       RING_CONTRAST.channel in each channel) that was not that colour in still, ringContrast()'s painted rule, by
+ *       which a backdrop that moves by less than 3:1 into the ring's colour would read as a ring.
+ */
+function movedBetween(still: Shot, later: Shot, ring: number[] | null): Moved | null {
+  const colour = (shot: Shot, i: number) => [shot.data[i * 4], shot.data[i * 4 + 1], shot.data[i * 4 + 2]];
+  const close = (a: number[], b: number[]) => a.every((v, c) => Math.abs(v - b[c]) <= RING_CONTRAST.channel);
+  let [left, right, top, bottom] = [Infinity, -Infinity, Infinity, -Infinity];
+  for (let i = 0; i < still.width * still.height; i++) {
+    const [before, after] = [colour(still, i), colour(later, i)];
+    if (contrastOf(before, after) < RING_CONTRAST.ratio && !(ring !== null && close(after, ring) && !close(before, after))) continue;
+    const [x, y] = [i % still.width, Math.floor(i / still.width)];
+    [left, right, top, bottom] = [Math.min(left, x), Math.max(right, x), Math.min(top, y), Math.max(bottom, y)];
+  }
+  return right < 0 ? null : { x: [left, right], y: [top, bottom], width: still.width, height: still.height };
+}
+
+/**
  * @pre page shows a render with the element marked data-fl-h-focus-media in it, reached once by the keyboard, so a
  *      script's focus shows as the keyboard's, and nothing on it rotates; decoder is a blank page; photo the seed photo
  *      as a data URL; where names the element in the shots' attachments.
@@ -326,12 +350,13 @@ function contrastOf(a: number[], b: number[]): number {
  *       the element's ring from a shot at rest and one with the focus, the pictures the shots reach swapped for the
  *       ground first; over true. When no picture lies under the ring (within 4 px of the element's edge, on either
  *       side), nothing is swapped and it returns one read of the element's own ring on what it sits on (UNDER_RING),
- *       over false. Pictures are found by hit testing with every element made to take it, so a layer that lets clicks
- *       through (a background video's) is found. Each read's moved is where a second shot at rest differs from the
- *       first by a change the measure reads as a ring (RING_CONTRAST.ratio), null when it does not (a backdrop that
- *       moves would read as a ring), the two shots attached to the test then; visible whether the script's focus matched :focus-visible; window whether the shots stay within the
- *       photo's measured square; fill whether a calibration ring drawn against the element reads 3:1 against its fill
- *       at rest beside it, at the middle of every side. The element is centred on the screen first; a side whose band
+ *       over false. Pictures are found once, on the first ground, by hit testing with every element made to take it, so
+ *       a layer that lets clicks through (a background video's) is found, and every ground is swapped into those. Each
+ *       read's moved is where a second shot at rest differs from the first by a change the measure would read as a
+ *       ring (movedBetween()), null when none does (a backdrop that moves would read as a ring), the two shots attached
+ *       to the test then; visible whether the script's focus matched :focus-visible; window whether the shots stay
+ *       within the photo's measured square; fill whether a calibration ring drawn against the element reads 3:1 against
+ *       its fill beside it in the focused shot, at the middle of every side. The element is centred on the screen first; a side whose band
  *       runs past the screen's edge with more page there is left unjudged (ringContrast's open). The element keeps the
  *       focus.
  */
@@ -414,36 +439,23 @@ async function ringsOnGrounds(page: Page, decoder: Page, photo: string, calibrat
     const box = { x: (at.x - clip.x) * at.scale, y: (at.y - clip.y) * at.scale, w: at.w * at.scale, h: at.h * at.scale, radii: look.radii.map((r) => r * at.scale), scale: at.scale };
     // An edge of the shot is open where it is the screen's: the clip reaches it and the page goes on.
     const open = { top: at.open.top && clip.y === 0, bottom: at.open.bottom && clip.y + clip.height >= at.view[1] };
-    const still = await decode(rest);
-    const contrast = ringContrast({ focused: await decode(focused), rest: still, box, ring: look.ring, limits: RING_CONTRAST, open }) as Contrast;
+    const [still, lit] = [await decode(rest), await decode(focused)];
+    const contrast = ringContrast({ focused: lit, rest: still, box, ring: look.ring, limits: RING_CONTRAST, open }) as Contrast;
     const name = `${where} on ${ground?.name ?? UNDER_RING}${ring === 'own' ? '' : ` with ${ring}`}`;
-    let moved: Moved | null = null;
-    if (!rest.equals(again)) {
-      const later = await decode(again);
-      const [xs, ys] = [[] as number[], [] as number[]];
-      // A pixel moved when it changed as the measure reads a ring (RING_CONTRAST.ratio): an edge's antialiasing,
-      // repainted where a ring was drawn and taken away, shifts by a few levels between two shots of a page that does
-      // not move.
-      const colour = (shot: Shot, i: number) => [shot.data[i * 4], shot.data[i * 4 + 1], shot.data[i * 4 + 2]];
-      for (let i = 0; i < still.width * still.height; i++) {
-        if (contrastOf(colour(still, i), colour(later, i)) >= RING_CONTRAST.ratio) {
-          xs.push(i % still.width);
-          ys.push(Math.floor(i / still.width));
-        }
-      }
-      if (xs.length > 0) {
-        moved = { x: [Math.min(...xs), Math.max(...xs)], y: [Math.min(...ys), Math.max(...ys)], width: still.width, height: still.height };
-        await test.info().attach(`${name}: at rest`, { body: rest, contentType: 'image/png' });
-        await test.info().attach(`${name}: at rest again`, { body: again, contentType: 'image/png' });
-      }
+    // Only a change the measure would read as a ring counts: an edge's antialiasing, repainted where a ring was drawn
+    // and taken away, shifts by a few levels between two shots of a page that does not move.
+    const moved = rest.equals(again) ? null : movedBetween(still, await decode(again), look.ring);
+    if (moved !== null) {
+      await test.info().attach(`${name}: at rest`, { body: rest, contentType: 'image/png' });
+      await test.info().attach(`${name}: at rest again`, { body: again, contentType: 'image/png' });
     }
-    // The fill beside a ring drawn against the element, one shot pixel inside the middle of each side, where
-    // ringContrast() reads across the edge.
+    // The fill beside a ring drawn against the element, one shot pixel inside the middle of each side, in the focused
+    // shot, where ringContrast() reads across the edge.
     const k = Math.max(1, Math.round(at.scale));
     const beside = [[box.x + box.w / 2, box.y + k], [box.x + box.w - 1 - k, box.y + box.h / 2], [box.x + box.w / 2, box.y + box.h - 1 - k], [box.x + k, box.y + box.h / 2]];
     const pixel = ([x, y]: number[]) => {
-      const i = (Math.round(y) * still.width + Math.round(x)) * 4;
-      return [still.data[i], still.data[i + 1], still.data[i + 2]];
+      const i = (Math.round(y) * lit.width + Math.round(x)) * 4;
+      return [lit.data[i], lit.data[i + 1], lit.data[i + 2]];
     };
     const ink = look.ring;
     const fill = ring !== 'own' && ink !== null && look.gap < RING_CONTRAST.nearPx && beside.every((point) => contrastOf(ink, pixel(point)) >= RING_CONTRAST.ratio);
@@ -452,51 +464,56 @@ async function ringsOnGrounds(page: Page, decoder: Page, photo: string, calibrat
   const reads: RingRead[] = [];
   for (const ground of GROUNDS) {
     // The pictures the shots reach become the ground: an image's own, anything else an image of its box in its place, a
-    // background image the ground; at the photo's own pixels, the named point under the control's centre. Only one
-    // under the ring, within 4 px of the control's edge on either side, makes the control one over a picture.
+    // background image the ground; at the photo's own pixels, the named point under the control's centre. They are
+    // found once, on the first ground, and marked, each image put in a picture's place taking its mark: only one under
+    // the ring, within 4 px of the control's edge on either side, makes the control one over a picture, for every
+    // ground alike.
     const over = await control.evaluate(
-      (el, { colour, at, photo, margin }) => {
+      (el, { colour, at, photo, margin, first }) => {
         const src = colour !== undefined ? `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="${colour}"/></svg>`)}` : photo;
         const r = el.getBoundingClientRect();
-        const points: Array<[number, number, boolean]> = [];
-        for (const f of [0.1, 0.3, 0.5, 0.7, 0.9]) {
-          for (const d of [-3, 4, margin - 1]) {
-            const ring = d < margin - 1;
-            points.push([r.left + f * r.width, r.top - d, ring], [r.right + d, r.top + f * r.height, ring], [r.left + f * r.width, r.bottom + d, ring], [r.left - d, r.top + f * r.height, ring]);
-          }
-        }
-        const picture = (e: Element): Element | null => {
-          if (e.hasAttribute('data-fl-h-focus-ground')) return e;
-          if (e.matches('img, video, canvas, picture') || (e as HTMLElement).shadowRoot) return e;
-          const svg = e.closest('svg');
-          if (svg !== null && svg.closest('button, a, [role="button"]') === null) return svg.ownerSVGElement ?? svg;
-          return /url\(/.test(getComputedStyle(e).backgroundImage) ? e : null;
-        };
-        // Hit testing skips an element that lets clicks through, as a background video's layer does: while the search
-        // runs, every element takes it.
-        const reach = document.createElement('style');
-        reach.textContent = '* { pointer-events: auto !important; }';
-        document.head.append(reach);
-        const found = new Set<Element>();
-        let under = false;
-        try {
-          for (const [x, y, ring] of points) {
-            for (const e of document.elementsFromPoint(x, y)) {
-              if (e === el || el.contains(e)) continue;
-              const p = picture(e);
-              if (p !== null && (!p.contains(el) || !p.matches('img, video, canvas, picture, svg'))) {
-                found.add(p);
-                if (ring) under = true;
-              }
+        if (first) {
+          document.querySelectorAll('[data-fl-h-focus-under]').forEach((e) => e.removeAttribute('data-fl-h-focus-under'));
+          const points: Array<[number, number, boolean]> = [];
+          for (const f of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+            for (const d of [-3, 4, margin - 1]) {
+              const ring = d < margin - 1;
+              points.push([r.left + f * r.width, r.top - d, ring], [r.right + d, r.top + f * r.height, ring], [r.left + f * r.width, r.bottom + d, ring], [r.left - d, r.top + f * r.height, ring]);
             }
           }
-        } finally {
-          reach.remove();
+          const picture = (e: Element): Element | null => {
+            if (e.hasAttribute('data-fl-h-focus-ground')) return e;
+            if (e.matches('img, video, canvas, picture') || (e as HTMLElement).shadowRoot) return e;
+            const svg = e.closest('svg');
+            if (svg !== null && svg.closest('button, a, [role="button"]') === null) return svg.ownerSVGElement ?? svg;
+            return /url\(/.test(getComputedStyle(e).backgroundImage) ? e : null;
+          };
+          // Hit testing skips an element that lets clicks through, as a background video's layer does: while the
+          // search runs, every element takes it.
+          const reach = document.createElement('style');
+          reach.textContent = '* { pointer-events: auto !important; }';
+          document.head.append(reach);
+          const found = new Set<Element>();
+          let under = false;
+          try {
+            for (const [x, y, ring] of points) {
+              for (const e of document.elementsFromPoint(x, y)) {
+                if (e === el || el.contains(e)) continue;
+                const p = picture(e);
+                if (p !== null && (!p.contains(el) || !p.matches('img, video, canvas, picture, svg'))) {
+                  found.add(p);
+                  if (ring) under = true;
+                }
+              }
+            }
+          } finally {
+            reach.remove();
+          }
+          if (!under) return false;
+          found.forEach((m) => m.setAttribute('data-fl-h-focus-under', ''));
         }
-        if (!under) return false;
         const c = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-        for (const m of found) {
-          if (!m.isConnected) continue;
+        for (const m of document.querySelectorAll('[data-fl-h-focus-under]')) {
           const box = m.getBoundingClientRect();
           const position = at === undefined ? 'center' : `${c.x - box.left - at[0]}px ${c.y - box.top - at[1]}px`;
           const paintsBehind = !m.hasAttribute('data-fl-h-focus-ground') && !m.matches('img, video, canvas, picture, svg') && !(m as HTMLElement).shadowRoot;
@@ -512,6 +529,7 @@ async function ringsOnGrounds(page: Page, decoder: Page, photo: string, calibrat
           if (!m.hasAttribute('data-fl-h-focus-ground')) {
             g = document.createElement('img');
             g.setAttribute('data-fl-h-focus-ground', '');
+            g.setAttribute('data-fl-h-focus-under', '');
             g.setAttribute('class', m.getAttribute('class') ?? '');
             g.setAttribute('style', m.getAttribute('style') ?? '');
             g.alt = '';
@@ -525,7 +543,7 @@ async function ringsOnGrounds(page: Page, decoder: Page, photo: string, calibrat
         }
         return true;
       },
-      { colour: ground.colour, at: ground.at, photo, margin: RING_MARGIN },
+      { colour: ground.colour, at: ground.at, photo, margin: RING_MARGIN, first: ground === GROUNDS[0] },
     );
     if (!over) {
       reads.push(await shoot(null, 'own'));
@@ -547,12 +565,6 @@ async function ringsOnGrounds(page: Page, decoder: Page, photo: string, calibrat
  *       an own ring failing on that side alone passes, and one line says so when any own ring does not fail that way.
  */
 function mediaFaults(where: string, reads: RingRead[], known: string | null = null): string[] {
-  const failing = (read: RingRead) =>
-    Object.entries(read.contrast.sides)
-      .filter(([, share]) => share !== null && share < RING_CONTRAST.share)
-      .map(([side]) => side)
-      .join();
-  const own = reads.filter((read) => read.ring === 'own');
   const lines = reads.flatMap((read) => {
     const at = `${where} on ${read.ground}${read.ring === 'own' ? '' : ` with ${read.ring}`}`;
     const sides = Object.entries(read.contrast.sides).map(([side, share]) => `${side} ${share}`).join(', ');
@@ -564,8 +576,27 @@ function mediaFaults(where: string, reads: RingRead[], known: string | null = nu
     if (read.ring !== 'own' && read.over && CALIBRATION[read.ring].fails.includes(read.ground) && !read.fill && read.contrast.ok !== false) out.push(`${at}: holds (${sides}), where it must fail`);
     return out;
   });
-  if (known !== null && !own.every((read) => failing(read) === known)) lines.push(`${where}: its known fault, the ${known} side alone on every ground, is gone or has changed: take it out of KNOWN`);
+  if (known !== null && !knownHolds(reads, known)) lines.push(`${where}: its known fault, the ${known} side alone on every ground, is gone or has changed: take it out of KNOWN`);
   return lines;
+}
+
+/**
+ * @pre read comes from ringsOnGrounds().
+ * @post Returns the sides its ring does not hold on (under RING_CONTRAST.share), joined with commas, '' for none.
+ */
+function failing(read: RingRead): string {
+  return Object.entries(read.contrast.sides)
+    .filter(([, share]) => share !== null && share < RING_CONTRAST.share)
+    .map(([side]) => side)
+    .join();
+}
+
+/**
+ * @pre reads come from ringsOnGrounds(); side is a side KNOWN records.
+ * @post Returns whether the control's own ring fails on that side alone on every ground read.
+ */
+function knownHolds(reads: RingRead[], side: string): boolean {
+  return reads.filter((read) => read.ring === 'own').every((read) => failing(read) === side);
 }
 
 test('every element of every shipped preset shows its focus ring by keyboard, in forced colours too, and a button style shrinks while pressed', async ({ page, browserName }) => {
@@ -701,6 +732,7 @@ test('every media control of every shipped preset draws a ring that holds on any
   const measured = new Set<string>();
   const reached = new Set<string>();
   const calibrated = new Set<string>();
+  const overPictures = new Set<string>();
   for (const preset of presets) {
     const name = `${preset.component}/${preset.handle}`;
     // The preview draws no animation: an animation's pause control is measured on /fixture-animation.
@@ -728,7 +760,12 @@ test('every media control of every shipped preset draws a ring that holds on any
       const calibrate = calibrated.has(id) ? [] : Object.keys(CALIBRATION);
       const reads = await ringsOnGrounds(page, decoder, photo, calibrate, `${name} › ${id}`);
       if (calibrate.length > 0 && reads.every((read) => read.over)) calibrated.add(id);
-      found.push(...mediaFaults(`${name} › ${id}`, reads, KNOWN[`${name} › ${id}`] ?? null));
+      if (reads.some((read) => read.over)) overPictures.add(id);
+      const known = KNOWN[`${name} › ${id}`];
+      found.push(...mediaFaults(`${name} › ${id}`, reads, known?.side ?? null));
+      if (known !== undefined && knownHolds(reads, known.side)) {
+        test.info().annotations.push({ type: 'known', description: `${name} › ${id}: the ${known.side} side on every ground: ${known.cause}` });
+      }
       // A video's pause control sits in the box of the picture it pauses: with no picture under its ring, the search
       // missed that picture, and the grounds were never swapped in.
       if (id.endsWith('.pause') && reads.some((read) => !read.over)) found.push(`${name} › ${id}: no picture under it to swap`);
@@ -746,6 +783,7 @@ test('every media control of every shipped preset draws a ring that holds on any
   const kinds = [...new Set(presets.filter((p) => mediaNodes(p, manifests).some((id) => !id.endsWith('animation.pause'))).map((p) => p.component))].sort();
   expect([...new Set([...measured].map((m) => m.split(' ')[0]))].sort()).toEqual(kinds);
   expect(calibrated.size).toBeGreaterThan(0);
+  expect([...overPictures].filter((id) => !calibrated.has(id)), 'each kind of control over a picture, calibrated over one').toEqual([]);
 });
 
 test('every animation\'s pause control on /fixture-animation draws a ring that holds on any picture: the scene swapped for six grounds', async ({ page, browserName }) => {
@@ -796,6 +834,22 @@ test('a ring\'s cut is read off the engine\'s own layout: at a clipping edge, in
   expect(await cut('side')).toEqual({ px: 4, by: 'viewport' });
   // An absolute element is held by its positioned box, not by the static one that clips between them.
   expect(await cut('held')).toEqual({ px: 0, by: null });
+});
+
+test('two shots at rest differ where a change would read as a ring: by 3:1, or into the ring\'s colour by less, and nowhere else', () => {
+  // Two rows of two pixels, given row by row.
+  const shot = (...pixels: number[][]): Shot => ({ width: 2, height: 2, data: pixels.flatMap(([r, g, b]) => [r, g, b, 255]) });
+  const [white, grey, lighter, dark, near, black] = [[255, 255, 255], [119, 119, 119], [140, 140, 140], [40, 40, 40], [5, 5, 5], [0, 0, 0]];
+  expect(movedBetween(shot(grey, grey, grey, white), shot(grey, grey, grey, white), black)).toBeNull();
+  // White to grey reads 4.5:1.
+  expect(movedBetween(shot(grey, grey, grey, white), shot(grey, grey, grey, grey), black)).toEqual({ x: [1, 1], y: [1, 1], width: 2, height: 2 });
+  // Dark grey to black reads 1.4:1, and lands in the ring's colour: the measure would take it for the ring.
+  expect(movedBetween(shot(dark, grey, grey, white), shot(black, grey, grey, white), black)).toEqual({ x: [0, 0], y: [0, 0], width: 2, height: 2 });
+  expect(movedBetween(shot(dark, grey, grey, white), shot(black, grey, grey, grey), black)).toEqual({ x: [0, 1], y: [0, 1], width: 2, height: 2 });
+  // The same change with no ring colour, a 1.3:1 change away from it, and one already within its channel read nothing.
+  expect(movedBetween(shot(dark, grey, grey, white), shot(black, grey, grey, white), null)).toBeNull();
+  expect(movedBetween(shot(grey, grey, grey, white), shot(lighter, grey, grey, white), black)).toBeNull();
+  expect(movedBetween(shot(near, grey, grey, white), shot(black, grey, grey, white), black)).toBeNull();
 });
 
 /**
