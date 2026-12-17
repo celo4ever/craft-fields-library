@@ -271,8 +271,11 @@ describe('style presets (J8)', function () {
             'textColor' => 'black-white',
             // An auto-width label never wraps in Figma.
             'textWrap' => 'nowrap',
-            // A design draws no keyboard-focus look: the library's ring, outside, and its press (DESIGN-CONTRACT).
-            'outlineStyle' => ['focus' => 'solid'], 'outlineWidth' => ['focus' => 'medium'], 'outlineInset' => ['focus' => 'out-medium'], 'outlineColor' => ['focus' => 'ink-accent'],
+            // A design draws no keyboard-focus look: the library's ring, outside, the media ring over a picture, and its
+            // press (DESIGN-CONTRACT).
+            'outlineStyle' => ['focus' => 'solid', 'mediaFocus' => 'solid'], 'outlineWidth' => ['focus' => 'medium', 'mediaFocus' => 'medium'],
+            'outlineInset' => ['focus' => 'out-medium', 'mediaFocus' => 'out-medium'], 'outlineColor' => ['focus' => 'ink-accent', 'mediaFocus' => 'black'],
+            'boxShadow' => ['mediaFocus' => '0px_0px_0px_2px_#ffffff'],
             'scale' => ['pressed' => '97'],
         ]]])
             ->and(isset($presets['button-outline']['settings']['nodes']['button']['style']['bgColor']))->toBeFalse()
@@ -286,8 +289,8 @@ describe('style presets (J8)', function () {
         $style = static fn (string $handle): array => $presets[$handle]['settings']['nodes']['link']['style'];
 
         expect(array_keys($presets))->toBe(['text-link-default', 'text-link-light', 'text-link-large', 'text-link-nav', 'text-link-nav-light', 'text-link-plain-light', 'text-link-footer'])
-            // A link takes the library's focus ring, and no press.
-            ->and($style('text-link-nav'))->toBe(['textStyle' => 'normal-text-medium', 'textColor' => 'black-black-1', 'textWrap' => 'nowrap', 'outlineStyle' => ['focus' => 'solid'], 'outlineWidth' => ['focus' => 'medium'], 'outlineInset' => ['focus' => 'out-medium'], 'outlineColor' => ['focus' => 'ink-accent']])
+            // A link takes the library's focus ring and the media ring over a picture, and no press.
+            ->and($style('text-link-nav'))->toBe(['textStyle' => 'normal-text-medium', 'textColor' => 'black-black-1', 'textWrap' => 'nowrap', 'outlineStyle' => ['focus' => 'solid', 'mediaFocus' => 'solid'], 'outlineWidth' => ['focus' => 'medium', 'mediaFocus' => 'medium'], 'outlineInset' => ['focus' => 'out-medium', 'mediaFocus' => 'out-medium'], 'outlineColor' => ['focus' => 'ink-accent', 'mediaFocus' => 'black'], 'boxShadow' => ['mediaFocus' => '0px_0px_0px_2px_#ffffff']])
             // Each style draws its own size per mode: Heading 5's 20 px at base, Heading 4's 28 px at md and 32 px at lg.
             ->and($style('text-link-footer')['textStyle'])->toBe(['base' => 'heading-5', 'md' => 'heading-4'])
             ->and($style('text-link-footer'))->not->toHaveKey('textSize')

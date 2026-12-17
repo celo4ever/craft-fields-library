@@ -1953,6 +1953,10 @@
                 "label": "The item",
                 "tab": "hover"
             },
+            "mediaFocus": {
+                "label": "Over an image",
+                "tab": "focus"
+            },
             "optionFocus": {
                 "label": "Its control",
                 "tab": "focus"
@@ -23819,6 +23823,7 @@
                 "activeTab",
                 "focus",
                 "fieldFocus",
+                "mediaFocus",
                 "invalid",
                 "fieldInvalid",
                 "disabled",
@@ -36668,6 +36673,7 @@
                 "focus",
                 "fieldFocus",
                 "optionFocus",
+                "mediaFocus",
                 "invalid",
                 "fieldInvalid",
                 "disabled",
@@ -36871,6 +36877,7 @@
                 "focus",
                 "fieldFocus",
                 "optionFocus",
+                "mediaFocus",
                 "invalid",
                 "fieldInvalid",
                 "disabled",
@@ -36926,6 +36933,7 @@
                 "focus",
                 "fieldFocus",
                 "optionFocus",
+                "mediaFocus",
                 "invalid",
                 "fieldInvalid",
                 "disabled",
@@ -36976,6 +36984,7 @@
                 "focus",
                 "fieldFocus",
                 "optionFocus",
+                "mediaFocus",
                 "invalid",
                 "fieldInvalid",
                 "disabled",
@@ -46589,7 +46598,7 @@
             "widget": "pills"
         }
     },
-    "hash": "24405021a680a8c5bc46d729647a768932418917",
+    "hash": "9868a3710c1d92a4c8cf45c41717368a3039d911",
     "order": [
         "textStyle",
         "textSize",
@@ -48994,6 +49003,11 @@
             "key": "optionFocus",
             "label": "Option focus",
             "prefix": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:"
+        },
+        {
+            "key": "mediaFocus",
+            "label": "Focus over an image",
+            "prefix": "[[data-fl-media][data-fl-media]_&]:focus-visible:"
         },
         {
             "key": "invalid",

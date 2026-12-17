@@ -95,7 +95,9 @@ final class FlHelper
     //       escaped ('without' and 'background' are never rendered). 'class' and 'style' come first unless $attrs
     //       places them; null, false and empty class/style are omitted. A background image binds to the node as its
     //       --fl-bg variable, unless the node's background layer draws it (RenderEngine::bgLayer()); on that layer's
-    //       <img> it gives the holder's fit, position and corners in place of the layer's own
+    //       <img> it gives the holder's fit, position and corners in place of the layer's own. An element that draws a
+    //       picture or a video under its content (a background image or video of the block's, or NodeClasses::drawsMedia())
+    //       takes data-fl-media, the layer's <img> not
     public function attrs(?NodeClasses $c, ?string $id, array $attrs = []): Markup
     {
         return new Markup(HtmlAttributes::render($this->attributeMap($c, $id, $attrs)), 'UTF-8');
@@ -366,6 +368,11 @@ final class FlHelper
                 'style' => $style,
                 default => $value,
             };
+        }
+        // An element that draws a picture or a video under its content, which Focus over an image answers (states.php);
+        // the layer that draws a block's background image is the picture itself.
+        if ($layer === null && (($background instanceof BackgroundView && ($background->hasImage() || $background->hasVideo())) || ($node && $c->drawsMedia((string) $id)))) {
+            $map['data-fl-media'] = true;
         }
         // A sticky element's hook, which the runtime marks while it sticks (resources/runtime/HOOKS.md §15).
         if ($node && $c->isSticky((string) $id)) {

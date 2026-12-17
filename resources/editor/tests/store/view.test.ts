@@ -161,7 +161,7 @@ describe('useViewStore: the edit state (P9 §2.4)', () => {
       ['base', 'Base', []],
       ['hover', 'Hover', ['This element', 'The item', 'The component', 'The section']],
     ]);
-    expect(view.states.map((st) => st.key)).toEqual(['base', 'hover', 'itemHover', 'groupHover', 'styleHover', 'active', 'activeTab', 'focus', 'itemFocus', 'styleFocus', 'focusInside', 'fieldFocus', 'optionFocus', 'invalid', 'fieldInvalid', 'disabled', 'pressed', 'first', 'last', 'notFirst', 'even', 'inEven', 'currentSlide', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current', 'loop']);
+    expect(view.states.map((st) => st.key)).toEqual(['base', 'hover', 'itemHover', 'groupHover', 'styleHover', 'active', 'activeTab', 'focus', 'itemFocus', 'styleFocus', 'focusInside', 'fieldFocus', 'optionFocus', 'mediaFocus', 'invalid', 'fieldInvalid', 'disabled', 'pressed', 'first', 'last', 'notFirst', 'even', 'inEven', 'currentSlide', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current', 'loop']);
     expect(view.setTab('groupHover')).toBe(false);
     expect(view.setTab('nope')).toBe(false);
     expect(view.setTab('hover')).toBe(true);

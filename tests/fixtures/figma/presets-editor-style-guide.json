@@ -27,19 +27,26 @@
                             "textStyle": "body-sm-medium",
                             "textWrap": "nowrap",
                             "outlineStyle": {
-                                "focus": "solid"
+                                "focus": "solid",
+                                "mediaFocus": "solid"
                             },
                             "outlineWidth": {
-                                "focus": "medium"
+                                "focus": "medium",
+                                "mediaFocus": "medium"
                             },
                             "outlineInset": {
-                                "focus": "out-medium"
+                                "focus": "out-medium",
+                                "mediaFocus": "out-medium"
                             },
                             "outlineColor": {
-                                "focus": "ink-accent"
+                                "focus": "ink-accent",
+                                "mediaFocus": "black"
                             },
                             "scale": {
                                 "pressed": "97"
+                            },
+                            "boxShadow": {
+                                "mediaFocus": "0px_0px_0px_2px_#ffffff"
                             }
                         }
                     },
@@ -85,19 +92,26 @@
                             "textStyle": "body-sm-medium",
                             "textWrap": "nowrap",
                             "outlineStyle": {
-                                "focus": "solid"
+                                "focus": "solid",
+                                "mediaFocus": "solid"
                             },
                             "outlineWidth": {
-                                "focus": "medium"
+                                "focus": "medium",
+                                "mediaFocus": "medium"
                             },
                             "outlineInset": {
-                                "focus": "out-medium"
+                                "focus": "out-medium",
+                                "mediaFocus": "out-medium"
                             },
                             "outlineColor": {
-                                "focus": "ink-accent"
+                                "focus": "ink-accent",
+                                "mediaFocus": "black"
                             },
                             "scale": {
                                 "pressed": "97"
+                            },
+                            "boxShadow": {
+                                "mediaFocus": "0px_0px_0px_2px_#ffffff"
                             }
                         }
                     },
@@ -144,16 +158,23 @@
                             "textStyle": "body-sm",
                             "textWrap": "nowrap",
                             "outlineStyle": {
-                                "focus": "solid"
+                                "focus": "solid",
+                                "mediaFocus": "solid"
                             },
                             "outlineWidth": {
-                                "focus": "medium"
+                                "focus": "medium",
+                                "mediaFocus": "medium"
                             },
                             "outlineInset": {
-                                "focus": "out-medium"
+                                "focus": "out-medium",
+                                "mediaFocus": "out-medium"
                             },
                             "outlineColor": {
-                                "focus": "ink-accent"
+                                "focus": "ink-accent",
+                                "mediaFocus": "black"
+                            },
+                            "boxShadow": {
+                                "mediaFocus": "0px_0px_0px_2px_#ffffff"
                             }
                         }
                     }
@@ -193,16 +214,23 @@
                             "textStyle": "body-sm",
                             "textWrap": "nowrap",
                             "outlineStyle": {
-                                "focus": "solid"
+                                "focus": "solid",
+                                "mediaFocus": "solid"
                             },
                             "outlineWidth": {
-                                "focus": "medium"
+                                "focus": "medium",
+                                "mediaFocus": "medium"
                             },
                             "outlineInset": {
-                                "focus": "out-medium"
+                                "focus": "out-medium",
+                                "mediaFocus": "out-medium"
                             },
                             "outlineColor": {
-                                "focus": "ink-accent"
+                                "focus": "ink-accent",
+                                "mediaFocus": "black"
+                            },
+                            "boxShadow": {
+                                "mediaFocus": "0px_0px_0px_2px_#ffffff"
                             }
                         }
                     }
@@ -242,16 +270,23 @@
                             "textStyle": "body-sm",
                             "textWrap": "nowrap",
                             "outlineStyle": {
-                                "focus": "solid"
+                                "focus": "solid",
+                                "mediaFocus": "solid"
                             },
                             "outlineWidth": {
-                                "focus": "medium"
+                                "focus": "medium",
+                                "mediaFocus": "medium"
                             },
                             "outlineInset": {
-                                "focus": "out-medium"
+                                "focus": "out-medium",
+                                "mediaFocus": "out-medium"
                             },
                             "outlineColor": {
-                                "focus": "ink-accent"
+                                "focus": "ink-accent",
+                                "mediaFocus": "black"
+                            },
+                            "boxShadow": {
+                                "mediaFocus": "0px_0px_0px_2px_#ffffff"
                             }
                         }
                     }
@@ -291,16 +326,23 @@
                             "textStyle": "body-sm",
                             "textWrap": "nowrap",
                             "outlineStyle": {
-                                "focus": "solid"
+                                "focus": "solid",
+                                "mediaFocus": "solid"
                             },
                             "outlineWidth": {
-                                "focus": "medium"
+                                "focus": "medium",
+                                "mediaFocus": "medium"
                             },
                             "outlineInset": {
-                                "focus": "out-medium"
+                                "focus": "out-medium",
+                                "mediaFocus": "out-medium"
                             },
                             "outlineColor": {
-                                "focus": "ink-accent"
+                                "focus": "ink-accent",
+                                "mediaFocus": "black"
+                            },
+                            "boxShadow": {
+                                "mediaFocus": "0px_0px_0px_2px_#ffffff"
                             }
                         }
                     }
@@ -337,16 +379,23 @@
                             "textStyle": "body-md",
                             "textWrap": "nowrap",
                             "outlineStyle": {
-                                "focus": "solid"
+                                "focus": "solid",
+                                "mediaFocus": "solid"
                             },
                             "outlineWidth": {
-                                "focus": "medium"
+                                "focus": "medium",
+                                "mediaFocus": "medium"
                             },
                             "outlineInset": {
-                                "focus": "out-medium"
+                                "focus": "out-medium",
+                                "mediaFocus": "out-medium"
                             },
                             "outlineColor": {
-                                "focus": "ink-accent"
+                                "focus": "ink-accent",
+                                "mediaFocus": "black"
+                            },
+                            "boxShadow": {
+                                "mediaFocus": "0px_0px_0px_2px_#ffffff"
                             }
                         }
                     }

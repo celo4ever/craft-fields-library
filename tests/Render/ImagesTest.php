@@ -348,6 +348,15 @@ describe('an entry or preset background image', function () {
 
         expect($content->getAttribute('style'))->toBe("--fl-bg:url('/uploads/node.jpg@3000.webp')");
     });
+
+    it('marks a node whose own background image resolves data-fl-media, and not one whose image is gone', function () {
+        $assets = new ArrayAssetSource(['bg-uid' => AssetView::fromElement(fl_im_asset('/uploads/node.jpg'), null, fl_im_transforms())]);
+        $render = static fn (string $uid): DOMXPath => fl_rd_dom((string) RenderHarness::make(['assets' => $assets])->engine->renderPreset('section', null, ['mode' => 'site', 'settings' => ['nodes' => ['content' => ['bg' => ['image' => $uid]]]]]));
+
+        expect($render('bg-uid')->query('//section/div[@data-fl-media][@style]')->length)->toBe(1)
+            ->and($render('bg-uid')->query('//*[@data-fl-media]')->length)->toBe(1)
+            ->and($render('gone-uid')->query('//*[@data-fl-media]')->length)->toBe(0);
+    });
 });
 
 describe('the image fragment', function () {

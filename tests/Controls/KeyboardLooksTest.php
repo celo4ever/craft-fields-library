@@ -114,6 +114,26 @@ it('gives no corners to a node a style preset dresses, one with a radius of its 
         ->and($looks(['borderRadiusTopLeft' => 'none'], ['focusable' => true])[0])->toMatchArray(['borderRadiusTopLeft' => 'none', 'borderRadius' => 'radius-10']);
 });
 
+it("rings a button or link style's root in two tones under Focus over an image, beside the Brand's ring under Focus", function () {
+    $registry = fl_mf_registry();
+    [$root, , $added] = KeyboardLooks::apply($registry, [], [], ['focusable' => true, 'styleRoot' => true]);
+    [$plain] = KeyboardLooks::apply($registry, [], [], ['focusable' => true]);
+    [$dressed] = KeyboardLooks::apply($registry, [], [], ['focusable' => true, 'styled' => true, 'styleRoot' => true]);
+    $expected = [];
+    foreach (Registry::FOCUS_RING['outside'] as $group => $value) {
+        $expected[$group]['focus'] = $value;
+    }
+    foreach (Registry::MEDIA_RING['outside'] as $group => $value) {
+        $expected[$group][Registry::MEDIA_FOCUS] = $value;
+    }
+
+    expect($root)->toEqual($expected)
+        ->and(array_values(array_filter($added, static fn (array $look): bool => $look[0] === Registry::MEDIA_FOCUS)))
+        ->toBe(array_map(static fn (string $group, string $value): array => [Registry::MEDIA_FOCUS, $group, $value, 'keyboard.ring'], array_keys(Registry::MEDIA_RING['outside']), Registry::MEDIA_RING['outside']))
+        ->and(array_map(static fn (array $map): array => array_keys($map), $plain))->each->toBe(['focus'])
+        ->and($dressed)->toBe([]);
+});
+
 it('rings a control over media in two tones, outside or inside, in place of a box shadow ring', function () {
     $registry = fl_mf_registry();
     [$outside, , $added] = KeyboardLooks::apply($registry, ['boxShadow' => ['focus' => '0px_0px_0px_5px_#1199ff'], 'outlineStyle' => ['focus' => 'none']], [], ['focusable' => true, 'media' => true]);

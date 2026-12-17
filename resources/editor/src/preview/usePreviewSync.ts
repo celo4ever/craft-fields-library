@@ -3,7 +3,7 @@ import { clientNodeClasses, compareRenderedClasses, serverNodesIn } from './reco
 import { buildUrl } from '../api/http';
 import { canonicalJson } from '../core/canonicalize';
 import { COMPONENT_HOVER, allowsStyleHover, usesComponentHover, usesState } from '../core/componentHover';
-import { FOCUS_INSIDE, IN_EVEN, ITEM_FOCUS, POSITION_STATES, STYLE_FOCUS, STYLE_HOVER, STYLE_STATES } from '../core/states';
+import { FOCUS_INSIDE, IN_EVEN, ITEM_FOCUS, MEDIA_FOCUS, POSITION_STATES, STYLE_FOCUS, STYLE_HOVER, STYLE_STATES } from '../core/states';
 import { ITEM_HOVER, groupedItems } from '../core/itemHover';
 import { CONTROL_STATES, FIELD_STATES, groupedFields } from '../core/formStates';
 import { isTabsState } from '../core/tabs';
@@ -125,7 +125,8 @@ export interface ForceTarget {
  *       focus, which only its control's real keyboard focus shows (a forced :focus-visible on the control is none), for a
  *       tab's open look, which the tab the preview shows carries (docs/specs/TABS.md), and for a carousel dot's current
  *       slide, which the dot of the slide in view carries (docs/specs/CAROUSEL.md), and for the first, last and even item
- *       looks and an even item's inside, which the preview's first, last and second items show; the
+ *       looks and an even item's inside, which the preview's first, last and second items show; the selection's focus
+ *       under a picture's mark for Focus over an image; the
  *       selection's focus, disabled or pressed look for a control's; the focus inside the selection's field for the field
  *       focus, and inside the selection's item (the selection itself when it is in none) for the item focus, and inside the
  *       selection for Focus inside; the variant root's focus for the style focus, whose focus is the button's; else the hover of the variant root for the component hover, whose hover is the component's, and for
@@ -136,6 +137,9 @@ export interface ForceTarget {
 export function forceTarget(state: string, selection: string | null, rootId: string | null, itemOf?: (nodeId: string) => string | null, fieldOf?: (nodeId: string) => string | null): ForceTarget {
   if (state === 'base' || state === 'invalid' || state === 'fieldInvalid' || state === 'optionFocus' || state === 'currentSlide' || POSITION_STATES.includes(state) || state === IN_EVEN || isTabsState(state)) {
     return { nodeId: null, kind: 'hover' };
+  }
+  if (state === MEDIA_FOCUS) {
+    return { nodeId: selection, kind: 'mediaFocus' };
   }
   if (CONTROL_STATES[state] !== undefined) {
     return { nodeId: selection, kind: state === 'disabled' || state === 'pressed' ? state : 'focus' };

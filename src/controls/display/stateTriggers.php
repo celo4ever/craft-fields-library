@@ -25,6 +25,8 @@ return [
     'fieldFocus' => ['tab' => 'focus', 'label' => 'Its field'],
     // A form option, while its own control has the keyboard focus (Option focus).
     'optionFocus' => ['tab' => 'focus', 'label' => 'Its control'],
+    // A control's focus while it sits over a picture or a video, where a style draws its ring in two tones.
+    'mediaFocus' => ['tab' => 'focus', 'label' => 'Over an image'],
     'invalid' => ['tab' => 'invalid', 'label' => 'This element'],
     'fieldInvalid' => ['tab' => 'invalid', 'label' => 'Its field'],
     'disabled' => ['tab' => 'disabled', 'label' => 'This element'],

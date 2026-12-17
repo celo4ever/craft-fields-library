@@ -24,8 +24,8 @@ final class KeyboardLooks
     //       an element a visitor can focus), 'inside' (its ring is drawn just inside its box: within a scroller, which
     //       clips what is drawn outside it, on a scroller, or on a dialog, whose edges may be the screen's), 'styled' (a
     //       style preset dresses it, whose ring it shows), 'option' (a form option, Registry::takesControlState(
-    //       'optionFocus', …)), 'press' (a button style's root) and 'media' (a control over a photo, a video or a
-    //       scene, whose manifest declares a media ring); and 'corners', the radius groups of the rounded box the node
+    //       'optionFocus', …)), 'press' (a button style's root), 'styleRoot' (a button or link style's root) and 'media'
+    //       (a control over a photo, a video or a scene, whose manifest declares a media ring); and 'corners', the radius groups of the rounded box the node
     //       fills where its caller found one (group => value or style map), else none
     // Post: returns [style, stateRefs, added]:
     //       - every hover value, at its breakpoint, also under its twin where the group takes that state and the node
@@ -33,8 +33,9 @@ final class KeyboardLooks
     //         Style focus for the item's and the style's hover (Registry::KEYBOARD_TWINS); a style preset an item's
     //         hover swaps in, also under Item focus;
     //       - on a focusable node no style preset dresses, Registry::FOCUS_RING under Focus ('inside' or 'outside'),
-    //         Registry::MEDIA_RING on a media node, in place of a box shadow ring under Focus; on a form option that
-    //         cannot be focused, the outside ring under Option focus;
+    //         Registry::MEDIA_RING on a media node, in place of a box shadow ring under Focus; on a style's root, also
+    //         the outside Registry::MEDIA_RING under Focus over an image; on a form option that cannot be focused, the
+    //         outside ring under Option focus;
     //       - on a button style's root, PRESSED_SCALE under Pressed;
     //       - on a focusable node no style preset dresses that sets no radius of its own (a borderRadius group other
     //         than none or 0), each group of 'corners' it lacks, at rest: an outline follows its element's radius, so
@@ -82,6 +83,10 @@ final class KeyboardLooks
             }
             $rings = ($node['media'] ?? false) ? Registry::MEDIA_RING : Registry::FOCUS_RING;
             self::ring($style, $added, 'focus', $rings[($node['inside'] ?? false) ? 'inside' : 'outside']);
+            if ($node['styleRoot'] ?? false) {
+                // A button or a link may sit over a picture, where no single ink holds on every pixel.
+                self::ring($style, $added, Registry::MEDIA_FOCUS, Registry::MEDIA_RING['outside']);
+            }
         }
         if (!($node['focusable'] ?? false) && ($node['option'] ?? false)) {
             self::ring($style, $added, 'optionFocus', Registry::FOCUS_RING['outside']);
