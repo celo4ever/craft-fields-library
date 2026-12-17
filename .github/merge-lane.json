@@ -1,0 +1,95 @@
+{
+  "why": "The merge lane: a pull request into main, green at its head, merges without the owner's word unless one of these rules matches its files, read from main by the makers' guard before the merge. owner: paths whose change is always the owner's (migrations and the schema version, CI and the git hooks, the licence lock, the release, what defines a passing suite: its runners' configs, the release evidence's scripts, the perf budgets). browser: paths that change what runs in a browser or ships, which the lane's first phase leaves to the owner. removed: a test file deleted, or renamed to a path outside these globs. lines: a line added (added) or removed (removed) under these paths that matches its pattern (a test skipped, run alone or given more time, a public API entry removed or changed, a version's heading in a changelog, which makes it the release). json: a list the browser suite reads, compared entry by entry between the merge base and the head; what loosens it is the owner's, and so is any change outside the list. A rule the guard cannot read, or a file it cannot fetch, asks the owner. Changing this file is itself the owner's.",
+  "owner": [
+    "src/migrations/**",
+    "src/BaseFields.php",
+    ".github/**",
+    ".githooks/**",
+    "src/licence/**",
+    "tests/Licence/**",
+    "tests/e2e/specs/S-write-licence-lock.spec.ts",
+    "bin/release",
+    "bin/test-sites",
+    "tests/e2e/scripts/release-suite.sh",
+    "tests/e2e/scripts/specs-for.mjs",
+    "tests/perf/budgets.json",
+    "phpstan.neon",
+    "phpunit.xml",
+    "vitest.config.ts",
+    "tests/runtime/vitest.config.js",
+    "tests/e2e/playwright.config.ts"
+  ],
+  "browser": [
+    "src/**",
+    "resources/**",
+    "templates/**",
+    "schemas/**",
+    "tests/e2e/**",
+    "composer.json",
+    "composer.lock",
+    "package.json",
+    "package-lock.json",
+    "vite.*.ts",
+    "tsconfig*.json",
+    ".gitattributes",
+    "bin/**",
+    "scripts/**"
+  ],
+  "removed": [
+    "tests/e2e/specs/**",
+    "tests/**/*Test.php",
+    "resources/editor/tests/**",
+    "tests/runtime/**",
+    "tests/build/**/*.test.js",
+    "tests/**/*.test.mjs",
+    "tests/golden/**",
+    "tests/fixtures/figma/*/expected/**"
+  ],
+  "lines": [
+    {
+      "paths": ["tests/**", "resources/editor/tests/**"],
+      "added": "\\.(skip|fixme|fail|slow|only|todo)(If)?\\(|\\.runIf\\(|\\.describe\\.configure\\(",
+      "why": "a test skipped, marked failing or slow, run alone, or its retries changed"
+    },
+    {
+      "paths": ["tests/**", "resources/editor/tests/**"],
+      "added": "->(skip\\w*|todo|only)\\(|markTest(Skipped|Incomplete)",
+      "why": "a Pest test skipped, left to do or run alone"
+    },
+    {
+      "paths": ["tests/**", "resources/editor/tests/**"],
+      "added": "\\btest\\.setTimeout\\(|\\btimeout:\\s*\\d",
+      "why": "a test given more time"
+    },
+    {
+      "paths": ["tests/golden/public-api.json"],
+      "removed": ".",
+      "why": "a public API entry removed or changed, a major version"
+    },
+    {
+      "paths": ["CHANGELOG.md", "docs/guide/reference/changelog.md"],
+      "added": "^## \\d+\\.\\d+\\.\\d+",
+      "why": "a version's heading: the release"
+    }
+  ],
+  "json": [
+    {
+      "path": "tests/e2e/known-failures.json",
+      "list": "known",
+      "loosens": "added",
+      "why": "a failure the suite forgives, added or edited"
+    },
+    {
+      "path": "tests/e2e/a11y-known.json",
+      "list": "known",
+      "loosens": "added",
+      "why": "an accessibility finding the suite forgives, added or edited"
+    },
+    {
+      "path": "tests/e2e/engines.json",
+      "list": "crossEngine",
+      "loosens": "removed",
+      "why": "a spec Firefox and WebKit no longer run, removed or edited"
+    }
+  ]
+}
