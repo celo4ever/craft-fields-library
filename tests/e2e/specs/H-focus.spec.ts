@@ -313,6 +313,23 @@ function mediaNodes(preset: Shipped, manifests: Manifests): string[] {
   return found;
 }
 
+/**
+ * @pre manifests are that plugin's exported manifests.
+ * @post Returns the nodes of preset's variant a button or link style dresses (a styleRef): the controls whose ring the
+ *       style draws, the Brand's on a plain ground and the media ring over a picture (Focus over an image).
+ */
+function styledNodes(preset: Shipped, manifests: Manifests): string[] {
+  const found: string[] = [];
+  const walk = (nodes: ManifestNode[]) => {
+    for (const node of nodes) {
+      if (node.styleRef !== null && node.styleRef !== undefined) found.push(node.id);
+      walk(node.children ?? []);
+    }
+  };
+  walk(manifests.components[preset.component].variants[preset.variant].nodes);
+  return found;
+}
+
 type Contrast = { sides: Record<string, number | null>; ok: boolean | null };
 type Shot = { width: number; height: number; data: number[] };
 // Where two shots at rest differ, in the shots' pixels, and the shots' size.
@@ -737,11 +754,12 @@ test('every animation\'s pause control on /fixture-animation keeps its whole foc
  * @pre page shows a render; key is the engine's Tab; selector picks the elements to mark.
  * @post Tabs from the top of the document through every element the keyboard reaches and marks, in the order reached,
  *       the first element matching selector of each id (its data-fl-h-focus-pause, else its node's) among ids (any when
- *       null), data-fl-h-focus-media-index n and data-fl-h-focus-id its id; returns the ids marked.
+ *       null), or with every each of them, the second on as <id>#2 and so on, data-fl-h-focus-media-index n and
+ *       data-fl-h-focus-id its id; returns the ids marked.
  *       Moving the focus into a carousel stops its rotation for good, but on its rotation control (carousel.js), which
  *       the media test presses.
  */
-async function markReached(page: Page, key: string, selector: string, ids: string[] | null): Promise<string[]> {
+async function markReached(page: Page, key: string, selector: string, ids: string[] | null, every = false): Promise<string[]> {
   await page.evaluate(() => {
     (document.activeElement as HTMLElement | null)?.blur();
     window.scrollTo(0, 0);
@@ -750,18 +768,24 @@ async function markReached(page: Page, key: string, selector: string, ids: strin
   for (let guard = 0; guard < 150; guard++) {
     await page.keyboard.press(key);
     const step = await page.evaluate(
-      ({ selector, ids, count }) => {
+      ({ selector, ids, count, every }) => {
         const el = document.activeElement;
         if (el === null || el === document.body || el.hasAttribute('data-fl-h-focus-walked')) return { done: true, id: null };
         el.setAttribute('data-fl-h-focus-walked', '');
         if (!el.matches(selector)) return { done: false, id: null };
-        const id = el.getAttribute('data-fl-h-focus-pause') ?? el.closest('[data-fl-node]')?.getAttribute('data-fl-node') ?? `#${count}`;
-        if ((ids !== null && !ids.includes(id)) || document.querySelector(`[data-fl-h-focus-media-index][data-fl-h-focus-id="${CSS.escape(id)}"]`) !== null) return { done: false, id: null };
+        const node = el.getAttribute('data-fl-h-focus-pause') ?? el.closest('[data-fl-node]')?.getAttribute('data-fl-node') ?? `#${count}`;
+        if (ids !== null && !ids.includes(node)) return { done: false, id: null };
+        const taken = [...document.querySelectorAll('[data-fl-h-focus-media-index]')].filter((e) => {
+          const id = e.getAttribute('data-fl-h-focus-id')!;
+          return id === node || id.startsWith(`${node}#`);
+        }).length;
+        if (taken > 0 && !every) return { done: false, id: null };
+        const id = taken === 0 ? node : `${node}#${taken + 1}`;
         el.setAttribute('data-fl-h-focus-media-index', String(count));
         el.setAttribute('data-fl-h-focus-id', id);
         return { done: false, id };
       },
-      { selector, ids, count: marked.length },
+      { selector, ids, count: marked.length, every },
     );
     if (step.done) break;
     if (step.id !== null) marked.push(step.id);
@@ -879,6 +903,96 @@ test('every media control of every shipped preset draws a ring that holds on any
   expect([...new Set([...measured].map((m) => m.split(' ')[0]))].sort()).toEqual(kinds);
   expect(calibrated.size).toBeGreaterThan(0);
   expect([...overPictures].filter((id) => !calibrated.has(id)), 'each kind of control over a picture, calibrated over one').toEqual([]);
+});
+
+// The styled controls over a picture of the shipped presets when Focus over an image shipped, each button after the
+// first included: the count a walk that reaches them gives.
+const STYLED_OVER_PICTURES = 0;
+
+test('every button and link a shipped preset puts over a picture draws the media ring there, a button after the first too: six grounds, where the single-ink rings fail', async ({ page, browserName }) => {
+  test.setTimeout(1_800_000);
+  const manifests = JSON.parse(readFileSync(MANIFESTS, 'utf8')) as Manifests;
+  const presets = shipped().filter((p) => styledNodes(p, manifests).length > 0);
+  await servePreviews(page, presets, loopVideo(), MEDIA_SAMPLES);
+  const decoder = await page.context().newPage();
+  const photo = `data:image/jpeg;base64,${readFileSync(new URL('../fixtures/sample-photo.jpg', import.meta.url)).toString('base64')}`;
+  const key = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+  const found: string[] = [];
+  const measured: string[] = [];
+  const calibrated = new Set<string>();
+  for (const preset of presets) {
+    const name = `${preset.component}/${preset.handle}`;
+    await page.goto(`${RENDER}${name}`, { waitUntil: 'networkidle' });
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    const marked = await markReached(page, key, '*', styledNodes(preset, manifests), true);
+    // As in the media test: the reader's press stops a carousel the walk left rotating.
+    for (const rotation of await page.locator('[data-fl-carousel-control="rotation"]').all()) {
+      if (!(await rotation.isVisible()) || (await rotation.getAttribute('data-fl-paused')) !== null) continue;
+      await rotation.press('Enter');
+      await expect(rotation).toHaveAttribute('data-fl-paused', '');
+    }
+    for (const id of marked) {
+      const over = await page.evaluate((id) => {
+        document.querySelector('[data-fl-h-focus-media]')?.removeAttribute('data-fl-h-focus-media');
+        const el = document.querySelector(`[data-fl-h-focus-id="${CSS.escape(id)}"]`)!;
+        el.setAttribute('data-fl-h-focus-media', '');
+        return el.closest('[data-fl-media]') !== null;
+      }, id);
+      if (!over) continue;
+      const kind = `${preset.component} ${id.replace(/#\d+$/, '')}`;
+      const calibrate = calibrated.has(kind) ? [] : Object.keys(CALIBRATION);
+      const reads = await ringsOnGrounds(page, decoder, photo, calibrate, `${name} › ${id}`);
+      // A control inside the mark whose own card paints the ground in front of the picture has none under its ring.
+      if (!reads.some((read) => read.over)) {
+        test.info().annotations.push({ type: 'no picture under it', description: `${name} › ${id}` });
+        continue;
+      }
+      if (calibrate.length > 0) calibrated.add(kind);
+      found.push(...mediaFaults(`${name} › ${id}`, reads));
+      measured.push(`${name} › ${id}`);
+      const own = reads.filter((read) => read.ring === 'own');
+      console.log(`${browserName} ${name} › ${id}: ${own.map((read) => `${read.ground} ${read.contrast.ok ? 'holds' : 'FAILS'}`).join(', ')}`);
+    }
+  }
+  expect(found).toEqual([]);
+  // A measure that never ran passes nothing: every styled control over a picture, a button after the first among them.
+  expect(measured.length).toBeGreaterThanOrEqual(STYLED_OVER_PICTURES);
+  expect(measured.filter((where) => /#\d+$/.test(where)), 'a button after the first, over a picture').not.toEqual([]);
+});
+
+test('a button after the first keeps over a picture the media ring its first style draws, where its own style has no look there, and the accent ring on a plain ground', async ({ page }) => {
+  const hero = shipped().find((p) => p.component === 'hero' && p.handle === 'centered')!;
+  await servePreviews(page, [hero], loopVideo(), MEDIA_SAMPLES);
+  await page.goto(`${RENDER}hero/centered`, { waitUntil: 'networkidle' });
+  // The buttons over the picture, named once, so they are found again once the mark is off.
+  await page.evaluate(() => document.querySelectorAll('[data-fl-media] [data-fl-node="button"]').forEach((el, i) => el.setAttribute('data-fl-h-focus-tie', String(i))));
+  const buttons = page.locator('[data-fl-h-focus-tie]');
+  expect(await buttons.count()).toBeGreaterThanOrEqual(2);
+  // Focused by script, as ringsOnGrounds() does; strip takes out the button's own looks under Focus over an image, as
+  // a style after the first with none there has it: its accent ring under not-first:focus-visible: (0,3,0) is then all
+  // that answers the first style's media ring (0,4,0), whatever order the CSS writes them in.
+  const ring = (index: number, strip: boolean) =>
+    buttons.nth(index).evaluate((el, strip) => {
+      if (strip) el.setAttribute('class', (el.getAttribute('class') ?? '').split(/\s+/).filter((token) => !token.startsWith('not-first:[[data-fl-media]')).join(' '));
+      (el as HTMLElement).focus({ focusVisible: true, preventScroll: true } as FocusOptions);
+      const style = getComputedStyle(el);
+      return { color: style.outlineColor, style: style.outlineStyle, shadow: style.boxShadow };
+    }, strip);
+  for (const [index, strip] of [[0, false], [1, false], [1, true]] as const) {
+    const read = await ring(index, strip);
+    const what = `button ${index + 1}${strip ? ', its own looks there taken out' : ''}`;
+    expect(read, what).toMatchObject({ color: 'rgb(0, 0, 0)', style: 'solid' });
+    expect(read.shadow, what).toContain('rgb(255, 255, 255)');
+  }
+  // The same buttons on a plain ground: the mark taken off.
+  await page.evaluate(() => document.querySelectorAll('[data-fl-media]').forEach((el) => el.removeAttribute('data-fl-media')));
+  for (const index of [0, 1]) {
+    const read = await buttons.nth(index).evaluate((el) => {
+      (el as HTMLElement).focus({ focusVisible: true, preventScroll: true } as FocusOptions);
+      return getComputedStyle(el).outlineColor;
+    });
+    expect(read, `button ${index + 1} on a plain ground`).not.toBe('rgb(0, 0, 0)');
+  }
 });
 
 test('every animation\'s pause control on /fixture-animation draws a ring that holds on any picture: the scene swapped for six grounds', async ({ page, browserName }) => {
