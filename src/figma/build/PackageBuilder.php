@@ -410,7 +410,8 @@ final class PackageBuilder
 
     // Pre:  $node is a structure node; $form is the content's form slot ({in, place, id}) or null
     // Post: returns its manifest node with its children, an item (Interpret's 'item', P10) marked 'item', an element the
-    //       keyboard reaches though its tag is no control's (Focusable) 'focusable'; the form
+    //       keyboard reaches though its tag is no control's (Focusable) 'focusable', a control over a video its media
+    //       ring's name as its initial 'focusRing' (mediaRing()); the form
     //       slot's container holds the form node first or last, a div of no Figma layer the editor styles
     private static function manifestNode(array $node, array $byId, array $styles, ?array $form = null): array
     {
@@ -438,6 +439,9 @@ final class PackageBuilder
         if (Focusable::declared($node) && !in_array($node['role'], ['button', 'image'], true)) {
             $out['focusable'] = true;
         }
+        if (!in_array($node['role'], ['button', 'image'], true)) {
+            $out += self::mediaRing($styles['nodes'][$node['id']] ?? []);
+        }
         $children = array_map(static fn (string $id): array => self::manifestNode($byId[$id], $byId, $styles, $form), $node['children']);
         array_push($children, ...self::parts($node['id'], $styles));
         if ($form !== null && $form['in'] === $node['id']) {
@@ -454,7 +458,8 @@ final class PackageBuilder
 
     // Pre:  $parent is a node id; $styles the import's figma-styles@1 document
     // Post: returns the manifest nodes of the elements Translate gives a node of their own inside $parent (P15): a text's
-    //       lists, an icon's drawings, a video slot's video and its controls, each with its own such children
+    //       lists, an icon's drawings, a video slot's video and its controls (each control its media ring's name,
+    //       mediaRing()), each with its own such children
     private static function parts(string $parent, array $styles): array
     {
         $out = [];
@@ -462,7 +467,7 @@ final class PackageBuilder
             if (($part['parent'] ?? null) !== $parent) {
                 continue;
             }
-            $node = ['id' => (string) $id, 'label' => $part['label'], 'tag' => $part['tag'], 'profile' => $part['profile']];
+            $node = ['id' => (string) $id, 'label' => $part['label'], 'tag' => $part['tag'], 'profile' => $part['profile']] + self::mediaRing($part);
             if (($part['controls'] ?? []) !== []) {
                 $node['controls'] = $part['controls'];
             }
@@ -474,6 +479,15 @@ final class PackageBuilder
         }
 
         return $out;
+    }
+
+    // Pre:  $translated is a translation node, or []
+    // Post: returns ['initial' => ['focusRing' => its name]] for a control over a video, whose media ring Translate
+    //       names (Keyboard), the declaration a shipped manifest makes for its own, which presets/keyboard-looks and
+    //       figma/keyboard-looks read; else []
+    private static function mediaRing(array $translated): array
+    {
+        return isset($translated['focusRing']) ? ['initial' => ['focusRing' => $translated['focusRing']]] : [];
     }
 
     // Pre:  as build()

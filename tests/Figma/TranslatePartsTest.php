@@ -209,6 +209,7 @@ describe('keyboard looks (Keyboard)', function () {
     $structure = static fn (string $id, ?string $parent, string $role, string $tag, array $extra = []): array => ['id' => $id, 'parent' => $parent, 'role' => $role, 'tag' => $tag] + $extra;
     $translated = static fn (string $profile, array $style, array $extra = []): array => ['profile' => $profile, 'style' => $style, 'ref' => null, 'controls' => [], 'decisions' => []] + $extra;
     $ring = static fn (string $inset): array => ['outlineStyle' => ['focus' => 'solid'], 'outlineWidth' => ['focus' => 'medium'], 'outlineInset' => ['focus' => $inset], 'outlineColor' => ['focus' => 'ink-accent']];
+    $media = static fn (string $inset): array => ['outlineStyle' => ['focus' => 'solid'], 'outlineWidth' => ['focus' => 'medium'], 'outlineInset' => ['focus' => $inset], 'outlineColor' => ['focus' => 'black'], 'boxShadow' => ['focus' => $inset === 'medium' ? 'inset_0px_0px_0px_4px_#ffffff' : '0px_0px_0px_2px_#ffffff']];
 
     it('gives what Build renders as a link or a button the library\'s ring, and each box that holds one its hover on Focus inside, each value a decision', function () use ($structure, $translated, $ring) {
         $byId = array_column([
@@ -264,7 +265,7 @@ describe('keyboard looks (Keyboard)', function () {
             ->and($out['cta']['decisions'])->toBe([['breakpoint' => 'lg:itemFocus', 'group' => 'stateRefs', 'value' => 'uid-light', 'rule' => 'keyboard.twin', 'figma' => null, 'measure' => null, 'delta' => null]]);
     });
 
-    it('rings inside a node that reaches an edge of a box that clips, whose clip would cut its ring outside, along the axes the box clips', function () use ($structure, $translated, $ring) {
+    it('rings inside a node that reaches an edge of a box that clips, whose clip would cut its ring outside, along the axes the box clips', function () use ($structure, $translated, $ring, $media) {
         $box = static fn (float $x, float $y, float $w, float $h): array => ['box' => ['x' => $x, 'y' => $y, 'w' => $w, 'h' => $h]];
         // home-teaser's play control fills its player, which clips its rounded corners (expected/styles.json).
         $byId = array_column([
@@ -284,7 +285,8 @@ describe('keyboard looks (Keyboard)', function () {
             'rowLink' => $translated('tag:div', []),
         ], $byId);
 
-        expect($out['playButton']['style'])->toBe($ring('medium') + ['borderRadius' => 'radius-10'])
+        expect($out['playButton']['style'])->toBe($media('medium') + ['borderRadius' => 'radius-10'])
+            ->and($out['playButton']['focusRing'])->toBe('media-inside')
             ->and($out['badge']['style'])->toBe($ring('out-medium'))
             // The row clips sideways only, and the link reaches its top edge alone.
             ->and($out['rowLink']['style'])->toBe($ring('out-medium'));
@@ -324,7 +326,7 @@ describe('keyboard looks (Keyboard)', function () {
             ->and($out['inset']['style'])->toBe($ring('out-medium'));
     });
 
-    it('gives a part named after its node the ring by its own element, its node holding it', function () use ($structure, $translated, $ring) {
+    it('gives a part named after its node the ring by its own element, its node holding it', function () use ($structure, $translated, $media) {
         $byId = array_column([$structure('section', null, 'container', 'section'), $structure('photo', 'section', 'image', 'img')], null, 'id');
         $out = Keyboard::apply(fl_fg_figma_registry(), [
             'section' => $translated('tag:div', []),
@@ -333,9 +335,73 @@ describe('keyboard looks (Keyboard)', function () {
             'photo.video.pause' => $translated('button', ['bgColor' => 'black']),
         ], $byId);
 
-        expect($out['photo.video.pause']['style'])->toBe(['bgColor' => 'black'] + $ring('out-medium'))
+        expect($out['photo.video.pause']['style'])->toBe(['bgColor' => 'black'] + $media('out-medium'))
+            ->and($out['photo.video.pause']['focusRing'])->toBe('media')
             ->and($out['photo']['style']['opacity'])->toBe(['base' => '100', 'hover' => '80', 'focusInside' => '80'])
             ->and($out['photo.video']['style'])->toBe([]);
+    });
+
+    it('gives a video slot\'s pause and play controls and the design\'s play control the two-tone media ring and names it, and a link beside them the Brand\'s', function () use ($structure, $translated, $ring, $media) {
+        // home-teaser's player (expected/styles.json): its video slot, the play control the design draws over it, and a
+        // link of its own beside them.
+        $byId = array_column([
+            $structure('section', null, 'container', 'section'),
+            $structure('player', 'section', 'container', 'div'),
+            $structure('video', 'player', 'container', 'div', ['video' => ['mode' => 'player']]),
+            $structure('playButton', 'player', 'container', 'div', ['play' => 'video']),
+            $structure('more', 'section', 'container', 'div', ['href' => 'link']),
+        ], null, 'id');
+        $part = static fn (string $parent, string $tag, string $profile, array $style = []): array => $translated($profile, $style, ['parent' => $parent, 'tag' => $tag]);
+        $out = Keyboard::apply(fl_fg_figma_registry(), [
+            'section' => $translated('tag:div', []),
+            'player' => $translated('tag:div', []),
+            'video' => $translated('tag:div', []),
+            'playButton' => $translated('tag:div', []),
+            'more' => $translated('tag:div', []),
+            'video.video' => $part('video', 'video', 'tag:video'),
+            'video.video.pause' => $part('video', 'button', 'button', ['bgColor' => 'black']),
+            'video.video.pauseIcon' => $part('video.video.pause', 'svg', 'tag:span'),
+            'video.video.play' => $part('video.video', 'button', 'button', ['bgColor' => 'black']),
+        ], $byId);
+
+        expect($out['video.video.pause']['style'])->toBe(['bgColor' => 'black'] + $media('out-medium'))
+            ->and($out['video.video.play']['style'])->toBe(['bgColor' => 'black'] + $media('out-medium'))
+            ->and($out['playButton']['style'])->toBe($media('out-medium'))
+            ->and(array_column($out['playButton']['decisions'], 'rule'))->toBe(array_fill(0, 5, 'keyboard.ring'))
+            ->and(array_map(static fn (array $node): ?string => $node['focusRing'] ?? null, $out))->toBe([
+                'section' => null, 'player' => null, 'video' => null, 'playButton' => 'media', 'more' => null,
+                'video.video' => null, 'video.video.pause' => 'media', 'video.video.pauseIcon' => null, 'video.video.play' => 'media',
+            ])
+            ->and($out['more']['style'])->toBe($ring('out-medium'))
+            ->and($out['video.video']['style'])->toBe([]);
+    });
+
+    it('leaves out of the ground check a control over a video, whose two-tone ring reads on any colour', function () use ($structure, $translated) {
+        $box = ['base' => ['box' => ['x' => 0, 'y' => 0, 'w' => 64, 'h' => 64]]];
+        $vocabulary = fl_fg_figma_vocabulary();
+        $accent = (string) $vocabulary->groundInk('page', 'ink-accent');
+        // The accent on itself reads 1:1: a ring of it would vanish on the box.
+        $byId = array_column([
+            $structure('section', null, 'container', 'section'),
+            $structure('box', 'section', 'container', 'div', ['size' => ['base' => ['box' => ['x' => 0, 'y' => 0, 'w' => 400, 'h' => 200]]], 'paint' => ['base' => ['fills' => [['type' => 'solid', 'hex' => $accent, 'opacity' => 1.0]], 'strokes' => [], 'effects' => []]]]),
+            $structure('video', 'box', 'container', 'div', ['video' => ['mode' => 'player'], 'size' => $box]),
+            $structure('playButton', 'box', 'container', 'div', ['play' => 'video', 'size' => $box]),
+            $structure('more', 'box', 'container', 'div', ['href' => 'link', 'size' => $box]),
+        ], null, 'id');
+        $nodes = Keyboard::apply($vocabulary->registry(), [
+            'section' => $translated('tag:div', []),
+            'box' => $translated('tag:div', []),
+            'video' => $translated('tag:div', []),
+            'playButton' => $translated('tag:div', []),
+            'more' => $translated('tag:div', []),
+        ], $byId);
+        $issues = new Issues();
+        Keyboard::grounds($vocabulary, $nodes, $byId, $issues);
+        $grounds = array_values(array_filter($issues->all(), static fn (array $issue): bool => $issue['code'] === 'contract.ground'));
+
+        expect($grounds)->toHaveCount(1)
+            ->and($grounds[0]['node'])->toBe('box')
+            ->and($grounds[0]['data']['focusables'])->toBe(['more']);
     });
 });
 

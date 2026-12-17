@@ -135,17 +135,18 @@ final class StyleLooks
         return $lines;
     }
 
-    // Pre:  $preset is a stored import style preset; $nodes its nodes with the looks it lacked
-    // Post: saves it with $nodes through PresetManager::save(), its shippedHash the hash of the settings stored when it
-    //       was as imported (Preset::isModified() false), else kept; returns the errors' messages, [] when it was saved
-    private static function save(PresetManager $manager, Preset $preset, array $nodes): array
+    // Pre:  $preset is a stored import preset; $nodes its nodes with the looks it lacked
+    // Post: saves it with $nodes through PresetManager::save() under $message, its shippedHash the hash of the settings
+    //       stored when it was as imported (Preset::isModified() false), so importing it again still updates it, else
+    //       kept, so an edit stays one; returns the errors' messages, [] when it was saved (ImportRings saves this way)
+    public static function save(PresetManager $manager, Preset $preset, array $nodes, ?string $message = null): array
     {
         $next = $preset->with(['settings' => ['nodes' => $nodes] + $preset->settings]);
         if ($preset->isModified() === false) {
             $prepared = $manager->prepare($next)->preset;
             $next = $prepared?->with(['shippedHash' => $prepared->settingsHash()]) ?? $next;
         }
-        $result = $manager->save($next, "Give the “{$preset->name}” {$preset->component} preset the library's keyboard looks");
+        $result = $manager->save($next, $message ?? "Give the “{$preset->name}” {$preset->component} preset the library's keyboard looks");
 
         return $result->ok ? [] : array_map(static fn (array $error): string => (string) $error['message'], $result->errors);
     }
