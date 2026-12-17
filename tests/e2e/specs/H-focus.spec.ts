@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { cutIn } from '../../../resources/figma/fidelity.js';
+import { RING_CONTRAST, cutIn, ringContrast } from '../../../resources/figma/fidelity.js';
 import { expect, test, type Page } from '../test';
 import { siteRoot } from '../site';
 
@@ -11,7 +11,8 @@ import { siteRoot } from '../site';
 // rounded corners too, or the screen sideways), every element whose ring a box could cut being reached or declared
 // absent by its preset (ABSENT; a video's pause control shows with the seed's loop video as the preview's sample, an
 // animation's on /fixture-animation, since the preview draws no animation), and keeps it in forced colours (Windows'
-// high contrast), which drop box shadows; a button style shrinks to
+// high contrast), which drop box shadows; a control over a photo, a video or a scene draws the media ring, which holds on
+// six grounds swapped in for the picture under it, where the single-ink rings it replaced fail (ringContrast()); a button style shrinks to
 // 97 % while pressed; and a box that holds such an element takes its hover look while the element inside it has the
 // keyboard focus (Focus inside), and not after a click on it once the pointer has left, read on a FAQ item; a card's
 // element takes its item hover look while the card, or something in it, has the keyboard focus (Item focus), and not
@@ -42,7 +43,7 @@ const ABSENT: Record<string, Record<string, string>> = {
 // The sample of each component whose picture slot takes a video (an fl_image_video prop): the walk posts the seed's
 // loop video there, so the video's pause control renders. A video, never a picture, whose transforms would write rows
 // to Craft's transform index; a video's header goes to Craft's file cache only, as on any page that shows it.
-const VIDEO_SAMPLES: Record<string, string> = { content: 'visual', feature: 'showcase' };
+const VIDEO_SAMPLES: Record<string, string[]> = { content: ['visual'], feature: ['showcase'] };
 
 type Shipped = { component: string; handle: string; uid: string; variant: string; settings: unknown };
 
@@ -64,7 +65,7 @@ function shipped(): Shipped[] {
     });
 }
 
-type ManifestNode = { id: string; styleRef: unknown; defaultStyle: boolean; initial: { style?: Record<string, unknown> } | null; children: ManifestNode[] | null };
+type ManifestNode = { id: string; styleRef: unknown; defaultStyle: boolean; initial: { style?: Record<string, unknown>; focusRing?: string } | null; children: ManifestNode[] | null };
 type Manifests = { components: Record<string, { variants: Record<string, { nodes: ManifestNode[] }> }> };
 type Settings = { nodes?: Record<string, { style?: Record<string, unknown>; ref?: unknown }> };
 
@@ -109,17 +110,17 @@ function loopVideo(): string {
 /**
  * @pre page is signed in to the CP; video, when given, is a video asset's uid.
  * @post A request to RENDER<component>/<handle> answers the CP preview of that shipped preset's settings, posted with
- *       the session's CSRF token, video as the sample of a component VIDEO_SAMPLES names.
+ *       the session's CSRF token, video as each sample samples names for its component (VIDEO_SAMPLES by default).
  */
-async function servePreviews(page: Page, presets: Shipped[], video: string | null = null): Promise<void> {
+async function servePreviews(page: Page, presets: Shipped[], video: string | null = null, samples: Record<string, string[]> = VIDEO_SAMPLES): Promise<void> {
   await page.goto('/admin/fields-library/presets');
   const token = await page.evaluate(() => (window as unknown as { Craft: { csrfTokenValue: string } }).Craft.csrfTokenValue);
   const byPath = new Map(presets.map((p) => [`${RENDER}${p.component}/${p.handle}`, p]));
   await page.route(`**${RENDER}**`, async (route) => {
     const preset = byPath.get(new URL(route.request().url()).pathname)!;
-    const sample = video === null ? undefined : VIDEO_SAMPLES[preset.component];
+    const keys = video === null ? [] : (samples[preset.component] ?? []);
     const own = preset.settings as Record<string, unknown>;
-    const settings = sample === undefined ? own : { ...own, samples: { ...(own.samples as object), [sample]: video } };
+    const settings = keys.length === 0 ? own : { ...own, samples: { ...(own.samples as object), ...Object.fromEntries(keys.map((key) => [key, video])) } };
     const response = await route.fetch({
       url: new URL('/admin/fields-library/preview', route.request().url()).toString(),
       method: 'POST',
@@ -228,6 +229,244 @@ function faults(preset: string, stops: Stop[]): string[] {
   });
 }
 
+// The media ring (Registry::MEDIA_RING): a control over a photo, a video or a scene draws a black outline with a white
+// band against it, of which one tone reads 3:1 on any colour (WCAG 2.4.13 as ringContrast() measures it). Each such
+// control is measured with the picture under it (an image, a video, a scene, a background image) swapped for six
+// grounds, the rest of the design kept, so a ring that holds on all of them holds on what an editor puts there. The
+// photo grounds are the seed's photo at its own pixels, the point named under the control's centre: by their
+// luminance over a 96 px square (the sky 0.21 to 0.35, the forest 0.06 to 0.24), the two-tone ring reads 4.8:1 or more
+// on every pixel of either, a ring of the fixture's accent (primary 500, #5558e6) 2.1:1 at most on both, and the old
+// box-shadow ring in #1199ff 1.4:1 at most on the sky.
+type Ground = { name: string; colour?: string; at?: [number, number] };
+const GROUNDS: Ground[] = [
+  { name: 'white', colour: '#ffffff' },
+  { name: 'black', colour: '#000000' },
+  { name: 'grey', colour: '#777777' },
+  { name: 'old blue', colour: '#1199ff' },
+  { name: 'sky', at: [72, 72] },
+  { name: 'forest', at: [1200, 576] },
+];
+// The square around each photo point whose luminance the grounds' figures hold for.
+const PHOTO_WINDOW = 96;
+// The shots reach this far past a control's box: past its outside ring and the measure's band (RING_CONTRAST.bandPx).
+const RING_MARGIN = 12;
+// The single-ink rings the media ring replaced, drawn on a control while it has the keyboard focus, and the grounds
+// each must fail on: the measure tells them from the media ring there, or its passes would prove nothing.
+const CALIBRATION: Record<string, { css: string; fails: string[] }> = {
+  'the old #1199ff ring': { css: 'outline: none !important; box-shadow: 0 0 0 2px #1199ff !important;', fails: ['grey', 'old blue', 'sky'] },
+  'the accent ring': {
+    css: 'outline: 2px solid var(--fl-ink-accent) !important; outline-offset: 2px !important; box-shadow: none !important;',
+    fails: ['grey', 'old blue', 'sky', 'forest'],
+  },
+};
+// Each component's samples that take a video: its picture slot's and its background's.
+const MEDIA_SAMPLES: Record<string, string[]> = {
+  content: ['visual', 'background'],
+  cta: ['visual', 'background'],
+  hero: ['visual', 'background'],
+  section: ['background'],
+  feature: ['showcase'],
+  tabs: ['tabImage'],
+  timeline: ['eventImage'],
+};
+
+/**
+ * @pre manifests are that plugin's exported manifests.
+ * @post Returns the nodes of preset's variant whose manifest declares the media ring (focusRing media or media-inside).
+ */
+function mediaNodes(preset: Shipped, manifests: Manifests): string[] {
+  const found: string[] = [];
+  const walk = (nodes: ManifestNode[]) => {
+    for (const node of nodes) {
+      if (['media', 'media-inside'].includes(node.initial?.focusRing ?? '')) found.push(node.id);
+      walk(node.children ?? []);
+    }
+  };
+  walk(manifests.components[preset.component].variants[preset.variant].nodes);
+  return found;
+}
+
+type Contrast = { sides: Record<string, number | null>; ok: boolean | null };
+type RingRead = { ground: string; ring: string; contrast: Contrast; over: boolean; moved: boolean; visible: boolean; window: boolean };
+
+/**
+ * @pre page shows a render with the element marked data-fl-h-focus-media in it, reached once by the keyboard, so a
+ *      script's focus shows as the keyboard's; decoder is a blank page; photo the seed photo as a data URL.
+ * @post Returns, for each ground (GROUNDS) and each ring (the element's own, then calibrate's), ringContrast()'s of
+ *       the element's ring from a shot at rest and one with the focus, the picture under it swapped for the ground
+ *       first; over whether a picture was under it to swap, moved whether a second shot at rest differs from the
+ *       first (a backdrop that moves would read as a ring), visible whether the script's focus matched
+ *       :focus-visible, window whether the shots stay within the photo's measured square. The element is centred on the
+ *       screen first; a side whose band runs past the screen's edge with more page there is left unjudged (ringContrast's
+ *       open). The element keeps the focus.
+ */
+async function ringsOnGrounds(page: Page, decoder: Page, photo: string, calibrate: string[]): Promise<RingRead[]> {
+  const control = page.locator('[data-fl-h-focus-media]');
+  await control.evaluate((el) => el.scrollIntoView({ block: 'center', inline: 'center' }));
+  const settle = () =>
+    page.waitForFunction(
+      () => {
+        const el = document.querySelector('[data-fl-h-focus-media]');
+        const grounds = [...document.querySelectorAll<HTMLImageElement>('img[data-fl-h-focus-ground]')];
+        return (el?.getAnimations() ?? []).every((a) => a.playState !== 'running') && grounds.every((g) => g.complete);
+      },
+      undefined,
+      { polling: 50, timeout: 5_000 },
+    );
+  const decode = (shot: Buffer) =>
+    decoder.evaluate(async (b64) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${b64}`;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      [canvas.width, canvas.height] = [image.width, image.height];
+      const g = canvas.getContext('2d')!;
+      g.drawImage(image, 0, 0);
+      const data = g.getImageData(0, 0, canvas.width, canvas.height);
+      return { width: data.width, height: data.height, data: Array.from(data.data) };
+    }, shot.toString('base64'));
+  const reads: RingRead[] = [];
+  for (const ground of GROUNDS) {
+    // The picture under the ring, and under the control for a ring inside it, becomes the ground: an image's own,
+    // anything else an image of its box in its place, a background image the ground; at the photo's own pixels, the
+    // named point under the control's centre.
+    const over = await control.evaluate(
+      (el, { colour, at, photo, margin }) => {
+        const src = colour !== undefined ? `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="${colour}"/></svg>`)}` : photo;
+        const r = el.getBoundingClientRect();
+        const points: Array<[number, number]> = [];
+        for (const f of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+          for (const d of [-3, 4, margin - 1]) {
+            points.push([r.left + f * r.width, r.top - d], [r.right + d, r.top + f * r.height], [r.left + f * r.width, r.bottom + d], [r.left - d, r.top + f * r.height]);
+          }
+        }
+        const picture = (e: Element): Element | null => {
+          if (e.hasAttribute('data-fl-h-focus-ground')) return e;
+          if (e.matches('img, video, canvas, picture') || (e as HTMLElement).shadowRoot) return e;
+          const svg = e.closest('svg');
+          if (svg !== null && svg.closest('button, a, [role="button"]') === null) return svg.ownerSVGElement ?? svg;
+          return /url\(/.test(getComputedStyle(e).backgroundImage) ? e : null;
+        };
+        const found = new Set<Element>();
+        for (const [x, y] of points) {
+          for (const e of document.elementsFromPoint(x, y)) {
+            if (e === el || el.contains(e)) continue;
+            const p = picture(e);
+            if (p !== null && (!p.contains(el) || !p.matches('img, video, canvas, picture, svg'))) found.add(p);
+          }
+        }
+        const c = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        for (const m of found) {
+          if (!m.isConnected) continue;
+          const box = m.getBoundingClientRect();
+          const position = at === undefined ? 'center' : `${c.x - box.left - at[0]}px ${c.y - box.top - at[1]}px`;
+          const paintsBehind = !m.hasAttribute('data-fl-h-focus-ground') && !m.matches('img, video, canvas, picture, svg') && !(m as HTMLElement).shadowRoot;
+          if (paintsBehind) {
+            const s = (m as HTMLElement).style;
+            s.setProperty('background-image', `url("${src}")`, 'important');
+            s.setProperty('background-repeat', 'no-repeat', 'important');
+            s.setProperty('background-size', at === undefined ? 'cover' : 'auto', 'important');
+            s.setProperty('background-position', position, 'important');
+            continue;
+          }
+          let g = m as HTMLImageElement;
+          if (!m.hasAttribute('data-fl-h-focus-ground')) {
+            g = document.createElement('img');
+            g.setAttribute('data-fl-h-focus-ground', '');
+            g.setAttribute('class', m.getAttribute('class') ?? '');
+            g.setAttribute('style', m.getAttribute('style') ?? '');
+            g.alt = '';
+            g.style.width = `${box.width}px`;
+            g.style.height = `${box.height}px`;
+            m.replaceWith(g);
+          }
+          g.src = src;
+          g.style.setProperty('object-fit', at === undefined ? 'cover' : 'none', 'important');
+          g.style.setProperty('object-position', position, 'important');
+        }
+        return found.size > 0;
+      },
+      { colour: ground.colour, at: ground.at, photo, margin: RING_MARGIN },
+    );
+    for (const ring of ['own', ...calibrate]) {
+      await page.evaluate((css) => {
+        document.getElementById('fl-h-focus-calibrate')?.remove();
+        if (css === null) return;
+        const style = document.createElement('style');
+        style.id = 'fl-h-focus-calibrate';
+        style.textContent = `[data-fl-h-focus-media]:focus-visible { ${css} }`;
+        document.head.append(style);
+      }, ring === 'own' ? null : CALIBRATION[ring].css);
+      await control.evaluate((el) => (el as HTMLElement).blur());
+      await settle();
+      const at = await control.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        // The screen's top and bottom, where the page goes on past them.
+        const open = { top: scrollY > 0, bottom: Math.ceil(scrollY + innerHeight) < document.documentElement.scrollHeight };
+        return { x: r.left, y: r.top, w: r.width, h: r.height, scale: devicePixelRatio, view: [document.documentElement.clientWidth, document.documentElement.clientHeight], open };
+      });
+      const [left, top] = [Math.max(0, Math.floor(at.x - RING_MARGIN)), Math.max(0, Math.floor(at.y - RING_MARGIN))];
+      const clip = { x: left, y: top, width: Math.min(at.view[0], Math.ceil(at.x + at.w + RING_MARGIN)) - left, height: Math.min(at.view[1], Math.ceil(at.y + at.h + RING_MARGIN)) - top };
+      const rest = await page.screenshot({ clip });
+      const visible = await control.evaluate((el) => {
+        (el as HTMLElement).focus({ focusVisible: true, preventScroll: true } as FocusOptions);
+        return el.matches(':focus-visible');
+      });
+      await settle();
+      const focused = await page.screenshot({ clip });
+      const look = await control.evaluate((el) => {
+        const s = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        const radius = (value: string) => (value.endsWith('%') ? (Math.min(r.width, r.height) * parseFloat(value)) / 100 : parseFloat(value) || 0);
+        // A colour as sRGB, in whatever space the page wrote it: a canvas resolves it.
+        const rgb = (colour: string) => {
+          const g = document.createElement('canvas').getContext('2d')!;
+          g.fillStyle = colour;
+          g.fillRect(0, 0, 1, 1);
+          return [...g.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+        };
+        const shadow = s.boxShadow === 'none' ? null : (s.boxShadow.match(/(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([^)]*\)|#[0-9a-f]{3,8}\b/i)?.[0] ?? null);
+        return {
+          radii: [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius].map(radius),
+          ring: s.outlineStyle !== 'none' && s.outlineStyle !== 'auto' ? rgb(s.outlineColor) : shadow === null ? null : rgb(shadow),
+        };
+      });
+      await control.evaluate((el) => (el as HTMLElement).blur());
+      await settle();
+      const again = await page.screenshot({ clip });
+      await control.evaluate((el) => (el as HTMLElement).focus({ focusVisible: true, preventScroll: true } as FocusOptions));
+      const box = { x: (at.x - clip.x) * at.scale, y: (at.y - clip.y) * at.scale, w: at.w * at.scale, h: at.h * at.scale, radii: look.radii.map((r) => r * at.scale), scale: at.scale };
+      // An edge of the shot is open where it is the screen's: the clip reaches it and the page goes on.
+      const open = { top: at.open.top && clip.y === 0, bottom: at.open.bottom && clip.y + clip.height >= at.view[1] };
+      const contrast = ringContrast({ focused: await decode(focused), rest: await decode(rest), box, ring: look.ring, limits: RING_CONTRAST, open }) as Contrast;
+      reads.push({ ground: ground.name, ring, contrast, over, moved: !rest.equals(again), visible, window: ground.at === undefined || Math.max(clip.width, clip.height) <= PHOTO_WINDOW });
+    }
+  }
+  await page.evaluate(() => document.getElementById('fl-h-focus-calibrate')?.remove());
+  return reads;
+}
+
+/**
+ * @pre reads come from ringsOnGrounds() for the control named where.
+ * @post Returns one line per read that fails: the control's own ring not holding on a ground (or on its backdrop when
+ *       no picture was under it), a calibration ring holding on a ground it must fail on, a focus a script gave that did
+ *       not show as the keyboard's, a backdrop that moved between two shots at rest, or a shot past the photo's
+ *       measured square.
+ */
+function mediaFaults(where: string, reads: RingRead[]): string[] {
+  return reads.flatMap((read) => {
+    const at = `${where} on ${read.ground}${read.ring === 'own' ? '' : ` with ${read.ring}`}`;
+    const sides = Object.entries(read.contrast.sides).map(([side, share]) => `${side} ${share}`).join(', ');
+    const out: string[] = [];
+    if (!read.visible) out.push(`${at}: a script's focus did not match :focus-visible`);
+    if (read.moved) out.push(`${at}: the backdrop moved between two shots at rest`);
+    if (!read.window) out.push(`${at}: the shot is wider than the photo's measured ${PHOTO_WINDOW} px`);
+    if (read.ring === 'own' && read.contrast.ok !== true) out.push(`${at}: the ring does not hold (${sides})${read.over ? '' : ', with no picture under it'}`);
+    if (read.ring !== 'own' && read.over && CALIBRATION[read.ring].fails.includes(read.ground) && read.contrast.ok !== false) out.push(`${at}: holds (${sides}), where it must fail`);
+    return out;
+  });
+}
+
 test('every element of every shipped preset shows its focus ring by keyboard, in forced colours too, and a button style shrinks while pressed', async ({ page, browserName }) => {
   test.setTimeout(1_200_000);
   const presets = shipped();
@@ -309,6 +548,115 @@ test('every animation\'s pause control on /fixture-animation keeps its whole foc
   }
   expect(reached.size).toBe(total);
   expect(cuts).toEqual([]);
+});
+
+/**
+ * @pre page shows a render; key is the engine's Tab; selector picks the elements to mark.
+ * @post Tabs from the top of the document through every element the keyboard reaches and marks, in the order reached,
+ *       the first element matching selector of each id (its data-fl-h-focus-pause, else its node's) among ids (any when
+ *       null), data-fl-h-focus-media-index n and data-fl-h-focus-id its id; returns the ids marked.
+ *       Moving the focus into a carousel stops its rotation for good, so a backdrop no longer moves under its controls.
+ */
+async function markReached(page: Page, key: string, selector: string, ids: string[] | null): Promise<string[]> {
+  await page.evaluate(() => {
+    (document.activeElement as HTMLElement | null)?.blur();
+    window.scrollTo(0, 0);
+  });
+  const marked: string[] = [];
+  for (let guard = 0; guard < 150; guard++) {
+    await page.keyboard.press(key);
+    const step = await page.evaluate(
+      ({ selector, ids, count }) => {
+        const el = document.activeElement;
+        if (el === null || el === document.body || el.hasAttribute('data-fl-h-focus-walked')) return { done: true, id: null };
+        el.setAttribute('data-fl-h-focus-walked', '');
+        if (!el.matches(selector)) return { done: false, id: null };
+        const id = el.getAttribute('data-fl-h-focus-pause') ?? el.closest('[data-fl-node]')?.getAttribute('data-fl-node') ?? `#${count}`;
+        if ((ids !== null && !ids.includes(id)) || document.querySelector(`[data-fl-h-focus-media-index][data-fl-h-focus-id="${CSS.escape(id)}"]`) !== null) return { done: false, id: null };
+        el.setAttribute('data-fl-h-focus-media-index', String(count));
+        el.setAttribute('data-fl-h-focus-id', id);
+        return { done: false, id };
+      },
+      { selector, ids, count: marked.length },
+    );
+    if (step.done) break;
+    if (step.id !== null) marked.push(step.id);
+  }
+  return marked;
+}
+
+test('every media control of every shipped preset draws a ring that holds on any picture under it: six grounds, where the single-ink rings it replaced fail', async ({ page, browserName }) => {
+  test.setTimeout(1_800_000);
+  const manifests = JSON.parse(readFileSync(MANIFESTS, 'utf8')) as Manifests;
+  const presets = shipped().filter((p) => mediaNodes(p, manifests).length > 0);
+  // The presets with a control over a picture: 37 when the media ring shipped.
+  expect(presets.length).toBeGreaterThanOrEqual(37);
+  await servePreviews(page, presets, loopVideo(), MEDIA_SAMPLES);
+  const decoder = await page.context().newPage();
+  const photo = `data:image/jpeg;base64,${readFileSync(new URL('../fixtures/sample-photo.jpg', import.meta.url)).toString('base64')}`;
+  const key = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+  const found: string[] = [];
+  const measured = new Set<string>();
+  const calibrated = new Set<string>();
+  for (const preset of presets) {
+    const name = `${preset.component}/${preset.handle}`;
+    // The preview draws no animation: an animation's pause control is measured on /fixture-animation.
+    const ids = mediaNodes(preset, manifests).filter((id) => !id.endsWith('animation.pause'));
+    await page.goto(`${RENDER}${name}`, { waitUntil: 'networkidle' });
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    const marked = await markReached(page, key, '*', ids);
+    const rendered = await page.evaluate(
+      (ids) => ids.filter((id) => [...document.querySelectorAll(`[data-fl-node="${id}"]`)].some((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden')),
+      ids,
+    );
+    found.push(...rendered.filter((id) => !marked.includes(id)).map((id) => `${name} › ${id}: rendered, but the keyboard never reached it`));
+    for (const id of marked) {
+      await page.evaluate((id) => {
+        document.querySelector('[data-fl-h-focus-media]')?.removeAttribute('data-fl-h-focus-media');
+        document.querySelector(`[data-fl-h-focus-id="${CSS.escape(id)}"]`)!.setAttribute('data-fl-h-focus-media', '');
+      }, id);
+      const calibrate = calibrated.has(id) ? [] : Object.keys(CALIBRATION);
+      const reads = await ringsOnGrounds(page, decoder, photo, calibrate);
+      if (calibrate.length > 0 && reads.every((read) => read.over)) calibrated.add(id);
+      found.push(...mediaFaults(`${name} › ${id}`, reads));
+      measured.add(`${preset.component} ${id}`);
+      const own = reads.filter((read) => read.ring === 'own');
+      console.log(`${browserName} ${name} › ${id}: ${own.map((read) => `${read.ground} ${read.contrast.ok ? 'holds' : 'FAILS'}`).join(', ')}${own.some((read) => !read.over) ? ' (no picture under it)' : ''}`);
+    }
+  }
+  expect(found).toEqual([]);
+  // Each component with a video or carousel control had one measured, and each kind of control was calibrated over a
+  // picture: a measure that never ran passes nothing.
+  const kinds = [...new Set(presets.filter((p) => mediaNodes(p, manifests).some((id) => !id.endsWith('animation.pause'))).map((p) => p.component))].sort();
+  expect([...new Set([...measured].map((m) => m.split(' ')[0]))].sort()).toEqual(kinds);
+  expect(calibrated.size).toBeGreaterThan(0);
+});
+
+test('every animation\'s pause control on /fixture-animation draws a ring that holds on any picture: the scene swapped for six grounds', async ({ page, browserName }) => {
+  test.setTimeout(600_000);
+  // The seed's scenes (fixture-animation-pauses.php), as the cut test above reads them; run it with this plugin's
+  // presets installed and the site's CSS built from them, as a site that updates has.
+  await page.goto('/fixture-animation', { waitUntil: 'networkidle' });
+  const total = await page.locator('[data-fl-animation-control]').count();
+  expect(total).toBe(7);
+  const decoder = await page.context().newPage();
+  const photo = `data:image/jpeg;base64,${readFileSync(new URL('../fixtures/sample-photo.jpg', import.meta.url)).toString('base64')}`;
+  const key = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+  // Each control is its own: the seven share their node's id, so they are told apart by their place.
+  await page.evaluate(() => document.querySelectorAll('[data-fl-animation-control]').forEach((el, i) => el.setAttribute('data-fl-h-focus-pause', String(i + 1))));
+  const marked = await markReached(page, key, '[data-fl-animation-control]', null);
+  expect(marked.length).toBe(total);
+  const found: string[] = [];
+  for (const [i, id] of marked.entries()) {
+    await page.evaluate((id) => {
+      document.querySelector('[data-fl-h-focus-media]')?.removeAttribute('data-fl-h-focus-media');
+      document.querySelector(`[data-fl-h-focus-id="${CSS.escape(id)}"]`)!.setAttribute('data-fl-h-focus-media', '');
+    }, id);
+    const reads = await ringsOnGrounds(page, decoder, photo, i === 0 ? Object.keys(CALIBRATION) : []);
+    found.push(...mediaFaults(`pause control ${i + 1}`, reads));
+    found.push(...reads.filter((read) => !read.over).map((read) => `pause control ${i + 1} on ${read.ground}: no scene under it to swap`));
+  }
+  expect(found).toEqual([]);
 });
 
 test('a ring\'s cut is read off the engine\'s own layout: at a clipping edge, in a rounded corner and at the screen\'s side, and not with room or past a box that does not hold it', async ({ page }) => {
