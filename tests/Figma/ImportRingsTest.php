@@ -217,6 +217,68 @@ it('replaces, once the package is rebuilt, the Brand\'s ring presets/keyboard-lo
     }
 });
 
+it('lists for a rebuild a package whose picture slot\'s video pause holds no ring, as presets/install stored it, and writes nothing', function () {
+    // The Home's home-code, home-figma, home-modular, home-reuse and home-templates: presets/install would store their
+    // package's own ringless file again, so only a rebuild gives the pause its ring.
+    $h = fl_pkg_slot_harness();
+    $stored = fl_pkg_install($h, fl_pkg_slot_preset(true));
+    $writes = count($h->config->writes);
+    $run = ImportRings::run($h->manager(), false, ['home-code']);
+    $lines = ImportRings::lines($run['items']);
+
+    expect($stored->isModified())->toBeFalse()
+        ->and(array_column($run['items'], 'status'))->toBe([ImportRings::REBUILD])
+        ->and($h->manager()->byUid($stored->uid)->settings)->toBe($stored->settings)
+        ->and(count($h->config->writes))->toBe($writes)
+        ->and($lines[0])->toContain('built before the importer gave its controls over a video the media ring')
+        ->and($lines[0])->toContain('figma/plan home-code and figma/build home-code')
+        ->and($lines[array_key_last($lines)])->toBe('  0 imports take the media ring, 0 have it, 1 to rebuild');
+});
+
+it('gives the media ring to a picture slot\'s video pause that holds no ring in an edited package preset, and keeps the edits', function () {
+    $h = fl_pkg_slot_harness();
+    $mine = fl_pkg_edit($h, fl_pkg_install($h, fl_pkg_slot_preset(true)), 'title');
+    $run = ImportRings::run($h->manager(), false, ['home-code']);
+    $after = $h->manager()->byUid($mine->uid);
+    $expected = $mine->settings;
+    $expected['nodes'][fl_pkg_slot_pause()] = fl_pkg_slot_preset()['settings']['nodes'][fl_pkg_slot_pause()];
+
+    expect(array_column($run['items'], 'status'))->toBe([ImportRings::REPLACES])
+        ->and($run['items'][0]['looks'])->toBe([['+', fl_pkg_slot_pause()]])
+        // The ring a build of this version stores there, and nothing else changed.
+        ->and($after->settings)->toEqual($expected)
+        ->and($after->isModified())->toBeTrue()
+        ->and($after->shippedHash)->toBe($mine->shippedHash)
+        ->and(ImportRings::lines($run['items']))->toBe([
+            '  home-code/default  “Default”  ' . $mine->uid . '  gives 1 control(s) the media ring:',
+            '    + ' . fl_pkg_slot_pause() . '  had no ring',
+            '  1 import takes the media ring, 0 have it, 0 to rebuild',
+        ]);
+});
+
+it('gives the media ring to a control over a video that holds no ring in an import presets/import brought in, which read as having it', function () {
+    $h = fl_pkg_slot_harness();
+    $h->manager()->import(['keepEdited' => true, 'presets' => [fl_pkg_slot_preset(true)]]);
+    $run = ImportRings::run($h->manager(), false, []);
+    $after = $h->manager()->byUid(fl_pkg_slot_preset()['uid']);
+
+    expect($after->source)->toBe(Preset::SOURCE_IMPORT)
+        ->and(array_column($run['items'], 'status'))->toBe([ImportRings::REPLACES])
+        ->and($run['items'][0]['looks'])->toBe([['+', fl_pkg_slot_pause()]])
+        ->and($after->settings)->toEqual(fl_pkg_slot_preset()['settings']);
+});
+
+it('leaves a package whose picture slot\'s video pause has the media ring as it is', function () {
+    $h = fl_pkg_slot_harness();
+    fl_pkg_install($h, fl_pkg_slot_preset());
+    $writes = count($h->config->writes);
+    $run = ImportRings::run($h->manager(), false, ['home-code']);
+
+    expect(array_column($run['items'], 'status'))->toBe([ImportRings::COMPLETE])
+        ->and($run['items'][0]['looks'])->toBe([])
+        ->and(count($h->config->writes))->toBe($writes);
+});
+
 it('reads only an import\'s component presets: a preset the site made, a library component\'s shipped presets, and the imported styles figma/keyboard-looks reads in map.json, are not its', function () {
     $h = fl_irg_harness();
     $h->create('home-teaser', 'default', 'mine', fl_irg_preset(true)['settings']);

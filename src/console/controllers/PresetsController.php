@@ -192,8 +192,8 @@ class PresetsController extends Controller
     // Pre:  writable unless --dry-run
     // Post: each preset presets/install leaves (a site's own, and a shipped one it edited) takes the keyboard looks the
     //       shipped presets have and it lacks, a value it stores kept and the rings the library wrote replaced, a preset
-    //       of a component imported before its controls over a video declared the media ring left for a rebuild
-    //       (KeyboardLooksUpgrade::run()); prints each preset with what it replaces, takes and keeps
+    //       of a component imported before the importer gave its controls over a video the media ring left for a
+    //       rebuild (KeyboardLooksUpgrade::run()); prints each preset with what it replaces, takes and keeps
     //       (KeyboardLooksUpgrade::lines()); with --dry-run nothing is written; returns OK, NOPERM while admin changes
     //       are not allowed (nothing is written then), DATAERR when a preset could not be saved (the others are)
     public function actionKeyboardLooks(): int

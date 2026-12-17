@@ -13,18 +13,18 @@ use celo4ever\fieldslibrary\presets\PresetManager;
  * The media ring of an imported component's controls over a video (figma/keyboard-looks): an import before 1.12.0
  * ringed a video slot's pause and play controls and the design's play control in the Brand's accent, which no single
  * ink makes visible on every frame of a video. Each imported preset whose package declares such a control (its node's
- * initial focusRing, which Build copies from Translate) takes the two-tone media ring in place of that exact ring
- * (KeyboardLooksUpgrade::mediaRings()); a ring the site drew stays, and nothing else changes. A package built before
- * its controls declared it is listed for a rebuild from its workspace (KeyboardLooksUpgrade::undeclared()). Its presets
- * are those an import installed: the ones its package ships, which presets/install stores as shipped, and an import's
- * preset brought in with presets/import.
+ * initial focusRing, which Build copies from Translate) takes the two-tone media ring in place of that exact ring, or
+ * where the import stored none (KeyboardLooksUpgrade::mediaRings()); a ring the site drew stays, and nothing else
+ * changes. A package built before the importer gave those controls the ring is listed for a rebuild from its workspace
+ * (KeyboardLooksUpgrade::rebuild()). Its presets are those an import installed: the ones its package ships, which
+ * presets/install stores as shipped, and an import's preset brought in with presets/import.
  *
  * @internal
  */
 final class ImportRings
 {
     // What an import of the run is: it takes the media ring; it has it, or keeps a ring of its own; its package was
-    // built before its controls over a video declared the ring; its save failed.
+    // built before the importer gave its controls over a video the ring; its save failed.
     public const REPLACES = 'replaces';
 
     public const COMPLETE = 'complete';
@@ -40,11 +40,12 @@ final class ImportRings
     //       of a component of $imports: its package's) of a component the site has whose variant has a control over a
     //       video, in the manager's order, each {uid, component, variant, handle, name, status, looks, errors}; a
     //       preset the site made is presets/keyboard-looks':
-    //       - REBUILD when its package declares no ring on such a control (KeyboardLooksUpgrade::undeclared()), left
-    //         as it is;
-    //       - REPLACES with mediaRings()' looks when it replaces a ring, saved unless $dryRun, its shippedHash
-    //         following when it was as imported (StyleLooks::save()), so importing it again still updates it;
-    //       - COMPLETE when it replaces none (its kept rings listed), and it is not saved;
+    //       - REBUILD when only a rebuild of its package gives such a control the ring (KeyboardLooksUpgrade::
+    //         rebuild()), left as it is;
+    //       - REPLACES with mediaRings()' looks when it replaces a ring or gives one where there was none, saved
+    //         unless $dryRun, its shippedHash following when it was as imported (StyleLooks::save()), so importing it
+    //         again still updates it;
+    //       - COMPLETE when it changes none (its kept rings listed), and it is not saved;
     //       - ERROR with the messages of a save that failed
     public static function run(PresetManager $manager, bool $dryRun, array $imports): array
     {
@@ -60,7 +61,7 @@ final class ImportRings
                 continue;
             }
             $media = self::declared($definition, $preset->variant);
-            $rebuild = KeyboardLooksUpgrade::undeclared($definition, $preset->variant);
+            $rebuild = KeyboardLooksUpgrade::rebuild($catalog->registry(), $definition, $preset);
             if ($media === [] && !$rebuild) {
                 continue;
             }
@@ -71,7 +72,7 @@ final class ImportRings
             }
             [$settings, $looks] = KeyboardLooksUpgrade::mediaRings($catalog->registry(), $definition, $preset->variant, $preset->settings);
             $item['looks'] = $looks;
-            if (!in_array('~', array_column($looks, 0), true)) {
+            if (array_intersect(['~', '+'], array_column($looks, 0)) === []) {
                 $items[] = $item;
                 continue;
             }
@@ -84,21 +85,26 @@ final class ImportRings
 
     // Pre:  $items are run()'s, of a run that was not read-only
     // Post: returns the lines figma/keyboard-looks prints for them after the styles': each import with what it is, then
-    //       under it each ring it replaces (~) and each ring of its own it keeps (=), then the totals; the same lines
-    //       for a dry run and the run that writes them
+    //       under it each ring it replaces (~), each control it gives the ring where there was none (+) and each ring of
+    //       its own it keeps (=), then the totals; the same lines for a dry run and the run that writes them
     public static function lines(array $items): array
     {
         $lines = [];
         foreach ($items as $item) {
             $replaced = count(array_filter($item['looks'], static fn (array $look): bool => $look[0] === '~'));
+            $given = count(array_filter($item['looks'], static fn (array $look): bool => $look[0] === '+'));
             $lines[] = "  {$item['component']}/{$item['handle']}  “{$item['name']}”  {$item['uid']}  " . match ($item['status']) {
-                self::REPLACES => "replaces {$replaced} ring(s) with the media ring:",
+                self::REPLACES => implode(' and ', array_filter([$replaced > 0 ? "replaces {$replaced} ring(s) with the media ring" : '', $given > 0 ? "gives {$given} control(s) the media ring" : ''])) . ':',
                 self::COMPLETE => 'has the media ring',
-                self::REBUILD => "left as it is: its package was built before its controls over a video declared the media ring. Rebuild it from its workspace with figma/plan {$item['component']} and figma/build {$item['component']}, install what the build lists, then run this command again",
+                self::REBUILD => "left as it is: its package was built before the importer gave its controls over a video the media ring. Rebuild it from its workspace with figma/plan {$item['component']} and figma/build {$item['component']}, install what the build lists, then run this command again",
                 default => 'not saved: ' . implode(' ', $item['errors']),
             };
             foreach ($item['looks'] as $look) {
-                $lines[] = '    ' . ($look[0] === '~' ? "~ {$look[1]}  replaces the Brand's ring {$look[2]}" : "= {$look[1]}  keeps its own focus ring");
+                $lines[] = '    ' . match ($look[0]) {
+                    '~' => "~ {$look[1]}  replaces the Brand's ring {$look[2]}",
+                    '+' => "+ {$look[1]}  had no ring",
+                    default => "= {$look[1]}  keeps its own focus ring",
+                };
             }
         }
         $count = static fn (string $status): int => count(array_filter($items, static fn (array $item): bool => $item['status'] === $status));

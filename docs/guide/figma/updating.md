@@ -101,7 +101,7 @@ It changes the presets as the editor does, so run it where admin changes are all
 
 ### Give older video controls the media ring
 
-An import gives the pause and play buttons of a video, and a play button drawn over it, the media ring: a black outline with a white band against it, which shows on any frame of the video. Imports made by an earlier version gave them the Brand's ring, which can match the picture under it. The same `figma/keyboard-looks` command replaces that ring, and only that ring.
+An import gives the pause and play buttons of a video, and a play button drawn over it, the media ring: a black outline with a white band against it, which shows on any frame of the video. Imports made by an earlier version gave them the Brand's ring, which can match the picture under it, or no ring at all. The same `figma/keyboard-looks` command replaces that ring, or gives the media ring where there is none, and changes nothing else.
 
 Ask Claude Code:
 
@@ -115,9 +115,9 @@ It runs the commands below, which you can also run yourself. First see what woul
 php craft fields-library/figma/keyboard-looks --dry-run
 ```
 
-After the button and link styles, it lists each imported component with a video, then a line for each ring it would replace, such as `~ video.video.pause  replaces the Brand's ring solid medium out-medium ink-accent`. A line with `=` is a control whose ring you changed: it keeps your ring. Nothing else of the preset changes, and a preset you never edited stays as imported, so importing its design again still updates it.
+After the button and link styles, it lists each imported component with a video, then a line for each ring it would replace, such as `~ video.video.pause  replaces the Brand's ring solid medium out-medium ink-accent`, and a line with `+` for each control with no ring, which takes the media ring. A line with `=` is a control whose ring you changed: it keeps your ring. Nothing else of the preset changes, and a preset you never edited stays as imported, so importing its design again still updates it.
 
-A component built before this version doesn't say which of its controls sit on a video, so the command lists it as `left as it is` and gives the two commands that rebuild it from what it imported, without reading Figma again:
+A component built before this version may not say which of its controls sit on a video, or its presets may give them no ring at all. The command then lists it as `left as it is` and gives the two commands that rebuild it from what it imported, without reading Figma again:
 
 ```bash
 php craft fields-library/figma/plan <handle>
