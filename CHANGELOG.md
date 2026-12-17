@@ -2,6 +2,11 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Fixed
+- **The pause button of a scrolling Brands strip draws the media ring.** The logos pass under it, and your Brand's accent ring could vanish on a logo's colours. It now draws the black outline with a white band against it that a carousel's and a video's controls draw. A shipped Scroll preset you haven't edited takes it with `presets/install`, and `presets/keyboard-looks` replaces the accent ring or the library's old ring on a preset you made from it. See [Keyboard focus](docs/guide/presets/hover.md#keyboard-focus).
+
 ## 1.12.0 - 2026-12-17
 
 ### Added

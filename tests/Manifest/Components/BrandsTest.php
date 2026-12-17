@@ -63,6 +63,14 @@ it('has the variant trees: the scroll track, and the shared row/grid tree', func
         ->and(fl_brands_shape('grid'))->toBe(fl_brands_shape('row'));
 });
 
+it('puts the media ring on its strip\'s pause control: the logos pass under it, so a logo of any colour is its ground', function () {
+    $ring = fl_mf_ring('media');
+
+    expect(fl_brands()->node('scroll', 'marquee.pause')['initial']['focusRing'] ?? null)->toBe('media')
+        ->and(fl_brands()->initialSettings('scroll')['nodes']['marquee.pause']['style'])->toMatchArray($ring)
+        ->and(fl_mf_shipped_settings('brands', 'scroll')['nodes']['marquee.pause']['style'])->toMatchArray($ring);
+});
+
 it('declares no toggle: its nodes show and hide through their own visibility (P8)', function () {
     expect(fl_brands()->toggles())->toBe([]);
 });
