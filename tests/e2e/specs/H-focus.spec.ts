@@ -328,8 +328,8 @@ function contrastOf(a: number[], b: number[]): number {
  *       side), nothing is swapped and it returns one read of the element's own ring on what it sits on (UNDER_RING),
  *       over false. Pictures are found by hit testing with every element made to take it, so a layer that lets clicks
  *       through (a background video's) is found. Each read's moved is where a second shot at rest differs from the
- *       first, null when it does not (a backdrop that moves would read as a ring), the two shots attached to the test
- *       then; visible whether the script's focus matched :focus-visible; window whether the shots stay within the
+ *       first by more than RING_CONTRAST.channel in a colour channel, null when it does not (a backdrop that moves
+ *       would read as a ring), the two shots attached to the test then; visible whether the script's focus matched :focus-visible; window whether the shots stay within the
  *       photo's measured square; fill whether a calibration ring drawn against the element reads 3:1 against its fill
  *       at rest beside it, at the middle of every side. The element is centred on the screen first; a side whose band
  *       runs past the screen's edge with more page there is left unjudged (ringContrast's open). The element keeps the
@@ -420,8 +420,10 @@ async function ringsOnGrounds(page: Page, decoder: Page, photo: string, calibrat
     if (!rest.equals(again)) {
       const later = await decode(again);
       const [xs, ys] = [[] as number[], [] as number[]];
+      // A pixel moved when a colour channel changed by more than the measure's own tolerance for one colour: a round
+      // edge's antialiasing shifts by a few levels between two shots of a page that does not move.
       for (let i = 0; i < still.width * still.height; i++) {
-        if ([0, 1, 2].some((c) => still.data[i * 4 + c] !== later.data[i * 4 + c])) {
+        if ([0, 1, 2].some((c) => Math.abs(still.data[i * 4 + c] - later.data[i * 4 + c]) > RING_CONTRAST.channel)) {
           xs.push(i % still.width);
           ys.push(Math.floor(i / still.width));
         }
@@ -710,8 +712,8 @@ test('every media control of every shipped preset draws a ring that holds on any
     found.push(...rendered.filter((id) => !marked.includes(id)).map((id) => `${name} › ${id}: rendered, but the keyboard never reached it`));
     // The walk leaves a carousel rotating where its rotation control had the keyboard, which does not stop it
     // (carousel.js): the reader's press stops it, so no slide moves under a control between its shots.
-    for (const rotation of await page.locator('[data-fl-carousel-control="rotation"]:not([data-fl-paused])').all()) {
-      if (!(await rotation.isVisible())) continue;
+    for (const rotation of await page.locator('[data-fl-carousel-control="rotation"]').all()) {
+      if (!(await rotation.isVisible()) || (await rotation.getAttribute('data-fl-paused')) !== null) continue;
       await rotation.press('Enter');
       await expect(rotation).toHaveAttribute('data-fl-paused', '');
     }
