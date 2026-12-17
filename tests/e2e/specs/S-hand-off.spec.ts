@@ -25,6 +25,40 @@ const PAST = 40;
 type Look = { background: string; title: string; inks: string[] };
 
 /**
+ * @pre colour is a computed colour: rgb() or rgba(), color(srgb …) or oklab(…), with or without an alpha.
+ * @post Returns it as rgba() with 8-bit sRGB channels and the alpha to 3 places, so one colour an engine writes in two
+ *       spaces compares equal: Chromium and WebKit write a registered colour a transition holds in Oklab (the space it
+ *       mixes in), the same colour at rest in sRGB. The Brand's colours are 8-bit, so rounding cannot part two writings
+ *       of one of them. Throws on another syntax.
+ */
+function canonical(colour: string): string {
+  const n = (colour.match(/-?[\d.]+(?:e-?\d+)?/g) ?? []).map(Number);
+  let rgb: number[];
+  if (/^rgba?\(/.test(colour)) {
+    rgb = n.slice(0, 3).map((c) => c / 255);
+  } else if (colour.startsWith('color(srgb ')) {
+    rgb = n.slice(0, 3);
+  } else if (colour.startsWith('oklab(')) {
+    const [L, a, b] = n;
+    const [l, m, s] = [L + 0.3963377774 * a + 0.2158037573 * b, L - 0.1055613458 * a - 0.0638541728 * b, L - 0.0894841775 * a - 1.291485548 * b].map((c) => c ** 3);
+    const linear = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
+    rgb = linear.map((c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055));
+  } else {
+    throw new Error(`a colour in a syntax this spec does not read: ${colour}`);
+  }
+  const level = rgb.map((c) => Math.round(Math.min(1, Math.max(0, c)) * 255));
+  return `rgba(${level.join(', ')}, ${Number((n[3] ?? 1).toFixed(3))})`;
+}
+
+/**
+ * @pre look holds computed colours.
+ * @post Returns it with each colour canonical().
+ */
+function canonicalLook(look: Look): Look {
+  return { background: canonical(look.background), title: canonical(look.title), inks: look.inks.map(canonical) };
+}
+
+/**
  * @pre page shows /fixture-hand-off; heading is one of its Sections' titles.
  * @post Returns that Section's root: the innermost section holding the heading.
  */
@@ -37,11 +71,12 @@ function band(page: Page, heading: string): Locator {
  * @post Returns its computed background colour, its title's colour and its nine ink tokens.
  */
 async function look(section: Locator, heading: string): Promise<Look> {
-  return section.evaluate((el, [inks, name]) => {
+  const read = await section.evaluate((el, [inks, name]) => {
     const title = [...el.querySelectorAll('h1, h2, h3, h4, h5, h6')].find((h) => h.textContent?.trim() === name)!;
     const style = getComputedStyle(el);
     return { background: style.backgroundColor, title: getComputedStyle(title).color, inks: inks.map((ink) => style.getPropertyValue(ink).trim()) };
   }, [INKS, heading] as const);
+  return canonicalLook(read);
 }
 
 /**
@@ -73,11 +108,11 @@ type Crossing = {
  *       on the Section's background and inks before a frame runs. Returns the mark it took, the Brand's page duration in
  *       ms, the switch point at this width (--fl-hand-at), each transition's duration, delay and easing (its effect's
  *       and its keyframes'), and with seeks the Section's look at 0 ms, 1 ms either side of the inks' switch (page ×
- *       switch down, × (1 − switch) up) and at the end; without, its look on that same task. Every transition is then
- *       finished.
+ *       switch down, × (1 − switch) up) and at the end; without, its look on that same task; each colour canonical().
+ *       Every transition is then finished.
  */
 async function cross(section: Locator, heading: string, offset: number, way: 'down' | 'up', seeks: boolean): Promise<Crossing> {
-  return section.evaluate(async (el, [by, direction, seek, inks, name]) => {
+  const crossing = await section.evaluate(async (el, [by, direction, seek, inks, name]) => {
     const was = el.getAttribute('data-fl-hand');
     const flipped = new Promise<void>((resolve, reject) => {
       const watch = new MutationObserver(() => {
@@ -122,6 +157,7 @@ async function cross(section: Locator, heading: string, offset: number, way: 'do
     changes.forEach((t) => t.finish());
     return { hand: el.getAttribute('data-fl-hand'), page, at, timings, reads };
   }, [offset, way, seeks, INKS, heading] as const);
+  return { ...crossing, reads: Object.fromEntries(Object.entries(crossing.reads).map(([label, read]) => [label, canonicalLook(read)])) };
 }
 
 /**
