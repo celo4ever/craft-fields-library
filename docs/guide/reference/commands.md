@@ -207,7 +207,7 @@ The `--dry-run` option lists what it would do without writing anything, and `--j
 
 ### `presets/keyboard-looks`
 
-The `presets/keyboard-looks` command gives the presets you made, and the shipped presets you edited, the keyboard looks the shipped presets have: the focus ring, the hover's look while an element has the keyboard focus, and a button's press. It adds only what a preset lacks and keeps every value you set:
+The `presets/keyboard-looks` command gives the presets you made, and the shipped presets you edited, the keyboard looks the shipped presets have: the focus ring, the two-tone ring a button or link style draws over a photo or a video, the hover's look while an element has the keyboard focus, and a button's press. It adds only what a preset lacks and keeps every value you set:
 
 ```bash
 php craft fields-library/presets/keyboard-looks
@@ -425,7 +425,7 @@ The `presets/import` command then installs the presets, as the command's last li
 
 ### `figma/keyboard-looks`
 
-The `figma/keyboard-looks` command gives each button and link style that the `figma/styles` command imported the keyboard looks it lacks: the Brand's focus ring, its hover's look while it has the keyboard focus, and a button's press. It finds those styles in `fields-library/figma/map.json`. It adds only what a style lacks and keeps every value you set, so a style you edited keeps your edits:
+The `figma/keyboard-looks` command gives each button and link style that the `figma/styles` command imported the keyboard looks it lacks: the Brand's focus ring, the two-tone ring over a photo or a video, its hover's look while it has the keyboard focus, and a button's press. It finds those styles in `fields-library/figma/map.json`. It adds only what a style lacks and keeps every value you set, so a style you edited keeps your edits:
 
 ```bash
 php craft fields-library/figma/keyboard-looks

@@ -327,7 +327,7 @@ describe('buildPanel: style-replaced and unavailable values (§0.2.2, E23, E53)'
     expect(groups).not.toContain('border');
     expect(groups).toContain('buttonWidth');
     expect(panel.inactive.map((item) => [item.group, item.reason])).toEqual([['textColor', 'style']]);
-    expect(panel.availableStates).toEqual(['hover', 'groupHover', 'focus', 'disabled', 'pressed']);
+    expect(panel.availableStates).toEqual(['hover', 'groupHover', 'focus', 'mediaFocus', 'disabled', 'pressed']);
   });
 
   it('keeps a styled node\'s appearance its preset\'s under its component\'s hover too, and offers that state for its hover style (P10)', () => {
@@ -639,10 +639,10 @@ describe('buildPanel: the component hover (P9 §2.4)', () => {
   it('is offered on the elements of modules and globals but the root, and nowhere in sections and style presets', () => {
     expect(buildPanel(input('hero', 'default', 'section', split)).availableStates).toEqual(['hover']);
     // Links Left's nav is sticky, so its CTA also takes the look inside a stuck element.
-    expect(buildPanel(input('nav', 'start', 'cta', settingsOf('nav', 'links-left'))).availableStates).toEqual(['hover', 'groupHover', 'focus', 'disabled', 'pressed', 'inStuck']);
+    expect(buildPanel(input('nav', 'start', 'cta', settingsOf('nav', 'links-left'))).availableStates).toEqual(['hover', 'groupHover', 'focus', 'mediaFocus', 'disabled', 'pressed', 'inStuck']);
     expect(buildPanel(input('nav', 'start', 'nav', settingsOf('nav', 'links-left'))).availableStates).not.toContain('groupHover');
     expect(buildPanel(input('section', 'default', 'heading.title', settingsOf('section', 'vertical-none'))).availableStates).toEqual(['hover']);
-    expect(buildPanel(input('button-style', 'default', 'button', settingsOf('button-style', 'primary'))).availableStates).toEqual(['hover', 'focus', 'disabled', 'pressed']);
+    expect(buildPanel(input('button-style', 'default', 'button', settingsOf('button-style', 'primary'))).availableStates).toEqual(['hover', 'focus', 'mediaFocus', 'disabled', 'pressed']);
     const asked = buildPanel(input('hero', 'default', 'section', split, { state: 'groupHover' }));
     expect(asked.state).toBeNull();
     expect(asked.tab).toBeNull();

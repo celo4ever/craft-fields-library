@@ -80,7 +80,8 @@ final class KeyboardLooksUpgrade
     //       it is and none is removed, but for a node's LEGACY_RINGS ring, or on a node over media its ACCENT_RINGS ring,
     //       which apply()'s ring replaces; a node whose
     //       own values draw a focus ring (any outline or box shadow value under the state its ring answers) keeps it and
-    //       takes none; a group the node does not allow is left out. looks lists, node by node in the variant's order,
+    //       takes none; a style's root that keeps a ring of its own, or draws one under Focus over an image, takes none
+    //       there either; a group the node does not allow is left out. looks lists, node by node in the variant's order,
     //       ['~', node, the old ring's values] for a replaced ring, ['+', node, group (or 'stateRefs'), state key,
     //       value] for each look added, ['=', node] for a node that keeps a ring of its own (one that is not the ring
     //       apply() writes there)
@@ -104,6 +105,9 @@ final class KeyboardLooksUpgrade
                 }
             }
             $ringed = $state !== null && self::ringed($registry, $style, $state);
+            $kept = $ringed && self::ringOf($registry, $style, $state) !== self::ringOf($registry, KeyboardLooks::apply($registry, [], [], $facts)[0], $state);
+            // A ring of its own is a design, which the ring over an image would contradict.
+            $mediaRinged = $kept || self::ringed($registry, $style, Registry::MEDIA_FOCUS);
             [$looked, $lookedRefs] = KeyboardLooks::apply($registry, $style, $refs, $facts);
             $allowed = $definition->allowedGroups($variant, $id) ?? [];
             foreach ($looked as $group => $value) {
@@ -112,7 +116,9 @@ final class KeyboardLooksUpgrade
                 }
                 foreach (is_array($value) ? $value : ['base' => $value] as $key => $at) {
                     $map = self::map($style[$group] ?? null);
-                    if (isset($map[$key]) || ($ringed && $registry->stateOf((string) $key) === $state && ($group === 'boxShadow' || in_array($group, Registry::FOCUS_RING_GROUPS, true)))) {
+                    $ringGroup = $group === 'boxShadow' || in_array($group, Registry::FOCUS_RING_GROUPS, true);
+                    $keyState = $registry->stateOf((string) $key);
+                    if (isset($map[$key]) || ($ringGroup && (($ringed && $keyState === $state) || ($mediaRinged && $keyState === Registry::MEDIA_FOCUS)))) {
                         continue;
                     }
                     $map[$key] = $at;
@@ -126,7 +132,7 @@ final class KeyboardLooksUpgrade
                     $looks[] = ['+', $id, 'stateRefs', (string) $key, (string) $uid];
                 }
             }
-            if ($ringed && self::ringOf($registry, $style, $state) !== self::ringOf($registry, KeyboardLooks::apply($registry, [], [], $facts)[0], $state)) {
+            if ($kept) {
                 $looks[] = ['=', $id];
             }
             if ($style !== ($own['style'] ?? [])) {
@@ -365,8 +371,8 @@ final class KeyboardLooksUpgrade
     // Post: returns what KeyboardLooks::apply() is told the node is: focusable, holding a focusable node, inside a
     //       scroller (its own overflow or an ancestor's), a dialog or a box that would cut a ring drawn outside it (its
     //       manifest's ring declared inside, as an import declares it there), dressed by a style preset (picked or by
-    //       default), a form option, a button style's button, a control over media (its manifest's ring a
-    //       Registry::MEDIA_RING_NAMES one); and, where its ring is outside and it fills a rounded box with no margin of
+    //       default), a form option, a button style's button, a button or link style's root, a control over media (its
+    //       manifest's ring a Registry::MEDIA_RING_NAMES one); and, where its ring is outside and it fills a rounded box with no margin of
     //       its own, the box's corners
     private static function facts(ComponentDefinition $definition, string $variant, array $settings, array $node, array $tree): array
     {
@@ -384,6 +390,7 @@ final class KeyboardLooksUpgrade
             'styled' => ($node['styleRef'] ?? []) !== [] && (isset($own['ref']) || ($node['defaultStyle'] ?? false)),
             'option' => Registry::takesControlState('optionFocus', (string) $node['profile'], (string) $node['tag']),
             'press' => $definition->handle() === 'button-style' && $id === 'button',
+            'styleRoot' => (Registry::STYLE_ROOTS[$definition->handle()] ?? null) === $id,
             'media' => isset(Registry::MEDIA_RING_NAMES[$ring]),
             // An element with no margin of its own, outside a scroller, fills the box around it that sets no padding.
             'corners' => $focusable && !$inside && self::sets($style, 'margin') === [] ? self::corners($definition, $variant, $settings, $node['parent']) : [],

@@ -32,6 +32,12 @@ export const STYLE_HOVER = 'styleHover';
 /** The state key of the style focus (`Registry::STYLE_FOCUS`), the style hover's keyboard twin: the button's keyboard focus. */
 export const STYLE_FOCUS = 'styleFocus';
 
+/**
+ * The state key of Focus over an image (`Registry::MEDIA_FOCUS`): a control's keyboard focus while an element around it
+ * draws a picture or a video under it (`data-fl-media`), where a style draws the media ring.
+ */
+export const MEDIA_FOCUS = 'mediaFocus';
+
 /** The states a style's elements take from the button or link it dresses (`Registry::STYLE_STATES`). */
 export const STYLE_STATES: ReadonlyArray<string> = Object.freeze([STYLE_HOVER, STYLE_FOCUS]);
 
@@ -58,7 +64,7 @@ export const AT_ONCE_STATES: ReadonlyArray<string> = Object.freeze(['first', 'la
  */
 export const STATE_TIMING: Readonly<Record<string, readonly [string, string]>> = Object.freeze({
   hover: ['fast', 'brand-out'], itemHover: ['fast', 'brand-out'], groupHover: ['fast', 'brand-out'], styleHover: ['fast', 'brand-out'],
-  focus: ['fast', 'brand-out'], itemFocus: ['fast', 'brand-out'], styleFocus: ['fast', 'brand-out'], focusInside: ['fast', 'brand-out'], fieldFocus: ['fast', 'brand-out'], optionFocus: ['fast', 'brand-out'],
+  focus: ['fast', 'brand-out'], itemFocus: ['fast', 'brand-out'], styleFocus: ['fast', 'brand-out'], focusInside: ['fast', 'brand-out'], fieldFocus: ['fast', 'brand-out'], optionFocus: ['fast', 'brand-out'], mediaFocus: ['fast', 'brand-out'],
   pressed: ['fast', 'brand-out'],
   active: ['base', 'brand-in-out'], activeTab: ['base', 'brand-in-out'], disabled: ['base', 'brand-in-out'], currentSlide: ['base', 'brand-in-out'],
   expanded: ['base', 'brand-in-out'], inExpanded: ['base', 'brand-in-out'], closed: ['base', 'brand-in-out'], paused: ['base', 'brand-in-out'],

@@ -84,6 +84,16 @@ describe('hero-carousel · default in preview mode', function () {
     });
 });
 
+describe('hero-carousel · its content over the slides', function () {
+    it('marks its section data-fl-media, which its manifest declares, since its slides are always pictures under its content', function () {
+        $x = fl_rd_dom((string) RenderHarness::make()->engine->renderPreset('hero-carousel', null, ['mode' => 'site']));
+
+        expect(RenderHarness::library()->get('hero-carousel')->node('default', 'section')['media'] ?? null)->toBeTrue()
+            ->and($x->query('/html/body/div[@id="r"]/div')->item(0)?->hasAttribute('data-fl-media'))->toBeTrue()
+            ->and($x->query('//*[@data-fl-media]')->length)->toBe(1);
+    });
+});
+
 describe('hero-carousel · default on the site', function () {
     it('renders the block slides as v1 raw images, skips empty heading parts and renders no node hooks', function () {
         $block = new FakeElement(5377, 'fl_hero_carousel_module', [

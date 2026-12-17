@@ -398,6 +398,20 @@ final class NodeClasses
     }
 
     // Pre:  none
+    // Post: returns whether node $id draws a picture under what it holds: its manifest declares it ('media', as a hero
+    //       carousel's slides are) or its background image resolves to an asset; false for an unknown node
+    public function drawsMedia(string $id): bool
+    {
+        $node = $this->definition->node($this->variant, $id);
+        if ($node === null) {
+            return false;
+        }
+        $uid = $this->settings['nodes'][$id]['bg']['image'] ?? null;
+
+        return ($node['media'] ?? false) === true || (is_string($uid) && ($this->bgUrls[$uid] ?? '') !== '');
+    }
+
+    // Pre:  none
     // Post: returns the inline custom properties of node $id's background slots, e.g.
     //       "--fl-bg:url('…');--fl-bg-hover:none", or '' when the node sets none
     public function bgStyle(string $id): string

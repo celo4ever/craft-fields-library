@@ -122,6 +122,29 @@ it("gives a logo strip's pause the media ring in place of the Brand's ring 1.12.
         ->and($kept($legacy->uid))->toBe([['~', 'marquee.pause', '0px_0px_0px_3px_#1199ff']]);
 });
 
+it("gives a button or link style of the site's the media ring under Focus over an image, and none to one that keeps a ring of its own or draws one there", function () {
+    $h = Harness::real();
+    $brand = array_map(static fn (string $value): array => ['focus' => $value], Registry::FOCUS_RING['outside']);
+    $accent = $h->create('button-style', 'default', 'mine', ['nodes' => ['button' => ['style' => $brand]]], 'Mine')->preset;
+    $link = $h->create('link-style', 'default', 'mine-link', ['nodes' => ['link' => ['style' => $brand]]], 'Mine link')->preset;
+    $own = $h->create('button-style', 'default', 'own', ['nodes' => ['button' => ['style' => ['outlineStyle' => ['focus' => 'dashed'], 'outlineColor' => ['focus' => 'white']]]]], 'Own')->preset;
+    $there = $h->create('button-style', 'default', 'there', ['nodes' => ['button' => ['style' => $brand + ['boxShadow' => ['mediaFocus' => '0px_0px_0px_3px_#ffffff']]]]], 'There')->preset;
+    $run = KeyboardLooksUpgrade::run($h->manager(), false, []);
+    $media = static fn (array $run, string $uid): array => array_values(array_filter(fl_klu_item($run, $uid)['looks'], static fn (array $look): bool => ($look[3] ?? null) === Registry::MEDIA_FOCUS));
+    $taken = array_map(static fn (string $group, string $value): array => ['+', 'button', $group, Registry::MEDIA_FOCUS, $value], array_keys(Registry::MEDIA_RING['outside']), Registry::MEDIA_RING['outside']);
+    $stored = fl_klu_styles($h, $accent->uid)['button'];
+    $under = static fn (array $groups, string $state): array => array_map(static fn (string $group): ?string => $stored[$group][$state] ?? null, $groups);
+
+    // The looks come in the registry's group order.
+    expect($media($run, $accent->uid))->toEqualCanonicalizing($taken)
+        ->and($under(array_keys(Registry::MEDIA_RING['outside']), Registry::MEDIA_FOCUS))->toBe(array_values(Registry::MEDIA_RING['outside']))
+        ->and($under(array_keys(Registry::FOCUS_RING['outside']), 'focus'))->toBe(array_values(Registry::FOCUS_RING['outside']))
+        ->and(array_map(static fn (array $look): array => [$look[2], $look[4]], $media($run, $link->uid)))->toEqualCanonicalizing(array_map(null, array_keys(Registry::MEDIA_RING['outside']), Registry::MEDIA_RING['outside']))
+        ->and($media($run, $own->uid))->toBe([])
+        ->and(array_values(array_filter(fl_klu_item($run, $own->uid)['looks'], static fn (array $look): bool => $look[0] === '=')))->toBe([['=', 'button']])
+        ->and($media($run, $there->uid))->toBe([]);
+});
+
 it('takes a shipped preset the site edited, and leaves an unedited one to presets/install and an import to its own commands', function () {
     $h = Harness::real();
     $h->manager()->install(ShippedPresets::loadDirs([Harness::shippedComponentsDir() . '/carousel']));

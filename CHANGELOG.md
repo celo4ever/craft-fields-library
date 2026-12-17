@@ -4,6 +4,17 @@
 
 ## Unreleased
 
+### Added
+- **Focus over an image.** A button or a link over a photo or a video can draw a keyboard look of its own there. In the preset editor it's **Focus** › **Over an image** (the state `mediaFocus`), and it applies to everything inside an element that draws a picture or a video under its content:
+  - a block's background image or video;
+  - an element whose preset gives it a background image;
+  - a hero carousel, whose slides pass under its content.
+
+  That element carries `data-fl-media`, and a component's manifest can mark such a node with the node key `media`. A link style now shows a **Shadow** group, which draws the two-tone ring's white band.
+
+### Changed
+- **The shipped button and link styles draw the media ring over a photo or a video.** On a plain ground a button still draws your Brand's accent ring, but over a picture no single colour shows on every pixel. There it now draws a black outline with a white band against it, as a carousel's and a video's controls do. A shipped style you haven't edited takes it with `presets/install`. `presets/keyboard-looks` gives it to a style you made or edited, unless the style draws a focus ring of its own or already has a look under **Over an image**. `figma/keyboard-looks` gives it to the styles you imported from Figma.
+
 ### Fixed
 - **The media ring of a play button drawn over a video sits inside it where its box would cut a ring drawn outside.** The importer draws that ring inside, but `presets/keyboard-looks` drew it outside, where the box cuts it, and `figma/keyboard-looks` kept the side of the ring it replaced. Both now put it on the side the import draws it, and `figma/keyboard-looks` moves a media ring 1.12.0 drew outside such a button; its dry run lists the move ([Give older video controls the media ring](docs/guide/figma/updating.md#give-older-video-controls-the-media-ring)).
 - **`figma/keyboard-looks` and `presets/keyboard-looks` see a component you imported from Figma before 1.12.0.** `figma/keyboard-looks` read only the presets you brought in with `presets/import`, so it skipped the presets an imported component installs and listed «0 to rebuild». It now lists each one whose component needs rebuilding first, and gives the media ring to those of a rebuilt component. It also said a component «has the media ring» when the pause button of a picture's video had no ring at all, as imports before 1.12.0 left it: it now gives that button the media ring, or lists the component for a rebuild while its presets are as its package installed them, since `presets/install` would install them again without the ring. `presets/keyboard-looks` gave the pause and play buttons of such a component's video your Brand's ring, which can vanish on the picture; it now leaves the component's presets as they are and lists the `figma/plan` and `figma/build` commands that rebuild it. If you ran `presets/keyboard-looks` on 1.12.0, rebuild the component and run `figma/keyboard-looks`: it replaces that ring with the media ring ([Give older video controls the media ring](docs/guide/figma/updating.md#give-older-video-controls-the-media-ring)).

@@ -27,7 +27,9 @@ use celo4ever\fieldslibrary\manifest\fragments\VideoFragment;
 // registries have, as the Figma text styles exist only while the Brand has Figma foundations (J3): it is left
 // out where the registry lacks it, as the profiles leave it out, instead of failing as an unknown group.
 // The registry's universal groups (P8: visibility) are appended to every node that allows any group, and after its own
-// groups the focus ring's (Registry::FOCUS_RING_GROUPS) to every node a visitor can focus (WCAG 2.4.7).
+// groups the focus ring's (Registry::FOCUS_RING_GROUPS) to every node a visitor can focus (WCAG 2.4.7), and the box
+// shadow too where that ring has two tones, whose band it draws: a node whose initial ring is a media ring
+// (Registry::MEDIA_RING_NAMES) and a style's root (Registry::STYLE_ROOTS), which draws one over an image.
 //
 // Fragment-declared toggles join the component's toggles unless the manifest declares that name itself,
 // in which case the manifest's definition wins; the first fragment declaration wins among fragments.
@@ -92,7 +94,7 @@ final class ManifestLoader
 
     private const CRAFT_KEYS = ['entryType', 'engine', 'presetField', 'global'];
 
-    private const NODE_KEYS = ['id', 'label', 'tag', 'profile', 'controls', 'hidden', 'initial', 'background', 'item', 'field', 'focusable', 'styleRef', 'defaultStyle', 'sample', 'viewport', 'display', 'children'];
+    private const NODE_KEYS = ['id', 'label', 'tag', 'profile', 'controls', 'hidden', 'initial', 'background', 'item', 'field', 'focusable', 'media', 'styleRef', 'defaultStyle', 'sample', 'viewport', 'display', 'children'];
 
     private const INITIAL_KEYS = ['style', 'extra', 'focusRing'];
 
@@ -129,6 +131,9 @@ final class ManifestLoader
 
     /** @var list<array{path: string, code: string, message: string}> errors of the load in progress */
     private array $errors = [];
+
+    /** the id of the root node of the style the load in progress is (Registry::STYLE_ROOTS), else null */
+    private ?string $styleRoot = null;
 
     /** @var array<string, array{spec: mixed, path: string}> toggles declared by fragments, first wins */
     private array $fragmentToggles = [];
@@ -201,6 +206,7 @@ final class ManifestLoader
 
         $this->checkKeys($m, self::TOP_KEYS, '', self::REQUIRED_TOP_KEYS);
         $handle = $this->string($m['handle'] ?? null, 'handle', self::HANDLE, 'invalid_id');
+        $this->styleRoot = Registry::STYLE_ROOTS[(string) $handle] ?? null;
         if ($handle !== null && $expectedHandle !== null && $handle !== $expectedHandle) {
             $this->error('handle', 'handle_mismatch', "Handle '{$handle}' must equal its directory name '{$expectedHandle}'.");
         }
@@ -873,6 +879,7 @@ final class ManifestLoader
             'item' => $this->bool($spec['item'] ?? false, "{$path}.item"),
             'field' => $this->bool($spec['field'] ?? false, "{$path}.field"),
             'focusable' => $this->bool($spec['focusable'] ?? false, "{$path}.focusable"),
+            'media' => $this->bool($spec['media'] ?? false, "{$path}.media"),
             'styleRef' => $styleRef,
             'defaultStyle' => $defaultStyle,
             'sample' => $sample,
@@ -1048,7 +1055,16 @@ final class ManifestLoader
             return [$profile, []];
         }
 
-        $ring = self::ringState($tag, $profile, $spec) !== null ? array_filter(Registry::FOCUS_RING_GROUPS, fn (string $g): bool => $this->registry->group($g) !== null) : [];
+        $ring = [];
+        if (self::ringState($tag, $profile, $spec) !== null) {
+            $ring = Registry::FOCUS_RING_GROUPS;
+            $initial = is_array($spec['initial'] ?? null) ? $spec['initial'] : [];
+            // A ring in two tones draws its band as a box shadow: a media ring, and a style root's over an image.
+            if (isset(Registry::MEDIA_RING_NAMES[(string) ($initial['focusRing'] ?? '')]) || ($this->styleRoot !== null && ($spec['id'] ?? null) === $this->styleRoot)) {
+                $ring[] = 'boxShadow';
+            }
+            $ring = array_filter($ring, fn (string $g): bool => $this->registry->group($g) !== null);
+        }
 
         return [$profile, array_values(array_unique([...$allowed, ...$ring, ...$this->registry->universalGroups()]))];
     }
