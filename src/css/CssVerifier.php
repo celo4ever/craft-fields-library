@@ -13,7 +13,7 @@ use celo4ever\fieldslibrary\controls\Compiler;
 final class CssVerifier
 {
     // Classes that are hooks for JS or CSS selectors, with no rule of their own.
-    public const MARKERS = ['group', 'peer', 'fx-text-swap', 'faq-item', 'fl-scene-on-hover', 'fl-scene-on-item-hover'];
+    public const MARKERS = ['group', 'peer', 'fx-text-swap', 'faq-item', 'fl-scene-on-hover', 'fl-scene-on-item-hover', 'fl-cursor-drag'];
 
     private const CLASS_TOKEN = '/^[!-]?[a-z0-9@*\[][^\s\'"{}<>]*$/';
 

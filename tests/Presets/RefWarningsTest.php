@@ -245,13 +245,13 @@ describe('same-batch references', function () {
         $dry = $h->manager()->install($shipped, true);
         $real = $h->manager()->install($shipped);
 
-        expect(count($shipped))->toBe(90)
+        expect(count($shipped))->toBe(91)
             ->and(count($withRefs))->toBeGreaterThan(0)
-            ->and($dry->counts())->toBe(['add' => 90])
+            ->and($dry->counts())->toBe(['add' => 91])
             ->and($dry->allWarnings())->toBe([])
-            ->and($real->counts())->toBe(['add' => 90])
+            ->and($real->counts())->toBe(['add' => 91])
             ->and($real->allWarnings())->toBe([])
-            ->and($h->manager()->install($shipped, true)->counts())->toBe(['unchanged' => 90]);
+            ->and($h->manager()->install($shipped, true)->counts())->toBe(['unchanged' => 91]);
     });
 });
 

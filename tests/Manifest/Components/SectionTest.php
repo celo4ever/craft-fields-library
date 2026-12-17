@@ -23,8 +23,8 @@ it('identifies the Section and its Craft wiring', function () {
 
     expect([$section->handle(), $section->name(), $section->category(), $section->icon(), $section->settingsVersion()])->toBe(['section', 'Section', 'sections', 'section', 1])
         ->and($section->craft())->toBe(['entryType' => 'fl_section_module', 'engine' => 'sections', 'presetField' => 'fl_section_dropdown', 'global' => null])
-        ->and($section->variantNames())->toBe(['default', 'popup'])
-        ->and([$section->isLayer('default'), $section->isLayer('popup'), $section->isLayer('none')])->toBe([false, true, false]);
+        ->and($section->variantNames())->toBe(['default', 'popup', 'cursor'])
+        ->and([$section->isLayer('default'), $section->isLayer('popup'), $section->isLayer('cursor'), $section->isLayer('none')])->toBe([false, true, true, false]);
 });
 
 it('draws its popup as a dialog layer holding a panel: Close first, the heading and the modules (docs/specs/POPUPS.md)', function () {

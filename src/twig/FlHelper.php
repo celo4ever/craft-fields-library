@@ -392,6 +392,11 @@ final class FlHelper
         if ($node && $c->triggersScenes((string) $id)) {
             $map['data-fl-animation-item'] = true;
         }
+        // The label the page's cursor layer shows by a mouse pointer over it, which the runtime reads (HOOKS.md §22).
+        $cursor = $node ? $c->cursorLabel((string) $id) : null;
+        if ($cursor !== null) {
+            $map['data-fl-cursor'] = $cursor;
+        }
         if ($node && $c->hooks()) {
             $map = [...$map, ...$this->hooks($c, (string) $id, $static, $without !== [] || $layer !== null)];
         }

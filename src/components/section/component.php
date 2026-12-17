@@ -12,6 +12,7 @@
 //
 // The popup variant (docs/specs/POPUPS.md) is the same Section drawn as a native dialog, a layer above the page out of its
 // flow: its id the anchor a link opens it by, its options when else it opens and how often (popup.js, HOOKS.md §18).
+// The cursor variant (docs/specs/MOTION.md) is the page's cursor label, a layer too, placed once in Library · Popups.
 //
 // The heading parts live under the 'heading' fragment ('heading', 'heading.chip', …). The chip is a span:
 // the site renders it so.
@@ -181,7 +182,36 @@ return [
                 ],
             ],
         ],
+        // The page's cursor label (docs/specs/MOTION.md, #369 4A): a layer above the page out of its flow, at the top
+        // left of the screen, letting every click through, its label at the pointer while a mouse is over an element a
+        // preset gives a Cursor label; the runtime places it (cursor.js, HOOKS.md §22). The label fades in and out with
+        // the runtime's data-fl-open; its offset from the pointer is its margin. Only the layer's place and stacking are
+        // offered on its root, since the stylesheet moves it (resources/css/motion.css).
+        'cursor' => [
+            'label' => 'Cursor label',
+            'layer' => true,
+            'icon' => 'cursor',
+            'cpIcon' => 'arrow-pointer',
+            'nodes' => [
+                [
+                    'id' => 'cursor', 'label' => 'Cursor label', 'tag' => 'div',
+                    'controls' => ['position', 'top', 'left', 'zIndex', 'pointerEvents'],
+                    'initial' => ['style' => ['position' => 'fixed', 'top' => '0', 'left' => '0', 'zIndex' => '50', 'pointerEvents' => 'none']],
+                    'children' => [
+                        [
+                            'id' => 'cursorLabel', 'label' => 'Label', 'tag' => 'span', 'profile' => 'tag:span',
+                            'initial' => ['style' => [
+                                'containerDisplay' => 'block', 'marginLeft' => '3', 'marginTop' => '3', 'paddingX' => '3.5', 'paddingY' => '1.5',
+                                'bgColor' => 'primary-500', 'textColor' => 'white', 'borderRadius' => 'full', 'textSize' => 'text-sm', 'fontWeight' => 'semibold',
+                                'textWrap' => 'nowrap', 'opacity' => ['closed' => '0'], 'transition' => 'auto', 'transitionDuration' => 'fast', 'transitionEase' => 'brand-out',
+                            ]],
+                        ],
+                    ],
+                ],
+            ],
+        ],
     ],
-    // A popup's layer and panel fade in as it opens and out as it closes (the runtime's data-fl-open on both).
-    'editor' => ['previewStates' => [], 'repeat' => null, 'states' => ['closed' => ['popup', 'panel'], 'starting' => ['popup', 'panel']]],
+    // A popup's layer and panel fade in as it opens and out as it closes (the runtime's data-fl-open on both), and a cursor
+    // label's label as it shows.
+    'editor' => ['previewStates' => [], 'repeat' => null, 'states' => ['closed' => ['popup', 'panel', 'cursorLabel'], 'starting' => ['popup', 'panel']]],
 ];

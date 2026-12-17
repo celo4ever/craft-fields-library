@@ -1725,6 +1725,13 @@
                         "before",
                         "after"
                     ]
+                },
+                "cursor": {
+                    "nodes": [
+                        "cursor",
+                        "cursorLabel"
+                    ],
+                    "blocks": []
                 }
             }
         },
@@ -2047,6 +2054,11 @@
             "data-fl-countdown-control",
             "data-fl-countdown-end",
             "data-fl-countdown-unit",
+            "data-fl-cursor",
+            "data-fl-cursor-label",
+            "data-fl-cursor-layer",
+            "data-fl-cursor-text",
+            "data-fl-cursor-text-drag",
             "data-fl-dropdown",
             "data-fl-dropdown-panel",
             "data-fl-dropdown-toggle",
