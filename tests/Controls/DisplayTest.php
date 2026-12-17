@@ -14,8 +14,9 @@ use celo4ever\fieldslibrary\controls\TokenSets;
 // root's layout groups since 2026-11-16; the Brand text style in textStyle and the overrides in textSize since plugin
 // schema 2.16.0; the stuck states and the top inset below the header since 2026-11-25; a scene's Animation plays since
 // 2026-11-29; a transition's classes under motion-safe: since 2026-12-13; a box shadow drawn at once under the
-// keyboard focus, as the media ring's band, since 1.12.0): building with or without display gives it.
-const FL_DT_HASH = '24405021a680a8c5bc46d729647a768932418917';
+// keyboard focus, as the media ring's band, since 1.12.0; a motion played With the scroll, its timing shown only on a
+// clock, since #369): building with or without display gives it.
+const FL_DT_HASH = 'f147ac665bbbc3cd2492620f1a4cd0df7aaeb9e8';
 
 // Pre:  none
 // Post: returns the plugin root

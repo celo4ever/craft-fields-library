@@ -670,7 +670,9 @@ Appearing.
 
 A preset gives any element a Brand motion (plugin `docs/specs/MOTION.md`): its keyframes and its `fl-motion-<slug>` utility
 are the Brand's (`_fl-brand.css`), its timing the preset's variables. Most motions play as the page loads and need no
-hook. One played **When in view** waits for the visitor to scroll to it (`resources/runtime/motion.js`).
+hook, nor does one played **With the scroll**, which the scroll drives in CSS alone (`fl-scroll-linked`,
+`resources/css/motion.css`). One played **When in view** waits for the visitor to scroll to it
+(`resources/runtime/motion.js`).
 
 - **Owner:** `fl.attrs()`, on any element whose preset sets its Plays to When in view (`NodeClasses::playsInView()`),
   as it marks a sticky element (§15).

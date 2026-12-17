@@ -951,11 +951,12 @@ it('encodes visibleWhen with valid conditions for the seven v1 visibility rules 
         'fxDuration'              => ['any' => [['self' => ['hoverEffect' => ['fill-slide', 'icon-slide', 'text-swap']]], ['self' => ['linkHoverEffect' => ['underline-slide', 'underline-rise', 'icon-slide', 'text-swap']]]]],
         // 2026-11-28: a motion's timing shows while the element plays one, whatever motion (Registry::CONDITION_ANY).
         'motionTrigger'           => ['self' => ['motion' => ['*']]],
-        'motionDuration'          => ['self' => ['motion' => ['*']]],
-        'motionDelay'             => ['self' => ['motion' => ['*']]],
-        'motionEase'              => ['self' => ['motion' => ['*']]],
-        'motionIterations'        => ['self' => ['motion' => ['*']]],
-        'motionStagger'           => ['self' => ['motion' => ['*']]],
+        // #369 2A: its clock shows only while it plays on one, not With the scroll, which the scroll drives.
+        'motionDuration'          => ['self' => ['motion' => ['*'], 'motionTrigger' => [null, 'view']]],
+        'motionDelay'             => ['self' => ['motion' => ['*'], 'motionTrigger' => [null, 'view']]],
+        'motionEase'              => ['self' => ['motion' => ['*'], 'motionTrigger' => [null, 'view']]],
+        'motionIterations'        => ['self' => ['motion' => ['*'], 'motionTrigger' => [null, 'view']]],
+        'motionStagger'           => ['self' => ['motion' => ['*'], 'motionTrigger' => [null, 'view']]],
         // 2.25.0: a loop's duration and direction show while the element plays one.
         'animationDuration'       => ['self' => ['animation' => ['marquee-x', 'marquee-y', 'spin', 'pulse']]],
         'animationDirection'      => ['self' => ['animation' => ['marquee-x', 'marquee-y', 'spin', 'pulse']]],

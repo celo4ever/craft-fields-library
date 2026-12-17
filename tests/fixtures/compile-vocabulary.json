@@ -14486,6 +14486,18 @@
                     {
                         "class": "fl-motion-blink",
                         "value": "blink"
+                    },
+                    {
+                        "class": "fl-motion-parallax-5",
+                        "value": "parallax-5"
+                    },
+                    {
+                        "class": "fl-motion-parallax-10",
+                        "value": "parallax-10"
+                    },
+                    {
+                        "class": "fl-motion-parallax-15",
+                        "value": "parallax-15"
                     }
                 ],
                 "visibleWhen": null,
@@ -14546,6 +14558,10 @@
                     "self": {
                         "motion": [
                             "*"
+                        ],
+                        "motionTrigger": [
+                            null,
+                            "view"
                         ]
                     }
                 },
@@ -14606,6 +14622,10 @@
                     "self": {
                         "motion": [
                             "*"
+                        ],
+                        "motionTrigger": [
+                            null,
+                            "view"
                         ]
                     }
                 },
@@ -14659,6 +14679,10 @@
                     "self": {
                         "motion": [
                             "*"
+                        ],
+                        "motionTrigger": [
+                            null,
+                            "view"
                         ]
                     }
                 },
@@ -14700,6 +14724,10 @@
                     "self": {
                         "motion": [
                             "*"
+                        ],
+                        "motionTrigger": [
+                            null,
+                            "view"
                         ]
                     }
                 },
@@ -14757,6 +14785,10 @@
                     "self": {
                         "motion": [
                             "*"
+                        ],
+                        "motionTrigger": [
+                            null,
+                            "view"
                         ]
                     }
                 },
@@ -14770,7 +14802,7 @@
                 "boxModel": null,
                 "custom": null,
                 "label": "Plays",
-                "match": "^fl-motion-on-view$",
+                "match": "^fl-(?:motion-on-view|scroll-linked)$",
                 "ranges": false,
                 "responsive": false,
                 "section": "motion",
@@ -14780,6 +14812,10 @@
                     {
                         "class": "fl-motion-on-view",
                         "value": "view"
+                    },
+                    {
+                        "class": "fl-scroll-linked",
+                        "value": "scroll"
                     }
                 ],
                 "visibleWhen": {
@@ -25057,7 +25093,7 @@
                 "widget": "pills"
             }
         },
-        "hash": "24405021a680a8c5bc46d729647a768932418917",
+        "hash": "f147ac665bbbc3cd2492620f1a4cd0df7aaeb9e8",
         "order": [
             "textStyle",
             "textSize",
@@ -67467,6 +67503,33 @@
             "expected": "fl-motion-blink"
         },
         {
+            "name": "motion=parallax-5@base",
+            "node": {
+                "style": {
+                    "motion": "parallax-5"
+                }
+            },
+            "expected": "fl-motion-parallax-5"
+        },
+        {
+            "name": "motion=parallax-10@base",
+            "node": {
+                "style": {
+                    "motion": "parallax-10"
+                }
+            },
+            "expected": "fl-motion-parallax-10"
+        },
+        {
+            "name": "motion=parallax-15@base",
+            "node": {
+                "style": {
+                    "motion": "parallax-15"
+                }
+            },
+            "expected": "fl-motion-parallax-15"
+        },
+        {
             "name": "motionTrigger=view@base",
             "node": {
                 "style": {
@@ -67474,6 +67537,15 @@
                 }
             },
             "expected": "fl-motion-on-view"
+        },
+        {
+            "name": "motionTrigger=scroll@base",
+            "node": {
+                "style": {
+                    "motionTrigger": "scroll"
+                }
+            },
+            "expected": "fl-scroll-linked"
         },
         {
             "name": "sceneTrigger=hover@base",
@@ -118326,6 +118398,39 @@
                 }
             },
             "expected": "md:fl-motion-blink"
+        },
+        {
+            "name": "motion=parallax-5@md",
+            "node": {
+                "style": {
+                    "motion": {
+                        "md": "parallax-5"
+                    }
+                }
+            },
+            "expected": "md:fl-motion-parallax-5"
+        },
+        {
+            "name": "motion=parallax-10@md",
+            "node": {
+                "style": {
+                    "motion": {
+                        "md": "parallax-10"
+                    }
+                }
+            },
+            "expected": "md:fl-motion-parallax-10"
+        },
+        {
+            "name": "motion=parallax-15@md",
+            "node": {
+                "style": {
+                    "motion": {
+                        "md": "parallax-15"
+                    }
+                }
+            },
+            "expected": "md:fl-motion-parallax-15"
         },
         {
             "name": "pointerEvents=auto@md",
@@ -334379,6 +334484,39 @@
             "expected": "hover:fl-motion-blink"
         },
         {
+            "name": "motion=parallax-5@hover",
+            "node": {
+                "style": {
+                    "motion": {
+                        "hover": "parallax-5"
+                    }
+                }
+            },
+            "expected": "hover:fl-motion-parallax-5"
+        },
+        {
+            "name": "motion=parallax-10@hover",
+            "node": {
+                "style": {
+                    "motion": {
+                        "hover": "parallax-10"
+                    }
+                }
+            },
+            "expected": "hover:fl-motion-parallax-10"
+        },
+        {
+            "name": "motion=parallax-15@hover",
+            "node": {
+                "style": {
+                    "motion": {
+                        "hover": "parallax-15"
+                    }
+                }
+            },
+            "expected": "hover:fl-motion-parallax-15"
+        },
+        {
             "name": "motion=none@itemHover",
             "node": {
                 "style": {
@@ -334575,6 +334713,39 @@
                 }
             },
             "expected": "group-hover/item:fl-motion-blink"
+        },
+        {
+            "name": "motion=parallax-5@itemHover",
+            "node": {
+                "style": {
+                    "motion": {
+                        "itemHover": "parallax-5"
+                    }
+                }
+            },
+            "expected": "group-hover/item:fl-motion-parallax-5"
+        },
+        {
+            "name": "motion=parallax-10@itemHover",
+            "node": {
+                "style": {
+                    "motion": {
+                        "itemHover": "parallax-10"
+                    }
+                }
+            },
+            "expected": "group-hover/item:fl-motion-parallax-10"
+        },
+        {
+            "name": "motion=parallax-15@itemHover",
+            "node": {
+                "style": {
+                    "motion": {
+                        "itemHover": "parallax-15"
+                    }
+                }
+            },
+            "expected": "group-hover/item:fl-motion-parallax-15"
         },
         {
             "name": "motion=none@groupHover",
@@ -334775,6 +334946,39 @@
             "expected": "group-hover/fl:fl-motion-blink"
         },
         {
+            "name": "motion=parallax-5@groupHover",
+            "node": {
+                "style": {
+                    "motion": {
+                        "groupHover": "parallax-5"
+                    }
+                }
+            },
+            "expected": "group-hover/fl:fl-motion-parallax-5"
+        },
+        {
+            "name": "motion=parallax-10@groupHover",
+            "node": {
+                "style": {
+                    "motion": {
+                        "groupHover": "parallax-10"
+                    }
+                }
+            },
+            "expected": "group-hover/fl:fl-motion-parallax-10"
+        },
+        {
+            "name": "motion=parallax-15@groupHover",
+            "node": {
+                "style": {
+                    "motion": {
+                        "groupHover": "parallax-15"
+                    }
+                }
+            },
+            "expected": "group-hover/fl:fl-motion-parallax-15"
+        },
+        {
             "name": "motion=none@styleHover",
             "node": {
                 "style": {
@@ -334971,6 +335175,39 @@
                 }
             },
             "expected": "group-hover/style:fl-motion-blink"
+        },
+        {
+            "name": "motion=parallax-5@styleHover",
+            "node": {
+                "style": {
+                    "motion": {
+                        "styleHover": "parallax-5"
+                    }
+                }
+            },
+            "expected": "group-hover/style:fl-motion-parallax-5"
+        },
+        {
+            "name": "motion=parallax-10@styleHover",
+            "node": {
+                "style": {
+                    "motion": {
+                        "styleHover": "parallax-10"
+                    }
+                }
+            },
+            "expected": "group-hover/style:fl-motion-parallax-10"
+        },
+        {
+            "name": "motion=parallax-15@styleHover",
+            "node": {
+                "style": {
+                    "motion": {
+                        "styleHover": "parallax-15"
+                    }
+                }
+            },
+            "expected": "group-hover/style:fl-motion-parallax-15"
         },
         {
             "name": "motion=none@active",
@@ -335171,6 +335408,39 @@
             "expected": "data-active:fl-motion-blink"
         },
         {
+            "name": "motion=parallax-5@active",
+            "node": {
+                "style": {
+                    "motion": {
+                        "active": "parallax-5"
+                    }
+                }
+            },
+            "expected": "data-active:fl-motion-parallax-5"
+        },
+        {
+            "name": "motion=parallax-10@active",
+            "node": {
+                "style": {
+                    "motion": {
+                        "active": "parallax-10"
+                    }
+                }
+            },
+            "expected": "data-active:fl-motion-parallax-10"
+        },
+        {
+            "name": "motion=parallax-15@active",
+            "node": {
+                "style": {
+                    "motion": {
+                        "active": "parallax-15"
+                    }
+                }
+            },
+            "expected": "data-active:fl-motion-parallax-15"
+        },
+        {
             "name": "motion=none@activeTab",
             "node": {
                 "style": {
@@ -335367,6 +335637,39 @@
                 }
             },
             "expected": "in-data-active:fl-motion-blink"
+        },
+        {
+            "name": "motion=parallax-5@activeTab",
+            "node": {
+                "style": {
+                    "motion": {
+                        "activeTab": "parallax-5"
+                    }
+                }
+            },
+            "expected": "in-data-active:fl-motion-parallax-5"
+        },
+        {
+            "name": "motion=parallax-10@activeTab",
+            "node": {
+                "style": {
+                    "motion": {
+                        "activeTab": "parallax-10"
+                    }
+                }
+            },
+            "expected": "in-data-active:fl-motion-parallax-10"
+        },
+        {
+            "name": "motion=parallax-15@activeTab",
+            "node": {
+                "style": {
+                    "motion": {
+                        "activeTab": "parallax-15"
+                    }
+                }
+            },
+            "expected": "in-data-active:fl-motion-parallax-15"
         },
         {
             "name": "motion=none@itemFocus",
@@ -335567,6 +335870,39 @@
             "expected": "group-fl-focus-visible-within/item:fl-motion-blink"
         },
         {
+            "name": "motion=parallax-5@itemFocus",
+            "node": {
+                "style": {
+                    "motion": {
+                        "itemFocus": "parallax-5"
+                    }
+                }
+            },
+            "expected": "group-fl-focus-visible-within/item:fl-motion-parallax-5"
+        },
+        {
+            "name": "motion=parallax-10@itemFocus",
+            "node": {
+                "style": {
+                    "motion": {
+                        "itemFocus": "parallax-10"
+                    }
+                }
+            },
+            "expected": "group-fl-focus-visible-within/item:fl-motion-parallax-10"
+        },
+        {
+            "name": "motion=parallax-15@itemFocus",
+            "node": {
+                "style": {
+                    "motion": {
+                        "itemFocus": "parallax-15"
+                    }
+                }
+            },
+            "expected": "group-fl-focus-visible-within/item:fl-motion-parallax-15"
+        },
+        {
             "name": "motion=none@styleFocus",
             "node": {
                 "style": {
@@ -335763,6 +336099,39 @@
                 }
             },
             "expected": "group-focus-visible/style:fl-motion-blink"
+        },
+        {
+            "name": "motion=parallax-5@styleFocus",
+            "node": {
+                "style": {
+                    "motion": {
+                        "styleFocus": "parallax-5"
+                    }
+                }
+            },
+            "expected": "group-focus-visible/style:fl-motion-parallax-5"
+        },
+        {
+            "name": "motion=parallax-10@styleFocus",
+            "node": {
+                "style": {
+                    "motion": {
+                        "styleFocus": "parallax-10"
+                    }
+                }
+            },
+            "expected": "group-focus-visible/style:fl-motion-parallax-10"
+        },
+        {
+            "name": "motion=parallax-15@styleFocus",
+            "node": {
+                "style": {
+                    "motion": {
+                        "styleFocus": "parallax-15"
+                    }
+                }
+            },
+            "expected": "group-focus-visible/style:fl-motion-parallax-15"
         },
         {
             "name": "motion=none@focusInside",
@@ -335963,6 +336332,39 @@
             "expected": "has-focus-visible:fl-motion-blink"
         },
         {
+            "name": "motion=parallax-5@focusInside",
+            "node": {
+                "style": {
+                    "motion": {
+                        "focusInside": "parallax-5"
+                    }
+                }
+            },
+            "expected": "has-focus-visible:fl-motion-parallax-5"
+        },
+        {
+            "name": "motion=parallax-10@focusInside",
+            "node": {
+                "style": {
+                    "motion": {
+                        "focusInside": "parallax-10"
+                    }
+                }
+            },
+            "expected": "has-focus-visible:fl-motion-parallax-10"
+        },
+        {
+            "name": "motion=parallax-15@focusInside",
+            "node": {
+                "style": {
+                    "motion": {
+                        "focusInside": "parallax-15"
+                    }
+                }
+            },
+            "expected": "has-focus-visible:fl-motion-parallax-15"
+        },
+        {
             "name": "motion=none@expanded",
             "node": {
                 "style": {
@@ -336159,6 +336561,39 @@
                 }
             },
             "expected": "aria-expanded:fl-motion-blink"
+        },
+        {
+            "name": "motion=parallax-5@expanded",
+            "node": {
+                "style": {
+                    "motion": {
+                        "expanded": "parallax-5"
+                    }
+                }
+            },
+            "expected": "aria-expanded:fl-motion-parallax-5"
+        },
+        {
+            "name": "motion=parallax-10@expanded",
+            "node": {
+                "style": {
+                    "motion": {
+                        "expanded": "parallax-10"
+                    }
+                }
+            },
+            "expected": "aria-expanded:fl-motion-parallax-10"
+        },
+        {
+            "name": "motion=parallax-15@expanded",
+            "node": {
+                "style": {
+                    "motion": {
+                        "expanded": "parallax-15"
+                    }
+                }
+            },
+            "expected": "aria-expanded:fl-motion-parallax-15"
         },
         {
             "name": "motion=none@inExpanded",
@@ -336359,6 +336794,39 @@
             "expected": "in-aria-expanded:fl-motion-blink"
         },
         {
+            "name": "motion=parallax-5@inExpanded",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inExpanded": "parallax-5"
+                    }
+                }
+            },
+            "expected": "in-aria-expanded:fl-motion-parallax-5"
+        },
+        {
+            "name": "motion=parallax-10@inExpanded",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inExpanded": "parallax-10"
+                    }
+                }
+            },
+            "expected": "in-aria-expanded:fl-motion-parallax-10"
+        },
+        {
+            "name": "motion=parallax-15@inExpanded",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inExpanded": "parallax-15"
+                    }
+                }
+            },
+            "expected": "in-aria-expanded:fl-motion-parallax-15"
+        },
+        {
             "name": "motion=none@closed",
             "node": {
                 "style": {
@@ -336555,6 +337023,39 @@
                 }
             },
             "expected": "not-data-fl-open:fl-motion-blink"
+        },
+        {
+            "name": "motion=parallax-5@closed",
+            "node": {
+                "style": {
+                    "motion": {
+                        "closed": "parallax-5"
+                    }
+                }
+            },
+            "expected": "not-data-fl-open:fl-motion-parallax-5"
+        },
+        {
+            "name": "motion=parallax-10@closed",
+            "node": {
+                "style": {
+                    "motion": {
+                        "closed": "parallax-10"
+                    }
+                }
+            },
+            "expected": "not-data-fl-open:fl-motion-parallax-10"
+        },
+        {
+            "name": "motion=parallax-15@closed",
+            "node": {
+                "style": {
+                    "motion": {
+                        "closed": "parallax-15"
+                    }
+                }
+            },
+            "expected": "not-data-fl-open:fl-motion-parallax-15"
         },
         {
             "name": "motion=none@starting",
@@ -336755,6 +337256,39 @@
             "expected": "motion-safe:starting:fl-motion-blink"
         },
         {
+            "name": "motion=parallax-5@starting",
+            "node": {
+                "style": {
+                    "motion": {
+                        "starting": "parallax-5"
+                    }
+                }
+            },
+            "expected": "motion-safe:starting:fl-motion-parallax-5"
+        },
+        {
+            "name": "motion=parallax-10@starting",
+            "node": {
+                "style": {
+                    "motion": {
+                        "starting": "parallax-10"
+                    }
+                }
+            },
+            "expected": "motion-safe:starting:fl-motion-parallax-10"
+        },
+        {
+            "name": "motion=parallax-15@starting",
+            "node": {
+                "style": {
+                    "motion": {
+                        "starting": "parallax-15"
+                    }
+                }
+            },
+            "expected": "motion-safe:starting:fl-motion-parallax-15"
+        },
+        {
             "name": "motion=none@paused",
             "node": {
                 "style": {
@@ -336951,6 +337485,39 @@
                 }
             },
             "expected": "data-fl-paused:fl-motion-blink"
+        },
+        {
+            "name": "motion=parallax-5@paused",
+            "node": {
+                "style": {
+                    "motion": {
+                        "paused": "parallax-5"
+                    }
+                }
+            },
+            "expected": "data-fl-paused:fl-motion-parallax-5"
+        },
+        {
+            "name": "motion=parallax-10@paused",
+            "node": {
+                "style": {
+                    "motion": {
+                        "paused": "parallax-10"
+                    }
+                }
+            },
+            "expected": "data-fl-paused:fl-motion-parallax-10"
+        },
+        {
+            "name": "motion=parallax-15@paused",
+            "node": {
+                "style": {
+                    "motion": {
+                        "paused": "parallax-15"
+                    }
+                }
+            },
+            "expected": "data-fl-paused:fl-motion-parallax-15"
         },
         {
             "name": "motion=none@inPaused",
@@ -337151,6 +337718,39 @@
             "expected": "in-data-fl-paused:fl-motion-blink"
         },
         {
+            "name": "motion=parallax-5@inPaused",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inPaused": "parallax-5"
+                    }
+                }
+            },
+            "expected": "in-data-fl-paused:fl-motion-parallax-5"
+        },
+        {
+            "name": "motion=parallax-10@inPaused",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inPaused": "parallax-10"
+                    }
+                }
+            },
+            "expected": "in-data-fl-paused:fl-motion-parallax-10"
+        },
+        {
+            "name": "motion=parallax-15@inPaused",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inPaused": "parallax-15"
+                    }
+                }
+            },
+            "expected": "in-data-fl-paused:fl-motion-parallax-15"
+        },
+        {
             "name": "motion=none@scrolled",
             "node": {
                 "style": {
@@ -337347,6 +337947,39 @@
                 }
             },
             "expected": "data-fl-scrolled:fl-motion-blink"
+        },
+        {
+            "name": "motion=parallax-5@scrolled",
+            "node": {
+                "style": {
+                    "motion": {
+                        "scrolled": "parallax-5"
+                    }
+                }
+            },
+            "expected": "data-fl-scrolled:fl-motion-parallax-5"
+        },
+        {
+            "name": "motion=parallax-10@scrolled",
+            "node": {
+                "style": {
+                    "motion": {
+                        "scrolled": "parallax-10"
+                    }
+                }
+            },
+            "expected": "data-fl-scrolled:fl-motion-parallax-10"
+        },
+        {
+            "name": "motion=parallax-15@scrolled",
+            "node": {
+                "style": {
+                    "motion": {
+                        "scrolled": "parallax-15"
+                    }
+                }
+            },
+            "expected": "data-fl-scrolled:fl-motion-parallax-15"
         },
         {
             "name": "motion=none@scrollHidden",
@@ -337547,6 +338180,39 @@
             "expected": "data-fl-scroll-hidden:fl-motion-blink"
         },
         {
+            "name": "motion=parallax-5@scrollHidden",
+            "node": {
+                "style": {
+                    "motion": {
+                        "scrollHidden": "parallax-5"
+                    }
+                }
+            },
+            "expected": "data-fl-scroll-hidden:fl-motion-parallax-5"
+        },
+        {
+            "name": "motion=parallax-10@scrollHidden",
+            "node": {
+                "style": {
+                    "motion": {
+                        "scrollHidden": "parallax-10"
+                    }
+                }
+            },
+            "expected": "data-fl-scroll-hidden:fl-motion-parallax-10"
+        },
+        {
+            "name": "motion=parallax-15@scrollHidden",
+            "node": {
+                "style": {
+                    "motion": {
+                        "scrollHidden": "parallax-15"
+                    }
+                }
+            },
+            "expected": "data-fl-scroll-hidden:fl-motion-parallax-15"
+        },
+        {
             "name": "motion=none@stuck",
             "node": {
                 "style": {
@@ -337743,6 +338409,39 @@
                 }
             },
             "expected": "data-fl-stuck:fl-motion-blink"
+        },
+        {
+            "name": "motion=parallax-5@stuck",
+            "node": {
+                "style": {
+                    "motion": {
+                        "stuck": "parallax-5"
+                    }
+                }
+            },
+            "expected": "data-fl-stuck:fl-motion-parallax-5"
+        },
+        {
+            "name": "motion=parallax-10@stuck",
+            "node": {
+                "style": {
+                    "motion": {
+                        "stuck": "parallax-10"
+                    }
+                }
+            },
+            "expected": "data-fl-stuck:fl-motion-parallax-10"
+        },
+        {
+            "name": "motion=parallax-15@stuck",
+            "node": {
+                "style": {
+                    "motion": {
+                        "stuck": "parallax-15"
+                    }
+                }
+            },
+            "expected": "data-fl-stuck:fl-motion-parallax-15"
         },
         {
             "name": "motion=none@inStuck",
@@ -337943,6 +338642,39 @@
             "expected": "in-data-fl-stuck:fl-motion-blink"
         },
         {
+            "name": "motion=parallax-5@inStuck",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inStuck": "parallax-5"
+                    }
+                }
+            },
+            "expected": "in-data-fl-stuck:fl-motion-parallax-5"
+        },
+        {
+            "name": "motion=parallax-10@inStuck",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inStuck": "parallax-10"
+                    }
+                }
+            },
+            "expected": "in-data-fl-stuck:fl-motion-parallax-10"
+        },
+        {
+            "name": "motion=parallax-15@inStuck",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inStuck": "parallax-15"
+                    }
+                }
+            },
+            "expected": "in-data-fl-stuck:fl-motion-parallax-15"
+        },
+        {
             "name": "motion=none@ended",
             "node": {
                 "style": {
@@ -338139,6 +338871,39 @@
                 }
             },
             "expected": "data-fl-ended:fl-motion-blink"
+        },
+        {
+            "name": "motion=parallax-5@ended",
+            "node": {
+                "style": {
+                    "motion": {
+                        "ended": "parallax-5"
+                    }
+                }
+            },
+            "expected": "data-fl-ended:fl-motion-parallax-5"
+        },
+        {
+            "name": "motion=parallax-10@ended",
+            "node": {
+                "style": {
+                    "motion": {
+                        "ended": "parallax-10"
+                    }
+                }
+            },
+            "expected": "data-fl-ended:fl-motion-parallax-10"
+        },
+        {
+            "name": "motion=parallax-15@ended",
+            "node": {
+                "style": {
+                    "motion": {
+                        "ended": "parallax-15"
+                    }
+                }
+            },
+            "expected": "data-fl-ended:fl-motion-parallax-15"
         },
         {
             "name": "motion=none@inEnded",
@@ -338339,6 +339104,39 @@
             "expected": "in-data-fl-ended:fl-motion-blink"
         },
         {
+            "name": "motion=parallax-5@inEnded",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inEnded": "parallax-5"
+                    }
+                }
+            },
+            "expected": "in-data-fl-ended:fl-motion-parallax-5"
+        },
+        {
+            "name": "motion=parallax-10@inEnded",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inEnded": "parallax-10"
+                    }
+                }
+            },
+            "expected": "in-data-fl-ended:fl-motion-parallax-10"
+        },
+        {
+            "name": "motion=parallax-15@inEnded",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inEnded": "parallax-15"
+                    }
+                }
+            },
+            "expected": "in-data-fl-ended:fl-motion-parallax-15"
+        },
+        {
             "name": "motion=none@current",
             "node": {
                 "style": {
@@ -338535,6 +339333,39 @@
                 }
             },
             "expected": "aria-[current=true]:fl-motion-blink"
+        },
+        {
+            "name": "motion=parallax-5@current",
+            "node": {
+                "style": {
+                    "motion": {
+                        "current": "parallax-5"
+                    }
+                }
+            },
+            "expected": "aria-[current=true]:fl-motion-parallax-5"
+        },
+        {
+            "name": "motion=parallax-10@current",
+            "node": {
+                "style": {
+                    "motion": {
+                        "current": "parallax-10"
+                    }
+                }
+            },
+            "expected": "aria-[current=true]:fl-motion-parallax-10"
+        },
+        {
+            "name": "motion=parallax-15@current",
+            "node": {
+                "style": {
+                    "motion": {
+                        "current": "parallax-15"
+                    }
+                }
+            },
+            "expected": "aria-[current=true]:fl-motion-parallax-15"
         },
         {
             "name": "cursor=default@pressed",

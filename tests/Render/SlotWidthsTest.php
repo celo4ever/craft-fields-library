@@ -1,6 +1,7 @@
 <?php
 
 use celo4ever\fieldslibrary\brand\BrandModel;
+use celo4ever\fieldslibrary\brand\BrandMotions;
 use celo4ever\fieldslibrary\presets\Preset;
 use celo4ever\fieldslibrary\render\RenderEngine;
 use celo4ever\fieldslibrary\render\views\AssetView;
@@ -287,6 +288,23 @@ describe('a slot\'s widths', function () {
 
     it('widens what a hover zoom draws', function () {
         expect(fl_sw_hero(['imageWidth' => '48', 'scale' => ['base' => '100', 'hover' => '110']], ['imageWidth' => 'full']))->toBe('13.2rem');
+    });
+
+    it('widens a picture a parallax draws larger With the scroll, while the Brand keeps the parallax\'s keyframes', function () {
+        $rewritten = BrandModel::defaults();
+        foreach ($rewritten['motions'] as $i => $motion) {
+            if ($motion['slug'] === 'parallax-10') {
+                $rewritten['motions'][$i]['keyframes'] = BrandMotions::parse('from { opacity: 0 } to { opacity: 1 }');
+            }
+        }
+        $col = ['imageWidth' => '48'];
+
+        expect(fl_sw_hero($col, ['imageWidth' => 'full', 'motion' => 'parallax-10', 'motionTrigger' => 'scroll']))->toBe('13.2rem')
+            ->and(fl_sw_hero($col, ['imageWidth' => 'full', 'motion' => ['base' => 'parallax-5', 'lg' => 'parallax-15'], 'motionTrigger' => 'scroll']))->toBe('13.8rem')
+            ->and(fl_sw_hero(['imageWidth' => '48', 'scale' => ['hover' => '110']], ['imageWidth' => 'full', 'motion' => 'parallax-10', 'motionTrigger' => 'scroll']))->toBe('14.52rem')
+            // Played on a clock it ends at its last keyframe, still drawn larger, but only With the scroll is it a parallax.
+            ->and(fl_sw_hero($col, ['imageWidth' => 'full', 'motion' => 'parallax-10']))->toBe('12rem')
+            ->and(fl_sw_hero($col, ['imageWidth' => 'full', 'motion' => 'parallax-10', 'motionTrigger' => 'scroll'], [], ['brand' => static fn (): array => $rewritten]))->toBe('12rem');
     });
 
     it('leaves a template the site overrides at 100vw, since its markup is no longer the manifest\'s', function () {

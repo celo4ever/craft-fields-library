@@ -7,6 +7,8 @@
 ### Added
 - **Your site's pages can crossfade into each other.** The Brand's **Motion** tab has a **Page transitions** card, off until you turn it on: the page a visitor opens then fades in over the one they leave, at the new **Page** duration of the Timing card (300 ms) and its **Ease out** curve. Chrome and Edge 126, Safari 18.2 and Firefox 162 crossfade, and any other browser opens the page as before; a visitor who asks for reduced motion gets no fade, and the preset editor's preview never crossfades. `fields-library/brand/motion` reports the switch and the Page duration ([Page transitions](docs/guide/brand/motion.md#page-transitions)).
 
+- **A picture can move inside its frame as the page scrolls.** A preset's **Plays** has a new value, **With the scroll**: the scroll drives the motion instead of a clock, and it goes back as the visitor scrolls up. The Brand gains three motions for it, **Parallax 5%**, **Parallax 10%** and **Parallax 15%**, which move a picture that much of its height inside a frame that clips with **Overflow: Clip**, drawn just large enough never to show its edge. The image's `sizes` asks for a correspondingly larger file, so it stays sharp. Chrome and Edge 115, Safari 26 and Firefox 159 follow the scroll; any other browser shows the picture still, as does a visitor who asks for reduced motion, and the page's first Section plays none ([Parallax](docs/guide/presets/motion.md#parallax)).
+
 ## 1.12.0 - 2026-12-17
 
 ### Added

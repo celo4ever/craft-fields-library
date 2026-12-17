@@ -414,3 +414,33 @@
     animation: fl-motion-blink var(--fl-motion-duration, 1200ms) var(--fl-motion-ease, var(--fl-ease-in-out)) calc(var(--fl-motion-delay, 0ms) + min(var(--fl-motion-index, 0) * var(--fl-motion-step, 0ms), var(--fl-stagger-span, 400ms))) var(--fl-motion-iterations, 3) both;
   }
 }
+
+@keyframes fl-motion-parallax-5 {
+  from { transform: translateY(-2.5%) scale(1.05) }
+  to { transform: translateY(2.5%) scale(1.05) }
+}
+@utility fl-motion-parallax-5 {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: fl-motion-parallax-5 var(--fl-motion-duration, var(--fl-duration-slow)) var(--fl-motion-ease, linear) calc(var(--fl-motion-delay, 0ms) + min(var(--fl-motion-index, 0) * var(--fl-motion-step, 0ms), var(--fl-stagger-span, 400ms))) var(--fl-motion-iterations, 1) both;
+  }
+}
+
+@keyframes fl-motion-parallax-10 {
+  from { transform: translateY(-5%) scale(1.1) }
+  to { transform: translateY(5%) scale(1.1) }
+}
+@utility fl-motion-parallax-10 {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: fl-motion-parallax-10 var(--fl-motion-duration, var(--fl-duration-slow)) var(--fl-motion-ease, linear) calc(var(--fl-motion-delay, 0ms) + min(var(--fl-motion-index, 0) * var(--fl-motion-step, 0ms), var(--fl-stagger-span, 400ms))) var(--fl-motion-iterations, 1) both;
+  }
+}
+
+@keyframes fl-motion-parallax-15 {
+  from { transform: translateY(-7.5%) scale(1.15) }
+  to { transform: translateY(7.5%) scale(1.15) }
+}
+@utility fl-motion-parallax-15 {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: fl-motion-parallax-15 var(--fl-motion-duration, var(--fl-duration-slow)) var(--fl-motion-ease, linear) calc(var(--fl-motion-delay, 0ms) + min(var(--fl-motion-index, 0) * var(--fl-motion-step, 0ms), var(--fl-stagger-span, 400ms))) var(--fl-motion-iterations, 1) both;
+  }
+}

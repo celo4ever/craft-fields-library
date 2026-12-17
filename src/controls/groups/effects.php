@@ -87,6 +87,9 @@ $animates = ['self' => ['transition' => ['auto', 'default', 'colors', 'opacity',
 // A motion's timing shows while the element plays one (2026-11-28): the follow-ups of Motion, whose values are the
 // Brand's motions, so the condition takes any value but none (Registry::CONDITION_ANY).
 $motionSet = ['self' => ['motion' => ['*']]];
+// Its clock shows only while it plays on one: With the scroll, the scroll drives it, linear, at once and once
+// (resources/css/motion.css, fl-scroll-linked).
+$motionClocked = ['self' => ['motion' => ['*'], 'motionTrigger' => [null, 'view']]];
 
 $blurSteps = ['none', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl'];
 
@@ -868,7 +871,8 @@ return [
     ],
     // Motion (docs/specs/MOTION.md): a Brand motion (brand\BrandMotions, its keyframes and its fl-motion-<slug> utility in
     // _fl-brand.css), when it plays, its timing and an item's stagger, each a variable the motion's utility reads with the
-    // motion's own as its default. The trigger and the stagger are resources/css/motion.css's.
+    // motion's own as its default. The trigger and the stagger are resources/css/motion.css's; the trigger With the
+    // scroll is fl-scroll-linked, outside the motions' fl-motion- names, so no Brand motion's name is taken by it.
     'motion' => [
         'label'       => 'Motion',
         'section'     => 'motion',
@@ -900,7 +904,7 @@ return [
         'appearance'  => false,
         'universal'   => true,
         'boxModel'    => null,
-        'match'       => '^fl-motion-on-view$',
+        'match'       => '^fl-(?:motion-on-view|scroll-linked)$',
         'visibleWhen' => $motionSet,
         'aliases'     => [],
         'animates'    => null,
@@ -908,6 +912,7 @@ return [
         'custom'      => null,
         'values'      => [
             ['value' => 'view', 'class' => 'fl-motion-on-view'],
+            ['value' => 'scroll', 'class' => 'fl-scroll-linked'],
         ],
     ],
     // When a block's animated scene plays (docs/specs/ANIMATIONS.md): always (unset), while the pointer or the focus is on
@@ -945,7 +950,7 @@ return [
         'universal'   => true,
         'boxModel'    => null,
         'match'       => '^\[--fl-motion-duration:\d+(?:\.\d+)?ms\]$',
-        'visibleWhen' => $motionSet,
+        'visibleWhen' => $motionClocked,
         'aliases'     => [],
         'animates'    => null,
         'animatesIn'  => null,
@@ -972,7 +977,7 @@ return [
         'universal'   => true,
         'boxModel'    => null,
         'match'       => '^\[--fl-motion-delay:\d+(?:\.\d+)?ms\]$',
-        'visibleWhen' => $motionSet,
+        'visibleWhen' => $motionClocked,
         'aliases'     => [],
         'animates'    => null,
         'animatesIn'  => null,
@@ -999,7 +1004,7 @@ return [
         'universal'   => true,
         'boxModel'    => null,
         'match'       => '^\[--fl-motion-ease:[a-z0-9.,()-]+\]$',
-        'visibleWhen' => $motionSet,
+        'visibleWhen' => $motionClocked,
         'aliases'     => [],
         'animates'    => null,
         'animatesIn'  => null,
@@ -1025,7 +1030,7 @@ return [
         'universal'   => true,
         'boxModel'    => null,
         'match'       => '^\[--fl-motion-iterations:(?:[1-3]|infinite)\]$',
-        'visibleWhen' => $motionSet,
+        'visibleWhen' => $motionClocked,
         'aliases'     => [],
         'animates'    => null,
         'animatesIn'  => null,
@@ -1048,7 +1053,7 @@ return [
         'universal'   => true,
         'boxModel'    => null,
         'match'       => '^fl-motion-stagger-(?:brand|50|60|80|100|150|200|300)$',
-        'visibleWhen' => $motionSet,
+        'visibleWhen' => $motionClocked,
         'aliases'     => [],
         'animates'    => null,
         'animatesIn'  => null,

@@ -1,7 +1,8 @@
 /* What a preset's Motion relies on (docs/specs/MOTION.md, resources/runtime/HOOKS.md §19). A Brand motion's keyframes and its
    fl-motion-<slug> utility are the Brand's (_fl-brand.css); here are the parts every motion shares: none, which cancels a
    motion at a breakpoint or in a state; an element that plays When in view, held at its first keyframe until the runtime
-   marks it in view (only once the runtime runs, so a page without it plays every motion on load); and a staggered item's
+   marks it in view (only once the runtime runs, so a page without it plays every motion on load); one that plays With
+   the scroll (fl-scroll-linked), which the scroll drives instead of a clock; and a staggered item's
    step and its place among its siblings, which delay it after the one before (the runtime gives an item played When in
    view its place among those entering with it instead; the motion's delay stops at the Brand's stagger span).
    The timing variables a preset sets on an element are that element's alone: registered not to inherit, so a card's
@@ -20,6 +21,28 @@
 
 :root[data-fl-motion-ready] .fl-motion-on-view:not([data-fl-in-view]) {
   animation-play-state: paused;
+}
+
+/* With the scroll: the motion's progress follows its element across the screen (from its top at the viewport's bottom to
+   its bottom at the viewport's top) and back, linear as a scrub is (the motion standard's §3), at once and once, its ends
+   held. Outside a layer, so it wins over the animation shorthand of the motion's utility; a visitor who asks for reduced
+   motion still gets none, since that utility plays only without it. A browser without scroll-driven animations shows the
+   element still, rather than playing the motion on a clock. */
+@supports (animation-timeline: view()) {
+  .fl-scroll-linked {
+    animation-timeline: view();
+    animation-range: cover 0% cover 100%;
+    animation-timing-function: linear;
+    animation-delay: 0s;
+    animation-iteration-count: 1;
+    animation-fill-mode: both;
+  }
+}
+
+@supports not (animation-timeline: view()) {
+  .fl-scroll-linked {
+    animation-name: none;
+  }
 }
 
 .fl-motion-stagger-brand { --fl-motion-step: var(--fl-stagger); }
