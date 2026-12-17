@@ -107,18 +107,33 @@ final class BrandGrounds
     //       its default's, whose colours are the library's
     public static function declarations(array $model): array
     {
-        $drawn = array_keys(BrandModel::activeColors($model));
-        $grounds = self::read($model['grounds'] ?? null);
         $css = [];
-        foreach (self::TONES as $tone) {
-            foreach (self::INKS as $ink) {
-                [$color, $alpha] = self::parse($grounds[$tone][$ink], $drawn) ?? self::split(self::DEFAULTS[$tone][$ink]);
+        foreach (self::resolved($model) as $tone => $inks) {
+            foreach ($inks as $ink => [$color, $alpha]) {
                 $var = 'var(' . (in_array($color, self::KEYWORDS, true) ? "--fl-{$color}" : BrandModel::colorVar($model, $color)) . ')';
                 $css["--fl-ground-{$tone}-{$ink}"] = $alpha === null ? $var : "color-mix(in srgb, {$var} {$alpha}%, transparent)";
             }
         }
 
         return $css;
+    }
+
+    // Pre:  $model is a model
+    // Post: returns {<tone>: {<ink>: '#rrggbb', or '#rrggbbaa' at an alpha below full}}, every tone and ink in order: the
+    //       colour declarations() gives --fl-ground-<tone>-<ink>, for a tool that needs the colour itself (figma-prepare's
+    //       Ground collection, brand/grounds). Every colour is drawn: a stored one only when the CSS draws it, and the
+    //       defaults' are white and the stops of primary and neutral, which are always on
+    public static function colours(array $model): array
+    {
+        $hex = BrandModel::activeColors($model) + ['white' => '#ffffff', 'black' => '#000000'];
+        $colours = [];
+        foreach (self::resolved($model) as $tone => $inks) {
+            foreach ($inks as $ink => [$color, $alpha]) {
+                $colours[$tone][$ink] = strtolower($hex[$color]) . ($alpha === null ? '' : sprintf('%02x', (int) round($alpha * 255 / 100)));
+            }
+        }
+
+        return $colours;
     }
 
     // Pre:  none
@@ -133,6 +148,23 @@ final class BrandGrounds
         }
 
         return $names;
+    }
+
+    // Pre:  $model is a model
+    // Post: returns {<tone>: {<ink>: [colour, alpha or null]}}, every tone and ink in order: the stored colour where the
+    //       CSS draws it, else its default's, whose colours are the library's
+    private static function resolved(array $model): array
+    {
+        $drawn = array_keys(BrandModel::activeColors($model));
+        $grounds = self::read($model['grounds'] ?? null);
+        $resolved = [];
+        foreach (self::TONES as $tone) {
+            foreach (self::INKS as $ink) {
+                $resolved[$tone][$ink] = self::parse($grounds[$tone][$ink], $drawn) ?? self::split(self::DEFAULTS[$tone][$ink]);
+            }
+        }
+
+        return $resolved;
     }
 
     // Pre:  $value is one of DEFAULTS' colours

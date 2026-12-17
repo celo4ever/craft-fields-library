@@ -21,9 +21,12 @@ use celo4ever\fieldslibrary\helpers\Slug;
  *   textStyles [{slug, name, family, weight, italic, lineHeight, letterSpacing, size, lineHeightUnit?, case?,
  *   lineHeights? {<breakpoint>: ratio}, letterSpacings? {<breakpoint>: em}}],
  *   marks? [{slug, name, fill? ({color, opacity?} | {gradient {angle, stops [{color, opacity, position}]}}),
- *   text? {family, weight, italic, letterSpacing, size, case?, decoration?}}]}
+ *   text? {family, weight, italic, letterSpacing, size, case?, decoration?}}],
+ *   ground? {collection (its id), modes {<mode id>: tone}, inks [{slug (the ink), name, id, hex}]}}
  * radii, the content width, a text style's line-height unit ('percent' or 'px', as Figma declares it), its case and its per-mode line
- * heights and letter spacings, and the text marks (docs/figma/TEXT-MARKS.md) are written only when the file has them,
+ * heights and letter spacings, the text marks (docs/figma/TEXT-MARKS.md) and the ground (DESIGN-CONTRACT C22: the
+ * collection named GROUND, whose modes are the Brand's Background tones and whose colour variables are the inks a
+ * tone takes, BrandGrounds) are written only when the file has them,
  * so a file without them keeps the section (and the Project Config) it had before they existed.
  *
  * @internal
@@ -47,6 +50,11 @@ final class FigmaFoundations
 
     // A mark's Figma text decoration => the CSS line it draws; NONE, or none in an older export, draws none.
     public const DECORATIONS = ['UNDERLINE' => 'underline', 'STRIKETHROUGH' => 'line-through'];
+
+    // The name of the variable collection whose modes are the Brand's Background tones (DESIGN-CONTRACT C22): a frame's
+    // explicit mode of it declares the tone of what it paints, and its colour variables, named after the inks, are the
+    // ink tokens, which follow the tone in force.
+    public const GROUND = 'ground';
 
     // The variable scope of a corner radius: a number variable scoped to it alone is a radius, not a spacing.
     private const RADIUS_SCOPE = 'CORNER_RADIUS';
@@ -72,7 +80,8 @@ final class FigmaFoundations
     //       the content width from the one of those named CONTENT_WIDTH (an error for two),
     //       text styles with a unitless line height, an em letter spacing and their case (CASES), and the line
     //       height and letter spacing a style binds to a variable of the type collection per breakpoint (rhythm():
-    //       such a variable is no size); slugs are unique per kind; the section passes check()
+    //       such a variable is no size), and the ground from the collection named GROUND (ground(): its variables are
+    //       no colours of the Brand); slugs are unique per kind; the section passes check()
     public static function fromExport(array $export): array
     {
         $errors = [];
@@ -108,6 +117,11 @@ final class FigmaFoundations
                 break;
             }
         }
+        $grounds = array_keys(array_filter($collections, static fn (array $c): bool => strtolower(trim((string) ($c['name'] ?? ''))) === self::GROUND));
+        if (count($grounds) > 1) {
+            $errors[] = 'Two variable collections are named “Ground”: keep one, whose modes are the Background tones.';
+        }
+        $groundCollection = $grounds[0] ?? null;
         $modes = [];
         foreach ($typeCollection === null ? [] : ($collections[$typeCollection]['modes'] ?? []) as $mode) {
             $bp = self::MODE_BREAKPOINTS[strtolower(trim((string) ($mode['name'] ?? '')))] ?? null;
@@ -142,7 +156,9 @@ final class FigmaFoundations
         foreach ($variables as $id => $variable) {
             $collection = $collections[$variable['collection'] ?? ''] ?? null;
             $values = is_array($variable['values'] ?? null) ? $variable['values'] : [];
-            if (($variable['type'] ?? null) === 'COLOR') {
+            if ($groundCollection !== null && ($variable['collection'] ?? null) === $groundCollection) {
+                continue;
+            } elseif (($variable['type'] ?? null) === 'COLOR') {
                 $hex = self::hexOf(self::resolve($values[$collection['defaultModeId'] ?? ''] ?? reset($values), $variables, $collections));
                 if ($hex === null) {
                     $errors[] = "The colour “{$variable['name']}” has no #rrggbb value.";
@@ -202,8 +218,9 @@ final class FigmaFoundations
             $textStyles[$i]['slug'] = $slug;
         }
         $marks = self::marks($markPaints, $markTexts, array_column($colors, 'slug', 'id'), $sizeSlugs, $errors);
+        $ground = $groundCollection === null ? null : self::ground($collections[$groundCollection], $variables, $collections, $errors);
 
-        foreach (['colours' => $colors, 'sizes' => $sizes, 'spacing variables' => $spacing, 'radius variables' => $radii, 'text styles' => $textStyles, 'text marks' => $marks] as $kind => $list) {
+        foreach (['colours' => $colors, 'sizes' => $sizes, 'spacing variables' => $spacing, 'radius variables' => $radii, 'text styles' => $textStyles, 'text marks' => $marks, 'Ground inks' => $ground['inks'] ?? []] as $kind => $list) {
             foreach (array_count_values(array_column($list, 'slug')) as $slug => $count) {
                 if ($slug === '' || $count > 1) {
                     $errors[] = "Two {$kind} share the name “{$slug}” once written as a CSS name: rename one in Figma.";
@@ -229,7 +246,7 @@ final class FigmaFoundations
             'spacing' => $spacing,
         ] + ($radii === [] ? [] : ['radii' => $radii]) + ($contentWidths === [] ? [] : ['contentWidth' => $contentWidths[0]]) + [
             'textStyles' => $textStyles,
-        ] + ($marks === [] ? [] : ['marks' => $marks]);
+        ] + ($marks === [] ? [] : ['marks' => $marks]) + ($ground === null ? [] : ['ground' => $ground]);
         // The export copies each text style's family as Figma names it, so its family is checked as a Brand
         // file's section is.
         $errors = self::check($figma);
@@ -297,7 +314,12 @@ final class FigmaFoundations
                 'letterSpacing' => self::number((float) ($v['text']['letterSpacing'] ?? 0)),
                 'size' => is_string($v['text']['size'] ?? null) && $v['text']['size'] !== '' ? $v['text']['size'] : null,
             ] + (in_array($v['text']['case'] ?? null, self::CASES, true) ? ['case' => $v['text']['case']] : [])
-                + (in_array($v['text']['decoration'] ?? null, self::DECORATIONS, true) ? ['decoration' => $v['text']['decoration']] : [])] : []))] : []));
+                + (in_array($v['text']['decoration'] ?? null, self::DECORATIONS, true) ? ['decoration' => $v['text']['decoration']] : [])] : []))] : [])
+            + (is_array($config['ground'] ?? null) ? ['ground' => [
+                'collection' => (string) ($config['ground']['collection'] ?? ''),
+                'modes' => array_map('strval', array_filter(is_array($config['ground']['modes'] ?? null) ? $config['ground']['modes'] : [], 'is_scalar')),
+                'inks' => $list($config['ground']['inks'] ?? null, static fn (array $v): array => ['name' => (string) ($v['name'] ?? ''), 'id' => (string) ($v['id'] ?? ''), 'hex' => (string) ($v['hex'] ?? '')]),
+            ]] : []));
     }
 
     // Pre:  $export is a foundations export
@@ -343,6 +365,9 @@ final class FigmaFoundations
         }
         if (isset($section['contentWidth'])) {
             $section['contentWidth']['name'] = Naming::oneLine($section['contentWidth']['name']);
+        }
+        foreach ($section['ground']['inks'] ?? [] as $i => $ink) {
+            $section['ground']['inks'][$i]['name'] = Naming::oneLine($ink['name']);
         }
 
         return $section;
@@ -392,22 +417,23 @@ final class FigmaFoundations
             'spacing' => $map($figma['spacing']),
         ] + (($figma['radii'] ?? []) === [] ? [] : ['radii' => $map($figma['radii'])]) + (isset($figma['contentWidth']) ? ['contentWidth' => $figma['contentWidth']] : []) + [
             'textStyles' => $map($figma['textStyles']),
-        ] + (($figma['marks'] ?? []) === [] ? [] : ['marks' => $map($figma['marks'])]);
+        ] + (($figma['marks'] ?? []) === [] ? [] : ['marks' => $map($figma['marks'])])
+            + (isset($figma['ground']) ? ['ground' => ['collection' => $figma['ground']['collection'], 'modes' => $figma['ground']['modes'], 'inks' => $map($figma['ground']['inks'])]] : []);
     }
 
     // Pre:  $figma is a section (fromExport()'s, or fromConfig()'s, as a Brand file holds it)
     // Post: returns a message, in order, for each name or value that fromExport() could not have produced; [] when
     //       the brand CSS can write all of them: kebab slugs, unique per kind; #rrggbb(aa) colours; breakpoints of
     //       BREAKPOINTS or xl; families of BrandValidator::FAMILY; each style's size naming a size; a content width
-    //       above 0; an alphanumeric file key. fromConfig() only casts, so a Brand file's section is checked before it is stored
+    //       above 0; the ground's modes naming tones and its inks naming inks (BrandGrounds); an alphanumeric file key. fromConfig() only casts, so a Brand file's section is checked before it is stored
     public static function check(array $figma): array
     {
         $errors = [];
         $quoted = static fn (mixed $value): string => (string) json_encode(mb_substr(is_scalar($value) ? (string) $value : gettype($value), 0, 60));
         $breakpoints = [...self::BREAKPOINTS, 'xl'];
         $badBreakpoints = static fn (mixed $map): array => array_values(array_diff(array_keys(is_array($map) ? $map : []), $breakpoints));
-        foreach (['colors' => 'colour', 'sizes' => 'size', 'spacing' => 'spacing variable', 'radii' => 'radius variable', 'textStyles' => 'text style', 'marks' => 'text mark'] as $kind => $label) {
-            $slugs = array_column($figma[$kind] ?? [], 'slug');
+        foreach (['colors' => 'colour', 'sizes' => 'size', 'spacing' => 'spacing variable', 'radii' => 'radius variable', 'textStyles' => 'text style', 'marks' => 'text mark', 'ground' => 'Ground ink'] as $kind => $label) {
+            $slugs = array_column($kind === 'ground' ? $figma['ground']['inks'] ?? [] : $figma[$kind] ?? [], 'slug');
             foreach ($slugs as $slug) {
                 if (!is_string($slug) || $slug === '' || Slug::kebab($slug) !== $slug) {
                     $errors[] = "The {$label} {$quoted($slug)} is no CSS name: lower-case letters, digits and single hyphens only.";
@@ -417,9 +443,19 @@ final class FigmaFoundations
                 $errors[] = "Two {$label}s share a CSS name.";
             }
         }
-        foreach ($figma['colors'] ?? [] as $color) {
+        foreach ([...$figma['colors'] ?? [], ...$figma['ground']['inks'] ?? []] as $color) {
             if (self::hexOf($color['hex'] ?? null) !== ($color['hex'] ?? null)) {
                 $errors[] = "The colour {$quoted($color['slug'] ?? '')} has no #rrggbb value: {$quoted($color['hex'] ?? null)}.";
+            }
+        }
+        foreach ($figma['ground']['modes'] ?? [] as $tone) {
+            if (!in_array($tone, BrandGrounds::TONES, true)) {
+                $errors[] = "The Ground mode {$quoted($tone)} names no Background tone (" . implode(', ', BrandGrounds::TONES) . ').';
+            }
+        }
+        foreach ($figma['ground']['inks'] ?? [] as $ink) {
+            if (!in_array($ink['slug'] ?? null, BrandGrounds::INKS, true)) {
+                $errors[] = "The Ground variable {$quoted($ink['slug'] ?? '')} names no ink (" . implode(', ', BrandGrounds::INKS) . ').';
             }
         }
         foreach ($figma['modes'] ?? [] as $mode) {
@@ -495,6 +531,42 @@ final class FigmaFoundations
         $mode = $modes[$figma['typeCollection']] ?? $figma['defaultMode'];
 
         return $figma['modes'][$mode]['breakpoint'] ?? $figma['modes'][$figma['defaultMode']]['breakpoint'] ?? 'lg';
+    }
+
+    // Pre:  $collection is the export's collection named GROUND; $variables and $collections the export's, by id
+    // Post: returns {collection, modes {<mode id>: tone}, inks [{slug, name, id, hex}]}: each mode's tone its name in
+    //       lower case, each colour variable of the collection an ink named so (its slug one of BrandGrounds::INKS),
+    //       its hex its value in the collection's default mode (an alias followed); a mode naming no tone, a variable
+    //       naming no ink, of another type or without a colour value adds its message to $errors
+    private static function ground(array $collection, array $variables, array $collections, array &$errors): array
+    {
+        $modes = [];
+        foreach (is_array($collection['modes'] ?? null) ? $collection['modes'] : [] as $mode) {
+            $tone = strtolower(trim((string) ($mode['name'] ?? '')));
+            if (!in_array($tone, BrandGrounds::TONES, true)) {
+                $errors[] = "The Ground collection's mode “{$mode['name']}” names no Background tone (Page, Tinted, Dark or Brand).";
+                continue;
+            }
+            $modes[(string) $mode['id']] = $tone;
+        }
+        $inks = [];
+        foreach ($variables as $id => $variable) {
+            if (($variable['collection'] ?? null) !== $collection['id']) {
+                continue;
+            }
+            $slug = self::slug($variable['name']);
+            $values = is_array($variable['values'] ?? null) ? $variable['values'] : [];
+            $hex = self::hexOf(self::resolve($values[$collection['defaultModeId'] ?? ''] ?? reset($values), $variables, $collections));
+            if (($variable['type'] ?? null) !== 'COLOR' || !in_array($slug, BrandGrounds::INKS, true)) {
+                $errors[] = "The Ground collection's variable “{$variable['name']}” is no ink: name each of its colour variables after one (" . implode(', ', BrandGrounds::INKS) . ').';
+            } elseif ($hex === null) {
+                $errors[] = "The Ground ink “{$variable['name']}” has no #rrggbb value.";
+            } else {
+                $inks[] = ['slug' => $slug, 'name' => $variable['name'], 'id' => (string) $id, 'hex' => $hex];
+            }
+        }
+
+        return ['collection' => (string) $collection['id'], 'modes' => $modes, 'inks' => $inks];
     }
 
     // Pre:  $paintStyles and $textStyles are the export's styles named Marks/<name> (TextMarks::name()); $colors the

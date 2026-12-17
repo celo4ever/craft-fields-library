@@ -7,8 +7,8 @@ use celo4ever\fieldslibrary\brand\FigmaFoundations;
 /**
  * What the file declares (D11, DESIGN-CONTRACT C4; docs/figma/CONTRACTS.md §4, Declarations): the Brand's mirror of
  * the file's Figma foundations (brand\FigmaFoundations), looked up the way the file binds them: a colour, spacing or
- * number variable by its id, a text style by its name, a size by its slug, the content width by its id, and the
- * Font Size mode a version declares.
+ * number variable by its id (a Ground ink among the colours, C22), a text style by its name, a size by its slug, the
+ * content width by its id, the Font Size mode a version declares and the Ground mode a layer declares.
  * A value Translate finds no declaration for is a contract issue, whose data cites the contract (cite()). Pure.
  *
  * @internal
@@ -40,6 +40,10 @@ final class Declarations
         foreach ($foundations['colors'] ?? [] as $color) {
             $this->colors[$color['id']] = $color;
         }
+        // A Ground ink is bound as a colour is, and translates to its ink token, which follows the tone in force.
+        foreach ($foundations['ground']['inks'] ?? [] as $ink) {
+            $this->colors[$ink['id']] = $ink + ['ink' => true];
+        }
         foreach ($foundations['textStyles'] ?? [] as $style) {
             $this->styles[$style['name']] = $style;
         }
@@ -61,7 +65,8 @@ final class Declarations
     }
 
     // Pre:  none
-    // Post: returns the colour variable {id, name, slug, hex} the id $variable names, or null
+    // Post: returns the colour variable {id, name, slug, hex} the id $variable names, a Ground ink with ink true and
+    //       its ink as slug, or null
     public function color(?string $variable): ?array
     {
         return $this->colors[$variable ?? ''] ?? null;
@@ -124,6 +129,18 @@ final class Declarations
     public function modeBreakpoint(?array $modes): string
     {
         return FigmaFoundations::modeBreakpoint($this->foundations, $modes);
+    }
+
+    // Pre:  $modes are a layer's own explicit variable modes ({collection id: mode id}), or null
+    // Post: returns [tone, mode id] of the Ground collection's mode among them (C22), or null when they set none, or
+    //       one the foundations do not know
+    public function ground(?array $modes): ?array
+    {
+        $collection = $this->foundations['ground']['collection'] ?? null;
+        $mode = $collection === null ? null : ($modes[$collection] ?? null);
+        $tone = $mode === null ? null : ($this->foundations['ground']['modes'][$mode] ?? null);
+
+        return $tone === null ? null : [$tone, (string) $mode];
     }
 
     // Pre:  $rule and $step cite the design contract (DESIGN-CONTRACT §2, §5: C4, S2); $fix is the instruction for the

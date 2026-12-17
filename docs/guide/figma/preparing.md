@@ -80,6 +80,7 @@ The site's Brand holds the file's variables and text styles under their own name
 - **Type** comes from text styles, and every text uses one. Bind each style's size to a variable of a `Font Size` collection with Desktop, Tablet and Mobile modes, and set each version's mode on its variant (`Font Size: Mobile`). That's how one style gets a size per version. Headings usually step down on smaller screens, and body text keeps its size. A line height or letter spacing that changes between versions is a variable of the same collection, `Line Height/<style>` or `Letter Spacing/<style>`.
 - **Letter case** belongs to the text style. Setting it on a single text detaches that text from its style.
 - **Text marks** are words in a text that get a look of their own, such as an accent colour, a gradient or a lighter weight. Each is a style named `Marks/<name>`, a paint style for its colour or gradient (its colours bound to the colour variables) and, when its font changes, a text style of the same name. Apply it to those words. The Brand gets one mark per name, and editors give it to other words with the **Styles** menu. An underlined link inside a text keeps its line the same way: a text style `Marks/Link` with Underline, in the text's font.
+- **Background tones** are a collection `Ground`. Its modes are your Brand's tones, `Page`, `Tinted`, `Dark` and `Brand`, and its colour variables are the inks a tone gives texts and icons, named after them: `ink-strong`, `ink`, `ink-body`, `ink-soft`, `ink-muted`, `ink-accent`, `ink-accent-strong`, `ink-surface` and `ink-surface-accent`. A frame that paints its own fill, such as a dark band or a navy bar, sets its `Ground` mode to its tone in every version, and its texts and icons bind to the inks, so they take that tone's colours in Figma as they do on the site. The site gives the frame that tone, and the keyboard focus ring inside it the tone's accent, which stays visible on the fill. Claude Code builds the collection from your Brand. Don't switch the `Color` collection's mode for a dark band: the site reads only its default mode.
 
 For a new file, these names translate most directly:
 
@@ -90,6 +91,7 @@ For a new file, these names translate most directly:
 | Content width | `content-width` |
 | Radius | `none`, `sm`, `md`, `lg`, `full`, or `radius/<px>` |
 | Text styles | `display`, `h1`, `h2`, `h3`, `body-lg`, `body-md`, `body-sm`, `caption` |
+| Background tones | a collection `Ground`: modes `Page`, `Tinted`, `Dark`, `Brand`; colours `ink-strong` … `ink-surface-accent` |
 
 Claude Code then exports the foundations and loads them into the Brand, a step [Set up once](setup.md#for-each-figma-file) describes.
 

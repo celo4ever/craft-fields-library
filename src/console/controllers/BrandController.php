@@ -7,6 +7,7 @@ use craft\console\Controller;
 use celo4ever\fieldslibrary\BaseFields;
 use celo4ever\fieldslibrary\brand\Brand;
 use celo4ever\fieldslibrary\brand\BrandFile;
+use celo4ever\fieldslibrary\brand\BrandGrounds;
 use celo4ever\fieldslibrary\brand\BrandModel;
 use celo4ever\fieldslibrary\brand\BrandMotionReport;
 use celo4ever\fieldslibrary\brand\BrandNames;
@@ -28,6 +29,8 @@ use yii\helpers\Console;
  *   --dry-run, makes it the Brand (Project Config) and exports its CSS; `npm run build` then compiles it.
  * - `fields-library/brand/motion` prints the Brand's motion as JSON (brand\BrandMotionReport, format
  *   fields-library-brand-motion@1) for a script that checks a site against the motion standard; it only reads.
+ * - `fields-library/brand/grounds` prints the colour each ink takes on each Background tone as JSON
+ *   (brand\BrandGrounds::colours()), the values figma-prepare's Ground collection copies; it only reads.
  *
  * @internal
  */
@@ -94,6 +97,16 @@ class BrandController extends Controller
     {
         $report = BrandMotionReport::of(Brand::service()->current(), BaseFields::instance()->getVersion());
         $this->stdout(json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) . "\n");
+
+        return ExitCode::OK;
+    }
+
+    // Pre:  Project Config is loaded
+    // Post: prints the stored Brand's Background tones as pretty JSON, {<tone>: {<ink>: '#rrggbb' or '#rrggbbaa'}}
+    //       (BrandGrounds::colours()), the values figma-prepare's Ground collection takes; writes nothing
+    public function actionGrounds(): int
+    {
+        $this->stdout(json_encode(BrandGrounds::colours(Brand::service()->current()), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n");
 
         return ExitCode::OK;
     }

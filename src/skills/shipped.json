@@ -25,7 +25,8 @@
             "6dfef4dee504e594bd6008003261726ede10e973",
             "e066d9e0a76983489da78406ab13d490e021ed3e",
             "ac420233f857165b840d818a77e983618e4e5260",
-            "fa5e161a64102467bc78485de1ec644aac804e07"
+            "fa5e161a64102467bc78485de1ec644aac804e07",
+            "71f5cea67e2dbb717e0490255f915929858e58a4"
         ],
         "references/design-rules.md": [
             "df9dd1740bf5f2b339ff368d034702c2bc306684",
@@ -37,7 +38,8 @@
             "6408ae3c125a5238f5a4c38c825a02e73e574b9a",
             "8e1d43e4309d5a1795da3e8217119e4b748215eb",
             "da62db913a9292b2ea0576d297f90201011ad5e0",
-            "d6d889352cc22474fe3adb0404d1673a6e51888c"
+            "d6d889352cc22474fe3adb0404d1673a6e51888c",
+            "d6cccfe8bd9332b2247a53cf699148ae2d779216"
         ],
         "references/designer-notes.md": [
             "692d4713f8cdf9d377b5a585e8d92566b7a65318",
@@ -47,7 +49,8 @@
             "cae8af1eea1fcaa1ab6eb9341033ab23bbbeb9d7",
             "fd1419e370dd34e3258b29f5a886840bb77a8e99",
             "f0258b188f494468fd6bd297bf8f9ff85c12df4f",
-            "4e90799795d1c2d660bafa2d113826308be035b9"
+            "4e90799795d1c2d660bafa2d113826308be035b9",
+            "ee4b08c36842ffd2afcfc260216b5c6322ddc9f1"
         ],
         "references/live-page.md": [
             "0bf2f71f9217515a43e662ce00f94514ed80f259",
@@ -61,7 +64,8 @@
         ],
         "references/snippets.js": [
             "1f0c98ba6b7869a2dca42a587a64e7dee999c184",
-            "9af2191b2fe45200f7db0924ce06c4269a894a46"
+            "9af2191b2fe45200f7db0924ce06c4269a894a46",
+            "f779aab771d4a11336b23635a12368c4ec13a74e"
         ],
         "references/survey.md": [
             "4b77910207adab61bf1940af45fd3755f592f0cc",

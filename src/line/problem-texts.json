@@ -24,6 +24,11 @@
         "fix": "Export the file's foundations and run the `figma/foundations` command, as Importing by hand explains. If the component belongs to another design system, load that system's Brand first.",
         "warning": null
     },
+    "contract.ground": {
+        "what": "A frame paints a solid colour on which the keyboard focus ring can't be seen: the ring is the accent ink of the frame's tone, and it reads under 3:1 there. The message names the colour, the ring and the tones whose ring would read on it. Images, translucent fills and what lies under a header laid over the page are measured later, from the render.",
+        "fix": "Set the frame's «Ground» mode to the tone of its fill, such as Dark for a dark band, in every version (step S2). Its texts can then bind to the Ground inks and follow the tone.",
+        "warning": null
+    },
     "contract.hover": {
         "what": "A hover variant has no prototype from its Default into it, so the site doesn't know how to time the change and uses the Brand's Fast duration and Ease out curve.",
         "fix": "Give the Default a `While hovering → Change to` prototype into its hover, with the animation it should have (step S8).",
@@ -511,7 +516,7 @@
     },
     "translate.color.mode": {
         "what": "Figma shows a colour other than its variable's value in the foundations, because the layer is in another mode of the colour collection, or the foundations are older than the file. The site renders the Brand's value.",
-        "fix": "Use the collection's default mode, or export the foundations again.",
+        "fix": "Use the collection's default mode, or export the foundations again. For a dark band, set the frame's «Ground» mode and bind its texts to the Ground inks instead, which follow the tone.",
         "warning": null
     },
     "translate.effect.glass": {
@@ -572,6 +577,11 @@
     "translate.grid.tracks": {
         "what": "A grid's columns aren't equal, or its rows don't hug their content.",
         "fix": "Use equal columns and rows that hug.",
+        "warning": null
+    },
+    "translate.ground.versions": {
+        "what": "A frame sets its «Ground» mode in some versions only, or a different one per version. A background tone holds at every width, so the site uses the widest version's.",
+        "fix": "Set the same mode in every version.",
         "warning": null
     },
     "translate.hover.style": {

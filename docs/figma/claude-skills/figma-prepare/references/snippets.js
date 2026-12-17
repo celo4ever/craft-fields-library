@@ -449,6 +449,37 @@ const rangeRow = async (qa, label, mainId, widths, y) => {
   return row;                                  // render it with scripts/frender.py, then shrink.py and Read
 };
 
+// ── The Ground collection: the Brand's Background tones (C22, DESIGN-CONTRACT §2) ─────────────────────────────
+// inks is what `php craft fields-library/brand/grounds` prints, {<tone>: {<ink>: '#rrggbb' | '#rrggbbaa'}}. Creates the
+// collection «Ground», or brings the one there up to date: modes Page, Tinted, Dark and Brand (the first mode renamed
+// Page when none names a tone), one COLOR variable per ink named after it (an existing one found as the importer reads
+// it, its name's slug), each mode's value the Brand's colour. The values are a copy for designers: the CMS reads a
+// frame's mode, never the colour, so run it again after a Brand change. Then each frame that paints its own fill and
+// holds a link or a button sets its tone in every version, frame.setExplicitVariableModeForCollection(collection,
+// modes.dark), and its texts and icons bind to the inks. Four modes need a Figma plan that has them, as Font Size's
+// three do. Export the foundations afterwards.
+const GROUND_TONES = { page: 'Page', tinted: 'Tinted', dark: 'Dark', brand: 'Brand' };
+const groundCollection = async inks => {
+  const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const rgba = hex => ({ r: parseInt(hex.slice(1, 3), 16) / 255, g: parseInt(hex.slice(3, 5), 16) / 255, b: parseInt(hex.slice(5, 7), 16) / 255, a: hex.length > 7 ? parseInt(hex.slice(7, 9), 16) / 255 : 1 });
+  const collection = (await figma.variables.getLocalVariableCollectionsAsync()).find(c => c.name.trim().toLowerCase() === 'ground') ?? figma.variables.createVariableCollection('Ground');
+  const modes = Object.fromEntries(Object.keys(GROUND_TONES).map(tone => [tone, collection.modes.find(m => m.name.trim().toLowerCase() === tone)?.modeId ?? null]));
+  if (Object.values(modes).every(id => id === null)) { collection.renameMode(collection.modes[0].modeId, GROUND_TONES.page); modes.page = collection.modes[0].modeId; }
+  for (const [tone, name] of Object.entries(GROUND_TONES)) if (modes[tone] === null) modes[tone] = collection.addMode(name);
+  const existing = [];
+  for (const id of collection.variableIds) existing.push(await figma.variables.getVariableByIdAsync(id));
+  const variables = {};
+  for (const ink of Object.keys(inks.page)) {
+    const variable = existing.find(v => v && v.resolvedType === 'COLOR' && slug(v.name) === ink) ?? figma.variables.createVariable(ink, collection, 'COLOR');
+    for (const tone of Object.keys(GROUND_TONES)) variable.setValueForMode(modes[tone], rgba(inks[tone][ink]));
+    variables[ink] = variable.id;
+  }
+  return { collection: collection.id, modes, variables };
+};
+// Usage: const ground = await groundCollection(<brand/grounds' JSON>); then, per frame and version,
+// frame.setExplicitVariableModeForCollection(collection, ground.modes.dark), the collection from
+// figma.variables.getVariableCollectionByIdAsync(ground.collection).
+
 // ── Export the foundations (figma-foundations@1, docs/figma/J3-FOUNDATIONS.md) ─────────────────────────────
 // The REST variables API needs Enterprise, so the foundations come from here. Return this from a read-only
 // use_figma call: it is the file, {schema, fingerprint, collections, variables, textStyles, paintStyles}. Add

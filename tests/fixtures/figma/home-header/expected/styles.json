@@ -48,6 +48,29 @@
             "message": "imageWidth: no registry value is close to 24px (nearest 2/5, 1.60 px off), so it takes the exact 24px.",
             "node": "menuIcon",
             "severity": "info"
+        },
+        {
+            "code": "contract.ground",
+            "data": {
+                "breakpoint": "base",
+                "colour": "#10162b",
+                "fix": "Set the «Ground» mode of “Menu panel” to the tone of its fill (Dark or Brand), in every version.",
+                "focusables": [
+                    "textLink2"
+                ],
+                "ratio": 2.02,
+                "ring": "#0e12f1",
+                "rule": "C22",
+                "step": "S2",
+                "tone": "page",
+                "tones": [
+                    "dark",
+                    "brand"
+                ]
+            },
+            "message": "C22 · S2: “Menu panel” paints #10162b, on which the keyboard ring (page's ink-accent, #0e12f1) reads 2.02:1, under 3:1. Set the «Ground» mode of “Menu panel” to the tone of its fill (Dark or Brand), in every version.",
+            "node": "menuPanel",
+            "severity": "warning"
         }
     ],
     "nodes": {

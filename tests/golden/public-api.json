@@ -240,6 +240,7 @@
         "fields-library/brand": {
             "actions": [
                 "export",
+                "grounds",
                 "load",
                 "motion",
                 "save"
