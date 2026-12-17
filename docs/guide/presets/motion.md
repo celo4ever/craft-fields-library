@@ -21,6 +21,7 @@ The **Motion** list offers the Brand's motions:
 | Entrances | Fade in, Rise, Drop, Slide in from the left, Slide in from the right, Pop, Zoom out, Blur in, Reveal upward, Typing |
 | Attention | Wiggle, Shake, Bounce |
 | Loops | Pulse, Float, Spin, Blink |
+| With the scroll | Parallax 5%, Parallax 10%, Parallax 15% |
 
 A motion you add to the Brand appears in the list too, as [Brand motions](../brand/motion.md) explains.
 
@@ -28,7 +29,9 @@ A motion you add to the Brand appears in the list too, as [Brand motions](../bra
 
 A motion plays as the page loads, unless **Plays** is **When in view**. Then it waits until the element first scrolls into view, which suits an element far down the page, because a motion that plays on load has already finished by the time the visitor gets there.
 
-Each motion has its own duration, easing and number of runs. You change them for one element with these settings, which show once the element plays a motion:
+**Plays: With the scroll** has the scroll drive the motion instead of a clock. It moves as the element crosses the screen, and goes back as the visitor scrolls up. That's what a [parallax](#parallax) needs.
+
+Each motion has its own duration, easing and number of runs. You change them for one element with these settings, which show once the element plays a motion on load or in view:
 
 - **Duration** sets how long one run lasts, from 150 to 3000 ms, or any duration in **Exact**.
 - **Delay** sets how long the motion waits before it starts, from 0 to 1500 ms, or any delay in **Exact**.
@@ -38,6 +41,24 @@ Each motion has its own duration, easing and number of runs. You change them for
 
 These settings belong to the element alone. A card's stagger doesn't delay a motion inside the card, so its title can wiggle on hover without waiting for the card's turn.
 
+## Parallax
+
+A parallax moves a picture inside its frame, more slowly than the page, as the visitor scrolls past it. For example, to give a Content block's picture one, on its **Card** preset:
+
+1. Select the card, **Grid**, and in **Layout**, set **Overflow** to **Clip**. The preset has **Hidden** there.
+2. Select the picture's frame, **Aspect**, and set its **Overflow** to **Clip** too, so the frame clips the picture.
+3. Select the picture, **Image**.
+4. In **Motion**, choose **Parallax 10%**.
+5. In **Plays**, choose **With the scroll**.
+
+The boxes around the picture clip with **Clip**, never **Hidden**, **Auto** or **Scroll**. Each of those makes its box something the browser can scroll, even when nothing in it overflows, and the picture would then follow that box, which never moves, instead of the page. The same goes for the boxes of your own templates around the block.
+
+As the frame crosses the screen, from the bottom edge to the top one, the picture moves 10% of its height within it. It's drawn 10% larger so the frame never shows its edge, and the site asks for a correspondingly larger image file so it stays sharp. **Parallax 5%** and **Parallax 15%** move it less or more.
+
+- **Where:** pictures and decoration only, never text. Give a Section one parallax at most: it is the Section's one standout motion.
+- **Browsers:** Chrome and Edge 115, Safari 26 and Firefox 159 follow the scroll. In an older browser, the picture stands still, whole in its frame.
+- **The first Section** plays none, as [below](#the-first-section) explains.
+
 ## Motion on hover
 
 The **Motion** setting also takes a hover value. In the Hover tab, under **Activates on**, choose **The item** and give the card's title **Wiggle**. The title then wiggles while the visitor's pointer is anywhere on its card, as [Hover](hover.md) explains for other hover values.
@@ -46,7 +67,7 @@ Give a hover motion to an element inside the one that has the entrance, as this 
 
 ## The first Section
 
-On the site, the page's first Section plays no motion that starts on its own, only its hover motions. The first Section is what a visitor sees as the page opens, and an element that fades or rises in is drawn late, so the page would look slower to its visitors and to search engines, which time how soon its largest element shows. So give entrances to the Sections further down, where they play as the visitor scrolls to them. The preset editor's preview still plays them, so you can see the motion you set.
+On the site, the page's first Section plays no motion that starts on its own or follows the scroll, only its hover motions. The first Section is what a visitor sees as the page opens, and an element that fades or rises in is drawn late, so the page would look slower to its visitors and to search engines, which time how soon its largest element shows. So give entrances to the Sections further down, where they play as the visitor scrolls to them. The preset editor's preview still plays them, so you can see the motion you set.
 
 ## Scrolling strips
 
@@ -60,6 +81,6 @@ A strip has a pause control, and it stops under the pointer, with focus inside i
 
 ## Motion and accessibility
 
-A visitor whose system asks for reduced motion sees no motion at all. Elements that would have waited to play When in view show at once, so nothing stays hidden.
+A visitor whose system asks for reduced motion sees no motion at all. Elements that would have waited to play When in view show at once, so nothing stays hidden, and a parallax picture stands still.
 
 The library's loops stop within five seconds. **Repeats: Forever** keeps an element moving, and WCAG asks for a way to pause anything that moves for more than five seconds beside other content. So keep **Forever** for a hover look, which stops when the pointer leaves, or for a block with its own pause control.

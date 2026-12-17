@@ -2,6 +2,7 @@
 
 namespace celo4ever\fieldslibrary\render;
 
+use celo4ever\fieldslibrary\brand\BrandMotions;
 use celo4ever\fieldslibrary\controls\Registry;
 use celo4ever\fieldslibrary\render\views\AssetView;
 
@@ -33,7 +34,8 @@ use celo4ever\fieldslibrary\render\views\AssetView;
 //   the flex layout never squeezes it below that height (Area's hero image);
 // - a background layer's image fits its box as its holder's background (NodeClasses::bgLayer()): covering it, or
 //   contained;
-// - a scale (a hover zoom) widens what is drawn.
+// - a scale (a hover zoom) widens what is drawn, as does a parallax motion played With the scroll, which draws its
+//   picture larger to hide its travel (BrandMotions::PARALLAX).
 // The component's root is taken to sit in a column that stretches it, as the Section's modules do. Free classes, a
 // style reference or a style that no longer compiles leave every range at 100vw; any other node sized by its content
 // (an item of a row, an inline block), a state that changes a width, or anything else these rules do not read leaves
@@ -82,8 +84,8 @@ final class SlotWidths
 
     private ?array $model = null;
 
-    // Pre:  $brand() returns the Brand model (BrandModel's shape: 'layout' and 'spacing' are read), asked once, when a
-    //       value reads a Brand variable
+    // Pre:  $brand() returns the Brand model (BrandModel's shape: 'layout', 'spacing' and 'motions' are read), asked
+    //       once, when a value reads a Brand variable or a node plays a Brand motion With the scroll
     // Post: the ranges are the registry's breakpoints, each from its min width to the next one's
     public function __construct(private readonly Registry $registry, private readonly \Closure $brand)
     {
@@ -780,7 +782,8 @@ final class SlotWidths
     }
 
     // Pre:  none
-    // Post: returns the largest scale the node may take in any state or breakpoint, at least 1
+    // Post: returns the largest scale the node may take in any state or breakpoint, at least 1: its scale's (a hover
+    //       zoom) times the largest its motion draws it at when it plays With the scroll (BrandMotions::parallaxScale())
     private function scale(array $style): float
     {
         $values = is_array($style['scale'] ?? null) ? $style['scale'] : (isset($style['scale']) ? [$style['scale']] : []);
@@ -789,8 +792,15 @@ final class SlotWidths
             $class = $this->registry->classFor('scale', (string) $value) ?? self::unknown();
             $scale = max($scale, (float) substr($class, strlen('scale-')) / 100);
         }
+        if (($style['motionTrigger'] ?? null) !== 'scroll') {
+            return $scale;
+        }
+        $parallax = 1.0;
+        foreach (is_array($style['motion'] ?? null) ? $style['motion'] : [$style['motion'] ?? 'none'] as $slug) {
+            $parallax = max($parallax, BrandMotions::parallaxScale($this->model ??= ($this->brand)(), (string) $slug) ?? 1.0);
+        }
 
-        return $scale;
+        return $scale * $parallax;
     }
 
     // Pre:  none
