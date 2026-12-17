@@ -38,8 +38,9 @@
 		{{ fontFamilies }}
 		{{ craft.vite.script('src/js/app.js') }}
 		<style>{{ brandCss|raw }}</style>
-		{#- The site's CSS may turn page transitions on (BrandCss::PAGE_TRANSITION). The editor replaces a frame instead of
-		    navigating it, so only a link followed inside a preview could fade: it stays a plain page change. #}
+		{#- The site's CSS may turn page transitions on (BrandCss::PAGE_TRANSITION). The editor navigates some frames in
+		    place (the Brand's contrast check walks one through every preset, the Brand page's component preview loads the
+		    next preset in its own), and a crossfade would hold each load by the page's duration: they change plainly. #}
 		<style>@view-transition { navigation: none; }</style>
 		<script src="{{ tailwindBrowser }}"></script>
 		<script type="module">
