@@ -3,9 +3,11 @@
 # It snapshots the site, imports <dump>, writes config/project from that database (project-config/write, so the YAML
 # is exactly what that database stored) and, with --site, puts the site's own files of that commit on disk (its
 # packages and Brand files, templates, migrations and generated CSS: a plugin upgrade leaves them as they were). Then
-# it runs `craft up`, checks what came out and restores the site whatever happens: its snapshot, then those paths
-# from HEAD. The result is <dump>.json beside the dump, with the pages it rendered in <dump>.pages/; the exit code
-# is 1 when a check failed.
+# it runs `craft up`, checks what came out, runs the upgrade commands a site runs after it (the keyboard looks', each
+# with --dry-run and then for real) and restores the site whatever happens: its snapshot, then those paths from HEAD.
+# The result is <dump>.json beside the dump, with the pages it rendered in <dump>.pages/, those it rendered again
+# after the upgrade commands in <dump>.pages.upgraded/ and the commands' output in <dump>.upgrade/; the exit code is
+# 1 when a check failed.
 #
 # It runs on the site around this checkout, which must load this checkout: the E2E fixture site's plugin worktree
 # (tests/e2e/README.md), since a site that installs a published version (fields-library-web since 2026-12-02) would replay
@@ -95,31 +97,104 @@ diff_out="$(ddev craft project-config/diff 2>&1)"
 css_out="$(ddev craft fields-library/css/export --dry-run 2>&1)"; css_exit=$?
 plan_out="$(ddev craft fields-library/install/plan 2>&1)"; plan_exit=$?
 presets_out="$(ddev craft fields-library/presets/install --dry-run 2>&1)"; presets_exit=$?
-pages=""
-html="${dump%.sql.gz}.pages"
-rm -rf "$html" && mkdir -p "$html"
 # Every live entry with a URL, as the dump's site had them (its home, its pages, its posts), so a dump of any schema
 # checks the pages it holds.
 paths=()
 while IFS= read -r uri; do
   [ "$uri" = "__home__" ] && paths+=("/") || paths+=("/$uri")
 done < <(sql "select es.uri from elements_sites es join elements e on e.id = es.elementId where es.uri is not null and es.enabled = 1 and e.enabled = 1 and e.dateDeleted is null and e.draftId is null and e.revisionId is null and e.type like '%Entry' order by es.uri")
-for path in "${paths[@]}"; do
-  body="$(curl -sk -w '\n%{http_code}' "$base$path")"
-  code="${body##*$'\n'}"
-  name="${path#/}"; name="${name//\//-}"
-  printf '%s\n' "${body%$'\n'*}" > "$html/${name:-home}.html"
-  if [ "$code" = 200 ] && ! grep -qE 'Twig\\Error|An error occurred|Internal Server Error' <<<"$body"; then pages="$pages $path=ok"; else pages="$pages $path=$code"; fi
+# Each page into the folder $1, and a word per page: <path>=ok, or <path>=<its status> when it fails or shows an error.
+render() {
+  local folder="$1" path body code page result=""
+  rm -rf "$folder" && mkdir -p "$folder"
+  for path in "${paths[@]}"; do
+    body="$(curl -sk -w '\n%{http_code}' "$base$path")"
+    code="${body##*$'\n'}"
+    page="${path#/}"; page="${page//\//-}"
+    printf '%s\n' "${body%$'\n'*}" > "$folder/${page:-home}.html"
+    if [ "$code" = 200 ] && ! grep -qE 'Twig\\Error|An error occurred|Internal Server Error' <<<"$body"; then result="$result $path=ok"; else result="$result $path=$code"; fi
+  done
+  echo "$result"
+}
+html="${dump%.sql.gz}.pages"
+pages="$(render "$html")"
+
+# The commands the guide tells a site to run after `craft up` and presets/install when an update improves the
+# presets' looks (getting-started/deploying.md, presets/hover.md, figma/updating.md), each with --dry-run and then as
+# the site runs it, inside the restore above: a version that ships another adds it here. Their output is kept in
+# <dump>.upgrade/, and the pages are rendered again after them into <dump>.pages.upgraded/, where each control over
+# media they gave a ring is held to the media ring's tokens, which this checkout's Compiler writes.
+upgrade=(fields-library/presets/keyboard-looks fields-library/figma/keyboard-looks)
+commands="${dump%.sql.gz}.upgrade"
+rm -rf "$commands" && mkdir -p "$commands"
+upgrade_started=$(date +%s)
+upgrade_exits=""
+for command in "${upgrade[@]}"; do
+  file="${command#fields-library/}"; file="$commands/${file//\//-}"
+  ddev craft "$command" --dry-run --interactive=0 >"$file.dry-run.txt" 2>&1; dry=$?
+  ddev craft "$command" --interactive=0 >"$file.txt" 2>&1; real=$?
+  upgrade_exits="$upgrade_exits $command=$dry,$real"
 done
+upgraded="${dump%.sql.gz}.pages.upgraded"
+pages_upgraded="$(render "$upgraded")"
+rings_out="$(ddev exec php "/var/www/html/${plugin#"$site"/}/bin/upgrade-replay-media-ring.php" 2>&1)"; rings_exit=$?
+upgrade_seconds=$(( $(date +%s) - upgrade_started ))
 
 # The plugin the replay ran, which bin/release holds to the candidate.
 plugin_sha="$(git -C "$plugin" rev-parse HEAD)"
 plugin_dirty="$(git -C "$plugin" status --porcelain --untracked-files=no)"
 export plugin_sha plugin_dirty declared html name="$(basename "$dump" .sql.gz)" commit from to craft_from craft_to up_exit seconds missing diff_out css_exit css_out plan_exit plan_out presets_exit presets_out pages up_out
+export commands upgrade_exits upgraded pages_upgraded rings_out rings_exit upgrade_seconds
 python3 - "$report" <<'PY'
 import glob, json, os, re, sys
+from html.parser import HTMLParser
 e = os.environ
 tail = lambda text, n=12: [line for line in text.strip().splitlines() if line.strip()][-n:]
+# Each upgrade command's two runs: the dry run's lines are the run's, less its last line, which says nothing was written.
+upgrade = {}
+for word in e['upgrade_exits'].split():
+    command, exits = word.split('=', 1)
+    dry_exit, real_exit = exits.split(',')
+    base = os.path.join(e['commands'], command.removeprefix('fields-library/').replace('/', '-'))
+    dry, real = (open(base + suffix, errors='replace').read().splitlines() for suffix in ('.dry-run.txt', '.txt'))
+    if dry and dry[-1].strip() == 'dry run: nothing written':
+        dry = dry[:-1]
+    upgrade[command] = {'dryExit': int(dry_exit), 'exit': int(real_exit), 'same': dry == real, 'summary': (tail('\n'.join(real), 1) or [''])[0].strip()}
+# The controls the runtime drives over a picture, a video or a scene, as each page draws them, with their ring: the
+# focus-visible outline, shadow and ring tokens of their classes.
+CONTROLS = ('data-fl-video-pause', 'data-fl-video-play', 'data-fl-carousel-control', 'data-fl-animation-control')
+RING = re.compile(r'^focus-visible:-?(outline|shadow|ring)\b')
+class Controls(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.found = []
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        kind = next((a for a in CONTROLS if a in attrs), None)
+        if kind is not None:
+            label = attrs.get('aria-label') or attrs.get(kind) or ''
+            controls = f" for {attrs['aria-controls']}" if attrs.get('aria-controls') else ''
+            self.found.append((f"{kind}{'=' + attrs[kind] if attrs[kind] else ''} «{label}»{controls}", frozenset(t for t in (attrs.get('class') or '').split() if RING.match(t))))
+def controls(folder, page):
+    parser = Controls()
+    try:
+        parser.feed(open(os.path.join(folder, page), errors='replace').read())
+    except OSError:
+        return None
+    return parser.found
+media = {side: frozenset(t for t in tokens.split() if RING.match(t)) for side, _, tokens in (line.partition('\t') for line in e['rings_out'].splitlines()) if tokens}
+rings = []
+if e['rings_exit'] != '0' or set(media) != {'outside', 'inside'}:
+    rings.append({'page': None, 'control': 'the media ring', 'before': None, 'after': tail(e['rings_out'], 4)})
+else:
+    for page in sorted(os.listdir(e['html'])):
+        before, after = controls(e['html'], page), controls(e['upgraded'], page)
+        if after is None or len(before) != len(after):
+            rings.append({'page': page, 'control': 'its controls over media', 'before': len(before), 'after': None if after is None else len(after)})
+            continue
+        for (control, was), (_, now) in zip(before, after):
+            if now != was and now not in media.values():
+                rings.append({'page': page, 'control': control, 'before': sorted(was), 'after': sorted(now)})
 # A link that points nowhere (a title read as a URL, an empty href) is a page that renders and is still broken.
 bad_links = {}
 for page in sorted(glob.glob(os.path.join(e['html'], '*.html'))):
@@ -137,12 +212,18 @@ checks = {
     'shipped presets install cleanly (presets/install)': e['presets_exit'] == '0',
     'pages render': all(part.endswith('=ok') for part in e['pages'].split()),
     'every link points somewhere': bad_links == {},
+    'the upgrade commands run cleanly (' + ', '.join(c.removeprefix('fields-library/') for c in upgrade) + ')': all(u['dryExit'] == 0 and u['exit'] == 0 for u in upgrade.values()),
+    'a dry run lists what the run does': all(u['same'] for u in upgrade.values()),
+    'a control over media gets only the media ring': rings == [],
+    'pages render after the upgrade commands': all(part.endswith('=ok') for part in e['pages_upgraded'].split()),
 }
 report = {
     'dump': e['name'], 'site': e['commit'] or None, 'plugin': e['plugin_sha'], 'pluginDirty': e['plugin_dirty'] != '', 'from': e['from'], 'to': e['to'], 'craft': [e['craft_from'], e['craft_to']], 'upSeconds': int(e['seconds']),
     'checks': checks, 'ok': all(checks.values()),
     'missingMigrations': e['missing'].split(), 'pages': dict(part.split('=', 1) for part in e['pages'].split()), 'badLinks': bad_links,
     'up': tail(e['up_out']), 'diff': tail(e['diff_out'], 4), 'css': tail(e['css_out'], 4), 'plan': tail(e['plan_out'], 4), 'presets': tail(e['presets_out'], 6),
+    'upgrade': upgrade, 'upgradeSeconds': int(e['upgrade_seconds']), 'mediaRings': rings,
+    'pagesUpgraded': dict(part.split('=', 1) for part in e['pages_upgraded'].split()),
 }
 open(sys.argv[1], 'w').write(json.dumps(report, indent=2, ensure_ascii=False) + '\n')
 print(f"{report['dump']}: {report['from']} → {report['to']} in {report['upSeconds']} s: " + ('ok' if report['ok'] else 'FAILED ' + ', '.join(k for k, v in checks.items() if not v)))
