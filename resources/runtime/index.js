@@ -3,6 +3,7 @@
 import { bindAnimations, initAnimations } from './animation.js';
 import { initCarousels } from './carousel.js';
 import { bindCountdowns, initCountdowns } from './countdown.js';
+import { bindCursor } from './cursor.js';
 import { docOf } from './dom.js';
 import { bindFaqs } from './faqs.js';
 import { initHandOff } from './hand-off.js';
@@ -33,7 +34,7 @@ import { bindVideos, initVideos } from './video.js';
  * @pre root is a Document, or an Element or DocumentFragment owned by one, whose markup follows HOOKS.md.
  * @post The document's delegated handlers (nav dropdowns and toggles, FAQ accordion, tabs, pricing switches, marquee
  *       and countdown pause controls, video slots, text-swap, sticky elements' re-observing, tables of contents, popups,
- *       smooth scroll unless options.smoothScroll is false) are bound exactly once; under root,
+ *       the cursor label, smooth scroll unless options.smoothScroll is false) are bound exactly once; under root,
  *       scroll-behaviour navs are tracked, open dropdowns and toggles are synced, carousels are started and
  *       text-swap layers are built, each at most once, every tab group shows its active key with its ARIA
  *       wiring, every pricing switch shows with its pressed period's prices, every marquee moves only while its pause
@@ -61,6 +62,7 @@ export function init(root = document, options = {}) {
   bindCountdowns(doc);
   bindToc(doc);
   bindPopups(doc);
+  bindCursor(doc);
   if (options.smoothScroll !== false) {
     bindSmoothScroll(doc);
   }

@@ -149,7 +149,7 @@ describe('render goldens', function () {
             $orphans = array_values(array_diff(fl_gd_files(), array_keys($cases)));
         }
 
-        expect(count($presets))->toBe(90)
+        expect(count($presets))->toBe(91)
             ->and(count(array_filter($cases, static fn (array $case): bool => $case[2] === RenderEngine::MODE_PREVIEW)))->toBe(count($presets))
             ->and($orphans)->toBe([], 'Goldens no case renders (a preset was removed or renamed): delete them with ' . FL_GD_UPDATE_COMMAND . '.');
     });

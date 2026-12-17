@@ -46,6 +46,7 @@ const FL_LC_PLAN = [
         'band-light' => ['section', 'section'], 'band-grey' => ['section', 'section'], 'band-dark' => ['section', 'section'], 'band-brand' => ['section', 'section'],
         // A popup is a layer out of the page's flow, with no rhythm above it; its heading keeps the content width.
         'popup-centered' => ['inner', 'heading'], 'popup-side' => ['inner', 'heading'], 'popup-full' => ['inner', 'heading'],
+        'cursor-label' => ['skip', 'a label placed at the pointer, out of the page\'s flow, with no content to frame'],
     ],
 ];
 

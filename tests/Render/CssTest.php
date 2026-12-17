@@ -12,14 +12,14 @@ require_once dirname(__DIR__) . '/Brand/Support/brand-files.php';
 // css/export and css/verify (P3-CONTRACTS §5.2).
 
 describe('SafelistBuilder', function () {
-    it('covers every compiled node token of the 90 presets, refs, defaults, extra and bg resolved', function () {
+    it('covers every compiled node token of the 91 presets, refs, defaults, extra and bg resolved', function () {
         $h = RenderHarness::make();
         $presets = ShippedPresetSource::shipped()->all();
         $result = (new SafelistBuilder($h->engine))->build($presets);
         $tokens = array_flip($result['tokens']);
 
-        expect(count($presets))->toBe(90)
-            ->and($result['presets'])->toBe(90)
+        expect(count($presets))->toBe(91)
+            ->and($result['presets'])->toBe(91)
             ->and($result['errors'])->toBe([])
             ->and($result['skipped'])->toBe([]);
 
