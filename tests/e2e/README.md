@@ -325,3 +325,6 @@ already holds a Tabs module). The gotchas found building it:
   size — an SVG logo wide enough for a desktop nav overflows a 375 px one (`S-site`'s sideways-scroll check).
   The seed gives `fl_global_nav` a real shipped preset (`links-left`) for this reason, not just `fl_company` a
   logo.
+- **The phone menu needs items:** `S-site` tabs past its last one to check that leaving it closes it, and an empty
+  menu gives the focus nowhere to go in it. The seed fills `fl_global_nav.fl_nav` with the Nav's placeholder shape
+  (two links and a dropdown) only while it is empty.

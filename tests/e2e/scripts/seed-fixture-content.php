@@ -2,7 +2,7 @@
 // Adds the page content and footer forms the migrated specs need, on fixture-only pages (Channel sections built
 // here like any Figma import's own, Craft element-API only, no migration file, never committed to the reference
 // site), never on the reference site's own home, which is its product page with its own imported nav and footer:
-// - the kit, /fixture-kit: a menu (already on fl_global_nav, given an accessible name below), a carousel with
+// - the kit, /fixture-kit: a menu (fl_global_nav, its items and an accessible name below), a carousel with
 //   enough slides for the carousel's "next" button, the library's own four Tabs looks (each with 3 tabs, same sample
 //   content as the reference site's old storage/spike/tabs/showcase-add.php), Pricing's billing switch («Monthly
 //   and yearly») and its comparison table, a Timeline on its Alternating preset (four events, S-timeline), and, in the
@@ -87,6 +87,33 @@ if ($company->getFieldValue('fl_logo')->status(null)->count() === 0) {
         exit(1);
     }
     echo "fl_global_nav given a preset.\n";
+}
+
+// The phone menu needs items: S-site tabs past its last one to check that the keyboard leaving the menu closes it,
+// and an empty menu hid that, the focus leaving it at once. The Nav's placeholder shape, linking the fixture's own
+// pages: two links and a dropdown whose label is no link, which links-left's «Dropdowns on phones» (Expand) shows as
+// a sub-list toggle. Written only while the menu is empty, so a site that already has items keeps them.
+$nav = GlobalSet::find()->handle('fl_global_nav')->one();
+if ($nav->getFieldValue('fl_nav')->status(null)->count() === 0) {
+    $navLink = static fn (string $label, string $url): array => ['type' => 'fl_entry_normalLink', 'enabled' => true, 'fields' => [
+        'fl_link' => ['type' => 'url', 'value' => $url, 'label' => $label],
+    ]];
+    $nav->setFieldValue('fl_nav', ['sortOrder' => ['home', 'services', 'contact'], 'entries' => [
+        'home' => $navLink('Home', '/'),
+        'services' => ['type' => 'fl_dropdown_link', 'enabled' => true, 'fields' => [
+            'fl_dropdown_header' => ['fields' => ['fl_simpleLabel' => 'Services', 'fl_light_switch' => false]],
+            'fl_link_collection' => ['sortOrder' => ['kit', 'motion'], 'entries' => [
+                'kit' => $navLink('Kit', '/fixture-kit'),
+                'motion' => $navLink('Motion', '/fixture-motion'),
+            ]],
+        ]],
+        'contact' => $navLink('Contact', '/fixture-contact'),
+    ]]);
+    if (!Craft::$app->getElements()->saveElement($nav)) {
+        echo 'ERROR saving fl_global_nav: ' . json_encode($nav->getErrors()) . "\n";
+        exit(1);
+    }
+    echo "fl_global_nav given its menu items.\n";
 }
 
 // A sample image of a fixed uid, for the assets API test (D-presets); no shipped preset names it, since a preset
