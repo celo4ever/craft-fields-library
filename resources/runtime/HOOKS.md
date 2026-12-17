@@ -733,3 +733,39 @@ CSS animations move on their own, so the scene has the pause control WCAG 2.2.2 
       `item`, or the capsule where it sits in no item;
     - it turns `paused` once both have left. Running `init` again keeps a scene whose trigger is still engaged playing.
   - **Elsewhere** (no pointer that hovers, or reduced motion), it behaves as a capsule without the attribute.
+
+
+## 21. hand-off (a Section whose colours come from the Section before)
+
+A Section preset's **Color from the Section before** (the group `handOff`, plugin `docs/specs/MOTION.md`) gives the
+Section the background and the text colours of the Section before it until its top crosses the middle of the screen,
+where they change to its own over the Brand's page duration (`resources/css/motion.css`), and back on the way up.
+CSS cannot read another element's colours, so the renderer names them (`render\HandOff`).
+
+- **Owner:** `fl.attrs()`, on the root of a page Section whose preset sets the group (`NodeClasses::handsOff()`), with
+  its class `fl-hand-off`.
+- **`data-fl-before`** on that root: the Background tone of the Section before (`page`, `tinted`, `dark` or `brand`), or
+  `none` when there is no colour to hand on. That is the case when either Section paints a picture, a video or a
+  gradient, when the block before is one no component draws, and for a popup.
+  - The page's first Section takes neither the class nor the attribute: no Section is before it.
+  - A Section drawn alone (the editor's preview) hands off from the page.
+- **`--fl-before-bg`** and **`--fl-hand-switch`**, inline on that root, unless it is `none`:
+  - `--fl-before-bg` is the background of the Section before.
+  - `--fl-hand-switch` is the share of the change, 0.01 to 0.99, at which the texts switch, where the texts of both
+    tones read best on the blended background.
+  - Each also as `-sm`, `-md`, `-lg` or `-xl` at a width where it changes.
+- **`data-fl-hand`** on that root, set by the runtime (`resources/runtime/hand-off.js`), unless it is `none`:
+  - `own` while its top is above the middle of the viewport, `before` while it is below.
+  - Its first report marks `own` every Section whose top is above the bottom of the viewport, so nothing on screen
+    changes as the page loads; from then on the middle rules.
+  - The observer's root reaches far above the viewport, so a jump to an anchor that passes a whole Section still
+    reports it.
+- **CSS the runtime relies on** (`resources/css/motion.css`, `grounds.css`):
+  - `.fl-hand-off[data-fl-hand="before"]` takes the background before and the ink tokens of the tone before
+    (`--fl-before-ink-*`). The nine ink tokens are registered colours (`@property`), so a transition can time them.
+  - Under `prefers-reduced-motion: no-preference`, the background changes over `--fl-duration-page`, linear, and the
+    inks switch at once after `--fl-duration-page × --fl-hand-switch` into its own colours, `× (1 − --fl-hand-switch)`
+    back.
+  - Without the runtime, or without an IntersectionObserver, no Section carries `data-fl-hand` and each shows its own
+    colours. Under reduced motion the change at the middle is instant.
+- Running `init` again sets up only new Sections.

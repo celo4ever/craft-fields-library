@@ -5,6 +5,7 @@ import { initCarousels } from './carousel.js';
 import { bindCountdowns, initCountdowns } from './countdown.js';
 import { docOf } from './dom.js';
 import { bindFaqs } from './faqs.js';
+import { initHandOff } from './hand-off.js';
 import { bindTextSwap, initTextSwaps } from './fx.js';
 import { initInlineSubmits } from './inline-submit.js';
 import { bindMarquees, initMarquees } from './marquee.js';
@@ -39,7 +40,9 @@ import { bindVideos, initVideos } from './video.js';
  *       control shows unpressed, every video slot is set up, every
  *       inline submit is lined up with its field, every sticky element is marked while it sticks, every countdown
  *       counts down to its end, every table of contents marks the link to the section in view, every popup waits for
- *       its link, its address or its trigger, and every element whose motion plays When in view waits for it. Calling it again, on the document or on HTML inserted later, is safe.
+ *       its link, its address or its trigger, every element whose motion plays When in view waits for it, and every Section
+ *       whose colours come from the Section before shows them until its top crosses the middle of the viewport. Calling it
+ *       again, on the document or on HTML inserted later, is safe.
  * @param {import('./dom.js').Root} [root]
  * @param {InitOptions} [options]
  * @returns {void}
@@ -75,4 +78,5 @@ export function init(root = document, options = {}) {
   initToc(root);
   initPopups(root);
   initMotion(root);
+  initHandOff(root);
 }

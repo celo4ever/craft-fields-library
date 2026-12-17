@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "registryHash": "f147ac665bbbc3cd2492620f1a4cd0df7aaeb9e8",
+    "registryHash": "da007136ac8a30454791d07d0234c85d1850d1e6",
     "components": {
         "brands": {
             "handle": "brands",
@@ -104094,7 +104094,9 @@
                             "label": "Section",
                             "tag": "section",
                             "profile": "tag:section",
-                            "controls": null,
+                            "controls": [
+                                "+handOff"
+                            ],
                             "hidden": false,
                             "initial": {
                                 "style": {
@@ -104234,6 +104236,7 @@
                                 "fxGap",
                                 "fxDuration",
                                 "fxEase",
+                                "handOff",
                                 "listStyleType",
                                 "listStylePosition",
                                 "indent",

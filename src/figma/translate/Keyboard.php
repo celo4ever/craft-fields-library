@@ -9,6 +9,7 @@ use celo4ever\fieldslibrary\figma\toolkit\Box;
 use celo4ever\fieldslibrary\figma\toolkit\Focusable;
 use celo4ever\fieldslibrary\figma\toolkit\Issues;
 use celo4ever\fieldslibrary\figma\toolkit\Numbers;
+use celo4ever\fieldslibrary\helpers\Contrast;
 
 /**
  * A translation's keyboard looks (docs/figma/CONTRACTS.md §4, DESIGN-CONTRACT.md): a design draws no keyboard-focus
@@ -105,7 +106,7 @@ final class Keyboard
             [$under, $colours] = $backdrop;
             $worst = null;
             foreach ($colours as [$hex, $bp]) {
-                $ratio = self::ratio($ring, $hex);
+                $ratio = Contrast::ratio($ring, $hex);
                 $worst = $worst === null || $ratio < $worst[0] ? [$ratio, $hex, $bp] : $worst;
             }
             if ($worst !== null && $worst[0] < self::RING_RATIO) {
@@ -122,7 +123,7 @@ final class Keyboard
             $reads = array_values(array_filter(BrandGrounds::TONES, static function (string $tone) use ($vocabulary, $hit): bool {
                 $ink = $vocabulary->groundInk($tone, self::RING_INK);
 
-                return $ink !== null && array_filter($hit['colours'], static fn (string $hex): bool => self::ratio($ink, $hex) < self::RING_RATIO) === [];
+                return $ink !== null && array_filter($hit['colours'], static fn (string $hex): bool => Contrast::ratio($ink, $hex) < self::RING_RATIO) === [];
             }));
             $named = array_map(static fn (string $tone): string => ucfirst($tone), $reads);
             $fix = $reads === []
@@ -274,24 +275,6 @@ final class Keyboard
         }
 
         return $paints ? $colours : null;
-    }
-
-    // Pre:  $a and $b are '#rrggbb'
-    // Post: returns their WCAG 2.2 contrast ratio, 1 to 21
-    private static function ratio(string $a, string $b): float
-    {
-        $luminance = static function (string $hex): float {
-            $linear = array_map(static function (string $pair): float {
-                $c = hexdec($pair) / 255;
-
-                return $c <= 0.04045 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4;
-            }, [substr($hex, 1, 2), substr($hex, 3, 2), substr($hex, 5, 2)]);
-
-            return 0.2126 * $linear[0] + 0.7152 * $linear[1] + 0.0722 * $linear[2];
-        };
-        [$x, $y] = [$luminance($a), $luminance($b)];
-
-        return (max($x, $y) + 0.05) / (min($x, $y) + 0.05);
     }
 
     // Pre:  $id is a node of $nodes; $byId the structure's nodes by id; $parent gives a node's parent; $order the

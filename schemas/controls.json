@@ -584,6 +584,11 @@
                 "label": "Background tone",
                 "widget": "pills"
             },
+            "handOff": {
+                "help": "The Section shows the background and text colours of the Section before it until its top crosses the middle of the screen, then changes to its own over the Brand's Page duration, its texts switching where both read best, and back on the way up. A Section whose own background is a picture, a video or a gradient, one after such a Section, the page's first Section and a popup show their own colours; with reduced motion the change is instant. It reads the Section's own Background color and Background tone.",
+                "label": "Color from the Section before",
+                "widget": "toggle"
+            },
             "hoverEffect": {
                 "help": "Effects beyond a property change. Hover colours, shadow and movement are set in the sections above.",
                 "label": "Animation",
@@ -7897,6 +7902,11 @@
                 },
                 "tinted": {
                     "label": "Tinted"
+                }
+            },
+            "handOff": {
+                "on": {
+                    "label": "On"
                 }
             },
             "hoverEffect": {
@@ -29493,6 +29503,29 @@
             "visibleWhen": null,
             "widget": "pills"
         },
+        "handOff": {
+            "aliases": {},
+            "animates": null,
+            "animatesIn": null,
+            "appearance": false,
+            "boxModel": null,
+            "custom": null,
+            "label": "Color from the Section before",
+            "match": "^fl-hand-off$",
+            "ranges": false,
+            "responsive": false,
+            "section": "motion",
+            "states": [],
+            "universal": false,
+            "values": [
+                {
+                    "class": "fl-hand-off",
+                    "value": "on"
+                }
+            ],
+            "visibleWhen": null,
+            "widget": "toggle"
+        },
         "hoverEffect": {
             "aliases": {},
             "animates": null,
@@ -46640,7 +46673,7 @@
             "widget": "pills"
         }
     },
-    "hash": "f147ac665bbbc3cd2492620f1a4cd0df7aaeb9e8",
+    "hash": "da007136ac8a30454791d07d0234c85d1850d1e6",
     "order": [
         "textStyle",
         "textSize",
@@ -46804,6 +46837,7 @@
         "svgStrokeWidth",
         "motion",
         "motionTrigger",
+        "handOff",
         "sceneTrigger",
         "motionDuration",
         "motionDelay",

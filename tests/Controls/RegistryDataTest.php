@@ -125,7 +125,7 @@ const FL_RDT_APPEARANCE = [
 // The groups that take no breakpoint: the text decoration, the hover animations and their timing, the transforms,
 // the underline bundle and a few fixed layout values. Every other group is responsive (the Figma
 // importer's versions need the layout, typography, paint and effect groups per breakpoint, PLAN I2, D6).
-const FL_RDT_FIXED = ['sceneTrigger', 'motionTrigger', 'motionDuration', 'motionDelay', 'motionEase', 'motionIterations', 'motionStagger', 
+const FL_RDT_FIXED = ['sceneTrigger', 'motionTrigger', 'motionDuration', 'motionDelay', 'motionEase', 'motionIterations', 'motionStagger', 'handOff', 
     'textDecoration', 'textDecorationThickness', 'textDecorationColor', 'centerX', 'containerType', 'bgRepeat',
     'hoverEffect', 'linkHoverEffect', 'transition', 'transitionDuration', 'transitionEase', 'transitionDelay', 'transitionBehavior', 'scale', 'rotate',
     'buttonWidth', 'contentAlign', 'underlineThickness', 'underlineColor', 'underlinePosition', 'underlineOpacity', 'cursor',

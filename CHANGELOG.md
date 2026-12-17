@@ -9,6 +9,8 @@
 
 - **A picture can move inside its frame as the page scrolls.** A preset's **Plays** has a new value, **With the scroll**: the scroll drives the motion instead of a clock, and it goes back as the visitor scrolls up. The Brand gains three motions for it, **Parallax 5%**, **Parallax 10%** and **Parallax 15%**, which move a picture that much of its height inside a frame that clips with **Overflow: Clip**, drawn just large enough never to show its edge. A box around it set to Hidden, Auto or Scroll would hold it still, so the preset editor's **Motion** section names such a box. The image's `sizes` asks for a correspondingly larger file, so it stays sharp. Chrome and Edge 115, Safari 26 and Firefox 159 follow the scroll; any other browser shows the picture still, as does a visitor who asks for reduced motion, and the page's first Section plays none ([Parallax](docs/guide/presets/motion.md#parallax)).
 
+- **A Section can take over in the colours of the Section before it.** Turn on **Color from the Section before** in the Motion section of a Section preset, on the Section itself. The Section then shows the background and text colours of the Section above it until its top crosses the middle of the screen, and changes to its own over the Brand's **Page** duration, its texts switching where both read best; scrolling back up changes it back. It needs a solid background colour on both Sections: one with a picture, a video or a gradient, the page's first Section and a popup show their own colours. A visitor who asks for reduced motion sees the change at once, and a browser without JavaScript shows each Section's own colours.
+
 ## 1.12.0 - 2026-12-17
 
 ### Added

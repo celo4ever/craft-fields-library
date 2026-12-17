@@ -15,8 +15,9 @@ use celo4ever\fieldslibrary\controls\TokenSets;
 // schema 2.16.0; the stuck states and the top inset below the header since 2026-11-25; a scene's Animation plays since
 // 2026-11-29; a transition's classes under motion-safe: since 2026-12-13; a box shadow drawn at once under the
 // keyboard focus, as the media ring's band, since 1.12.0; a motion played With the scroll, its timing shown only on a
-// clock, since #369): building with or without display gives it.
-const FL_DT_HASH = 'f147ac665bbbc3cd2492620f1a4cd0df7aaeb9e8';
+// clock, since #369; a Section's Color from the Section before, since #369 3A): building with or without display gives
+// it.
+const FL_DT_HASH = 'da007136ac8a30454791d07d0234c85d1850d1e6';
 
 // Pre:  none
 // Post: returns the plugin root

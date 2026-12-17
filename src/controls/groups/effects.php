@@ -915,6 +915,29 @@ return [
             ['value' => 'scroll', 'class' => 'fl-scroll-linked'],
         ],
     ],
+    // A Section's colours handed on from the Section before as it enters (docs/specs/MOTION.md, #369 3A): its background
+    // blends from that Section's and its texts switch from that Section's tone to its own, with the scroll. Offered on the
+    // Section's root alone; the renderer writes what it starts from (render\HandOff), and resources/css/motion.css plays it.
+    'handOff' => [
+        'label'       => 'Color from the Section before',
+        'section'     => 'motion',
+        'widget'      => 'toggle',
+        'responsive'  => false,
+        'ranges'      => false,
+        'states'      => [],
+        'appearance'  => false,
+        'universal'   => false,
+        'boxModel'    => null,
+        'match'       => '^fl-hand-off$',
+        'visibleWhen' => null,
+        'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
+        'custom'      => null,
+        'values'      => [
+            ['value' => 'on', 'class' => 'fl-hand-off'],
+        ],
+    ],
     // When a block's animated scene plays (docs/specs/ANIMATIONS.md): always (unset), while the pointer or the focus is on
     // its box, or on its item. Offered on an animation's capsule alone (ImageFragment); the runtime reads the hook
     // fl.attrs writes from it (HOOKS.md §20), so its classes are markers with no rule of their own (CssVerifier).

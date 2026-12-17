@@ -229,6 +229,16 @@ final class NodeClasses
     }
 
     // Pre:  none
+    // Post: returns whether node $id is the root and takes its colours from the Section before as it enters (its Color
+    //       from the Section before, render\HandOff), so its element takes what the renderer carries
+    public function handsOff(string $id): bool
+    {
+        $node = $this->settings['nodes'][$id] ?? [];
+
+        return is_array($node) && ($node['style']['handOff'] ?? null) === 'on' && $this->isRoot($id);
+    }
+
+    // Pre:  none
     // Post: returns when node $id's animated scene plays (its Animation plays, sceneTrigger, docs/specs/ANIMATIONS.md):
     //       'hover', while the pointer or the focus is on its box, or 'item', on its item; null when it always plays
     public function sceneTrigger(string $id): ?string
