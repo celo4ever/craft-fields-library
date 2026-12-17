@@ -5,6 +5,7 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { getActivePinia } from 'pinia';
 import { setGroupValue, setSample, setStyle } from '../../src/commands/factories';
 import PreviewPane from '../../src/preview/PreviewPane.vue';
+import { EDITOR_HOOK_ATTRIBUTES } from '../../src/preview/source';
 import { RENDER_DEBOUNCE_MS } from '../../src/preview/usePreviewSync';
 import { stampFrame } from '../../src/protocol/messages';
 import type { Bootstrap } from '../../src/types/api';
@@ -520,7 +521,8 @@ describe('source view (E73, Q18)', () => {
     expect(previews(server)).toHaveLength(1);
     const code = wrapper.find('.fl-pv-src__code');
     expect(code.text()).toContain('class="py-[var(--fl-spacing-md)] w-full relative isolate bg-cover bg-center bg-no-repeat"');
-    expect(code.text()).not.toContain('data-fl-');
+    // No editor hook is left as an attribute; a class name may still name [data-fl-media], a mark the site renders.
+    for (const hook of EDITOR_HOOK_ATTRIBUTES) expect(code.text()).not.toMatch(new RegExp(`\\s${hook}(?=[\\s=/>])`));
     expect(wrapper.find('[data-fl-canvas]').isVisible()).toBe(false);
     editor.execute(setStyle('content', 'bgColor', { bp: 'base', state: null }, 'white'));
     await vi.advanceTimersByTimeAsync(RENDER_DEBOUNCE_MS);
