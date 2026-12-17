@@ -2,6 +2,11 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Fixed
+- **`figma/keyboard-looks` and `presets/keyboard-looks` see a component you imported from Figma before 1.12.0.** `figma/keyboard-looks` read only the presets you brought in with `presets/import`, so it skipped the presets an imported component installs and listed «0 to rebuild». It now lists each one whose component needs rebuilding first, and gives the media ring to those of a rebuilt component. `presets/keyboard-looks` gave the pause and play buttons of such a component's video your Brand's ring, which can vanish on the picture; it now leaves the component's presets as they are and lists the `figma/plan` and `figma/build` commands that rebuild it. If you ran `presets/keyboard-looks` on 1.12.0, rebuild the component and run `figma/keyboard-looks`: it replaces that ring with the media ring ([Give older video controls the media ring](docs/guide/figma/updating.md#give-older-video-controls-the-media-ring)).
+
 ## 1.12.0 - 2026-12-17
 
 ### Added

@@ -213,7 +213,7 @@ The `presets/keyboard-looks` command gives the presets you made, and the shipped
 php craft fields-library/presets/keyboard-looks
 ```
 
-The `--dry-run` option lists each preset and the looks it would take, without writing anything. A line with `=` is an element that keeps a focus ring of its own. A line with `~` is a ring the plugin itself wrote, which the command replaces: the old `#1199ff` box-shadow ring, or the Brand's ring that 1.10.0 to 1.11.0 wrote on a control over a photo, a video or an animation, which takes the two-tone ring. Those are the only values the command overwrites, so read those lines before you run it. The command leaves your imports, and the shipped presets you haven't changed, as they are. See [Give your own presets the keyboard looks](../presets/hover.md#give-your-own-presets-the-keyboard-looks).
+The `--dry-run` option lists each preset and the looks it would take, without writing anything. A line with `=` is an element that keeps a focus ring of its own. A line with `~` is a ring the plugin itself wrote, which the command replaces: the old `#1199ff` box-shadow ring, or the Brand's ring that 1.10.0 to 1.11.0 wrote on a control over a photo, a video or an animation, which takes the two-tone ring. Those are the only values the command overwrites, so read those lines before you run it. The command leaves your imports, and the shipped presets you haven't changed, as they are. It also leaves the presets of a component you imported from Figma before 1.12.0 that has a video, and lists the commands that rebuild the component first. See [Give your own presets the keyboard looks](../presets/hover.md#give-your-own-presets-the-keyboard-looks).
 
 ### `presets/delete`
 

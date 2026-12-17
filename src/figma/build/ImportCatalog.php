@@ -141,6 +141,17 @@ final class ImportCatalog
     }
 
     // Pre:  none
+    // Post: returns the handles of the components imported from Figma (a readable lock of their own), sorted; a
+    //       detached import is the site's own
+    public function handles(): array
+    {
+        $handles = array_map('strval', array_keys($this->sources));
+        sort($handles);
+
+        return $handles;
+    }
+
+    // Pre:  none
     // Post: returns the fileKey of the Figma file component $handle was imported from, or null for a component
     //       that is not an import
     public function importOf(string $handle): ?string
