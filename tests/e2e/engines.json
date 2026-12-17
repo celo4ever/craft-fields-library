@@ -11,6 +11,7 @@
     { "file": "S-video-sources.spec.ts", "why": "a video's rendition chosen by the browser's codecs and the screen's density, a player's once its box shows, and its poster as it nears" },
     { "file": "S-animation.spec.ts", "why": "pasted scenes in their shadow roots, and their pause control" },
     { "file": "S-motion.spec.ts", "why": "motions on load, on scroll into view, with the scroll and on hover" },
+    { "file": "S-hand-off.spec.ts", "why": "a Section taking the colours of the Section before, and its own as its top crosses the middle" },
     { "file": "S-countdown.spec.ts", "why": "the timer ticking, its pause control, the ended look" },
     { "file": "S-timeline.spec.ts", "why": "the timeline on both sides from md and on one side on phones" },
     { "file": "S-pricing.spec.ts", "why": "the billing switch by pointer and keyboard, the comparison table on a phone" },
