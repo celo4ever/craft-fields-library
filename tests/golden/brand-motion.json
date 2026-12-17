@@ -17,6 +17,11 @@
             "variable": "--fl-duration-slow",
             "set": false
         },
+        "page": {
+            "ms": 300,
+            "variable": "--fl-duration-page",
+            "set": false
+        },
         "ease-out": {
             "curve": "cubic-bezier(0.22, 1, 0.36, 1)",
             "variable": "--fl-ease-out",
@@ -321,6 +326,17 @@
             "totalMs": 3600
         }
     ],
+    "pageTransitions": {
+        "on": false,
+        "duration": {
+            "ms": 300,
+            "token": "page"
+        },
+        "easing": {
+            "curve": "cubic-bezier(0.22, 1, 0.36, 1)",
+            "token": "ease-out"
+        }
+    },
     "reducedMotion": {
         "transitions": "none",
         "motions": "none",
@@ -329,6 +345,7 @@
         "marquees": "paused",
         "scenes": "paused",
         "carousels": "stopped",
-        "anchorScroll": "jump"
+        "anchorScroll": "jump",
+        "pageTransitions": "none"
     }
 }

@@ -3,8 +3,8 @@
 // twins (resources/editor/src/brand/model.ts, css.ts) and its tests: for the default Brand (BrandModel::defaults()),
 // this site's (tests/Brand/fixtures/site-brand-config.json), a Brand that uses every part the page reads (an extra
 // colour group on and one off, a named colour, the gradient, a secondary font, text styles with values at md, lg and
-// xl, an italic one with a case and a percent line height, more spacing and radius names, marks with every property)
-// and the default Brand with the Home's Figma foundations loaded into it (FoundationsMerge::firstLoad() of
+// xl, an italic one with a case and a percent line height, more spacing and radius names, marks with every property,
+// the page transitions on) and the default Brand with the Home's Figma foundations loaded into it (FoundationsMerge::firstLoad() of
 // tests/fixtures/figma/foundations-editor-style-guide.json), each {model, vars (BrandCss::vars()), root
 // (BrandCss::rootCss()), marksCss (BrandMarks::css()), editorCss (BrandMarks::editorCss()), specimens
 // (BrandMarks::specimens())}. The rich and Figma Brands are stored and read back (toConfig(), fromConfig()) and must
@@ -55,6 +55,7 @@ $rich = $addGroup($rich, 'sand', 'Sand', true, '#d8c3a5');
 $rich = $addGroup($rich, 'sky', 'Sky', false, '#87ceeb');
 $rich['colors'][] = ['slug' => 'accent', 'group' => null, 'hex' => '#ff6600', 'name' => 'Accent / Orange'];
 $rich['gradient'] = ['enabled' => true, 'from' => 'primary-500', 'to' => 'sand-500'];
+$rich['pageTransition'] = true;
 $rich['fonts'] = [
     ['slug' => 'principal', 'family' => 'Manrope', 'source' => 'link', 'url' => 'https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap', 'assetUid' => null, 'fallback' => null],
     ['slug' => 'secondary', 'family' => 'Playfair Display', 'source' => 'google', 'url' => '', 'assetUid' => null, 'fallback' => null],

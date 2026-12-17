@@ -124,6 +124,19 @@ The motion standard's §3 tokens become the Brand's, so a site changes how fast 
 - **The report:** `fields-library/brand/motion` prints `brand\BrandMotionReport` (format `fields-library-brand-motion@1`, kebab token names, keys only added), for a script that checks a site's motion; `tests/golden/brand-motion.json` pins the default Brand's.
 - **Measured:** `tests/golden/v2` and the editor's parity fixtures unchanged; S-motion's `/fixture-motions` hover (the fixture preset `feature/fixture-transitions`) runs `background-color` and `color` at `--fl-duration-fast` and nothing under reduced motion; E-write-brand saves a token and finds it in `_fl-brand.css`.
 
+## Page transitions (#369 1A, 2026-12-17)
+
+The owner chose, from the premium catalogue's demo, a crossfade between the site's pages (the motion standard's §10: a crossfade at `page` with ease-out, a progressive enhancement).
+
+- **The token:** `BrandTiming` gains `page`, 300 ms (the standard's §3), `--fl-duration-page`, on the Timing card. B5a had left it out, since nothing played between pages.
+- **The switch:** the model's `pageTransition`, off by default (`BrandModel::defaults()`), stored only when on; the Motion tab's **Page transitions** card (`PageTransitionCard.vue`). The standard turns them on for a project only once the motion gate has measured its phone's first paint with them, so the plugin turns them on for no site.
+- **The CSS:** with the switch on, `BrandCss::build()` (the site's `_fl-brand.css`) ends with `BrandCss::PAGE_TRANSITION`: `@view-transition { navigation: auto }` and the root's crossfade at `--fl-duration-page` with `--fl-ease-out`, both inside `@media (prefers-reduced-motion: no-preference)`, so a visitor who asks for reduced motion gets no transition (the standard's §5). `rootCss()` never writes it: the docs previews and Verify are no site pages.
+- **The preview frame opts out:** `preview/frame.twig` loads the site's CSS, so it sets `@view-transition { navigation: none }` after it; the frame reloads as the editor works, and a crossfade would hold every reload, a thumbnail and «Check automatically».
+- **The report:** `fields-library/brand/motion` adds `timing.page`, `pageTransitions` ({on, duration, easing}) and `reducedMotion.pageTransitions: none` (format @1, keys added), so a script can tell whether a site turned them on.
+- **Browsers** (MDN browser-compat-data 8.1.14, 2026-12-17): cross-document View Transitions in Chrome and Edge 126, Safari 18.2, Firefox 162; any other navigates as before.
+
+**Not built:** the demo's two other variants, a rise and a picture shared between a card and its page (no `view-transition-name`, no per-page or per-preset choice); any script (`startViewTransition`, `pageswap`, `pagereveal`); a transition in the control panel.
+
 ## The standard's numbers (B5b, 2026-12-15)
 
 - **The defaults** are the standard's: fast 120 ms, base 220 ms, slow 450 ms, ease out `cubic-bezier(0.22, 1, 0.36, 1)`, ease in-out `cubic-bezier(0.65, 0, 0.35, 1)`, stagger 60 ms, span 400 ms. A site that set a token keeps it.

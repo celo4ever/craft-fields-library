@@ -470,6 +470,16 @@ export const useBrandStore = defineStore('fl-brand', () => {
   }
 
   /**
+   * @pre init() ran.
+   * @post The site's pages crossfade into each other once the Brand is saved and the site's CSS built, or no longer.
+   */
+  function setPageTransition(on: boolean): void {
+    edit((d) => {
+      d.pageTransition = on;
+    });
+  }
+
+  /**
    * @pre init() ran; motions are motions without slugs (a new one, or those pasted CSS declares).
    * @post Each is appended to the Brand's own motions, named apart from the others by a number when its name is taken;
    *       its slug is made when the Brand is saved.
@@ -910,6 +920,7 @@ export const useBrandStore = defineStore('fl-brand', () => {
     addMotions,
     removeMotion,
     setTiming,
+    setPageTransition,
     recalculate,
     setSecondaryFont,
     applyLetterSpacing,

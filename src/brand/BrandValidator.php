@@ -98,6 +98,7 @@ final class BrandValidator
         $model['marks'] = $this->marks($input['marks'] ?? [], $model);
         $model['motions'] = array_key_exists('motions', $input) ? $this->motions($input['motions']) : ($this->current['motions'] ?? BrandMotions::library());
         $model['timing'] = $this->timing($input['timing'] ?? null);
+        $model['pageTransition'] = $this->bool($input['pageTransition'] ?? false, 'pageTransition');
         // The source stays last, as the model writes it.
         $model = array_diff_key($model, ['source' => true]) + ['source' => $model['source']];
         $this->cssNames($model);

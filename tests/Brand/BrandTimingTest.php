@@ -12,7 +12,7 @@ use celo4ever\fieldslibrary\tests\Brand\Support\BrandHarness;
 // library ships reaches every site that kept it, and a Brand stored before them reads the defaults.
 
 // The motion standard's tokens (its §3).
-const FL_BT_DEFAULTS = ['fast' => 120, 'base' => 220, 'slow' => 450, 'easeOut' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'easeInOut' => 'cubic-bezier(0.65, 0, 0.35, 1)', 'stagger' => 60, 'staggerSpan' => 400];
+const FL_BT_DEFAULTS = ['fast' => 120, 'base' => 220, 'slow' => 450, 'page' => 300, 'easeOut' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'easeInOut' => 'cubic-bezier(0.65, 0, 0.35, 1)', 'stagger' => 60, 'staggerSpan' => 400];
 
 // Pre:  $timing is a posted timing map
 // Post: returns the validate() result of this site's Brand with it
@@ -44,12 +44,12 @@ describe('the model', function () {
 
 describe('a posted timing', function () {
     it('takes a duration of 0 to 5000 ms and a curve that is a keyword or a cubic-bezier() of x in 0 to 1', function () {
-        $ok = fl_bt_validate(['fast' => 0, 'base' => 220, 'slow' => 5000, 'easeOut' => 'ease-out', 'easeInOut' => 'cubic-bezier(0.65, 0, 0.35, 1)', 'stagger' => 60, 'staggerSpan' => 400]);
-        $bad = fl_bt_validate(['fast' => -1, 'base' => 5001, 'slow' => '450', 'easeOut' => 'cubic-bezier(1.2, 0, 0.3, 1)', 'easeInOut' => 'bounce', 'stagger' => 2.5, 'staggerSpan' => null]);
+        $ok = fl_bt_validate(['fast' => 0, 'base' => 220, 'slow' => 5000, 'page' => 250, 'easeOut' => 'ease-out', 'easeInOut' => 'cubic-bezier(0.65, 0, 0.35, 1)', 'stagger' => 60, 'staggerSpan' => 400]);
+        $bad = fl_bt_validate(['fast' => -1, 'base' => 5001, 'slow' => '450', 'page' => 300.5, 'easeOut' => 'cubic-bezier(1.2, 0, 0.3, 1)', 'easeInOut' => 'bounce', 'stagger' => 2.5, 'staggerSpan' => null]);
 
         expect($ok['errors'])->toBe([])
-            ->and($ok['model']['timing'])->toBe(['fast' => 0, 'base' => 220, 'slow' => 5000, 'easeOut' => 'ease-out', 'easeInOut' => 'cubic-bezier(0.65, 0, 0.35, 1)', 'stagger' => 60, 'staggerSpan' => 400])
-            ->and(array_column($bad['errors'], 'path'))->toBe(['brand.timing.fast', 'brand.timing.base', 'brand.timing.slow', 'brand.timing.easeOut', 'brand.timing.easeInOut', 'brand.timing.stagger', 'brand.timing.staggerSpan'])
+            ->and($ok['model']['timing'])->toBe(['fast' => 0, 'base' => 220, 'slow' => 5000, 'page' => 250, 'easeOut' => 'ease-out', 'easeInOut' => 'cubic-bezier(0.65, 0, 0.35, 1)', 'stagger' => 60, 'staggerSpan' => 400])
+            ->and(array_column($bad['errors'], 'path'))->toBe(['brand.timing.fast', 'brand.timing.base', 'brand.timing.slow', 'brand.timing.page', 'brand.timing.easeOut', 'brand.timing.easeInOut', 'brand.timing.stagger', 'brand.timing.staggerSpan'])
             // A Brand posted without it keeps the defaults.
             ->and(fl_bt_validate(null)['model']['timing'])->toBe(FL_BT_DEFAULTS);
     });
@@ -64,12 +64,13 @@ describe('the CSS', function () {
             '--fl-duration-fast' => '120ms',
             '--fl-duration-base' => '300ms',
             '--fl-duration-slow' => '450ms',
+            '--fl-duration-page' => '300ms',
             '--fl-ease-out' => 'cubic-bezier(0.22, 1, 0.36, 1)',
             '--fl-ease-in-out' => 'cubic-bezier(0.65, 0, 0.35, 1)',
             '--fl-stagger' => '60ms',
             '--fl-stagger-span' => '400ms',
         ])
-            ->and(BrandTiming::variables())->toBe(['--fl-duration-fast', '--fl-duration-base', '--fl-duration-slow', '--fl-ease-out', '--fl-ease-in-out', '--fl-stagger', '--fl-stagger-span']);
+            ->and(BrandTiming::variables())->toBe(['--fl-duration-fast', '--fl-duration-base', '--fl-duration-slow', '--fl-duration-page', '--fl-ease-out', '--fl-ease-in-out', '--fl-stagger', '--fl-stagger-span']);
     });
 
     it('says a file changes the timing', function () {

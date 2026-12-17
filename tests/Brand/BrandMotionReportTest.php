@@ -11,15 +11,25 @@ use celo4ever\fieldslibrary\brand\BrandMotions;
 it('names the timing tokens by the standard\'s kebab names, never the Brand\'s stored keys', function () {
     $report = BrandMotionReport::of(BrandModel::defaults(), '1.10.0');
 
-    expect(array_keys($report))->toBe(['format', 'plugin', 'timing', 'staggerSteps', 'motions', 'reducedMotion'])
+    expect(array_keys($report))->toBe(['format', 'plugin', 'timing', 'staggerSteps', 'motions', 'pageTransitions', 'reducedMotion'])
         ->and($report['format'])->toBe('fields-library-brand-motion@1')
         ->and($report['plugin'])->toBe('1.10.0')
-        ->and(array_keys($report['timing']))->toBe(['fast', 'base', 'slow', 'ease-out', 'ease-in-out', 'stagger', 'stagger-span'])
+        ->and(array_keys($report['timing']))->toBe(['fast', 'base', 'slow', 'page', 'ease-out', 'ease-in-out', 'stagger', 'stagger-span'])
         ->and($report['timing']['fast'])->toBe(['ms' => 120, 'variable' => '--fl-duration-fast', 'set' => false])
         ->and($report['timing']['ease-out'])->toBe(['curve' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'variable' => '--fl-ease-out', 'set' => false])
         ->and($report['timing']['stagger-span'])->toBe(['ms' => 400, 'variable' => '--fl-stagger-span', 'set' => false])
         ->and($report['staggerSteps'])->toBe([50, 60, 80, 100, 150, 200, 300])
-        ->and($report['reducedMotion'])->toBe(['transitions' => 'none', 'motions' => 'none', 'hoverAnimations' => 'none', 'loops' => 'paused', 'marquees' => 'paused', 'scenes' => 'paused', 'carousels' => 'stopped', 'anchorScroll' => 'jump']);
+        ->and($report['reducedMotion'])->toBe(['transitions' => 'none', 'motions' => 'none', 'hoverAnimations' => 'none', 'loops' => 'paused', 'marquees' => 'paused', 'scenes' => 'paused', 'carousels' => 'stopped', 'anchorScroll' => 'jump', 'pageTransitions' => 'none']);
+});
+
+it('says whether the Brand turns the page transitions on, and at which duration and curve', function () {
+    $model = BrandModel::defaults();
+    $model['pageTransition'] = true;
+    $model['timing']['page'] = 250;
+
+    expect(BrandMotionReport::of(BrandModel::defaults(), '1.10.0')['pageTransitions'])->toBe(['on' => false, 'duration' => ['ms' => 300, 'token' => 'page'], 'easing' => ['curve' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'token' => 'ease-out']])
+        ->and(BrandMotionReport::of($model, '1.10.0')['pageTransitions'])->toBe(['on' => true, 'duration' => ['ms' => 250, 'token' => 'page'], 'easing' => ['curve' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'token' => 'ease-out']])
+        ->and(BrandMotionReport::of($model, '1.10.0')['timing']['page'])->toBe(['ms' => 250, 'variable' => '--fl-duration-page', 'set' => true]);
 });
 
 it('reports each motion\'s class, source and resolved timing, a token by its standard name', function () {

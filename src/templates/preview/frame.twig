@@ -38,6 +38,9 @@
 		{{ fontFamilies }}
 		{{ craft.vite.script('src/js/app.js') }}
 		<style>{{ brandCss|raw }}</style>
+		{#- The site's CSS may turn page transitions on (BrandCss::PAGE_TRANSITION): the frame reloads as the editor works,
+		    and a crossfade there would hold every reload, a thumbnail and «Check automatically» for its duration. #}
+		<style>@view-transition { navigation: none; }</style>
 		<script src="{{ tailwindBrowser }}"></script>
 		<script type="module">
 			import { init } from '{{ runtimeUrl|e('js') }}/index.js';
