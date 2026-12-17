@@ -636,19 +636,19 @@ describe('Motion tab (docs/specs/MOTION.md)', () => {
     const { el, brand } = await page();
     await openMotion(el);
 
-    expect(el.querySelectorAll('[data-motion-row]')).toHaveLength(17);
+    expect(el.querySelectorAll('[data-motion-row]')).toHaveLength(20);
     expect(el.querySelector('[data-motion="rise"] [data-action="remove-motion"]'), 'a library motion is never removed').toBeNull();
     expect(el.querySelector('.fl-brand__preview'), 'the rows are the preview').toBeNull();
 
     (el.querySelector('[data-action="add-motion"]') as HTMLButtonElement).click();
     await flushPromises();
     expect(brand.draft?.motions.at(-1)).toMatchObject({ slug: '', name: 'Motion', duration: 600, iterations: '1' });
-    await type(el.querySelector('#fl-brand-motion-17-duration'), '900');
-    expect(brand.draft?.motions[17]?.duration).toBe(900);
+    await type(el.querySelector('#fl-brand-motion-20-duration'), '900');
+    expect(brand.draft?.motions[20]?.duration).toBe(900);
 
     (el.querySelector('[data-motion-row]:last-of-type [data-action="remove-motion"]') as HTMLButtonElement).click();
     await flushPromises();
-    expect(brand.draft?.motions).toHaveLength(17);
+    expect(brand.draft?.motions).toHaveLength(20);
     expect(el.querySelector('[data-dirty]'), 'adding and removing it again leaves nothing to save').toBeNull();
   });
 
@@ -737,7 +737,7 @@ describe('Motion tab (docs/specs/MOTION.md)', () => {
     const { el } = await page({ canEdit: false });
     await openMotion(el);
 
-    expect(el.querySelectorAll('[data-motion-row]')).toHaveLength(17);
+    expect(el.querySelectorAll('[data-motion-row]')).toHaveLength(20);
     expect(el.querySelector('[data-action="add-motion"]')).toBeNull();
     expect(el.querySelector('#fl-brand-motion-paste')).toBeNull();
     expect((el.querySelector('#fl-brand-page-transition') as HTMLButtonElement).disabled).toBe(true);

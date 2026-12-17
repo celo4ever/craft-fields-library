@@ -175,6 +175,8 @@ it('times the library by the motion standard\'s classes: no keyword curve, the l
         ->and(array_intersect_key($timing, array_flip(['pulse', 'float', 'blink'])))->toBe(['pulse' => [1600, 'brand-in-out'], 'float' => [2400, 'brand-in-out'], 'blink' => [1200, 'brand-in-out']])
         ->and($timing['spin'])->toBe([1200, 'linear'])
         ->and($timing['typing'])->toBe([1600, 'steps(24)'])
+        // A parallax's clock is only what it plays on when a preset plays it on load or in view: With the scroll it is linear.
+        ->and(array_intersect_key($timing, BrandMotions::PARALLAX))->each->toBe(['slow', 'linear'])
         ->and(array_filter($timing, static fn (array $t): bool => in_array($t[1], ['ease', 'ease-in', 'ease-out', 'ease-in-out'], true)))->toBe([]);
 });
 
@@ -183,6 +185,7 @@ it('sorts the library by the motion standard\'s classes', function () {
         'fade-in' => 'entrance', 'rise' => 'entrance', 'drop' => 'entrance', 'slide-in-left' => 'entrance', 'slide-in-right' => 'entrance',
         'pop' => 'attention', 'zoom-out' => 'entrance', 'blur-in' => 'entrance', 'reveal-up' => 'entrance', 'typing' => 'stepped',
         'wiggle' => 'attention', 'shake' => 'attention', 'bounce' => 'attention', 'pulse' => 'loop', 'float' => 'loop', 'spin' => 'loop', 'blink' => 'loop',
+        'parallax-5' => 'scroll', 'parallax-10' => 'scroll', 'parallax-15' => 'scroll',
     ])
         ->and(array_keys(BrandMotions::CLASSES))->toBe(array_keys(BrandMotions::LIBRARY));
 });

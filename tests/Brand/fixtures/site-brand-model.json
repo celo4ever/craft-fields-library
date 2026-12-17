@@ -1099,6 +1099,99 @@
             "duration": 1200,
             "easing": "brand-in-out",
             "iterations": "3"
+        },
+        {
+            "slug": "parallax-5",
+            "name": "Parallax 5%",
+            "keyframes": [
+                {
+                    "at": [
+                        "from"
+                    ],
+                    "declarations": [
+                        [
+                            "transform",
+                            "translateY(-2.5%) scale(1.05)"
+                        ]
+                    ]
+                },
+                {
+                    "at": [
+                        "to"
+                    ],
+                    "declarations": [
+                        [
+                            "transform",
+                            "translateY(2.5%) scale(1.05)"
+                        ]
+                    ]
+                }
+            ],
+            "duration": "slow",
+            "easing": "linear",
+            "iterations": "1"
+        },
+        {
+            "slug": "parallax-10",
+            "name": "Parallax 10%",
+            "keyframes": [
+                {
+                    "at": [
+                        "from"
+                    ],
+                    "declarations": [
+                        [
+                            "transform",
+                            "translateY(-5%) scale(1.1)"
+                        ]
+                    ]
+                },
+                {
+                    "at": [
+                        "to"
+                    ],
+                    "declarations": [
+                        [
+                            "transform",
+                            "translateY(5%) scale(1.1)"
+                        ]
+                    ]
+                }
+            ],
+            "duration": "slow",
+            "easing": "linear",
+            "iterations": "1"
+        },
+        {
+            "slug": "parallax-15",
+            "name": "Parallax 15%",
+            "keyframes": [
+                {
+                    "at": [
+                        "from"
+                    ],
+                    "declarations": [
+                        [
+                            "transform",
+                            "translateY(-7.5%) scale(1.15)"
+                        ]
+                    ]
+                },
+                {
+                    "at": [
+                        "to"
+                    ],
+                    "declarations": [
+                        [
+                            "transform",
+                            "translateY(7.5%) scale(1.15)"
+                        ]
+                    ]
+                }
+            ],
+            "duration": "slow",
+            "easing": "linear",
+            "iterations": "1"
         }
     ],
     "timing": {

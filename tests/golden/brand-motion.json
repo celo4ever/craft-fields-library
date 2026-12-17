@@ -324,6 +324,54 @@
             },
             "iterations": 3,
             "totalMs": 3600
+        },
+        {
+            "slug": "parallax-5",
+            "name": "Parallax 5%",
+            "class": "scroll",
+            "source": "library",
+            "duration": {
+                "ms": 450,
+                "token": "slow"
+            },
+            "easing": {
+                "curve": "linear",
+                "token": null
+            },
+            "iterations": 1,
+            "totalMs": 450
+        },
+        {
+            "slug": "parallax-10",
+            "name": "Parallax 10%",
+            "class": "scroll",
+            "source": "library",
+            "duration": {
+                "ms": 450,
+                "token": "slow"
+            },
+            "easing": {
+                "curve": "linear",
+                "token": null
+            },
+            "iterations": 1,
+            "totalMs": 450
+        },
+        {
+            "slug": "parallax-15",
+            "name": "Parallax 15%",
+            "class": "scroll",
+            "source": "library",
+            "duration": {
+                "ms": 450,
+                "token": "slow"
+            },
+            "easing": {
+                "curve": "linear",
+                "token": null
+            },
+            "iterations": 1,
+            "totalMs": 450
         }
     ],
     "pageTransitions": {

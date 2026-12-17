@@ -59,6 +59,16 @@ it('plays no motion that starts without the pointer in the page\'s first content
         ->and($secondHook)->toBeTrue();
 });
 
+it('plays a motion With the scroll in CSS alone, without the runtime\'s hook, and none in the page\'s first content block', function () {
+    [[$first, $firstHook], [$second, $secondHook]] = fl_mo_titles(['motion' => 'parallax-10', 'motionTrigger' => 'scroll']);
+
+    expect($second)->toContain('fl-motion-parallax-10', 'fl-scroll-linked')
+        ->and($secondHook)->toBeFalse()
+        // The owner, 2026-12-17: the hero stays still, so a parallax is dropped there as every motion that starts by itself.
+        ->and(array_filter($first, static fn (string $c): bool => str_starts_with($c, 'fl-motion-') || $c === 'fl-scroll-linked'))->toBe([])
+        ->and($firstHook)->toBeFalse();
+});
+
 it('keeps every motion in the safelist and in a component rendered alone: only a page\'s first block drops its entrances', function () {
     $hero = ShippedPresetSource::shipped()->defaultFor('hero');
     $settings = $hero->settings;

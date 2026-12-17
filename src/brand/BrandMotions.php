@@ -13,7 +13,7 @@ use celo4ever\fieldslibrary\helpers\Slug;
  * - duration in ms, 50 to 20000, or a Brand duration (DURATION_TOKENS); easing a CSS timing function (a keyword,
  *   cubic-bezier() or steps()) or a Brand curve (EASING_TOKENS); iterations 1 to 10 or 'infinite'.
  * The library's motions (LIBRARY) are in every Brand, editable and never removed, so a preset that names one always
- * draws. Its class is fl-motion-<slug>, the slug fixed when the motion is made, since presets store it. Pure: no Craft.
+ * draws; its parallax motions (PARALLAX) are made to play with the scroll. Its class is fl-motion-<slug>, the slug fixed when the motion is made, since presets store it. Pure: no Craft.
  *
  * @internal
  */
@@ -44,7 +44,18 @@ final class BrandMotions
         'float' => ['Float', '0%, 100% { transform: translateY(0) } 50% { transform: translateY(-8px) }', 2400, 'brand-in-out', '2'],
         'spin' => ['Spin', 'from { transform: rotate(0deg) } to { transform: rotate(360deg) }', 1200, 'linear', '3'],
         'blink' => ['Blink', '0%, 100% { opacity: 1 } 50% { opacity: 0.35 }', 1200, 'brand-in-out', '3'],
+        // A picture that moves N % of its height inside its frame as it crosses the screen (the standard's §9: 5 to 15 %,
+        // on pictures and decoration only), drawn larger by as much (PARALLAX) so its frame, which clips, never shows an
+        // edge. A preset plays it With the scroll (fl-scroll-linked), linear and with no clock; its timing here is the one
+        // it would play with on load or in view.
+        'parallax-5' => ['Parallax 5%', 'from { transform: translateY(-2.5%) scale(1.05) } to { transform: translateY(2.5%) scale(1.05) }', 'slow', 'linear', '1'],
+        'parallax-10' => ['Parallax 10%', 'from { transform: translateY(-5%) scale(1.1) } to { transform: translateY(5%) scale(1.1) }', 'slow', 'linear', '1'],
+        'parallax-15' => ['Parallax 15%', 'from { transform: translateY(-7.5%) scale(1.15) } to { transform: translateY(7.5%) scale(1.15) }', 'slow', 'linear', '1'],
     ];
+
+    // How much larger each parallax motion draws its picture, so the picture asks for the pixels it shows
+    // (render\SlotWidths); it holds only while the Brand keeps the motion's library keyframes (parallaxScale()).
+    public const PARALLAX = ['parallax-5' => 1.05, 'parallax-10' => 1.1, 'parallax-15' => 1.15];
 
     // The motion standard's class of each library motion (its part 2): what the motion is for, which
     // fields-library/brand/motion reports; a site's own motion is 'own'.
@@ -52,6 +63,7 @@ final class BrandMotions
         'fade-in' => 'entrance', 'rise' => 'entrance', 'drop' => 'entrance', 'slide-in-left' => 'entrance', 'slide-in-right' => 'entrance',
         'pop' => 'attention', 'zoom-out' => 'entrance', 'blur-in' => 'entrance', 'reveal-up' => 'entrance', 'typing' => 'stepped',
         'wiggle' => 'attention', 'shake' => 'attention', 'bounce' => 'attention', 'pulse' => 'loop', 'float' => 'loop', 'spin' => 'loop', 'blink' => 'loop',
+        'parallax-5' => 'scroll', 'parallax-10' => 'scroll', 'parallax-15' => 'scroll',
     ];
 
     // The Brand timing (BrandTiming) a motion's duration or easing may name instead of a value, so a site that changes its
@@ -86,6 +98,23 @@ final class BrandMotions
         }
 
         return $motions;
+    }
+
+    // Pre:  $model is a Brand model; $slug a motion's slug
+    // Post: returns how much larger the motion $slug draws its picture (PARALLAX) while the Brand's motion of that slug
+    //       keeps the library's keyframes; null for any other motion, or one whose keyframes the site rewrote
+    public static function parallaxScale(array $model, string $slug): ?float
+    {
+        if (!isset(self::PARALLAX[$slug])) {
+            return null;
+        }
+        foreach ($model['motions'] ?? [] as $motion) {
+            if (($motion['slug'] ?? null) === $slug) {
+                return $motion['keyframes'] === self::parse(self::LIBRARY[$slug][1]) ? self::PARALLAX[$slug] : null;
+            }
+        }
+
+        return null;
     }
 
     // Pre:  none

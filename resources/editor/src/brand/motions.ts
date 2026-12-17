@@ -6,7 +6,7 @@
 import type { BrandModel, BrandMotion, BrandTiming, MotionDurationToken, MotionKeyframe } from './types';
 
 /** The library's motions every Brand keeps (PHP BrandMotions::LIBRARY), which the page edits but never removes. */
-export const LIBRARY_MOTIONS: ReadonlyArray<string> = ['fade-in', 'rise', 'drop', 'slide-in-left', 'slide-in-right', 'pop', 'zoom-out', 'blur-in', 'reveal-up', 'typing', 'wiggle', 'shake', 'bounce', 'pulse', 'float', 'spin', 'blink'];
+export const LIBRARY_MOTIONS: ReadonlyArray<string> = ['fade-in', 'rise', 'drop', 'slide-in-left', 'slide-in-right', 'pop', 'zoom-out', 'blur-in', 'reveal-up', 'typing', 'wiggle', 'shake', 'bounce', 'pulse', 'float', 'spin', 'blink', 'parallax-5', 'parallax-10', 'parallax-15'];
 
 /** The properties a keyframe may animate (PHP BrandMotions::PROPERTIES). */
 export const MOTION_PROPERTIES: ReadonlyArray<string> = ['opacity', 'transform', 'translate', 'scale', 'rotate', 'filter', 'clip-path', 'background-position', 'letter-spacing', 'color', 'background-color', 'box-shadow'];
