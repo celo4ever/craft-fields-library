@@ -24,23 +24,25 @@ const settingsWith = (nodesSettings: Settings['nodes']): Settings => ({ nodes: n
 describe('form states (PHP Registry::CONTROL_STATES, FIELD_STATES, ComponentDefinition::fieldOf, NodeClasses)', () => {
   it('names the states with the browser\'s own marks and the field group', () => {
     const at = registry.states.findIndex((state) => state.key === 'focus');
-    expect(registry.states.slice(at, at + 9)).toEqual([
+    expect(registry.states.slice(at, at + 10)).toEqual([
       { key: 'focus', prefix: 'focus-visible:', label: 'Focus' },
       { key: 'itemFocus', prefix: 'group-fl-focus-visible-within/item:', label: 'Item focus' },
       { key: 'styleFocus', prefix: 'group-focus-visible/style:', label: 'Style focus' },
       { key: 'focusInside', prefix: 'has-focus-visible:', label: 'Focus inside' },
       { key: 'fieldFocus', prefix: 'group-focus-within/field:', label: 'Field focus' },
       { key: 'optionFocus', prefix: '[[data-fl-choice]:focus-visible+&,&_:focus-visible]:', label: 'Option focus' },
+      { key: 'mediaFocus', prefix: '[[data-fl-media][data-fl-media]_&]:focus-visible:', label: 'Focus over an image' },
       { key: 'invalid', prefix: 'aria-[invalid=true]:', label: 'Error' },
       { key: 'fieldInvalid', prefix: 'group-has-[[aria-invalid=true]]/field:', label: 'Field error' },
       { key: 'disabled', prefix: 'disabled:', label: 'Disabled' },
     ]);
     expect(registry.system.fieldGroup).toBe('group/field');
-    expect(Object.keys(CONTROL_STATES)).toEqual(['focus', 'optionFocus', 'invalid', 'disabled', 'pressed', 'currentSlide']);
+    expect(Object.keys(CONTROL_STATES)).toEqual(['focus', 'optionFocus', 'mediaFocus', 'invalid', 'disabled', 'pressed', 'currentSlide']);
+    expect(CONTROL_STATES.mediaFocus).toEqual(CONTROL_STATES.focus);
     expect(CONTROL_STATES.optionFocus).toEqual(['form:option']);
     expect(CONTROL_STATES.pressed).toEqual(['button', 'link', 'tag:a', 'tag:button', 'carousel:viewport']);
     expect(CONTROL_STATES.currentSlide).toEqual(['carousel:dot']);
-    expect(CONTROL_TAGS).toEqual({ focus: ['a', 'button', 'dialog'], pressed: ['a', 'button'] });
+    expect(CONTROL_TAGS).toEqual({ focus: ['a', 'button', 'dialog'], mediaFocus: ['a', 'button', 'dialog'], pressed: ['a', 'button'] });
     expect(FIELD_STATES).toEqual(['fieldFocus', 'fieldInvalid']);
   });
 
@@ -98,7 +100,7 @@ describe('form states (PHP Registry::CONTROL_STATES, FIELD_STATES, ComponentDefi
     expect(['focus', 'pressed'].map((state) => takesControlState(state, 'tag:span', 'a'))).toEqual([true, true]);
     expect(['focus', 'pressed'].map((state) => takesControlState(state, 'tag:span', 'span'))).toEqual([false, false]);
     // A node its manifest declares focusable (a tab panel, a scroll area): the focus look, never the press.
-    expect(['focus', 'pressed'].map((state) => takesControlState(state, 'tag:div', 'div', true))).toEqual([true, false]);
+    expect(['focus', 'mediaFocus', 'pressed'].map((state) => takesControlState(state, 'tag:div', 'div', true))).toEqual([true, true, false]);
     expect(['focus', 'pressed', 'disabled'].map((state) => offersState(state, ctx('tag:span', 'button')))).toEqual([true, true, false]);
     expect(['focus', 'pressed'].map((state) => offersState(state, ctx('tag:div', 'div')))).toEqual([false, false]);
     expect(['focus', 'pressed'].map((state) => offersState(state, { ...ctx('tag:div', 'div'), node: { id: 'panel', profile: 'tag:div', tag: 'div', focusable: true } }))).toEqual([true, false]);
@@ -113,5 +115,7 @@ describe('form states (PHP Registry::CONTROL_STATES, FIELD_STATES, ComponentDefi
     // An option's look follows its control's real keyboard focus, which the preview cannot force.
     expect(forceTarget('optionFocus', 'form.option', 'form', undefined, fieldOf)).toEqual({ nodeId: null, kind: 'hover' });
     expect(forceTarget('hover', 'form.input', 'form')).toEqual({ nodeId: 'form.input', kind: 'hover' });
+    // Focus over an image: the selection's focus, under the mark of an element that draws a picture around it.
+    expect(forceTarget('mediaFocus', 'button', 'button')).toEqual({ nodeId: 'button', kind: 'mediaFocus' });
   });
 });

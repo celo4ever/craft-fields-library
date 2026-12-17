@@ -6,18 +6,20 @@
  */
 import { usesState } from './componentHover';
 import { markLookup, type ItemLookup, type ItemNode } from './itemHover';
+import { MEDIA_FOCUS } from './states';
 import type { Registry } from './types';
 import type { FlatNode } from '../types/manifest';
 import type { Settings } from '../types/settings';
 
 /**
  * A control's own states, each with the profiles whose nodes may use it (`Registry::CONTROL_STATES`): the form
- * states, a form option's look while its own control has the keyboard focus, a button's or a link's pressed look, and
- * a carousel dot's current slide (docs/specs/CAROUSEL.md).
+ * states, a form option's look while its own control has the keyboard focus, a control's focus over an image, a
+ * button's or a link's pressed look, and a carousel dot's current slide (docs/specs/CAROUSEL.md).
  */
 export const CONTROL_STATES: Readonly<Record<string, ReadonlyArray<string>>> = Object.freeze({
   focus: Object.freeze(['form:control', 'button', 'link', 'tag:a', 'tag:button']),
   optionFocus: Object.freeze(['form:option']),
+  mediaFocus: Object.freeze(['form:control', 'button', 'link', 'tag:a', 'tag:button']),
   invalid: Object.freeze(['form:control']),
   disabled: Object.freeze(['form:control', 'button', 'link', 'tag:a', 'tag:button']),
   pressed: Object.freeze(['button', 'link', 'tag:a', 'tag:button', 'carousel:viewport']),
@@ -31,17 +33,19 @@ export const CONTROL_STATES: Readonly<Record<string, ReadonlyArray<string>>> = O
  */
 export const CONTROL_TAGS: Readonly<Record<string, ReadonlyArray<string>>> = Object.freeze({
   focus: Object.freeze(['a', 'button', 'dialog']),
+  mediaFocus: Object.freeze(['a', 'button', 'dialog']),
   pressed: Object.freeze(['a', 'button']),
 });
 
 /**
  * @pre state is a key of CONTROL_STATES; focusable is the node's manifest `focusable`.
  * @post Returns whether a node of profile whose element is tag takes the control state (`Registry::takesControlState()`):
- *       by its profile, or for the focus and pressed looks by its element too, and for the focus look by its manifest's
- *       declaring it focusable (a tab panel, a scroll area the keyboard reaches by its tabindex).
+ *       by its profile, or for the focus and pressed looks by its element too, and for the focus looks (Focus, Focus
+ *       over an image) by its manifest's declaring it focusable (a tab panel, a scroll area the keyboard reaches by its
+ *       tabindex).
  */
 export function takesControlState(state: string, profile: string, tag: string, focusable = false): boolean {
-  return (CONTROL_STATES[state] ?? []).includes(profile) || (CONTROL_TAGS[state] ?? []).includes(tag) || (state === 'focus' && focusable);
+  return (CONTROL_STATES[state] ?? []).includes(profile) || (CONTROL_TAGS[state] ?? []).includes(tag) || ((state === 'focus' || state === MEDIA_FOCUS) && focusable);
 }
 
 /**

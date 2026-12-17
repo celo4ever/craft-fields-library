@@ -105,7 +105,8 @@ return [
             'blocks' => ['before', 'after'],
             'nodes' => [
                 [
-                    'id' => 'section', 'label' => 'Section', 'tag' => 'div', 'initial' => ['style' => ['position' => 'relative', 'overflow' => 'hidden']],
+                    // Its slides are pictures under its content, so a button there takes its style's Focus over an image.
+                    'id' => 'section', 'label' => 'Section', 'tag' => 'div', 'media' => true, 'initial' => ['style' => ['position' => 'relative', 'overflow' => 'hidden']],
                     'children' => [
                         [
                             // The slides fill the block behind its overlay and its content.

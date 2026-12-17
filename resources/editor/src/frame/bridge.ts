@@ -73,7 +73,7 @@ export const RENDER_EVENT = 'fl:render';
  *  plugin's own variants (resources/css/variants.css), which the site's CSS declares and this build never reads, are
  *  declared here with the same selector and the mark: Item focus's `group-fl-focus-visible-within/item:` follows the
  *  item the bridge forces. */
-export const FORCE_ATTRS: Readonly<Record<Exclude<ForceKind, RuntimeForceKind> | 'starting', string>> = Object.freeze({
+export const FORCE_ATTRS: Readonly<Record<Exclude<ForceKind, RuntimeForceKind | 'mediaFocus'> | 'starting', string>> = Object.freeze({
   hover: 'data-fl-force-hover',
   focus: 'data-fl-force-focus',
   focusWithin: 'data-fl-force-focus-within',
@@ -91,6 +91,11 @@ export const FORCE_CSS = [
   `@custom-variant active (&:is(:active, [${FORCE_ATTRS.pressed}]));`,
   `@custom-variant starting { @starting-style { @slot; } &[${FORCE_ATTRS.starting}] { @slot; } }`,
 ].join('\n');
+
+/** The mark of an element that draws a picture or a video under what it holds (FlHelper::attrs()), which Focus over an
+ *  image answers: forcing it, the bridge forces the node's focus and sets the mark on its parent, a style previewed
+ *  alone having none around it. */
+export const MEDIA_MARK = 'data-fl-media';
 
 /**
  * The marks the runtime sets for a runtime state (resources/runtime/HOOKS.md), which the frame sets to force it: the
@@ -348,8 +353,9 @@ export function createBridge(options: BridgeOptions): Bridge {
 
   /**
    * @pre none.
-   * @post Exactly the elements of the forced node (top-level) carry the attribute of the forced kind, no element
-   *       carries another kind's, and the variant rules are in the document head once a node is forced.
+   * @post Exactly the elements of the forced node (top-level) carry the attribute of the forced kind (Focus over an
+   *       image: the focus's, their parents MEDIA_MARK), no element carries another kind's, a mark set for an earlier
+   *       force is given back, and the variant rules are in the document head once a node is forced.
    */
   function applyForce(): void {
     for (const attr of Object.values(FORCE_ATTRS)) {
@@ -378,6 +384,15 @@ export function createBridge(options: BridgeOptions): Bridge {
     const kind = forced.kind;
     const mark = kind in RUNTIME_MARKS ? RUNTIME_MARKS[kind as Exclude<RuntimeForceKind, 'starting'>] : null;
     for (const el of nodeElements(scope, forced.nodeId)) {
+      if (kind === 'mediaFocus') {
+        el.setAttribute(FORCE_ATTRS.focus, '');
+        const around = el.parentElement;
+        if (around !== null) {
+          marked.push({ el: around, attr: MEDIA_MARK, was: around.getAttribute(MEDIA_MARK) });
+          around.setAttribute(MEDIA_MARK, '');
+        }
+        continue;
+      }
       if (mark === null) {
         el.setAttribute(FORCE_ATTRS[kind as keyof typeof FORCE_ATTRS], '');
         continue;

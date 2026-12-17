@@ -172,6 +172,11 @@ export interface ManifestNode {
    * focus look and the ring's groups. Absent in a manifest exported before it.
    */
   readonly focusable?: boolean;
+  /**
+   * The node draws a picture under what it holds whatever its settings (a hero carousel's slides), so it carries
+   * `data-fl-media`, which Focus over an image answers. Absent in a manifest exported before it.
+   */
+  readonly media?: boolean;
   readonly styleRef: ReadonlyArray<string> | null;
   readonly defaultStyle: boolean;
   readonly sample: string | null;

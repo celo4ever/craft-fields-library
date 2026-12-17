@@ -106,6 +106,7 @@ describe('stateTabs and tabOf', () => {
           { state: 'focusInside', label: 'Something inside' },
           { state: 'fieldFocus', label: 'Its field' },
           { state: 'optionFocus', label: 'Its control' },
+          { state: 'mediaFocus', label: 'Over an image' },
         ],
       },
       {
@@ -196,6 +197,7 @@ describe('stateTabs and tabOf', () => {
       ['focusInside', 'Focus inside', ['Focus inside']],
       ['fieldFocus', 'Field focus', ['Field focus']],
       ['optionFocus', 'Option focus', ['Option focus']],
+      ['mediaFocus', 'Focus over an image', ['Focus over an image']],
       ['invalid', 'Error', ['Error']],
       ['fieldInvalid', 'Field error', ['Field error']],
       ['disabled', 'Disabled', ['Disabled']],

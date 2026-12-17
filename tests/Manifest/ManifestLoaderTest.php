@@ -1,9 +1,11 @@
 <?php
 
+use celo4ever\fieldslibrary\controls\Registry;
 use celo4ever\fieldslibrary\manifest\ComponentDefinition;
 use celo4ever\fieldslibrary\manifest\Fragment;
 use celo4ever\fieldslibrary\manifest\ManifestException;
 use celo4ever\fieldslibrary\manifest\ManifestLoader;
+use celo4ever\fieldslibrary\tests\Render\Support\RenderHarness;
 
 require_once __DIR__ . '/support.php';
 
@@ -181,7 +183,7 @@ describe('normalization', function () {
             ->and($data['editor'])->toBe(['previewStates' => [], 'repeat' => null, 'variants' => [], 'serverNodes' => [], 'tabs' => false, 'active' => [], 'states' => []])
             ->and($data['variants']['default']['nodes'][0])->toBe([
                 'id' => 'root', 'label' => 'Root', 'tag' => 'div', 'profile' => 'tag:div', 'controls' => null, 'hidden' => false,
-                'initial' => null, 'background' => false, 'item' => false, 'field' => false, 'focusable' => false, 'styleRef' => null, 'defaultStyle' => false, 'sample' => null, 'viewport' => null,
+                'initial' => null, 'background' => false, 'item' => false, 'field' => false, 'focusable' => false, 'media' => false, 'styleRef' => null, 'defaultStyle' => false, 'sample' => null, 'viewport' => null,
                 'display' => null, 'fragment' => null, 'allowedGroups' => ['gap', 'paddingX', 'bgColor', 'alignSelf'],
                 'children' => $data['variants']['default']['nodes'][0]['children'],
             ]);
@@ -333,6 +335,27 @@ describe('allowed groups (§1.1)', function () {
             ->and(fl_mlt_errors($node(['controls' => []])))->toBe(["{$at}.controls invalid_type"])
             ->and(fl_mlt_errors($node(['controls' => ['gap', 3]])))->toBe(["{$at}.controls[1] invalid_type"])
             ->and(fl_mlt_errors($node(['tag' => 'ul', 'controls' => ['-gap']])))->toBe(["{$at}.controls empty_groups"]);
+    });
+
+    it("gives the box shadow, a two-tone ring's band, to a node whose ring is a media ring and to a style's root, beside the outline groups", function () {
+        $node = fn (array $extra): array => fl_mf_with_nodes([['id' => 'root', 'label' => 'R', 'tag' => 'div', 'children' => [$extra + ['id' => 'n', 'label' => 'N', 'tag' => 'button', 'controls' => ['textColor']]]]]);
+        $groups = static fn (array $manifest): array => (new ManifestLoader())->fromArray($manifest, fl_mf_registry())->allowedGroups('default', 'n') ?? [];
+        $link = RenderHarness::library()->get('link-style');
+
+        expect($groups($node(['initial' => ['focusRing' => 'media']])))->toContain('boxShadow', ...Registry::FOCUS_RING_GROUPS)
+            ->and($groups($node(['initial' => ['focusRing' => 'outside']])))->not->toContain('boxShadow')
+            ->and($groups($node([])))->toContain(...Registry::FOCUS_RING_GROUPS)
+            ->and($link->allowedGroups('default', Registry::STYLE_ROOTS['link-style']))->toContain('boxShadow')
+            ->and($link->allowedGroups('default', 'icon'))->not->toContain('boxShadow');
+    });
+
+    it('takes a node that draws a picture under its content as media, true or false only', function () {
+        $node = fn (array $extra): array => fl_mf_with_nodes([['id' => 'root', 'label' => 'R', 'tag' => 'div', 'children' => [$extra + ['id' => 'n', 'label' => 'N', 'tag' => 'div']]]]);
+        $loaded = (new ManifestLoader())->fromArray($node(['media' => true]), fl_mf_registry());
+
+        expect($loaded->node('default', 'n')['media'])->toBeTrue()
+            ->and($loaded->node('default', 'root')['media'])->toBeFalse()
+            ->and(fl_mlt_errors($node(['media' => 'yes'])))->toBe(['variants.default.nodes[0].children[0].media invalid_type']);
     });
 });
 
@@ -677,7 +700,7 @@ describe('a node\'s initial values (2.6.0)', function () {
             ->and($errors(['focusRing' => 'outside'], 'div'))->toBe(["{$at}.focusRing invalid_value"]);
     });
 
-    it("sets the media ring, outside or inside, on a control over media, keeps the ring's name, and needs the shadow group for its band", function () {
+    it("sets the media ring, outside or inside, on a control over media, keeps the ring's name, and gives its band the shadow group", function () {
         $load = static fn (array $nodes): ComponentDefinition => (new ManifestLoader())->fromArray(fl_mf_with_nodes($nodes), fl_mf_registry());
         $definition = $load([['id' => 'root', 'label' => 'Root', 'tag' => 'div', 'children' => [
             ['id' => 'next', 'label' => 'Next', 'tag' => 'button', 'controls' => ['boxShadow', 'outlineStyle'], 'initial' => ['focusRing' => 'media']],
@@ -685,7 +708,6 @@ describe('a node\'s initial values (2.6.0)', function () {
             ['id' => 'more', 'label' => 'More', 'tag' => 'a', 'initial' => ['focusRing' => 'outside']],
         ]]]);
         $errors = static fn (array $node): array => fl_mf_error_keys(fn () => $load([['id' => 'root', 'label' => 'Root', 'tag' => 'button'] + $node]));
-        $at = 'variants.default.nodes[0].initial';
 
         expect($definition->node('default', 'next')['initial']['style'])->toBe(fl_mf_ring('media'))
             ->and($definition->node('default', 'pause')['initial']['style'])->toBe(fl_mf_ring('media-inside'))
@@ -693,7 +715,7 @@ describe('a node\'s initial values (2.6.0)', function () {
             ->and($definition->node('default', 'pause')['initial']['focusRing'])->toBe('media-inside')
             ->and($definition->node('default', 'more')['initial']['focusRing'])->toBe('outside')
             ->and($errors(['controls' => ['boxShadow'], 'initial' => ['focusRing' => 'media']]))->toBe([])
-            ->and($errors(['controls' => ['bgColor'], 'initial' => ['focusRing' => 'media']]))->toBe(["{$at}.style.boxShadow disallowed_group"]);
+            ->and($errors(['controls' => ['bgColor'], 'initial' => ['focusRing' => 'media']]))->toBe([]);
     });
 
     it('lets a button use pass the initial values of its node, beside the focus ring of a button with no style preset', function () {

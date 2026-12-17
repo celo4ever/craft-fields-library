@@ -170,8 +170,12 @@ const FL_RDT_CLOSED_STATEFUL = ['transitionDuration', 'transitionEase'];
 // pressed look takes the same groups (P15).
 const FL_RDT_FORM_STATES = ['focus', 'fieldFocus', 'invalid', 'fieldInvalid', 'disabled'];
 
-// A form option's own focus (Option focus): the focus ring's four groups take it beside the form states.
-const FL_RDT_RING_STATES = ['focus', 'fieldFocus', 'optionFocus', 'invalid', 'fieldInvalid', 'disabled'];
+// A form option's own focus (Option focus): the focus ring's four groups take it beside the form states, and a control's
+// focus over a picture (Focus over an image), where a style draws the media ring.
+const FL_RDT_RING_STATES = ['focus', 'fieldFocus', 'optionFocus', 'mediaFocus', 'invalid', 'fieldInvalid', 'disabled'];
+
+// The box shadow takes Focus over an image too, the media ring's band.
+const FL_RDT_BAND_STATES = ['focus', 'fieldFocus', 'mediaFocus', 'invalid', 'fieldInvalid', 'disabled'];
 
 const FL_RDT_FORM_STATEFUL = ['textColor', 'placeholderColor', 'bgColor', 'borderColor', 'outlineColor', 'boxShadow', 'opacity', 'outlineWidth', 'outlineInset', 'outlineStyle'];
 
@@ -682,7 +686,7 @@ it('marks the appearance, fixed and stateful groups', function () {
         }
         $hover = in_array($name, ['outlineWidth', 'outlineInset', 'outlineStyle', 'placeholderColor', 'cursor', ...FL_RDT_RUNTIME_ONLY], true) ? [] : ['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'focusInside', 'active', 'activeTab'];
         $runtime = $hover !== [] || in_array($name, FL_RDT_RUNTIME_ONLY, true) ? FL_RDT_RUNTIME_STATES : [];
-        expect($groups[$name]['states'])->toBe([...$hover, ...(FL_RDT_OWN_STATES[$name] ?? []), ...(in_array($name, FL_RDT_FORM_STATEFUL, true) ? [...(in_array($name, Registry::FOCUS_RING_GROUPS, true) ? FL_RDT_RING_STATES : FL_RDT_FORM_STATES), ...($name === 'placeholderColor' ? [] : ['pressed'])] : []), ...(in_array($name, FL_RDT_CURRENT_SLIDE_STATEFUL, true) ? ['currentSlide'] : []), ...$runtime, ...($name === 'pointerEvents' ? ['loop'] : []), ...($name === 'translateX' ? ['even', 'inEven'] : [])], $name);
+        expect($groups[$name]['states'])->toBe([...$hover, ...(FL_RDT_OWN_STATES[$name] ?? []), ...(in_array($name, FL_RDT_FORM_STATEFUL, true) ? [...(in_array($name, Registry::FOCUS_RING_GROUPS, true) ? FL_RDT_RING_STATES : ($name === 'boxShadow' ? FL_RDT_BAND_STATES : FL_RDT_FORM_STATES)), ...($name === 'placeholderColor' ? [] : ['pressed'])] : []), ...(in_array($name, FL_RDT_CURRENT_SLIDE_STATEFUL, true) ? ['currentSlide'] : []), ...$runtime, ...($name === 'pointerEvents' ? ['loop'] : []), ...($name === 'translateX' ? ['even', 'inEven'] : [])], $name);
     }
 });
 
@@ -991,6 +995,7 @@ it('declares breakpoints, states and system bundles as the contract specifies', 
         ['key' => 'focusInside', 'prefix' => 'has-focus-visible:', 'label' => 'Focus inside'],
         ['key' => 'fieldFocus', 'prefix' => 'group-focus-within/field:', 'label' => 'Field focus'],
         ['key' => 'optionFocus', 'prefix' => '[[data-fl-choice]:focus-visible+&,&_:focus-visible]:', 'label' => 'Option focus'],
+        ['key' => 'mediaFocus', 'prefix' => '[[data-fl-media][data-fl-media]_&]:focus-visible:', 'label' => 'Focus over an image'],
         ['key' => 'invalid', 'prefix' => 'aria-[invalid=true]:', 'label' => 'Error'],
         ['key' => 'fieldInvalid', 'prefix' => 'group-has-[[aria-invalid=true]]/field:', 'label' => 'Field error'],
         ['key' => 'disabled', 'prefix' => 'disabled:', 'label' => 'Disabled'],

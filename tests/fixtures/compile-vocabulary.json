@@ -2287,6 +2287,7 @@
                     "activeTab",
                     "focus",
                     "fieldFocus",
+                    "mediaFocus",
                     "invalid",
                     "fieldInvalid",
                     "disabled",
@@ -15136,6 +15137,7 @@
                     "focus",
                     "fieldFocus",
                     "optionFocus",
+                    "mediaFocus",
                     "invalid",
                     "fieldInvalid",
                     "disabled",
@@ -15339,6 +15341,7 @@
                     "focus",
                     "fieldFocus",
                     "optionFocus",
+                    "mediaFocus",
                     "invalid",
                     "fieldInvalid",
                     "disabled",
@@ -15394,6 +15397,7 @@
                     "focus",
                     "fieldFocus",
                     "optionFocus",
+                    "mediaFocus",
                     "invalid",
                     "fieldInvalid",
                     "disabled",
@@ -15444,6 +15448,7 @@
                     "focus",
                     "fieldFocus",
                     "optionFocus",
+                    "mediaFocus",
                     "invalid",
                     "fieldInvalid",
                     "disabled",
@@ -25057,7 +25062,7 @@
                 "widget": "pills"
             }
         },
-        "hash": "24405021a680a8c5bc46d729647a768932418917",
+        "hash": "9868a3710c1d92a4c8cf45c41717368a3039d911",
         "order": [
             "textStyle",
             "textSize",
@@ -27462,6 +27467,11 @@
                 "key": "optionFocus",
                 "label": "Option focus",
                 "prefix": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:"
+            },
+            {
+                "key": "mediaFocus",
+                "label": "Focus over an image",
+                "prefix": "[[data-fl-media][data-fl-media]_&]:focus-visible:"
             },
             {
                 "key": "invalid",
@@ -264078,6 +264088,50 @@
             "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-4"
         },
         {
+            "name": "outlineWidth=none@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineWidth": {
+                        "mediaFocus": "none"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-0"
+        },
+        {
+            "name": "outlineWidth=thin@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineWidth": {
+                        "mediaFocus": "thin"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-1"
+        },
+        {
+            "name": "outlineWidth=medium@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineWidth": {
+                        "mediaFocus": "medium"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-2"
+        },
+        {
+            "name": "outlineWidth=thick@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineWidth": {
+                        "mediaFocus": "thick"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-4"
+        },
+        {
             "name": "outlineWidth=none@invalid",
             "node": {
                 "style": {
@@ -264483,6 +264537,83 @@
                 }
             },
             "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-offset-4"
+        },
+        {
+            "name": "outlineInset=none@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineInset": {
+                        "mediaFocus": "none"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-offset-0"
+        },
+        {
+            "name": "outlineInset=thin@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineInset": {
+                        "mediaFocus": "thin"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:-outline-offset-1"
+        },
+        {
+            "name": "outlineInset=medium@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineInset": {
+                        "mediaFocus": "medium"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:-outline-offset-2"
+        },
+        {
+            "name": "outlineInset=thick@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineInset": {
+                        "mediaFocus": "thick"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:-outline-offset-4"
+        },
+        {
+            "name": "outlineInset=out-thin@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineInset": {
+                        "mediaFocus": "out-thin"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-offset-1"
+        },
+        {
+            "name": "outlineInset=out-medium@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineInset": {
+                        "mediaFocus": "out-medium"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-offset-2"
+        },
+        {
+            "name": "outlineInset=out-thick@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineInset": {
+                        "mediaFocus": "out-thick"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-offset-4"
         },
         {
             "name": "outlineInset=none@invalid",
@@ -270071,6 +270202,446 @@
                 }
             },
             "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-transparent"
+        },
+        {
+            "name": "outlineColor=white@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "white"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-white"
+        },
+        {
+            "name": "outlineColor=black@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "black"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-black"
+        },
+        {
+            "name": "outlineColor=primary-50@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "primary-50"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-primary-50)]"
+        },
+        {
+            "name": "outlineColor=primary-100@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "primary-100"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-primary-100)]"
+        },
+        {
+            "name": "outlineColor=primary-200@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "primary-200"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-primary-200)]"
+        },
+        {
+            "name": "outlineColor=primary-300@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "primary-300"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-primary-300)]"
+        },
+        {
+            "name": "outlineColor=primary-400@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "primary-400"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-primary-400)]"
+        },
+        {
+            "name": "outlineColor=primary-500@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "primary-500"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-primary-500)]"
+        },
+        {
+            "name": "outlineColor=primary-600@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "primary-600"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-primary-600)]"
+        },
+        {
+            "name": "outlineColor=primary-700@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "primary-700"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-primary-700)]"
+        },
+        {
+            "name": "outlineColor=primary-800@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "primary-800"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-primary-800)]"
+        },
+        {
+            "name": "outlineColor=primary-900@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "primary-900"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-primary-900)]"
+        },
+        {
+            "name": "outlineColor=secondary-50@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "secondary-50"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-secondary-50)]"
+        },
+        {
+            "name": "outlineColor=secondary-100@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "secondary-100"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-secondary-100)]"
+        },
+        {
+            "name": "outlineColor=secondary-200@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "secondary-200"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-secondary-200)]"
+        },
+        {
+            "name": "outlineColor=secondary-300@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "secondary-300"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-secondary-300)]"
+        },
+        {
+            "name": "outlineColor=secondary-400@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "secondary-400"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-secondary-400)]"
+        },
+        {
+            "name": "outlineColor=secondary-500@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "secondary-500"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-secondary-500)]"
+        },
+        {
+            "name": "outlineColor=secondary-600@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "secondary-600"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-secondary-600)]"
+        },
+        {
+            "name": "outlineColor=secondary-700@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "secondary-700"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-secondary-700)]"
+        },
+        {
+            "name": "outlineColor=secondary-800@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "secondary-800"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-secondary-800)]"
+        },
+        {
+            "name": "outlineColor=secondary-900@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "secondary-900"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-secondary-900)]"
+        },
+        {
+            "name": "outlineColor=neutral-50@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "neutral-50"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-neutral-50)]"
+        },
+        {
+            "name": "outlineColor=neutral-100@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "neutral-100"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-neutral-100)]"
+        },
+        {
+            "name": "outlineColor=neutral-200@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "neutral-200"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-neutral-200)]"
+        },
+        {
+            "name": "outlineColor=neutral-300@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "neutral-300"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-neutral-300)]"
+        },
+        {
+            "name": "outlineColor=neutral-400@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "neutral-400"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-neutral-400)]"
+        },
+        {
+            "name": "outlineColor=neutral-500@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "neutral-500"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-neutral-500)]"
+        },
+        {
+            "name": "outlineColor=neutral-600@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "neutral-600"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-neutral-600)]"
+        },
+        {
+            "name": "outlineColor=neutral-700@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "neutral-700"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-neutral-700)]"
+        },
+        {
+            "name": "outlineColor=neutral-800@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "neutral-800"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-neutral-800)]"
+        },
+        {
+            "name": "outlineColor=neutral-900@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "neutral-900"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-neutral-900)]"
+        },
+        {
+            "name": "outlineColor=ink-strong@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "ink-strong"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-ink-strong)]"
+        },
+        {
+            "name": "outlineColor=ink@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "ink"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-ink)]"
+        },
+        {
+            "name": "outlineColor=ink-body@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "ink-body"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-ink-body)]"
+        },
+        {
+            "name": "outlineColor=ink-soft@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "ink-soft"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-ink-soft)]"
+        },
+        {
+            "name": "outlineColor=ink-muted@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "ink-muted"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-ink-muted)]"
+        },
+        {
+            "name": "outlineColor=ink-accent@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "ink-accent"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-ink-accent)]"
+        },
+        {
+            "name": "outlineColor=ink-accent-strong@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "ink-accent-strong"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[var(--fl-ink-accent-strong)]"
+        },
+        {
+            "name": "outlineColor=transparent@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "mediaFocus": "transparent"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-transparent"
         },
         {
             "name": "outlineColor=white@invalid",
@@ -278642,6 +279213,83 @@
             "expected": "group-focus-within/field:shadow-inner"
         },
         {
+            "name": "boxShadow=none@mediaFocus",
+            "node": {
+                "style": {
+                    "boxShadow": {
+                        "mediaFocus": "none"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:shadow-none"
+        },
+        {
+            "name": "boxShadow=sm@mediaFocus",
+            "node": {
+                "style": {
+                    "boxShadow": {
+                        "mediaFocus": "sm"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:shadow-sm"
+        },
+        {
+            "name": "boxShadow=md@mediaFocus",
+            "node": {
+                "style": {
+                    "boxShadow": {
+                        "mediaFocus": "md"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:shadow-md"
+        },
+        {
+            "name": "boxShadow=lg@mediaFocus",
+            "node": {
+                "style": {
+                    "boxShadow": {
+                        "mediaFocus": "lg"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:shadow-lg"
+        },
+        {
+            "name": "boxShadow=xl@mediaFocus",
+            "node": {
+                "style": {
+                    "boxShadow": {
+                        "mediaFocus": "xl"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:shadow-xl"
+        },
+        {
+            "name": "boxShadow=2xl@mediaFocus",
+            "node": {
+                "style": {
+                    "boxShadow": {
+                        "mediaFocus": "2xl"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:shadow-2xl"
+        },
+        {
+            "name": "boxShadow=inner@mediaFocus",
+            "node": {
+                "style": {
+                    "boxShadow": {
+                        "mediaFocus": "inner"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:shadow-inner"
+        },
+        {
             "name": "boxShadow=none@invalid",
             "node": {
                 "style": {
@@ -280191,6 +280839,61 @@
                 }
             },
             "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-none"
+        },
+        {
+            "name": "outlineStyle=solid@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineStyle": {
+                        "mediaFocus": "solid"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-solid"
+        },
+        {
+            "name": "outlineStyle=dashed@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineStyle": {
+                        "mediaFocus": "dashed"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-dashed"
+        },
+        {
+            "name": "outlineStyle=dotted@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineStyle": {
+                        "mediaFocus": "dotted"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-dotted"
+        },
+        {
+            "name": "outlineStyle=hidden@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineStyle": {
+                        "mediaFocus": "hidden"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-hidden"
+        },
+        {
+            "name": "outlineStyle=none@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineStyle": {
+                        "mediaFocus": "none"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-none"
         },
         {
             "name": "outlineStyle=solid@invalid",
@@ -343465,6 +344168,17 @@
             "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:outline-[547px]"
         },
         {
+            "name": "custom: outlineWidth=547px@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineWidth": {
+                        "mediaFocus": "547px"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:outline-[547px]"
+        },
+        {
             "name": "custom: outlineWidth=547px@invalid",
             "node": {
                 "style": {
@@ -343580,6 +344294,17 @@
                 }
             },
             "expected": "[[data-fl-choice]:focus-visible+&,&_:focus-visible]:-outline-offset-[547px]"
+        },
+        {
+            "name": "custom: outlineInset=547px@mediaFocus",
+            "node": {
+                "style": {
+                    "outlineInset": {
+                        "mediaFocus": "547px"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:-outline-offset-[547px]"
         },
         {
             "name": "custom: outlineInset=547px@invalid",
@@ -344067,6 +344792,17 @@
                 }
             },
             "expected": "group-focus-within/field:shadow-[0px_-4px_20px_0px_#0000001a,inset_0px_2px_4px_0px_color-mix(in_srgb,var(--fl-navy)_50%,transparent)]"
+        },
+        {
+            "name": "custom: boxShadow=0px_-4px_20px_0px_#0000001a,inset_0px_2px_4px_0px_color-mix(in_srgb,var(--fl-navy)_50%,transparent)@mediaFocus",
+            "node": {
+                "style": {
+                    "boxShadow": {
+                        "mediaFocus": "0px_-4px_20px_0px_#0000001a,inset_0px_2px_4px_0px_color-mix(in_srgb,var(--fl-navy)_50%,transparent)"
+                    }
+                }
+            },
+            "expected": "[[data-fl-media][data-fl-media]_&]:focus-visible:shadow-[0px_-4px_20px_0px_#0000001a,inset_0px_2px_4px_0px_color-mix(in_srgb,var(--fl-navy)_50%,transparent)]"
         },
         {
             "name": "custom: boxShadow=0px_-4px_20px_0px_#0000001a,inset_0px_2px_4px_0px_color-mix(in_srgb,var(--fl-navy)_50%,transparent)@invalid",
