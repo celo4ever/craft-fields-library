@@ -99,6 +99,38 @@ php craft fields-library/figma/keyboard-looks
 
 It changes the presets as the editor does, so run it where admin changes are allowed, such as your local site, then deploy its Project Config. If you run it again, it adds nothing.
 
+### Give older video controls the media ring
+
+An import gives the pause and play buttons of a video, and a play button drawn over it, the media ring: a black outline with a white band against it, which shows on any frame of the video. Imports made by an earlier version gave them the Brand's ring, which can match the picture under it. The same `figma/keyboard-looks` command replaces that ring, and only that ring.
+
+Ask Claude Code:
+
+```prompt
+Give the video controls of our imported components the media ring.
+```
+
+It runs the commands below, which you can also run yourself. First see what would change:
+
+```bash
+php craft fields-library/figma/keyboard-looks --dry-run
+```
+
+After the button and link styles, it lists each imported component with a video, then a line for each ring it would replace, such as `~ video.video.pause  replaces the Brand's ring solid medium out-medium ink-accent`. A line with `=` is a control whose ring you changed: it keeps your ring. Nothing else of the preset changes, and a preset you never edited stays as imported, so importing its design again still updates it.
+
+A component built before this version doesn't say which of its controls sit on a video, so the command lists it as `left as it is` and gives the two commands that rebuild it from what it imported, without reading Figma again:
+
+```bash
+php craft fields-library/figma/plan <handle>
+php craft fields-library/figma/build <handle>
+```
+
+Install what the build lists, as in [Import a changed design](#import-a-changed-design). That alone gives the media ring to the presets you never edited. Then run `figma/keyboard-looks` again for the ones you did. When the dry run lists what you want, back up the database and run it without the option:
+
+```bash
+php craft db/backup
+php craft fields-library/figma/keyboard-looks
+```
+
 ### Read the content model's diff first
 
 Before you run `craft up` for a new migration, look at what changed in the fields:
