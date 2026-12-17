@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import { expect, test, type Locator, type Page } from '../test';
+import { siteRoot } from '../site';
 
 // A carousel's controls by pointer, on every shipped preset of both carousels, at a phone's and a desktop's width: each
 // control a visitor sees takes a click or a tap at its centre (Playwright clicks there only once nothing else is what
@@ -10,9 +10,6 @@ import { expect, test, type Locator, type Page } from '../test';
 // its rotation control, catches no click outside its dots. The presets are the files of the plugin the fixture site
 // runs, rendered by the CP's preview from a POST (the editor's own render, which writes nothing). READ-ONLY.
 
-const here = dirname(fileURLToPath(import.meta.url));
-const plugin = resolve(here, '../../..');
-const siteRoot = process.env.FL_E2E_SITE_ROOT ?? resolve(plugin, '../..');
 const COMPONENTS = resolve(siteRoot, 'plugins/fields-library/src/components');
 const CAROUSELS = ['carousel', 'hero-carousel'];
 const RENDER = '/fl-carousel-controls/';
