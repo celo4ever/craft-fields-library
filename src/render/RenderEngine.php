@@ -11,6 +11,7 @@ use celo4ever\fieldslibrary\manifest\InvalidSettingsException;
 use celo4ever\fieldslibrary\manifest\SettingsValidator;
 use celo4ever\fieldslibrary\presets\Preset;
 use celo4ever\fieldslibrary\render\views\AssetView;
+use celo4ever\fieldslibrary\render\views\BackgroundView;
 use celo4ever\fieldslibrary\render\views\ItemView;
 use celo4ever\fieldslibrary\render\views\PreviewBlock;
 use celo4ever\fieldslibrary\templates\TemplateSlots;
@@ -96,6 +97,22 @@ final class RenderEngine
 
     // The live block of a page drawn around the preset editor (useStage(), PAGE-TEMPLATES.md §4.4), or null.
     private ?EditStage $stage = null;
+
+    // A Section's colours handed on from the Section before (HandOff): the band of the page block before the one being
+    // drawn (the page's before the first and for a block drawn alone, null when it hands nothing), the band the block
+    // being drawn records for the next one (null for one no component draws, such as a partial's), whether the next
+    // context() is that block's own, and the band of the block being drawn whose root hands off (null when it is a
+    // layer or paints no solid colour).
+    private ?array $bandBefore = HandOff::PAGE;
+
+    private ?array $bandDrawn = HandOff::PAGE;
+
+    private bool $recordBand = false;
+
+    private ?array $bandOwn = null;
+
+    // The Brand model a hand-off reads its colours from, asked once.
+    private ?array $brandModel = null;
 
     // Pre:  $listResolvers maps resolver name => ListResolver; $forms is the site's forms plugin, if any; $partials renders
     //       a block no component renders through the site's template for it, if any; $onFailure receives a site
@@ -248,6 +265,7 @@ final class RenderEngine
     {
         $outermost = $this->blocksDepth++ === 0;
         $place = $this->imagePlace;
+        $band = HandOff::PAGE;
         $html = '';
         try {
             foreach ($this->reader->all($blocks) as $block) {
@@ -255,15 +273,25 @@ final class RenderEngine
                 if ($element instanceof PreviewBlock) {
                     $html .= $this->staged($element, $options, true);
                 } elseif (is_object($element)) {
+                    $layer = $outermost && $this->isLayer($element, $options);
                     if ($outermost) {
-                        $this->imagePlace = $this->isLayer($element, $options) ? self::IMAGES_LAZY : ($this->pageBlocks++ === 0 ? $place : self::IMAGES_LAZY);
+                        $this->imagePlace = $layer ? self::IMAGES_LAZY : ($this->pageBlocks++ === 0 ? $place : self::IMAGES_LAZY);
+                    }
+                    if ($outermost && !$layer) {
+                        [$this->bandBefore, $this->bandDrawn, $this->recordBand] = [$band, null, true];
                     }
                     $html .= $this->staged($element, $options, true);
+                    if ($outermost && !$layer) {
+                        [$band, $this->recordBand] = [$this->bandDrawn, false];
+                    }
                 }
             }
         } finally {
             $this->blocksDepth--;
             $this->imagePlace = $place;
+            if ($outermost) {
+                [$this->bandBefore, $this->recordBand] = [HandOff::PAGE, false];
+            }
         }
 
         return $this->markup($html);
@@ -277,12 +305,19 @@ final class RenderEngine
         $this->stage = $stage;
     }
 
-    // Pre:  $block is a block of the page useStage() holds: a Matrix entry, an in-memory block or a PreviewBlock
+    // Pre:  $block is a block of the page useStage() holds: a Matrix entry, an in-memory block or a PreviewBlock; $page
+    //       that page's Sections (PageContext's blocks)
     // Post: returns it drawn as renderBlocks() draws it in that page, without the stage's wrapper: the HTML a draft
-    //       render sends into the stage or a mirror (PreviewController)
-    public function renderStageBlock(object $block): string
+    //       render sends into the stage or a mirror (PreviewController), a Section's colours handed on from the block
+    //       before it in $page (HandOff)
+    public function renderStageBlock(object $block, iterable $page = []): string
     {
-        return $this->staged($block, [], false);
+        $this->bandBefore = $this->bandAbove($block, $page);
+        try {
+            return $this->staged($block, [], false);
+        } finally {
+            $this->bandBefore = HandOff::PAGE;
+        }
     }
 
     // Pre:  $element is a PreviewBlock or a block renderBlock() takes; $options are renderBlocks()'s
@@ -580,6 +615,20 @@ final class RenderEngine
         }
 
         $states = is_array($options['states'] ?? null) ? $options['states'] : [];
+        $props = $this->propResolver->resolve($definition, $settings, $mode, $source, ['variant' => $variant, 'shown' => $this->shown($classes, $mode, $template, $options)] + $options);
+        $record = $this->recordBand;
+        $this->recordBand = false;
+        $root = $this->rootOf($definition, $variant, $classes);
+        $handsOff = $root !== null && $classes->handsOff($root);
+        if ($record || $handsOff) {
+            $band = $root === null ? null : $this->bandOf($root, $classes, $props);
+            if ($record) {
+                $this->bandDrawn = $band;
+            }
+            if ($handsOff) {
+                $this->bandOwn = $definition->isLayer($variant) ? null : $band;
+            }
+        }
 
         return [
             'template' => $template,
@@ -587,7 +636,7 @@ final class RenderEngine
             'notes' => $notes,
             'vars' => [
                 'c' => $classes,
-                'p' => $this->propResolver->resolve($definition, $settings, $mode, $source, ['variant' => $variant, 'shown' => $this->shown($classes, $mode, $template, $options)] + $options),
+                'p' => $props,
                 't' => $settings['toggles'],
                 'o' => $settings['options'],
                 'r' => $this->refs($definition, $settings, $mode, $source),
@@ -680,15 +729,89 @@ final class RenderEngine
         return $classes;
     }
 
+    // Pre:  $c are the node classes of the block being drawn (the last context()); $id its root, whose Color from the
+    //       Section before is on
+    // Post: returns HandOff::attributes() of the block: from the band of the page block before it (the page's for the
+    //       first and for a block drawn alone) to its own; none when either paints no solid colour or it is a layer
+    public function handOff(NodeClasses $c, string $id): array
+    {
+        $model = $this->brandModel ??= ($this->brand ?? static fn (): array => Brand::service()->current())();
+
+        return HandOff::attributes($this->bandBefore, $this->bandOwn, $model, array_column($this->compiler->registry()->breakpoints(), 'key'));
+    }
+
+    // Pre:  $classes are a render of $definition's $variant
+    // Post: returns the id of its root node, null when it has none
+    private function rootOf(ComponentDefinition $definition, string $variant, NodeClasses $classes): ?string
+    {
+        foreach ($definition->nodeIds($variant) as $id) {
+            if ($classes->isRoot($id)) {
+                return $id;
+            }
+        }
+
+        return null;
+    }
+
+    // Pre:  $root is the root of a block's render, $classes and $props that render's
+    // Post: returns the band of the block (HandOff::band()): none when it paints a picture or a video behind it, its own
+    //       background or its root's preset image
+    private function bandOf(string $root, NodeClasses $classes, array $props): ?array
+    {
+        $settings = $classes->settingsOf($root) ?? [];
+        $background = $props['background'] ?? null;
+        $picture = ($background instanceof BackgroundView && ($background->hasImage() || $background->hasVideo()))
+            || (is_string($settings['bg']['image'] ?? null) && $settings['bg']['image'] !== '');
+
+        return HandOff::band(is_array($settings['style'] ?? null) ? $settings['style'] : [], $picture, $this->compiler->registry());
+    }
+
+    // Pre:  $block is a block of $page, or of one of its Sections; $page the page's Sections as renderBlocks() takes them
+    // Post: returns the band renderBlocks() carries to $block: the band of the last page block before it that is no
+    //       layer, drawn as the stage draws it; the page's when none is before it or $block is no Section of $page
+    private function bandAbove(object $block, iterable $page): ?array
+    {
+        $above = null;
+        foreach ($this->reader->all($page) as $item) {
+            $element = $item instanceof ItemView ? $item->element : $item;
+            if ($element === $block) {
+                return $above === null ? HandOff::PAGE : $this->bandOfBlock($above);
+            }
+            if (is_object($element) && !$element instanceof PreviewBlock && !$this->isLayer($element)) {
+                $above = $element;
+            }
+        }
+
+        return HandOff::PAGE;
+    }
+
+    // Pre:  $element is a page block renderBlock() takes
+    // Post: returns the band it hands on, read from its render's context without drawing it, with the stage's draft
+    //       settings where it is on the edited preset; null for a block no component draws
+    private function bandOfBlock(object $element): ?array
+    {
+        $handle = $this->reader->entryTypeHandle($element);
+        $definition = $handle === null ? null : $this->componentForEntryType($handle);
+        if ($definition === null) {
+            return null;
+        }
+        [, , $extra] = $this->stageRole($element);
+        $vars = $this->context($definition->handle(), $this->blockPreset($definition, $element, []), ['mode' => self::MODE_SITE, 'source' => $element] + $extra)['vars'] ?? null;
+        $root = $vars === null ? null : $this->rootOf($definition, $vars['meta']['variant'], $vars['c']);
+
+        return $root === null ? null : $this->bandOf($root, $vars['c'], $vars['p']);
+    }
+
     // Pre:  $settings are canonical settings
     // Post: returns them with every node's Motion (docs/specs/MOTION.md) kept only at the states a pointer or the runtime
     //       starts (hover, the item's, the component's, stuck…), its values at the breakpoints dropped, and its Plays
     //       with them: a motion that plays on load or in view would hold the page's first content, where the LCP
-    //       element sits, until it ends
+    //       element sits, until it ends; and with no Color from the Section before, since no Section is before it
     private function withoutEntrances(array $settings): array
     {
         $breakpoints = array_column($this->compiler->registry()->breakpoints(), 'key');
         foreach ($settings['nodes'] ?? [] as $id => $node) {
+            unset($settings['nodes'][$id]['style']['handOff']);
             $motion = $node['style']['motion'] ?? null;
             if ($motion === null) {
                 continue;

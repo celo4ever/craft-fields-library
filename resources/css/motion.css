@@ -46,6 +46,70 @@
   }
 }
 
+/* A Section whose colours come from the Section before (#369 3A, render\HandOff, HOOKS.md §22): while its top is below
+   the middle of the screen the runtime marks it data-fl-hand="before" and it takes that Section's background and inks;
+   once its top crosses the middle, "own", its own. The background changes over the Brand's page duration, linear, so
+   time and colour move together; the inks switch at once at the point the renderer derives (--fl-hand-switch), where
+   the texts of both tones read best on the blend: that share of the change into its own colours, the rest of it on the
+   way back. The renderer gives the band before per width only where it changes, so each width reads the nearest
+   narrower one's. Without the runtime no Section carries the mark and each shows its own colours, and a visitor who
+   asks for reduced motion sees the change at once. Unlayered, so the colours before win over the preset's background
+   and Background tone. */
+.fl-hand-off {
+  --fl-hand-bg: var(--fl-before-bg);
+  --fl-hand-at: var(--fl-hand-switch, 0.5);
+  @variant sm {
+    --fl-hand-bg: var(--fl-before-bg-sm, var(--fl-before-bg));
+    --fl-hand-at: var(--fl-hand-switch-sm, var(--fl-hand-switch, 0.5));
+  }
+  @variant md {
+    --fl-hand-bg: var(--fl-before-bg-md, var(--fl-before-bg-sm, var(--fl-before-bg)));
+    --fl-hand-at: var(--fl-hand-switch-md, var(--fl-hand-switch-sm, var(--fl-hand-switch, 0.5)));
+  }
+  @variant lg {
+    --fl-hand-bg: var(--fl-before-bg-lg, var(--fl-before-bg-md, var(--fl-before-bg-sm, var(--fl-before-bg))));
+    --fl-hand-at: var(--fl-hand-switch-lg, var(--fl-hand-switch-md, var(--fl-hand-switch-sm, var(--fl-hand-switch, 0.5))));
+  }
+  @variant xl {
+    --fl-hand-bg: var(--fl-before-bg-xl, var(--fl-before-bg-lg, var(--fl-before-bg-md, var(--fl-before-bg-sm, var(--fl-before-bg)))));
+    --fl-hand-at: var(--fl-hand-switch-xl, var(--fl-hand-switch-lg, var(--fl-hand-switch-md, var(--fl-hand-switch-sm, var(--fl-hand-switch, 0.5)))));
+  }
+}
+
+.fl-hand-off[data-fl-hand="before"] {
+  background-color: var(--fl-hand-bg);
+  --fl-ink-strong: var(--fl-before-ink-strong);
+  --fl-ink: var(--fl-before-ink);
+  --fl-ink-body: var(--fl-before-ink-body);
+  --fl-ink-soft: var(--fl-before-ink-soft);
+  --fl-ink-muted: var(--fl-before-ink-muted);
+  --fl-ink-accent: var(--fl-before-ink-accent);
+  --fl-ink-accent-strong: var(--fl-before-ink-accent-strong);
+  --fl-ink-surface: var(--fl-before-ink-surface);
+  --fl-ink-surface-accent: var(--fl-before-ink-surface-accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fl-hand-off[data-fl-hand] {
+    --fl-hand-delay: calc(var(--fl-duration-page) * var(--fl-hand-at));
+    transition:
+      background-color var(--fl-duration-page) linear,
+      --fl-ink-strong 0s var(--fl-hand-delay),
+      --fl-ink 0s var(--fl-hand-delay),
+      --fl-ink-body 0s var(--fl-hand-delay),
+      --fl-ink-soft 0s var(--fl-hand-delay),
+      --fl-ink-muted 0s var(--fl-hand-delay),
+      --fl-ink-accent 0s var(--fl-hand-delay),
+      --fl-ink-accent-strong 0s var(--fl-hand-delay),
+      --fl-ink-surface 0s var(--fl-hand-delay),
+      --fl-ink-surface-accent 0s var(--fl-hand-delay);
+  }
+
+  .fl-hand-off[data-fl-hand="before"] {
+    --fl-hand-delay: calc(var(--fl-duration-page) * (1 - var(--fl-hand-at)));
+  }
+}
+
 .fl-motion-stagger-brand { --fl-motion-step: var(--fl-stagger); }
 .fl-motion-stagger-50 { --fl-motion-step: 50ms; }
 .fl-motion-stagger-60 { --fl-motion-step: 60ms; }

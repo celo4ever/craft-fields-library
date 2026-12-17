@@ -110,6 +110,8 @@ return [
             'nodes' => [
                 [
                     'id' => 'section', 'label' => 'Section', 'tag' => 'section', 'sample' => 'background',
+                    // Its colours may come from the Section before as it enters (render\HandOff): a page's band alone.
+                    'controls' => ['+handOff'],
                     // The block's own background covers it, and its video plays in its stacking context.
                     'initial' => ['style' => ['bgSize' => 'cover', 'bgPosition' => 'center', 'bgRepeat' => 'no-repeat', 'position' => 'relative', 'isolation' => 'isolate']],
                     'children' => [
