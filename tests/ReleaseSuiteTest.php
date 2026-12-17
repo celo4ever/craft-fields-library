@@ -376,14 +376,17 @@ it('refuses notes whose fixtures tree is not the pinned one, or whose fixtures h
         ->and(glob("{$this->tree['sites']}/browser-*"))->toBe([]);
 })->with(['a commit that changes them' => true, 'an uncommitted change' => false]);
 
-it('refuses a fixture.json whose notes commit does not hold the fixtures tree it declares', function () {
-    $this->tree = fl_rs_tree('AC Power', declaredFixtures: str_repeat('0', 40));
+it('refuses a fixture.json whose notes commit does not hold the fixtures tree it declares, or that declares none', function (string $declared, string $refusal) {
+    $this->tree = fl_rs_tree('AC Power', declaredFixtures: $declared);
 
     [$code, $err] = fl_rs_suite($this->tree);
 
     expect($code)->toBe(65)
-        ->and($err)->toContain("tests/e2e/fixture.json's notes commit {$this->tree['notesSha']} does not hold the fixtures tree it declares.");
-});
+        ->and($err)->toContain(str_replace('<notes>', $this->tree['notesSha'], $refusal));
+})->with([
+    'another tree' => [str_repeat('0', 40), "tests/e2e/fixture.json's notes commit <notes> does not hold the fixtures tree it declares."],
+    'an empty one' => ['', 'tests/e2e/fixture.json declares no site commit or notes pin.'],
+]);
 
 it('runs on notes whose records moved past the pin and a site whose tree holds the seed\'s changes', function () {
     $this->tree = fl_rs_tree('AC Power');
