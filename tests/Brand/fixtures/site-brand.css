@@ -93,6 +93,7 @@
   --fl-duration-fast: 120ms;
   --fl-duration-base: 220ms;
   --fl-duration-slow: 450ms;
+  --fl-duration-page: 300ms;
   --fl-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --fl-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --fl-stagger: 60ms;

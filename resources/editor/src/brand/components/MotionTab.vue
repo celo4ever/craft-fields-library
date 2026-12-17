@@ -2,13 +2,14 @@
 import { computed, ref } from 'vue';
 import BrandCard from './BrandCard.vue';
 import MotionRow from './MotionRow.vue';
+import PageTransitionCard from './PageTransitionCard.vue';
 import TimingCard from './TimingCard.vue';
 import { LIBRARY_MOTIONS, motionsFromCss } from '../motions';
 import { useBrandStore } from '../store';
 import type { BrandModel } from '../types';
 
 /**
- * The Motion tab (docs/specs/MOTION.md): the timing tokens (TimingCard), then the motions a preset's Motion plays on any
+ * The Motion tab (docs/specs/MOTION.md): the timing tokens (TimingCard), the page transitions (PageTransitionCard), then the motions a preset's Motion plays on any
  * element. The library's come first, edited but never removed, so a preset that names one always draws; then the
  * Brand's own, added by hand or from CSS pasted from a design tool (Claude Design's @keyframes, with the duration, easing and repeats of an animation that
  * names them).
@@ -51,6 +52,7 @@ function addPasted(): void {
 <template>
   <div class="fl-brand-tab">
     <TimingCard />
+    <PageTransitionCard />
 
     <BrandCard title="Motions" heading-id="fl-brand-motions-title">
       <p class="fl-brand-motions__note">

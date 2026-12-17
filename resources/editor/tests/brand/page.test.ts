@@ -702,8 +702,8 @@ describe('Motion tab (docs/specs/MOTION.md)', () => {
     await openMotion(el);
     const rows = el.querySelectorAll('[data-timing] [data-timing-token]');
 
-    expect([...rows].map((row) => row.getAttribute('data-timing-token'))).toEqual(['fast', 'base', 'slow', 'easeOut', 'easeInOut', 'stagger', 'staggerSpan']);
-    expect(el.querySelectorAll('[data-timing] [data-timing-library]')).toHaveLength(7);
+    expect([...rows].map((row) => row.getAttribute('data-timing-token'))).toEqual(['fast', 'base', 'slow', 'page', 'easeOut', 'easeInOut', 'stagger', 'staggerSpan']);
+    expect(el.querySelectorAll('[data-timing] [data-timing-library]')).toHaveLength(8);
 
     await type(el.querySelector('#fl-brand-timing-base'), '250');
     expect(brand.draft?.timing.base).toBe(250);
@@ -719,6 +719,20 @@ describe('Motion tab (docs/specs/MOTION.md)', () => {
     expect((server.requests.at(-1)?.body?.brand as BrandModel | undefined)?.timing).toMatchObject({ base: 250, easeOut: 'cubic-bezier(0.22, 1, 0.36, 1)' });
   });
 
+  it('turns the page transitions on, off by default, and saves the switch', async () => {
+    const { el, brand } = await page();
+    await openMotion(el);
+    const control = el.querySelector('#fl-brand-page-transition') as HTMLButtonElement;
+
+    expect([brand.draft?.pageTransition, control.getAttribute('aria-checked')]).toEqual([false, 'false']);
+    control.click();
+    await flushPromises();
+    expect([brand.draft?.pageTransition, control.getAttribute('aria-checked')]).toEqual([true, 'true']);
+    (el.querySelector('[data-action="save"]') as HTMLButtonElement).click();
+    await flushPromises();
+    expect((server.requests.at(-1)?.body?.brand as BrandModel | undefined)?.pageTransition).toBe(true);
+  });
+
   it('shows the motions read-only without a way to add, paste or remove one', async () => {
     const { el } = await page({ canEdit: false });
     await openMotion(el);
@@ -726,6 +740,7 @@ describe('Motion tab (docs/specs/MOTION.md)', () => {
     expect(el.querySelectorAll('[data-motion-row]')).toHaveLength(17);
     expect(el.querySelector('[data-action="add-motion"]')).toBeNull();
     expect(el.querySelector('#fl-brand-motion-paste')).toBeNull();
+    expect((el.querySelector('#fl-brand-page-transition') as HTMLButtonElement).disabled).toBe(true);
   });
 });
 

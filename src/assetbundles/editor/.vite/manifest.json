@@ -136,7 +136,7 @@
     "name": "wrappers"
   },
   "brand/components/FigmaTab.vue": {
-    "file": "chunks/FigmaTab-C_RmofMG.js",
+    "file": "chunks/FigmaTab-B3TI8gEi.js",
     "name": "FigmaTab",
     "src": "brand/components/FigmaTab.vue",
     "isDynamicEntry": true,
@@ -151,7 +151,7 @@
     ]
   },
   "brand/components/MotionTab.vue": {
-    "file": "chunks/MotionTab-BXQLtoF9.js",
+    "file": "chunks/MotionTab-Cu-g49aC.js",
     "name": "MotionTab",
     "src": "brand/components/MotionTab.vue",
     "isDynamicEntry": true,
