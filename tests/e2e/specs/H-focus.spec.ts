@@ -247,10 +247,15 @@ const GROUNDS: Ground[] = [
   { name: 'sky', at: [72, 72] },
   { name: 'forest', at: [1200, 576] },
 ];
-// The square around each photo point whose luminance the grounds' figures hold for.
+// The square around each photo point whose luminance the grounds' figures hold for. Under a control whose shot is
+// wider, the square is magnified to cover the shot, bilinearly: each pixel a blend of the square's, inside its
+// luminance range, so the figures hold under any control.
 const PHOTO_WINDOW = 96;
 // The shots reach this far past a control's box: past its outside ring and the measure's band (RING_CONTRAST.bandPx).
 const RING_MARGIN = 12;
+// How far, on any channel, a pixel of the band around a control moves between the white and the black ground for that
+// ground to be seen there, and how far from white or black a seen pixel may be before the picture reads as veiled.
+const SEEN_LEVELS = 8;
 // The single-ink rings the media ring replaced, drawn on a control while it has the keyboard focus, and the grounds
 // each reads under 3:1 on: the measure tells them from the media ring there, or its passes would prove nothing. A ring
 // drawn against the control (closer than RING_CONTRAST.nearPx, as the box shadow is) also reads against the control's
@@ -275,11 +280,12 @@ const KNOWN: Record<string, { side: string; cause: string }> = {
     cause: "the picture's video pause control sits at the corner the background video's does and, drawn above the background's layer, covers the left side of the background's control and of its ring (roadmap #429)",
   },
 };
-// A control whose picture fades under its ring as its page draws it, the grounds each calibration ring must fail on
-// there in place of CALIBRATION's, every ring named, and the cause: a ground swapped into a faded picture shows only in
-// part, the page beside it through the rest. The fade is read (faded): an entry whose control no longer fades, or where
-// no calibration ran, fails, so the entry cannot outlive it; a faded control without one keeps CALIBRATION's grounds.
-const FADED: Record<string, { fails: Record<string, string[]>; cause: string }> = {
+// A control whose picture its page veils under its ring (a mask that fades it, an overlay that tints it), the grounds
+// each calibration ring must fail on there in place of CALIBRATION's, every ring named, and the cause: a ground swapped
+// into a veiled picture shows only in part, or tinted. The veil is read (veiled, on the band around the control): an
+// entry whose control is no longer veiled, or where no calibration ran, fails, so the entry cannot outlive it; a veiled
+// control without one keeps CALIBRATION's grounds, which then ask for an entry where they stop failing.
+const VEILED: Record<string, { fails: Record<string, string[]>; cause: string }> = {
   'brands/scroll › marquee.pause': {
     fails: { 'the old #1199ff ring': ['grey', 'old blue', 'sky'], 'the accent ring': ['black'] },
     cause: "the strip fades its logos toward its end (its wrapper's right fade), where its pause sits: only black, swapped in, still darkens the logos beside it enough to fail the accent ring",
@@ -333,7 +339,9 @@ type Contrast = { sides: Record<string, number | null>; ok: boolean | null };
 type Shot = { width: number; height: number; data: number[] };
 // Where two shots at rest differ, in the shots' pixels, and the shots' size.
 type Moved = { x: [number, number]; y: [number, number]; width: number; height: number };
-type RingRead = { ground: string; ring: string; contrast: Contrast; reread: Contrast; over: boolean; moved: Moved | null; visible: boolean; window: boolean; fill: boolean; faded: boolean };
+type RingRead = { ground: string; ring: string; contrast: Contrast; reread: Contrast; over: boolean; moved: Moved | null; visible: boolean; window: boolean; fill: boolean; veiled: boolean };
+// The element's box in a shot's pixels, as ringContrast() takes it.
+type ShotBox = { x: number; y: number; w: number; h: number; radii: number[]; scale: number };
 
 /**
  * @pre a and b are colours as [r, g, b], each 0 to 255.
@@ -383,8 +391,54 @@ function flips(first: Contrast, second: Contrast): string[] {
  * @post Returns a row per read: its ground and ring, and each side's share with the first shot at rest and with the
  *       second, which the test attaches so a side's margin to RING_CONTRAST.share can be read off a run.
  */
-function shareRows(where: string, reads: RingRead[]): { where: string; ground: string; ring: string; first: Contrast['sides']; second: Contrast['sides'] }[] {
-  return reads.map((read) => ({ where, ground: read.ground, ring: read.ring, first: read.contrast.sides, second: read.reread.sides }));
+function shareRows(where: string, reads: RingRead[]): { where: string; ground: string; ring: string; first: Contrast['sides']; second: Contrast['sides']; veiled: boolean }[] {
+  return reads.map((read) => ({ where, ground: read.ground, ring: read.ring, first: read.contrast.sides, second: read.reread.sides, veiled: read.veiled }));
+}
+
+/**
+ * @pre white and black are the element's shots at rest with the white and the black ground swapped in, box its box in
+ *      their pixels.
+ * @post Returns, per side, the band's samples 3 to RING_MARGIN − 2 px outside the box along the middle 60 % of the
+ *       side (clear of the box's antialiased edge and of the shot's), as [white, black] pixel pairs, those past the
+ *       shot left out.
+ */
+function bandSamples(white: Shot, black: Shot, box: ShotBox): Record<string, Array<[number[], number[]]>> {
+  const pixel = (shot: Shot, x: number, y: number) => {
+    const i = (y * shot.width + x) * 4;
+    return [shot.data[i], shot.data[i + 1], shot.data[i + 2]];
+  };
+  const sides: Record<string, Array<[number[], number[]]>> = { top: [], right: [], bottom: [], left: [] };
+  for (let d = 3; d <= RING_MARGIN - 2; d++) {
+    const out = d * box.scale;
+    for (let f = 0.2; f <= 0.8 + 1e-9; f += 0.05) {
+      const points: Array<[string, number, number]> = [
+        ['top', box.x + f * box.w, box.y - out],
+        ['right', box.x + box.w - 1 + out, box.y + f * box.h],
+        ['bottom', box.x + f * box.w, box.y + box.h - 1 + out],
+        ['left', box.x - out, box.y + f * box.h],
+      ];
+      for (const [side, x, y] of points) {
+        const [px, py] = [Math.round(x), Math.round(y)];
+        if (px < 0 || py < 0 || px >= white.width || py >= white.height) continue;
+        sides[side].push([pixel(white, px, py), pixel(black, px, py)]);
+      }
+    }
+  }
+  return sides;
+}
+
+/**
+ * @pre samples come from bandSamples().
+ * @post Returns whether the ground swapped in is seen around the element: on some side, most samples move by more than
+ *       SEEN_LEVELS on a channel between the white and the black ground; and whether it is veiled there: a seen sample
+ *       on the white ground is not white, or on the black ground not black, within SEEN_LEVELS (a mask's fade, an
+ *       overlay's tint).
+ */
+function seenAround(samples: Record<string, Array<[number[], number[]]>>): { seen: boolean; veiled: boolean } {
+  const moves = ([white, black]: [number[], number[]]) => white.some((v, i) => Math.abs(v - black[i]) > SEEN_LEVELS);
+  const seenSides = Object.values(samples).filter((side) => side.length > 0 && side.filter(moves).length * 2 > side.length);
+  const veiled = seenSides.some((side) => side.filter(moves).some(([white, black]) => white.some((v) => v < 255 - SEEN_LEVELS) || black.some((v) => v > SEEN_LEVELS)));
+  return { seen: seenSides.length > 0, veiled };
 }
 
 /**
@@ -400,12 +454,14 @@ function shareRows(where: string, reads: RingRead[]): { where: string; ground: s
  *       read's moved is where a second shot at rest, taken after the focus, differs from the first by 3:1
  *       (movedBetween()), null when none does, and its reread ringContrast()'s with that second shot at rest, which
  *       flips() holds to the first (a backdrop that moves would read as a ring), the two shots attached to the test
- *       when either says so; visible whether the script's focus matched :focus-visible; window whether the shots stay
- *       within the photo's measured square; fill whether a calibration ring drawn against the element reads 3:1 against
- *       its fill beside it in the focused shot, at the middle of every side; faded whether a picture under it sits in a
- *       box that masks it (a computed mask-image), so a ground swapped in shows only in part. The element is centred on
- *       the screen first; a side whose band runs past the screen's edge with more page there is left unjudged
- *       (ringContrast's open). The element keeps the focus.
+ *       when either says so; visible whether the script's focus matched :focus-visible; window whether the photo's
+ *       measured square, magnified to the shot, covers it; fill whether a calibration ring drawn against the element
+ *       reads 3:1 against its fill beside it in the focused shot, at the middle of every side; veiled whether the
+ *       ground is seen veiled around it (seenAround()), so a ground swapped in shows only in part, or tinted. A picture
+ *       found under the ring that the shots at rest on the white and the black ground do not see around the element (a
+ *       card that paints its own ground in front of it) makes it one with no picture under it: one read, on what it
+ *       sits on, from the white ground's shot. The element is centred on the screen first; a side whose band runs past
+ *       the screen's edge with more page there is left unjudged (ringContrast's open). The element keeps the focus.
  */
 async function ringsOnGrounds(page: Page, decoder: Page, photo: string, calibrate: string[], where: string): Promise<RingRead[]> {
   const control = page.locator('[data-fl-h-focus-media]');
@@ -483,10 +539,11 @@ async function ringsOnGrounds(page: Page, decoder: Page, photo: string, calibrat
     await settle();
     const again = await page.screenshot({ clip });
     await control.evaluate((el) => (el as HTMLElement).focus({ focusVisible: true, preventScroll: true } as FocusOptions));
-    const box = { x: (at.x - clip.x) * at.scale, y: (at.y - clip.y) * at.scale, w: at.w * at.scale, h: at.h * at.scale, radii: look.radii.map((r) => r * at.scale), scale: at.scale };
+    const box: ShotBox = { x: (at.x - clip.x) * at.scale, y: (at.y - clip.y) * at.scale, w: at.w * at.scale, h: at.h * at.scale, radii: look.radii.map((r) => r * at.scale), scale: at.scale };
     // An edge of the shot is open where it is the screen's: the clip reaches it and the page goes on.
     const open = { top: at.open.top && clip.y === 0, bottom: at.open.bottom && clip.y + clip.height >= at.view[1] };
     const [still, lit] = [await decode(rest), await decode(focused)];
+    if (ring === 'own' && ground !== null) rests.set(ground.name, { shot: still, box });
     const contrast = ringContrast({ focused: lit, rest: still, box, ring: look.ring, limits: RING_CONTRAST, open }) as Contrast;
     const name = `${where} on ${ground?.name ?? UNDER_RING}${ring === 'own' ? '' : ` with ${ring}`}`;
     // Only a change the measure would read as a ring counts: an edge's antialiasing, repainted where a ring was drawn
@@ -508,20 +565,49 @@ async function ringsOnGrounds(page: Page, decoder: Page, photo: string, calibrat
     };
     const ink = look.ring;
     const fill = ring !== 'own' && ink !== null && look.gap < RING_CONTRAST.nearPx && beside.every((point) => contrastOf(ink, pixel(point)) >= RING_CONTRAST.ratio);
-    return { ground: ground?.name ?? UNDER_RING, ring, contrast, reread, over: ground !== null, moved, visible, window: ground?.at === undefined || Math.max(clip.width, clip.height) <= PHOTO_WINDOW, fill, faded };
+    return { ground: ground?.name ?? UNDER_RING, ring, contrast, reread, over: ground !== null, moved, visible, window: ground?.at === undefined || Math.max(clip.width, clip.height) <= cover, fill, veiled: false };
   };
   const reads: RingRead[] = [];
-  let faded = false;
+  // The own ring's shots at rest on each ground, which tell whether the ground is seen around the element.
+  const rests = new Map<string, { shot: Shot; box: ShotBox }>();
+  // The side of the photo's square, magnified to the shot, under the element.
+  let cover = PHOTO_WINDOW;
+  // Whether the ground is seen veiled around the element (seenAround()).
+  let veiled = false;
   for (const ground of GROUNDS) {
     // The pictures the shots reach become the ground: an image's own, anything else an image of its box in its place, a
     // background image the ground; at the photo's own pixels, the named point under the control's centre. They are
     // found once, on the first ground, and marked, each image put in a picture's place taking its mark: only one under
     // the ring, within 4 px of the control's edge on either side, makes the control one over a picture, for every
     // ground alike.
-    const over = await control.evaluate(
-      (el, { colour, at, photo, margin, first }) => {
-        const src = colour !== undefined ? `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="${colour}"/></svg>`)}` : photo;
+    const swapped = await control.evaluate(
+      async (el, { colour, at: point, photo, margin, squareSide, first }) => {
         const r = el.getBoundingClientRect();
+        // A photo ground is its measured square around the point, magnified to cover the shot: drawn bilinearly from a
+        // copy of the square alone, every pixel a blend of the square's own, within their luminance range.
+        let src = photo;
+        let at = point;
+        let side = squareSide;
+        if (colour !== undefined) {
+          src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="${colour}"/></svg>`)}`;
+        } else if (point !== undefined) {
+          const image = new Image();
+          image.src = photo;
+          await image.decode();
+          const square = document.createElement('canvas');
+          [square.width, square.height] = [squareSide, squareSide];
+          square.getContext('2d')!.drawImage(image, point[0] - squareSide / 2, point[1] - squareSide / 2, squareSide, squareSide, 0, 0, squareSide, squareSide);
+          // The shot's reach, rounded out to whole pixels on each side.
+          side = Math.max(squareSide, Math.ceil(Math.max(r.width, r.height) + 2 * margin + 2));
+          const magnified = document.createElement('canvas');
+          [magnified.width, magnified.height] = [side, side];
+          const g = magnified.getContext('2d')!;
+          g.imageSmoothingEnabled = true;
+          g.imageSmoothingQuality = 'low';
+          g.drawImage(square, 0, 0, side, side);
+          src = magnified.toDataURL();
+          at = [side / 2, side / 2];
+        }
         if (first) {
           document.querySelectorAll('[data-fl-h-focus-under]').forEach((e) => e.removeAttribute('data-fl-h-focus-under'));
           const points: Array<[number, number, boolean]> = [];
@@ -559,7 +645,7 @@ async function ringsOnGrounds(page: Page, decoder: Page, photo: string, calibrat
           } finally {
             reach.remove();
           }
-          if (!under) return false;
+          if (!under) return { over: false, side };
           found.forEach((m) => m.setAttribute('data-fl-h-focus-under', ''));
         }
         const c = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
@@ -591,29 +677,32 @@ async function ringsOnGrounds(page: Page, decoder: Page, photo: string, calibrat
           g.style.setProperty('object-fit', at === undefined ? 'cover' : 'none', 'important');
           g.style.setProperty('object-position', position, 'important');
         }
-        return true;
+        return { over: true, side };
       },
-      { colour: ground.colour, at: ground.at, photo, margin: RING_MARGIN, first: ground === GROUNDS[0] },
+      { colour: ground.colour, at: ground.at, photo, margin: RING_MARGIN, squareSide: PHOTO_WINDOW, first: ground === GROUNDS[0] },
     );
-    if (!over) {
+    if (!swapped.over) {
       reads.push(await shoot(null, 'own'));
       break;
     }
-    if (ground === GROUNDS[0]) {
-      faded = await page.evaluate(() =>
-        [...document.querySelectorAll('[data-fl-h-focus-under]')].some((m) => {
-          for (let e: Element | null = m; e !== null; e = e.parentElement) {
-            const style = getComputedStyle(e);
-            if (['mask-image', '-webkit-mask-image'].some((name) => !['', 'none'].includes(style.getPropertyValue(name)))) return true;
-          }
-          return false;
-        }),
-      );
+    cover = swapped.side;
+    reads.push(await shoot(ground, 'own'));
+    // A picture lies under the ring where the ground swapped into it is seen around the element, which the first two
+    // grounds, white and black, tell. One the page covers there (a card's own fill in front of it) leaves the element
+    // on what it sits on, judged on the white ground's shot, which shows it wherever the ground is not seen.
+    if (ground === GROUNDS[1]) {
+      const [white, black] = [rests.get(GROUNDS[0].name)!, rests.get(GROUNDS[1].name)!];
+      const sight = seenAround(bandSamples(white.shot, black.shot, black.box));
+      if (!sight.seen) {
+        reads.splice(0, reads.length, { ...reads[0], ground: UNDER_RING, over: false });
+        break;
+      }
+      veiled = sight.veiled;
     }
-    for (const ring of ['own', ...calibrate]) reads.push(await shoot(ground, ring));
+    for (const ring of calibrate) reads.push(await shoot(ground, ring));
   }
   await page.evaluate(() => document.getElementById('fl-h-focus-calibrate')?.remove());
-  return reads;
+  return reads.map((read) => ({ ...read, veiled: read.over && veiled }));
 }
 
 /**
@@ -622,10 +711,10 @@ async function ringsOnGrounds(page: Page, decoder: Page, photo: string, calibrat
  * @post Returns one line per read that fails: the control's own ring not holding (on a ground, or on what it sits on
  *       when no picture lies under its ring); a calibration ring holding on a ground it reads under 3:1 on, where the
  *       control's fill beside it does not give it 3:1 either (fill); a focus a script gave that did not show as the
- *       keyboard's; two shots at rest that differ, and where; or a shot past the photo's measured square. With known,
- *       an own ring failing on that side alone passes, and one line says so when any own ring does not fail that way.
- *       With fails, FADED's grounds for each calibration ring stand in for CALIBRATION's, and one line says so when the
- *       control's picture does not fade or no calibration ran.
+ *       keyboard's; two shots at rest that differ, and where; or a shot the photo's square, magnified, does not cover.
+ *       With known, an own ring failing on that side alone passes, and one line says so when any own ring does not fail
+ *       that way. With fails, VEILED's grounds for each calibration ring stand in for CALIBRATION's, and one line says
+ *       so when the control's picture is not veiled or no calibration ran.
  */
 function mediaFaults(where: string, reads: RingRead[], known: string | null = null, fails: Record<string, string[]> | null = null): string[] {
   const lines = reads.flatMap((read) => {
@@ -636,14 +725,14 @@ function mediaFaults(where: string, reads: RingRead[], known: string | null = nu
     if (read.moved !== null) out.push(`${at}: two shots at rest differ, at x ${read.moved.x.join('–')} and y ${read.moved.y.join('–')} of the ${read.moved.width}×${read.moved.height} px shot`);
     const flipped = flips(read.contrast, read.reread);
     if (flipped.length > 0) out.push(`${at}: two shots at rest read differently: ${flipped.map((side) => `${side} ${read.contrast.sides[side]} with the first, ${read.reread.sides[side]} with the second`).join('; ')}`);
-    if (!read.window) out.push(`${at}: the shot is wider than the photo's measured ${PHOTO_WINDOW} px`);
+    if (!read.window) out.push(`${at}: the photo's measured ${PHOTO_WINDOW} px square, magnified, does not cover the shot`);
     if (read.ring === 'own' && read.contrast.ok !== true && !(known !== null && failing(read) === known)) out.push(`${at}: the ring does not hold (${sides})${read.over ? '' : ', with no picture under it'}`);
     if (read.ring !== 'own' && read.over && (fails?.[read.ring] ?? CALIBRATION[read.ring].fails).includes(read.ground) && !read.fill && read.contrast.ok !== false) out.push(`${at}: holds (${sides}), where it must fail`);
     return out;
   });
   if (known !== null && !knownHolds(reads, known)) lines.push(`${where}: its known fault, the ${known} side alone on every ground, is gone or has changed: take it out of KNOWN`);
-  if (fails !== null && !reads.some((read) => read.faded)) lines.push(`${where}: its picture no longer fades: take it out of FADED`);
-  if (fails !== null && !reads.some((read) => read.ring !== 'own')) lines.push(`${where}: FADED records its calibration, and none ran here`);
+  if (fails !== null && !reads.some((read) => read.veiled)) lines.push(`${where}: its picture is no longer veiled: take it out of VEILED`);
+  if (fails !== null && !reads.some((read) => read.ring !== 'own')) lines.push(`${where}: VEILED records its calibration, and none ran here`);
   return lines;
 }
 
@@ -796,7 +885,7 @@ test('every media control of every shipped preset draws a ring that holds on any
   test.setTimeout(1_800_000);
   const manifests = JSON.parse(readFileSync(MANIFESTS, 'utf8')) as Manifests;
   const presets = shipped().filter((p) => mediaNodes(p, manifests).length > 0);
-  for (const [where, entry] of Object.entries(FADED)) expect(Object.keys(entry.fails).sort(), `FADED names every calibration ring at ${where}`).toEqual(Object.keys(CALIBRATION).sort());
+  for (const [where, entry] of Object.entries(VEILED)) expect(Object.keys(entry.fails).sort(), `VEILED names every calibration ring at ${where}`).toEqual(Object.keys(CALIBRATION).sort());
   // The presets with a control over a picture: 37 when the media ring shipped.
   expect(presets.length).toBeGreaterThanOrEqual(37);
   await servePreviews(page, presets, loopVideo(), MEDIA_SAMPLES);
@@ -839,7 +928,7 @@ test('every media control of every shipped preset draws a ring that holds on any
       if (reads.some((read) => read.over)) overPictures.add(id);
       const known = KNOWN[`${name} › ${id}`];
       shares.push(...shareRows(`${name} › ${id}`, reads));
-      found.push(...mediaFaults(`${name} › ${id}`, reads, known?.side ?? null, FADED[`${name} › ${id}`]?.fails ?? null));
+      found.push(...mediaFaults(`${name} › ${id}`, reads, known?.side ?? null, VEILED[`${name} › ${id}`]?.fails ?? null));
       if (known !== undefined && knownHolds(reads, known.side)) {
         test.info().annotations.push({ type: 'known', description: `${name} › ${id}: the ${known.side} side on every ground: ${known.cause}` });
       }
@@ -854,11 +943,11 @@ test('every media control of every shipped preset draws a ring that holds on any
   }
   await test.info().attach('ring shares', { body: JSON.stringify(shares), contentType: 'application/json' });
   expect(found).toEqual([]);
-  // A known fault, or a faded picture, is read where it is recorded, or its entry would pass unread.
+  // A known fault, or a veiled picture, is read where it is recorded, or its entry would pass unread.
   expect(recordedFor(manifests, mediaNodes).filter((where) => !reached.has(where))).toEqual([]);
   // Every entry is a media control's or a styled control's, which the test below reads: none outlives its control.
   const recorded = [...recordedFor(manifests, mediaNodes), ...recordedFor(manifests, styledNodes)];
-  expect([...Object.keys(KNOWN), ...Object.keys(FADED)].filter((where) => !recorded.includes(where))).toEqual([]);
+  expect([...Object.keys(KNOWN), ...Object.keys(VEILED)].filter((where) => !recorded.includes(where))).toEqual([]);
   // Each component with a video or carousel control had one measured, and each kind of control was calibrated over a
   // picture: a measure that never ran passes nothing.
   const kinds = [...new Set(presets.filter((p) => mediaNodes(p, manifests).some((id) => !id.endsWith('animation.pause'))).map((p) => p.component))].sort();
@@ -873,12 +962,12 @@ const STYLED_OVER_PICTURES = 0;
 
 /**
  * @pre manifests are that plugin's exported manifests; nodesOf picks a preset's nodes (mediaNodes(), styledNodes()).
- * @post Returns the KNOWN and FADED entries whose control is one of the nodes nodesOf picks: the entries a test over
+ * @post Returns the KNOWN and VEILED entries whose control is one of the nodes nodesOf picks: the entries a test over
  *       those nodes must reach.
  */
 function recordedFor(manifests: Manifests, nodesOf: (preset: Shipped, manifests: Manifests) => string[]): string[] {
   const presets = new Map(shipped().map((p) => [`${p.component}/${p.handle}`, p]));
-  return [...Object.keys(KNOWN), ...Object.keys(FADED)].filter((where) => {
+  return [...Object.keys(KNOWN), ...Object.keys(VEILED)].filter((where) => {
     const [name, id] = where.split(' › ');
     const preset = presets.get(name);
     return preset !== undefined && nodesOf(preset, manifests).includes(id.replace(/#\d+$/, ''));
@@ -897,6 +986,7 @@ test('every button and link a shipped preset puts over a picture draws the media
   const overPictures: string[] = [];
   const reached = new Set<string>();
   const calibrated = new Set<string>();
+  const shares: ReturnType<typeof shareRows> = [];
   for (const preset of presets) {
     const name = `${preset.component}/${preset.handle}`;
     await page.goto(`${RENDER}${name}`, { waitUntil: 'networkidle' });
@@ -930,8 +1020,9 @@ test('every button and link a shipped preset puts over a picture draws the media
       // Inside the mark with no picture under it (a card that paints its own ground in front of the picture): the
       // media ring is judged on what it sits on, as the media test judges a control with no picture under it.
       if (!over) test.info().annotations.push({ type: 'no picture under it', description: where });
+      shares.push(...shareRows(where, reads));
       const known = KNOWN[where];
-      found.push(...mediaFaults(where, reads, known?.side ?? null, FADED[where]?.fails ?? null));
+      found.push(...mediaFaults(where, reads, known?.side ?? null, VEILED[where]?.fails ?? null));
       if (known !== undefined && knownHolds(reads, known.side)) {
         test.info().annotations.push({ type: 'known', description: `${where}: the ${known.side} side on every ground: ${known.cause}` });
       }
@@ -939,8 +1030,9 @@ test('every button and link a shipped preset puts over a picture draws the media
       console.log(`${browserName} ${where}: ${own.map((read) => `${read.ground} ${read.contrast.ok ? 'holds' : 'FAILS'}`).join(', ')}${over ? '' : ' (no picture under it)'}`);
     }
   }
+  await test.info().attach('ring shares', { body: JSON.stringify(shares), contentType: 'application/json' });
   expect(found).toEqual([]);
-  // A known fault, or a faded picture, of a styled control is read where it is recorded.
+  // A known fault, or a veiled picture, of a styled control is read where it is recorded.
   expect(recordedFor(manifests, styledNodes).filter((where) => !reached.has(where))).toEqual([]);
   // A measure that never ran passes nothing: every styled control over a picture, a button after the first among them.
   expect(overPictures.length).toBeGreaterThanOrEqual(STYLED_OVER_PICTURES);
@@ -955,10 +1047,11 @@ test('a button after the first keeps over a picture the media ring its first sty
   await page.evaluate(() => document.querySelectorAll('[data-fl-media] [data-fl-node="button"]').forEach((el, i) => el.setAttribute('data-fl-h-focus-tie', String(i))));
   const buttons = page.locator('[data-fl-h-focus-tie]');
   expect(await buttons.count()).toBeGreaterThanOrEqual(2);
-  // A key press first, as the walk gives ringsOnGrounds(): a focus by script then matches :focus-visible in each engine.
+  // A key press first, as the walk gives ringsOnGrounds(): a focus by script then matches :focus-visible in each
+  // engine.
   await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
-  // strip takes out the button's own looks under Focus over an image, as a style after the first with none there has it:
-  // its accent ring under not-first:focus-visible: (0,3,0) is then all that answers the first style's media ring
+  // strip takes out the button's own looks under Focus over an image, as a style after the first with none there has
+  // it: its accent ring under not-first:focus-visible: (0,3,0) is then all that answers the first style's media ring
   // (0,4,0), whatever order the CSS writes them in.
   const ring = (index: number, strip = false) =>
     buttons.nth(index).evaluate((el, strip) => {
