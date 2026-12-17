@@ -2,9 +2,10 @@ import { expect, test, type APIRequestContext, type Page } from '../test';
 
 // Every image the E2E fixture site delivers through a srcset, as a visitor's screen draws it (docs/specs/PERFORMANCE.md
 // §4), in each engine: on a phone at 3x, two laptops at 2x and a desktop at 1x, each image's slot (the width the browser
-// takes from its `sizes`) covers the width it is drawn at, and the file it loads has the pixels that width needs at the
-// screen's density up to 2x, unless the original is narrower. Read-only: it reads the fixture site's pages, logged out,
-// and writes nothing. Videos and their posters are S-video-loop's.
+// takes from its `sizes`) covers the width it is drawn at, its box times its own scale (a parallax picture is drawn
+// larger than its frame), and the file it loads has the pixels that width needs at the screen's density up to 2x, unless
+// the original is narrower. Read-only: it reads the fixture site's pages, logged out, and writes nothing. Videos and
+// their posters are S-video-loop's.
 
 /** The screens, each at a usual height for its width. */
 const SCREENS = [
@@ -19,9 +20,10 @@ type Screen = (typeof SCREENS)[number];
 /**
  * The pages the seed makes (tests/e2e/scripts/seed-fixture-site.sh, seed-fixture-content.php) and the site's Home. The
  * pages to check are found from these, the sitemaps and the links they lead to: a page counts when its HTML holds an
- * <img> with a srcset. /fixture-animation always does: a Features card shows the seed's 1600 px JPEG.
+ * <img> with a srcset. /fixture-animation always does: a Features card shows the seed's 1600 px JPEG; /fixture-parallax
+ * shows it in a Content block whose picture plays Parallax 10% With the scroll.
  */
-const SEEDED = ['/', '/area', '/fixture-kit', '/fixture-motion', '/fixture-motions', '/fixture-animation', '/fixture-contact', '/fixture-toc', '/fixture-popup', '/fixture-post', '/fixture-linked'];
+const SEEDED = ['/', '/area', '/fixture-kit', '/fixture-motion', '/fixture-motions', '/fixture-animation', '/fixture-contact', '/fixture-toc', '/fixture-popup', '/fixture-post', '/fixture-linked', '/fixture-parallax'];
 
 /** The pages a crawl reads at most, and the sitemaps. */
 const MAX_PAGES = 150;
@@ -158,7 +160,11 @@ async function failuresOf(page: Page, path: string, screen: Screen): Promise<str
       await file.decode().catch(() => undefined);
       const ratio = file.naturalHeight > 0 ? file.naturalWidth / file.naturalHeight : img.naturalWidth / img.naturalHeight;
       const cover = style.objectFit === 'cover';
-      const drawn = cover ? Math.max(width, height * ratio) : width;
+      // Its own scale draws it that much wider than its box: a parallax motion's picture is drawn larger to hide its
+      // travel (BrandMotions::PARALLAX), and a hover zoom at rest is 1.
+      const matrix = new DOMMatrixReadOnly(style.transform === 'none' ? undefined : style.transform);
+      const scale = Math.hypot(matrix.a, matrix.b);
+      const drawn = (cover ? Math.max(width, height * ratio) : width) * scale;
 
       // The slot: the length of the first entry whose condition matches, 100vw with none (HTML's source size).
       const entries: string[] = [];
@@ -203,7 +209,7 @@ async function failuresOf(page: Page, path: string, screen: Screen): Promise<str
       const widths = candidates.filter(([, descriptor]) => descriptor?.endsWith('w')).map(([url, descriptor]) => ({ url: new URL(url, location.href).href, w: parseInt(descriptor, 10) }));
 
       return {
-        sizes: img.sizes, length, width, height, cover, drawn, slot,
+        sizes: img.sizes, length, width, height, cover, scale, drawn, slot,
         pixels: file.naturalWidth,
         widest: Math.max(0, ...widths.map((candidate) => candidate.w)),
         chosen: widths.find((candidate) => candidate.url === img.currentSrc)?.w ?? null,
@@ -211,7 +217,7 @@ async function failuresOf(page: Page, path: string, screen: Screen): Promise<str
       };
     });
     const r = (n: number): string => String(Math.round(n * 10) / 10);
-    const box = `box ${r(m.width)} × ${r(m.height)} px${m.cover ? ', cover' : ''}`;
+    const box = `box ${r(m.width)} × ${r(m.height)} px${m.cover ? ', cover' : ''}${m.scale === 1 ? '' : `, scale ${Math.round(m.scale * 1000) / 1000}`}`;
     if (!(m.slot + 1 >= m.drawn)) {
       failures.push(`${where}: slot ${r(m.slot)} px (${m.length}, from sizes «${m.sizes}») < drawn ${r(m.drawn)} px (${box})`);
     }
@@ -234,6 +240,8 @@ for (const screen of SCREENS) {
       discovered ??= pagesWithSrcset(request, origin);
       const pages = await discovered;
       expect(pages, 'the seeded /fixture-animation renders the ladder of a 1600 px JPEG').toContain('/fixture-animation');
+      // Soft, so the measure still runs on the rest: a parallax picture drawn larger than its box is read there.
+      expect.soft(pages, 'the seeded /fixture-parallax renders a parallax picture').toContain('/fixture-parallax');
 
       const failures: string[] = [];
       for (const path of pages) {
