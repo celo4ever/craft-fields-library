@@ -2,6 +2,7 @@
 
 use celo4ever\fieldslibrary\brand\BrandGrounds;
 use celo4ever\fieldslibrary\brand\BrandModel;
+use celo4ever\fieldslibrary\helpers\Contrast;
 use celo4ever\fieldslibrary\render\EditStage;
 use celo4ever\fieldslibrary\render\HandOff;
 use celo4ever\fieldslibrary\tests\Render\Support\FakeAsset;
@@ -123,6 +124,28 @@ it('switches the texts where both tones read best on the blend, in the middle wh
         ->and(HandOff::switchAt('page', 'white', 'page', 'white', $hex, $inks))->toBe(0.5)
         ->and(HandOff::switchAt('page', 'transparent', 'dark', 'var(--fl-nowhere-900)', $hex, $inks))->toBe(0.5)
         ->and(HandOff::leastContrast('page', 'transparent', 'dark', 'var(--fl-nowhere-900)', $hex, $inks, 0.5))->toBe([]);
+});
+
+it('meets the band at the switch in both tones\' inks: the Section\'s own on the way down, the one before\'s on the way back', function () {
+    [$registry, $hex, $inks] = fl_ho_brand();
+    // Black at 40 % on the page, into the page: the band lightens from 0.6 to white, each text ink's contrast changing
+    // one way along it, so each tone reads least at an end of its stretch: the one before's from the start to the
+    // switch, the Section's own from the switch to the end.
+    $before = HandOff::band(['bgColor' => 'black/40', 'ground' => 'dark'], false, $registry)['colours']['base'];
+    $switch = HandOff::switchAt('dark', $before, 'page', 'transparent', $hex, $inks);
+    $on = static function (string $ink, float $grey): float {
+        $alpha = strlen($ink) === 9 ? hexdec(substr($ink, 7, 2)) / 255 : 1.0;
+
+        return Contrast::ofRgb(array_map(static fn (float $c): float => $c * $alpha + $grey * (1 - $alpha), Contrast::rgb($ink)), [$grey, $grey, $grey]);
+    };
+    $atSwitch = 0.6 + 0.4 * $switch;
+    $least = HandOff::leastContrast('dark', $before, 'page', 'transparent', $hex, $inks, $switch);
+
+    expect($switch)->toBeGreaterThan(0.0)->toBeLessThan(0.1)->and($least)->toHaveKeys(['ink-strong', 'ink-body']);
+    foreach ($least as $ink => $ratio) {
+        $expected = min($on($inks['dark'][$ink], 0.6), $on($inks['dark'][$ink], $atSwitch), $on($inks['page'][$ink], $atSwitch), $on($inks['page'][$ink], 1.0));
+        expect($ratio)->toEqualWithDelta($expected, 1e-9);
+    }
 });
 
 it('writes the tone before, and the band and switch per width only where they change; none unless both bands are solid colours', function () {
