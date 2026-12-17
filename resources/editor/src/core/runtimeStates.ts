@@ -10,7 +10,7 @@
  */
 
 /** The runtime states (`Registry::RUNTIME_STATES`), in registry order. */
-export const RUNTIME_STATES: ReadonlyArray<string> = Object.freeze(['expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'ended', 'inEnded', 'current', 'loop']);
+export const RUNTIME_STATES: ReadonlyArray<string> = Object.freeze(['expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'ended', 'inEnded', 'current', 'loop', 'backgroundVideo']);
 
 /** The stuck states (`Registry::STICKY_STATES`), in registry order. */
 export const STICKY_STATES: ReadonlyArray<string> = Object.freeze(['stuck', 'inStuck']);

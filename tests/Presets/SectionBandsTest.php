@@ -2,7 +2,8 @@
 
 // The Section bands (resources/css/grounds.css, docs/specs/DIVIDERS.md): a background from edge to edge with the space
 // above and below it, and the Background tone that keeps the texts inside readable on it, the Section's own titles in
-// the ink tokens; each shape band ends in its divider (plugin schema 2.23.0).
+// the ink tokens; each shape band ends in its divider (plugin schema 2.23.0), with room above it for a background video's
+// pause control, which sits above the divider (BackgroundVideoRoomTest).
 
 const FL_SB_BANDS = [
     'band-dark-wave' => ['neutral-900', 'dark'],
@@ -20,7 +21,7 @@ it('paints the band on the section with its tone and the space above and below i
     $preset = fl_sb_preset($handle);
 
     expect($preset['settings']['nodes']['section']['style'])->toEqual([
-        'paddingTop' => 'section', 'paddingBottom' => 'section', 'bgColor' => $bg, 'ground' => $ground,
+        'paddingTop' => 'section', 'paddingBottom' => ['base' => 'section', 'backgroundVideo' => '25', 'md:backgroundVideo' => '31'], 'bgColor' => $bg, 'ground' => $ground,
         'bgSize' => 'cover', 'bgPosition' => 'center', 'bgRepeat' => 'no-repeat', 'position' => 'relative', 'isolation' => 'isolate',
     ])
         ->and($preset['isDefault'])->toBeFalse();

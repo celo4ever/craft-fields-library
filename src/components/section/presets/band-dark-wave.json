@@ -13,7 +13,11 @@
                     "ground": "dark",
                     "bgColor": "neutral-900",
                     "paddingTop": "section",
-                    "paddingBottom": "section",
+                    "paddingBottom": {
+                        "base": "section",
+                        "backgroundVideo": "25",
+                        "md:backgroundVideo": "31"
+                    },
                     "position": "relative",
                     "isolation": "isolate",
                     "bgSize": "cover",
@@ -39,7 +43,10 @@
                     "imageHeight": "10",
                     "position": "absolute",
                     "right": "3",
-                    "bottom": "3",
+                    "bottom": {
+                        "base": "13",
+                        "md": "19"
+                    },
                     "zIndex": "10",
                     "containerDisplay": "inline",
                     "justifyContent": "center",

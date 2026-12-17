@@ -123,7 +123,8 @@ return [
         'widget'      => 'boxModel',
         'responsive'  => true,
         'ranges'      => false,
-        'states'      => ['first', 'last', 'even', 'inEven'],
+        // With a background video: the room its pause control takes at the block's bottom-right (docs/specs/A11Y.md).
+        'states'      => ['first', 'last', 'even', 'inEven', 'backgroundVideo'],
         'appearance'  => false,
         'universal'   => false,
         'boxModel'    => ['domain' => 'padding', 'slot' => 'bottom'],

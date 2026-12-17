@@ -11,6 +11,9 @@
             "section": {
                 "style": {
                     "paddingTop": "2xl",
+                    "paddingBottom": {
+                        "backgroundVideo": "15"
+                    },
                     "position": "relative",
                     "isolation": "isolate",
                     "bgSize": "cover",

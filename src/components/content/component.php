@@ -117,5 +117,6 @@ return [
             ],
         ],
     ],
-    'editor' => ['previewStates' => [], 'repeat' => null],
+    // With a background video: the node the block's background video fills, whose content keeps clear of its pause control.
+    'editor' => ['previewStates' => [], 'repeat' => null, 'states' => ['backgroundVideo' => ['section']]],
 ];

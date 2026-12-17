@@ -52,9 +52,9 @@ export const CONTAINER_STATES: ReadonlyArray<string> = Object.freeze([ITEM_HOVER
 
 /**
  * The states whose look applies at once, whatever the node's transition (`Registry::AT_ONCE_STATES`): a place in a
- * list and a video's loop, fixed as the page renders, and an error, which never animates.
+ * list, a video's loop and a block's background video, fixed as the page renders, and an error, which never animates.
  */
-export const AT_ONCE_STATES: ReadonlyArray<string> = Object.freeze(['first', 'last', 'notFirst', 'even', 'inEven', 'loop', 'invalid', 'fieldInvalid']);
+export const AT_ONCE_STATES: ReadonlyArray<string> = Object.freeze(['first', 'last', 'notFirst', 'even', 'inEven', 'loop', 'backgroundVideo', 'invalid', 'fieldInvalid']);
 
 /**
  * The timing a state's first value starts, [duration, curve] (`Registry::STATE_TIMING`, the motion standard's §3 and

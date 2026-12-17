@@ -139,9 +139,9 @@ final class Registry
     // position; the item is a named group (group/item) where a node inside it uses one.
     public const ITEM_STATES = [self::ITEM_HOVER, self::ITEM_FOCUS, self::IN_EVEN];
 
-    // The runtime states (states.php): the marks the front-end runtime sets, on the nodes the manifest's editor.states
-    // names (ComponentDefinition::takesRuntimeState()).
-    public const RUNTIME_STATES = ['expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'ended', 'inEnded', 'current', 'loop'];
+    // The runtime states (states.php): the marks the front-end runtime sets, or the page as it renders (a video's loop, a
+    // block's background video), on the nodes the manifest's editor.states names (ComponentDefinition::takesRuntimeState()).
+    public const RUNTIME_STATES = ['expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'ended', 'inEnded', 'current', 'loop', 'backgroundVideo'];
 
     // The stuck states (states.php, docs/specs/STICKY.md): the runtime's data-fl-stuck on a sticky element while it sticks,
     // which a node takes by its settings (sticks()): stuck where its own position is sticky, inStuck inside such a node.
@@ -159,9 +159,9 @@ final class Registry
     public const FOCUS_STATES = ['focus', 'itemFocus', 'styleFocus', 'focusInside', 'fieldFocus', 'optionFocus', 'mediaFocus'];
 
     // The states whose look applies at once, whatever transition the node sets (the motion standard's §4 and its
-    // States table): a place in a list and a video's loop, fixed as the page renders, and an error, which never
-    // animates.
-    public const AT_ONCE_STATES = ['first', 'last', 'notFirst', 'even', 'inEven', 'loop', 'invalid', 'fieldInvalid'];
+    // States table): a place in a list, a video's loop and a block's background video, fixed as the page renders, and an
+    // error, which never animates.
+    public const AT_ONCE_STATES = ['first', 'last', 'notFirst', 'even', 'inEven', 'loop', 'backgroundVideo', 'invalid', 'fieldInvalid'];
 
     // The timing a state's first value starts, [duration, curve] (the motion standard's §3 and its States table): a
     // hover, a press or a focus look is fast and eases out, a state change takes the base duration and eases in and

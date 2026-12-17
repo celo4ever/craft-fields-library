@@ -15,8 +15,9 @@ use celo4ever\fieldslibrary\controls\TokenSets;
 // schema 2.16.0; the stuck states and the top inset below the header since 2026-11-25; a scene's Animation plays since
 // 2026-11-29; a transition's classes under motion-safe: since 2026-12-13; a box shadow drawn at once under the
 // keyboard focus, as the media ring's band, since 1.12.0; Focus over an image, a control's ring over a picture, since
-// the state shipped): building with or without display gives it.
-const FL_DT_HASH = '9868a3710c1d92a4c8cf45c41717368a3039d911';
+// the state shipped; With a background video, a block's room for its video's pause control, since that state shipped):
+// building with or without display gives it.
+const FL_DT_HASH = 'da2216302f752e730209a8ac3f6c5a6cf43be118';
 
 // Pre:  none
 // Post: returns the plugin root

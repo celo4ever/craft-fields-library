@@ -637,7 +637,8 @@ describe('buildPanel: the component hover (P9 §2.4)', () => {
   });
 
   it('is offered on the elements of modules and globals but the root, and nowhere in sections and style presets', () => {
-    expect(buildPanel(input('hero', 'default', 'section', split)).availableStates).toEqual(['hover']);
+    // A Hero's section also takes the look it has while its background video plays (With a background video).
+    expect(buildPanel(input('hero', 'default', 'section', split)).availableStates).toEqual(['hover', 'backgroundVideo']);
     // Links Left's nav is sticky, so its CTA also takes the look inside a stuck element.
     expect(buildPanel(input('nav', 'start', 'cta', settingsOf('nav', 'links-left'))).availableStates).toEqual(['hover', 'groupHover', 'focus', 'mediaFocus', 'disabled', 'pressed', 'inStuck']);
     expect(buildPanel(input('nav', 'start', 'nav', settingsOf('nav', 'links-left'))).availableStates).not.toContain('groupHover');
@@ -647,7 +648,7 @@ describe('buildPanel: the component hover (P9 §2.4)', () => {
     expect(asked.state).toBeNull();
     expect(asked.tab).toBeNull();
     const held: Settings = { ...split, nodes: { ...split.nodes, section: { ...split.nodes.section, style: { ...split.nodes.section?.style, bgColor: { groupHover: 'white' } } } } };
-    expect(buildPanel(input('hero', 'default', 'section', held)).availableStates).toEqual(['hover', 'groupHover']);
+    expect(buildPanel(input('hero', 'default', 'section', held)).availableStates).toEqual(['hover', 'groupHover', 'backgroundVideo']);
   });
 
   it('reaches every component hover group of every non-root element of every module and global (systematic)', () => {
