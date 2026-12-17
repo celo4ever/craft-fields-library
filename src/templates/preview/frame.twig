@@ -38,8 +38,8 @@
 		{{ fontFamilies }}
 		{{ craft.vite.script('src/js/app.js') }}
 		<style>{{ brandCss|raw }}</style>
-		{#- The site's CSS may turn page transitions on (BrandCss::PAGE_TRANSITION): the frame reloads as the editor works,
-		    and a crossfade there would hold every reload, a thumbnail and «Check automatically» for its duration. #}
+		{#- The site's CSS may turn page transitions on (BrandCss::PAGE_TRANSITION). The editor replaces a frame instead of
+		    navigating it, so only a link followed inside a preview could fade: it stays a plain page change. #}
 		<style>@view-transition { navigation: none; }</style>
 		<script src="{{ tailwindBrowser }}"></script>
 		<script type="module">
