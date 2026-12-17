@@ -11,6 +11,9 @@
             "section": {
                 "style": {
                     "paddingX": "section",
+                    "paddingBottom": {
+                        "backgroundVideo": "15"
+                    },
                     "marginAll": "lg",
                     "maxWidth": "section",
                     "centerX": "auto",

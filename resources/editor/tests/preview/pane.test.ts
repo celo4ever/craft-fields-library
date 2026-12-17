@@ -520,7 +520,7 @@ describe('source view (E73, Q18)', () => {
     await flushPromises();
     expect(previews(server)).toHaveLength(1);
     const code = wrapper.find('.fl-pv-src__code');
-    expect(code.text()).toContain('class="py-[var(--fl-spacing-md)] w-full relative isolate bg-cover bg-center bg-no-repeat"');
+    expect(code.text()).toContain('class="py-[var(--fl-spacing-md)] data-[fl-media=video]:pb-15 w-full relative isolate bg-cover bg-center bg-no-repeat"');
     // No editor hook is left as an attribute; a class name may still name [data-fl-media], a mark the site renders.
     for (const hook of EDITOR_HOOK_ATTRIBUTES) expect(code.text()).not.toMatch(new RegExp(`\\s${hook}(?=[\\s=/>])`));
     expect(wrapper.find('[data-fl-canvas]').isVisible()).toBe(false);

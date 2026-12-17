@@ -13,7 +13,10 @@
                     "ground": "page",
                     "bgColor": "white",
                     "paddingTop": "sm",
-                    "paddingBottom": "sm",
+                    "paddingBottom": {
+                        "base": "sm",
+                        "backgroundVideo": "15"
+                    },
                     "position": "sticky",
                     "top": "header",
                     "zIndex": "20",

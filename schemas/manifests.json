@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "registryHash": "9868a3710c1d92a4c8cf45c41717368a3039d911",
+    "registryHash": "da2216302f752e730209a8ac3f6c5a6cf43be118",
     "components": {
         "brands": {
             "handle": "brands",
@@ -15379,6 +15379,9 @@
                         "image.video.resumeIcon",
                         "image.animation.pauseIcon",
                         "image.animation.playIcon"
+                    ],
+                    "backgroundVideo": [
+                        "section"
                     ]
                 }
             },
@@ -23479,6 +23482,9 @@
                         "image.video.resumeIcon",
                         "image.animation.pauseIcon",
                         "image.animation.playIcon"
+                    ],
+                    "backgroundVideo": [
+                        "card"
                     ]
                 }
             },
@@ -70751,6 +70757,9 @@
                         "image.video.resumeIcon",
                         "image.animation.pauseIcon",
                         "image.animation.playIcon"
+                    ],
+                    "backgroundVideo": [
+                        "section"
                     ]
                 }
             },
@@ -109086,6 +109095,10 @@
                     "inPaused": [
                         "bgVideo.pauseIcon",
                         "bgVideo.resumeIcon"
+                    ],
+                    "backgroundVideo": [
+                        "section",
+                        "panel"
                     ]
                 }
             },

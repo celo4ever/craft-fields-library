@@ -37613,7 +37613,8 @@
                 "first",
                 "last",
                 "even",
-                "inEven"
+                "inEven",
+                "backgroundVideo"
             ],
             "universal": false,
             "values": [
@@ -46598,7 +46599,7 @@
             "widget": "pills"
         }
     },
-    "hash": "9868a3710c1d92a4c8cf45c41717368a3039d911",
+    "hash": "da2216302f752e730209a8ac3f6c5a6cf43be118",
     "order": [
         "textStyle",
         "textSize",
@@ -49128,6 +49129,11 @@
             "key": "loop",
             "label": "Playing as a loop",
             "prefix": "data-[fl-video=loop]:"
+        },
+        {
+            "key": "backgroundVideo",
+            "label": "With a background video",
+            "prefix": "data-[fl-media=video]:"
         }
     ],
     "system": {

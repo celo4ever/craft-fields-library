@@ -21,7 +21,10 @@
                     "bgSize": "cover",
                     "bgPosition": "center",
                     "bgRepeat": "no-repeat",
-                    "translateX": "-1/2"
+                    "translateX": "-1/2",
+                    "paddingBottom": {
+                        "backgroundVideo": "15"
+                    }
                 }
             },
             "bgVideo": {
