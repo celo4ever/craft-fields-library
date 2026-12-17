@@ -14,8 +14,9 @@ use celo4ever\fieldslibrary\presets\PresetManager;
  * ringed a video slot's pause and play controls and the design's play control in the Brand's accent, which no single
  * ink makes visible on every frame of a video. Each imported preset whose package declares such a control (its node's
  * initial focusRing, which Build copies from Translate) takes the two-tone media ring in place of that exact ring, or
- * where the import stored none (KeyboardLooksUpgrade::mediaRings()); a ring the site drew stays, and nothing else
- * changes. A package built before the importer gave those controls the ring is listed for a rebuild from its workspace
+ * where the import stored none, on the side the package declares; a media ring 1.12.0 drew on the other side moves to
+ * it (KeyboardLooksUpgrade::mediaRings()). A ring the site drew stays, and nothing else changes. A package built before
+ * the importer gave those controls the ring is listed for a rebuild from its workspace
  * (KeyboardLooksUpgrade::rebuild()). Its presets are those an import installed: the ones its package ships, which
  * presets/install stores as shipped, and an import's preset brought in with presets/import.
  *
@@ -85,9 +86,9 @@ final class ImportRings
 
     // Pre:  $items are run()'s, of a run that was not read-only
     // Post: returns the lines figma/keyboard-looks prints for them after the styles': each import with what it is, then
-    //       under it each ring it replaces (~), each value of the ring it gives a control that had none (+, as
-    //       presets/keyboard-looks lists a look) and each ring of its own it keeps (=), then the totals; the same lines
-    //       for a dry run and the run that writes them
+    //       under it each ring it replaces or moves to the side its package declares (~), each value of the ring it
+    //       gives a control that had none (+, as presets/keyboard-looks lists a look) and each ring of its own it keeps
+    //       (=), then the totals; the same lines for a dry run and the run that writes them
     public static function lines(array $items): array
     {
         $lines = [];
@@ -102,7 +103,11 @@ final class ImportRings
             };
             foreach ($item['looks'] as $look) {
                 $lines[] = '    ' . match ($look[0]) {
-                    '~' => "~ {$look[1]}  replaces the Brand's ring {$look[2]}",
+                    '~' => "~ {$look[1]}  " . match ($look[2]) {
+                        implode(' ', Registry::MEDIA_RING['outside']) => 'moves the media ring inside its box, which would cut it outside',
+                        implode(' ', Registry::MEDIA_RING['inside']) => 'moves the media ring outside its box, as its import draws it',
+                        default => "replaces the Brand's ring {$look[2]}",
+                    },
                     '+' => "+ {$look[1]}  {$look[2]}  {$look[3]}  {$look[4]}",
                     default => "= {$look[1]}  keeps its own focus ring",
                 };

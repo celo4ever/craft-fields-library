@@ -219,11 +219,32 @@ it('replaces, once the package is rebuilt, the Brand\'s ring presets/keyboard-lo
     expect(array_values(array_filter($looks, static fn (array $look): bool => $look[0] === '+' && $look[2] === 'outlineColor' && in_array($look[1], fl_pkg_media(), true))))->toBe(array_map(static fn (string $id): array => ['+', $id, 'outlineColor', 'focus', 'ink-accent'], fl_pkg_media()))
         ->and(array_column($run['items'], 'status'))->toBe([ImportRings::REPLACES])
         ->and(array_column($run['items'][0]['looks'], 0, 1))->toBe(array_fill_keys(fl_pkg_media(), '~'));
-    // The media ring takes the side of the ring it replaces (KeyboardLooksUpgrade::mediaRings()).
-    $ring = static fn (string $side): array => array_map(static fn (string $value): array => ['focus' => $value], Registry::MEDIA_RING[$side]);
-    foreach (fl_pkg_media() as $id) {
-        expect([$ring('outside'), $ring('inside')])->toContainEqual(array_intersect_key($after[$id]['style'], Registry::MEDIA_RING['outside']));
+    // The media ring takes the side the package declares, whatever side the ring it replaces was on: 1.12.0 drew the
+    // play button's outside, where the box it fills cuts it.
+    foreach (fl_irg_media() as $id => $ring) {
+        expect(array_intersect_key($after[$id]['style'], Registry::MEDIA_RING['outside']))->toEqual(array_map(static fn (string $value): array => ['focus' => $value], Registry::focusRing($ring)));
     }
+});
+
+it('moves a media ring to the side its package declares, and lists the ring it moves', function () {
+    // 1.12.0's presets/keyboard-looks drew the media ring outside a play button whose box clips: the outside one.
+    $preset = fl_irg_preset();
+    foreach (['video.video.pause' => 'inside', 'playButton' => 'outside'] as $id => $side) {
+        foreach (Registry::MEDIA_RING[$side] as $group => $value) {
+            $preset['settings']['nodes'][$id]['style'][$group] = ['focus' => $value];
+        }
+    }
+    $h = fl_irg_harness();
+    fl_irg_import($h, $preset);
+    $run = ImportRings::run($h->manager(), false, ['home-teaser']);
+    $lines = ImportRings::lines($run['items']);
+
+    expect(array_column($run['items'], 'status'))->toBe([ImportRings::REPLACES])
+        ->and($run['items'][0]['looks'])->toBe([['~', 'video.video.pause', implode(' ', Registry::MEDIA_RING['inside'])], ['~', 'playButton', implode(' ', Registry::MEDIA_RING['outside'])]])
+        // As a build of this version stores it, so a re-import still updates it.
+        ->and(fl_irg_stored($h)->settings)->toEqual(fl_irg_preset()['settings'])
+        ->and($lines)->toContain('    ~ video.video.pause  moves the media ring outside its box, as its import draws it')
+        ->and($lines)->toContain('    ~ playButton  moves the media ring inside its box, which would cut it outside');
 });
 
 it('lists for a rebuild a package whose picture slot\'s video pause holds no ring, as presets/install stored it, and writes nothing', function () {

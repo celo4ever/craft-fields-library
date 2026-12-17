@@ -174,7 +174,7 @@ it('leaves every preset of a component imported before its controls over a video
         ->and($lines[array_key_last($lines)])->toContain(', 2 to rebuild first');
 });
 
-it('gives the edited preset of a rebuilt imported component the media ring on its controls over the video, never the Brand\'s', function () {
+it('gives the edited preset of a rebuilt imported component the media ring on its controls over the video, on the side its package declares, never the Brand\'s', function () {
     $h = fl_pkg_harness('current');
     $edited = fl_pkg_edit($h, fl_pkg_install($h, fl_pkg_preset('1.11.0', true)));
     $run = KeyboardLooksUpgrade::run($h->manager(), false, ['home-teaser']);
@@ -183,7 +183,19 @@ it('gives the edited preset of a rebuilt imported component the media ring on it
     expect(fl_klu_item($run, $edited->uid)['status'])->toBe(KeyboardLooksUpgrade::ADDS)
         ->and(array_intersect_key($styles['video.video.play'], Registry::MEDIA_RING['outside']))->toEqual(fl_klu_ring(Registry::MEDIA_RING, 'outside'))
         ->and(array_intersect_key($styles['video.video.pause'], Registry::MEDIA_RING['outside']))->toEqual(fl_klu_ring(Registry::MEDIA_RING, 'outside'))
-        ->and([fl_klu_ring(Registry::MEDIA_RING, 'outside'), fl_klu_ring(Registry::MEDIA_RING, 'inside')])->toContainEqual(array_intersect_key($styles['playButton'], Registry::MEDIA_RING['outside']));
+        // Its play button fills a box that clips, which would cut a ring drawn outside it: the import declares it inside.
+        ->and(array_intersect_key($styles['playButton'], Registry::MEDIA_RING['inside']))->toEqual(fl_klu_ring(Registry::MEDIA_RING, 'inside'));
+});
+
+it('replaces the Brand\'s ring an import drew inside its play button with the media ring inside it', function () {
+    $h = fl_pkg_harness('current');
+    $edited = fl_pkg_edit($h, fl_pkg_install($h, fl_pkg_preset('1.11.0')));
+    $run = KeyboardLooksUpgrade::run($h->manager(), false, ['home-teaser']);
+    $item = fl_klu_item($run, $edited->uid);
+
+    expect($item['status'])->toBe(KeyboardLooksUpgrade::ADDS)
+        ->and($item['looks'])->toContainEqual(['~', 'playButton', 'solid medium medium ink-accent'])
+        ->and(array_intersect_key(fl_klu_styles($h, $edited->uid)['playButton'], Registry::MEDIA_RING['inside']))->toEqual(fl_klu_ring(Registry::MEDIA_RING, 'inside'));
 });
 
 it('leaves for a rebuild a package preset as installed whose picture slot\'s video pause holds no ring, which presets/install would store again as it is', function () {
