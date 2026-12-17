@@ -672,7 +672,7 @@ class FigmaController extends Controller
         if ($run['readOnly']) {
             return $this->refuse('  ' . PresetManager::READ_ONLY_REASON . ' Nothing was changed: run it where admin changes are allowed, then deploy its Project Config. With --dry-run it lists what it would add.', ExitCode::NOPERM);
         }
-        $rings = ImportRings::run($manager, $this->dryRun);
+        $rings = ImportRings::run($manager, $this->dryRun, $this->importCatalog()->handles());
         foreach ([...StyleLooks::lines($run['items']), ...ImportRings::lines($rings['items'])] as $line) {
             $this->stdout("{$line}\n");
         }

@@ -15,7 +15,9 @@ use celo4ever\fieldslibrary\presets\PresetManager;
  * ink makes visible on every frame of a video. Each imported preset whose package declares such a control (its node's
  * initial focusRing, which Build copies from Translate) takes the two-tone media ring in place of that exact ring
  * (KeyboardLooksUpgrade::mediaRings()); a ring the site drew stays, and nothing else changes. A package built before
- * its controls declared it is listed for a rebuild from its workspace.
+ * its controls declared it is listed for a rebuild from its workspace (KeyboardLooksUpgrade::undeclared()). Its presets
+ * are those an import installed: the ones its package ships, which presets/install stores as shipped, and an import's
+ * preset brought in with presets/import.
  *
  * @internal
  */
@@ -31,17 +33,20 @@ final class ImportRings
 
     public const ERROR = 'error';
 
-    // Pre:  $manager holds the site's presets
+    // Pre:  $manager holds the site's presets; $imports are the handles of the site's components imported from Figma
+    //       (ImportCatalog::handles())
     // Post: returns {readOnly, items}. readOnly: a run that is not $dryRun while the manager cannot edit, and then items
-    //       is [] and nothing is written. items: one per stored import (source import) of a component the site has
-    //       whose variant has a control over a video, in the manager's order, each {uid, component, variant, handle,
-    //       name, status, looks, errors}:
-    //       - REBUILD when its package declares no ring on such a control (rebuild()), left as it is;
+    //       is [] and nothing is written. items: one per preset an import installed (source import, or source default
+    //       of a component of $imports: its package's) of a component the site has whose variant has a control over a
+    //       video, in the manager's order, each {uid, component, variant, handle, name, status, looks, errors}; a
+    //       preset the site made is presets/keyboard-looks':
+    //       - REBUILD when its package declares no ring on such a control (KeyboardLooksUpgrade::undeclared()), left
+    //         as it is;
     //       - REPLACES with mediaRings()' looks when it replaces a ring, saved unless $dryRun, its shippedHash
     //         following when it was as imported (StyleLooks::save()), so importing it again still updates it;
     //       - COMPLETE when it replaces none (its kept rings listed), and it is not saved;
     //       - ERROR with the messages of a save that failed
-    public static function run(PresetManager $manager, bool $dryRun): array
+    public static function run(PresetManager $manager, bool $dryRun, array $imports): array
     {
         if (!$dryRun && !$manager->canEdit()) {
             return ['readOnly' => true, 'items' => []];
@@ -50,11 +55,12 @@ final class ImportRings
         $items = [];
         foreach ($manager->all() as $preset) {
             $definition = $catalog->component($preset->component)?->definition();
-            if ($preset->source !== Preset::SOURCE_IMPORT || $definition === null || !$definition->hasVariant($preset->variant)) {
+            $installed = $preset->source === Preset::SOURCE_IMPORT || ($preset->source === Preset::SOURCE_DEFAULT && in_array($preset->component, $imports, true));
+            if (!$installed || $definition === null || !$definition->hasVariant($preset->variant)) {
                 continue;
             }
             $media = self::declared($definition, $preset->variant);
-            $rebuild = self::rebuild($definition, $preset->variant);
+            $rebuild = KeyboardLooksUpgrade::undeclared($definition, $preset->variant);
             if ($media === [] && !$rebuild) {
                 continue;
             }
@@ -107,21 +113,5 @@ final class ImportRings
     private static function declared(ComponentDefinition $definition, string $variant): array
     {
         return array_column(array_filter($definition->nodes($variant), static fn (array $node): bool => isset(Registry::MEDIA_RING_NAMES[$node['initial']['focusRing'] ?? ''])), 'id');
-    }
-
-    // Pre:  $variant is a variant of $definition
-    // Post: returns whether a video of the variant (a node its editor block puts in the loop state, as Translate's video
-    //       slot does) has a pause control, '<video>.pause', that declares no media ring: a package Build wrote before
-    //       its controls over a video declared one
-    private static function rebuild(ComponentDefinition $definition, string $variant): bool
-    {
-        foreach ($definition->editor()['states']['loop'] ?? [] as $video) {
-            $pause = $definition->node($variant, "{$video}.pause");
-            if ($pause !== null && !isset(Registry::MEDIA_RING_NAMES[$pause['initial']['focusRing'] ?? ''])) {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

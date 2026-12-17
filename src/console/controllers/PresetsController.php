@@ -191,13 +191,14 @@ class PresetsController extends Controller
 
     // Pre:  writable unless --dry-run
     // Post: each preset presets/install leaves (a site's own, and a shipped one it edited) takes the keyboard looks the
-    //       shipped presets have and it lacks, a value it stores kept and the rings the library wrote replaced
+    //       shipped presets have and it lacks, a value it stores kept and the rings the library wrote replaced, a preset
+    //       of a component imported before its controls over a video declared the media ring left for a rebuild
     //       (KeyboardLooksUpgrade::run()); prints each preset with what it replaces, takes and keeps
     //       (KeyboardLooksUpgrade::lines()); with --dry-run nothing is written; returns OK, NOPERM while admin changes
     //       are not allowed (nothing is written then), DATAERR when a preset could not be saved (the others are)
     public function actionKeyboardLooks(): int
     {
-        $run = KeyboardLooksUpgrade::run($this->presets()->getManager(), $this->dryRun);
+        $run = KeyboardLooksUpgrade::run($this->presets()->getManager(), $this->dryRun, BaseFields::componentsService()->getImports()->handles());
         if ($run['readOnly']) {
             $this->stderr('  ' . PresetManager::READ_ONLY_REASON . " Nothing was changed: run it where admin changes are allowed, then deploy its Project Config. With --dry-run it lists what it would add.\n", Console::FG_RED);
 

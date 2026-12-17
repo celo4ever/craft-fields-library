@@ -168,7 +168,7 @@ describe('the catalogue\'s lookups', function () {
             ->and($catalog->imports()[0]['components'][0])->toBe(['handle' => 'blank', 'nodeId' => '1:2', 'category' => 'modules']);
     });
 
-    it('maps each imported component to its file and gives its lock\'s source', function () {
+    it('maps each imported component to its file, gives its lock\'s source and lists the imported components', function () {
         $root = fl_fg_temp();
         $catalog = ImportCatalog::build([
             fl_ic_package($root, 'zeta', 'modules', ['fileKey' => 'K2', 'rootName' => 'Zeta / Card', 'fingerprint' => '0449fcb1:' . str_repeat('a', 40)]),
@@ -181,7 +181,15 @@ describe('the catalogue\'s lookups', function () {
             ->and($catalog->sourceOf('alpha')['rootName'])->toBe('')
             // A lock built before the line: its import fingerprint is unknown.
             ->and($catalog->sourceOf('alpha')['fingerprint'])->toBeNull()
-            ->and($catalog->sourceOf('promo'))->toBeNull();
+            ->and($catalog->sourceOf('promo'))->toBeNull()
+            ->and($catalog->handles())->toBe(['alpha', 'zeta']);
+    });
+
+    it('reads a lock 1.11.0\'s importer wrote as an import', function () {
+        $catalog = ImportCatalog::build([['handle' => 'home-teaser', 'category' => 'modules', 'dir' => dirname(__DIR__) . '/fixtures/keyboard-looks/1.11.0/home-teaser']]);
+
+        expect($catalog->handles())->toBe(['home-teaser'])
+            ->and($catalog->warnings())->toBe([]);
     });
 });
 
@@ -270,6 +278,7 @@ describe('a detached import', function () {
         $catalog = ImportCatalog::build([$detached($root, 'home-pricing'), fl_ic_package($root, 'ilumnia-hero', 'modules'), fl_ic_handmade($root, 'key-figures', 'modules')]);
 
         expect($catalog->importOf('home-pricing'))->toBeNull()
+            ->and($catalog->handles())->toBe(['ilumnia-hero'])
             ->and(array_column($catalog->imports(), 'fileKey'))->toBe(['aBO6tKTGKPyZFnKAWRG9Vn'])
             ->and($catalog->originOf('home-pricing'))->toBe(['fileKey' => '8VW2gunA28l3ZGMtMl1Y9X', 'fileName' => 'Editor style guide', 'nodeId' => '98:113', 'detached' => true])
             ->and($catalog->originOf('ilumnia-hero'))->toBe(['fileKey' => 'aBO6tKTGKPyZFnKAWRG9Vn', 'fileName' => 'Ilumnia', 'nodeId' => '1:2', 'detached' => false])

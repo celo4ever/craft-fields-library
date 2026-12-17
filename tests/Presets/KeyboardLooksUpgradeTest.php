@@ -1,11 +1,14 @@
 <?php
 
 use celo4ever\fieldslibrary\controls\Registry;
+use celo4ever\fieldslibrary\manifest\ComponentLibrary;
 use celo4ever\fieldslibrary\presets\KeyboardLooksUpgrade;
 use celo4ever\fieldslibrary\presets\Preset;
 use celo4ever\fieldslibrary\presets\ShippedPresets;
 use celo4ever\fieldslibrary\tests\Presets\Support\Harness;
 use celo4ever\fieldslibrary\tests\Render\Support\RenderHarness;
+
+require_once __DIR__ . '/Support/imported-package.php';
 
 // presets/keyboard-looks: a site's own presets, and the shipped ones it edited, take the keyboard looks the
 // shipped presets have, only where they set nothing; the rings the library itself wrote are the values it replaces: the
@@ -44,7 +47,7 @@ it("replaces the library's old ring of a carousel's arrow with the media ring, k
         'controls.prev' => ['style' => ['bgColor' => ['base' => 'white/75', 'hover' => 'white'], 'boxShadow' => ['focus' => '0px_0px_0px_5px_#1199ff'], 'outlineStyle' => ['focus' => 'none']]],
         'controls.next' => ['style' => ['bgColor' => ['base' => 'white/75', 'hover' => 'white'], 'outlineStyle' => ['focus' => 'dashed'], 'outlineColor' => ['focus' => 'white']]],
     ]], 'Mine')->preset;
-    $run = KeyboardLooksUpgrade::run($h->manager(), false);
+    $run = KeyboardLooksUpgrade::run($h->manager(), false, []);
     $item = fl_klu_item($run, $own->uid);
     $styles = fl_klu_styles($h, $own->uid);
 
@@ -63,7 +66,7 @@ it("replaces only the library's exact old ring, with the Brand's ring where the 
     $h = Harness::real();
     $legacy = $h->create('brands', 'scroll', 'legacy', ['nodes' => ['marquee.pause' => ['style' => ['boxShadow' => ['focus' => '0px_0px_0px_3px_#1199ff'], 'outlineStyle' => ['focus' => 'none']]]]], 'Legacy')->preset;
     $wider = $h->create('brands', 'scroll', 'wider', ['nodes' => ['marquee.pause' => ['style' => ['boxShadow' => ['focus' => '0px_0px_0px_4px_#1199ff'], 'outlineStyle' => ['focus' => 'none']]]]], 'Wider')->preset;
-    $run = KeyboardLooksUpgrade::run($h->manager(), false);
+    $run = KeyboardLooksUpgrade::run($h->manager(), false, []);
 
     expect(fl_klu_styles($h, $legacy->uid)['marquee.pause'])->toMatchArray(fl_klu_ring(Registry::FOCUS_RING, 'outside'))
         ->and(fl_klu_styles($h, $legacy->uid)['marquee.pause'])->not->toHaveKey('boxShadow')
@@ -87,7 +90,7 @@ it("replaces the Brand's ring 1.10.0 to 1.11.0 wrote on a control over media, ex
     $popup = $h->create('section', 'popup', 'accent-popup', $made, 'Accent popup')->preset;
     // On a control over the page the Brand's ring is the library's ring today: nothing to replace.
     $brands = $h->create('brands', 'scroll', 'accent-brands', ['nodes' => ['marquee.pause' => ['style' => fl_klu_ring(Registry::FOCUS_RING, 'outside')]]], 'Accent brands')->preset;
-    $run = KeyboardLooksUpgrade::run($h->manager(), false);
+    $run = KeyboardLooksUpgrade::run($h->manager(), false, []);
     $styles = fl_klu_styles($h, $carousel->uid);
     $kept = static fn (string $uid): array => array_values(array_filter(fl_klu_item($run, $uid)['looks'], static fn (array $look): bool => $look[0] !== '+'));
 
@@ -119,7 +122,7 @@ it('takes a shipped preset the site edited, and leaves an unedited one to preset
     $h->manager()->save($edited->with(['settings' => ['nodes' => $nodes] + $edited->settings]), 'Edit in the editor');
     $import = $h->create('carousel', 'default', 'imported', ['nodes' => ['controls.prev' => ['style' => ['boxShadow' => ['focus' => '0px_0px_0px_5px_#1199ff'], 'outlineStyle' => ['focus' => 'none']]]]], 'Imported', Preset::SOURCE_IMPORT)->preset;
     $writes = count($h->config->writes);
-    $run = KeyboardLooksUpgrade::run($h->manager(), false);
+    $run = KeyboardLooksUpgrade::run($h->manager(), false, []);
     $item = fl_klu_item($run, $edited->uid);
 
     expect($item['status'])->toBe(KeyboardLooksUpgrade::ADDS)
@@ -135,10 +138,10 @@ it('takes a shipped preset the site edited, and leaves an unedited one to preset
 it('adds nothing and saves nothing when it runs again', function () {
     $h = Harness::real();
     $own = $h->create('carousel', 'default', 'mine', ['nodes' => ['controls.prev' => ['style' => ['boxShadow' => ['focus' => '0px_0px_0px_5px_#1199ff'], 'outlineStyle' => ['focus' => 'none']]]]], 'Mine')->preset;
-    KeyboardLooksUpgrade::run($h->manager(), false);
+    KeyboardLooksUpgrade::run($h->manager(), false, []);
     $first = $h->manager()->byUid($own->uid);
     $writes = count($h->config->writes);
-    $again = KeyboardLooksUpgrade::run($h->manager(), false);
+    $again = KeyboardLooksUpgrade::run($h->manager(), false, []);
 
     expect(fl_klu_item($again, $own->uid)['status'])->toBe(KeyboardLooksUpgrade::COMPLETE)
         // The ring the run gave is the library's, not one the preset keeps as its own.
@@ -147,16 +150,97 @@ it('adds nothing and saves nothing when it runs again', function () {
         ->and($h->manager()->byUid($own->uid)->settings)->toBe($first->settings);
 });
 
+it('leaves every preset of a component imported before its controls over a video declared the media ring for a rebuild, and never gives those controls the Brand\'s ring', function () {
+    // The Home's home-intro and home-branding: their package draws no ring on its controls over the video.
+    $h = fl_pkg_harness('1.11.0');
+    $edited = fl_pkg_edit($h, fl_pkg_install($h, fl_pkg_preset('1.11.0', true)));
+    $mine = $h->create('home-teaser', 'default', 'mine', fl_pkg_preset('1.11.0', true)['settings'], 'Mine')->preset;
+    $shipped = fl_pkg_harness('1.11.0');
+    fl_pkg_install($shipped, fl_pkg_preset('1.11.0', true));
+    $writes = count($h->config->writes);
+    $run = KeyboardLooksUpgrade::run($h->manager(), false, ['home-teaser']);
+    $untouched = KeyboardLooksUpgrade::run($shipped->manager(), false, ['home-teaser']);
+    $lines = KeyboardLooksUpgrade::lines($run['items']);
+
+    expect(array_merge(...array_column($run['items'], 'looks')))->toBe([])
+        ->and(count($h->config->writes))->toBe($writes)
+        ->and($h->manager()->byUid($edited->uid)->settings)->toBe($edited->settings)
+        ->and($h->manager()->byUid($mine->uid)->settings)->toBe($mine->settings)
+        ->and(array_column($run['items'], 'status', 'uid'))->toEqual([$edited->uid => KeyboardLooksUpgrade::REBUILD, $mine->uid => KeyboardLooksUpgrade::REBUILD])
+        // As installed, it is not presets/install's either until the package is rebuilt.
+        ->and(array_column($untouched['items'], 'status'))->toBe([KeyboardLooksUpgrade::REBUILD])
+        ->and($lines[0])->toContain('figma/plan home-teaser and figma/build home-teaser')
+        ->and($lines[0])->toContain('then run figma/keyboard-looks and this command again')
+        ->and($lines[array_key_last($lines)])->toContain(', 2 to rebuild first');
+});
+
+it('gives the edited preset of a rebuilt imported component the media ring on its controls over the video, never the Brand\'s', function () {
+    $h = fl_pkg_harness('current');
+    $edited = fl_pkg_edit($h, fl_pkg_install($h, fl_pkg_preset('1.11.0', true)));
+    $run = KeyboardLooksUpgrade::run($h->manager(), false, ['home-teaser']);
+    $styles = fl_klu_styles($h, $edited->uid);
+
+    expect(fl_klu_item($run, $edited->uid)['status'])->toBe(KeyboardLooksUpgrade::ADDS)
+        ->and(array_intersect_key($styles['video.video.play'], Registry::MEDIA_RING['outside']))->toEqual(fl_klu_ring(Registry::MEDIA_RING, 'outside'))
+        ->and(array_intersect_key($styles['video.video.pause'], Registry::MEDIA_RING['outside']))->toEqual(fl_klu_ring(Registry::MEDIA_RING, 'outside'))
+        ->and([fl_klu_ring(Registry::MEDIA_RING, 'outside'), fl_klu_ring(Registry::MEDIA_RING, 'inside')])->toContainEqual(array_intersect_key($styles['playButton'], Registry::MEDIA_RING['outside']));
+});
+
+it('reads every package of the importer\'s goldens that declares the media ring as built before it did, once its declarations are taken out', function () {
+    $declaring = [];
+    $packages = glob(dirname(__DIR__) . '/fixtures/figma/*/expected/package/*/component.php') ?: [];
+    foreach ($packages as $file) {
+        $handle = basename(dirname($file));
+        $system = fl_fg_cases()[basename(dirname($file, 4))][2];
+        $manifest = require $file;
+        $declares = false;
+        $strip = static function (array $nodes) use (&$strip, &$declares): array {
+            foreach ($nodes as $i => $node) {
+                $declares = $declares || isset(Registry::MEDIA_RING_NAMES[$node['initial']['focusRing'] ?? '']);
+                unset($nodes[$i]['initial']['focusRing']);
+                if (isset($node['children'])) {
+                    $nodes[$i]['children'] = $strip($node['children']);
+                }
+            }
+
+            return $nodes;
+        };
+        $stripped = $manifest;
+        foreach ($manifest['variants'] as $variant => $spec) {
+            $stripped['variants'][$variant]['nodes'] = $strip($spec['nodes']);
+        }
+        if (!$declares) {
+            continue;
+        }
+        $undeclared = static function (array $manifest) use ($handle, $system): array {
+            $definition = (new ComponentLibrary(fl_fg_system($system)['registry'], ComponentLibrary::discover(Harness::componentsDir([$handle => $manifest]))))->get($handle);
+
+            return array_values(array_filter(array_keys($manifest['variants']), static fn (string $variant): bool => KeyboardLooksUpgrade::undeclared($definition, $variant)));
+        };
+        $declaring[$handle] = [$undeclared($manifest), $undeclared($stripped)];
+    }
+
+    // The importer rings a video slot's controls and a play control over one (Keyboard::facts()); every slot has its
+    // pause in the loop state, so a play control never comes without one. A video the image fragment draws declares
+    // its ring itself.
+    expect($packages)->not->toBe([])
+        ->and($declaring)->toHaveKey('home-teaser');
+    foreach ($declaring as $handle => [$built, $older]) {
+        expect($built)->toBe([])
+            ->and($older)->not->toBe([]);
+    }
+});
+
 it('writes nothing while admin changes are off, and its dry run lists the lines the run that writes them prints', function () {
     $h = Harness::real();
     $own = $h->create('brands', 'scroll', 'legacy', ['nodes' => ['marquee.pause' => ['style' => ['boxShadow' => ['focus' => '0px_0px_0px_3px_#1199ff'], 'outlineStyle' => ['focus' => 'none']]]]], 'Legacy')->preset;
     $writes = count($h->config->writes);
     $config = $h->config->values;
-    $dry = KeyboardLooksUpgrade::run($h->manager(), true);
+    $dry = KeyboardLooksUpgrade::run($h->manager(), true, []);
     $h->canEdit = false;
-    $refused = KeyboardLooksUpgrade::run($h->manager(), false);
+    $refused = KeyboardLooksUpgrade::run($h->manager(), false, []);
     $h->canEdit = true;
-    $real = KeyboardLooksUpgrade::run($h->manager(), false);
+    $real = KeyboardLooksUpgrade::run($h->manager(), false, []);
 
     expect($refused)->toBe(['readOnly' => true, 'items' => []])
         ->and($dry['readOnly'])->toBeFalse()
@@ -173,6 +257,7 @@ it('prints each preset with what it replaces, takes and keeps, then the totals',
         $item(KeyboardLooksUpgrade::COMPLETE, [['=', 'controls.next']]),
         $item(KeyboardLooksUpgrade::SHIPPED),
         $item(KeyboardLooksUpgrade::IMPORTED),
+        $item(KeyboardLooksUpgrade::REBUILD),
         ['errors' => ['Invalid value.']] + $item(KeyboardLooksUpgrade::ERROR, [['+', 'controls.prev', 'outlineColor', 'focus', 'black']]),
     ]);
 
@@ -185,8 +270,9 @@ it('prints each preset with what it replaces, takes and keeps, then the totals',
         '    = controls.next  keeps its own focus ring',
         '  carousel/shipped  “Shipped”  u-shipped  left as it is: presets/install updates it',
         '  carousel/imported  “Imported”  u-imported  left as it is: an import, which figma/keyboard-looks or importing it again updates',
+        '  carousel/rebuild  “Rebuild”  u-rebuild  left as it is: its package was built before its controls over a video declared the media ring. Rebuild it from its workspace with figma/plan carousel and figma/build carousel, install what the build lists, then run figma/keyboard-looks and this command again',
         '  carousel/error  “Error”  u-error  not saved: Invalid value.',
         '    + controls.prev  outlineColor  focus  black',
-        "  1 take looks (1 replacing the library's old ring), 1 have them, 1 left to presets/install, 1 import left as it is, 1 not saved",
+        "  1 take looks (1 replacing the library's old ring), 1 have them, 1 left to presets/install, 1 import left as it is, 1 to rebuild first, 1 not saved",
     ]);
 });
