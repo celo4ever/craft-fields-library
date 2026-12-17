@@ -4,7 +4,9 @@
 // pushed, takes the site's tag as main does. A publish that stopped after the plugin's tag is finished by running it
 // again: with the version's tag on the plugin's origin it runs no check and tags nothing of the plugin, reads the GitHub
 // release and Packagist, and makes the site's tag, at the commit the notes' dump row names, and the dump only where
-// they are missing.
+// they are missing. The evidence of a step counts at a commit whose Composer archive holds the candidate's files: one since
+// the last version in the candidate's history first, else one outside it that descends from that version and is present
+// here, the integration head a gate ran on before its pull requests reached main by rebase, which writes new commits.
 // Each case loads bin/release as a module in a tree of its own under the system's temporary folder: a site repository
 // and its bare origin, the plugin inside it with its own bare origin and the notes' UPGRADES.md, a PATH whose gh is a
 // stub, and Packagist a stub of urlopen, so no case reaches GitHub, Packagist or DDEV.
@@ -141,6 +143,50 @@ function fl_rl_publish(array $tree, string $version): array
     return fl_rl_python($tree, $stubs, $version);
 }
 
+// Pre:  $tree is fl_rl_tree()'s
+// Post: returns the commits of the plugin (stable, gated, merged, candidate): main and the branch integration each hold
+//       one commit after the tag 1.0.0, writing the same file, so gated (integration's) and merged (main's) have the same
+//       tree and neither is an ancestor of the other; candidate, main's HEAD, adds an empty commit after merged
+function fl_rl_evidence(array $tree): array
+{
+    $plugin = $tree['plugin'];
+    fl_rl_git($plugin, 'switch', '-q', '-c', 'integration');
+    foreach (['integration' => 'the change, on the integration head', 'main' => 'the change, merged by rebase'] as $branch => $message) {
+        fl_rl_git($plugin, 'switch', '-q', $branch);
+        // A switch to main takes away the folder the integration commit added.
+        is_dir("{$plugin}/src") || mkdir("{$plugin}/src");
+        file_put_contents("{$plugin}/src/Shipped.php", "<?php // the change\n");
+        fl_rl_git($plugin, 'add', '-A');
+        fl_rl_git($plugin, 'commit', '-q', '-m', $message);
+    }
+    $merged = fl_rl_git($plugin, 'rev-parse', 'HEAD');
+    fl_rl_git($plugin, 'commit', '-q', '--allow-empty', '-m', 'a tests-only change');
+
+    return [
+        'stable' => fl_rl_git($plugin, 'rev-parse', '1.0.0^{commit}'),
+        'gated' => fl_rl_git($plugin, 'rev-parse', 'integration'),
+        'merged' => $merged,
+        'candidate' => fl_rl_git($plugin, 'rev-parse', 'HEAD'),
+    ];
+}
+
+// Pre:  $tree is fl_rl_tree()'s; $passing the commits whose browser record passes, each written beside the test sites
+// Post: returns [exit code, stdout, stderr] of evidence() at the plugin's HEAD since 1.0.0, given the commits the
+//       browser records name, printed as JSON [found, at(found, HEAD)]
+function fl_rl_found(array $tree, string ...$passing): array
+{
+    is_dir("{$tree['root']}/test-sites") || mkdir("{$tree['root']}/test-sites");
+    foreach ($passing as $commit) {
+        file_put_contents("{$tree['root']}/test-sites/browser-{$commit}.json", '{"ok": true}');
+    }
+    $code = "sha = release.git('rev-parse', 'HEAD')\n"
+        . "suite = lambda c: release.read_json(release.os.path.join(release.SITES, f'browser-{c}.json'))\n"
+        . "found = release.evidence(sha, '1.0.0', lambda c: bool(suite(c).get('ok')), release.record_commits('browser-'))\n"
+        . "print(json.dumps([found, release.at(found, sha)]))\n";
+
+    return fl_rl_python($tree, $code);
+}
+
 afterEach(function () {
     if (isset($this->tree)) {
         fl_rl_remove($this->tree['root']);
@@ -253,5 +299,61 @@ describe('a published version', function () {
         expect($code)->toBe(70, $out . $err)
             ->and($out)->toContain('FAIL  site tag: UPGRADES.md §2 has no row for v1.0.0')
             ->and(fl_rl_git($this->tree['siteOrigin'], 'tag', '--list'))->toBe('');
+    });
+});
+
+describe('the evidence of a step', function () {
+    it('is taken at a commit outside the candidate\'s history whose archive holds the same files, and named so', function () {
+        $this->tree = fl_rl_tree();
+        $commits = fl_rl_evidence($this->tree);
+        // What lies beside the records and is no commit's record: a run's folder, a release's record, a name that is no SHA.
+        mkdir("{$this->tree['root']}/test-sites/browser-{$commits['candidate']}", 0777, true);
+        file_put_contents("{$this->tree['root']}/test-sites/release-1.0.1-{$commits['candidate']}.json", '{"ok": true}');
+        file_put_contents("{$this->tree['root']}/test-sites/browser-latest.json", '{"ok": true}');
+
+        [$code, $out, $err] = fl_rl_found($this->tree, $commits['gated']);
+
+        expect($code)->toBe(0, $err)->and(json_decode($out, true))
+            ->toBe([$commits['gated'], ', at ' . substr($commits['gated'], 0, 7) . ", outside the candidate's history, which ships the same files"]);
+    });
+
+    it('is not taken outside the history when one shipped file differs from the candidate\'s', function () {
+        $this->tree = fl_rl_tree();
+        $commits = fl_rl_evidence($this->tree);
+        file_put_contents("{$this->tree['plugin']}/src/Shipped.php", "<?php // a review fix after the gate\n");
+        fl_rl_git($this->tree['plugin'], 'commit', '-q', '-am', 'a review fix');
+
+        [$code, $out, $err] = fl_rl_found($this->tree, $commits['gated']);
+
+        expect($code)->toBe(0, $err)->and(json_decode($out, true))->toBe([null, '']);
+    });
+
+    it('is not taken at a commit this checkout lacks, or at a record named after a branch, and nothing fails on it', function () {
+        $this->tree = fl_rl_tree();
+        fl_rl_evidence($this->tree);
+
+        [$code, $out, $err] = fl_rl_found($this->tree, str_repeat('ab', 20), 'integration');
+
+        expect($code)->toBe(0, $err)->and(json_decode($out, true))->toBe([null, '']);
+    });
+
+    it('is taken in the candidate\'s history first, then outside it', function () {
+        $this->tree = fl_rl_tree();
+        $commits = fl_rl_evidence($this->tree);
+
+        [$code, $out, $err] = fl_rl_found($this->tree, $commits['gated'], $commits['merged']);
+
+        expect($code)->toBe(0, $err)->and(json_decode($out, true))
+            ->toBe([$commits['merged'], ', at ' . substr($commits['merged'], 0, 7) . ', which ships the same files']);
+    });
+
+    it('is not taken at a commit that does not descend from the last version, though its files are the candidate\'s', function () {
+        $this->tree = fl_rl_tree();
+        fl_rl_evidence($this->tree);
+        $orphan = fl_rl_git($this->tree['plugin'], 'commit-tree', 'HEAD^{tree}', '-m', 'the same files, with no history');
+
+        [$code, $out, $err] = fl_rl_found($this->tree, $orphan);
+
+        expect($code)->toBe(0, $err)->and(json_decode($out, true))->toBe([null, '']);
     });
 });
