@@ -29,6 +29,7 @@ The motion defaults beyond the tokens:
 - **A loop ends within 5 s, or has a pause control** (WCAG 2.2.2; plugin `docs/specs/MOTION.md`).
 - **The curves:** never an ease in for what appears; linear only for progress, scrubbing or a spin; an overshoot only in an attention motion chosen on purpose.
 - **A section's motion that starts by itself** (an attention motion or a loop): at most one per section, and none in the page's first section, whose content is the page's first paint (plugin `docs/specs/MOTION.md`).
+- **A parallax** moves a picture 5, 10 or 15 % of its height inside a frame that clips, following the scroll: on pictures and decoration only, never on text and never in the page's first section, and it is its section's one standout motion.
 - **A card on hover** zooms its picture to 1.04 at Base and colours its title at Fast. It never lifts or takes a shadow: a shadow is a floating panel's and the featured plan's (plugin `docs/specs/LAYOUT.md`).
 - **A press** shrinks a button to 97 % at Fast.
 

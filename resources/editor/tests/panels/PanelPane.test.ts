@@ -884,6 +884,24 @@ describe('PanelPane: Motion (docs/specs/MOTION.md)', () => {
       expect(motion.find(`[data-group="${group}"]`).exists(), group).toBe(false);
     }
   });
+
+  it('hides the motion\'s timing while it plays With the scroll, which the scroll drives (#369)', async () => {
+    const preset = shipped('hero', 'split');
+    const title = preset.settings.nodes['heading.title'] ?? {};
+    const playing = (plays: string): typeof preset => ({ ...preset, settings: { ...preset.settings, nodes: { ...preset.settings.nodes, 'heading.title': { ...title, style: { ...title.style, motion: 'parallax-10', motionTrigger: plays } } } } });
+
+    await mountPresetPanel(playing('scroll'), 'heading.title', true, ['motion']);
+    expect(section('motion').find('[data-group="motionTrigger"]').exists()).toBe(true);
+    for (const group of ['motionDuration', 'motionDelay', 'motionEase', 'motionIterations', 'motionStagger']) {
+      expect(section('motion').find(`[data-group="${group}"]`).exists(), group).toBe(false);
+    }
+
+    wrapper!.unmount();
+    await mountPresetPanel(playing('view'), 'heading.title', true, ['motion']);
+    for (const group of ['motionDuration', 'motionDelay', 'motionEase', 'motionIterations', 'motionStagger']) {
+      expect(section('motion').find(`[data-group="${group}"]`).exists(), group).toBe(true);
+    }
+  });
 });
 
 
