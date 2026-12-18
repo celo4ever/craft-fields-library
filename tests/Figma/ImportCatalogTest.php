@@ -128,8 +128,8 @@ describe('the import catalogue', function () {
             ->and($catalog->warnings())->toBe([])
             ->and($import['name'])->toBe('Fields Library — Editor style guide')
             ->and($import['lastModified'])->toBe('2026-12-05T13:05:31Z')
-            ->and(array_column($import['components'], 'handle'))->toBe(['home-closing-cta', 'home-entries', 'home-footer', 'home-header', 'home-hero', 'home-nav', 'home-teaser'])
-            ->and($categories)->toBe(['modules' => 4, 'globals' => 3])
+            ->and(array_column($import['components'], 'handle'))->toBe(['home-closing-cta', 'home-code', 'home-entries', 'home-footer', 'home-header', 'home-hero', 'home-nav', 'home-teaser'])
+            ->and($categories)->toBe(['modules' => 5, 'globals' => 3])
             ->and(array_column($import['components'], 'nodeId', 'handle')['home-hero'])->toBe('92:30');
     });
 });
