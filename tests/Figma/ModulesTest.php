@@ -1904,12 +1904,51 @@ describe('background media (J6)', function () use ($text) {
             ->and(array_column($content['contentModel']['fields'], 'field', 'handle')['background'])->toBe('fl_image_video')
             ->and(array_column($styles['issues'], 'code'))->not->toContain('translate.fill.unsupported')
             ->and($styles['nodes']['background']['style']['bgColor'])->toBe('black')
-            // The layer is a node of its own (P15), its look its values.
-            ->and($files['templates/default.twig'])->toContain("{% include '_fl/_fragments/image.twig' with {c: c, fl: fl, meta: meta, id: 'background.background', asset: p.background, alt: '', dims: false} only %}")
+            // The layer is a node of its own (P15), its look its values; the video fragment draws it, as the library's
+            // block background: an image through the image fragment, a video as a decorative loop.
+            ->and($files['templates/default.twig'])->toContain("{% include '_fl/_fragments/video.twig' with {c: c, fl: fl, meta: meta, id: 'background.background', name: 'background-background', video: p.background, mode: 'loop', layer: true, decorative: true, dims: false} only %}")
             // It follows its box's corners, as Figma paints a frame's own fill inside its radius, clip or not.
             ->and($styles['nodes']['background.background']['style'])->toBe(['position' => 'absolute', 'insetAll' => '0', 'zIndex' => '-10', 'imageWidth' => 'full', 'imageHeight' => 'full', 'borderRadius' => 'inherit', 'objectFit' => 'contain', 'pointerEvents' => 'none'])
             ->and($styles['nodes']['background']['style'])->toMatchArray(['position' => 'relative', 'isolation' => 'isolate'])
             ->and(array_keys(SampleImages::of($structure, $snapshot, static fn (string $path): ?string => $path === 'fills/r1.png' ? (string) base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=') : null)))->toBe(['background']);
+    });
+
+    it('plays a video in a box\'s background as a decorative loop behind its content, its pause control a child of the box on top, with the media ring', function () use ($text) {
+        $image = ['type' => 'IMAGE', 'imageRef' => 'r1', 'scaleMode' => 'FILL'];
+        $root = fl_fg_node('COMPONENT', 'Card', ['layoutMode' => 'VERTICAL'], [
+            fl_fg_node('FRAME', 'Panel', ['layoutMode' => 'VERTICAL', 'fills' => [$image]], [$text('Title', 'Hello', 40)], [0, 0, 640, 360]),
+        ]);
+        $snapshot = fl_fg_snap($root);
+        $snapshot['fills'] = ['r1' => 'fills/r1.png'];
+        $structure = (new Interpreter())->interpret($snapshot, 'card', 'Card');
+        $styles = fl_fg_translator()->translate($structure);
+        $files = PackageBuilder::build($structure, $styles, (new Modeler())->model($structure), 'x');
+        $pause = $styles['nodes']['panel.background.pause'];
+        $library = new ComponentLibrary(fl_fg_figma_registry(), [fl_fg_write_package('card', $files)]);
+
+        // The pause control and its icons are the video fragment's, with a loop slot's values: the control sits in
+        // the box, beside the layer and not in it, so it takes clicks and stacks above the box's content in the
+        // stacking context the box makes.
+        expect($pause)->toMatchArray(['parent' => 'panel', 'tag' => 'button', 'label' => 'Pause control', 'profile' => 'button', 'focusRing' => 'media'])
+            ->and($pause['style'])->toMatchArray(['position' => 'absolute', 'bottom' => '3', 'right' => '3', 'zIndex' => '10', 'imageWidth' => '10', 'imageHeight' => '10', 'borderRadius' => 'full', 'bgColor' => 'black', 'textColor' => 'white', 'outlineColor' => ['focus' => 'black']])
+            ->and($pause['decisions'][0]['rule'])->toBe('media.background')
+            ->and($styles['nodes']['panel.background.pauseIcon'])->toMatchArray(['parent' => 'panel.background.pause', 'tag' => 'svg'])
+            ->and($styles['nodes']['panel.background.resumeIcon'])->toMatchArray(['parent' => 'panel.background.pause', 'tag' => 'svg'])
+            ->and($styles['nodes']['panel']['style'])->toMatchArray(['position' => 'relative', 'isolation' => 'isolate'])
+            ->and($library->get('card')->node('default', 'panel.background.pause')['initial']['focusRing'] ?? null)->toBe('media')
+            ->and($library->validate('card', 'default', json_decode($files['presets/default.json'], true, 512, JSON_THROW_ON_ERROR)['settings'])->errors())->toBe([]);
+
+        $dom = fl_rd_dom(fl_fg_preview('card', $files, [SampleAssets::uid('card', 'panel') => AssetView::fromElement(new FakeAsset('/uploads/loop.mp4', null, null, 1920, 1080, 'video', 'video/mp4'))]));
+        $video = $dom->query('//*[@data-fl-node="panel"]/*[1]')->item(0);
+        $control = $dom->query('//*[@data-fl-node="panel"]/button[@data-fl-video-pause]')->item(0);
+
+        expect($video?->nodeName)->toBe('video')
+            ->and($video->getAttribute('data-fl-node'))->toBe('panel.background')
+            ->and($video->getAttribute('data-fl-video'))->toBe('loop')
+            ->and($video->hasAttribute('controls'))->toBeFalse()
+            ->and($control?->getAttribute('data-fl-node'))->toBe('panel.background.pause')
+            ->and($control->getAttribute('aria-label'))->toBe('Pause background video')
+            ->and($control->getAttribute('aria-controls'))->toBe($video->getAttribute('id'));
     });
 });
 
@@ -2015,7 +2054,7 @@ describe('background media in a list (J6 Steps)', function () use ($text) {
         $list = array_values(array_filter($content['props'], static fn (array $p): bool => $p['kind'] === 'list'))[0];
 
         expect($list['items']['tile'])->toMatchArray(['kind' => 'image', 'label' => 'Tile background', 'handle' => 'tileBackground', 'background' => 'fill'])
-            ->and($files['templates/default.twig'])->toContain("id: 'tile.background', asset: item.tile,")
+            ->and($files['templates/default.twig'])->toContain("id: 'tile.background', name: 'tile-background-' ~ loop.index, video: item.tile,")
             ->and($styles['nodes']['tile.background']['style'])->toMatchArray(['objectFit' => 'cover', 'opacity' => '20']);
     });
 });
@@ -3876,6 +3915,24 @@ describe('lists inside lists (I4a part 2)', function () use ($text) {
             ->and(array_keys($definition->props()))->toBe(['heading', 'plans', 'plans.title', 'plans.features', 'plans.features.label'])
             ->and($labels[1])->toBe(['One page', 'Email', 'Ten pages', 'Email', 'Phone']);
     });
+
+    it('gives the background video of each item of a list inside a list an id of its own, which its pause control names (J6)', function () use ($text, $components) {
+        $art = ['type' => 'IMAGE', 'imageRef' => 'r1', 'scaleMode' => 'FILL'];
+        $plan = static fn (string $name, string $title, array $features) => fl_fg_node('INSTANCE', $name, ['componentId' => 'c:plan', 'layoutMode' => 'VERTICAL'], [
+            $text('Title', $title, 20),
+            ...array_map(static fn (int $i, string $feature) => fl_fg_node('INSTANCE', 'Feature ' . ($i + 1), ['componentId' => 'c:feature', 'layoutMode' => 'HORIZONTAL', 'fills' => [$art]], [$text('Label', $feature)]), array_keys($features), $features),
+        ]);
+        $tree = fl_fg_node('FRAME', 'Pricing', ['layoutMode' => 'HORIZONTAL'], [$text('Heading', 'Prices', 30), $plan('Plan 1', 'Basic', ['One page', 'Email']), $plan('Plan 2', 'Pro', ['Ten pages', 'Email', 'Phone'])]);
+        $structure = fl_fg_structure($tree, [], $components);
+        $files = PackageBuilder::build($structure, fl_fg_translator()->translate($structure), (new Modeler())->model($structure), 'x');
+        $dom = fl_rd_dom(fl_fg_preview('test', $files, [SampleAssets::uid('test', 'feature') => AssetView::fromElement(new FakeAsset('/uploads/loop.mp4', null, null, 1920, 1080, 'video', 'video/mp4'))]));
+        $ids = array_map(static fn (DOMElement $video): string => $video->getAttribute('id'), iterator_to_array($dom->query('//video[@data-fl-node="feature.background"]')));
+        $controls = array_map(static fn (DOMElement $pause): string => $pause->getAttribute('aria-controls'), iterator_to_array($dom->query('//button[@data-fl-node="feature.background.pause"]')));
+
+        expect($files['templates/default.twig'])->toContain("name: 'feature-background-' ~ loop.parent.loop.index ~ '-' ~ loop.index, video: item2.feature,")
+            ->and(array_map(static fn (string $id): string => (string) preg_replace('#^.*-feature-background-#', '', $id), $ids))->toBe(['1-1', '1-2', '2-1', '2-2', '2-3'])
+            ->and($controls)->toBe($ids);
+    });
 });
 
 describe('buttons declared in Figma or by map.json (C5)', function () use ($text) {
@@ -4599,7 +4656,7 @@ describe('the rules the commands apply, each in its module', function () {
             ->and($meta['root'])->toBe('fl-verify');
     });
 
-    it('lists the samples a site may fill with a looping video: an image\'s, each list item\'s own and a loop slot\'s, never a player\'s or a box\'s own fill (Verify)', function () {
+    it('lists the samples a site may fill with a looping video: an image\'s, each list item\'s own, a loop slot\'s and a box\'s own fill, never a player\'s (Verify)', function () {
         $node = static fn (string $id, ?string $parent, string $role, array $more = []): array => ['id' => $id, 'parent' => $parent, 'role' => $role] + $more;
         $structure = ['nodes' => [
             $node('section', null, 'container'),
@@ -4610,7 +4667,7 @@ describe('the rules the commands apply, each in its module', function () {
             $node('panel', 'section', 'container', ['paint' => ['base' => ['fills' => [['type' => 'image', 'imageRef' => 'd']]]]]),
         ]];
 
-        expect(VerifyMeta::loops($structure))->toBe(['photo', 'photoItem2', 'photoItem4', 'loop']);
+        expect(VerifyMeta::loops($structure))->toBe(['photo', 'photoItem2', 'photoItem4', 'loop', 'panel']);
     });
 
     it('serves each sample a site may fill with a looping video as a video of the same file, and the others as images (Verify)', function () {

@@ -254,15 +254,16 @@ it('ships each list item\'s own image as a sample of its own, which its preview 
 });
 
 // A control an import draws over a video takes the two-tone media ring, one of whose tones reads on every pixel of a
-// video (Keyboard::apply()): an image's video pause, a video slot's pause and play, the play control a design draws
-// over its slot. It names that ring in Translate's styles, and every preset of its package holds its values.
+// video (Keyboard::apply()): an image's video pause, a video slot's pause and play, a box's background video pause,
+// the play control a design draws over its slot. It names that ring in Translate's styles, and every preset of its
+// package holds its values.
 it('gives every control over a video the media ring, in its styles and in each preset of its package', function (string $name) {
     $run = fl_fg_case($name);
     $nodes = $run['styles']['nodes'];
     $media = array_filter($nodes, static fn (array $node): bool => isset(Registry::MEDIA_RING_NAMES[$node['focusRing'] ?? '']));
     $presets = array_map(static fn (string $body): array => json_decode($body, true, 512, JSON_THROW_ON_ERROR), array_intersect_key($run['package'], array_flip(preg_grep('#^presets/#', array_keys($run['package'])))));
 
-    expect(array_values(array_diff(preg_grep('#\.video\.(pause|play)$#', array_keys($nodes)), array_keys($media))))->toBe([], "{$name}: controls over a video that name no media ring");
+    expect(array_values(array_diff(preg_grep('#\.(video\.(pause|play)|background\.pause)$#', array_keys($nodes)), array_keys($media))))->toBe([], "{$name}: controls over a video that name no media ring");
     foreach ($media as $id => $node) {
         $ring = Registry::MEDIA_RING[Registry::MEDIA_RING_NAMES[$node['focusRing']]];
         $holding = array_filter($presets, static fn (array $preset): bool => isset($preset['settings']['nodes'][$id]));
@@ -298,13 +299,14 @@ it('lists the samples a site may fill with a looping video, and gives Verify the
     $loops = static fn (string $name): array => VerifyMeta::loops(fl_fg_case($name)['structure']);
     $meta = static fn (string $name): array => VerifyMeta::of(fl_fg_fixture_case($name)[0], fl_fg_case($name)['structure'], fl_fg_case($name)['styles'], fl_fg_snapshot($name));
 
-    // home-teaser's slot plays as a player, its play control the design's; home-hero's picture is its box's own fill.
+    // home-teaser's slot plays as a player, its play control the design's; home-hero's picture is its box's own fill,
+    // which plays a video as a loop behind the box's content.
     expect($loops('home-code'))->toBe(['logo', 'codeScreenshot'])
         ->and($loops('home-teaser'))->toBe([])
-        ->and($loops('home-hero'))->toBe([])
+        ->and($loops('home-hero'))->toBe(['productDemo'])
         ->and($meta('home-code')['video'] ?? null)->toBe(['html' => 'render.video.html'])
         ->and($meta('home-teaser'))->not->toHaveKey('video')
-        ->and($meta('home-hero'))->not->toHaveKey('video');
+        ->and($meta('home-hero')['video'] ?? null)->toBe(['html' => 'render.video.html']);
 });
 
 it('draws on the video page each image as a loop with its pause control and its media ring, hidden until the bench shows it as the runtime does (Verify)', function () {
@@ -329,4 +331,47 @@ it('draws on the video page each image as a loop with its pause control and its 
     foreach ($classes as $pause) {
         expect($pause)->toContain('focus-visible:outline-black', 'focus-visible:shadow-[0px_0px_0px_2px_#ffffff]');
     }
+});
+
+// A box's own image fill (J6) is drawn by the video fragment, as the library's block background is: an image as the
+// image fragment drew it before, a video as a decorative loop behind the box's content, with its pause control a child
+// of the box, at its bottom-right corner above that content.
+it('draws a box\'s own background image as the image fragment did, and its video as a loop with its pause control on top (J6)', function () {
+    [$handle, , $system] = fl_fg_fixture_case('home-hero');
+    $run = fl_fg_case('home-hero');
+    $registry = fl_fg_system($system)['registry'];
+    $dir = fl_fg_temp();
+    mkdir("{$dir}/samples", 0775, true);
+    foreach (preg_grep('#^samples/#', array_keys($run['package'])) as $path) {
+        file_put_contents("{$dir}/{$path}", $run['package'][$path]);
+    }
+    $uid = SampleAssets::uid($handle, 'productDemo');
+    $render = static function (array $package, array $videos) use ($handle, $dir, $uid, $registry): DOMXPath {
+        $assets = (new SampleAssetSource($handle, $dir, "package/{$handle}", new ArrayAssetSource(), $videos))->find([$uid]);
+
+        return fl_rd_dom(fl_fg_preview($handle, $package, $assets, $registry));
+    };
+    $box = static fn (DOMXPath $dom): string => (string) $dom->document->saveHTML($dom->query('//*[@data-fl-node="productDemo"]')->item(0));
+    $include = "{% include '_fl/_fragments/video.twig' with {c: c, fl: fl, meta: meta, id: 'productDemo.background', name: 'productDemo-background', video: p.productDemo, mode: 'loop', layer: true, decorative: true, dims: false} only %}";
+    $before = $run['package'];
+    $before['templates/default.twig'] = str_replace($include, "{% include '_fl/_fragments/image.twig' with {c: c, fl: fl, meta: meta, id: 'productDemo.background', asset: p.productDemo, alt: '', dims: false} only %}", $before['templates/default.twig']);
+
+    expect($run['package']['templates/default.twig'])->toContain($include)
+        ->and($box($render($run['package'], [])))->toBe($box($render($before, [])));
+
+    $dom = $render($run['package'], ['productDemo']);
+    $video = $dom->query('//*[@data-fl-node="productDemo"]/*[1]')->item(0);
+    $pause = $dom->query('//*[@data-fl-node="productDemo"]/button[@data-fl-node="productDemo.background.pause"]')->item(0);
+
+    expect($video?->nodeName)->toBe('video')
+        ->and($video->getAttribute('data-fl-node'))->toBe('productDemo.background')
+        ->and($video->getAttribute('data-fl-video'))->toBe('loop')
+        ->and($video->getAttribute('aria-hidden'))->toBe('true')
+        ->and($video->getAttribute('tabindex'))->toBe('-1')
+        ->and($video->hasAttribute('controls'))->toBeFalse()
+        ->and($dom->query('//*[@data-fl-node="productDemo"]//img')->length)->toBe(0)
+        ->and($pause?->getAttribute('aria-label'))->toBe('Pause background video')
+        ->and($pause->getAttribute('aria-controls'))->toBe($video->getAttribute('id'))
+        ->and($pause->hasAttribute('hidden'))->toBeTrue()
+        ->and(explode(' ', $pause->getAttribute('class')))->toContain('absolute', 'bottom-3', 'right-3', 'z-10', 'focus-visible:outline-black', 'focus-visible:shadow-[0px_0px_0px_2px_#ffffff]');
 });
