@@ -70,7 +70,8 @@
             "wrapper": {
                 "style": {
                     "centerX": "auto",
-                    "imageWidth": "full"
+                    "imageWidth": "full",
+                    "paddingBottom": "9"
                 }
             },
             "stage": {

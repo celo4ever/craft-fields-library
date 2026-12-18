@@ -7331,7 +7331,12 @@
                                     "profile": "tag:div",
                                     "controls": null,
                                     "hidden": false,
-                                    "initial": null,
+                                    "initial": {
+                                        "style": {
+                                            "paddingBottom": "9"
+                                        },
+                                        "extra": null
+                                    },
                                     "background": false,
                                     "item": false,
                                     "field": false,

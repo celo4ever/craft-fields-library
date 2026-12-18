@@ -125,6 +125,11 @@ const FL_SC_DOTS = [
 const FL_SC_OVERLAY_THROUGH = ['overlay' => [['pointerEvents' => 'none'], []]];
 const FL_SC_OVERLAY = ['hero-carousel' => ['cinematic' => FL_SC_OVERLAY_THROUGH, 'full-screen' => FL_SC_OVERLAY_THROUGH]];
 
+// A carousel keeps its row of dots inside its block (CHANGELOG, docs/specs/CAROUSEL.md): Standard's Carousel takes the
+// room the row hangs into below its slides, so a Section that follows does not cover it (CarouselDotsRoomTest). A
+// shipped design change of the same kind.
+const FL_SC_DOTS_ROOM = ['carousel' => ['standard' => ['wrapper' => [['paddingBottom' => '9'], []]]]];
+
 // A block's background video keeps its content clear of its pause control, and the control over the video (CHANGELOG,
 // docs/specs/A11Y.md): the shipped presets whose picture reached the block's bottom right take room there With a
 // background video, and the two bands that draw a divider at their bottom lift the control above it and take room
@@ -195,14 +200,14 @@ const FL_SC_TIMING = [
 ];
 
 // Pre:  $settings are a preset's settings; $handle its current shipped handle
-// Post: returns them with the standard's, the review's, the frames', the dots', the overlay's and the background
-//       video's edits for that preset: each group set at rest
+// Post: returns them with the standard's, the review's, the frames', the dots', the overlay's, the dots' room's and the
+//       background video's edits for that preset: each group set at rest
 //       (another breakpoint's or state's value kept, unless the value is a map), each removed group or reference gone;
 //       then with the focus ring, the hover looks' keyboard twins and the press (fl_sc_focus()), the balanced
 //       headings (fl_sc_balance()) and the transitions' Brand timing (fl_sc_timing())
 function fl_sc_apply(string $component, string $handle, array $settings): array
 {
-    foreach ([FL_SC_EDITS, FL_SC_REVIEW, FL_SC_FRAMES, FL_SC_DOTS, FL_SC_OVERLAY, FL_SC_BG_ROOM] as $edits) {
+    foreach ([FL_SC_EDITS, FL_SC_REVIEW, FL_SC_FRAMES, FL_SC_DOTS, FL_SC_OVERLAY, FL_SC_DOTS_ROOM, FL_SC_BG_ROOM] as $edits) {
         foreach ($edits[$component][$handle] ?? [] as $node => $edit) {
             if ($edit === null) {
                 unset($settings['nodes'][$node]);
