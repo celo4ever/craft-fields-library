@@ -182,3 +182,15 @@ it('canonicalizes empty settings to the options\' defaults', function () {
         'nodes' => [], 'toggles' => [], 'options' => ['opens' => 'link', 'delay' => '5', 'depth' => '50', 'shows' => 'always', 'days' => '7'], 'refs' => [], 'samples' => [],
     ]);
 });
+
+it('draws the Cursor label in the type of the primary button it pairs with: the Brand\'s Body at the small size, semibold', function () {
+    // docs/specs/MOTION.md, the cursor label: a textStyle gives the label the Brand's family, which text-sm alone leaves
+    // to the site's body rule.
+    $type = static fn (array $style): array => array_intersect_key($style, array_flip(['textStyle', 'textSize', 'fontWeight']));
+    $read = static fn (string $file): array => json_decode((string) file_get_contents(dirname(__DIR__, 3) . "/src/components/{$file}"), true, 512, JSON_THROW_ON_ERROR);
+    $button = $type($read('button-style/presets/primary.json')['settings']['nodes']['button']['style']);
+
+    expect($button)->toEqual(['textStyle' => 'body-md', 'textSize' => 'text-sm', 'fontWeight' => 'semibold'])
+        ->and($type($read('section/presets/cursor-label.json')['settings']['nodes']['cursorLabel']['style']))->toEqual($button)
+        ->and($type(fl_section()->initialSettings('cursor')['nodes']['cursorLabel']['style']))->toEqual($button);
+});
