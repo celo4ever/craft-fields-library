@@ -354,15 +354,19 @@ test('the label reads 4.5:1 or more on its own background, once faded in', async
 });
 
 test('a scroll that carries the carousel from under a still pointer closes the label', async ({ page }) => {
-  const [x, y] = await aim(viewport(page, CAROUSEL));
+  // The pointer on a slide's picture within the column of the text after the carousels, so the wheel brings that text
+  // under it, not the margin beside it.
+  const view = viewport(page, CAROUSEL);
+  const text = page.locator('section', { has: page.getByRole('heading', { name: AFTER, exact: true }) }).last().locator('p').first();
+  const column = (await text.boundingBox())!;
+  const [x, y] = await aim(view, Math.max(0, Math.ceil(column.x - (await view.boundingBox())!.x)));
+  expect(x, 'the pointer within the text\'s column').toBeLessThan(column.x + column.width);
   await page.mouse.move(x, y);
   await frames(page);
   expect((await state(page)).open).toBe(true);
-  // A wheel that brings the text after the carousels under the pointer.
-  const text = page.locator('section', { has: page.getByRole('heading', { name: AFTER, exact: true }) }).last().locator('p').first();
   const box = (await text.boundingBox())!;
   await page.mouse.wheel(0, Math.round(box.y + box.height / 2 - y));
-  await expect.poll(() => page.evaluate(([px, py]) => document.elementFromPoint(px, py)?.closest('p')?.textContent?.slice(0, 20) ?? null, [x, y])).not.toBeNull();
+  await expect.poll(() => page.evaluate(([px, py]) => document.elementFromPoint(px, py)?.closest('p')?.textContent?.slice(0, 20) ?? null, [x, y]), { message: 'the text under the pointer after the wheel' }).not.toBeNull();
   await frames(page);
   expect((await state(page)).open).toBe(false);
 });
