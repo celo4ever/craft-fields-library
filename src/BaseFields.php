@@ -61,7 +61,7 @@ use yii\base\Event;
  */
 class BaseFields extends Plugin
 {
-    public string $schemaVersion = '2.27.0';
+    public string $schemaVersion = '2.28.0';
     public bool $hasCpSection = true;
     public bool $hasCpSettings = true;
 

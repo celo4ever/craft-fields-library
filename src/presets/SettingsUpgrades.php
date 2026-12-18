@@ -69,6 +69,7 @@ final class SettingsUpgrades
     public const DIVIDERS = 'dividers';
     public const ANIMATION_SLOTS = 'animation_slots';
     public const MARQUEE_LOOPS = 'marquee_loops';
+    public const CARD_LINK = 'card_link';
 
     // plugin schema => the upgrades only its migration runs, in the order the migration runs them
     public const SINCE = [
@@ -80,6 +81,7 @@ final class SettingsUpgrades
         '2.20.0' => [self::RUNNING_TEXT],
         '2.21.0' => [self::DIVIDERS],
         '2.24.0' => [self::ANIMATION_SLOTS],
+        '2.28.0' => [self::CARD_LINK],
     ];
 
     // component => removed variant => the variant it was folded into, whose nodes it has (2.14.0: Content's card)
@@ -114,6 +116,7 @@ final class SettingsUpgrades
                     self::RUNNING_TEXT => RunningTextUpgrade::upgradeSettings($component, $variant, $settings),
                     self::DIVIDERS => DividersUpgrade::upgradeSettings($component, $variant, $settings),
                     self::ANIMATION_SLOTS => AnimationSlotsUpgrade::upgradeSettings($component, $variant, $settings),
+                    self::CARD_LINK => CardLinkUpgrade::upgradeSettings($component, $variant, $settings),
                 };
                 if ($upgraded !== null) {
                     $settings = $upgraded;
