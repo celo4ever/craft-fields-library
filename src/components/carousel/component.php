@@ -103,7 +103,10 @@ return [
                     'children' => [
                         ['use' => 'heading', 'id' => 'heading'],
                         [
-                            'id' => 'wrapper', 'label' => 'Carousel', 'tag' => 'div',
+                            // The stage hangs its row of dots below itself (the controls' top-full): the Carousel's
+                            // Bottom padding holds one row of dots and its focus ring inside the block, so a Section
+                            // that follows does not cover them. The stage, not this node, places the controls.
+                            'id' => 'wrapper', 'label' => 'Carousel', 'tag' => 'div', 'initial' => ['style' => ['paddingBottom' => '9']],
                             'children' => [
                                 [
                                     // The region the runtime drives (data-fl-carousel), which places its controls.
