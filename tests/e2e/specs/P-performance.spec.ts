@@ -7,7 +7,7 @@ import { siteRoot } from '../site';
 
 // The performance budget (docs/specs/PERFORMANCE.md): each site page's server time, database queries, weight and Core
 // Web Vitals, and the editor's load, against tests/perf/budgets.json. Read-only. Chromium only: a phone's network and
-// CPU are emulated through CDP, which Firefox and WebKit do not have. Every run writes perf/report.json in its output
+// CPU are emulated through CDP, which WebKit does not have. Every run writes perf/report.json in its output
 // folder; FL_PERF_MEASURE=1 only measures, to set the budgets from. `questions()` runs `ddev mysql` in the E2E fixture
 // site the run names (site.ts).
 const here = dirname(fileURLToPath(import.meta.url));

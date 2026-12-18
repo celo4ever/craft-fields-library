@@ -103,7 +103,7 @@ test.describe('looping videos (WCAG 2.2.2)', () => {
     }
     expect(beyond.length, 'a loop beyond the runtime\'s reach').toBeGreaterThan(0);
     // Every one first: scrolling to one may bring the next within reach. A media element with no source is
-    // NETWORK_EMPTY: it has fetched nothing, in every engine (Firefox and WebKit report no media request to Playwright).
+    // NETWORK_EMPTY: it has fetched nothing, in every engine (WebKit reports no media request to Playwright).
     for (const n of beyond) {
       expect(await loop(page, n).evaluate((el: HTMLVideoElement) => [el.hasAttribute('src'), el.networkState]), LOOPS[n]).toEqual([false, HTMLMediaElement_NETWORK_EMPTY]);
     }

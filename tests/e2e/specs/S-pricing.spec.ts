@@ -57,7 +57,7 @@ test.describe('the library Pricing on the site', () => {
       await expectPressed(control, 'monthly');
       await expect(control.getByRole('button', { name: 'Monthly' })).toBeFocused();
       // WebKit's Tab reaches text fields only, as Safari does with macOS «Keyboard navigation» off: the order is measured
-      // in Chromium and Firefox, and WebKit presses the button it focuses.
+      // in Chromium, and WebKit presses the button it focuses.
       if (browserName === 'webkit') {
         await control.getByRole('button', { name: 'Yearly' }).focus();
       } else {
@@ -90,7 +90,7 @@ test.describe('the library Pricing on the site', () => {
     expect(sizes.page).toBeLessThanOrEqual(sizes.viewport);
     await area.focus();
     await expect(area).toBeFocused();
-    // Playwright's WebKit scrolls no focused element with the arrow keys: the keys are measured in Chromium and Firefox.
+    // Playwright's WebKit scrolls no focused element with the arrow keys: the keys are measured in Chromium.
     if (browserName !== 'webkit') {
       await page.keyboard.press('ArrowRight');
       await expect.poll(() => area.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);

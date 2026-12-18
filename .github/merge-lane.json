@@ -89,7 +89,7 @@
       "path": "tests/e2e/engines.json",
       "list": "crossEngine",
       "loosens": "removed",
-      "why": "a spec Firefox and WebKit no longer run, removed or edited"
+      "why": "a spec WebKit no longer runs, removed or edited"
     }
   ]
 }

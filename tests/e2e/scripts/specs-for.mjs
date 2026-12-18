@@ -150,9 +150,9 @@ function differs(a, b) {
 }
 
 // Pre:  sel is select()'s, m load()'s
-// Post: returns each selected file and its engines: Chromium every one, Firefox and WebKit the files engines.json lists
+// Post: returns each selected file and its engines: Chromium every one, WebKit the files engines.json lists
 function engines(sel, m) {
-  return [...sel.specs.keys()].sort().map((file) => ({ file, engines: ['chromium', ...(m.cross.has(file) ? ['firefox', 'webkit'] : [])] }));
+  return [...sel.specs.keys()].sort().map((file) => ({ file, engines: ['chromium', ...(m.cross.has(file) ? ['webkit'] : [])] }));
 }
 
 // Pre:  sel is select()'s, m load()'s, head a full sha
@@ -170,7 +170,7 @@ function commands(sel, m, head) {
   for (const [label, list] of [['read', files.filter((f) => !f.includes('-write-'))], ['write', files.filter((f) => f.includes('-write-'))]]) {
     if (list.length === 0) continue;
     const cross = list.filter((f) => m.cross.has(f));
-    const steps = [run(`${label}-chromium`, list, ['chromium']), ...(cross.length ? [run(`${label}-cross`, cross, ['firefox', 'webkit'])] : [])];
+    const steps = [run(`${label}-chromium`, list, ['chromium']), ...(cross.length ? [run(`${label}-cross`, cross, ['webkit'])] : [])];
     lines.push(label === 'write'
       ? `tests/e2e/scripts/db.sh snapshot && echo snapshot >>"$OUT/db.log" && { ${steps.join('; ')}; tests/e2e/scripts/db.sh restore && echo restore >>"$OUT/db.log"; }`
       : steps.join('; '));

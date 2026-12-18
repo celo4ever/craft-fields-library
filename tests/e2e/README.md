@@ -130,16 +130,17 @@ is compared, stays the pinned one. Take the checkouts to the pins with `git -C /
 
 ## The engines
 
-Chromium runs every spec, daily. Firefox and WebKit run the spec files `engines.json` lists, each with why: what a
-visitor's browser runs on the site (its pages, popups, tabs, motions, forms by keyboard, image densities) and the CP
-opened and saving in that browser. The other specs, the editor's whole matrix and the axe audits of every page and
-preset, behave the same in every engine, so they run in Chromium only.
+Chromium runs every spec, daily. WebKit runs the spec files `engines.json` lists, each with why: what a visitor's
+browser runs on the site (its pages, popups, tabs, motions, forms by keyboard, image densities) and the CP opened and
+saving in that browser. The other specs, the editor's whole matrix and the axe audits of every page and preset, behave
+the same in every engine, so they run in Chromium only. Firefox left the suite on 2026-12-18 (the owner's ruling,
+#478): in 1.12.0's and 1.13.0's five gates, every test it failed Chromium failed too.
 
 `scripts/release-suite.sh` is the release gate, about 75 minutes: the fixture site rebuilt from clean, then that
 split, the write specs between `scripts/db.sh snapshot` and `restore`, and `browser-<sha>.json` beside the test
-sites. `release-suite.sh --full` runs every spec in every engine, about three hours: the weekly run, whose failures
+sites. `release-suite.sh --full` runs every spec in both engines: the weekly run, whose failures
 go to the roadmap, and which no release waits on. A failure Playwright's own build causes, not the plugin, is listed
-with its cause in `known-failures.json`. The suite refuses a Mac on battery or in Low Power Mode (exit 75), which slow
+with its cause in `known-failures.json` (empty since Firefox left). The suite refuses a Mac on battery or in Low Power Mode (exit 75), which slow
 it enough to miss its timeouts, and writes the host's power and load at a run's start and end to `host.log` in its run
 folder; on macOS, `route -n monitor` logs the host's network messages to `network.log` there while the run lasts. Each Playwright step of the suite writes its output there too, in a folder of its own (`read-chromium/`,
 `performance/`…): its failed tests' traces, the audits' reports and the performance report, outside the site's
@@ -224,8 +225,8 @@ address added or removed, an interface's change, a default route's (`browser-<sh
 message is only counted).
 
 A navigation that fails leaves the browser's own error page, which commits up to a few tens of milliseconds after the
-`goto` rejects and interrupts a navigation sent before then: Chromium's at `chrome-error://chromewebdata/`, Firefox's
-at the URL that failed. The retry waits for that commit, and a spec that makes a navigation fail calls
+`goto` rejects and interrupts a navigation sent before then: Chromium's at `chrome-error://chromewebdata/`. The
+retry waits for that commit, and a spec that makes a navigation fail calls
 `settleFailedNavigation(page)` before its next one. WebKit commits no such page and goes on at once.
 
 ## Extending the seed
