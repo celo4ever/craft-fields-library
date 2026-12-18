@@ -27,7 +27,9 @@
 
   An <img> of an image Craft transforms takes its srcset and src (AssetView::srcset(), src()), and the sizes of its
   slot (fl.imageSizes(), SlotWidths): on each breakpoint, at most the width its node's preset values give it, 100vw
-  where they give none, never auto; its srcset ends at the first width that fills its widest slot on a 2x screen. Every
+  where they give none, never auto; its srcset ends at the first width that fills its widest slot on a 2x screen. One
+  that covers a box whose height those sizes reckon from the viewport's carries its file's ratio, data-fl-cover-ratio,
+  by which the runtime raises them where the box is taller (resources/runtime/HOOKS.md §24). Every
   <img> loads as its place in the page asks (fl.imageLoading(), docs/specs/PERFORMANCE.md): eagerly in the page's first
   content block, a global or a single component, the first image of that first block fetched first, and lazily below
   it or where its element is hidden on some breakpoint. A deferred <img> on the site carries its srcset and src as
@@ -64,6 +66,6 @@
 {%- set src = asset.src(slot.widest) -%}
 {#- Never auto: a srcset image's natural size is its candidate's, and auto makes it its laid-out width, which lets a
     flex parent of fixed height shrink it (Area's hero). -#}
-<img {{ fl.attrs(c ?? null, id ?? null, {src: deferred ? null : src, srcset: deferred ? null : srcset, sizes: srcset ? slot.sizes : null, alt: alt ?? asset.alt ?? '', width: withDims ? asset.width : null, height: withDims ? asset.height : null, loading: loading.loading, fetchpriority: loading.fetchpriority, decoding: 'async', data: deferred ? {'fl-carousel-src': src, 'fl-carousel-srcset': srcset} : {}}) }}>
+<img {{ fl.attrs(c ?? null, id ?? null, {src: deferred ? null : src, srcset: deferred ? null : srcset, sizes: srcset ? slot.sizes : null, alt: alt ?? asset.alt ?? '', width: withDims ? asset.width : null, height: withDims ? asset.height : null, loading: loading.loading, fetchpriority: loading.fetchpriority, decoding: 'async', data: (deferred ? {'fl-carousel-src': src, 'fl-carousel-srcset': srcset} : {})|merge(srcset and slot.cover ? {'fl-cover-ratio': slot.cover} : {})}) }}>
 {%- endif -%}
 {%- endif -%}

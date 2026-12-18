@@ -809,3 +809,29 @@ label** preset (the Section's `cursor` variant), placed once in Library · Popup
   - The preset places the layer (fixed at the top left, letting every click through) and fades the label (its Closed
     look).
 - Without the runtime, or without a layer on the page, nothing shows; the system cursor is never changed.
+
+## 24. sizes (a picture that covers a box taller than its sizes reckon)
+
+An `<img>`'s `sizes` is a bound of the width it is drawn at, read from its preset (`render/SlotWidths.php`,
+`docs/specs/PERFORMANCE.md` §4). A picture that covers its box (`object-fit: cover`) is drawn as wide as the box's height
+times its ratio. Where the preset gives that height as a share of the viewport's (a height in vh, a fixed box, or a box
+whose height nothing states, such as a Section's background behind its text, reckoned as the viewport's), the bound
+holds only while the box is no taller than that share. A Section of long text over a photo is taller on a phone, and
+draws the photo wider than its `sizes`.
+
+- **Owner:** the image fragment and the background fragment (`_fragments/image.twig`, `_fragments/background-video.twig`),
+  from `fl.imageSizes()`'s `cover` (`SlotWidths::of()`), on an `<img>` with a srcset.
+- **`data-fl-cover-ratio`** on that `<img>`: its file's width over its height, to 4 decimals. No other image carries it.
+- **Set by the runtime** (`resources/runtime/sizes.js`), once the page is laid out and again whenever the `<img>`'s box
+  changes size (a font, a breakpoint, a turned phone), through one ResizeObserver per document:
+  - it measures the width the picture is drawn at, the wider of its box's width and its box's height times the ratio,
+    its scale counted (`getBoundingClientRect()`);
+  - it reads the slot its `sizes` give: the length of the first entry whose media condition matches, as
+    `SlotLength::css()` writes it, a rem being 16 px as `SlotWidths` reckons it;
+  - where the drawing is wider than that slot, **`sizes`** becomes the drawing's width in whole px, so the browser,
+    which selects a srcset's file again when `sizes` changes, takes the file the drawing needs: before its one request
+    where it loads lazily, as one more file where it was already loading. Anywhere else nothing is touched, so an image
+    whose `sizes` cover its drawing loads what it did.
+  - A box of 0 (hidden on this breakpoint) and a `sizes` it cannot read are left alone. An `<img>` the page removes
+    (the editor's preview, on each server render) is no longer watched.
+- Without the runtime, or without ResizeObserver, `sizes` stays the server's.

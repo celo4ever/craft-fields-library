@@ -4,8 +4,10 @@ import { expect, test, type APIRequestContext, type Page } from '../test';
 // §4), in each engine: on a phone at 3x, two laptops at 2x and a desktop at 1x, each image's slot (the width the browser
 // takes from its `sizes`) covers the width it is drawn at, its box times its own scale (a parallax picture is drawn
 // larger than its frame), and the file it loads has the pixels that width needs at the screen's density up to 2x, unless
-// the original is narrower. Read-only: it reads the fixture site's pages, logged out, and writes nothing. Videos and
-// their posters are S-video-loop's.
+// the original is narrower. A picture covering a box taller than its `sizes` reckon has them raised by the runtime
+// (resources/runtime/HOOKS.md §24): /fixture-hand-off's band over the sample photo, below the first block, requests one
+// file of its ladder on each screen, so the raise lands before its request. Read-only: it reads the fixture site's
+// pages, logged out, and writes nothing. Videos and their posters are S-video-loop's.
 
 /** The screens, each at a usual height for its width. */
 const SCREENS = [
@@ -248,6 +250,29 @@ for (const screen of SCREENS) {
         failures.push(...(await failuresOf(page, path, screen)));
       }
       expect(failures, `images that fail on ${pages.join(', ')}`).toEqual([]);
+    });
+
+    test(`/fixture-hand-off's band over a picture, which the runtime raises below the first block, requests one file of its ladder, at ${screen.name}`, async ({ page }) => {
+      const requested: string[] = [];
+      page.on('request', (request) => requested.push(request.url()));
+      await page.goto('/fixture-hand-off');
+      await settle(page);
+      const band = page.locator('section').filter({ has: page.getByRole('heading', { name: 'A band over a picture' }) }).locator('img[data-fl-cover-ratio]');
+      await expect(band, 'the band\'s picture carries its file\'s ratio (SlotWidths::of()\'s cover)').toHaveCount(1);
+      await band.scrollIntoViewIfNeeded();
+      await band.evaluate((img: HTMLImageElement, ms) => new Promise<void>((resolve) => {
+        if (img.complete && img.naturalWidth > 0) {
+          resolve();
+          return;
+        }
+        img.addEventListener('load', () => resolve(), { once: true });
+        img.addEventListener('error', () => resolve(), { once: true });
+        setTimeout(resolve, ms);
+      }), LOAD_MS);
+      await settle(page);
+      const ladder = await band.evaluate((img: HTMLImageElement) => img.srcset.split(/,\s+/).map((candidate) => new URL(candidate.trim().split(/\s+/)[0], location.href).href));
+
+      expect(requested.filter((url) => ladder.includes(url)), `its requests among ${ladder.join(', ')}`).toHaveLength(1);
     });
   });
 }
