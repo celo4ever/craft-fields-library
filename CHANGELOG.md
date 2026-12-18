@@ -6,6 +6,7 @@
 
 ### Fixed
 - **An imported button or link over a photo or a video draws the two-tone media ring there.** A button kept its style's accent ring over the picture, which can vanish on its colours, and the style's **Focus** › **Over an image** look never applied in an import: an import draws its photos and videos as layers, which marked nothing. The importer now marks the frame that draws the photo or video its buttons sit on, when every button inside it does in every version, through a translucent overlay too; a link or a frame that opens one there draws the media ring itself. A button on a solid panel over the photo keeps its style's ring. An import built before needs `figma/plan` and `figma/build` again, which change only its `component.php` for a button, then `figma/keyboard-looks` for the presets you edited ([Give older video controls the media ring](docs/guide/figma/updating.md#give-older-video-controls-the-media-ring)).
+- **`figma-verify` checks the focus ring of the pause button on an imported image or looping video.** Any image you import can hold a video, which plays as a loop with a pause button at its bottom right. `figma-verify` drew each image as its Figma picture, so it never reached that button. It now renders the component a second time with a video in each image and loop, moves the keyboard focus through their pause buttons, and checks each one's ring as it checks the others: its look, what cuts it and whether it can be seen.
 
 ## 1.13.0 - 2026-12-18
 
