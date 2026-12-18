@@ -155,6 +155,9 @@ return [
                                     'label' => 'Menu icon',
                                     'tag' => 'span',
                                     'focusable' => true,
+                                    'initial' => [
+                                        'focusRing' => 'outside',
+                                    ],
                                     'children' => [
                                         [
                                             'id' => 'menuIcon.drawing',

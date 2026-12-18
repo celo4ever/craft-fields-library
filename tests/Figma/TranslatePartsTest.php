@@ -238,6 +238,8 @@ describe('keyboard looks (Keyboard)', function () {
             ->and($out['more']['style'])->toBe($ring('out-medium'))
             ->and($out['menu']['style'])->toBe($ring('out-medium'))
             ->and($out['tab']['style'])->toBe($ring('out-medium'))
+            // Each ring names its side, which Build declares in the package for the keyboard-looks commands to read.
+            ->and(array_map(static fn (array $node): ?string => $node['focusRing'] ?? null, $out))->toBe(['section' => null, 'card' => 'outside', 'title' => null, 'more' => 'outside', 'menu' => 'outside', 'menu.drawing' => null, 'tab' => 'outside'])
             // The component's hover has no keyboard state (DESIGN-CONTRACT), and a drawing is no control.
             ->and($out['title']['style'])->toBe(['textColor' => ['base' => 'c-ink', 'groupHover' => 'c-white']])
             ->and($out['title']['decisions'])->toBe([])
@@ -259,8 +261,11 @@ describe('keyboard looks (Keyboard)', function () {
         ], $byId);
 
         expect($out['track']['style'])->toBe(['overflowX' => ['base' => 'auto', 'lg' => 'visible']] + $ring('medium'))
+            ->and($out['track']['focusRing'])->toBe('inside')
             ->and($out['cardLink']['style'])->toBe($ring('medium'))
+            ->and($out['cardLink']['focusRing'])->toBe('inside')
             ->and($out['cta']['style'])->toBe([])
+            ->and($out['cta'])->not->toHaveKey('focusRing')
             ->and($out['cta']['stateRefs'])->toBe(['lg:itemHover' => 'uid-light', 'lg:itemFocus' => 'uid-light'])
             ->and($out['cta']['decisions'])->toBe([['breakpoint' => 'lg:itemFocus', 'group' => 'stateRefs', 'value' => 'uid-light', 'rule' => 'keyboard.twin', 'figma' => null, 'measure' => null, 'delta' => null]]);
     });
@@ -273,6 +278,7 @@ describe('keyboard looks (Keyboard)', function () {
             $structure('player', 'section', 'container', 'div', ['size' => ['base' => $box(24, 301, 342, 192.38), 'lg' => $box(154, 413, 760, 427.5)]]),
             $structure('playButton', 'player', 'container', 'div', ['play' => ['video' => 'video'], 'size' => ['base' => $box(24, 301, 342, 192.38), 'lg' => $box(154, 413, 760, 427.5)]]),
             $structure('badge', 'player', 'container', 'div', ['href' => 'link', 'size' => ['base' => $box(32, 309, 60, 24), 'lg' => $box(162, 421, 60, 24)]]),
+            $structure('edgeLink', 'player', 'container', 'div', ['href' => 'link', 'size' => ['base' => $box(24, 400, 80, 30), 'lg' => $box(154, 600, 80, 30)]]),
             $structure('row', 'section', 'container', 'div', ['size' => ['base' => $box(0, 520, 390, 80)]]),
             $structure('rowLink', 'row', 'container', 'div', ['href' => 'link', 'size' => ['base' => $box(8, 520, 100, 40)]]),
         ], null, 'id');
@@ -281,6 +287,7 @@ describe('keyboard looks (Keyboard)', function () {
             'player' => $translated('tag:div', ['borderRadius' => 'radius-10', 'overflow' => 'hidden']),
             'playButton' => $translated('tag:div', []),
             'badge' => $translated('tag:div', []),
+            'edgeLink' => $translated('tag:div', []),
             'row' => $translated('tag:div', ['overflowX' => 'hidden']),
             'rowLink' => $translated('tag:div', []),
         ], $byId);
@@ -288,8 +295,13 @@ describe('keyboard looks (Keyboard)', function () {
         expect($out['playButton']['style'])->toBe($media('medium') + ['borderRadius' => 'radius-10'])
             ->and($out['playButton']['focusRing'])->toBe('media-inside')
             ->and($out['badge']['style'])->toBe($ring('out-medium'))
+            ->and($out['badge']['focusRing'])->toBe('outside')
+            // A plain link flush with the player's left edge, which clips: its ring is drawn inside, and it says so.
+            ->and($out['edgeLink']['style'])->toBe($ring('medium'))
+            ->and($out['edgeLink']['focusRing'])->toBe('inside')
             // The row clips sideways only, and the link reaches its top edge alone.
-            ->and($out['rowLink']['style'])->toBe($ring('out-medium'));
+            ->and($out['rowLink']['style'])->toBe($ring('out-medium'))
+            ->and($out['rowLink']['focusRing'])->toBe('outside');
     });
 
     it('gives a focusable node that fills a rounded box and paints nothing the box\'s corners at rest, where they draw no pixel, so its ring follows them', function () use ($structure, $translated, $ring) {
@@ -369,7 +381,7 @@ describe('keyboard looks (Keyboard)', function () {
             ->and($out['playButton']['style'])->toBe($media('out-medium'))
             ->and(array_column($out['playButton']['decisions'], 'rule'))->toBe(array_fill(0, 5, 'keyboard.ring'))
             ->and(array_map(static fn (array $node): ?string => $node['focusRing'] ?? null, $out))->toBe([
-                'section' => null, 'player' => null, 'video' => null, 'playButton' => 'media', 'more' => null,
+                'section' => null, 'player' => null, 'video' => null, 'playButton' => 'media', 'more' => 'outside',
                 'video.video' => null, 'video.video.pause' => 'media', 'video.video.pauseIcon' => null, 'video.video.play' => 'media',
             ])
             ->and($out['more']['style'])->toBe($ring('out-medium'))
