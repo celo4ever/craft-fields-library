@@ -488,7 +488,7 @@ The `figma/render` command renders the planned package without installing it, un
 php craft fields-library/figma/render home-hero
 ```
 
-When the component has an image, or a video that plays as a loop, it renders it a second time with a video in each, so `figma-verify` can check the focus ring of their pause buttons.
+When the component has an image, a video that plays as a loop or a frame with a background image, it renders it a second time with a video in each, so `figma-verify` can check the focus ring of their pause buttons.
 
 For a button or link set, it renders each style preset `figma/styles` would build, one per style. The `--component` and `--system` options work as they do for `figma/styles`, and the `--brand` option renders under another Brand file.
 

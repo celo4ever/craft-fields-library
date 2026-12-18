@@ -843,13 +843,16 @@ final class PackageBuilder
         $open = isset($node['play']) ? 'button type="button"' : $tag;
         $inner = array_map(static fn (string $child): string => self::markup($byId[$child], $byId, $depth + 1, $scope), $node['children']);
         if (isset($node['background'])) {
-            // The background media (J6): an image or a video covering the box behind the content, decorative; a
-            // video slot's video (C17), a layer under its play control, played as its «Plays as» says, first in the
-            // box and so under its content without a stacking context of its own (placement()).
+            // The background media (J6): an image or a video covering the box behind the content, decorative, drawn by
+            // the video fragment as the library's block background is: an image through the image fragment, a video
+            // as a loop whose pause control is the box's child beside the layer, above the content in the box's
+            // stacking context; each item's video an id of its own. A video slot's video (C17), a layer under its
+            // play control, played as its «Plays as» says, first in the box and so under its content without a
+            // stacking context of its own (placement()).
             // Each is a node of its own whose values Translate gives (Translator::background(), video()).
             array_unshift($inner, $pad . "\t" . (isset($node['video'])
                 ? self::videoInclude($node, $scope, "id: '{$node['id']}.video', name: '" . self::videoKey($node) . "'", 'layer: true, dims: false')
-                : "{% include '_fl/_fragments/image.twig' with {c: c, fl: fl, meta: meta, id: '{$node['id']}.background', asset: {$scope}.{$node['background']['key']}, alt: '', dims: false} only %}"));
+                : "{% include '_fl/_fragments/video.twig' with {c: c, fl: fl, meta: meta, id: '{$node['id']}.background', name: " . self::itemId("{$node['id']}-background", $scope) . ", video: {$scope}.{$node['background']['key']}, mode: 'loop', layer: true, decorative: true, dims: false} only %}"));
         }
         if (isset($node['form'])) {
             // The form placed after the import (Modeler::formSlot()); the fragment guards its node's visibility.
@@ -871,6 +874,30 @@ final class PackageBuilder
         }
 
         return $pad . $start . ($inner === [] ? '' : "\n" . implode("\n", $inner) . "\n{$pad}") . $end;
+    }
+
+    // Pre:  $scope is markup()'s: 'p' outside a list, 'item' in one, 'item<n>' n lists deep
+    // Post: returns the Twig expression of the list item an element is in, each enclosing list's loop.index,
+    //       outermost first, joined by '-'; null outside a list
+    private static function itemKey(string $scope): ?string
+    {
+        $depth = $scope === 'p' ? 0 : max(1, (int) substr($scope, 4));
+        $keys = [];
+        for ($level = 1; $level <= $depth; $level++) {
+            $keys[] = str_repeat('loop.parent.', $depth - $level) . 'loop.index';
+        }
+
+        return $keys === [] ? null : implode(" ~ '-' ~ ", $keys);
+    }
+
+    // Pre:  $name is an element's id after 'fl-{component}-{blockId}-', with no quote; $scope as markup()
+    // Post: returns it as Twig code: in a list followed by '-' and its item's key (itemKey()), since every item
+    //       renders the element and each copy's id must be its own for the control that names it
+    private static function itemId(string $name, string $scope): string
+    {
+        $key = self::itemKey($scope);
+
+        return $key === null ? "'{$name}'" : "'{$name}-' ~ {$key}";
     }
 
     // Pre:  $slot is a video slot node, its 'video' set by build()
