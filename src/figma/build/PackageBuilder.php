@@ -411,7 +411,8 @@ final class PackageBuilder
     // Pre:  $node is a structure node; $form is the content's form slot ({in, place, id}) or null
     // Post: returns its manifest node with its children, an item (Interpret's 'item', P10) marked 'item', an element the
     //       keyboard reaches though its tag is no control's (Focusable) 'focusable', a node Translate rings its ring's
-    //       name as its initial 'focusRing' (focusRing()); the form
+    //       name as its initial 'focusRing' (focusRing()), a node that draws the picture its buttons sit on
+    //       (Translate's 'media', Keyboard) 'media'; the form
     //       slot's container holds the form node first or last, a div of no Figma layer the editor styles
     private static function manifestNode(array $node, array $byId, array $styles, ?array $form = null): array
     {
@@ -438,6 +439,11 @@ final class PackageBuilder
         // An element the keyboard reaches though its tag is no control's takes the focus look (its ring, Translate's).
         if (Focusable::declared($node) && !in_array($node['role'], ['button', 'image'], true)) {
             $out['focusable'] = true;
+        }
+        // A node under whose picture its buttons sit: fl.attrs marks it data-fl-media, so their styles' Focus over an
+        // image applies there, as under a hero carousel's slides.
+        if (($styles['nodes'][$node['id']]['media'] ?? false) === true && !in_array($node['role'], ['button', 'image'], true)) {
+            $out['media'] = true;
         }
         if (!in_array($node['role'], ['button', 'image'], true)) {
             $out += self::focusRing($styles['nodes'][$node['id']] ?? []);
