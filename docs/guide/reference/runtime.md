@@ -141,9 +141,10 @@ No markup of your own is needed. The hover animation **Text swap** compiles to t
 
 ## Cursor label
 
-- **`data-fl-cursor`** sits on a carousel's viewport whose preset gives it a **Cursor label**, with the label's name, `drag`. The plugin writes it; a template doesn't.
-- **`data-fl-cursor-layer`** sits on the page's label, a Section on a Cursor label preset in Library · Popups, and **`data-fl-cursor-label`** on its label, which carries each label's translated text as `data-fl-cursor-text-drag`.
-- While a mouse is over the viewport, and not over a text, a form field or a control in it, the runtime writes the pointer's place as **`--fl-cursor-x`** and **`--fl-cursor-y`** on the layer, at most once a frame, sets the label's text, and marks the layer and its label **`data-fl-open`**, which the label's **Closed** look reads. It shows nothing for a touch or a pen, on a device without a fine pointer that hovers, or for a visitor who asks for reduced motion, and never changes the system's pointer.
+- **`data-fl-cursor`** sits on a carousel's viewport or a card's link whose preset gives it a **Cursor label**, with the label's name, `drag` or `view`. The plugin writes it; a template doesn't.
+- **`data-fl-cursor-layer`** sits on the page's label, a Section on a Cursor label preset in Library · Popups, and **`data-fl-cursor-label`** on its label, which carries each label's translated text as `data-fl-cursor-text-drag` and `data-fl-cursor-text-view`.
+- **`data-fl-card-link`** sits on a card's link as a whole: an empty link over an Entries card, named by the card's title.
+- While a mouse is over the viewport or the card's link, and not over a text, a form field or a control in it, the runtime writes the pointer's place as **`--fl-cursor-x`** and **`--fl-cursor-y`** on the layer, at most once a frame, sets the label's text, and marks the layer and its label **`data-fl-open`**, which the label's **Closed** look reads. It shows nothing for a touch or a pen, on a device without a fine pointer that hovers, or for a visitor who asks for reduced motion, and never changes the system's pointer.
 
 ## Pictures that cover a tall box
 

@@ -1,6 +1,7 @@
 import { destroyCarousels } from '../../../runtime/carousel.js';
 import { patchedClass } from './classes';
 import {
+  CARD_LINK_ATTR,
   MIRROR_ATTR,
   NODE_ATTR,
   SERVER_ATTR,
@@ -10,6 +11,7 @@ import {
   hookedAncestor,
   isOverlay,
   nodeElements,
+  pickedAt,
   scopeOf,
   stageOf,
   tokensOf,
@@ -467,7 +469,7 @@ export function createBridge(options: BridgeOptions): Bridge {
   };
 
   const onClick = (event: MouseEvent): void => {
-    const el = hookedAncestor(event.target);
+    const el = hookedAncestor(pickedAt(event.target, event.clientX, event.clientY, doc));
     const link = elementOf(event.target)?.closest('a[href]') ?? null;
     if (link !== null) {
       event.preventDefault();
@@ -489,11 +491,38 @@ export function createBridge(options: BridgeOptions): Bridge {
   };
 
   const onOver = (event: MouseEvent): void => {
-    const el = topLevelHookedAncestor(event.target);
+    const el = topLevelHookedAncestor(pickedAt(event.target, event.clientX, event.clientY, doc));
     const id = el === null ? null : el.getAttribute(NODE_ATTR);
     if (id !== hoverId) {
       hoverId = id;
       post({ type: 'hover', nodeId: id });
+    }
+  };
+
+  // Over a card's link as a whole the pointer stays on one element as it moves from the card's picture to its title, so
+  // no mouseover fires: a move there picks again, at most once a frame, from the frame's last move; onOver() posts only
+  // when the picked node changes.
+  let cardMove: MouseEvent | null = null;
+  const pickCardMove = (): void => {
+    const event = cardMove;
+    cardMove = null;
+    if (event !== null && !disposed) {
+      onOver(event);
+    }
+  };
+  const onCardMove = (event: MouseEvent): void => {
+    if ((elementOf(event.target)?.closest(`[${CARD_LINK_ATTR}]`) ?? null) === null) {
+      return;
+    }
+    const pending = cardMove !== null;
+    cardMove = event;
+    if (pending) {
+      return;
+    }
+    if (typeof win.requestAnimationFrame === 'function') {
+      win.requestAnimationFrame(pickCardMove);
+    } else {
+      win.setTimeout(pickCardMove, 16);
     }
   };
 
@@ -543,6 +572,7 @@ export function createBridge(options: BridgeOptions): Bridge {
   doc.addEventListener('click', onClick, true);
   doc.addEventListener('submit', onSubmit, true);
   doc.addEventListener('mouseover', onOver);
+  doc.addEventListener('mousemove', onCardMove, { passive: true });
   doc.addEventListener('mouseout', onLeave);
   doc.addEventListener('load', onChange, true);
   doc.addEventListener('transitionend', onChange, true);
@@ -578,6 +608,7 @@ export function createBridge(options: BridgeOptions): Bridge {
       doc.removeEventListener('click', onClick, true);
       doc.removeEventListener('submit', onSubmit, true);
       doc.removeEventListener('mouseover', onOver);
+      doc.removeEventListener('mousemove', onCardMove);
       doc.removeEventListener('mouseout', onLeave);
       doc.removeEventListener('load', onChange, true);
       doc.removeEventListener('transitionend', onChange, true);

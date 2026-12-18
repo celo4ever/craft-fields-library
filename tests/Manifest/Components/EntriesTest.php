@@ -55,7 +55,8 @@ it('has the variant trees: ids, tags, parents and hidden nodes', function () {
         'date' => ['time', 'meta', false, null],
         'title' => ['h3', 'body', false, null],
     ];
-    $button = ['button' => ['a', 'item', false, 'button']];
+    // A card's link as a whole (docs/specs/CARD-LINK.md): the card's last element, hidden in a new preset.
+    $button = ['button' => ['a', 'item', false, 'button'], 'link' => ['a', 'item', true, null]];
     $loadMore = ['loadMoreRow' => ['div', 'section', true, null], 'loadMore' => ['a', 'loadMoreRow', false, 'button']];
     $portfolio = $grid;
     unset($portfolio['date']);
@@ -71,6 +72,7 @@ it('has the variant trees: ids, tags, parents and hidden nodes', function () {
             'featuredButton' => ['a', 'featuredContent', false, 'button'],
             'featuredImageCol' => ['div', 'featuredWrapper', false, null],
             'featuredImage' => ['img', 'featuredImageCol', false, 'image'],
+            'featuredLink' => ['a', 'featuredWrapper', true, null],
         ] + $grid + $button + ['sectionCta' => ['div', 'section', true, null], 'sectionCtaButton' => ['a', 'sectionCta', false, 'button']]);
 });
 
@@ -86,13 +88,20 @@ it('styles every button, the link row\'s included, with the button profile, a st
         ->and(fl_entries()->node('featured', 'loadMoreRow'))->toBeNull();
 });
 
-it('declares no toggle, and starts a new preset with the chip icon at its size, each card a column that clips and its body filling it, the link row hidden at its margin and alignment, and the section CTA hidden with its pill and the focus ring of a button with no style preset in featured (P8)', function () {
+it('declares no toggle, and starts a new preset with the chip icon at its size, each card a positioned column that clips and its body filling it, its link over it hidden, the link row hidden at its margin and alignment, and the section CTA hidden with its pill and the focus ring of a button with no style preset in featured (P8)', function () {
     $icon = ['heading.chipIcon' => ['style' => ['imageWidth' => '3.5', 'imageHeight' => '3.5']]];
     // P15: a card's button and a link button are the inline flex rows their templates drew, a card the column that
-    // clips its image, its body the part that fills it, so its button sits at its foot.
+    // clips its image, its body the part that fills it, so its button sits at its foot. A card is positioned, so its link
+    // as a whole lies over it alone: laid over it, its corners the card's, the two-tone ring inside its edge, hidden.
     $row = ['containerDisplay' => 'inline', 'alignItems' => 'center'];
-    $card = ['item' => ['style' => ['overflow' => 'hidden', 'containerDisplay' => 'flex', 'flexDirection' => 'column']], 'body' => ['style' => ['flexGrow' => 'fill']]];
-    $button = ['button' => ['style' => $row + ['alignSelf' => 'left']]];
+    $card = ['item' => ['style' => ['overflow' => 'hidden', 'position' => 'relative', 'containerDisplay' => 'flex', 'flexDirection' => 'column']], 'body' => ['style' => ['flexGrow' => 'fill']]];
+    $link = ['style' => [
+        'position' => 'absolute', 'insetAll' => '0', 'borderRadius' => 'inherit',
+        'outlineWidth' => ['focus' => 'medium'], 'outlineInset' => ['focus' => 'medium'], 'outlineColor' => ['focus' => 'black'],
+        'boxShadow' => ['focus' => 'inset_0px_0px_0px_4px_#ffffff'], 'outlineStyle' => ['focus' => 'solid'],
+        'visibility' => 'hidden',
+    ]];
+    $button = ['button' => ['style' => $row + ['alignSelf' => 'left']], 'link' => $link];
     $loadMore = ['loadMoreRow' => ['style' => ['textAlign' => 'center', 'marginTop' => '10', 'visibility' => 'hidden']], 'loadMore' => ['style' => $row]];
     $pill = ['textStyle' => 'body-md', 'textSize' => 'text-sm', 'fontWeight' => 'semibold', 'textColor' => 'white', 'bgColor' => 'primary-500', 'paddingY' => '3', 'paddingX' => '8', ...$row, 'borderRadius' => 'full', ...fl_mf_ring()];
     // Portfolio lays its meta and title over the image.
@@ -107,9 +116,10 @@ it('declares no toggle, and starts a new preset with the chip icon at its size, 
         ->and(fl_entries()->initialSettings('cards'))->toBe(['nodes' => $icon + $card + $button + $loadMore])
         ->and(fl_entries()->initialSettings('portfolio'))->toBe(['nodes' => $icon + $overlay + $button + $loadMore])
         ->and(fl_entries()->initialSettings('featured'))->toBe(['nodes' => $icon + [
-            'featuredWrapper' => ['style' => ['overflow' => 'hidden']],
+            'featuredWrapper' => ['style' => ['overflow' => 'hidden', 'position' => 'relative']],
             'featuredButton' => ['style' => $row + ['alignSelf' => 'left']],
             'featuredImageCol' => ['style' => ['position' => 'relative']],
+            'featuredLink' => $link,
         ] + $card + $button + ['sectionCta' => ['style' => ['visibility' => 'hidden']], 'sectionCtaButton' => ['style' => $pill]]]);
 });
 

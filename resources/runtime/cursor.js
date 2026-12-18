@@ -1,5 +1,6 @@
 // The cursor label (HOOKS.md §23, docs/specs/MOTION.md): while a mouse is over an element a preset gives a Cursor label
-// (data-fl-cursor, the label's name), and not over a text, a form field or a control inside it, the page's cursor layer
+// (data-fl-cursor, the label's name: drag on a carousel's viewport, view on a card's link as a whole), and not over a
+// text, a form field or a control inside it, the page's cursor layer
 // (data-fl-cursor-layer, a Section on a Cursor label preset) shows that label by the pointer. The runtime writes the
 // pointer's place (--fl-cursor-x and --fl-cursor-y) at most once a frame, the label's text that the layer carries
 // translated (data-fl-cursor-text-<name>), and data-fl-open on the layer and its label, which the label's preset fades
@@ -18,7 +19,8 @@ const FINE = '(hover: hover) and (pointer: fine)';
 const REDUCED = '(prefers-reduced-motion: reduce)';
 const NAME = /^[a-z]+$/;
 
-// A text, a form field or a control says what it is itself; the label stays away from it.
+// A text, a form field or a control says what it is itself; the label stays away from it inside the hook. The hook
+// itself is never quiet: a card's link as a whole (docs/specs/CARD-LINK.md) is the control whose click the label names.
 const QUIET = 'p, h1, h2, h3, h4, h5, h6, li, blockquote, figcaption, label, input, select, textarea, button, a, [contenteditable]:not([contenteditable="false"])';
 
 /**
@@ -33,7 +35,7 @@ const QUIET = 'p, h1, h2, h3, h4, h5, h6, li, blockquote, figcaption, label, inp
 /**
  * @pre target is null or an event's target.
  * @post Returns the name of the label to show over target: its hook's data-fl-cursor when that is a name and target is no
- *       text, form field or control inside the hook; null otherwise.
+ *       text, form field or control inside the hook, the hook itself not counted; null otherwise.
  * @param {EventTarget | null} target
  * @returns {string | null}
  */
@@ -43,7 +45,7 @@ export function labelAt(target) {
     return null;
   }
   const quiet = closestTo(target, QUIET);
-  if (quiet !== null && hook.contains(quiet)) {
+  if (quiet !== null && quiet !== hook && hook.contains(quiet)) {
     return null;
   }
   const name = hook.getAttribute('data-fl-cursor') ?? '';

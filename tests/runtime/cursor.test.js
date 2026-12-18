@@ -5,9 +5,9 @@ import { init } from '../../resources/runtime/index.js';
 import { bindCursor, labelAt } from '../../resources/runtime/cursor.js';
 import { $, mount, reset } from './fixtures.js';
 
-// The cursor label (HOOKS.md §23, docs/specs/MOTION.md): while a mouse is over a carousel's viewport a preset gives a
-// Cursor label, the page's cursor layer shows that label by the pointer. Frames are held and run by hand, so a test sees
-// how many the runtime asks for.
+// The cursor label (HOOKS.md §23, docs/specs/MOTION.md): while a mouse is over a carousel's viewport or a card's link as a
+// whole a preset gives a Cursor label, the page's cursor layer shows that label by the pointer. Frames are held and run
+// by hand, so a test sees how many the runtime asks for.
 
 /** @type {FrameRequestCallback[]} */
 let frames = [];
@@ -52,6 +52,23 @@ function device({ fine = true, reduce = false } = {}) {
 function page({ name = 'drag', layer = true, pinned = false } = {}) {
   mount(`<div id="viewport" class="fl-cursor-drag" data-fl-cursor="${name}"><div id="slide"><img id="picture" alt=""><p id="caption">Lake house</p><button id="next" type="button">Next slide</button><input id="field"></div></div><p id="outside">Text</p>`
     + (layer ? `<div id="layer" aria-hidden="true" data-fl-cursor-layer${pinned ? ' data-fl-pinned="cursor"' : ''}><span id="label" data-fl-cursor-label data-fl-cursor-text-drag="Arrastrar">Drag</span></div>` : ''));
+  init();
+  flush();
+}
+
+/**
+ * @pre none.
+ * @post The page holds a card linked as a whole (docs/specs/CARD-LINK.md): its picture, title and a Read more link
+ *       raised above its link, which is its last child with the View label, and a credit link inside a carousel
+ *       viewport with the Drag label; then a cursor layer carrying both labels' texts translated. init has run and the
+ *       frames it asked for with it.
+ * @returns {void}
+ */
+function cardPage() {
+  mount('<article id="card"><img id="cardPicture" alt=""><h3 id="cardTitle">Lake house</h3><a id="more" href="/lake">Read more</a>'
+    + '<a id="cover" class="fl-cursor-view" href="/lake" aria-labelledby="cardTitle" data-fl-card-link data-fl-cursor="view"></a></article>'
+    + '<div id="viewport" class="fl-cursor-drag" data-fl-cursor="drag"><div id="slide"><a id="credit" href="/credit">Photo</a></div></div>'
+    + '<div id="layer" aria-hidden="true" data-fl-cursor-layer><span id="label" data-fl-cursor-label data-fl-cursor-text-drag="Arrastrar" data-fl-cursor-text-view="Ver">Drag</span></div>');
   init();
   flush();
 }
@@ -190,6 +207,18 @@ describe('a cursor label (HOOKS.md §23)', () => {
     move($('#picture'), 10, 10);
     expect(() => flush()).not.toThrow();
   });
+
+  it('shows View by a mouse over a card\'s link as a whole, and nothing over a control raised above it', () => {
+    cardPage();
+    move($('#cover'), 10, 10);
+    flush();
+    expect(shown()).toBe(true);
+    expect(label().textContent).toBe('Ver');
+
+    move($('#more'), 12, 12);
+    flush();
+    expect(shown()).toBe(false);
+  });
 });
 
 describe('labelAt', () => {
@@ -206,5 +235,13 @@ describe('labelAt', () => {
   it('names nothing for a hook whose name is no label name', () => {
     page({ name: 'Drag me' });
     expect(labelAt($('#picture'))).toBeNull();
+  });
+
+  it('names the label of a hook that is itself a link, while a link inside a hook stays quiet', () => {
+    cardPage();
+    expect(labelAt($('#cover'))).toBe('view');
+    expect(labelAt($('#more'))).toBeNull();
+    expect(labelAt($('#slide'))).toBe('drag');
+    expect(labelAt($('#credit'))).toBeNull();
   });
 });
