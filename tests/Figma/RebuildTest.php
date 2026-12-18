@@ -244,6 +244,33 @@ it('counts a new preset file as a preset to install, as it counts a changed one,
         ->and([...ImportSteps::installable(), ...ImportSteps::frontEnd()])->toBe(ImportSteps::install());
 });
 
+it('keeps which build each node came in: a node the earlier lock lacks comes in at the next settings version, and an unchanged rebuild writes the same bytes', function () {
+    [$rebuild, $root] = fl_rb_site();
+    $dir = "{$root}/packages/area-footer";
+    $lock = json_decode((string) file_get_contents("{$dir}/figma.lock.json"), true);
+
+    expect($lock)->not->toHaveKey('version')
+        ->and($lock)->not->toHaveKey('since')
+        ->and((string) file_get_contents("{$dir}/component.php"))->toContain("'settingsVersion' => 1,");
+
+    // The build before lacked one node, which the design has gained since.
+    $node = (string) array_key_last($lock['nodes']);
+    unset($lock['nodes'][$node]);
+    file_put_contents("{$dir}/figma.lock.json", json_encode($lock));
+    $grown = $rebuild->build('area-footer');
+    $after = json_decode((string) file_get_contents("{$dir}/figma.lock.json"), true);
+
+    expect([$grown['added'], $grown['settingsVersion']])->toBe([[$node], 2])
+        ->and([$after['version'], $after['since']])->toBe([2, [$node => 2]])
+        ->and($grown['files']['component.php'])->toBe('changed')
+        ->and((string) file_get_contents("{$dir}/component.php"))->toContain("'settingsVersion' => 2,");
+
+    $again = $rebuild->build('area-footer');
+
+    expect([$again['added'], $again['settingsVersion']])->toBe([[], 2])
+        ->and(array_values(array_unique($again['files'])))->toBe(['unchanged']);
+});
+
 it('keeps a preset whose style option is renamed in Figma: its file and uid, its new name, and the names it had in the lock', function () {
     [$rebuild, $root, $workspace] = fl_rb_header();
     $preset = static fn (string $file): array => json_decode((string) file_get_contents("{$root}/packages/home-header/presets/{$file}"), true);

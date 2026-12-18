@@ -197,7 +197,7 @@ If you want a single preset, pass its uid with the `--uid` option. Without eithe
 
 ### `presets/install`
 
-The `presets/install` command installs every component's preset files that are missing: the plugin's, your own components' and your imports'. It updates the ones nobody has changed, whose stored hash still matches the file's, and skips the ones you've modified. A modified one whose settings are already what the new version ships is adopted instead: it stays as it is and is recorded as unchanged, so later updates reach it again. Its log names each preset it skips or adopts, with its reason. Run it after a plugin update:
+The `presets/install` command installs every component's preset files that are missing: the plugin's, your own components' and your imports'. It updates the ones nobody has changed, whose stored hash still matches the file's, and skips the ones you've modified. A modified one whose settings are already what the new version ships is adopted instead: it stays as it is and is recorded as unchanged, so later updates reach it again. A modified preset of an import whose new build added a part takes that part's look from its file and keeps everything else (`complete`); one you duplicated in the Control Panel has no file to take it from and is only listed (`incomplete`, [Import a changed design](../figma/updating.md#what-a-new-import-keeps)). Its log names each preset it skips, adopts or completes, with its reason. Run it after a plugin update:
 
 ```bash
 php craft fields-library/presets/install

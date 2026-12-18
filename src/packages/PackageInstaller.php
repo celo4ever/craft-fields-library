@@ -4,6 +4,7 @@ namespace celo4ever\fieldslibrary\packages;
 
 use Craft;
 use celo4ever\fieldslibrary\BaseFields;
+use celo4ever\fieldslibrary\presets\ImportNewParts;
 use celo4ever\fieldslibrary\presets\InstallPlanner;
 use celo4ever\fieldslibrary\presets\PresetManager;
 use celo4ever\fieldslibrary\presets\WriteResult;
@@ -76,7 +77,8 @@ final class PackageInstaller
     // Pre:  the package $handle exists; Project Config is read-only and applied; $missing are the objects of its content
     //       model the site lacks (ContentModelApplier::missing())
     // Post: writes no Project Config: returns false, logging STOP, when the YAML lacks one of the package's objects;
-    //       else logs a WARNING per shipped preset the YAML lacks or holds otherwise (each renders as the YAML has it),
+    //       else logs a WARNING per shipped preset the YAML lacks or holds otherwise, a part a rebuild added included (each
+    //       renders as the YAML has it),
     //       installs the sample images (database rows) and returns what that returns
     public static function installed(string $handle, array $missing, \Closure $log): bool
     {
@@ -86,7 +88,7 @@ final class PackageInstaller
             return false;
         }
         foreach (BaseFields::presetsService()->installComponent($handle, true)->items() as $item) {
-            if (in_array($item['action'] ?? null, [InstallPlanner::ADD, InstallPlanner::UPDATE], true)) {
+            if (in_array($item['action'] ?? null, [InstallPlanner::ADD, InstallPlanner::UPDATE, ImportNewParts::COMPLETE], true)) {
                 $log("WARNING: the preset {$handle}/{$item['handle']} differs from config/project, which production keeps: deploy config/project from the environment that built this package.");
             }
         }

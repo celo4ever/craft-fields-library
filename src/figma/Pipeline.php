@@ -138,8 +138,9 @@ final class Pipeline
     // Post: returns relative path => contents of the component package (PackageBuilder), with the sample
     //       image of every image node whose fill Extract kept (SampleImages) and every icon's drawing (Icons); throws \InvalidArgumentException when
     //       a document is missing, or when the plan was not translated (contract.foundations), since a package needs
-    //       every node's style. $earlier are the names the package's presets had before (PackageBuilder::build())
-    public static function package(Workspace $workspace, array $earlier = []): array
+    //       every node's style. $earlier are the names the package's presets had before, $before the lock of the build
+    //       before (PackageBuilder::build())
+    public static function package(Workspace $workspace, array $earlier = [], ?array $before = null): array
     {
         $structure = Artifact::read($workspace->path(Workspace::STRUCTURE), Interpreter::SCHEMA);
         $snapshot = Artifact::read($workspace->path(Workspace::SNAPSHOT), SnapshotBuilder::SCHEMA);
@@ -159,6 +160,7 @@ final class Pipeline
             SampleImages::of($structure, $snapshot, $read),
             Icons::of($structure, $snapshot, $read),
             $earlier,
+            $before,
         );
     }
 

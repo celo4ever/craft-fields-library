@@ -334,7 +334,7 @@ A site copy of a shared fragment (`_fl/_fragments`) is an override too. The find
 **`install()`** installs the shipped defaults from `src/components/*/presets/*.json`, idempotently by uid:
 - missing: add it with `source=default` and `shippedHash`;
 - present and unmodified (current hash == shippedHash): update it;
-- present and modified: skip it and report.
+- present and modified: skip it and report. For an import's preset, the parts its rebuilds added since it was saved still reach it: each node of the lock's `since` above its `settingsVersion` that its settings lack takes its file's values, and nothing else changes (`presets\ImportNewParts`, the item `complete`; docs/figma/CONTRACTS.md, «The migration»).
 
 **API** (`ApiController`, CP JSON, permission `accessPlugin-fields-library`; its `cpUrlRules()` static returns the route array that the orchestrator merges):
 
