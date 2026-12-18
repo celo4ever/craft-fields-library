@@ -75,7 +75,7 @@ it('offers the slide alignment and the rotation delay as options, centred every 
     ]);
 });
 
-it('owns the carousel toggles by the slider wrapper, which holds the carousel root, and starts as the carousels looked: a carousel of 2.11.0 through the 2.12.0 and 2.19.0 upgrades, its controls with the media ring of 1.12.0', function () {
+it('owns the carousel toggles by the slider wrapper, which holds the carousel root, and starts as the carousels looked: a carousel of 2.11.0 through the 2.12.0 and 2.19.0 upgrades, its controls with the media ring of 1.12.0 and the room for its row of dots below its slides', function () {
     $controls = CarouselControlsUpgrade::upgradeSettings('carousel', ['nodes' => [], 'toggles' => ['dots' => true, 'arrows' => true]]);
     $looked = TemplateLooksUpgrade::upgradeSettings('carousel', 'default', ['nodes' => ['heading.chipIcon' => ['style' => ['imageWidth' => '3.5', 'imageHeight' => '3.5']]] + $controls['nodes']]);
     // A new carousel's controls start with a focus ring since 1.10.0, the media ring since 1.12.0, where an upgraded one
@@ -89,6 +89,8 @@ it('owns the carousel toggles by the slider wrapper, which holds the carousel ro
     // A new carousel's row of dots lets a click through since 1.12.0, its dots still targets.
     $looked['nodes']['controls.dots']['style']['pointerEvents'] = 'none';
     $looked['nodes']['controls.dotButton']['style']['pointerEvents'] = 'auto';
+    // A new carousel's Carousel holds its row of dots and their ring below the slides (docs/specs/CAROUSEL.md).
+    $looked['nodes']['wrapper']['style']['paddingBottom'] = '9';
 
     expect(fl_carousel()->node('default', 'wrapper'))->toMatchArray(['tag' => 'div', 'parent' => 'section'])
         ->and(array_unique(array_merge(...array_column(fl_carousel()->toggles(), 'node'))))->toBe(['wrapper'])
