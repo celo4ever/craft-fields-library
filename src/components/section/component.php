@@ -202,7 +202,7 @@ return [
                             'id' => 'cursorLabel', 'label' => 'Label', 'tag' => 'span', 'profile' => 'tag:span',
                             'initial' => ['style' => [
                                 'containerDisplay' => 'block', 'marginLeft' => '3', 'marginTop' => '3', 'paddingX' => '3.5', 'paddingY' => '1.5',
-                                'bgColor' => 'primary-500', 'textColor' => 'white', 'borderRadius' => 'full', 'textSize' => 'text-sm', 'fontWeight' => 'semibold',
+                                'bgColor' => 'primary-500', 'textColor' => 'white', 'borderRadius' => 'full', 'textStyle' => 'body-md', 'textSize' => 'text-sm', 'fontWeight' => 'semibold',
                                 'textWrap' => 'nowrap', 'opacity' => ['closed' => '0'], 'transition' => 'auto', 'transitionDuration' => 'fast', 'transitionEase' => 'brand-out',
                             ]],
                         ],

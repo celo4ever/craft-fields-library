@@ -27,6 +27,7 @@
                     "bgColor": "primary-500",
                     "textColor": "white",
                     "borderRadius": "full",
+                    "textStyle": "body-md",
                     "textSize": "text-sm",
                     "fontWeight": "semibold",
                     "textWrap": "nowrap",
