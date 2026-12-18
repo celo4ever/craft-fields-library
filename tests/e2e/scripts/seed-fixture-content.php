@@ -815,7 +815,9 @@ echo "fixtureHandOff entry saved.\n";
 // === /fixture-cursor (S-cursor; docs/specs/MOTION.md, resources/runtime/HOOKS.md §23): a Carousel on a fixture preset
 // made from Standard and a Hero carousel on one made from its default, each viewport given Cursor label › Drag, between
 // two Sections of text, and the page's own Section on the shipped Cursor label preset, its layer. The Hero carousel's
-// heading and button lie over its slides, outside its viewport; the Carousel's arrows and dots over its own. The text
+// heading and button lie over its slides, outside its viewport; the Carousel's arrows and dots over its own. The
+// Carousel's Section is the shipped Slant band, whose bottom padding holds the dots row: Standard hangs that row below
+// the carousel, and on a Section with no bottom padding it would lie in the next Section, which covers it. The text
 // after them is long enough that a wheel carries the Carousel away from a still pointer at 1280 × 800 ===
 $cursorPreset = static function (string $component, string $from, string $handle, string $name) use ($presets): string {
     $existing = $presets->getByHandle($component, $handle);
@@ -835,8 +837,9 @@ $cursorPreset = static function (string $component, string $from, string $handle
 };
 $cursorCarousel = $cursorPreset('carousel', 'standard', 'fixture-cursor-carousel', 'Fixture: Cursor carousel');
 $cursorHero = $cursorPreset('hero-carousel', $presets->defaultFor('hero-carousel')->handle, 'fixture-cursor-hero', 'Fixture: Cursor hero');
-$cursorModule = static fn (string $type, array $fields): array => ['type' => 'fl_section_module', 'enabled' => true, 'fields' => [
-    'fl_section_dropdown' => $sectionPreset,
+$cursorBand = $presets->getByHandle('section', 'band-slant')->uid;
+$cursorModule = static fn (string $type, array $fields, string $section): array => ['type' => 'fl_section_module', 'enabled' => true, 'fields' => [
+    'fl_section_dropdown' => $section,
     'fl_modules_engine' => ['sortOrder' => ['module'], 'entries' => ['module' => ['type' => $type, 'enabled' => true, 'fields' => $fields]]],
 ]];
 // The shipped Cursor label preset is this version's, and the seed installs the version's shipped presets after the
@@ -855,7 +858,7 @@ $cursorPage->setFieldValue('fl_sections_engine', ['sortOrder' => ['intro', 'caro
         // Written out: the pages loop above takes $title for each page's title.
         'fl_section_titles' => ['fields' => ['fl_title_field' => $inline('Drag the gallery')]],
         'fl_image_multiple' => array_map(static fn (Asset $a): int => $a->id, $images),
-    ]),
+    ], $cursorBand),
     'hero' => $cursorModule('fl_hero_carousel_module', [
         'fl_hero_carousel_style' => $cursorHero,
         'fl_titles' => ['fields' => [
@@ -865,7 +868,7 @@ $cursorPage->setFieldValue('fl_sections_engine', ['sortOrder' => ['intro', 'caro
             ]]]],
         ]],
         'fl_image_multiple' => array_map(static fn (Asset $a): int => $a->id, $images),
-    ]),
+    ], $sectionPreset),
     'outro' => $introSection('After the carousels', str_repeat($long, 4)),
     'cursor' => ['type' => 'fl_section_module', 'enabled' => true, 'fields' => [
         'fl_section_dropdown' => $cursorLabel->uid,
