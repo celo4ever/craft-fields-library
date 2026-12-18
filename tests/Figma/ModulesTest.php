@@ -1849,7 +1849,7 @@ describe('fields by declaration (D11, J5)', function () use ($text) {
             ->and(array_column($content['contentModel']['lists'][0]['fields'], 'kit', 'handle'))->toBe(['logo' => 'switch', 'logo2' => 'image', 'label' => 'text'])
             ->and($row['placeholder'])->toBe([['logo2' => true, 'label' => 'Tile 1'], ['logo2' => true, 'label' => 'Tile 2']])
             ->and($files['templates/default.twig'])->toContain("{% if c.visible('image') and p.image2 %}{% include '_fl/_fragments/image.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'image', asset: p.image} only %}")
-            ->and($files['templates/default.twig'])->toContain("{% if c.visible('logo') and item.logo2 %}{% include '_fl/_fragments/image.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'logo', asset: item.logo} only %}")
+            ->and($files['templates/default.twig'])->toContain("{% if c.visible('logo') and item.logo2 %}{% include '_fl/_fragments/image.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'logo', key: loop.index, asset: item.logo} only %}")
             ->and(array_map(static fn (array $p): string => $p['source'], $definition->props()))->toBe(['image2' => 'image', 'image' => 'image2', 'row2' => 'fl_card_row', 'row2.logo2' => 'logo', 'row2.logo' => 'logo2', 'row2.label' => 'label']);
     });
 
@@ -3931,6 +3931,25 @@ describe('lists inside lists (I4a part 2)', function () use ($text) {
 
         expect($files['templates/default.twig'])->toContain("name: 'feature-background-' ~ loop.parent.loop.index ~ '-' ~ loop.index, video: item2.feature,")
             ->and(array_map(static fn (string $id): string => (string) preg_replace('#^.*-feature-background-#', '', $id), $ids))->toBe(['1-1', '1-2', '2-1', '2-2', '2-3'])
+            ->and($controls)->toBe($ids);
+    });
+
+    it('gives the video of each item\'s image, in a list inside a list, an id of its own, which its pause control names', function () use ($text, $components) {
+        $art = ['type' => 'IMAGE', 'imageRef' => 'r1', 'scaleMode' => 'FILL'];
+        $plan = static fn (string $name, string $title, array $features) => fl_fg_node('INSTANCE', $name, ['componentId' => 'c:plan', 'layoutMode' => 'VERTICAL'], [
+            $text('Title', $title, 20),
+            ...array_map(static fn (int $i, string $feature) => fl_fg_node('INSTANCE', 'Feature ' . ($i + 1), ['componentId' => 'c:feature', 'layoutMode' => 'HORIZONTAL'], [fl_fg_node('RECTANGLE', 'Photo', ['fills' => [$art]], [], [0, 0, 64, 64]), $text('Label', $feature)]), array_keys($features), $features),
+        ]);
+        $tree = fl_fg_node('FRAME', 'Pricing', ['layoutMode' => 'HORIZONTAL'], [$text('Heading', 'Prices', 30), $plan('Plan 1', 'Basic', ['One page', 'Email']), $plan('Plan 2', 'Pro', ['Ten pages', 'Email', 'Phone'])]);
+        $structure = fl_fg_structure($tree, [], $components);
+        $files = PackageBuilder::build($structure, fl_fg_translator()->translate($structure), (new Modeler())->model($structure), 'x');
+        $dom = fl_rd_dom(fl_fg_preview('test', $files, [SampleAssets::uid('test', 'photo') => AssetView::fromElement(new FakeAsset('/uploads/loop.mp4', null, null, 1920, 1080, 'video', 'video/mp4'))]));
+        $ids = array_map(static fn (DOMElement $video): string => $video->getAttribute('id'), iterator_to_array($dom->query('//video[@data-fl-node="photo.video"]')));
+        $controls = array_map(static fn (DOMElement $pause): string => $pause->getAttribute('aria-controls'), iterator_to_array($dom->query('//button[@data-fl-node="photo.video.pause"]')));
+
+        // Every item renders the image, so the item's key keeps each video's id, and its pause control's, its own.
+        expect($files['templates/default.twig'])->toContain("id: 'photo', key: loop.parent.loop.index ~ '-' ~ loop.index, asset: item2.photo}")
+            ->and(array_map(static fn (string $id): string => (string) preg_replace('#^.*-photo-#', '', $id), $ids))->toBe(['1-1', '1-2', '2-1', '2-2', '2-3'])
             ->and($controls)->toBe($ids);
     });
 });
