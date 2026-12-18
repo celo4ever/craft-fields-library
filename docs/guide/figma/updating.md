@@ -131,6 +131,8 @@ php craft db/backup
 php craft fields-library/figma/keyboard-looks
 ```
 
+A button or a link on a photo or a video gets the media ring the same way, from this version on: the import marks the frame that draws the photo, where a button's style draws its **Focus** › **Over an image** look. An import built before doesn't, so build it again with the two commands above and install what the build lists. Only its `component.php` changes for a button. Then run `figma/keyboard-looks` for the presets you edited, as above, which gives a link there the media ring.
+
 ### Read the content model's diff first
 
 Before you run `craft up` for a new migration, look at what changed in the fields:

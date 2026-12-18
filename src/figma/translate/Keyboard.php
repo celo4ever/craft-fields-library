@@ -21,9 +21,13 @@ use celo4ever\fieldslibrary\helpers\Contrast;
  * - inside: within or on a scroller, or reaching an edge of a box that clips, either of which would cut a ring drawn
  *   outside it, or a dialog;
  * - styled: a button a style preset dresses, whose ring is the preset's;
- * - media: a control over a video (C17) no style preset dresses: the play control the design draws over its slot, and
- *   the pause and play controls a video's parts draw on it, a part whose owner is a video slot or an image. It draws
- *   the two-tone media ring (Registry::MEDIA_RING), since no single ink reads on every pixel of a video;
+ * - media: a control over a video (C17) or a picture no style preset dresses: the play control the design draws over
+ *   its slot, the pause and play controls a video's parts draw on it, a part whose owner is a video slot or an image,
+ *   and a focusable whose ring sits on a picture (over()). It draws the two-tone media ring (Registry::MEDIA_RING),
+ *   since no single ink reads on every pixel of a photo or a video;
+ * - pictured: the node that draws the picture the buttons inside it sit on, every one of them (over()). It records
+ *   'media' for Build, which declares it in its manifest node, so fl.attrs marks its element data-fl-media and each
+ *   button's style draws its ring there under Focus over an image (mediaFocus), the media ring a style's root takes;
  * - corners: the radius of the rounded box a focusable node fills, where at rest it draws no pixel (corners()), so the
  *   ring follows the box's corners.
  * Each node it rings records that ring as its 'focusRing' for Build: its side, 'outside' or 'inside'
@@ -47,11 +51,12 @@ final class Keyboard
     //       named '<node>.<part>' after its owner; $byId is the structure's nodes by id
     // Post: returns $nodes with each node's keyboard looks in its style and stateRefs, and each value added as a
     //       decision after its others ({breakpoint: the state key, group, value, rule}); each node it rings also names
-    //       that ring, 'focusRing': 'outside' or 'inside' as its ring is, or for a control over a video the
-    //       Registry::MEDIA_RING_NAMES name of that side
+    //       that ring, 'focusRing': 'outside' or 'inside' as its ring is, or for a control over a video or a picture
+    //       the Registry::MEDIA_RING_NAMES name of that side; each node that draws the picture its buttons sit on
+    //       records 'media' true
     public static function apply(Registry $registry, array $nodes, array $byId): array
     {
-        [$parent, $order, $focusable, $holders, $inside, $media] = self::facts($registry, $nodes, $byId);
+        [$parent, $order, $focusable, $holders, $inside, $media, $pictured] = self::facts($registry, $nodes, $byId);
         foreach ($nodes as $id => $node) {
             $id = (string) $id;
             [$style, $refs, $added] = KeyboardLooks::apply($registry, $node['style'], $node['stateRefs'] ?? [], [
@@ -63,6 +68,9 @@ final class Keyboard
                 'corners' => isset($focusable[$id]) ? self::corners($id, $nodes, $byId, $parent, $order) : [],
             ]);
             $nodes[$id]['style'] = $style;
+            if (isset($pictured[$id])) {
+                $nodes[$id]['media'] = true;
+            }
             if (isset($focusable[$id]) && ($byId[$id]['role'] ?? null) !== 'button') {
                 $side = $inside[$id] ? 'inside' : 'outside';
                 $nodes[$id]['focusRing'] = isset($media[$id]) ? (string) array_search($side, Registry::MEDIA_RING_NAMES, true) : $side;
@@ -86,8 +94,8 @@ final class Keyboard
     //       gradient stop, at a breakpoint the focusable shows, on which the ring reads under RING_RATIO, the backdrop
     //       gets the warning contract.ground (C22 · S2), once, naming its lowest colour, the focusables, and the tones
     //       whose ring reads on every colour it paints. An image, a translucent fill or the page is left to Verify's
-    //       pixels (CONTRACTS §8), and a control over a video draws the media ring, one of whose two tones reads
-    //       4.5:1 on any colour (WCAG technique C40)
+    //       pixels (CONTRACTS §8), and a control over a video or a picture draws the media ring, one of whose two
+    //       tones reads 4.5:1 on any colour (WCAG technique C40)
     public static function grounds(Vocabulary $vocabulary, array $nodes, array $byId, Issues $issues): void
     {
         [$parent, , $focusable, , $inside, $media] = self::facts($vocabulary->registry(), $nodes, $byId);
@@ -145,8 +153,9 @@ final class Keyboard
     // Post: returns [parent (a node's parent id, or null), the breakpoint keys narrowest first, focusable {<id>: true},
     //       holders {<id>: true} (a box that holds a focusable), inside {<id>: bool}: whether a node is within or on a
     //       scroller, or a dialog, or is a focusable a clipping box would cut (cut()), media {<id>: true}: a focusable
-    //       no style preset dresses that is a play control (C17) or a part whose owner, its nearest structure node up
-    //       its name, is a video slot or an image]
+    //       no style preset dresses that is a play control (C17), a part whose owner, its nearest structure node up
+    //       its name, is a video slot or an image, or one whose ring sits on a picture (over()), pictured {<id>:
+    //       true}: a node that draws the picture a button inside it sits on, when every button inside it sits on one]
     private static function facts(Registry $registry, array $nodes, array $byId): array
     {
         // A part a fragment declares (the image fragment's video nodes) carries no parent: its owner is the node its
@@ -190,55 +199,157 @@ final class Keyboard
                 $media[$id] = true;
             }
         }
+        // A ring on a photo or a video: one no style preset dresses draws the media ring itself; a button's is its
+        // style's, which draws it under Focus over an image inside the element its picture's node marks. That mark
+        // reaches every button inside, so it is made only where each of them sits on a picture.
+        $over = [];
+        foreach (array_keys(array_diff_key($focusable, $media)) as $id) {
+            $id = (string) $id;
+            $button = ($byId[$id]['role'] ?? null) === 'button';
+            $holder = self::over($id, $inside[$id] && !$button, $byId, $parent);
+            if ($holder !== null && $button) {
+                $over[$id] = $holder;
+            } elseif ($holder !== null) {
+                $media[$id] = true;
+            }
+        }
+        $within = static function (string $id, string $holder) use ($parent): bool {
+            for ($up = $parent($id); $up !== null; $up = $parent($up)) {
+                if ($up === $holder) {
+                    return true;
+                }
+            }
 
-        return [$parent, $order, $focusable, $holders, $inside, $media];
+            return false;
+        };
+        $buttons = array_filter(array_keys($focusable), static fn (string|int $id): bool => ($byId[(string) $id]['role'] ?? null) === 'button');
+        $pictured = [];
+        foreach (array_unique($over) as $holder) {
+            $inHolder = array_filter($buttons, static fn (string|int $id): bool => $within((string) $id, $holder));
+            if (array_diff($inHolder, array_keys($over)) === []) {
+                $pictured[$holder] = true;
+            }
+        }
+
+        return [$parent, $order, $focusable, $holders, $inside, $media, $pictured];
     }
 
     // Pre:  $id is a focusable structure node, or a part (its owner's boxes stand for its own); $self whether its
     //       ring is drawn inside it; $byId the structure's nodes by id in document order; $parent gives a node's parent
     // Post: returns [the id of what paints under the ring, its painted() colours], or null when nothing in the
-    //       component does (the page). Walking up from the node: the node itself when $self, then at each level the
-    //       earlier siblings of the branch that lie under it (absolute, overlapping its box at a breakpoint it shows:
-    //       a background or decoration outside the flow, DESIGN-CONTRACT S7), the topmost first, then the parent. A
-    //       sibling that paints nothing itself but holds what does is left to the pixels ([])
+    //       component does (the page): the first layer under it (under()) that paints, or a sibling laid under it
+    //       that paints nothing itself but holds what does, which is left to the pixels ([])
     private static function backdrop(string $id, bool $self, array $byId, \Closure $parent): ?array
+    {
+        foreach (self::under($id, $self, self::boxes($id, $byId, $parent), $byId, $parent) as [$at, $bps, $in]) {
+            if (($colours = self::painted($byId[$at] ?? [], $bps)) !== null) {
+                return [$at, $colours];
+            }
+            if ($in !== null && self::holds($at, $bps, $byId)) {
+                return [$at, []];
+            }
+        }
+
+        return null;
+    }
+
+    // Pre:  as backdrop()'s
+    // Post: returns the node that draws the picture its ring sits on at every breakpoint it shows, or null. At each,
+    //       the first layer under it (under()) that paints, past those that paint only translucent colours, is a
+    //       picture (picture()), and the same node draws it at each: the parent a picture layer is laid in under the
+    //       branch (S7), or the node whose own image fill it is (J6), the element Build draws it in. An opaque colour,
+    //       a sibling laid under it that paints nothing itself but holds what does (left to the pixels, as backdrop()
+    //       leaves it) or the page is none
+    private static function over(string $id, bool $self, array $byId, \Closure $parent): ?string
+    {
+        $drawn = [];
+        foreach (self::boxes($id, $byId, $parent) as $bp => $box) {
+            $bp = (string) $bp;
+            $holder = null;
+            foreach (self::under($id, $self, [$bp => $box], $byId, $parent) as [$at, , $in]) {
+                if (self::picture($byId[$at] ?? [], $bp)) {
+                    $holder = $in ?? $at;
+                    break;
+                }
+                $colours = self::painted($byId[$at] ?? [], [$bp]);
+                if ($colours === []) {
+                    // Translucent: the picture shows through it.
+                    continue;
+                }
+                if ($colours !== null || ($in !== null && self::holds($at, [$bp], $byId))) {
+                    break;
+                }
+            }
+            if ($holder === null) {
+                return null;
+            }
+            $drawn[$holder] = true;
+        }
+
+        return count($drawn) === 1 ? (string) array_key_first($drawn) : null;
+    }
+
+    // Pre:  $id is a structure node, or a part; $byId the structure's nodes by id; $parent gives a node's parent
+    // Post: returns its boxes {breakpoint: box} at the breakpoints it shows, a part its owner's (the nearest node up
+    //       with a size)
+    private static function boxes(string $id, array $byId, \Closure $parent): array
     {
         $own = $id;
         while (!isset($byId[$own]['size']) && $parent($own) !== null) {
             $own = (string) $parent($own);
         }
-        $boxes = array_filter(array_map(static fn (array $size): ?array => $size['box'] ?? null, $byId[$own]['size'] ?? []));
+
+        return array_filter(array_map(static fn (array $size): ?array => $size['box'] ?? null, $byId[$own]['size'] ?? []));
+    }
+
+    // Pre:  as backdrop()'s; $boxes the focusable's boxes it is read at (boxes())
+    // Post: returns the layers under its ring, nearest first, each [a node, the breakpoints of $boxes it lies under it
+    //       at, the parent it is laid in under the branch, or null for the node itself or a parent]: the node itself
+    //       when $self, then at each level up the earlier siblings of the branch that lie under it (absolute,
+    //       overlapping its box at a breakpoint it shows: a background or decoration outside the flow,
+    //       DESIGN-CONTRACT S7), the topmost first, then the parent
+    private static function under(string $id, bool $self, array $boxes, array $byId, \Closure $parent): array
+    {
         $shown = array_keys($boxes);
-        if ($self && ($colours = self::painted($byId[$id] ?? [], $shown)) !== null) {
-            return [$id, $colours];
-        }
+        $layers = $self ? [[$id, $shown, null]] : [];
         for ($branch = $id, $up = $parent($id); $up !== null; $branch = $up, $up = $parent($up)) {
             $siblings = array_keys(array_filter($byId, static fn (array $node): bool => ($node['parent'] ?? null) === $up));
             $earlier = array_slice($siblings, 0, max(0, (int) array_search($branch, $siblings, true)));
             foreach (array_reverse($earlier) as $sibling) {
                 $node = $byId[$sibling];
-                $lies = array_filter($boxes, static fn (array $box, string|int $bp): bool => ($node['size'][$bp]['absolute'] ?? false) && isset($node['size'][$bp]['box']) && self::overlaps($box, $node['size'][$bp]['box']), ARRAY_FILTER_USE_BOTH);
-                if ($lies === []) {
-                    continue;
-                }
-                $colours = self::painted($node, array_keys($lies));
-                if ($colours !== null) {
-                    return [$sibling, $colours];
-                }
-                foreach ($byId as $below) {
-                    for ($at = $below['parent'] ?? null; $at !== null; $at = $byId[$at]['parent'] ?? null) {
-                        if ($at === $sibling && self::painted($below, array_keys($lies)) !== null) {
-                            return [$sibling, []];
-                        }
-                    }
+                $lies = array_keys(array_filter($boxes, static fn (array $box, string|int $bp): bool => ($node['size'][$bp]['absolute'] ?? false) && isset($node['size'][$bp]['box']) && self::overlaps($box, $node['size'][$bp]['box']), ARRAY_FILTER_USE_BOTH));
+                if ($lies !== []) {
+                    $layers[] = [(string) $sibling, $lies, $up];
                 }
             }
-            if (($colours = self::painted($byId[$up] ?? [], $shown)) !== null) {
-                return [$up, $colours];
+            $layers[] = [$up, $shown, null];
+        }
+
+        return $layers;
+    }
+
+    // Pre:  $id is a structure node; $bps breakpoint keys; $byId the structure's nodes by id
+    // Post: returns whether a node within it paints at one of $bps (painted())
+    private static function holds(string $id, array $bps, array $byId): bool
+    {
+        foreach ($byId as $below) {
+            for ($at = $below['parent'] ?? null; $at !== null; $at = $byId[$at]['parent'] ?? null) {
+                if ($at === $id && self::painted($below, $bps) !== null) {
+                    return true;
+                }
             }
         }
 
-        return null;
+        return false;
+    }
+
+    // Pre:  $node is a structure node, or []; $bp a breakpoint key
+    // Post: returns whether it draws a picture at $bp, a layer Build draws behind what lies over it: an image, a video
+    //       slot, or an image fill (a container's background media, J6)
+    private static function picture(array $node, string $bp): bool
+    {
+        return ($node['role'] ?? null) === 'image' || isset($node['video'])
+            || array_filter($node['paint'][$bp]['fills'] ?? [], static fn (array $fill): bool => ($fill['type'] ?? null) === 'image' && (float) ($fill['opacity'] ?? 1) > 0) !== [];
     }
 
     // Pre:  $a and $b are boxes {x, y, w, h}

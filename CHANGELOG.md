@@ -2,6 +2,11 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Fixed
+- **An imported button or link over a photo or a video draws the two-tone media ring there.** A button kept its style's accent ring over the picture, which can vanish on its colours, and the style's **Focus** › **Over an image** look never applied in an import: an import draws its photos and videos as layers, which marked nothing. The importer now marks the frame that draws the photo or video its buttons sit on, when every button inside it does in every version, through a translucent overlay too; a link or a frame that opens one there draws the media ring itself. A button on a solid panel over the photo keeps its style's ring. An import built before needs `figma/plan` and `figma/build` again, which change only its `component.php` for a button, then `figma/keyboard-looks` for the presets you edited ([Give older video controls the media ring](docs/guide/figma/updating.md#give-older-video-controls-the-media-ring)).
+
 ## 1.13.0 - 2026-12-18
 
 ### Added
