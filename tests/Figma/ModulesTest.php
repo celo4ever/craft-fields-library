@@ -25,6 +25,7 @@ use celo4ever\fieldslibrary\figma\validate\ContractValidator;
 use celo4ever\fieldslibrary\figma\validate\FoundationsCheck;
 use celo4ever\fieldslibrary\figma\validate\PrepareReport;
 use celo4ever\fieldslibrary\figma\verify\PreviewRenderer;
+use celo4ever\fieldslibrary\figma\verify\SampleAssetSource;
 use celo4ever\fieldslibrary\figma\verify\VerifyMeta;
 use celo4ever\fieldslibrary\figma\styles\StylePresetBuilder;
 use celo4ever\fieldslibrary\manifest\ComponentLibrary;
@@ -4597,6 +4598,64 @@ describe('the rules the commands apply, each in its module', function () {
             ->and($meta['presets'])->toBe(['editorial' => ['html' => 'render-editorial.html', 'images' => ['base' => 'images/2075-4008.png', 'lg' => 'images/251-921.png', 'md' => 'images/2129-4095.png']]])
             ->and(VerifyMeta::page())->toBe('render.html')
             ->and($meta['root'])->toBe('fl-verify');
+    });
+
+    it('lists the samples a site may fill with a looping video: an image\'s, each list item\'s own and a loop slot\'s, never a player\'s or a box\'s own fill (Verify)', function () {
+        $node = static fn (string $id, ?string $parent, string $role, array $more = []): array => ['id' => $id, 'parent' => $parent, 'role' => $role] + $more;
+        $structure = ['nodes' => [
+            $node('section', null, 'container'),
+            $node('card', 'section', 'container', ['list' => ['id' => 'cards', 'items' => [['images' => ['photo' => 'a']], ['images' => ['photo' => 'b']], ['images' => ['photo' => 'a']], ['images' => ['photo' => 'c']]]]]),
+            $node('photo', 'card', 'image'),
+            $node('loop', 'section', 'container', ['video' => ['mode' => 'loop']]),
+            $node('player', 'section', 'container', ['video' => ['mode' => 'player']]),
+            $node('panel', 'section', 'container', ['paint' => ['base' => ['fills' => [['type' => 'image', 'imageRef' => 'd']]]]]),
+        ]];
+
+        expect(VerifyMeta::loops($structure))->toBe(['photo', 'photoItem2', 'photoItem4', 'loop']);
+    });
+
+    it('serves each sample a site may fill with a looping video as a video of the same file, and the others as images (Verify)', function () {
+        $samples = dirname(__DIR__) . '/fixtures/figma/home-code/expected/package/home-code/samples';
+        $dir = fl_fg_temp();
+        mkdir("{$dir}/samples", 0775, true);
+        foreach (['logo.png', 'codeScreenshot.png'] as $file) {
+            copy("{$samples}/{$file}", "{$dir}/samples/{$file}");
+        }
+        $site = new \celo4ever\fieldslibrary\tests\Render\Support\ArrayAssetSource(['site' => new AssetView('/uploads/site.jpg')]);
+        $logo = SampleAssets::uid('home-code', 'logo');
+        $shot = SampleAssets::uid('home-code', 'codeScreenshot');
+        $found = (new SampleAssetSource('home-code', $dir, 'package/home-code', $site, ['logo']))->find([$logo, $shot, 'site']);
+        [$width, $height] = (array) getimagesize("{$samples}/logo.png");
+
+        expect($found[$logo]?->kind)->toBe('video')
+            ->and($found[$logo]?->url)->toBe('package/home-code/samples/logo.png')
+            ->and([$found[$logo]?->width, $found[$logo]?->height])->toBe([$width, $height])
+            ->and($found[$shot]?->kind)->toBe('image')
+            ->and($found['site']?->url)->toBe('/uploads/site.jpg')
+            ->and((new SampleAssetSource('home-code', $dir, 'package/home-code', $site))->find([$logo])[$logo]?->kind)->toBe('image');
+    });
+
+    it('shows each loop\'s pause control on the video page as the runtime does on load, so a change to what the runtime does there fails here (Verify)', function () {
+        $root = dirname(__DIR__, 2);
+        $body = static function (string $file, string $start, string $end) use ($root): string {
+            $source = (string) file_get_contents("{$root}/{$file}");
+            $from = substr($source, (int) strpos($source, $start));
+
+            return substr($from, 0, (int) strpos($from, $end));
+        };
+        $init = $body('resources/runtime/video.js', 'export function initVideos(', "\n}\n");
+        $stops = $body('resources/figma/shoot.mjs', 'const pauseStops = ', "\n};\n");
+
+        // On load, initVideos() shows every pause control of a loop and presses it only under reduced motion, which
+        // the bench does not emulate; pauseStops() does the first and nothing else.
+        expect(array_values(preg_grep('/pause/i', explode("\n", $init))))->toBe([
+            '    const pauses = controls.filter((control) => control.matches(PAUSE));',
+            '    for (const pause of pauses) {',
+            '      /** @type {HTMLElement} */ (pause).hidden = false;',
+            '      pressed(pauses, true);',
+        ])
+            ->and($init)->toContain("\n    if (reduce) {\n      pressed(pauses, true);\n    }\n")
+            ->and($stops)->toBe("const pauseStops = (root) => {\n  for (const pause of document.querySelectorAll(`#\${root} [data-fl-video-pause]`)) pause.hidden = false;");
     });
 
     it('gives the render page the Brand\'s focus ring and the media ring on each side, as classes its CSS compiles, which the focus walk reads (Verify)', function () {
