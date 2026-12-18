@@ -350,6 +350,14 @@ type Moved = { x: [number, number]; y: [number, number]; width: number; height: 
 type RingRead = { ground: string; ring: string; contrast: Contrast; reread: Contrast; over: boolean; moved: Moved | null; visible: boolean; window: boolean; fill: boolean; veiled: boolean };
 // The element's box in a shot's pixels, as ringContrast() takes it.
 type ShotBox = { x: number; y: number; w: number; h: number; radii: number[]; scale: number };
+// What a control's grounds swapped, kept on the page to be put back: each picture an image took the place of, and
+// whether it was a video playing; each element painting behind, with its style attribute before; and the page's
+// pictures before the grounds, in document order.
+type Swaps = { pictures: Array<{ ground: HTMLImageElement; original: Element; playing: boolean }>; styles: Array<{ el: HTMLElement; style: string | null }>; before: Element[] };
+// The pictures a ground may be swapped into, as nodes the page's before and after are compared on.
+const PICTURES = 'img, video, canvas, picture, svg';
+// What restoreGrounds() finds not as it was: nothing, once every swap is put back.
+const RESTORED = { grounds: 0, marks: 0, pictures: 0, styles: 0, videos: 0 };
 
 /**
  * @pre a and b are colours as [r, g, b], each 0 to 255.
@@ -473,6 +481,8 @@ function seenAround(samples: Record<string, Array<[number[], number[]]>>): { see
  *       card that paints its own ground in front of it) makes it one with no picture under it: one read, on what it
  *       sits on, from the white ground's shot. The element is centred on the screen first; a side whose band runs past
  *       the screen's edge with more page there is left unjudged (ringContrast's open). The element keeps the focus.
+ *       It fails unless the page holds no ground or mark of another control's first, and unless, its grounds read, the
+ *       page has every picture back where it was (restoreGrounds()).
  */
 async function ringsOnGrounds(page: Page, decoder: Page, photo: string, calibrate: string[], where: string): Promise<RingRead[]> {
   const control = page.locator('[data-fl-h-focus-media]');
@@ -585,6 +595,11 @@ async function ringsOnGrounds(page: Page, decoder: Page, photo: string, calibrat
   let cover = PHOTO_WINDOW;
   // Whether the ground is seen veiled around the element (seenAround()).
   let veiled = false;
+  const clean = await page.evaluate((pictures) => {
+    (window as unknown as { flHFocusSwaps?: Swaps }).flHFocusSwaps = { pictures: [], styles: [], before: [...document.querySelectorAll(pictures)] };
+    return { grounds: document.querySelectorAll('[data-fl-h-focus-ground]').length, marks: document.querySelectorAll('[data-fl-h-focus-under]').length };
+  }, PICTURES);
+  expect(clean, `a clean page before ${where}`).toEqual({ grounds: 0, marks: 0 });
   for (const ground of GROUNDS) {
     // The pictures the shots reach become the ground: an image's own, anything else an image of its box in its place, a
     // background image the ground; at the photo's own pixels, the named point under the control's centre. They are
@@ -633,7 +648,6 @@ async function ringsOnGrounds(page: Page, decoder: Page, photo: string, calibrat
           at = [side / 2, side / 2];
         }
         if (first) {
-          document.querySelectorAll('[data-fl-h-focus-under]').forEach((e) => e.removeAttribute('data-fl-h-focus-under'));
           const points: Array<[number, number, boolean]> = [];
           for (const f of [0.1, 0.3, 0.5, 0.7, 0.9]) {
             for (const d of [-3, 4, margin - 1]) {
@@ -642,7 +656,6 @@ async function ringsOnGrounds(page: Page, decoder: Page, photo: string, calibrat
             }
           }
           const picture = (e: Element): Element | null => {
-            if (e.hasAttribute('data-fl-h-focus-ground')) return e;
             if (e.matches('img, video, canvas, picture') || (e as HTMLElement).shadowRoot) return e;
             const svg = e.closest('svg');
             if (svg !== null && svg.closest('button, a, [role="button"]') === null) return svg.ownerSVGElement ?? svg;
@@ -673,11 +686,13 @@ async function ringsOnGrounds(page: Page, decoder: Page, photo: string, calibrat
           found.forEach((m) => m.setAttribute('data-fl-h-focus-under', ''));
         }
         const c = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        const swaps = (window as unknown as { flHFocusSwaps: Swaps }).flHFocusSwaps;
         for (const m of document.querySelectorAll('[data-fl-h-focus-under]')) {
           const box = m.getBoundingClientRect();
           const position = at === undefined ? 'center' : `${c.x - box.left - at[0]}px ${c.y - box.top - at[1]}px`;
           const paintsBehind = !m.hasAttribute('data-fl-h-focus-ground') && !m.matches('img, video, canvas, picture, svg') && !(m as HTMLElement).shadowRoot;
           if (paintsBehind) {
+            if (!swaps.styles.some((swap) => swap.el === m)) swaps.styles.push({ el: m as HTMLElement, style: m.getAttribute('style') });
             const s = (m as HTMLElement).style;
             s.setProperty('background-image', `url("${src}")`, 'important');
             s.setProperty('background-repeat', 'no-repeat', 'important');
@@ -695,6 +710,7 @@ async function ringsOnGrounds(page: Page, decoder: Page, photo: string, calibrat
             g.alt = '';
             g.style.width = `${box.width}px`;
             g.style.height = `${box.height}px`;
+            swaps.pictures.push({ ground: g, original: m, playing: m instanceof HTMLMediaElement && !m.paused });
             m.replaceWith(g);
           }
           g.src = src;
@@ -725,8 +741,40 @@ async function ringsOnGrounds(page: Page, decoder: Page, photo: string, calibrat
     }
     for (const ring of calibrate) reads.push(await shoot(ground, ring));
   }
-  await page.evaluate(() => document.getElementById('fl-h-focus-calibrate')?.remove());
+  expect(await restoreGrounds(page), `the page after ${where}'s grounds is the page before them`).toEqual(RESTORED);
   return reads.map((read) => ({ ...read, veiled: read.over && veiled }));
+}
+
+/**
+ * @pre page holds a control's grounds, swapped in by ringsOnGrounds() and recorded in its flHFocusSwaps.
+ * @post Each picture is back in its ground's place, a video that was playing plays again, each element painting behind
+ *       has its style attribute as before, and no mark or calibration style is left. Returns how many of each are not
+ *       as they were (RESTORED's keys): grounds and marks left, the page's pictures not the same nodes in the same
+ *       order as before the grounds, style attributes that differ, and videos whose playing differs.
+ */
+async function restoreGrounds(page: Page): Promise<typeof RESTORED> {
+  return page.evaluate(async (pictures) => {
+    const holder = window as unknown as { flHFocusSwaps?: Swaps };
+    const swaps = holder.flHFocusSwaps ?? { pictures: [], styles: [], before: [...document.querySelectorAll(pictures)] };
+    holder.flHFocusSwaps = undefined;
+    for (const { ground, original } of swaps.pictures) ground.replaceWith(original);
+    for (const { el, style } of swaps.styles) {
+      if (style === null) el.removeAttribute('style');
+      else el.setAttribute('style', style);
+    }
+    document.querySelectorAll('[data-fl-h-focus-under]').forEach((e) => e.removeAttribute('data-fl-h-focus-under'));
+    document.getElementById('fl-h-focus-calibrate')?.remove();
+    const videos = swaps.pictures.filter((swap) => swap.playing).map((swap) => swap.original as HTMLMediaElement);
+    await Promise.all(videos.map((video) => video.play().catch(() => undefined)));
+    const after = [...document.querySelectorAll(pictures)];
+    return {
+      grounds: document.querySelectorAll('[data-fl-h-focus-ground]').length,
+      marks: document.querySelectorAll('[data-fl-h-focus-under]').length,
+      pictures: Math.max(after.length, swaps.before.length) - swaps.before.filter((e, i) => after[i] === e).length,
+      styles: swaps.styles.filter(({ el, style }) => el.getAttribute('style') !== style).length,
+      videos: swaps.pictures.filter(({ original, playing }) => original instanceof HTMLMediaElement && original.paused === playing).length,
+    };
+  }, PICTURES);
 }
 
 /**
