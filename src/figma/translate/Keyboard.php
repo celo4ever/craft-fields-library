@@ -22,13 +22,14 @@ use celo4ever\fieldslibrary\figma\toolkit\Numbers;
  * - styled: a button a style preset dresses, whose ring is the preset's;
  * - media: a control over a video (C17) no style preset dresses: the play control the design draws over its slot, and
  *   the pause and play controls a video's parts draw on it, a part whose owner is a video slot or an image. It draws
- *   the two-tone media ring (Registry::MEDIA_RING), whose name the node records as its 'focusRing' for Build, since no
- *   single ink reads on every pixel of a video;
+ *   the two-tone media ring (Registry::MEDIA_RING), since no single ink reads on every pixel of a video;
  * - corners: the radius of the rounded box a focusable node fills, where at rest it draws no pixel (corners()), so the
  *   ring follows the box's corners.
- * Each value it adds is a decision of its rule (keyboard.twin, keyboard.ring), so the import's review shows what the
- * library added. grounds() then checks, before any browser, that each ring reads on the solid colours it sits on
- * (DESIGN-CONTRACT C22). Pure.
+ * Each node it rings records that ring as its 'focusRing' for Build: its side, 'outside' or 'inside'
+ * (Registry::FOCUS_RING), or a control over a video its media ring's name (Registry::MEDIA_RING_NAMES), so the package
+ * declares the side and the keyboard-looks commands read it rather than deduce it. Each value it adds is a decision of
+ * its rule (keyboard.twin, keyboard.ring), so the import's review shows what the library added. grounds() then
+ * checks, before any browser, that each ring reads on the solid colours it sits on (DESIGN-CONTRACT C22). Pure.
  *
  * @internal
  */
@@ -44,8 +45,9 @@ final class Keyboard
     //       decisions, stateRefs?}}, a part (an icon's drawing, a video's controls) carrying its own parent and tag, or
     //       named '<node>.<part>' after its owner; $byId is the structure's nodes by id
     // Post: returns $nodes with each node's keyboard looks in its style and stateRefs, and each value added as a
-    //       decision after its others ({breakpoint: the state key, group, value, rule}); a control over a video also
-    //       names its media ring, 'focusRing' (a Registry::MEDIA_RING_NAMES name, inside or outside as its ring is)
+    //       decision after its others ({breakpoint: the state key, group, value, rule}); each node it rings also names
+    //       that ring, 'focusRing': 'outside' or 'inside' as its ring is, or for a control over a video the
+    //       Registry::MEDIA_RING_NAMES name of that side
     public static function apply(Registry $registry, array $nodes, array $byId): array
     {
         [$parent, $order, $focusable, $holders, $inside, $media] = self::facts($registry, $nodes, $byId);
@@ -60,8 +62,9 @@ final class Keyboard
                 'corners' => isset($focusable[$id]) ? self::corners($id, $nodes, $byId, $parent, $order) : [],
             ]);
             $nodes[$id]['style'] = $style;
-            if (isset($media[$id])) {
-                $nodes[$id]['focusRing'] = (string) array_search($inside[$id] ? 'inside' : 'outside', Registry::MEDIA_RING_NAMES, true);
+            if (isset($focusable[$id]) && ($byId[$id]['role'] ?? null) !== 'button') {
+                $side = $inside[$id] ? 'inside' : 'outside';
+                $nodes[$id]['focusRing'] = isset($media[$id]) ? (string) array_search($side, Registry::MEDIA_RING_NAMES, true) : $side;
             }
             if ($refs !== []) {
                 $nodes[$id]['stateRefs'] = $refs;

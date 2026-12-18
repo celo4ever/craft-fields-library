@@ -523,6 +523,7 @@
                     "value": "ink-accent"
                 }
             ],
+            "focusRing": "outside",
             "profile": "tag:span",
             "ref": null,
             "style": {
