@@ -295,9 +295,10 @@ const pauseStops = (root) => {
   for (const pause of document.querySelectorAll(`#${root} [data-fl-video-pause]`)) pause.hidden = false;
 };
 
-// The key of a loop's pause control, an image's or a slot's (Translator::imageVideo(), video()), '#<n>' from its
-// second element on: on the video page only these are read, the rest being the render's, read on render.html.
-const PAUSE_KEY = /\.video\.pause(#\d+)?$/;
+// The key of a loop's pause control, an image's, a slot's or a box's own background's (Translator::imageVideo(),
+// video(), background()), '#<n>' from its second element on: on the video page only these are read, the rest being
+// the render's, read on render.html.
+const PAUSE_KEY = /\.(video|background)\.pause(#\d+)?$/;
 
 // The shots of a ring's contrast reach this many CSS px past the element's box, past its band (RING_CONTRAST.bandPx).
 const RING_MARGIN = 12;

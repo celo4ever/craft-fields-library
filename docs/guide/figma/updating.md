@@ -133,6 +133,8 @@ php craft fields-library/figma/keyboard-looks
 
 A button or a link on a photo or a video gets the media ring the same way, from this version on: the import marks the frame that draws the photo, where a button's style draws its **Focus** › **Over an image** look. An import built before doesn't, so build it again with the two commands above and install what the build lists. Only its `component.php` changes for a button. Then run `figma/keyboard-looks` for the presets you edited, as above, which gives a link there the media ring.
 
+A video in a frame's own background plays as a silent loop behind the frame's content from this version on, with a pause button at the frame's bottom-right corner that has the media ring. An import built before plays it as a player under the content, with no pause button. Build it again with the two commands above and install what the build lists. Its template and its presets change, and nothing changes on a page whose background is an image. The install skips a preset you edited, so that preset gives the pause button no look of its own: give it one in the editor, under the frame's **Pause control**, or install the new preset and make your edits again.
+
 ### Read the content model's diff first
 
 Before you run `craft up` for a new migration, look at what changed in the fields:

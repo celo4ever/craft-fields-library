@@ -22,8 +22,9 @@ use celo4ever\fieldslibrary\helpers\Contrast;
  *   outside it, or a dialog;
  * - styled: a button a style preset dresses, whose ring is the preset's;
  * - media: a control over a video (C17) or a picture no style preset dresses: the play control the design draws over
- *   its slot, the pause and play controls a video's parts draw on it, a part whose owner is a video slot or an image,
- *   and a focusable whose ring sits on a picture (over()). It draws the two-tone media ring (Registry::MEDIA_RING),
+ *   its slot, the pause and play controls a video's parts draw on it, a part whose owner is a video slot, an image or
+ *   a box with background media (the pause control of its loop), and a focusable whose ring sits on a picture
+ *   (over()). It draws the two-tone media ring (Registry::MEDIA_RING),
  *   since no single ink reads on every pixel of a photo or a video;
  * - pictured: the node that draws the picture the buttons inside it sit on, every one of them (over()). It records
  *   'media' for Build, which declares it in its manifest node, so fl.attrs marks its element data-fl-media and each
@@ -154,7 +155,8 @@ final class Keyboard
     //       holders {<id>: true} (a box that holds a focusable), inside {<id>: bool}: whether a node is within or on a
     //       scroller, or a dialog, or is a focusable a clipping box would cut (cut()), media {<id>: true}: a focusable
     //       no style preset dresses that is a play control (C17), a part whose owner, its nearest structure node up
-    //       its name, is a video slot or an image, or one whose ring sits on a picture (over()), pictured {<id>:
+    //       its name, is a video slot, an image or a box with background media (Placement::hasMedia()), or one whose
+    //       ring sits on a picture (over()), pictured {<id>:
     //       true}: a node that draws the picture a button inside it sits on, when every button inside it sits on one]
     private static function facts(Registry $registry, array $nodes, array $byId): array
     {
@@ -194,7 +196,7 @@ final class Keyboard
             while (!isset($byId[$owner]) && $parent($owner) !== null) {
                 $owner = (string) $parent($owner);
             }
-            $part = $owner !== $id && (isset($byId[$owner]['video']) || ($byId[$owner]['role'] ?? null) === 'image');
+            $part = $owner !== $id && (isset($byId[$owner]['video']) || ($byId[$owner]['role'] ?? null) === 'image' || (isset($byId[$owner]) && Placement::hasMedia($byId[$owner])));
             if (($byId[$id]['role'] ?? null) !== 'button' && (isset($byId[$id]['play']) || $part)) {
                 $media[$id] = true;
             }

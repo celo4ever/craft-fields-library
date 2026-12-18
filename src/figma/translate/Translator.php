@@ -79,6 +79,9 @@ final class Translator
     // half a pixel of its style's.
     private const OWN_SIZE = 0.5;
 
+    // A video's own control (a loop's pause, an embed's play): dark and round, its icon centred in it.
+    private const ROUND_CONTROL = ['containerDisplay' => 'inline', 'alignItems' => 'center', 'justifyContent' => 'center', 'borderRadius' => 'full', 'bgColor' => 'black', 'textColor' => 'white'];
+
     private readonly Mapping $mapping;
 
     // What the file declares: the Brand's mirror of its foundations, indexed as it binds them.
@@ -282,11 +285,13 @@ final class Translator
     }
 
     // Pre:  $node is a structure node
-    // Post: returns, for a box with a background image and no video (J6), the node of its image's layer (P15),
-    //       '<id>.background': it covers the box behind its content at the image's fit, inside the box's own stacking
-    //       context, follows the box's corners (Figma paints a frame's own fill inside its radius, clip or not), lets
-    //       clicks through, and takes the image fill's opacity in its widest version that has one, as Figma paints the
-    //       image over the box's other fills. [] for any other node
+    // Post: returns, for a box with a background image and no video slot (J6), the nodes the video fragment draws it
+    //       with (P15), as the library's block background: '<id>.background', the layer, which covers the box behind
+    //       its content at the image's fit, inside the box's own stacking context, follows the box's corners (Figma
+    //       paints a frame's own fill inside its radius, clip or not), lets clicks through, and takes the image fill's
+    //       opacity in its widest version that has one, as Figma paints the image over the box's other fills; and,
+    //       since its field takes a video too (fl_image_video), which plays there as a loop, the loop's pause control
+    //       and its icons (pauseParts()). [] for any other node
     private static function background(array $node): array
     {
         if (isset($node['video']) || !Placement::hasMedia($node)) {
@@ -294,11 +299,39 @@ final class Translator
         }
         [$fit, $opacity, $alpha] = self::imageFill($node);
         $style = ['position' => 'absolute', 'insetAll' => '0', 'zIndex' => '-10', 'imageWidth' => 'full', 'imageHeight' => 'full', 'borderRadius' => 'inherit', 'objectFit' => $fit, 'pointerEvents' => 'none'] + ($opacity === null ? [] : ['opacity' => $opacity]);
+        $layer = "{$node['id']}.background";
 
-        return ["{$node['id']}.background" => [
+        return [$layer => [
             'parent' => $node['id'], 'tag' => 'img', 'label' => 'Background image', 'profile' => 'tag:img', 'style' => $style, 'ref' => null, 'controls' => [],
             'decisions' => [['breakpoint' => null, 'group' => 'objectFit', 'value' => $fit, 'rule' => 'media.background', 'figma' => $alpha, 'measure' => null, 'delta' => null]],
-        ]];
+        ]] + self::pauseParts($node['id'], $layer, 'media.background');
+    }
+
+    // Pre:  $box is the node a loop plays in; $layer the video's node; $rule the decision rule they come from
+    // Post: returns the nodes of the loop's pause control the video fragment draws beside $layer, in $box (P15):
+    //       '<layer>.pause', dark and round at the box's bottom-right corner, above the box's content, and its icons
+    //       ('.pauseIcon', '.resumeIcon'), which show by the mark of a paused control
+    private static function pauseParts(string $box, string $layer, string $rule): array
+    {
+        $part = self::part($rule);
+        $icon = ['size' => '4', 'svgFill' => 'current'];
+
+        return [
+            "{$layer}.pause" => $part($box, 'Pause control', 'button', 'button', ['position' => 'absolute', 'bottom' => '3', 'right' => '3', 'zIndex' => '10', 'imageWidth' => '10', 'imageHeight' => '10'] + self::ROUND_CONTROL),
+            "{$layer}.pauseIcon" => $part("{$layer}.pause", 'Pause icon', 'svg', 'tag:span', $icon + ['containerDisplay' => ['inPaused' => 'none']]),
+            "{$layer}.resumeIcon" => $part("{$layer}.pause", 'Play icon', 'svg', 'tag:span', $icon + ['containerDisplay' => ['base' => 'none', 'inPaused' => 'block']]),
+        ];
+    }
+
+    // Pre:  $rule is the decision rule of the parts it makes
+    // Post: returns a maker of a video part: (parent, label, tag, profile, style) => its node, its one decision the
+    //       video group's, valued its label
+    private static function part(string $rule): \Closure
+    {
+        return static fn (string $parent, string $label, string $tag, string $profile, array $style): array => [
+            'parent' => $parent, 'tag' => $tag, 'label' => $label, 'profile' => $profile, 'style' => $style, 'ref' => null, 'controls' => [],
+            'decisions' => [['breakpoint' => null, 'group' => 'video', 'value' => $label, 'rule' => $rule, 'figma' => null, 'measure' => null, 'delta' => null]],
+        ];
     }
 
     // Pre:  $node is a container with an image fill in some version
@@ -338,20 +371,13 @@ final class Translator
         }
         [$fit, $opacity] = self::imageFill($node);
         $id = "{$node['id']}.video";
-        $part = static fn (string $parent, string $label, string $tag, string $profile, array $style): array => [
-            'parent' => $parent, 'tag' => $tag, 'label' => $label, 'profile' => $profile, 'style' => $style, 'ref' => null, 'controls' => [],
-            'decisions' => [['breakpoint' => null, 'group' => 'video', 'value' => $label, 'rule' => 'video.slot', 'figma' => null, 'measure' => null, 'delta' => null]],
-        ];
-        $round = ['containerDisplay' => 'inline', 'alignItems' => 'center', 'justifyContent' => 'center', 'borderRadius' => 'full', 'bgColor' => 'black', 'textColor' => 'white'];
-        $icon = ['size' => '4', 'svgFill' => 'current'];
+        $part = self::part('video.slot');
 
         return [
             $id => $part($node['id'], 'Video', 'video', 'tag:video', ['position' => 'absolute', 'insetAll' => '0', 'imageWidth' => 'full', 'imageHeight' => 'full', 'objectFit' => $fit, 'pointerEvents' => ['loop' => 'none']] + ($opacity === null ? [] : ['opacity' => $opacity])),
-            "{$id}.pause" => $part($node['id'], 'Pause control', 'button', 'button', ['position' => 'absolute', 'bottom' => '3', 'right' => '3', 'zIndex' => '10', 'imageWidth' => '10', 'imageHeight' => '10'] + $round),
-            "{$id}.pauseIcon" => $part("{$id}.pause", 'Pause icon', 'svg', 'tag:span', $icon + ['containerDisplay' => ['inPaused' => 'none']]),
-            "{$id}.resumeIcon" => $part("{$id}.pause", 'Play icon', 'svg', 'tag:span', $icon + ['containerDisplay' => ['base' => 'none', 'inPaused' => 'block']]),
+        ] + self::pauseParts($node['id'], $id, 'video.slot') + [
             "{$id}.still" => $part($id, 'Poster', 'img', 'tag:img', ['containerDisplay' => 'block', 'size' => 'full', 'objectFit' => 'cover']),
-            "{$id}.play" => $part($id, 'Play control', 'button', 'button', ['position' => 'absolute', 'insetAll' => '0', 'zIndex' => '10', 'marginAll' => 'auto', 'imageWidth' => '16', 'imageHeight' => '16'] + $round),
+            "{$id}.play" => $part($id, 'Play control', 'button', 'button', ['position' => 'absolute', 'insetAll' => '0', 'zIndex' => '10', 'marginAll' => 'auto', 'imageWidth' => '16', 'imageHeight' => '16'] + self::ROUND_CONTROL),
             "{$id}.playIcon" => $part("{$id}.play", 'Play icon', 'svg', 'tag:span', ['size' => '5', 'svgFill' => 'current']),
             "{$id}.frame" => $part($id, 'Player', 'iframe', 'tag:div', ['position' => 'absolute', 'insetAll' => '0', 'size' => 'full', 'borderWidth' => 'none']),
         ];
