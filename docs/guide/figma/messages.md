@@ -200,6 +200,12 @@ A set declares `CMS: overlay`, but it isn't a header or footer: its description 
 
 **Fix it in Figma:** take the line `CMS: overlay` out, or add `CMS: global` if the section is the site's header.
 
+### `contract.video`
+
+A video sits inside an item of a list, such as a card of a row of cards. It is either a layer marked `#video` or a layer a **Play video** prototype plays, or the play button of a video outside the list sits inside an item. A video takes a poster, captions, **Plays as** and a YouTube or Vimeo link, which the block holds once and an item of a list doesn't. So no video is made: the layer comes in as an image and its play button as a drawing.
+
+**Fix it in Figma:** move the video and its play button out of the list, beside it. For a video in each item, take the `#video` mark or the **Play video** prototype off: an image in an item takes a video too, which plays as a silent loop with its pause button.
+
 ### `model.handle.long`
 
 A handle the import makes in Craft, such as a list's field or its item type, would be longer than the 64 characters Craft stores. The import makes it from the component's handle and the names of its list frames and item components, so a long name gives a long handle.
