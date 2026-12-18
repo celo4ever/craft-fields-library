@@ -5,6 +5,7 @@ use celo4ever\fieldslibrary\controls\Compiler;
 use celo4ever\fieldslibrary\controls\Registry;
 use celo4ever\fieldslibrary\manifest\SettingsValidator;
 use celo4ever\fieldslibrary\migrations\m261022_000700_fl_template_values as TemplateValues;
+use celo4ever\fieldslibrary\presets\CardLinkUpgrade;
 use celo4ever\fieldslibrary\presets\HeadingChipUpgrade;
 use celo4ever\fieldslibrary\presets\MarqueeControlUpgrade;
 use celo4ever\fieldslibrary\presets\PresetManager;
@@ -123,8 +124,8 @@ const FL_TV_TOGGLES_SINCE = ['footer/spacious' => ['socialBottom' => false]];
 // Pre:  $settings are $key's settings after the upgrades
 // Post: returns them with the shipped node settings changed since (FL_TV_SHIPPED_SINCE, FL_TV_SHIPPED_DROPPED), a footer's newsletter, its
 //       form node and parts as shipped (2026-11-02), the layout contract's values (docs/specs/LAYOUT.md, 2026-11-05) and
-//       the type scale's (plugin schema 2.13.0), the ink tokens' (Section backgrounds) and the 2.18.0 marquee
-//       control's, as presets/install and the migrations update them
+//       the type scale's (plugin schema 2.13.0), the ink tokens' (Section backgrounds), the 2.18.0 marquee
+//       control's and the 2.28.0 card link's, as presets/install and the migrations update them
 function fl_tv_since(string $key, array $settings): array
 {
     $settings['nodes'] = array_replace_recursive($settings['nodes'], FL_TV_SHIPPED_SINCE[$key] ?? []);
@@ -142,6 +143,7 @@ function fl_tv_since(string $key, array $settings): array
     $settings = MarqueeControlUpgrade::upgradeSettings($component, fl_tv_shipped_variant($key), $settings) ?? $settings;
     $settings = TemplateLooksUpgrade::upgradeSettings($component, fl_tv_shipped_variant($key), $settings) ?? $settings;
     $settings = RunningTextUpgrade::upgradeSettings($component, fl_tv_shipped_variant($key), $settings) ?? $settings;
+    $settings = CardLinkUpgrade::upgradeSettings($component, fl_tv_shipped_variant($key), $settings) ?? $settings;
 
     $settings = fl_ink_apply($component, fl_tv_shipped_variant($key), fl_ts_apply(fl_lc_apply($component, $handle, $settings)));
 
