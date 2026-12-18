@@ -982,6 +982,9 @@ class FigmaController extends Controller
         foreach ($report['removed'] as $path) {
             $this->stdout('  ' . ($this->dryRun ? 'would remove' : 'removed') . " {$path}\n");
         }
+        if ($report['added'] !== []) {
+            $this->stdout('  new parts: ' . implode(', ', $report['added']) . " (settings version {$report['settingsVersion']}): " . ImportSteps::PRESETS_INSTALL . " gives them to the presets edited before\n");
+        }
         if (!$report['written']) {
             $this->stdout("  the content model and the sample images are unchanged: no migration (migrations/{$report['migration']} installs them)\n");
         } else {
@@ -996,7 +999,7 @@ class FigmaController extends Controller
         $this->stdout(match (true) {
             $this->dryRun => "  dry run: nothing written\n",
             $report['written'] => "  next, to install it:\n" . implode('', array_map(static fn (string $step): string => "    {$step}\n", ImportSteps::install())),
-            $report['presetsChanged'] => '  next: ' . ImportSteps::PRESETS_INSTALL . " installs the new presets and updates the changed ones (unless someone modified them)\n",
+            $report['presetsChanged'] => '  next: ' . ImportSteps::PRESETS_INSTALL . " installs the new presets, updates the changed ones (unless someone modified them) and gives a modified one the parts that came after it was saved\n",
             default => "  nothing to install\n",
         });
 

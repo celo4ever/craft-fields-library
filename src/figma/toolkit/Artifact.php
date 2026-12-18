@@ -37,7 +37,7 @@ final class Artifact
             'props', 'props/[^/]+(/items/[^/]+)*/items', 'props/[^/]+(/items/[^/]+)*/placeholder/\d+(/[^/]+/\d+)*',
             'issues/\d+/data',
         ],
-        'figma-lock@1' => ['source/(images|hoverImages|tabImages(/[^/]+)?|itemHoverImages(/[^/]+)?)', 'nodes(/[^/]+)?', 'lists', 'lists/[^/]+/\d+', 'presets(/[^/]+)?'],
+        'figma-lock@1' => ['source/(images|hoverImages|tabImages(/[^/]+)?|itemHoverImages(/[^/]+)?)', 'nodes(/[^/]+)?', 'lists', 'lists/[^/]+/\d+', 'presets(/[^/]+)?', 'since'],
         'figma-map@1' => ['components', 'versions'],
         'figma-verify@1' => ['widths', 'images', 'hoverImages', 'tabImages(/[^/]+)?', 'itemHoverImages(/[^/]+)?', 'presets', 'presets/[^/]+/images'],
     ];

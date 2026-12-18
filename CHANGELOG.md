@@ -2,6 +2,11 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Fixed
+- **A part a changed Figma design adds now reaches an import's preset you edited.** `presets/install` updates only the presets nobody changed, so a part a new import added, such as a badge or a video's pause button, drew with no look in a preset you had edited. The build now lists such parts as new, and `presets/install` gives each one its look from the new design in every preset you edited before the import, and keeps everything you set (`complete`). A part you've styled, or left without a look after it came, stays as it is. A preset you duplicated in the Control Panel has no design to take the part from: it's listed as `incomplete` for you to finish in the editor. This starts with the first import after updating: a part an earlier import added isn't counted as new ([Import a changed design](docs/guide/figma/updating.md#what-a-new-import-keeps)).
+
 ## 1.13.0 - 2026-12-18
 
 ### Added

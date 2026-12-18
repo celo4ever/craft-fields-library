@@ -8,6 +8,7 @@ use celo4ever\fieldslibrary\brand\Brand;
 use celo4ever\fieldslibrary\brand\BrandCss;
 use celo4ever\fieldslibrary\brand\FoundationsMerge;
 use celo4ever\fieldslibrary\figma\build\ImportCatalog;
+use celo4ever\fieldslibrary\figma\build\NodeHistory;
 use celo4ever\fieldslibrary\figma\build\PackageBuilder;
 use celo4ever\fieldslibrary\figma\extract\SnapshotBuilder;
 use celo4ever\fieldslibrary\figma\interpret\Interpreter;
@@ -146,14 +147,16 @@ final class Rebuild
     //       'handle' (handleProblem(), or a package of another Figma set under it, setProblem()) or 'conflicts',
     //       'messages'], 'dir', 'files' (path => new, changed or unchanged), 'removed' (paths),
     //       'dropped' (a preset file's path => its uid), 'migration' (its file), 'written' (whether it is new),
-    //       'removedMigrations', 'presetsChanged' (whether a preset file is new or changed)]; nothing is written when it
-    //       refuses, which it checks before building
+    //       'removedMigrations', 'presetsChanged' (whether a preset file is new or changed), 'added' (the node ids this
+    //       build adds to the package's earlier build, NodeHistory), 'settingsVersion' (its manifest's)]; nothing is
+    //       written when it refuses, which it checks before building
     public function build(string $handle, bool $dryRun = false): array
     {
         if (($own = $this->ownProblem($handle)) !== null) {
             return self::refusal('own', [$own]);
         }
         $workspace = $this->workspace($handle);
+        $before = self::earlierLock($this->dir($handle));
         try {
             $structure = Artifact::read($workspace->path(Workspace::STRUCTURE), Interpreter::SCHEMA);
             $errors = PackageBuilder::errors(
@@ -164,7 +167,7 @@ final class Rebuild
             if ($errors !== []) {
                 return self::refusal('plan', array_map(static fn (array $i): string => "{$i['code']}" . ($i['node'] === null ? '' : " [{$i['node']}]") . " {$i['message']}", $errors));
             }
-            $files = Pipeline::package($workspace, self::earlierNames($this->dir($handle)));
+            $files = Pipeline::package($workspace, self::earlierNames($this->dir($handle)), $before);
         } catch (\InvalidArgumentException $e) {
             return self::refusal('missing', [$e->getMessage()]);
         }
@@ -206,6 +209,8 @@ final class Rebuild
                 self::removeFile($dir, $path);
             }
         }
+        $history = NodeHistory::next($before, array_column($structure['nodes'], 'id'));
+        $grew = $before !== null && $history['version'] > (is_int($before['version'] ?? null) ? $before['version'] : 1);
         $plan = MigrationWriter::plan($this->migrations, $handle, $files, new \DateTimeImmutable());
         if (!$dryRun) {
             MigrationWriter::apply($this->migrations, $plan);
@@ -221,6 +226,8 @@ final class Rebuild
             'written' => $plan['source'] !== null,
             'removedMigrations' => $plan['remove'],
             'presetsChanged' => $presetsChanged,
+            'added' => $grew ? array_keys(array_filter($history['since'], static fn (int $at): bool => $at === $history['version'])) : [],
+            'settingsVersion' => $history['version'],
         ];
     }
 
@@ -525,6 +532,16 @@ final class Rebuild
         }
 
         return $names;
+    }
+
+    // Pre:  $dir is a package's directory (it may not exist yet)
+    // Post: returns its figma.lock.json as the build before this one wrote it, for the node history
+    //       (PackageBuilder::build(), NodeHistory); null for a package with no lock, or one that is no JSON object
+    public static function earlierLock(string $dir): ?array
+    {
+        $lock = is_file("{$dir}/" . ImportCatalog::LOCK) ? json_decode((string) file_get_contents("{$dir}/" . ImportCatalog::LOCK), true) : null;
+
+        return is_array($lock) ? $lock : null;
     }
 
     // Pre:  $files are a package's files (Pipeline::package())
