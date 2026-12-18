@@ -2,9 +2,14 @@
 
 use celo4ever\fieldslibrary\controls\Registry;
 use celo4ever\fieldslibrary\figma\toolkit\Artifact;
+use celo4ever\fieldslibrary\figma\verify\SampleAssetSource;
+use celo4ever\fieldslibrary\figma\verify\VerifyMeta;
 use celo4ever\fieldslibrary\manifest\ComponentLibrary;
+use celo4ever\fieldslibrary\packages\SampleAssets;
+use celo4ever\fieldslibrary\tests\Render\Support\ArrayAssetSource;
 
 require_once __DIR__ . '/support.php';
+require_once dirname(__DIR__) . '/Render/support.php';
 
 // The importer's module goldens (docs/internal/figma/PLAN.md §2): each fixture through every module, each output
 // compared with tests/fixtures/figma/<name>/expected/: structure.json (Interpret), styles.json
@@ -285,4 +290,43 @@ it('has a public fixture whose image holds a video, so every checkout\'s suite r
     }
 
     expect($owners)->toContain('home-code › codeScreenshot', 'home-code › logo');
+});
+
+// Verify draws the render again with a video in each image and loop a site may fill with one (VerifyMeta::loops()),
+// so its focus walk reaches their pause controls, which its render of the samples as images never draws.
+it('lists the samples a site may fill with a looping video, and gives Verify their page only where there are some (Verify)', function () {
+    $loops = static fn (string $name): array => VerifyMeta::loops(fl_fg_case($name)['structure']);
+    $meta = static fn (string $name): array => VerifyMeta::of(fl_fg_fixture_case($name)[0], fl_fg_case($name)['structure'], fl_fg_case($name)['styles'], fl_fg_snapshot($name));
+
+    // home-teaser's slot plays as a player, its play control the design's; home-hero's picture is its box's own fill.
+    expect($loops('home-code'))->toBe(['logo', 'codeScreenshot'])
+        ->and($loops('home-teaser'))->toBe([])
+        ->and($loops('home-hero'))->toBe([])
+        ->and($meta('home-code')['video'] ?? null)->toBe(['html' => 'render.video.html'])
+        ->and($meta('home-teaser'))->not->toHaveKey('video')
+        ->and($meta('home-hero'))->not->toHaveKey('video');
+});
+
+it('draws on the video page each image as a loop with its pause control and its media ring, hidden until the bench shows it as the runtime does (Verify)', function () {
+    [$handle, , $system] = fl_fg_fixture_case('home-code');
+    $run = fl_fg_case('home-code');
+    $dir = fl_fg_temp();
+    mkdir("{$dir}/samples", 0775, true);
+    foreach (preg_grep('#^samples/#', array_keys($run['package'])) as $path) {
+        file_put_contents("{$dir}/{$path}", $run['package'][$path]);
+    }
+    $loops = VerifyMeta::loops($run['structure']);
+    $source = new SampleAssetSource($handle, $dir, "package/{$handle}", new ArrayAssetSource(), $loops);
+    $assets = $source->find(array_map(static fn (string $key): string => SampleAssets::uid($handle, $key), $loops));
+    $dom = fl_rd_dom(fl_fg_preview($handle, $run['package'], $assets, fl_fg_system($system)['registry']));
+    $pauses = iterator_to_array($dom->query('//button[@data-fl-video-pause]'));
+    $classes = array_map(static fn (DOMElement $pause): array => explode(' ', $pause->getAttribute('class')), $pauses);
+
+    expect(array_map(static fn (DOMElement $pause): string => $pause->getAttribute('data-fl-node'), $pauses))->toBe(['logo.video.pause', 'codeScreenshot.video.pause'])
+        ->and(array_filter($pauses, static fn (DOMElement $pause): bool => !$pause->hasAttribute('hidden')))->toBe([])
+        ->and(array_map(static fn (DOMElement $video): string => $video->getAttribute('data-fl-video-src'), iterator_to_array($dom->query('//video[@data-fl-video="loop"]'))))->toBe(["package/{$handle}/samples/logo.png", "package/{$handle}/samples/codeScreenshot.png"])
+        ->and($dom->query('//img[@data-fl-node="logo" or @data-fl-node="codeScreenshot"]')->length)->toBe(0);
+    foreach ($classes as $pause) {
+        expect($pause)->toContain('focus-visible:outline-black', 'focus-visible:shadow-[0px_0px_0px_2px_#ffffff]');
+    }
 });
