@@ -19,7 +19,8 @@
   when the slot's play control is in the page, so without the runtime it is still a player, though one its play
   control covers where the design lays it over the video; its captions are its <track>. A loop plays muted, with the
   pause control WCAG 2.2.2 asks for, the {id}.pause node, hidden until the runtime shows it, since it works only with
-  it; a slot without that node plays its video as a player. A loop is no keyboard stop (tabindex -1: Firefox makes one
+  it, and named «Pause background video» where the loop is decorative (a block's background, which is unnamed) and
+  «Pause video» elsewhere, so a block with both tells its two controls apart; a slot without that node plays its video as a player. A loop is no keyboard stop (tabindex -1: Firefox makes one
   of a video without native controls, which does nothing there): its pause control is its control. A loop loads nothing with the page: its source is data the
   runtime loads as it nears the viewport, pausing it out of view and showing its still under reduced motion
   (autoplay would override preload and download every loop, seen or not). A video's poster, a player's as a loop's, is
@@ -73,7 +74,7 @@
 {%- else -%}
 {%- set pauseNode = id ~ '.pause' -%}
 <video {{ fl.attrs(c, id, {data: {'fl-video': 'loop', 'fl-video-src': video.url, 'fl-video-sources': sources, 'fl-video-poster': still ? (still.srcset() ?? still.src()) : null, 'fl-video-ratio': still and still.width and still.height ? (still.width / still.height)|round(4) : null}} + common + {poster: eager and still ? still.src() : null, muted: true, loop: true, preload: 'none', tabindex: '-1'}) }}></video>
-<button {{ fl.attrs(c, pauseNode, {type: 'button', data: {'fl-video-pause': true}, aria: {controls: domId, pressed: 'false', label: 'Pause video'|t('fields-library')}, hidden: true}) }}>
+<button {{ fl.attrs(c, pauseNode, {type: 'button', data: {'fl-video-pause': true}, aria: {controls: domId, pressed: 'false', label: decorative ? 'Pause background video'|t('fields-library') : 'Pause video'|t('fields-library')}, hidden: true}) }}>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" {{ fl.attrs(c, pauseNode ~ 'Icon', {'aria-hidden': 'true'}) }}><path d="M4 2h3v12H4zM9 2h3v12H9z"/></svg>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" {{ fl.attrs(c, id ~ '.resumeIcon', {'aria-hidden': 'true'}) }}><path d="M4 2.5v11l9-5.5z"/></svg>
 </button>

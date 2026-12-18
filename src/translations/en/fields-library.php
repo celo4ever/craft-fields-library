@@ -28,6 +28,7 @@ return [
     'Not included' => 'Not included',
     'On this page' => 'On this page',
     'Pause animation' => 'Pause animation',
+    'Pause background video' => 'Pause background video',
     'Pause countdown' => 'Pause countdown',
     'Pause video' => 'Pause video',
     'Popup' => 'Popup',

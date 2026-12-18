@@ -416,7 +416,7 @@ The slot's media node renders one `<video>` with an id of its own, or, for a You
        [data-fl-video-sources='[…]'] [poster="{poster}"] [data-fl-video-poster="{url} 480w, {url} 768w, …" data-fl-video-ratio="{width / height}"]
        muted loop playsinline preload="none" tabindex="-1"></video>
 <button type="button" {pause node} data-fl-video-pause aria-controls="fl-{component}-{blockId}-{node}" aria-pressed="false"
-        aria-label="Pause video" hidden>
+        aria-label="{Pause video, or Pause background video for a block's background}" hidden>
   <svg … {pause icon node} aria-hidden="true">{pause}</svg>
   <svg … {resume icon node} aria-hidden="true">{play}</svg>
 </button>
@@ -465,7 +465,7 @@ The slot's media node renders one `<video>` with an id of its own, or, for a You
   | Click, `Enter` or `Space` on a play control | The control gets `hidden`. Its video gets `controls`, loses the `tabindex` the runtime gave it (so the keyboard reaches its controls again once focus leaves: a `tabindex` of -1 would keep them out of the Tab order in every engine), plays and takes focus. An embed gets one `<iframe>` over its poster: `src` its `data-fl-video-src` (https only), `title` its `data-fl-video-title`, `allow="autoplay; encrypted-media; fullscreen; picture-in-picture"`, `allowfullscreen`, `referrerpolicy="strict-origin-when-cross-origin"`, a copy of the one its `<template data-fl-video-frame>` holds (its look its `{node}.frame` node's; a plain iframe where it holds none), and it takes focus. A slot with `data-fl-video-layer` also hides every other child of its box (the design's overlay), so nothing covers its player. |
   | Click, `Enter` or `Space` on a pause control | Its video pauses (`aria-pressed="true"` and `data-fl-paused`), or plays again when it was paused (`aria-pressed="false"`, no `data-fl-paused`), its source loaded first where it has not loaded yet (a loop under reduced motion). |
 
-- **The pause control's name stays «Pause video».** `aria-pressed` says whether it is paused, as the WAI-ARIA toggle-button pattern asks, so the runtime holds no text.
+- **The pause control's name stays «Pause video»,** or «Pause background video» for a block's background video, so a block with both tells its two controls apart (the template names it; WCAG 2.4.6). `aria-pressed` says whether it is paused, as the WAI-ARIA toggle-button pattern asks, so the runtime holds no text.
 - **Its icon follows the control's `data-fl-paused`**, so the runtime adds no class. Where the control is a node of its own, as in a library image slot that takes a video (the image fragment's `{node}.video.pause`, with `{node}.video.pauseIcon` and `{node}.video.resumeIcon`), those are its icons' values, Inside a paused control; a control with no node of its own (an import's slot layer, a block's background video) keeps the fragment's fixed classes, `group-aria-pressed:`.
 
 ## 11. The preview's server render (`fl:render`)
