@@ -2,17 +2,22 @@
 
 namespace celo4ever\fieldslibrary\figma\verify;
 
+use celo4ever\fieldslibrary\figma\build\ItemSamples;
+
 /**
  * What Verify's browser half measures a render against (docs/figma/CONTRACTS.md §8, figma-verify@1): the width of
  * each version, the Figma image of each version, hover, tab and hovered item, and each style variant's preset page
- * with its variants' images. `figma/render` writes it as verify/meta.json beside the pages it names; shoot.mjs reads
- * it. Pure.
+ * with its variants' images, and the page that draws each image and loop a site may fill with a looping video as one.
+ * `figma/render` writes it as verify/meta.json beside the pages it names; shoot.mjs reads it. Pure.
  *
  * @internal
  */
 final class VerifyMeta
 {
     public const SCHEMA = 'figma-verify@1';
+
+    // The video page's file: no preset handle holds a dot (PresetHandle::PATTERN), so no preset's page takes it.
+    public const VIDEO_PAGE = 'render.video.html';
 
     // Pre:  $preset is a preset handle of the package, or null for its default preset
     // Post: returns the file name of the page that renders it, in the workspace's verify/
@@ -94,9 +99,10 @@ final class VerifyMeta
     // Post: returns the figma-verify@1 document: {schema, handle, widths {<bp>: px}, images {<bp>: path},
     //       hoverImages, tabImages, itemHoverImages, menuImages (a menu's Open variant, C16), origins {<image>:
     //       {x, y}} (where its node lies in an image that reaches past it, a variant's imageOrigin), presets {<preset>:
-    //       {html, images {<bp>: path}}}, root}: each
+    //       {html, images {<bp>: path}}}, video {html} (only where loops() lists a sample), root}: each
     //       version's width is its root's box width in Figma, a preset of a style variant (I4i) renders on its own
-    //       page (page()) and is measured against the images of its own variants
+    //       page (page()) and is measured against the images of its own variants, and the video page (VIDEO_PAGE) is
+    //       walked by the keyboard for the pause controls of its loops
     public static function of(string $handle, array $structure, array $styles, array $snapshot): array
     {
         $root = array_values(array_filter($structure['nodes'], static fn (array $n): bool => $n['parent'] === null))[0];
@@ -123,7 +129,27 @@ final class VerifyMeta
             'menuImages' => $structure['source']['menuImages'] ?? [],
             'origins' => $origins,
             'presets' => $presets,
+        ] + (self::loops($structure) === [] ? [] : ['video' => ['html' => self::VIDEO_PAGE]]) + [
             'root' => PreviewRenderer::ROOT_ID,
         ];
+    }
+
+    // Pre:  $structure is a figma-structure@1 document
+    // Post: returns the sample keys a site may fill with a looping video, in document order: every image node's (its
+    //       field takes a video, which the image fragment plays as a loop with its pause control) and every slot's
+    //       that plays as a loop, each followed by its list items' own (ItemSamples::keys()). A player slot's is none,
+    //       its play control being the design's, nor is a box's own image fill's (J6): a video there plays as a player,
+    //       with no pause control to reach
+    public static function loops(array $structure): array
+    {
+        $items = ItemSamples::keys($structure);
+        $keys = [];
+        foreach ($structure['nodes'] as $node) {
+            if (($node['role'] ?? null) === 'image' || ($node['video']['mode'] ?? null) === 'loop') {
+                $keys = [...$keys, (string) $node['id'], ...array_column($items[$node['id']] ?? [], 'key')];
+            }
+        }
+
+        return array_values(array_unique($keys));
     }
 }
