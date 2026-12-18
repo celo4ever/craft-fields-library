@@ -414,7 +414,7 @@ async function parallaxAt(image: Locator, at: number): Promise<ParallaxRead> {
 
 test('a picture that plays Parallax 10% With the scroll moves 10 % of its height inside its frame as it crosses the screen, and back, drawn 1.1 times as large with no edge showing', async ({ page }) => {
   await page.goto('/fixture-parallax');
-  // Each engine the suite runs plays scroll-driven animations (Chromium 115, Safari 26, Firefox 159): without them the
+  // Each engine the suite runs plays scroll-driven animations (Chromium 115, Safari 26): without them the
   // picture would stand still on purpose (resources/css/motion.css), which no check below could tell from a fault.
   expect(await page.evaluate(() => CSS.supports('animation-timeline', 'view()'))).toBe(true);
   const image = parallaxPicture(page, 'A picture that moves with the scroll');

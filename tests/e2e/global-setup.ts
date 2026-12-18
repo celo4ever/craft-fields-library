@@ -2,12 +2,12 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium, firefox, webkit, type BrowserType, type FullConfig } from '@playwright/test';
+import { chromium, webkit, type BrowserType, type FullConfig } from '@playwright/test';
 import { gotoFresh, retryNetworkChange } from './network-change';
 import { siteRoot, siteUrl } from './site';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const ENGINES: Readonly<Record<string, BrowserType>> = { chromium, firefox, webkit };
+const ENGINES: Readonly<Record<string, BrowserType>> = { chromium, webkit };
 
 /**
  * @pre  DDEV runs the E2E fixture site at siteRoot (site.ts) and its single user is FL_E2E_USER

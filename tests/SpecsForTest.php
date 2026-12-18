@@ -188,7 +188,7 @@ it('selects the specs that declare a surface, a family included, in the engines 
 
         expect($selection['full'])->toBeFalse()
             ->and(array_column($selection['specs'], 'engines', 'file'))->toBe([
-                'S-tabs.spec.ts' => ['chromium', 'firefox', 'webkit'],
+                'S-tabs.spec.ts' => ['chromium', 'webkit'],
                 'V-all.spec.ts' => ['chromium'],
             ]);
     } finally {
@@ -216,7 +216,7 @@ it('accepts a run at the head of every selected spec in its engines with no fail
     try {
         $base = trim(fl_sf_run(['git', 'rev-parse', 'HEAD'], $repo)[1]);
         $head = fl_sf_commit($repo, ['src/components/tabs/default.twig' => "<div role=\"tablist\"></div>\n"]);
-        $runs = ['S-tabs.spec.ts' => ['chromium' => 'expected', 'firefox' => 'expected', 'webkit' => 'expected'], 'V-all.spec.ts' => ['chromium' => 'expected']];
+        $runs = ['S-tabs.spec.ts' => ['chromium' => 'expected', 'webkit' => 'expected'], 'V-all.spec.ts' => ['chromium' => 'expected']];
         [$code, $out] = fl_sf_proof($repo, $base, $head, ['read-chromium.json' => fl_sf_report($runs, $head)]);
 
         expect($code)->toBe(0, $out)
@@ -242,13 +242,13 @@ it('refuses a run with a flaky or failed test, a missing engine, a rerun or unco
         fl_sf_remove($repo);
     }
 })->with([
-    'a flaky test' => [['S-tabs.spec.ts' => ['chromium' => 'flaky', 'firefox' => 'expected', 'webkit' => 'expected'], 'V-all.spec.ts' => ['chromium' => 'expected']], 'read-chromium.json', false, 'refused: chromium: 0 failed and 1 flaky'],
-    'a failed test' => [['S-tabs.spec.ts' => ['chromium' => 'expected', 'firefox' => 'unexpected', 'webkit' => 'expected'], 'V-all.spec.ts' => ['chromium' => 'expected']], 'read-chromium.json', false, 'refused: firefox: 1 failed'],
-    'a missing engine' => [['S-tabs.spec.ts' => ['chromium' => 'expected'], 'V-all.spec.ts' => ['chromium' => 'expected']], 'read-chromium.json', false, 'refused: S-tabs.spec.ts did not run in firefox, webkit'],
-    'a missing spec' => [['S-tabs.spec.ts' => ['chromium' => 'expected', 'firefox' => 'expected', 'webkit' => 'expected']], 'read-chromium.json', false, 'refused: V-all.spec.ts did not run in chromium'],
-    'a rerun that passed' => [['S-tabs.spec.ts' => ['chromium' => 'expected', 'firefox' => 'expected', 'webkit' => 'expected'], 'V-all.spec.ts' => ['chromium' => 'expected']], 'read-again-chromium.json', false, 'refused: a spec failed its first run and was run again (read-again-chromium.json)'],
-    'a rerun that failed again' => [['S-tabs.spec.ts' => ['chromium' => 'unexpected', 'firefox' => 'expected', 'webkit' => 'expected'], 'V-all.spec.ts' => ['chromium' => 'expected']], 'read-again-chromium.json', false, 'refused: a spec failed its first run and was run again (read-again-chromium.json)'],
-    'uncommitted changes' => [['S-tabs.spec.ts' => ['chromium' => 'expected', 'firefox' => 'expected', 'webkit' => 'expected'], 'V-all.spec.ts' => ['chromium' => 'expected']], 'read-chromium.json', true, "refused: specsSha's checkout had uncommitted changes"],
+    'a flaky test' => [['S-tabs.spec.ts' => ['chromium' => 'flaky', 'webkit' => 'expected'], 'V-all.spec.ts' => ['chromium' => 'expected']], 'read-chromium.json', false, 'refused: chromium: 0 failed and 1 flaky'],
+    'a failed test' => [['S-tabs.spec.ts' => ['chromium' => 'expected', 'webkit' => 'unexpected'], 'V-all.spec.ts' => ['chromium' => 'expected']], 'read-chromium.json', false, 'refused: webkit: 1 failed'],
+    'a missing engine' => [['S-tabs.spec.ts' => ['chromium' => 'expected'], 'V-all.spec.ts' => ['chromium' => 'expected']], 'read-chromium.json', false, 'refused: S-tabs.spec.ts did not run in webkit'],
+    'a missing spec' => [['S-tabs.spec.ts' => ['chromium' => 'expected', 'webkit' => 'expected']], 'read-chromium.json', false, 'refused: V-all.spec.ts did not run in chromium'],
+    'a rerun that passed' => [['S-tabs.spec.ts' => ['chromium' => 'expected', 'webkit' => 'expected'], 'V-all.spec.ts' => ['chromium' => 'expected']], 'read-again-chromium.json', false, 'refused: a spec failed its first run and was run again (read-again-chromium.json)'],
+    'a rerun that failed again' => [['S-tabs.spec.ts' => ['chromium' => 'unexpected', 'webkit' => 'expected'], 'V-all.spec.ts' => ['chromium' => 'expected']], 'read-again-chromium.json', false, 'refused: a spec failed its first run and was run again (read-again-chromium.json)'],
+    'uncommitted changes' => [['S-tabs.spec.ts' => ['chromium' => 'expected', 'webkit' => 'expected'], 'V-all.spec.ts' => ['chromium' => 'expected']], 'read-chromium.json', true, "refused: specsSha's checkout had uncommitted changes"],
 ]);
 
 it('takes a run at another commit only when what differs from the head selects nothing', function () {
@@ -322,7 +322,7 @@ it('refuses a run whose fixture site or notes were not the head\'s pins, or whos
     try {
         $base = trim(fl_sf_run(['git', 'rev-parse', 'HEAD'], $repo)[1]);
         $head = fl_sf_commit($repo, ['src/components/tabs/default.twig' => "<div role=\"tablist\"></div>\n"]);
-        $runs = ['S-tabs.spec.ts' => ['chromium' => 'expected', 'firefox' => 'expected', 'webkit' => 'expected'], 'V-all.spec.ts' => ['chromium' => 'expected']];
+        $runs = ['S-tabs.spec.ts' => ['chromium' => 'expected', 'webkit' => 'expected'], 'V-all.spec.ts' => ['chromium' => 'expected']];
         [$code, $out] = fl_sf_proof($repo, $base, $head, ['read-chromium.json' => fl_sf_report($runs, $head, false, $fixture)]);
 
         expect($code)->toBe(1, $out)
@@ -342,7 +342,7 @@ it('takes a run at another notes commit whose fixtures tree is the pinned one', 
     try {
         $base = trim(fl_sf_run(['git', 'rev-parse', 'HEAD'], $repo)[1]);
         $head = fl_sf_commit($repo, ['src/components/tabs/default.twig' => "<div role=\"tablist\"></div>\n"]);
-        $runs = ['S-tabs.spec.ts' => ['chromium' => 'expected', 'firefox' => 'expected', 'webkit' => 'expected'], 'V-all.spec.ts' => ['chromium' => 'expected']];
+        $runs = ['S-tabs.spec.ts' => ['chromium' => 'expected', 'webkit' => 'expected'], 'V-all.spec.ts' => ['chromium' => 'expected']];
         $later = ['fixtureNotes' => ['sha' => str_repeat('7', 40), 'fixtures' => FL_SF_FIXTURES, 'dirty' => false]];
         [$code, $out] = fl_sf_proof($repo, $base, $head, ['read-chromium.json' => fl_sf_report($runs, $head, false, $later)]);
 

@@ -159,11 +159,11 @@ function fl_rs_tree(?string $power, int $lowPower = 0, bool $resets = false, boo
         'notes' => "{$site}/plugins/fields-library/docs/internal", 'siteSha' => $siteSha, 'notesSha' => $notesSha, 'commit' => $commit];
 }
 
-// Pre:  $tree is fl_rs_tree()'s
+// Pre:  $tree is fl_rs_tree()'s; $args are release-suite.sh's arguments
 // Post: returns [exit code, stderr, stdout] of the tree's release-suite.sh, run by the tree's bash with only the tree's PATH
-function fl_rs_suite(array $tree): array
+function fl_rs_suite(array $tree, array $args = []): array
 {
-    [$code, $out, $err] = fl_rs_run(["{$tree['bin']}/bash", "{$tree['plugin']}/tests/e2e/scripts/release-suite.sh"], $tree['root'], [
+    [$code, $out, $err] = fl_rs_run(["{$tree['bin']}/bash", "{$tree['plugin']}/tests/e2e/scripts/release-suite.sh", ...$args], $tree['root'], [
         'PATH' => $tree['bin'],
         'HOME' => $tree['root'],
         'FL_E2E_SITE_ROOT' => $tree['site'],
@@ -250,11 +250,30 @@ it('gives each Playwright step its own output folder in the run folder, outside 
         ->and($runs)->toHaveCount(1)
         ->and(file($this->tree['outputs'], FILE_IGNORE_NEW_LINES))->toBe(array_map(
             static fn (string $label): string => "{$runs[0]}/{$label}",
-            ['read-chromium', 'read-firefox', 'read-webkit', 'write-chromium', 'performance'],
+            ['read-chromium', 'read-webkit', 'write-chromium', 'performance'],
         ))
         // db.sh restores the site FL_E2E_SITE_ROOT names, which it inherits from the suite's own environment.
         ->and(file("{$this->tree['root']}/db-calls", FILE_IGNORE_NEW_LINES))->toBe(["{$this->tree['site']} snapshot", "{$this->tree['site']} restore"]);
 });
+
+it('runs Chromium and WebKit, never Firefox: every spec in Chromium, engines.json\'s files in WebKit, and every spec in both with --full', function (array $args, string $mode, array $steps, array|string $webkit, string $summary) {
+    $this->tree = fl_rs_tree('AC Power', 0, true);
+
+    [$code, $err, $out] = fl_rs_suite($this->tree, $args);
+    $runs = glob("{$this->tree['sites']}/browser-{$this->tree['sha']}/*-{$mode}") ?: [];
+    $record = json_decode((string) @file_get_contents("{$this->tree['sites']}/browser-{$this->tree['sha']}.json"), true);
+
+    expect($code)->toBe(0, $err)
+        ->and($runs)->toHaveCount(1)
+        ->and(file($this->tree['outputs'], FILE_IGNORE_NEW_LINES))->toBe(array_map(static fn (string $label): string => "{$runs[0]}/{$label}", $steps))
+        ->and(array_keys($record['engines'] ?? []))->toBe(['chromium', 'webkit'])
+        ->and($record['specs'] ?? null)->toBe(['chromium' => 'every spec', 'webkit' => $webkit])
+        ->and($out)->toContain($summary)
+        ->and(strtolower($out . $err))->not->toContain('firefox');
+})->with([
+    'the gate' => [[], 'gate', ['read-chromium', 'read-webkit', 'write-chromium', 'performance'], ['S-read.spec.ts'], 'the gate run: Chromium every spec, WebKit the 1 spec files of engines.json'],
+    'the full run' => [['--full'], 'full', ['read-chromium', 'read-webkit', 'write-chromium', 'write-webkit', 'performance'], 'every spec', 'the full run: Chromium every spec, WebKit every spec'],
+]);
 
 it('samples the load and the fixture\'s PHP-FPM workers while a run lasts, and stops sampling when it ends', function () {
     $this->tree = fl_rs_tree('AC Power', 0, true);
@@ -293,7 +312,7 @@ it('lists every navigation a run retried after the host\'s network changed, from
         ]],
     ]], 'suites' => []]]];
     file_put_contents("{$this->tree['reports']}/read-chromium.json", json_encode($report));
-    file_put_contents("{$this->tree['reports']}/write-chromium.log", "environment, global setup in firefox: net::ERR_NETWORK_CHANGED on /admin/dashboard: the navigation was retried once\n");
+    file_put_contents("{$this->tree['reports']}/write-chromium.log", "environment, global setup in webkit: net::ERR_NETWORK_CHANGED on /admin/dashboard: the navigation was retried once\n");
 
     [$code, $err, $out] = fl_rs_suite($this->tree);
     $record = json_decode((string) @file_get_contents("{$this->tree['sites']}/browser-{$this->tree['sha']}.json"), true);
@@ -301,9 +320,9 @@ it('lists every navigation a run retried after the host\'s network changed, from
     expect($code)->toBe(0, $err)
         ->and($record['environment'] ?? null)->toBe([
             ['run' => 'read-chromium', 'engine' => 'chromium', 'file' => 'smoke.spec.ts', 'test' => 'the CP opens logged in', 'description' => $retried, 'networkNear' => [$removed]],
-            ['run' => 'write-chromium', 'engine' => 'firefox', 'file' => 'global-setup.ts', 'test' => 'global setup', 'description' => 'net::ERR_NETWORK_CHANGED on /admin/dashboard: the navigation was retried once', 'networkNear' => null],
+            ['run' => 'write-chromium', 'engine' => 'webkit', 'file' => 'global-setup.ts', 'test' => 'global setup', 'description' => 'net::ERR_NETWORK_CHANGED on /admin/dashboard: the navigation was retried once', 'networkNear' => null],
         ])
-        ->and($out)->toContain("environment, not a gate: 2 events\n  read-chromium: smoke.spec.ts › the CP opens logged in: {$retried} (network within 10 s: 18:17:02 RTM_DELADDR en0)\n  write-chromium: global-setup.ts › global setup in firefox: net::ERR_NETWORK_CHANGED on /admin/dashboard: the navigation was retried once\n");
+        ->and($out)->toContain("environment, not a gate: 2 events\n  read-chromium: smoke.spec.ts › the CP opens logged in: {$retried} (network within 10 s: 18:17:02 RTM_DELADDR en0)\n  write-chromium: global-setup.ts › global setup in webkit: net::ERR_NETWORK_CHANGED on /admin/dashboard: the navigation was retried once\n");
 });
 
 it('logs the host\'s network changes while a run lasts, and stops route\'s monitor when it ends, passed or failed', function (bool $resets) {

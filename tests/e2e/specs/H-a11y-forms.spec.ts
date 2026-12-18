@@ -272,7 +272,7 @@ for (const path of PAGES) {
         });
 
         // WebKit's Tab reaches text fields only, as Safari does with macOS «Keyboard navigation» off: the order and the
-        // focus indicators are measured in Chromium and Firefox.
+        // focus indicators are measured in Chromium.
         await test.step(`form ${n}: keyboard order and focus`, async () => {
           if (browserName === 'webkit') return;
           const form = page.locator(FORMS).nth(n);

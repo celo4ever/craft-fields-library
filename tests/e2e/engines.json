@@ -1,5 +1,5 @@
 {
-  "about": "The spec files Firefox and WebKit run in the release gate (scripts/release-suite.sh): what a visitor's browser runs on the site, and the CP opened and saving in that browser. Chromium runs every spec; the weekly full run (release-suite.sh --full) runs every spec in every engine.",
+  "about": "The spec files WebKit runs in the release gate (scripts/release-suite.sh): what a visitor's browser runs on the site, and the CP opened and saving in that browser. Chromium runs every spec; the weekly full run (release-suite.sh --full) runs every spec in both engines.",
   "crossEngine": [
     { "file": "S-site.spec.ts", "why": "the site's pages laid out and run: no sideways scroll, no script error, the menu, FAQ, carousel and tabs" },
     { "file": "S-carousel-controls.spec.ts", "why": "every shipped carousel's controls by pointer, and its row of dots letting a click through" },

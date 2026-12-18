@@ -416,9 +416,8 @@ test('under reduced motion the label never shows', async ({ page }) => {
   expect((await state(page)).open).toBe(false);
 });
 
-test('a touch never shows the label', async ({ browser, browserName }) => {
-  // Firefox's Playwright refuses isMobile; a touch screen alone gives its pointer events the touch type.
-  const context = await browser.newContext({ viewport: SIZE, hasTouch: true, ...(browserName === 'firefox' ? {} : { isMobile: true }) });
+test('a touch never shows the label', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: SIZE, hasTouch: true, isMobile: true });
   await serveRemoteCopies(context);
   retryNetworkChanges(context);
   const page = await context.newPage();

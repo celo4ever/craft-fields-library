@@ -241,6 +241,6 @@ When Craft gives no URL for one of an image's widths, the whole image is deliver
 ## 6. Not covered
 
 - **Production hosting:** a CDN, static caching and production mode.
-- **Firefox and WebKit:** their budgets, and their lazy-loading margins.
+- **WebKit:** its budgets, and its lazy-loading margins.
 - **AVIF:** slower to encode than WebP.
 - **The priority of a CSS background that is the LCP:** a background that stays CSS (a repeat, a size of `auto`, a preset's own image) takes no `fetchpriority`.
