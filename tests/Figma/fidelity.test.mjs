@@ -441,6 +441,36 @@ describe('settling a render before a shot (settleIn)', () => {
     expect(below.decoded).toBe(1);
     expect(broken.decoded).toBe(0);
   });
+
+  it('waits for an animation the clock runs to its end, not for an endless one or one the scroll drives', async () => {
+    class DocumentTimeline {}
+    class ViewTimeline {}
+    /**
+     * @pre timeline is the animation's; endTime its computed end, a number or a share of a scroll range.
+     * @post Returns a stand-in animation whose finished promise resolves when end() runs.
+     */
+    const animation = (timeline, endTime) => {
+      let end;
+      const finished = new Promise((resolve) => { end = resolve; });
+      return { timeline, effect: { getComputedTiming: () => ({ endTime }) }, finished, end };
+    };
+    const fade = animation(new DocumentTimeline(), 300);
+    const animations = [
+      fade,
+      animation(new DocumentTimeline(), Infinity),
+      animation(new ViewTimeline(), { value: 100, unit: 'percent' }),
+      // An engine may give a scroll timeline's times as plain numbers: the timeline still tells.
+      animation(new ViewTimeline(), 100),
+    ];
+    const page = { ...doc([]), defaultView: { requestAnimationFrame: (callback) => callback(), DocumentTimeline }, getAnimations: () => animations };
+    let settled = false;
+    const done = settleIn(page).then(() => { settled = true; });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(settled).toBe(false);
+    fade.end();
+    await done;
+    expect(settled).toBe(true);
+  });
 });
 
 describe('what a settled render asked for and did not load (unloadedIn, unloadedMessage)', () => {
