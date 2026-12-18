@@ -3,6 +3,7 @@
 use celo4ever\fieldslibrary\brand\BrandCss;
 use celo4ever\fieldslibrary\brand\BrandModel;
 use celo4ever\fieldslibrary\brand\TextTokens;
+use celo4ever\fieldslibrary\controls\Registry;
 use celo4ever\fieldslibrary\controls\RegistryBuilder;
 use celo4ever\fieldslibrary\controls\TokenSets;
 use celo4ever\fieldslibrary\figma\Pipeline;
@@ -29,7 +30,10 @@ use celo4ever\fieldslibrary\figma\styles\StylePresetBuilder;
 use celo4ever\fieldslibrary\manifest\ComponentLibrary;
 use celo4ever\fieldslibrary\packages\MigrationWriter;
 use celo4ever\fieldslibrary\packages\SampleAssets;
+use celo4ever\fieldslibrary\presets\KeyboardLooksUpgrade;
+use celo4ever\fieldslibrary\presets\ShippedPresets;
 use celo4ever\fieldslibrary\render\views\AssetView;
+use celo4ever\fieldslibrary\tests\Presets\Support\Harness;
 use celo4ever\fieldslibrary\tests\Render\Support\FakeAsset;
 
 require_once __DIR__ . '/support.php';
@@ -4116,6 +4120,39 @@ describe('link boxes (C20)', function () use ($text) {
             ->and(array_intersect_key($brand, array_flip(['outlineStyle', 'outlineColor'])))->toBe(['outlineStyle' => ['focus' => 'solid'], 'outlineColor' => ['focus' => 'ink-accent']])
             ->and($html)->toMatch('~<a href="https://example\.com/"[^>]*data-fl-node="brand"[^>]*>\s*<img [^>]*data-fl-node="logoMark"~')
             ->and($html)->toMatch('~Fields Library</p>\s*</a>~');
+    });
+
+    it('declares the side of each link box\'s ring, inside where a box that clips would cut it, and presets/keyboard-looks rings an edited preset there', function () use ($opens, $plan, $text) {
+        // A card that clips its rounded corners holds a link flush with its left edge and one clear of every edge.
+        [, , $files] = $plan([
+            fl_fg_node('FRAME', 'Card', ['layoutMode' => 'VERTICAL', 'clipsContent' => true, 'cornerRadius' => 16], [
+                fl_fg_node('FRAME', 'Edge link', ['layoutMode' => 'HORIZONTAL'] + $opens('https://example.com/a'), [$text('Edge label', 'Docs', 16)], [0, 8, 120, 24]),
+                fl_fg_node('FRAME', 'Inner link', ['layoutMode' => 'HORIZONTAL'] + $opens('https://example.com/b'), [$text('Inner label', 'Blog', 16)], [40, 40, 120, 24]),
+            ], [0, 0, 400, 72]),
+        ]);
+        $library = new ComponentLibrary(fl_fg_figma_registry(), [fl_fg_write_package('header', $files)]);
+        $preset = json_decode($files['presets/default.json'], true, 512, JSON_THROW_ON_ERROR);
+        $side = static fn (string $id): ?string => $library->get('header')->node('default', $id)['initial']['focusRing'] ?? null;
+        $inside = array_map(static fn (string $value): array => ['focus' => $value], Registry::FOCUS_RING['inside']);
+
+        expect($side('edgeLink'))->toBe('inside')
+            ->and($side('innerLink'))->toBe('outside')
+            ->and($preset['settings']['nodes']['edgeLink']['style']['outlineInset'] ?? null)->toBe(['focus' => 'medium'])
+            ->and($preset['settings']['nodes']['innerLink']['style']['outlineInset'] ?? null)->toBe(['focus' => 'out-medium']);
+
+        // An edited preset of the import whose edge link lost its ring, or holds the box-shadow ring before 1.10.0:
+        // the command gives it the Brand's ring on the side its package declares, not outside, where the card cuts it.
+        foreach (['ringless' => [], 'the old ring' => ['boxShadow' => ['focus' => '0px_0px_0px_5px_#1199ff'], 'outlineStyle' => ['focus' => 'none']]] as $case => $ring) {
+            $h = Harness::of($library);
+            expect($h->manager()->install(ShippedPresets::loadDirs([Harness::shippedDir(['header/default.json' => $preset]) . '/header']))->ok())->toBeTrue();
+            $stored = $h->manager()->byUid($preset['uid']);
+            $settings = $stored->settings;
+            $settings['nodes']['edgeLink']['style'] = array_diff_key($settings['nodes']['edgeLink']['style'], array_flip(['outlineStyle', 'outlineWidth', 'outlineInset', 'outlineColor', 'boxShadow'])) + $ring;
+            $h->manager()->save($stored->with(['settings' => $settings]), 'Edit in the editor');
+            KeyboardLooksUpgrade::run($h->manager(), false, ['header']);
+
+            expect(array_intersect_key($h->manager()->byUid($preset['uid'])->settings['nodes']['edgeLink']['style'], $inside))->toEqual($inside, $case);
+        }
     });
 
     it('gives each card of a list the link its own prototype opens', function () use ($opens, $plan, $text) {
