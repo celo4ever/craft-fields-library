@@ -939,8 +939,10 @@ return [
         ],
     ],
     // A label the page's cursor layer shows by a mouse pointer over the element (docs/specs/MOTION.md, #369 4A), saying
-    // what a drag there does. Offered on a carousel's viewport alone, where a drag anywhere moves the slides; fl.attrs
-    // writes the hook the runtime reads (HOOKS.md §23), so its class is a marker with no rule of its own (CssVerifier).
+    // what a drag or a click there does: Drag on a carousel's viewport, where a drag anywhere moves the slides, View on a
+    // card's link as a whole (docs/specs/CARD-LINK.md), where a click anywhere opens it. Offered on those two alone;
+    // fl.attrs writes the hook the runtime reads (HOOKS.md §23), so its classes are markers with no rule of their own
+    // (CssVerifier).
     'cursorLabel' => [
         'label'       => 'Cursor label',
         'section'     => 'motion',
@@ -951,7 +953,7 @@ return [
         'appearance'  => false,
         'universal'   => false,
         'boxModel'    => null,
-        'match'       => '^fl-cursor-drag$',
+        'match'       => '^fl-cursor-(?:drag|view)$',
         'visibleWhen' => null,
         'aliases'     => [],
         'animates'    => null,
@@ -959,6 +961,7 @@ return [
         'custom'      => null,
         'values'      => [
             ['value' => 'drag', 'class' => 'fl-cursor-drag'],
+            ['value' => 'view', 'class' => 'fl-cursor-view'],
         ],
     ],
     // When a block's animated scene plays (docs/specs/ANIMATIONS.md): always (unset), while the pointer or the focus is on

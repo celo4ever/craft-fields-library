@@ -211,8 +211,8 @@ The owner chose, from the premium catalogue's demo, a Section that takes over in
 The owner chose, from the premium catalogue's demo, «Solo una etiqueta»: a label by the pointer over what a mouse can act on, and nothing anywhere else (the motion standard's §6 and §9: only under `(hover: hover) and (pointer: fine)`, never over a text or a form, the system cursor never hidden, only over cards, galleries and media).
 
 **Where it is true:** a label says what a click or a drag does there.
-- Today that is a carousel's viewport, where a drag anywhere moves the slides: «Drag», on the Carousel and the Hero carousel.
-- No library card is a link as a whole (an Entries card links through its «Read more» button), so «View» over a card would promise a click that does nothing. It waits for a card linked as a whole (the owner, 2026-12-17: the next version).
+- A carousel's viewport, where a drag anywhere moves the slides: «Drag», on the Carousel and the Hero carousel.
+- A card's link as a whole, where a click anywhere opens the card: «View», on an Entries card (#447, 2026-12-18, `CARD-LINK.md`). Until then no library card was a link as a whole, so «View» would have promised a click that did nothing.
 - A video starts only from its play control, a button, and no image opens anything.
 
 **The label's look is one layer's:** the Section's `cursor` variant («Cursor label», a layer as the popup is), placed once in Library · Popups and drawn by `fl.sitePopups()` (`renderLayers()`).
@@ -220,16 +220,16 @@ The owner chose, from the premium catalogue's demo, «Solo una etiqueta»: a lab
 - **The shipped preset** «Cursor label» is the primary button's pair: white on `primary-500`, full corners, the button's type (the Brand's Body, `body-md`, at `text-sm`, semibold, so it draws in the Brand's family whatever the site's body rule), 12 px right of and below the pointer (its margin), fading at `fast` with its Closed look.
 - One look for the whole site, outside every card and carousel, so nothing clips it and no transformed ancestor moves it.
 
-**The hook:** `cursorLabel` («Cursor label», class `fl-cursor-drag`, a marker) in the Motion section.
-- Only the profile `carousel:viewport` offers it. It is not responsive.
-- `fl.attrs()` writes `data-fl-cursor="drag"` (`NodeClasses::cursorLabel()`).
+**The hook:** `cursorLabel` («Cursor label», classes `fl-cursor-drag` and `fl-cursor-view`, markers) in the Motion section.
+- Only the profiles `carousel:viewport` and `card:link` offer it. Each offers both names, since a group has one list of values; its help says where each is true. It is not responsive.
+- `fl.attrs()` writes `data-fl-cursor="drag"` or `"view"` (`NodeClasses::cursorLabel()`).
 
-**The words are the plugin's:** a fixed choice, not text in a preset (the owner, 2026-12-17). The layer's template translates each label (`'Drag'|t('fields-library')`) into `data-fl-cursor-text-drag`, so a site's own `translations/<language>/fields-library.php` reaches it and the runtime holds no words.
+**The words are the plugin's:** a fixed choice, not text in a preset (the owner, 2026-12-17). The layer's template translates each label (`'Drag'|t('fields-library')`, `'View'|t('fields-library')`) into `data-fl-cursor-text-drag` and `data-fl-cursor-text-view`, so a site's own `translations/<language>/fields-library.php` reaches them and the runtime holds no words.
 
 **The runtime** (`resources/runtime/cursor.js`, HOOKS.md §23):
 - One set of listeners on the document: `pointermove`, `pointerout` leaving the page, `scroll`, and the two media queries' changes, bound only in a browser with the `translate` property. A pointer that is no mouse closes the label.
 - It writes at most once a frame: `--fl-cursor-x/y` on the layer, the label's text, and `data-fl-open` on the layer and its label.
-- **It stays away from** a text, a form field or a control inside the hook: `p`, `h1`–`h6`, `li`, `blockquote`, `figcaption`, `label`, `input`, `select`, `textarea`, `button`, `a`, an editable element.
+- **It stays away from** a text, a form field or a control inside the hook: `p`, `h1`–`h6`, `li`, `blockquote`, `figcaption`, `label`, `input`, `select`, `textarea`, `button`, `a`, an editable element. The hook itself is never quiet: a card's link as a whole is the `a` whose click the label names.
 - A scroll reads again what lies under a still pointer (`elementFromPoint()`), so a carousel scrolled away closes it.
 - **The layer opens where the pointer is:** it is placed while closed, its style read, then opened, so the follow transition, which runs only while open, never slides it in from where it last was.
 

@@ -10,11 +10,13 @@
   Context: c (node classes), p, t, o, r, s, fl, meta.
   Nodes: cursor > cursorLabel.
 
-  Hidden from assistive technology: it repeats what the element's own pointer already shows (a carousel's grab cursor),
-  for a mouse alone (A11Y.md). The preview renders it shown and pinned, so the runtime leaves it alone.
+  Hidden from assistive technology: it repeats what the element's own pointer and name already say (a carousel's grab
+  cursor, a card's link named by its title), for a mouse alone (A11Y.md). The preview renders it shown and pinned, so
+  the runtime leaves it alone.
 -#}
 {%- set preview = meta.mode == 'preview' -%}
 {%- set drag = 'Drag'|t('fields-library') -%}
+{%- set view = 'View'|t('fields-library') -%}
 <div {{ fl.attrs(c, 'cursor', {
 	'aria-hidden': 'true',
 	data: {
@@ -23,5 +25,5 @@
 		'fl-pinned': preview ? 'cursor' : null,
 	},
 }) }}>
-	<span {{ fl.attrs(c, 'cursorLabel', {data: {'fl-cursor-label': true, 'fl-cursor-text-drag': drag, 'fl-open': preview ?: null}}) }}>{{ drag }}</span>
+	<span {{ fl.attrs(c, 'cursorLabel', {data: {'fl-cursor-label': true, 'fl-cursor-text-drag': drag, 'fl-cursor-text-view': view, 'fl-open': preview ?: null}}) }}>{{ drag }}</span>
 </div>
