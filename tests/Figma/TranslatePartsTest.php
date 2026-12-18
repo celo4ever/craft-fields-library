@@ -415,6 +415,116 @@ describe('keyboard looks (Keyboard)', function () {
             ->and($grounds[0]['node'])->toBe('box')
             ->and($grounds[0]['data']['focusables'])->toBe(['more']);
     });
+
+    describe('the picture a ring sits on', function () use ($structure, $translated, $ring, $media) {
+        // Ilumnia's Kit / Overlay (expected/structure.json): a section of the ink, a photo laid over it, a veil of the
+        // ink at 90 % over the photo, and the content above both, at Mobile and Desktop.
+        $box = static fn (float $x, float $y, float $w, float $h): array => ['box' => ['x' => $x, 'y' => $y, 'w' => $w, 'h' => $h]];
+        $layer = static fn (array $at): array => ['absolute' => true] + $at;
+        $paint = static fn (array ...$fills): array => ['fills' => $fills, 'strokes' => [], 'effects' => []];
+        $ink = ['type' => 'solid', 'hex' => '#092c4c', 'opacity' => 1.0];
+        $photo = ['type' => 'image', 'opacity' => 1.0];
+        $veil = ['type' => 'gradient', 'stops' => [['hex' => '#092c4c', 'opacity' => 0.9], ['hex' => '#092c4c', 'opacity' => 0.9], ['hex' => '#092c4c', 'opacity' => 0.0]]];
+        $full = ['base' => $box(0, 0, 390, 377), 'lg' => $box(0, 0, 1440, 525)];
+        $section = $structure('section', null, 'container', 'div', ['size' => $full, 'paint' => ['base' => $paint($ink), 'lg' => $paint($ink)]]);
+        $background = $structure('background', 'section', 'image', 'img', ['size' => array_map($layer, $full), 'paint' => ['base' => $paint($photo), 'lg' => $paint($photo)]]);
+        $overlay = $structure('overlay', 'section', 'shape', 'div', ['size' => array_map($layer, $full), 'paint' => ['base' => $paint($veil), 'lg' => $paint($veil)]]);
+        $content = $structure('content', 'section', 'container', 'div', ['size' => ['base' => $box(16, 96, 358, 185), 'lg' => $box(40, 160, 640, 205)]]);
+        $at = static fn (float $y): array => ['base' => $box(16, 229 + $y, 148, 52), 'lg' => $box(40, 311 + $y, 161, 54)];
+        // Pre:  $byId are structure nodes by id
+        // Post: returns Keyboard::apply()'s nodes for them, each translated as its role is: a button dressed by a style
+        //       preset, any other node by its tag
+        $apply = static fn (array $byId): array => Keyboard::apply(fl_fg_figma_registry(), array_map(static fn (array $node): array => $node['role'] === 'button' ? $translated('button', [], ['ref' => 'uid-light']) : $translated("tag:{$node['tag']}", []), $byId), $byId);
+        // Pre:  $nodes are Keyboard::apply()'s
+        // Post: returns the ids of the nodes it marks media
+        $marked = static fn (array $nodes): array => array_keys(array_filter($nodes, static fn (array $node): bool => ($node['media'] ?? false) === true));
+
+        it('marks media the node whose picture every button a style dresses sits on, through a translucent veil, and gives the buttons no ring of their own', function () use ($section, $background, $overlay, $content, $structure, $at, $apply, $marked) {
+            $out = $apply(array_column([$section, $background, $overlay, $content, $structure('button', 'content', 'button', 'a', ['size' => $at(0)])], null, 'id'));
+
+            expect($marked($out))->toBe(['section'])
+                ->and($out['button']['style'])->toBe([])
+                ->and($out['button'])->not->toHaveKey('focusRing');
+        });
+
+        it('marks nothing where a button a style dresses sits on an opaque fill over the picture, at whatever depth', function () use ($section, $background, $overlay, $content, $structure, $box, $paint, $at, $apply, $marked) {
+            // Ilumnia's Footer: its buttons on a panel of the ink, which the photo lies under.
+            $panel = $structure('panel', 'content', 'container', 'div', ['size' => ['base' => $box(16, 300, 358, 80), 'lg' => $box(40, 380, 640, 100)], 'paint' => ['base' => $paint(['type' => 'solid', 'hex' => '#051b1d', 'opacity' => 1.0]), 'lg' => $paint(['type' => 'solid', 'hex' => '#051b1d', 'opacity' => 1.0])]]);
+            $out = $apply(array_column([$section, $background, $overlay, $content, $structure('button', 'content', 'button', 'a', ['size' => $at(0)]), $panel, $structure('footerButton', 'panel', 'button', 'a', ['size' => $at(80)])], null, 'id'));
+
+            expect($marked($out))->toBe([]);
+        });
+
+        it('marks nothing where a button sits on the picture at some of the versions it shows only', function () use ($section, $structure, $box, $paint, $content, $at, $apply, $marked) {
+            // Ilumnia's Services: the photo lies under the button at Desktop, and above the content in the flow on phones.
+            $photo = $structure('background', 'section', 'image', 'img', ['size' => ['base' => $box(0, 0, 390, 200), 'lg' => ['absolute' => true] + $box(0, 0, 1440, 525)], 'paint' => ['base' => $paint(['type' => 'image', 'opacity' => 1.0]), 'lg' => $paint(['type' => 'image', 'opacity' => 1.0])]]);
+            $out = $apply(array_column([$section, $photo, $content, $structure('button', 'content', 'button', 'a', ['size' => $at(0)])], null, 'id'));
+
+            expect($marked($out))->toBe([]);
+        });
+
+        it('marks media a box whose own image fill draws the picture its button sits on, and not the boxes around it', function () use ($section, $structure, $box, $paint, $at, $apply, $marked) {
+            // The Home's Intro: its card's image fill (J6) is a layer Build draws behind the card's content.
+            $card = $structure('card', 'section', 'container', 'div', ['size' => ['base' => $box(16, 96, 358, 260), 'lg' => $box(40, 160, 640, 300)], 'paint' => ['base' => $paint(['type' => 'image', 'opacity' => 1.0]), 'lg' => $paint(['type' => 'image', 'opacity' => 1.0])]]);
+            $out = $apply(array_column([$section, $card, $structure('button', 'card', 'button', 'a', ['size' => $at(0)])], null, 'id'));
+
+            expect($marked($out))->toBe(['card']);
+        });
+
+        it('gives a focusable no style dresses that sits on the picture the media ring and names it, which the ground check leaves out, and one on an opaque panel the Brand\'s', function () use ($section, $background, $overlay, $content, $structure, $box, $paint, $at, $marked, $translated, $ring, $media) {
+            $vocabulary = fl_fg_figma_vocabulary();
+            $accent = (string) $vocabulary->groundInk('page', 'ink-accent');
+            // The accent on itself reads 1:1: a ring of it would vanish on the panel.
+            $panel = $structure('panel', 'content', 'container', 'div', ['size' => ['base' => $box(16, 300, 358, 80), 'lg' => $box(40, 380, 640, 100)], 'paint' => ['base' => $paint(['type' => 'solid', 'hex' => $accent, 'opacity' => 1.0]), 'lg' => $paint(['type' => 'solid', 'hex' => $accent, 'opacity' => 1.0])]]);
+            $byId = array_column([$section, $background, $overlay, $content, $structure('more', 'content', 'container', 'div', ['href' => 'link', 'size' => $at(0)]), $panel, $structure('kept', 'panel', 'container', 'div', ['href' => 'link', 'size' => $at(80)])], null, 'id');
+            $nodes = Keyboard::apply($vocabulary->registry(), array_map(static fn (array $node): array => $translated("tag:{$node['tag']}", []), $byId), $byId);
+            $issues = new Issues();
+            Keyboard::grounds($vocabulary, $nodes, $byId, $issues);
+            $grounds = array_values(array_filter($issues->all(), static fn (array $issue): bool => $issue['code'] === 'contract.ground'));
+
+            expect($nodes['more']['style'])->toBe($media('out-medium'))
+                ->and($nodes['more']['focusRing'])->toBe('media')
+                ->and($nodes['kept']['style'])->toBe($ring('out-medium'))
+                ->and($nodes['kept']['focusRing'])->toBe('outside')
+                // Only a style's root draws a look under Focus over an image: no button, so no node is marked.
+                ->and($marked($nodes))->toBe([])
+                ->and($grounds)->toHaveCount(1)
+                ->and($grounds[0]['data']['focusables'])->toBe(['kept']);
+        });
+
+        it('marks nothing over a video whose only controls are its own and the play control drawn over it, which draw the media ring', function () use ($structure, $box, $apply, $marked) {
+            // The Home's Teaser: its player's video slot, and the play control laid over it.
+            $player = ['base' => $box(24, 301, 342, 192), 'lg' => $box(154, 413, 760, 428)];
+            $out = $apply(array_column([
+                $structure('section', null, 'container', 'div', ['size' => ['base' => $box(0, 0, 390, 600), 'lg' => $box(0, 0, 1440, 900)]]),
+                $structure('player', 'section', 'container', 'div', ['size' => $player]),
+                $structure('video', 'player', 'container', 'div', ['video' => ['mode' => 'player'], 'size' => array_map(static fn (array $at): array => ['absolute' => true] + $at, $player)]),
+                $structure('playButton', 'player', 'container', 'div', ['play' => 'video', 'size' => $player]),
+            ], null, 'id'));
+
+            expect($marked($out))->toBe([])
+                ->and($out['playButton']['focusRing'])->toBe('media');
+        });
+
+        it('leaves to the pixels a ring over a layer that paints nothing itself but holds what does, warning nothing', function () use ($structure, $box, $paint, $translated) {
+            $vocabulary = fl_fg_figma_vocabulary();
+            $accent = (string) $vocabulary->groundInk('page', 'ink-accent');
+            $whole = ['base' => $box(0, 0, 390, 300)];
+            $byId = array_column([
+                $structure('section', null, 'container', 'div', ['size' => $whole, 'paint' => ['base' => $paint(['type' => 'solid', 'hex' => $accent, 'opacity' => 1.0])]]),
+                // A decoration group laid under the link, whose shape paints the accent.
+                $structure('decoration', 'section', 'container', 'div', ['size' => ['base' => ['absolute' => true] + $box(0, 0, 390, 300)]]),
+                $structure('blob', 'decoration', 'shape', 'div', ['size' => ['base' => $box(0, 0, 390, 300)], 'paint' => ['base' => $paint(['type' => 'solid', 'hex' => $accent, 'opacity' => 1.0])]]),
+                $structure('more', 'section', 'container', 'div', ['href' => 'link', 'size' => ['base' => $box(16, 16, 120, 40)]]),
+            ], null, 'id');
+            $nodes = Keyboard::apply($vocabulary->registry(), array_map(static fn (array $node): array => $translated("tag:{$node['tag']}", []), $byId), $byId);
+            $issues = new Issues();
+            Keyboard::grounds($vocabulary, $nodes, $byId, $issues);
+
+            expect(array_column($issues->all(), 'code'))->not->toContain('contract.ground')
+                ->and($nodes['more']['focusRing'])->toBe('outside');
+        });
+    });
 });
 
 describe('declarations (Declarations)', function () {
