@@ -138,7 +138,9 @@ return [
                                 ],
                             ],
                         ],
-                        ['id' => 'overlay', 'label' => 'Overlay', 'tag' => 'div', 'initial' => ['style' => ['position' => 'absolute', 'insetAll' => '0', 'zIndex' => '5']]],
+                        // A tint over the slides: it lets the pointer through, so a drag or a swipe on a slide reaches the carousel's
+                        // viewport and its grab cursor shows.
+                        ['id' => 'overlay', 'label' => 'Overlay', 'tag' => 'div', 'initial' => ['style' => ['position' => 'absolute', 'insetAll' => '0', 'zIndex' => '5', 'pointerEvents' => 'none']]],
                         [
                             'id' => 'content', 'label' => 'Content', 'tag' => 'div', 'initial' => ['style' => ['position' => 'relative', 'zIndex' => '10']],
                             'children' => [

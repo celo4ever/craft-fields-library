@@ -282,7 +282,8 @@
                     "bgColor": "linear-gradient(to_top_in_oklab,color-mix(in_oklab,var(--fl-black)_80%,transparent)_0%,color-mix(in_oklab,var(--fl-black)_20%,transparent)_50%,transparent_100%)",
                     "position": "absolute",
                     "insetAll": "0",
-                    "zIndex": "5"
+                    "zIndex": "5",
+                    "pointerEvents": "none"
                 }
             },
             "content": {
