@@ -109174,6 +109174,7 @@
                                     "hidden": false,
                                     "initial": {
                                         "style": {
+                                            "textStyle": "body-md",
                                             "textSize": "text-sm",
                                             "fontWeight": "semibold",
                                             "textWrap": "nowrap",
