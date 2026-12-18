@@ -131,6 +131,7 @@ describe('a video background', function () {
             ->and($video->getAttribute('tabindex'))->toBe('-1')
             ->and([$video->getAttribute('data-fl-video'), $video->getAttribute('id')])->toBe(['loop', 'fl-section-5-background'])
             ->and($pause?->getAttribute('aria-controls'))->toBe('fl-section-5-background')
+            ->and($pause->getAttribute('aria-label'))->toBe('Pause background video')
             ->and($pause->hasAttribute('hidden'))->toBeTrue()
             ->and(fl_rd_dom($render(new BackgroundView(new AssetView('/uploads/a.jpg'))))->query('//video | //button | //img[@src="/uploads/a.jpg"][@alt=""]')->length)->toBe(1)
             ->and($render(null))->toBe('');
@@ -147,6 +148,24 @@ describe('a video background', function () {
             ->and($image->query('/html/body/div[@id="r"]/div')->item(0)->getAttribute('data-fl-media'))->toBe('image')
             ->and($image->query('//*[@data-fl-media]')->length)->toBe(1)
             ->and($none->query('//*[@data-fl-media]')->length)->toBe(0);
+    });
+
+    it('names a block\'s two pause controls apart where it plays a background video and a picture one (WCAG 2.4.6, #450)', function () {
+        $block = fl_rd_hero_block(background: ['fl_image_video' => new FakeQuery([fl_rd_video_asset()])], fields: [
+            'fl_hero_dropdown' => 'de2cb205-d3a0-4dca-8ebd-d0872887cdf7',
+            'fl_image_video' => new FakeQuery([fl_rd_video_asset('Studio loop')]),
+        ]);
+        $x = fl_rd_dom((string) RenderHarness::make()->engine->renderBlock($block));
+        $controls = array_map(
+            static fn (DOMElement $b): array => [$b->getAttribute('aria-label'), $b->getAttribute('aria-controls')],
+            iterator_to_array($x->query('//button[@data-fl-video-pause]')),
+        );
+        $loops = array_map(static fn (DOMElement $v): string => $v->getAttribute('id'), iterator_to_array($x->query('//video[@data-fl-video="loop"]')));
+
+        expect($controls)->toHaveCount(2)
+            ->and(array_column($controls, 0))->toEqualCanonicalizing(['Pause background video', 'Pause video'])
+            ->and(array_column($controls, 1))->toEqualCanonicalizing($loops)
+            ->and($x->query('//video[@id="' . $controls[array_search('Pause background video', array_column($controls, 0), true)][1] . '"]')->item(0)?->getAttribute('aria-hidden'))->toBe('true');
     });
 
     it('plays under the hero content on the site, with no background-image', function () {
