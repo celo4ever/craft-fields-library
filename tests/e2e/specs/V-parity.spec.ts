@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Locator, type Page } from '../test';
 import { pick, rows } from '../select-menu';
@@ -15,12 +15,22 @@ const HERO_SPLIT = 'de2cb205-d3a0-4dca-8ebd-d0872887cdf7';
 const NAV_START = '66f46f17-7ee5-48b8-9012-27d78ac53af3';
 const shots = process.env.FL_E2E_SHOTS ?? null;
 
-// The plugin ships 21 components; the site adds its own packages (fields-library/components/<handle>/). The
-// presets index lists the hand-made ones the same way; the ones imported from Figma are under Imports.
+// The library's components as the CP the fixture runs reads them: its plugin's export of every component.php
+// (schemas/manifests.json, which Pest holds current). The site adds its own packages
+// (fields-library/components/<handle>/); the presets index lists the hand-made ones the same way, the ones imported
+// from Figma under Imports.
+const MANIFESTS: Record<string, { variants: Record<string, { layer?: boolean }> }> = JSON.parse(readFileSync(join(SITE_ROOT, 'plugins/fields-library/schemas/manifests.json'), 'utf8')).components;
 const SITE_PACKAGES = join(SITE_ROOT, 'fields-library/components');
-const LIBRARY = 24;
+const LIBRARY = Object.keys(MANIFESTS).length;
 // Every site package, imports included: the index lists the library by category, then Custom, then Imported.
 const COMPONENTS = LIBRARY + (existsSync(SITE_PACKAGES) ? readdirSync(SITE_PACKAGES).filter((name) => existsSync(join(SITE_PACKAGES, name, 'component.php'))).length : 0);
+// Each variant drawn on a layer above the page (the Section's popup and cursor label) is an index entry of its own,
+// after its component (ComponentIndex.vue's listedEntries()).
+const LAYERS = Object.entries(MANIFESTS).flatMap(([component, manifest]) => Object.entries(manifest.variants).filter(([, variant]) => variant.layer === true).map(([variant]) => [component, variant] as const));
+// The hooks the renderer adds in preview mode only, which the site render and so the source view never carry
+// (P4-CONTRACTS §4.2; data-fl-pinned, HOOKS.md §1.5). Production markup has data-fl-* attributes of its own (a
+// carousel's, a tab's), so the view is read for these, as attributes.
+const EDITOR_HOOKS = ['data-fl-node', 'data-fl-static', 'data-fl-component', 'data-fl-preset', 'data-fl-server', 'data-fl-pinned'];
 
 /**
  * @pre none.
@@ -598,10 +608,15 @@ test.describe('preview (E61–E79, Q15–Q19, Q29, Q34, Q35, Q36, Q10)', () => {
 
   test('source view: production markup without editor hooks, in sync with an edit; back to an up-to-date frame (E73, Q18, Q19)', async ({ page }) => {
     await openEditor(page, 'hero', HERO_SPLIT);
+    await expect(page.frameLocator('iframe[data-fl-frame]').locator('[data-fl-node]').first()).toBeAttached();
     await page.locator('[data-action="source"]').click();
     const code = page.locator('.fl-pv-src__code');
     await expect(code).toBeVisible();
-    await expect(code).not.toContainText('data-fl-');
+    const hooked = await code.evaluate((el, hooks) => {
+      const doc = new DOMParser().parseFromString(el.textContent ?? '', 'text/html');
+      return [...doc.body.querySelectorAll('*')].flatMap((e) => hooks.filter((hook) => e.hasAttribute(hook)).map((hook) => `${e.tagName.toLowerCase()}[${hook}]`));
+    }, EDITOR_HOOKS);
+    expect(hooked, 'editor hooks in the source view').toEqual([]);
     await select(page, 'heading.title');
     await section(page, 'typography');
     await page.locator('#fl-ed-panel [data-widget][data-group="textAlign"] button[data-value="right"]').click();
@@ -785,12 +800,15 @@ test.describe('pages, routes and language (E86, E87, E90, E92, Q1, Q22, Q30, Q31
     await page.goto('/admin/fields-library');
     const index = page.locator('[data-fl-index]');
     await expect(index).toBeVisible();
-    // The Section's popups are an entry of their own, a card and a sidebar link after Section.
-    await expect(index.locator('[data-component]')).toHaveCount(COMPONENTS + 1);
-    await expect(index.locator('[data-component="section"][data-variant="popup"]')).toBeVisible();
+    // Each layer variant (the Section's popups, its cursor label) is an entry of its own, a card and a sidebar link
+    // after its component.
+    await expect(index.locator('[data-component]')).toHaveCount(COMPONENTS + LAYERS.length);
+    for (const [component, variant] of LAYERS) {
+      await expect(index.locator(`[data-component="${component}"][data-variant="${variant}"]`), `${component} › ${variant}`).toBeVisible();
+    }
     await expect(index.locator('[data-component="hero-carousel"]')).toBeVisible();
     await expect(index.locator('[data-category="styles"] [data-component="testimonials-card"]')).toBeVisible();
-    await expect(page.locator('#sidebar [data-fl-component]')).toHaveCount(COMPONENTS + 1);
+    await expect(page.locator('#sidebar [data-fl-component]')).toHaveCount(COMPONENTS + LAYERS.length);
   });
 
   test('v1 routes are gone; the editor crumbs point at the component listing; the plugin settings page holds the header and footer (Q1, Q30 amended 2026-11-14, Q31)', async ({ page }) => {
