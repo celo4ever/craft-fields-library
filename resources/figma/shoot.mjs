@@ -96,10 +96,10 @@ async function load(page, file) {
   }
 }
 
-// Pre:  page is new
-// Post: page shows the render, without what the build added that Figma never drew (hideAdded())
-async function open(page) {
-  await load(page, 'render.html');
+// Pre:  page is new; file is a render page under verify/ (render.html unless given)
+// Post: page shows it, without what the build added that Figma never drew (hideAdded())
+async function open(page, file = 'render.html') {
+  await load(page, file);
   await page.evaluate(hideAdded, Object.keys(byId));
 }
 
@@ -287,6 +287,18 @@ const tabStops = (root) => {
   }
 };
 
+// Pre:  root is the render's wrapper id; the page runs no runtime
+// Post: every loop's pause control under it is shown, as resources/runtime/video.js initVideos() leaves it on load:
+//       `(pause).hidden = false`. Under reduced motion the runtime also presses it, which the bench does not emulate.
+//       tests/Figma/ModulesTest.php reads both, so a change to what the runtime does there fails until this follows
+const pauseStops = (root) => {
+  for (const pause of document.querySelectorAll(`#${root} [data-fl-video-pause]`)) pause.hidden = false;
+};
+
+// The key of a loop's pause control, an image's or a slot's (Translator::imageVideo(), video()), '#<n>' from its
+// second element on: on the video page only these are read, the rest being the render's, read on render.html.
+const PAUSE_KEY = /\.video\.pause(#\d+)?$/;
+
 // The shots of a ring's contrast reach this many CSS px past the element's box, past its band (RING_CONTRAST.bandPx).
 const RING_MARGIN = 12;
 
@@ -363,18 +375,31 @@ async function contrastOf(page, canvas) {
 }
 
 // Pre:  width is a version's design width
-// Post: tabs through the render at width, its tabs as the runtime leaves them (tabStops()), from the page's top until
-//       the focus leaves the render or comes back to where it began (at most FOCUS_STOPS), and returns {reached, rings,
-//       score, contrast}: each element the focus reached in order, ringIn()'s and cutIn()'s of it with compareRing()'s
-//       checks and its contrast (contrastOf()), their checks' score, and {rings, within}: how many rings had a side in
-//       the shots, and how many of them hold
+// Post: walks the render at width (walkFocus()), then, where meta.video names the page that draws each image and loop
+//       a site may fill with a looping video as one (VerifyMeta::loops()), that page for its pause controls, and
+//       returns {reached, rings, score, contrast} over both: each element read in order, their checks' score, and
+//       {rings, within}: how many rings had a side in the shots, and how many of them hold
 async function shootFocus(width) {
+  const rings = await walkFocus(width, 'render.html', false);
+  if (meta.video) rings.push(...await walkFocus(width, meta.video.html, true));
+  const measured = rings.filter((ring) => ring.contrast.ok !== null);
+  return { reached: rings.length, rings, score: lookScore(rings), contrast: { rings: measured.length, within: measured.filter((ring) => ring.contrast.ok).length } };
+}
+
+// Pre:  width as shootFocus(); file is a render page under verify/; pauses says it is the video page
+// Post: tabs through file at width, its tabs as the runtime leaves them (tabStops()) and, on the video page, its pause
+//       controls (pauseStops()), from the page's top until the focus leaves the render or comes back to where it began
+//       (at most FOCUS_STOPS), and returns each element the focus reached in order, on the video page each pause
+//       control only (PAUSE_KEY): ringIn()'s and cutIn()'s of it with compareRing()'s checks and its contrast
+//       (contrastOf())
+async function walkFocus(width, file, pauses) {
   const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
   const canvas = await browser.newPage();
   await canvas.addScriptTag({ content: `window.ringContrast = ${ringContrast};` });
-  await open(page);
+  await open(page, file);
   await settle(page);
   await page.evaluate(tabStops, meta.root);
+  if (pauses) await page.evaluate(pauseStops, meta.root);
   const rings = [];
   for (let step = 0; step < FOCUS_STOPS; step++) {
     await page.keyboard.press(TAB);
@@ -382,14 +407,14 @@ async function shootFocus(width) {
     const read = await page.evaluate(ringIn, { root: '#' + meta.root });
     if (read === null || read.seen) break;
     const { seen, ...ring } = read;
+    if (pauses && !PAUSE_KEY.test(ring.key)) continue;
     const cut = await page.evaluate(cutIn, {});
     const contrast = await contrastOf(page, canvas);
     rings.push({ ...ring, cut, ...compareRing({ ...ring, cut }), contrast });
   }
   await canvas.close();
   await page.close();
-  const measured = rings.filter((ring) => ring.contrast.ok !== null);
-  return { reached: rings.length, rings, score: lookScore(rings), contrast: { rings: measured.length, within: measured.filter((ring) => ring.contrast.ok).length } };
+  return rings;
 }
 
 // Pre:  id is the render's wrapper (meta.root), at the page's top left

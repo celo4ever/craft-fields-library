@@ -31,14 +31,16 @@ final class PreviewRenderer
     // Pre:  the plugin is installed; $packageDir holds the package of $handle (PackageBuilder's files), with
     //       presets/<$preset>.json; $brand is a Brand model to render with instead of the site's (a Brand file's,
     //       the bench's), or null; $presets are Preset objects served before the site's stored presets (a design
-    //       system's style presets, the bench's, OverlayPresetSource)
+    //       system's style presets, the bench's, OverlayPresetSource); $videos are sample keys to render as videos
+    //       (VerifyMeta::loops(), the video page's)
     // Post: returns the page: the brand font tags, a <style> placeholder '/*FL_CSS*/', and preset $preset (the
     //       default one unless given) rendered in a div#fl-verify as wide as the window, its classes compiled over
-    //       the registry of $brand, else of the site's Brand, its style refs resolved through $presets first; its
-    //       text drawn antialiased, as the site's layout and the editor's preview frame draw it
-    public static function page(string $handle, string $packageDir, string $preset = PackageBuilder::PRESET, ?array $brand = null, array $presets = []): string
+    //       the registry of $brand, else of the site's Brand, its style refs resolved through $presets first, the
+    //       samples of $videos served as videos (SampleAssetSource); its text drawn antialiased, as the site's layout
+    //       and the editor's preview frame draw it
+    public static function page(string $handle, string $packageDir, string $preset = PackageBuilder::PRESET, ?array $brand = null, array $presets = [], array $videos = []): string
     {
-        $engine = self::engine($handle, $packageDir, $brand, $presets);
+        $engine = self::engine($handle, $packageDir, $brand, $presets, $videos);
         $file = json_decode((string) file_get_contents("{$packageDir}/presets/{$preset}.json"), true, 512, JSON_THROW_ON_ERROR);
         $html = (string) $engine->renderPreset($handle, null, ['mode' => RenderEngine::MODE_PREVIEW, 'variant' => $file['variant'], 'settings' => $file['settings']]);
 
@@ -70,12 +72,12 @@ final class PreviewRenderer
         return self::engine($handle, $packageDir, null, []);
     }
 
-    // Pre:  $packageDir is the built package of $handle, or both are null for the site's components alone; $brand and
-    //       $presets as page()
+    // Pre:  $packageDir is the built package of $handle, or both are null for the site's components alone; $brand,
+    //       $presets and $videos as page()
     // Post: returns the render engine over the site's components (and the package, which wins its handle), compiling
-    //       classes over the registry of $brand, else of the site's Brand, and resolving style refs through $presets
-    //       first; nothing is written to Craft
-    private static function engine(?string $handle, ?string $packageDir, ?array $brand, array $presets): RenderEngine
+    //       classes over the registry of $brand, else of the site's Brand, resolving style refs through $presets first
+    //       and serving the package's samples, those of $videos as videos; nothing is written to Craft
+    private static function engine(?string $handle, ?string $packageDir, ?array $brand, array $presets, array $videos = []): RenderEngine
     {
         $components = BaseFields::componentsService();
         $stored = CraftCollaborators::presets(BaseFields::presetsService());
@@ -96,7 +98,7 @@ final class PreviewRenderer
         $engine = new RenderEngine(
             $library,
             $presets === [] ? $stored : new OverlayPresetSource($presets, $stored),
-            $packageDir === null ? CraftCollaborators::assets() : new SampleAssetSource((string) $handle, $packageDir, 'package/' . basename($packageDir), CraftCollaborators::assets()),
+            $packageDir === null ? CraftCollaborators::assets() : new SampleAssetSource((string) $handle, $packageDir, 'package/' . basename($packageDir), CraftCollaborators::assets(), $videos),
             new PackageTemplates((string) $handle, (string) $packageDir, $roots, new FlExtension($helper), new CraftTranslations()),
             CraftCollaborators::reader($library->registry()->system()['bgImage'] ?? ''),
             CraftCollaborators::listResolvers(),
