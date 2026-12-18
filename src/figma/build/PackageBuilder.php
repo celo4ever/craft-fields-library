@@ -696,6 +696,9 @@ final class PackageBuilder
             return $pad . $wrap($when(), "<button type=\"button\" {{ {$button} }}>" . self::drawings($node) . '</button>');
         }
 
+        // In a list every item renders the element: the image fragment names each item's video by its key.
+        $key = self::itemKey($scope);
+
         return match ($node['role']) {
             'text' => ($node['kind'] ?? null) === 'link'
                 ? $pad . $wrap($when($value), "{% include '_fl/_fragments/link.twig' with {c: c, fl: fl, meta: meta, id: '{$id}', link: {$value}} only %}")
@@ -706,7 +709,7 @@ final class PackageBuilder
             // given the box's own id, the fragment finds no pause control and plays a loop as a player.
             'image' => $pad . $wrap($when(), isset($node['video'])
                 ? "<div {{ {$attrs} }}>" . self::videoInclude($node, $scope, "id: '{$id}.video', name: '" . self::videoKey($node) . "'") . '</div>'
-                : "{% include '_fl/_fragments/image.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: '{$id}', asset: {$value}} only %}"),
+                : "{% include '_fl/_fragments/image.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: '{$id}'" . ($key === null ? '' : ", key: {$key}") . ", asset: {$value}} only %}"),
             'shape' => $pad . $wrap($when(), ($node['inPlay'] ?? false) ? "<span {{ {$attrs} }} aria-hidden=\"true\"></span>" : "<div {{ {$attrs} }} aria-hidden=\"true\"></div>"),
             // An icon is the design's own drawing (C15): inline, the same in every entry, in the element's colour.
             // Icons::normalize() keeps it to shapes whose values hold no brace, so it holds no Twig delimiter.
