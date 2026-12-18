@@ -5,6 +5,7 @@ use celo4ever\fieldslibrary\presets\ContactLinesUpgrade;
 use celo4ever\fieldslibrary\presets\HeadingChipUpgrade;
 use celo4ever\fieldslibrary\presets\SettingsUpgrades;
 use celo4ever\fieldslibrary\presets\AnimationSlotsUpgrade;
+use celo4ever\fieldslibrary\presets\CardLinkUpgrade;
 use celo4ever\fieldslibrary\presets\DividersUpgrade;
 use celo4ever\fieldslibrary\presets\RunningTextUpgrade;
 use celo4ever\fieldslibrary\presets\TemplateLooksUpgrade;
@@ -29,7 +30,7 @@ function fl_eem_preset(string $component, string $handle, ?array $settings = nul
 }
 
 describe('upgrade', function () {
-    it('turns every 2.16.0 shipped preset of the components it touches into its 2.17.0 file, whole, which 2.18.0\'s marquee control, 2.19.0\'s template looks, 2.21.0\'s dividers and 2.24.0\'s animation slots follow; the nav\'s phone menu option is presets/install\'s', function () {
+    it('turns every 2.16.0 shipped preset of the components it touches into its 2.17.0 file, whole, which 2.18.0\'s marquee control, 2.19.0\'s template looks, 2.21.0\'s dividers, 2.24.0\'s animation slots and 2.28.0\'s card links follow; the nav\'s phone menu option is presets/install\'s', function () {
         $without = static function (array $settings): array {
             unset($settings['options']['mobileDropdowns']);
 
@@ -47,12 +48,13 @@ describe('upgrade', function () {
             $upgraded = EntryEditor::upgrade(fl_eem_preset($component, $handle, $old), null, false) ?? $old;
             $upgraded = MarqueeControlUpgrade::upgradeSettings($component, fl_eem_preset($component, $handle)->variant, $upgraded) ?? $upgraded;
             // The upgrades every rewrite applies (the nav's retired choices, the carousels' arrows), then 2.19.0's, 2.20.0's,
-            // 2.21.0's and 2.24.0's.
+            // 2.21.0's, 2.24.0's and 2.28.0's.
             $upgraded = SettingsUpgrades::apply($component, fl_eem_preset($component, $handle)->variant, $upgraded)['settings'];
             $upgraded = TemplateLooksUpgrade::upgradeSettings($component, fl_eem_preset($component, $handle)->variant, $upgraded) ?? $upgraded;
             $upgraded = RunningTextUpgrade::upgradeSettings($component, fl_eem_preset($component, $handle)->variant, $upgraded) ?? $upgraded;
             $upgraded = DividersUpgrade::upgradeSettings($component, fl_eem_preset($component, $handle)->variant, $upgraded) ?? $upgraded;
             $upgraded = AnimationSlotsUpgrade::upgradeSettings($component, fl_eem_preset($component, $handle)->variant, $upgraded) ?? $upgraded;
+            $upgraded = CardLinkUpgrade::upgradeSettings($component, fl_eem_preset($component, $handle)->variant, $upgraded) ?? $upgraded;
             if ("{$component}/{$handle}" === 'feature/split-showcase') {
                 // Its checks took the accent's tone tokens after the secondary accent, which ships off, left them
                 // transparent (2026-11-27): a shipped design change presets/install brings, which no upgrade makes.
