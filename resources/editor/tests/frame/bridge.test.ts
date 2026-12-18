@@ -369,6 +369,45 @@ describe('selection and hover', () => {
     expect(parent.of('select').at(-1)).toMatchObject({ nodeId: 'text', component: 'testimonials-card', presetUid: '0d764f8d-9c3c-415a-a96c-44a56b32d1ea' });
   });
 
+  it('looks through a card\'s link as a whole: a click or a move over it picks the node beneath, and the link with nothing beneath', async () => {
+    const { parent } = boot('entries-blog', render('entries-blog').html.replace('</article>', '<a data-fl-node="link" data-fl-card-link href="#"></a></article>'));
+    const nextFrame = (): Promise<void> => new Promise((resolve) => window.requestAnimationFrame(() => resolve()));
+    const cover = document.querySelector('[data-fl-card-link]') as HTMLElement;
+    const title = cover.closest('article')?.querySelector('[data-fl-node="title"]') as HTMLElement;
+    const image = cover.closest('article')?.querySelector('[data-fl-node="image"]') as HTMLElement;
+    const beneath = vi.fn((): Element[] => [cover, title, cover.closest('article') as Element]);
+    Object.defineProperty(document, 'elementsFromPoint', { configurable: true, value: beneath });
+    try {
+      const click = new MouseEvent('click', { bubbles: true, cancelable: true, clientX: 5, clientY: 5 });
+      cover.dispatchEvent(click);
+      expect(click.defaultPrevented).toBe(true);
+      expect(beneath).toHaveBeenCalledWith(5, 5);
+      expect(parent.of('select').at(-1)).toMatchObject({ nodeId: 'title', component: 'entries' });
+
+      cover.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, clientX: 5, clientY: 5 }));
+      cover.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: 6, clientY: 6 }));
+      cover.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: 7, clientY: 7 }));
+      await nextFrame();
+      expect(parent.of('hover').map((m) => m.nodeId)).toEqual(['title']);
+      expect(beneath).toHaveBeenCalledTimes(3);
+
+      beneath.mockReturnValue([cover, image]);
+      cover.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: 5, clientY: 40 }));
+      cover.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: 5, clientY: 50 }));
+      expect(parent.of('hover').map((m) => m.nodeId)).toEqual(['title']);
+      await nextFrame();
+      expect(parent.of('hover').map((m) => m.nodeId)).toEqual(['title', 'image']);
+      expect(beneath).toHaveBeenLastCalledWith(5, 50);
+      expect(beneath).toHaveBeenCalledTimes(4);
+
+      beneath.mockReturnValue([cover]);
+      cover.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+      expect(parent.of('select').at(-1)).toMatchObject({ nodeId: 'link', component: 'entries' });
+    } finally {
+      delete (document as unknown as { elementsFromPoint?: unknown }).elementsFromPoint;
+    }
+  });
+
   it('reports hover on the top-level node under the pointer, and null when it leaves', () => {
     const { parent } = boot('testimonials-grid');
     const text = document.querySelector('[data-fl-node="text"]') as HTMLElement;

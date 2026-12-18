@@ -4,9 +4,9 @@ use celo4ever\fieldslibrary\tests\Render\Support\RenderHarness;
 
 require_once __DIR__ . '/support.php';
 
-// A carousel viewport's Cursor label (docs/specs/MOTION.md, HOOKS.md §23): the hook the runtime reads, written by
-// fl.attrs() where the preset sets it, on the carousels' viewport alone. The page's layer is the Section's cursor
-// variant (LayersTest).
+// The Cursor label (docs/specs/MOTION.md, HOOKS.md §23): the hook the runtime reads, written by fl.attrs() where the
+// preset sets it, on a carousel's viewport (Drag) and on a card's link as a whole (View, docs/specs/CARD-LINK.md). The
+// page's layer is the Section's cursor variant (LayersTest).
 
 // Pre:  $component has a carousel viewport ('carousel' or 'hero-carousel'); $label is a Cursor label, or null for none
 // Post: returns what fl.attrs() writes on that viewport with its default preset's settings and $label
@@ -28,9 +28,21 @@ it('marks a viewport whose preset gives it a Cursor label for the runtime, with 
         ->and(fl_cl_viewport($component, null))->not->toContain('data-fl-cursor', 'fl-cursor-');
 })->with(['carousel', 'hero-carousel']);
 
-it('offers the Cursor label on a carousel\'s viewport alone, where a drag anywhere moves the slides', function () {
+it('marks a card\'s link as a whole whose preset gives it View, with its marker class', function () {
+    $h = RenderHarness::make();
+    $preset = $h->presets->byHandle('entries', 'portfolio-grid');
+    $settings = $preset->settings;
+    $settings['nodes']['link']['style']['cursorLabel'] = 'view';
+    $vars = $h->engine->context('entries', $preset->with(['settings' => $settings]), ['mode' => 'site'])['vars'];
+    $plain = $h->engine->context('entries', $preset, ['mode' => 'site'])['vars'];
+
+    expect((string) $vars['fl']->attrs($vars['c'], 'link'))->toContain('data-fl-cursor="view"', 'fl-cursor-view')
+        ->and((string) $plain['fl']->attrs($plain['c'], 'link'))->not->toContain('data-fl-cursor', 'fl-cursor-');
+});
+
+it('offers the Cursor label where a pointer\'s action spans a whole box: a carousel\'s viewport, which a drag anywhere moves, and a card\'s link as a whole, which a click anywhere opens', function () {
     $profiles = require dirname(__DIR__, 2) . '/src/controls/profiles.php';
     $offering = array_keys(array_filter($profiles, static fn (array $groups): bool => in_array('cursorLabel', $groups, true)));
 
-    expect($offering)->toBe(['carousel:viewport']);
+    expect($offering)->toBe(['carousel:viewport', 'card:link']);
 });

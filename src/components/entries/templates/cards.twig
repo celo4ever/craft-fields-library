@@ -7,9 +7,13 @@
   Context: c (node classes), p (props: heading.*, items with item.title|url|date|image|description,
   sectionCta), t, o, r, s, fl, meta.
   Nodes: section > heading (chip, title, subtitle, description), grid > item > image, meta, title,
-  description, button; loadMoreRow > loadMore. The card body <div class="flex-1"> and the <time> have no
+  description, button, link; loadMoreRow > loadMore. The card body <div class="flex-1"> and the <time> have no
   node: they are template literals. The root renders as a div: the Section block wraps every module in its
   <section>.
+
+  The card's link as a whole ('link', docs/specs/CARD-LINK.md) is its last child: an empty link to the entry, named by
+  the card's title (aria-labelledby, the title's id unique on the page), which its look lays over the card. It renders
+  only where it lies over a positioned card (c.covers()), and with a title and a URL; the title takes its id only then.
 
   The button's place in its card's column is its own alignment (alignSelf: stretch beside a full width, else start). The
   link row ('loadMoreRow') holds the 'loadMore' button linking to the
@@ -26,6 +30,8 @@
 		{% for item in p.items %}
 			<article {{ fl.attrs(c, 'item') }}>
 				{% block item %}
+				{%- set cover = c.visible('link') and c.covers('link') and item.title is not empty and item.url and item.url.url %}
+				{%- set titleId = cover ? 'fl-entries-' ~ meta.blockId ~ '-title-' ~ loop.index : null %}
 				{% if c.visible('image') %}
 					{% include '_fl/_fragments/image.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'image', asset: item.image, alt: item.image.ownAlt ?? '', dims: false} only %}
 				{% endif %}
@@ -36,7 +42,7 @@
 						</div>
 					{% endif %}
 					{% if item.title is not null %}
-						<{{ c.tag('title') }} {{ fl.attrs(c, 'title') }}>{{ item.title }}</{{ c.tag('title') }}>
+						<{{ c.tag('title') }} {{ fl.attrs(c, 'title', {id: titleId}) }}>{{ item.title }}</{{ c.tag('title') }}>
 					{% endif %}
 					{% if c.visible('description') and item.description is not null %}
 						<{{ c.tag('description') }} {{ fl.attrs(c, 'description') }}>{{ item.description }}</{{ c.tag('description') }}>
@@ -45,6 +51,9 @@
 				{% if c.visible('button') %}
 					{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'button', link: item.url, label: 'Read more'|t('fields-library')} only %}
 				{% endif %}
+				{%- if cover %}
+					<a {{ fl.attrs(c, 'link', item.url.attrs({'aria-labelledby': titleId, 'data-fl-card-link': true})) }}></a>
+				{%- endif %}
 				{% endblock %}
 			</article>
 		{% endfor %}

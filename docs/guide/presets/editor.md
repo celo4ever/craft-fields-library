@@ -120,6 +120,16 @@ A link always opens it. How it looks as it opens and closes is set in the **Appe
 
 A list's items can alternate, such as a timeline's events left and right of its line. Select the item and open its **Even item** tab. The values you set there apply to the second, fourth and every even item. An element inside an item gets the same tab, set to **Its item**, for its own look inside an even item, such as a marker on the other side. The preview shows them on its second item.
 
+## Link a card as a whole
+
+An **Entries** card can be one link to its entry, so a click anywhere on it, its picture, its title or the space between, opens the entry. **Portfolio Grid** ships so. On **Blog Cards** and **Featured + Grid**, select the card's **Card link** in the tree (the featured card's is **Featured card link**) and, under **Visibility**, turn on every chip of **Visible on**.
+
+- **One link per card:** a screen reader names it by the card's title, and Tab stops on it once. The card's own button, «Read more», goes to the same page: hide it to leave one link per card, or keep it.
+- **Its focus ring** is drawn just inside the card's edge, black with a white band, so it shows on the picture and on the card's colour alike. The card's hover looks show while the keyboard is on it too.
+- **Something that keeps its own click** above the link needs **Position** › Relative and a **Stack order** above it.
+- **It draws only over a placed card:** the card's **Position** is Relative (not Static) and the link's Absolute, as the presets ship. Otherwise the card draws without it.
+- A mouse can't select a linked card's texts, since the link lies over them.
+
 ## Hide an element
 
 Some elements only make sense on some screens, such as a long subtitle you'd rather not show on phones. Under **Visibility**, **Visible on** has one chip per breakpoint, and a click on a chip hides or shows the element on that screen size alone. The eye on each row of the tree does the same, for the breakpoint you're previewing.

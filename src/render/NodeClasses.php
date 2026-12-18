@@ -240,12 +240,40 @@ final class NodeClasses
 
     // Pre:  none
     // Post: returns the label the page's cursor layer shows by a mouse pointer over node $id (its Cursor label,
-    //       docs/specs/MOTION.md): 'drag'; null when it shows none
+    //       docs/specs/MOTION.md): 'drag' or 'view'; null when it shows none
     public function cursorLabel(string $id): ?string
     {
         $label = $this->settings['nodes'][$id]['style']['cursorLabel'] ?? null;
 
-        return $label === 'drag' ? $label : null;
+        return $label === 'drag' || $label === 'view' ? $label : null;
+    }
+
+    // Pre:  none
+    // Post: returns whether node $id lies over the node around it (a card's link as a whole, docs/specs/CARD-LINK.md):
+    //       its position is absolute and that node's is not static, at base and at every breakpoint either sets.
+    //       A card left static would let its link cover the next positioned box around it, the whole Section, and a
+    //       link in the flow would be an empty one: a template draws the link only where this holds
+    public function covers(string $id): bool
+    {
+        $parent = $this->definition->node($this->variant, $id)['parent'] ?? null;
+        if (!is_string($parent)) {
+            return false;
+        }
+        $own = $this->positions($id);
+        $around = $this->positions($parent);
+
+        return $own !== [] && array_unique($own) === ['absolute'] && $around !== [] && !in_array('static', $around, true);
+    }
+
+    // Pre:  none
+    // Post: returns node $id's position values by breakpoint key, base first where it sets one; [] when it sets none
+    //       at base, where its element is static
+    private function positions(string $id): array
+    {
+        $value = $this->settings['nodes'][$id]['style']['position'] ?? null;
+        $values = is_array($value) ? $value : ($value === null ? [] : ['base' => $value]);
+
+        return isset($values['base']) ? array_values(array_map('strval', $values)) : [];
     }
 
     // Pre:  none

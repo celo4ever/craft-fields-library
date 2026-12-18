@@ -312,4 +312,8 @@ $profiles['section:divider'] = ['shape', 'shapeRepeat', 'bgColor', 'opacity', 'i
 // and the label a mouse pointer shows over it (cursorLabel).
 $profiles['carousel:viewport'] = [...$profiles['tag:div'], 'cursorLabel'];
 
+// A card's link as a whole (docs/specs/CARD-LINK.md): an empty link laid over its card, which a click anywhere on the
+// card follows: a link's groups, the universal ones placing it, and the label a mouse pointer shows over it.
+$profiles['card:link'] = [...$profiles['tag:a'], 'cursorLabel'];
+
 return $profiles;
