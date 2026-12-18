@@ -1040,7 +1040,9 @@ class FigmaController extends Controller
     // Post: for a button or link set, as renderStyles(); else the workspace's verify/ holds the package built from the plan (not installed) and no other file
     //       under package/<handle>/, render.html (its default preset in preview mode, with the site's compiled
     //       CSS inline, under the Brand at its Figma file's values: FoundationsMerge::figmaValues() of the site's
-    //       Brand or --brand's, so an edit the Brand made since the load is no import problem) and meta.json (the
+    //       Brand or --brand's, so an edit the Brand made since the load is no import problem), where the plan has an
+    //       image or a loop a site may fill with a looping video (VerifyMeta::loops()) render.video.html (the same
+    //       page with each of their samples as a video, its classes compiled with the others) and meta.json (the
     //       width and the Figma image of every version); prints them; returns OK, or DATAERR/UNSPECIFIED_ERROR when a
     //       step fails (an untranslated plan, contract.foundations, has no package to render)
     public function actionRender(string $handle): int
@@ -1092,7 +1094,8 @@ class FigmaController extends Controller
         foreach (array_keys($meta['presets']) as $preset) {
             $pages[$preset] = PreviewRenderer::page($handle, $packageDir, (string) $preset, $brand, $overlay);
         }
-        file_put_contents("{$verify}/render.raw.html", $page . implode("\n", $pages));
+        $video = isset($meta['video']) ? PreviewRenderer::page($handle, $packageDir, PackageBuilder::PRESET, $brand, $overlay, VerifyMeta::loops($structure)) : null;
+        file_put_contents("{$verify}/render.raw.html", $page . implode("\n", $pages) . ($video === null ? '' : "\n{$video}"));
 
         $compiled = $this->compileVerifyCss($verify, $brand);
         if ($compiled === null) {
@@ -1102,6 +1105,9 @@ class FigmaController extends Controller
         file_put_contents("{$verify}/" . VerifyMeta::page(), str_replace('/*FL_CSS*/', $css, $page));
         foreach ($pages as $preset => $presetPage) {
             file_put_contents("{$verify}/" . VerifyMeta::page((string) $preset), str_replace('/*FL_CSS*/', $css, $presetPage));
+        }
+        if ($video !== null) {
+            file_put_contents("{$verify}/" . VerifyMeta::VIDEO_PAGE, str_replace('/*FL_CSS*/', $css, $video));
         }
         Artifact::write("{$verify}/meta.json", $meta);
         $widths = [];
