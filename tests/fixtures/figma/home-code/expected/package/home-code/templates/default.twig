@@ -1,0 +1,54 @@
+{#-
+  home-code · default. Imported from Figma (file 8VW2gunA28l3ZGMtMl1Y9X node 463:243) by the Fields Library
+  importer; `php craft fields-library/figma/build home-code` rewrites it.
+
+  Context: c (node classes), p (props), t, o, r, s, fl, meta. The root renders as a div: the section
+  engine wraps every module in its own section.
+-#}
+<div {{ fl.attrs(c, 'section') }}>
+	{% if c.visible('container') %}
+		<div {{ fl.attrs(c, 'container') }}>
+			{% if c.visible('cards') %}
+				<div {{ fl.attrs(c, 'cards') }}>
+					{% if c.visible('features') %}
+						<div {{ fl.attrs(c, 'features') }}>
+							{% if c.visible('cardFeature') %}
+								{% for item in p.features2 %}
+									<div {{ fl.attrs(c, 'cardFeature') }}>
+										{% if c.visible('heading') %}
+											<div {{ fl.attrs(c, 'heading') }}>
+												{% if c.visible('title') and item.title is not empty %}<{{ c.tag('title') }} {{ fl.attrs(c, 'title') }}>{{ item.title|nl2br }}</{{ c.tag('title') }}>{% endif %}
+												{% if c.visible('text') and item.text is not empty %}<{{ c.tag('text') }} {{ fl.attrs(c, 'text') }}>{{ item.text|nl2br }}</{{ c.tag('text') }}>{% endif %}
+											</div>
+										{% endif %}
+										{% if c.visible('logo') and item.showLogo %}{% include '_fl/_fragments/image.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'logo', asset: item.logo} only %}{% endif %}
+									</div>
+								{% endfor %}
+							{% endif %}
+						</div>
+					{% endif %}
+					{% if c.visible('codeCard') %}
+						<div {{ fl.attrs(c, 'codeCard') }}>
+							{% if c.visible('heading3') %}
+								<div {{ fl.attrs(c, 'heading3') }}>
+									{% if c.visible('title3') and p.title3 is not empty %}<{{ c.tag('title3') }} {{ fl.attrs(c, 'title3') }}>{{ p.title3|nl2br }}</{{ c.tag('title3') }}>{% endif %}
+									{% if c.visible('text3') and p.text3 is not empty %}<div {{ fl.attrs(c, 'text3') }}>{{ p.text3 }}</div>{% endif %}
+								</div>
+							{% endif %}
+							{% if c.visible('media') %}
+								<div {{ fl.attrs(c, 'media') }}>
+									{% if c.visible('codeWindow') %}
+										<div {{ fl.attrs(c, 'codeWindow') }}>
+											{% if c.visible('codeScreenshot') %}{% include '_fl/_fragments/image.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'codeScreenshot', asset: p.codeScreenshot} only %}{% endif %}
+										</div>
+									{% endif %}
+									{% if c.visible('caption') and p.caption is not empty %}<{{ c.tag('caption') }} {{ fl.attrs(c, 'caption') }}>{{ p.caption|nl2br }}</{{ c.tag('caption') }}>{% endif %}
+								</div>
+							{% endif %}
+						</div>
+					{% endif %}
+				</div>
+			{% endif %}
+		</div>
+	{% endif %}
+</div>

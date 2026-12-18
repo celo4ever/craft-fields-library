@@ -1,0 +1,105 @@
+{
+    "component": "home-code",
+    "engine": "modules",
+    "entryType": {
+        "handle": "fl_home_code_module",
+        "name": "Home · Code",
+        "uid": "fb32c965-0950-4e68-97cc-26290a4f5c9d"
+    },
+    "fields": [
+        {
+            "field": "fl_heading_tag",
+            "handle": "fl_heading_tag",
+            "kit": "headingTag",
+            "label": "Title tag",
+            "uid": "0243cd05-d920-4234-bafa-5d6bbd22d4ff"
+        },
+        {
+            "field": "fl_home_code_features",
+            "handle": "fl_home_code_features",
+            "kit": "list",
+            "label": "Features",
+            "uid": "5623087d-f5b9-4186-8c51-f082a8d23537"
+        },
+        {
+            "field": "fl_simpleLabel",
+            "handle": "headline",
+            "kit": "text",
+            "label": "Title",
+            "uid": "c681ba3f-2365-4bd7-ba21-f457f18a0aca"
+        },
+        {
+            "field": "fl_simple_rich_text",
+            "handle": "text",
+            "kit": "richText",
+            "label": "Text",
+            "uid": "a44b57a5-cfe9-470b-aa54-bef1587070c0"
+        },
+        {
+            "field": "fl_image_video",
+            "handle": "codeScreenshot",
+            "kit": "image",
+            "label": "Code screenshot",
+            "uid": "10fb01a3-be0b-4489-bd81-560a82a07c91"
+        },
+        {
+            "field": "fl_simpleLabel",
+            "handle": "caption",
+            "kit": "text",
+            "label": "Caption",
+            "uid": "a28c51cd-465a-43b2-a9ad-54723fb45834"
+        }
+    ],
+    "lists": [
+        {
+            "entryType": {
+                "handle": "fl_home_code_card_feature_item",
+                "name": "Home · Code · Card Feature",
+                "uid": "48662f82-83ae-4744-a3a1-a3616239ea77"
+            },
+            "field": {
+                "handle": "fl_home_code_features",
+                "name": "Home · Code · Features",
+                "uid": "506ab7f1-cd08-4844-9e11-b8c472bb6c71"
+            },
+            "fields": [
+                {
+                    "field": "fl_simpleLabel",
+                    "handle": "headline",
+                    "kit": "text",
+                    "label": "Title",
+                    "uid": "6e941f0c-f9c7-4165-8601-8cb9ce75afaf"
+                },
+                {
+                    "field": "fl_simpleLabel",
+                    "handle": "text",
+                    "kit": "text",
+                    "label": "Text",
+                    "uid": "984a96e5-fdef-4382-88cc-93f5cf8d75e0"
+                },
+                {
+                    "field": "fl_light_switch",
+                    "handle": "showLogo",
+                    "kit": "switch",
+                    "label": "Show logo",
+                    "uid": "92641ae5-a5cc-45a1-884a-6a1b4ad2350b"
+                },
+                {
+                    "field": "fl_image_video",
+                    "handle": "logo",
+                    "kit": "image",
+                    "label": "Logo",
+                    "uid": "a843eb9b-a9f8-4429-8467-7b712afcbd2f"
+                }
+            ],
+            "prop": "features2"
+        }
+    ],
+    "presetField": {
+        "component": "home-code",
+        "handle": "fl_home_code_dropdown",
+        "name": "Home · Code Style",
+        "uid": "bd7c87c7-0751-4a1a-aa77-b108e984318f"
+    },
+    "schema": "figma-content-model@1"
+}
