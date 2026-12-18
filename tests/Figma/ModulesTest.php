@@ -4315,6 +4315,42 @@ describe('video slots (C17)', function () use ($text) {
     });
 });
 
+describe('the picture a button sits on (Keyboard, Build)', function () use ($text) {
+    it('declares media the node whose video a button a style dresses sits on, through a translucent overlay, so the style\'s Focus over an image applies there', function () use ($text) {
+        $image = ['type' => 'IMAGE', 'imageRef' => 'r1', 'scaleMode' => 'FILL'];
+        $cover = ['layoutPositioning' => 'ABSOLUTE', 'constraints' => ['horizontal' => 'STRETCH', 'vertical' => 'STRETCH']];
+        $ink = ['r' => 0.0196, 'g' => 0.1059, 'b' => 0.1137, 'a' => 1];
+        // Ilumnia's Kit / Video loop: a loop under the ink at 60 %, a mapped button in the content above both.
+        $root = fl_fg_node('COMPONENT', 'Banner', ['layoutMode' => 'VERTICAL', 'fills' => [['type' => 'SOLID', 'color' => $ink]]], [
+            fl_fg_node('FRAME', 'Background #video', ['fills' => [$image]] + $cover, [], [0, 0, 1440, 600]),
+            fl_fg_node('FRAME', 'Overlay', ['fills' => [['type' => 'SOLID', 'color' => $ink, 'opacity' => 0.6]]] + $cover, [], [0, 0, 1440, 600]),
+            fl_fg_node('FRAME', 'Content', ['layoutMode' => 'VERTICAL'], [
+                $text('Title', 'Hello', 40),
+                fl_fg_node('INSTANCE', 'CTA', ['componentId' => 'c:primary', 'layoutMode' => 'HORIZONTAL'], [$text('Label', 'Contact', 18)], [40, 300, 160, 54]),
+            ], [40, 160, 640, 200]),
+        ], [0, 0, 1440, 600]);
+        $mapping = fl_fg_buttons('Button|Style=Primary');
+        $snapshot = fl_fg_snap($root, ['c:primary' => ['name' => 'Style=Primary, State=Default', 'set' => 's:button']], ['s:button' => ['name' => 'Button']]);
+        $snapshot['fills'] = ['r1' => 'fills/r1.png'];
+        $structure = (new Interpreter([], $mapping))->interpret($snapshot, 'banner', 'Banner');
+        $styles = fl_fg_translator($mapping)->translate($structure);
+        $content = (new Modeler())->model($structure);
+        $files = PackageBuilder::build($structure, $styles, $content, 'x');
+        $library = new ComponentLibrary(fl_fg_figma_registry(), [fl_fg_write_package('banner', $files)]);
+
+        expect(array_column($structure['nodes'], 'role', 'id'))->toMatchArray(['background' => 'container', 'cta' => 'button'])
+            ->and(array_keys(array_filter($styles['nodes'], static fn (array $node): bool => isset($node['media']))))->toBe(['section'])
+            ->and($styles['nodes']['section']['media'])->toBeTrue()
+            // The package declares it, as a hero carousel's manifest does, so fl.attrs marks the element data-fl-media.
+            ->and($files['component.php'])->toContain("'media' => true")
+            ->and($library->get('banner')->node('default', 'section')['media'] ?? null)->toBeTrue()
+            ->and($library->get('banner')->node('default', 'content')['media'] ?? null)->not->toBeTrue()
+            // The button's ring is its style's, under Focus over an image there: the import gives it none of its own.
+            ->and($styles['nodes']['cta'])->not->toHaveKey('focusRing')
+            ->and($library->validate('banner', 'default', json_decode($files['presets/default.json'], true, 512, JSON_THROW_ON_ERROR)['settings'])->errors())->toBe([]);
+    });
+});
+
 describe('masks, blend modes, dashes and alignments the snapshot keeps', function () use ($text) {
     $black = ['r' => 0, 'g' => 0, 'b' => 0, 'a' => 1];
 
