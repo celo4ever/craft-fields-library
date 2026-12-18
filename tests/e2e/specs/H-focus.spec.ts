@@ -276,12 +276,7 @@ const UNDER_RING = 'what it sits on';
 // A known fault, its own work, with the one side its ring fails on, on every ground, and its cause. The test passes
 // that side's fault alone, and fails once it is gone or has changed, so the entry cannot outlive it; while it holds, a
 // `known` annotation says so, which the release suite's summary lists beside the known failures.
-const KNOWN: Record<string, { side: string; cause: string }> = {
-  'content/image-right › bgVideo.pause': {
-    side: 'left',
-    cause: "the picture's video pause control sits at the corner the background video's does and, drawn above the background's layer, covers the left side of the background's control and of its ring (roadmap #429)",
-  },
-};
+const KNOWN: Record<string, { side: string; cause: string }> = {};
 // A control whose picture its page veils under its ring (a mask that fades it, an overlay that tints it), the grounds
 // each calibration ring must fail on there in place of CALIBRATION's, every ring named, and the cause: a ground swapped
 // into a veiled picture shows only in part, or tinted. The veil is read (veiled, on the band around the control): an
@@ -301,9 +296,7 @@ const VEILED: Record<string, { fails: Record<string, string[]>; cause: string }>
 // A pause control its preset puts where no picture is seen, and the cause: the page draws something opaque over its
 // picture there, so no ground swapped in shows around it. The test passes its having no picture under it alone, its
 // ring judged on what it sits on, and fails once a picture is seen there, so the entry cannot outlive it.
-const OFF_PICTURE: Record<string, string> = {
-  'section/band-slant › bgVideo.pause': "the band's bottom divider, a white slant drawn over the background video, covers the corner where the pause sits; the pause is to move above the divider, onto the video",
-};
+const OFF_PICTURE: Record<string, string> = {};
 // Every recorded control, each of which a test reaches.
 const RECORDED = [...Object.keys(KNOWN), ...Object.keys(VEILED), ...Object.keys(OFF_PICTURE)];
 // Each component's samples that take a video: its picture slot's and its background's.
