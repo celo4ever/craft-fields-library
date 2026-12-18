@@ -22,6 +22,8 @@ A title or a subtitle can give some of its words a look of their own, such as a 
 
 Upload each image at least twice as wide as it shows on a large screen: 2880 px for one that spans the page, 1440 px for one that fills half of it. Retina screens have two or three pixels for each one a page measures, so a smaller image looks soft there. You don't make the smaller sizes: the site makes them from your image and gives each screen the one it needs. Craft never enlarges an image, so the largest size it delivers is the one you uploaded.
 
+A block's background image fills the block and crops what doesn't fit. Behind a lot of text a block can be taller than the screen, and its image is then drawn wider than the screen, with its sides cropped. The site measures that width and loads a size wide enough for it, so upload such an image 3840 px wide, the widest size the site makes.
+
 ## Add a page
 
 The site's other pages, such as About, Services or Contact, live in **Entries › Pages**, and are built like the home page:

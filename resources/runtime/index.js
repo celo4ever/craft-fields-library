@@ -15,6 +15,7 @@ import { bindNav, initNav } from './nav.js';
 import { bindPopups, initPopups } from './popup.js';
 import { bindPricing, initPricing } from './pricing.js';
 import { bindSmoothScroll } from './scroll.js';
+import { initSizes } from './sizes.js';
 import { bindSticky, initSticky } from './sticky.js';
 import { bindTabs, initTabs } from './tabs.js';
 import { bindToc, initToc } from './toc.js';
@@ -42,7 +43,8 @@ import { bindVideos, initVideos } from './video.js';
  *       inline submit is lined up with its field, every sticky element is marked while it sticks, every countdown
  *       counts down to its end, every table of contents marks the link to the section in view, every popup waits for
  *       its link, its address or its trigger, every element whose motion plays When in view waits for it, and every Section
- *       whose colours come from the Section before shows them until its top crosses the middle of the viewport. Calling it
+ *       whose colours come from the Section before shows them until its top crosses the middle of the viewport, and
+ *       every picture that covers a box taller than its sizes reckon has them raised to the width it is drawn at. Calling it
  *       again, on the document or on HTML inserted later, is safe.
  * @param {import('./dom.js').Root} [root]
  * @param {InitOptions} [options]
@@ -73,6 +75,7 @@ export function init(root = document, options = {}) {
   initMarquees(root);
   initAnimations(root);
   initVideos(root);
+  initSizes(root);
   initTextSwaps(root);
   initInlineSubmits(root);
   initSticky(root);

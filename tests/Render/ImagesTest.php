@@ -258,6 +258,33 @@ describe('an entry or preset background image', function () {
             ->and([$img->hasAttribute('alt'), $img->hasAttribute('width'), $img->hasAttribute('height')])->toBe([true, false, false]);
     });
 
+    it('carries its file\'s ratio for the runtime where its sizes reckon a cover from the viewport\'s height, and no other image does (HOOKS.md §24)', function () {
+        $h = RenderHarness::make(['imageTransforms' => fl_im_transforms()]);
+        $preset = $h->presets->byHandle('hero', 'split');
+        // Pre:  $style is the split hero's image's style, in a flex column of its content, a column on phones and a row
+        //       from lg (SlotWidthsTest's covering image of an unknown height)
+        // Post: returns the image fragment's <img> of a 3000 × 2000 photo under it
+        $image = static function (array $style) use ($h, $preset): DOMElement {
+            $settings = $preset->settings;
+            $settings['nodes'] = [
+                'section' => ['style' => ['imageWidth' => 'full']],
+                'content' => ['style' => ['imageWidth' => 'full', 'maxWidth' => 'section', 'paddingX' => 'section', 'containerDisplay' => 'flex', 'flexDirection' => ['base' => 'column', 'lg' => 'row']]],
+                'imageCol' => ['style' => ['imageWidth' => 'full', 'containerDisplay' => 'flex']],
+                'image' => ['style' => $style],
+            ];
+            $vars = $h->engine->context('hero', $preset, ['mode' => 'site', 'settings' => $settings])['vars'];
+
+            return fl_rd_dom($h->templates->render('_fl/_fragments/image.twig', ['c' => $vars['c'], 'fl' => $vars['fl'], 'id' => 'image', 'asset' => AssetView::fromElement(fl_im_asset('/uploads/photo.jpg'), null, fl_im_transforms())]))->query('//img')->item(0);
+        };
+        $band = fl_im_bg()->query('//section/img')->item(0);
+        $contained = fl_im_bg(['section' => ['style' => ['bgSize' => 'contain']]])->query('//section/img')->item(0);
+
+        expect($band->getAttribute('data-fl-cover-ratio'))->toBe('1.5')
+            ->and($image(['imageWidth' => '1/2', 'objectFit' => 'cover'])->getAttribute('data-fl-cover-ratio'))->toBe('1.5')
+            ->and($contained->hasAttribute('data-fl-cover-ratio'))->toBeFalse()
+            ->and($image(['imageWidth' => 'full', 'imageHeight' => '453px', 'objectFit' => 'cover'])->hasAttribute('data-fl-cover-ratio'))->toBeFalse();
+    });
+
     it('takes its holder\'s Image size and Image position on each breakpoint in place of its own fit, top-left where the holder gives none', function () {
         $responsive = fl_im_bg(['section' => ['style' => ['bgSize' => ['base' => 'cover', 'md' => 'contain'], 'bgPosition' => ['base' => 'top', 'lg' => 'bottom-right']]], 'bgVideo' => ['style' => ['objectFit' => 'contain']]]);
         $unset = fl_im_bg(['section' => ['style' => ['bgPosition' => null]]]);

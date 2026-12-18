@@ -102,14 +102,16 @@ final class SlotWidths
     // Pre:  $id is a node of $classes' variant that $classes' template writes, nested as its manifest nests it; $dims
     //       whether the <img> carries the asset's width and height
     // Post: returns ['sizes' => the <img>'s sizes, widest range first, 100vw where a range has no bound, 'widest' => the
-    //       widest slot of every range in px, null when a range has none or grows with the viewport]
+    //       widest slot of every range in px, null when a range has none or grows with the viewport, 'cover' => its
+    //       file's width over its height, rounded to 4 places, where on some range it covers a box whose height is read
+    //       as a share of the viewport's (a height in vh, a fixed box, or one whose height nothing states), else null]
     public function of(NodeClasses $classes, string $id, AssetView $asset, bool $dims): array
     {
         $nodes = [];
         foreach (array_reverse([$id, ...$classes->ancestors($id)]) as $node) {
             $settings = $classes->settingsOf($node);
             if ($settings === null || ($settings['ref'] ?? null) !== null || trim((string) ($settings['extra'] ?? '')) !== '') {
-                return ['sizes' => '100vw', 'widest' => null];
+                return ['sizes' => '100vw', 'widest' => null, 'cover' => null];
             }
             $nodes[] = ['tag' => (string) $classes->tag($node), 'style' => is_array($settings['style'] ?? null) ? $settings['style'] : []];
         }
@@ -131,7 +133,12 @@ final class SlotWidths
             }
         }
 
-        return ['sizes' => $this->sizes($bounds), 'widest' => $unread ? null : $this->widest($bounds)];
+        // A box whose height is the viewport's share bounds its drawing only while the box is no taller than that: a
+        // Section of long text over a photo is taller on a phone. Its ratio lets the runtime raise `sizes` from the box
+        // once it is laid out (resources/runtime/HOOKS.md §24).
+        $cover = $ratio !== null && array_filter($bounds, static fn (array $bound): bool => $bound[1] > 0) !== [] ? round($ratio, 4) : null;
+
+        return ['sizes' => $this->sizes($bounds), 'widest' => $unread ? null : $this->widest($bounds), 'cover' => $cover];
     }
 
     // Pre:  $nodes are the image's node and the nodes around it, the root first, each ['tag', 'style']
