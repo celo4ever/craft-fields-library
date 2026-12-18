@@ -1,0 +1,210 @@
+{
+    "contentModel": {
+        "engine": "modules",
+        "entryType": {
+            "handle": "fl_home_code_module",
+            "name": "Home · Code"
+        },
+        "fields": [
+            {
+                "field": "fl_heading_tag",
+                "handle": "fl_heading_tag",
+                "kit": "headingTag",
+                "label": "Title tag"
+            },
+            {
+                "field": "fl_home_code_features",
+                "handle": "fl_home_code_features",
+                "kit": "list",
+                "label": "Features"
+            },
+            {
+                "field": "fl_simpleLabel",
+                "handle": "headline",
+                "kit": "text",
+                "label": "Title"
+            },
+            {
+                "field": "fl_simple_rich_text",
+                "handle": "text",
+                "kit": "richText",
+                "label": "Text"
+            },
+            {
+                "field": "fl_image_video",
+                "handle": "codeScreenshot",
+                "kit": "image",
+                "label": "Code screenshot"
+            },
+            {
+                "field": "fl_simpleLabel",
+                "handle": "caption",
+                "kit": "text",
+                "label": "Caption"
+            }
+        ],
+        "lists": [
+            {
+                "entryType": {
+                    "handle": "fl_home_code_card_feature_item",
+                    "name": "Home · Code · Card Feature"
+                },
+                "field": {
+                    "handle": "fl_home_code_features",
+                    "name": "Home · Code · Features"
+                },
+                "fields": [
+                    {
+                        "field": "fl_simpleLabel",
+                        "handle": "headline",
+                        "kit": "text",
+                        "label": "Title"
+                    },
+                    {
+                        "field": "fl_simpleLabel",
+                        "handle": "text",
+                        "kit": "text",
+                        "label": "Text"
+                    },
+                    {
+                        "field": "fl_light_switch",
+                        "handle": "showLogo",
+                        "kit": "switch",
+                        "label": "Show logo"
+                    },
+                    {
+                        "field": "fl_image_video",
+                        "handle": "logo",
+                        "kit": "image",
+                        "label": "Logo"
+                    }
+                ],
+                "prop": "features2"
+            }
+        ],
+        "presetField": {
+            "handle": "fl_home_code_dropdown",
+            "name": "Home · Code Style"
+        }
+    },
+    "handle": "home-code",
+    "issues": [
+        {
+            "code": "model.image.sample",
+            "data": {},
+            "message": "“Logo” previews with its Figma image, which the package ships as its sample when the snapshot kept its fill.",
+            "node": "logo",
+            "severity": "info"
+        },
+        {
+            "code": "model.image.sample",
+            "data": {},
+            "message": "“Code screenshot” previews with its Figma image, which the package ships as its sample when the snapshot kept its fill.",
+            "node": "codeScreenshot",
+            "severity": "info"
+        }
+    ],
+    "name": "Home · Code",
+    "props": {
+        "caption": {
+            "handle": "caption",
+            "kind": "text",
+            "label": "Caption",
+            "node": "caption",
+            "nodes": [
+                "caption"
+            ],
+            "placeholder": "Clean markup. Yours to keep.",
+            "property": "Caption#463:4"
+        },
+        "codeScreenshot": {
+            "handle": "codeScreenshot",
+            "kind": "image",
+            "label": "Code screenshot",
+            "node": "codeScreenshot",
+            "placeholder": null
+        },
+        "features2": {
+            "handle": "fl_home_code_features",
+            "items": {
+                "logo": {
+                    "handle": "logo",
+                    "kind": "image",
+                    "label": "Logo",
+                    "node": "logo",
+                    "placeholder": null
+                },
+                "showLogo": {
+                    "handle": "showLogo",
+                    "kind": "switch",
+                    "label": "Show logo",
+                    "node": "logo",
+                    "placeholder": true,
+                    "property": "Show logo#459:4"
+                },
+                "text": {
+                    "handle": "text",
+                    "kind": "text",
+                    "label": "Text",
+                    "node": "text",
+                    "nodes": [
+                        "text"
+                    ],
+                    "placeholder": "Utility-first styling.",
+                    "property": "Text#459:2"
+                },
+                "title": {
+                    "handle": "headline",
+                    "kind": "text",
+                    "label": "Title",
+                    "node": "title",
+                    "nodes": [
+                        "title"
+                    ],
+                    "placeholder": "Powered by Tailwind",
+                    "property": "Title#459:0"
+                }
+            },
+            "kind": "list",
+            "label": "Features",
+            "node": "cardFeature",
+            "placeholder": [
+                {
+                    "showLogo": true,
+                    "text": "Utility-first styling.",
+                    "title": "Powered by Tailwind"
+                },
+                {
+                    "showLogo": false,
+                    "text": "WCAG 2.2 AA on every shipped preset.",
+                    "title": "Accessible by default"
+                }
+            ]
+        },
+        "text3": {
+            "handle": "text",
+            "kind": "richText",
+            "label": "Text",
+            "node": "text3",
+            "nodes": [
+                "text3"
+            ],
+            "placeholder": {
+                "html": "<p>Copy component code,</p><p>powered by <strong>Tailwind</strong>.</p>"
+            },
+            "property": "Text#463:2"
+        },
+        "title3": {
+            "handle": "headline",
+            "kind": "text",
+            "label": "Title",
+            "node": "title3",
+            "nodes": [
+                "title3"
+            ],
+            "placeholder": "See the code in action",
+            "property": "Title#463:0"
+        }
+    },
+    "schema": "figma-content@1"
+}

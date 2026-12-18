@@ -1,5 +1,6 @@
 <?php
 
+use celo4ever\fieldslibrary\controls\Registry;
 use celo4ever\fieldslibrary\figma\toolkit\Artifact;
 use celo4ever\fieldslibrary\manifest\ComponentLibrary;
 
@@ -245,4 +246,43 @@ it('ships each list item\'s own image as a sample of its own, which its preview 
     $fallback = fl_fg_preview('area-features', $run['package'], [$sample('icon') => $views[$sample('icon')]], fl_fg_system('area')['registry']);
     preg_match_all('#<img [^>]*src="(/samples/icon[^"]*)"[^>]*data-fl-node="icon"#', $fallback, $f);
     expect($f[1])->toBe(array_fill(0, 4, '/samples/icon.png'));
+});
+
+// A control an import draws over a video takes the two-tone media ring, one of whose tones reads on every pixel of a
+// video (Keyboard::apply()): an image's video pause, a video slot's pause and play, the play control a design draws
+// over its slot. It names that ring in Translate's styles, and every preset of its package holds its values.
+it('gives every control over a video the media ring, in its styles and in each preset of its package', function (string $name) {
+    $run = fl_fg_case($name);
+    $nodes = $run['styles']['nodes'];
+    $media = array_filter($nodes, static fn (array $node): bool => isset(Registry::MEDIA_RING_NAMES[$node['focusRing'] ?? '']));
+    $presets = array_map(static fn (string $body): array => json_decode($body, true, 512, JSON_THROW_ON_ERROR), array_intersect_key($run['package'], array_flip(preg_grep('#^presets/#', array_keys($run['package'])))));
+
+    expect(array_values(array_diff(preg_grep('#\.video\.(pause|play)$#', array_keys($nodes)), array_keys($media))))->toBe([], "{$name}: controls over a video that name no media ring");
+    foreach ($media as $id => $node) {
+        $ring = Registry::MEDIA_RING[Registry::MEDIA_RING_NAMES[$node['focusRing']]];
+        $holding = array_filter($presets, static fn (array $preset): bool => isset($preset['settings']['nodes'][$id]));
+        expect($holding)->not->toBe([], "{$name}: no preset styles {$id}");
+        foreach ($holding as $file => $preset) {
+            foreach ($ring as $group => $value) {
+                expect($preset['settings']['nodes'][$id]['style'][$group]['focus'] ?? null)->toBe($value, "{$name}: {$id}'s {$group} under Focus in {$file}");
+            }
+        }
+    }
+})->with('fl_fg_cases');
+
+it('has a public fixture whose image holds a video, so every checkout\'s suite reads its pause', function () {
+    $owners = [];
+    foreach (array_keys(fl_fg_cases()) as $name) {
+        if (preg_match(FL_FG_PRIVATE, $name) === 1) {
+            continue;
+        }
+        $run = fl_fg_case($name);
+        foreach ($run['structure']['nodes'] as $node) {
+            if (($node['role'] ?? null) === 'image' && isset($run['styles']['nodes']["{$node['id']}.video.pause"])) {
+                $owners[] = "{$name} › {$node['id']}";
+            }
+        }
+    }
+
+    expect($owners)->toContain('home-code › codeScreenshot', 'home-code › logo');
 });

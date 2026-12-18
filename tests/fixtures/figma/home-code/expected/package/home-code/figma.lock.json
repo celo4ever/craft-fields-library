@@ -1,0 +1,102 @@
+{
+    "handle": "home-code",
+    "lists": {
+        "features2": [
+            {
+                "base": "463:248",
+                "lg": "463:225"
+            },
+            {
+                "base": "463:249",
+                "lg": "463:230"
+            }
+        ]
+    },
+    "nodes": {
+        "caption": {
+            "base": "463:257",
+            "lg": "463:242"
+        },
+        "cardFeature": {
+            "base": "463:248",
+            "lg": "463:225"
+        },
+        "cards": {
+            "base": "463:246",
+            "lg": "463:223"
+        },
+        "codeCard": {
+            "base": "463:250",
+            "lg": "463:235"
+        },
+        "codeScreenshot": {
+            "base": "463:256",
+            "lg": "463:241"
+        },
+        "codeWindow": {
+            "base": "463:255",
+            "lg": "463:240"
+        },
+        "container": {
+            "base": "463:245",
+            "lg": "463:222"
+        },
+        "features": {
+            "base": "463:247",
+            "lg": "463:224"
+        },
+        "heading": {
+            "base": "I463:248;459:51",
+            "lg": "I463:225;459:45"
+        },
+        "heading3": {
+            "base": "463:251",
+            "lg": "463:236"
+        },
+        "logo": {
+            "base": "I463:248;459:54",
+            "lg": "I463:225;459:48"
+        },
+        "media": {
+            "base": "463:254",
+            "lg": "463:239"
+        },
+        "section": {
+            "base": "463:244",
+            "lg": "463:221"
+        },
+        "text": {
+            "base": "I463:248;459:53",
+            "lg": "I463:225;459:47"
+        },
+        "text3": {
+            "base": "463:253",
+            "lg": "463:238"
+        },
+        "title": {
+            "base": "I463:248;459:52",
+            "lg": "I463:225;459:46"
+        },
+        "title3": {
+            "base": "463:252",
+            "lg": "463:237"
+        }
+    },
+    "schema": "figma-lock@1",
+    "snapshot": "f4266d7871e6e29d8baa5d9e2effb4f1a39e84e6",
+    "source": {
+        "fileKey": "8VW2gunA28l3ZGMtMl1Y9X",
+        "fileName": "Fields Library — Editor style guide",
+        "fingerprint": "192bb33d:4b336e0474f2f60e58d28e55e4fe4d07f18d311c",
+        "image": "images/463-221.png",
+        "images": {
+            "base": "images/463-244.png",
+            "lg": "images/463-221.png"
+        },
+        "lastModified": "2026-12-03T16:33:12Z",
+        "nodeId": "463:243",
+        "rootName": "Home · Code",
+        "variant": "Breakpoint=Desktop",
+        "version": "2428806982856001069"
+    }
+}
