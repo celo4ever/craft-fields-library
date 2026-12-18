@@ -12,6 +12,7 @@ use celo4ever\fieldslibrary\presets\ApiActions;
 use celo4ever\fieldslibrary\presets\BatchReport;
 use celo4ever\fieldslibrary\presets\ComponentCatalog;
 use celo4ever\fieldslibrary\presets\ConfigStore;
+use celo4ever\fieldslibrary\presets\ImportNewParts;
 use celo4ever\fieldslibrary\presets\ImportRenames;
 use celo4ever\fieldslibrary\presets\CraftConfigStore;
 use celo4ever\fieldslibrary\presets\ManifestCatalog;
@@ -220,8 +221,9 @@ class Presets extends Component
     }
 
     // Pre:  $report is an install's report, of $component's presets or (null) of every component's
-    // Post: $report, with each import's stored preset renamed where its Figma style option was (ImportRenames::follow())
-    //       when the install went through; outside a running plugin as it is
+    // Post: $report, when the install went through, with each import's edited preset given the parts its rebuilds added
+    //       since it was saved and each one renamed where its Figma style option was (followImport()); outside a running
+    //       plugin as it is
     private function followRenames(BatchReport $report, ?string $component = null): BatchReport
     {
         if (!$report->ok() || !$this->running()) {
@@ -229,11 +231,22 @@ class Presets extends Component
         }
         foreach ($this->componentsService()->getLibrary()->dirs() as $handle => $dir) {
             if (is_string($dir) && ($component === null || $handle === $component)) {
-                ImportRenames::follow($this->getManager(), $dir, (string) $handle, $report);
+                self::followImport($this->getManager(), $dir, (string) $handle, $report);
             }
         }
 
         return $report;
+    }
+
+    // Pre:  $dir is the directory of the component $component; $report is its presets' install report
+    // Post: each edited preset of an import has taken the parts its rebuilds added since it was saved
+    //       (ImportNewParts::follow()), then each stored preset whose Figma style option was renamed its file's name
+    //       (ImportRenames::follow()), unless $report is a dry run; $report has their items. The parts come first: a
+    //       rename saves, which stamps the preset with the current settings version, after which those parts read as seen
+    public static function followImport(PresetManager $manager, string $dir, string $component, BatchReport $report): void
+    {
+        ImportNewParts::follow($manager, $dir, $component, $report);
+        ImportRenames::follow($manager, $dir, $component, $report);
     }
 
     // Pre:  none

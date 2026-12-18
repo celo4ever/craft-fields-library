@@ -80,8 +80,11 @@ final class PackageBuilder
     //       for an icon node without its SVG, which would draw nothing. $earlier are the names each preset of the package
     //       had before (preset handle => names, Rebuild::earlierNames()): the lock keeps those its preset no longer has
     //       as names {<preset>: [names]}, so the preset install renames a stored preset that still has one
-    //       (presets\ImportRenames); a lock with none has no names
-    public static function build(array $structure, array $styles, array $content, string $snapshotHash, array $samples = [], array $icons = [], array $earlier = []): array
+    //       (presets\ImportRenames); a lock with none has no names. $before is the lock of the build before (Rebuild::
+    //       earlierLock()), or null: the lock keeps which build each node came in, and the manifest's settingsVersion is
+    //       its version (NodeHistory), so the preset install gives a stored preset the nodes that came after its last
+    //       save (presets\ImportNewParts)
+    public static function build(array $structure, array $styles, array $content, string $snapshotHash, array $samples = [], array $icons = [], array $earlier = [], ?array $before = null): array
     {
         $handle = $structure['handle'];
         foreach ($structure['nodes'] as $k => $node) {
@@ -107,13 +110,14 @@ final class PackageBuilder
             }
         }
 
+        $history = NodeHistory::next($before, array_column($structure['nodes'], 'id'));
         $lock = [
             'schema' => self::LOCK_SCHEMA,
             'handle' => $handle,
             'source' => $structure['source'],
             'snapshot' => $snapshotHash,
             'nodes' => array_column(array_map(static fn (array $n): array => ['id' => $n['id'], 'figma' => $n['figmaId']], $structure['nodes']), 'figma', 'id'),
-        ];
+        ] + NodeHistory::lock($history);
         foreach ($structure['nodes'] as $node) {
             if (is_array($node['list'] ?? null)) {
                 $lock['lists'][$node['list']['id']] = array_column($node['list']['items'], 'figmaId');
@@ -141,7 +145,7 @@ final class PackageBuilder
         }
 
         return [
-            'component.php' => self::manifest($structure, $styles, $content, $samples),
+            'component.php' => self::manifest($structure, $styles, $content, $samples, $history['version']),
             'templates/' . self::VARIANT . '.twig' => self::template($structure, $content, $styles),
             'presets/' . self::PRESET . '.json' => self::preset($structure['handle'], self::PRESET, $current[self::PRESET], $styles['nodes'], 1, true, $sampleUids, self::optionDefaults($structure)),
             ...$presets,
@@ -239,9 +243,9 @@ final class PackageBuilder
         return PackageModel::complete($content['handle'], ['schema' => PackageModel::IMPORT_SCHEMA, 'engine' => $model['engine']] + array_intersect_key($model, array_flip($keys)));
     }
 
-    // Pre:  as build(); $files are its sample images
+    // Pre:  as build(); $files are its sample images; $settingsVersion is its node history's version (NodeHistory)
     // Post: returns the manifest's PHP source
-    private static function manifest(array $structure, array $styles, array $content, array $files = []): string
+    private static function manifest(array $structure, array $styles, array $content, array $files = [], int $settingsVersion = 1): string
     {
         $model = $content['contentModel'];
         $props = [];
@@ -267,7 +271,7 @@ final class PackageBuilder
             'handle' => $structure['handle'],
             'name' => $structure['name'],
             'category' => isset($model['globalSet']) ? 'globals' : 'modules',
-            'settingsVersion' => 1,
+            'settingsVersion' => $settingsVersion,
             // A global renders from its global set through fl.renderGlobal(), as the library's nav and footer do.
             'craft' => isset($model['globalSet']) ? [
                 'entryType' => null,

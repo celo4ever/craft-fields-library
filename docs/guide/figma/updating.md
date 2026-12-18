@@ -57,6 +57,14 @@ If the plan finds a problem this time, nothing is rebuilt, exactly as on the fir
   skip      home-hero          default                      26b7a719-2cb5-44b6-bbe2-c32fe23c4bae  (modified since it was installed)
   ```
 
+- **A part the new design adds reaches a preset you edited.** If the design gains a layer, a badge or a video's pause button, say, the build lists it as a new part. Then `presets/install` gives that part its look from the new design in each preset you edited before the import, and leaves everything you set as it was. A part you've already styled, or that you left without a look after it came, stays as you have it:
+
+  ```text
+  complete  home-hero          default                      26b7a719-2cb5-44b6-bbe2-c32fe23c4bae  (new since it was saved: badge)
+  ```
+
+  A preset you made in the Control Panel, by duplicating one, has no design of its own to take the part from, so the command only lists it as `incomplete`, with the parts it lacks. Open it in the editor and give them a look.
+
 - **Your corrections stay.** The `overrides.json` file, described below, is applied again on every import.
 - **The review starts again.** Any rebuild that changes what your site gets is a new build to check, so it returns to **To check** on the review board. That's a changed design, and also an override, a new name, a form placed or a newer importer. A rebuild that changes nothing your site gets keeps its verdict.
 
