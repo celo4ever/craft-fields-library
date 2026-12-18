@@ -217,7 +217,7 @@ The owner chose, from the premium catalogue's demo, «Solo una etiqueta»: a lab
 
 **The label's look is one layer's:** the Section's `cursor` variant («Cursor label», a layer as the popup is), placed once in Library · Popups and drawn by `fl.sitePopups()` (`renderLayers()`).
 - **Nodes:** `cursor`, the root (fixed at the top left, letting every click through, `aria-hidden`), and `cursorLabel`, the pill. The root offers only its place and stacking, since the stylesheet moves it.
-- **The shipped preset** «Cursor label» is the primary button's pair: white on `primary-500`, full corners, small semibold text, 12 px right of and below the pointer (its margin), fading at `fast` with its Closed look.
+- **The shipped preset** «Cursor label» is the primary button's pair: white on `primary-500`, full corners, the button's type (the Brand's Body, `body-md`, at `text-sm`, semibold, so it draws in the Brand's family whatever the site's body rule), 12 px right of and below the pointer (its margin), fading at `fast` with its Closed look.
 - One look for the whole site, outside every card and carousel, so nothing clips it and no transformed ancestor moves it.
 
 **The hook:** `cursorLabel` («Cursor label», class `fl-cursor-drag`, a marker) in the Motion section.
