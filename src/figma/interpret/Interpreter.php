@@ -579,7 +579,9 @@ final class Interpreter
     //       'video' {mode: 'player'}, and the control 'play' => its id; one marked #video is a slot that plays as a
     //       loop, {mode: 'loop'}, unless a control makes it a player. A target that is no such layer of the component
     //       is the warning interpret.video.target on the control, a mark on a layer without a media fill
-    //       interpret.video.no_fill; neither makes a slot
+    //       interpret.video.no_fill; a slot, or a control, inside a list's item (listOf()) the error contract.video
+    //       (C17 · S5), once on each such node, the slot's before its control's, data {rule, step, fix, list}; none of
+    //       them makes a slot
     private static function videoSlots(array $nodes, Issues $issues): array
     {
         $byFigma = [];
@@ -589,6 +591,18 @@ final class Interpreter
             }
         }
         $media = static fn (array $node): bool => $node['role'] === 'image' || array_filter(array_merge(...array_map(static fn (?array $paint): array => $paint['fills'] ?? [], array_values($node['paint'] ?? []))), static fn (array $fill): bool => $fill['type'] === 'image') !== [];
+        // A slot's poster, captions, «Plays as» and link are fields of the block, and its control's condition reads
+        // them (Modeler::videoParts()): a list's item has none, so a video declared there is refused. An image in an
+        // item takes a video all the same, which plays as a loop with its pause control.
+        $refused = [];
+        $refuse = static function (string $id, string $list, string $message) use (&$refused, $issues): void {
+            if (isset($refused[$id])) {
+                return;
+            }
+            $refused[$id] = true;
+            $issues->add('contract.video', Issues::ERROR, $id, $message,
+                ['rule' => 'C17', 'step' => 'S5', 'list' => $list, 'fix' => 'Move the video and the control that plays it out of the list, beside it. For a video in each item, take the #video mark or the «Play video» prototype off: an image in an item takes a video too, which plays as a loop with its pause button.']);
+        };
         foreach ($nodes as $id => $node) {
             foreach ($node['playTargets'] ?? [] as $target) {
                 $slot = $byFigma[$target] ?? null;
@@ -596,6 +610,14 @@ final class Interpreter
                     $issues->add('interpret.video.target', Issues::WARNING, (string) $id,
                         "“{$node['label']}”'s prototype plays a video, but its target is no layer of this component with an image or video fill, so no video slot is made and the control is imported as a drawing (C17 · S5).",
                         ['rule' => 'C17', 'step' => 'S5', 'fix' => 'Point its «Play video» prototype at a layer of this component with an image or video fill (the video, its poster), or give the layer it plays one.']);
+                    continue;
+                }
+                if (($list = self::listOf($nodes, (string) $slot)) !== null) {
+                    $refuse((string) $slot, $list, "“{$nodes[$slot]['label']}” is a video a «Play video» prototype plays, inside an item of the list “{$list}”: a video slot sits outside a list, so none is made and its control is imported as a drawing (C17 · S5).");
+                    continue;
+                }
+                if (($list = self::listOf($nodes, (string) $id)) !== null) {
+                    $refuse((string) $id, $list, "“{$node['label']}” plays a video from inside an item of the list “{$list}”: a video's play control sits outside a list, beside its video, so it plays none and is imported as a drawing (C17 · S5).");
                     continue;
                 }
                 $nodes[$slot]['video'] = ['mode' => 'player'];
@@ -614,10 +636,28 @@ final class Interpreter
                     ['rule' => 'C17', 'step' => 'S5', 'fix' => 'Give it an image fill (the video\'s poster) or a video fill, or take the #video mark out.']);
                 continue;
             }
+            if (($list = self::listOf($nodes, (string) $id)) !== null) {
+                $refuse((string) $id, $list, "“{$node['label']}” is marked #video inside an item of the list “{$list}”: a video slot sits outside a list, so none is made and it is imported as an image (C17 · S5).");
+                continue;
+            }
             $nodes[$id]['video'] ??= ['mode' => 'loop'];
         }
 
         return $nodes;
+    }
+
+    // Pre:  $nodes is id => structure node, its lists collapsed (Lists::collapse()); $id is one of them
+    // Post: returns the label of the list whose item holds $id (the nearest list template at or above it), or null
+    //       outside every list
+    private static function listOf(array $nodes, string $id): ?string
+    {
+        for ($at = $id; $at !== null; $at = $nodes[$at]['parent'] ?? null) {
+            if (is_array($nodes[$at]['list'] ?? null)) {
+                return (string) $nodes[$at]['list']['label'];
+            }
+        }
+
+        return null;
     }
 
     // Pre:  $node is a REST node

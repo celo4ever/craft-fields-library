@@ -124,6 +124,11 @@
         "fix": "Add the `Breakpoint` property and the versions, draw each version within its widths, and name every property and option after what it chooses (steps S1, S9 and S10).",
         "warning": "It's a warning, and the import goes on, in two cases. Either a variant property or option still has the name Figma gave it, such as `Property 1`, or a version is drawn at a width outside the range it serves, such as a Mobile 800 px wide."
     },
+    "contract.video": {
+        "what": "A video sits inside an item of a list, such as a card of a row of cards. It is either a layer marked `#video` or a layer a Play video prototype plays, or the play button of a video outside the list sits inside an item. A video takes a poster, captions, Plays as and a YouTube or Vimeo link, which the block holds once and an item of a list doesn't. So no video is made: the layer comes in as an image and its play button as a drawing.",
+        "fix": "Move the video and its play button out of the list, beside it. For a video in each item, take the `#video` mark or the Play video prototype off: an image in an item takes a video too, which plays as a silent loop with its pause button.",
+        "warning": null
+    },
     "fidelity.box.missing": {
         "what": "An element doesn't render at a breakpoint where Figma has it.",
         "fix": null,

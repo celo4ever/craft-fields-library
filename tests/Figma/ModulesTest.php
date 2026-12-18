@@ -7,6 +7,7 @@ use celo4ever\fieldslibrary\controls\Registry;
 use celo4ever\fieldslibrary\controls\RegistryBuilder;
 use celo4ever\fieldslibrary\controls\TokenSets;
 use celo4ever\fieldslibrary\figma\Pipeline;
+use celo4ever\fieldslibrary\figma\Rebuild;
 use celo4ever\fieldslibrary\figma\build\PackageBuilder;
 use celo4ever\fieldslibrary\figma\build\PhpArray;
 use celo4ever\fieldslibrary\figma\build\SampleImages;
@@ -4313,6 +4314,120 @@ describe('video slots (C17)', function () use ($text) {
             ->and([$codes['interpret.video.target']['rule'], $codes['interpret.video.target']['step'], $codes['interpret.video.no_fill']['step']])->toBe(['C17', 'S5', 'S5'])
             ->and(array_filter($nodes, static fn (array $node): bool => isset($node['video']) || isset($node['play'])))->toBe([])
             ->and($nodes['clip']['label'])->toBe('Clip');
+    });
+
+    // A list's item has no poster, captions, «Plays as» or link of its own (Modeler::videoParts()): a video slot, and
+    // the control that plays it, sit outside a list (C17 · S5). Inside an item an image takes a video all the same.
+    $components = ['c:card' => ['name' => 'Card', 'set' => null]];
+    $white = ['type' => 'SOLID', 'color' => ['r' => 1, 'g' => 1, 'b' => 1, 'a' => 1]];
+    // Pre:  $item returns the REST layers of one card; $around are REST nodes before the list
+    // Post: returns [structure nodes by id, content, issues, PackageBuilder::errors()] of a Teaser holding $around, then
+    //       a frame “Cards” holding two instances of the component Card, a list, each holding $item()'s layers
+    $listed = static function (\Closure $item, array $around = []) use ($components): array {
+        $cards = fl_fg_node('FRAME', 'Cards', ['layoutMode' => 'HORIZONTAL', 'itemSpacing' => 20], [
+            fl_fg_node('INSTANCE', 'Card 1', ['componentId' => 'c:card', 'layoutMode' => 'VERTICAL'], $item(), [0, 0, 640, 360]),
+            fl_fg_node('INSTANCE', 'Card 2', ['componentId' => 'c:card', 'layoutMode' => 'VERTICAL'], $item(), [660, 0, 640, 360]),
+        ], [0, 0, 1300, 360]);
+        $snapshot = fl_fg_snap(fl_fg_node('COMPONENT', 'Teaser', ['layoutMode' => 'VERTICAL'], [...$around, $cards], [0, 0, 1440, 800]), $components);
+        $snapshot['fills'] = ['r1' => 'fills/r1.png'];
+        $structure = (new Interpreter())->interpret($snapshot, 'teaser', 'Teaser');
+        $content = (new Modeler())->model($structure);
+
+        return [array_column($structure['nodes'], null, 'id'), $content, $structure['issues'], PackageBuilder::errors($structure, fl_fg_translator()->translate($structure), $content)];
+    };
+    // Pre:  $issues are a plan's issues
+    // Post: returns its contract.video issues, in order
+    $refused = static fn (array $issues): array => array_values(array_filter($issues, static fn (array $i): bool => $i['code'] === 'contract.video'));
+
+    it('refuses a layer marked #video inside a list\'s item, once for the list, and imports it as the image it is', function () use ($image, $listed, $refused) {
+        // The mark is one layer below the item's root, so the list is read up the item, not on the layer alone.
+        [$nodes, $content, $issues, $errors] = $listed(static fn (): array => [fl_fg_node('RECTANGLE', 'Media #video', ['fills' => [$image]], [], [0, 0, 640, 360])]);
+        $video = $refused($issues);
+
+        expect($video)->toHaveCount(1)
+            ->and([$video[0]['severity'], $video[0]['node']])->toBe([Issues::ERROR, 'media'])
+            ->and(array_intersect_key($video[0]['data'], array_flip(['rule', 'step', 'list'])))->toBe(['rule' => 'C17', 'step' => 'S5', 'list' => 'Cards'])
+            ->and($video[0]['data']['fix'])->toContain('out of the list')
+            ->and($video[0]['message'])->toBe('“Media” is marked #video inside an item of the list “Cards”: a video slot sits outside a list, so none is made and it is imported as an image (C17 · S5).')
+            ->and($nodes['media']['parent'])->toBe('card')
+            ->and($nodes['media'])->not->toHaveKey('video')
+            ->and(array_keys($content['props']))->not->toContain('mediaPoster', 'mediaCaptions', 'mediaMode', 'mediaLink')
+            ->and(array_column($errors, 'code'))->toContain('contract.video');
+    });
+
+    it('refuses the video a «Play video» plays inside a list\'s item, and imports its control as a drawing', function () use ($image, $plays, $white, $listed, $refused) {
+        // Each card's button plays its own card's video, as Figma lets a prototype play only a layer outside it.
+        [$nodes, , $issues] = $listed(static function () use ($image, $plays, $white): array {
+            $video = fl_fg_node('FRAME', 'Video', ['fills' => [$image], 'layoutPositioning' => 'ABSOLUTE', 'constraints' => ['horizontal' => 'STRETCH', 'vertical' => 'STRETCH']], [], [0, 0, 640, 360]);
+            $button = fl_fg_node('FRAME', 'Play button', ['layoutMode' => 'VERTICAL', 'layoutGrow' => 1, 'layoutAlign' => 'STRETCH', 'primaryAxisAlignItems' => 'CENTER', 'counterAxisAlignItems' => 'CENTER'] + $plays($video['id']), [
+                fl_fg_node('ELLIPSE', 'Play', ['fills' => [$white]], [], [296, 156, 48, 48]),
+            ], [0, 0, 640, 360]);
+
+            return [fl_fg_node('FRAME', 'Player', ['layoutMode' => 'VERTICAL', 'clipsContent' => true], [$video, $button], [0, 0, 640, 360])];
+        });
+        $video = $refused($issues);
+
+        expect(array_column($video, 'node'))->toBe(['video'])
+            ->and($video[0]['severity'])->toBe(Issues::ERROR)
+            ->and($video[0]['data']['list'])->toBe('Cards')
+            ->and($video[0]['message'])->toContain('«Play video»')->toContain('its control is imported as a drawing')
+            ->and($nodes['video'])->not->toHaveKey('video')
+            ->and($nodes['playButton'])->not->toHaveKey('play');
+    });
+
+    it('refuses a play control inside a list\'s item whose video sits outside the list, which makes no player of that video', function () use ($image, $plays, $white, $listed, $refused) {
+        // Its condition would read the item's fields, which hold no video: on the site it would never show.
+        $video = fl_fg_node('FRAME', 'Video', ['fills' => [$image]], [], [0, 0, 640, 360]);
+        [$nodes, , $issues] = $listed(static fn (): array => [
+            fl_fg_node('FRAME', 'Play button', ['layoutMode' => 'VERTICAL'] + $plays($video['id']), [fl_fg_node('ELLIPSE', 'Play', ['fills' => [$white]], [], [0, 0, 48, 48])], [0, 0, 48, 48]),
+        ], [$video]);
+        $refusal = $refused($issues);
+
+        expect(array_column($refusal, 'node'))->toBe(['playButton'])
+            ->and($refusal[0]['severity'])->toBe(Issues::ERROR)
+            ->and($refusal[0]['data']['list'])->toBe('Cards')
+            ->and($refusal[0]['message'])->toBe('“Play button” plays a video from inside an item of the list “Cards”: a video\'s play control sits outside a list, beside its video, so it plays none and is imported as a drawing (C17 · S5).')
+            ->and($nodes['video'])->not->toHaveKey('video')
+            ->and($nodes['playButton'])->not->toHaveKey('play');
+    });
+
+    it('stops figma/plan and figma/build with the error where a video slot in a list\'s item made them fail on a PHP warning', function () use ($image, $components) {
+        // Mobile and Desktop, so the refusal is the plan's only error: the plan then builds the package to check it
+        // against the site, which, before the rule, read a video slot's key Model never gave a slot in a list.
+        $version = static fn (int $width): array => fl_fg_node('COMPONENT', 'Breakpoint=x', ['layoutMode' => 'VERTICAL'], [
+            fl_fg_node('FRAME', 'Cards', ['layoutMode' => 'VERTICAL', 'itemSpacing' => 24], [
+                fl_fg_node('INSTANCE', 'Card 1', ['componentId' => 'c:card', 'layoutMode' => 'VERTICAL'], [fl_fg_node('RECTANGLE', 'Media #video', ['fills' => [$image]], [], [0, 0, $width, 300])], [0, 0, $width, 300]),
+                fl_fg_node('INSTANCE', 'Card 2', ['componentId' => 'c:card', 'layoutMode' => 'VERTICAL'], [fl_fg_node('RECTANGLE', 'Media #video', ['fills' => [$image]], [], [0, 0, $width, 300])], [0, 324, $width, 300]),
+            ], [0, 0, $width, 624]),
+        ], [0, 0, $width, 624]);
+        $snapshot = fl_fg_set_snap(['Mobile' => $version(390), 'Desktop' => $version(1440)], $components);
+        $snapshot['root']['definitions'] = [];
+        $snapshot['fills'] = ['r1' => 'fills/r1.png'];
+        $root = fl_fg_temp();
+        mkdir("{$root}/workspaces/gallery", 0775, true);
+        mkdir("{$root}/migrations", 0775, true);
+        Artifact::write("{$root}/workspaces/gallery/snapshot.json", $snapshot);
+        $rebuild = new Rebuild(new Pipeline(fl_fg_figma_vocabulary(), null, fl_fg_foundations()), "{$root}/packages", "{$root}/migrations", "{$root}/workspaces", static fn (array $model): array => [], static fn (string $handle): bool => false);
+        // Craft's error handler turns a warning into an exception, which stopped the command.
+        set_error_handler(static function (int $severity, string $message, string $file, int $line): never {
+            throw new \ErrorException($message, 0, $severity, $file, $line);
+        }, E_WARNING | E_NOTICE);
+        try {
+            $plan = $rebuild->plan('gallery', null, 'Gallery');
+            $build = $rebuild->build('gallery');
+        } finally {
+            restore_error_handler();
+        }
+        $errors = array_values(array_filter($plan['issues'], static fn (array $i): bool => $i['severity'] === Issues::ERROR));
+
+        expect(array_column($errors, 'code'))->toBe(['contract.video'])
+            ->and($errors[0]['node'])->toBe('media')
+            ->and($plan['failed'])->toBeTrue()
+            ->and($build['refused']['reason'] ?? null)->toBe('plan')
+            ->and($build['refused']['messages'] ?? [])->toHaveCount(1)
+            ->and($build['refused']['messages'][0] ?? '')->toStartWith('contract.video [media] “Media” is marked #video inside an item of the list “Cards”')
+            ->and(is_dir("{$root}/packages/gallery"))->toBeFalse()
+            ->and(glob("{$root}/migrations/*"))->toBe([]);
     });
 });
 
