@@ -199,15 +199,19 @@ const FL_SC_TIMING = [
     'toc' => ['link' => 'hover'],
 ];
 
+// Portfolio Grid's tiles linked as a whole (docs/specs/CARD-LINK.md, 2026-12-18): the 2.28.0 link a stored preset takes
+// hidden (CardLinkUpgrade) is shown in the shipped file, a shipped design change presets/install brings.
+const FL_SC_CARD_LINK = ['entries' => ['portfolio-grid' => ['link' => [[], ['visibility']]]]];
+
 // Pre:  $settings are a preset's settings; $handle its current shipped handle
-// Post: returns them with the standard's, the review's, the frames', the dots', the overlay's, the dots' room's and the
-//       background video's edits for that preset: each group set at rest
+// Post: returns them with the standard's, the review's, the frames', the dots', the overlay's, the dots' room's, the
+//       background video's and the card link's edits for that preset: each group set at rest
 //       (another breakpoint's or state's value kept, unless the value is a map), each removed group or reference gone;
 //       then with the focus ring, the hover looks' keyboard twins and the press (fl_sc_focus()), the balanced
 //       headings (fl_sc_balance()) and the transitions' Brand timing (fl_sc_timing())
 function fl_sc_apply(string $component, string $handle, array $settings): array
 {
-    foreach ([FL_SC_EDITS, FL_SC_REVIEW, FL_SC_FRAMES, FL_SC_DOTS, FL_SC_OVERLAY, FL_SC_DOTS_ROOM, FL_SC_BG_ROOM] as $edits) {
+    foreach ([FL_SC_EDITS, FL_SC_REVIEW, FL_SC_FRAMES, FL_SC_DOTS, FL_SC_OVERLAY, FL_SC_DOTS_ROOM, FL_SC_BG_ROOM, FL_SC_CARD_LINK] as $edits) {
         foreach ($edits[$component][$handle] ?? [] as $node => $edit) {
             if ($edit === null) {
                 unset($settings['nodes'][$node]);
