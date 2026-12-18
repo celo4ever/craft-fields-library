@@ -65550,7 +65550,8 @@
                                         "style": {
                                             "position": "absolute",
                                             "insetAll": "0",
-                                            "zIndex": "5"
+                                            "zIndex": "5",
+                                            "pointerEvents": "none"
                                         },
                                         "extra": null
                                     },

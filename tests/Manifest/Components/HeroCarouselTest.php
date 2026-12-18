@@ -1,7 +1,11 @@
 <?php
 
+use celo4ever\fieldslibrary\controls\Compiler;
 use celo4ever\fieldslibrary\manifest\ComponentDefinition;
 use celo4ever\fieldslibrary\manifest\SettingsValidator;
+use celo4ever\fieldslibrary\render\NodeClasses;
+use celo4ever\fieldslibrary\render\StyleRefs;
+use celo4ever\fieldslibrary\tests\Render\Support\ShippedPresetSource;
 
 require_once dirname(__DIR__) . '/support.php';
 
@@ -121,4 +125,21 @@ it('canonicalizes empty settings to the toggle defaults', function () {
     expect(SettingsValidator::canonicalize(fl_hc(), 'default', [], fl_mf_registry()))->toBe([
         'nodes' => [], 'toggles' => ['wrapAround' => true, 'autoPlay' => false], 'options' => ['slideAlign' => 'center', 'rotationDelay' => '3000'], 'refs' => [], 'samples' => [],
     ]);
+});
+
+it('lets the pointer through its overlay to the slides, so a drag or a swipe reaches the carousel: a new preset starts with it and every shipped one renders it', function () {
+    $source = ShippedPresetSource::shipped();
+    $compiler = new Compiler(fl_mf_registry());
+    $refs = new StyleRefs(fl_mf_library(), $source);
+    $through = [];
+    foreach ($source->all() as $preset) {
+        if ($preset->component === 'hero-carousel') {
+            $classes = new NodeClasses(fl_hc(), $preset->variant, $preset->settings, $compiler, $refs, [], false);
+            $through[$preset->handle] = in_array('pointer-events-none', Compiler::splitTokens($classes->get('overlay')), true);
+        }
+    }
+    ksort($through);
+
+    expect(fl_hc()->initialSettings('default')['nodes']['overlay']['style']['pointerEvents'])->toBe('none')
+        ->and($through)->toBe(['cinematic' => true, 'full-screen' => true]);
 });
