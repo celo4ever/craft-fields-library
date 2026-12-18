@@ -817,7 +817,8 @@ $cursorPage->setFieldValue('fl_sections_engine', ['sortOrder' => ['intro', 'caro
     'intro' => $introSection('A label by the mouse', '<p>Over a carousel that can be dragged, a label follows the pointer.</p>'),
     'carousel' => $cursorModule('fl_carousel_module', [
         'fl_carousel_style' => $cursorCarousel,
-        'fl_section_titles' => $title('Drag the gallery'),
+        // Written out: the pages loop above takes $title for each page's title.
+        'fl_section_titles' => ['fields' => ['fl_title_field' => $inline('Drag the gallery')]],
         'fl_image_multiple' => array_map(static fn (Asset $a): int => $a->id, $images),
     ]),
     'hero' => $cursorModule('fl_hero_carousel_module', [
