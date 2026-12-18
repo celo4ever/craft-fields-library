@@ -203,7 +203,9 @@ test('a mouse over a slide opens the label where the pointer is, fading in, then
 
 /**
  * @pre page shows /fixture-cursor; each place names something on the screen near the carousel view.
- * @post Fails unless, for each place, the label is open over a slide's picture of view and closed over the place.
+ * @post Fails unless, for each place, the label is open over a slide's picture of view and closed over the place, the
+ *       place being uppermost at its centre on the screen: a place clipped off the screen or covered would check
+ *       nothing.
  */
 async function quiet(page: Page, places: Array<{ name: string; view: Locator; target: Locator }>): Promise<void> {
   for (const place of places) {
@@ -214,7 +216,13 @@ async function quiet(page: Page, places: Array<{ name: string; view: Locator; ta
     await page.mouse.move(x, y);
     await frames(page);
     expect((await state(page)).open, `open over the picture, before ${place.name}`).toBe(true);
-    await page.mouse.move(...(await centre(place.target)));
+    const [cx, cy] = await centre(place.target);
+    const over = await place.target.evaluate((el, [px, py]) => {
+      const top = px >= 0 && py >= 0 && px < innerWidth && py < innerHeight ? document.elementFromPoint(px, py) : null;
+      return top !== null && el.contains(top);
+    }, [cx, cy]);
+    expect(over, `${place.name} uppermost at its centre, on the screen`).toBe(true);
+    await page.mouse.move(cx, cy);
     await frames(page);
     expect((await state(page)).open, `closed over ${place.name}`).toBe(false);
   }
@@ -235,19 +243,22 @@ test('the label stays away from the arrows and the dots over the slides, and fro
 
 test('inside a slide, the label stays away from a text, a link and a button, as a site\'s wrap of the slide may add', async ({ page }) => {
   // The Carousel's slides hold an image alone, and no shipped preset or content puts anything else in them; a site's
-  // wrap of its item block (components/wrap) may. The spec puts a caption, a link and a button in the slide the pointer
-  // aims at, at its foot, over its picture: the hit-testing a visitor's mouse meets there.
+  // wrap of its item block (components/wrap) may. The spec puts a caption, a link and a button at the foot of a slide
+  // wholly in view, over its picture: the hit-testing a visitor's mouse meets there.
   const carousel = viewport(page, CAROUSEL);
   await carousel.evaluate((el) => el.scrollIntoView({ block: 'center' }));
-  const [x, y] = await aim(carousel);
-  await carousel.evaluate((el, [px, py]) => {
-    const cell = document.elementFromPoint(px, py)!.closest('[role="group"]') as HTMLElement;
+  await carousel.evaluate((el) => {
+    const view = el.getBoundingClientRect();
+    const cell = [...el.querySelectorAll<HTMLElement>('[role="group"]')].find((c) => {
+      const r = c.getBoundingClientRect();
+      return r.left >= view.left && r.right <= view.right;
+    })!;
     cell.style.position = 'relative';
     const foot = document.createElement('div');
     foot.style.cssText = 'position: absolute; inset: auto 0 0 0; display: flex; gap: 16px; align-items: center; padding: 16px; background: white';
     foot.innerHTML = '<p>A caption in the slide</p><a href="#slide">A link in the slide</a><button type="button">A button in the slide</button>';
     cell.append(foot);
-  }, [x, y]);
+  });
   await quiet(page, [
     { name: 'a text in the slide', view: carousel, target: carousel.getByText('A caption in the slide', { exact: true }) },
     { name: 'a link in the slide', view: carousel, target: carousel.getByRole('link', { name: 'A link in the slide' }) },
