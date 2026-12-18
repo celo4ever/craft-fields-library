@@ -73,6 +73,7 @@
                     "bgColor": "primary-500",
                     "marginBottom": "12",
                     "overflow": "hidden",
+                    "position": "relative",
                     "containerDisplay": "grid",
                     "gap": "lg",
                     "gridCols": {
@@ -159,6 +160,29 @@
                     "objectPosition": "center"
                 }
             },
+            "featuredLink": {
+                "style": {
+                    "position": "absolute",
+                    "insetAll": "0",
+                    "borderRadius": "inherit",
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "medium"
+                    },
+                    "outlineColor": {
+                        "focus": "black"
+                    },
+                    "boxShadow": {
+                        "focus": "inset_0px_0px_0px_4px_#ffffff"
+                    },
+                    "visibility": "hidden"
+                }
+            },
             "grid": {
                 "style": {
                     "containerDisplay": "grid",
@@ -174,6 +198,7 @@
                     "ground": "page",
                     "bgColor": "white",
                     "overflow": "hidden",
+                    "position": "relative",
                     "containerDisplay": "flex",
                     "flexDirection": "column",
                     "borderRadius": "lg",
@@ -219,6 +244,29 @@
                     "alignSelf": "left",
                     "buttonWidth": "auto",
                     "contentAlign": "start"
+                }
+            },
+            "link": {
+                "style": {
+                    "position": "absolute",
+                    "insetAll": "0",
+                    "borderRadius": "inherit",
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "medium"
+                    },
+                    "outlineColor": {
+                        "focus": "black"
+                    },
+                    "boxShadow": {
+                        "focus": "inset_0px_0px_0px_4px_#ffffff"
+                    },
+                    "visibility": "hidden"
                 }
             },
             "sectionCta": {

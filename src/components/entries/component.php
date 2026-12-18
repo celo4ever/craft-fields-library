@@ -25,9 +25,21 @@
 //
 // No samples: item images come from the entries themselves.
 //
+// A card linked as a whole (docs/specs/CARD-LINK.md): each card's last child is its Card link, an empty link to the
+// entry over the whole card, named by the card's title, so the card is one link and its texts stay texts. A new preset
+// starts with it hidden, laid over the card (absolute, inset 0, its corners inherited from the card's) with the two-tone
+// ring inside its edge: the card clips with Overflow hidden, which would cut a ring outside, and the edge runs over the
+// picture. The card is positioned, so the link covers it alone; the templates draw the link only then
+// (NodeClasses::covers()).
+//
 // Node ids are camelCase (loadMore); the heading parts live under the 'heading' fragment
 // ('heading.title', …), whose chip is a span: the site renders it so. The item excerpt's node is
 // 'description'.
+$cardLink = static fn (string $id, string $label): array => [
+    'id' => $id, 'label' => $label, 'tag' => 'a', 'profile' => 'card:link', 'hidden' => true,
+    'initial' => ['style' => ['position' => 'absolute', 'insetAll' => '0', 'borderRadius' => 'inherit'], 'focusRing' => 'media-inside'],
+];
+
 return [
     'handle' => 'entries',
     'name' => 'Entries',
@@ -131,7 +143,7 @@ return [
                             'id' => 'grid', 'label' => 'Grid', 'tag' => 'div',
                             'children' => [
                                 [
-                                    'id' => 'item', 'label' => 'Item', 'tag' => 'article', 'item' => true, 'initial' => ['style' => ['containerDisplay' => 'flex', 'flexDirection' => 'column', 'overflow' => 'hidden']],
+                                    'id' => 'item', 'label' => 'Item', 'tag' => 'article', 'item' => true, 'initial' => ['style' => ['position' => 'relative', 'containerDisplay' => 'flex', 'flexDirection' => 'column', 'overflow' => 'hidden']],
                                     'children' => [
                                         ['use' => 'image', 'id' => 'image'],
                                         [
@@ -143,6 +155,7 @@ return [
                                             ],
                                         ],
                                         ['use' => 'button', 'id' => 'button', 'initial' => ['style' => ['containerDisplay' => 'inline', 'alignItems' => 'center', 'alignSelf' => 'left']]],
+                                        $cardLink('link', 'Card link'),
                                     ],
                                 ],
                             ],
@@ -181,6 +194,7 @@ return [
                                             ],
                                         ],
                                         ['use' => 'button', 'id' => 'button', 'initial' => ['style' => ['containerDisplay' => 'inline', 'alignItems' => 'center', 'alignSelf' => 'left']]],
+                                        $cardLink('link', 'Card link'),
                                     ],
                                 ],
                             ],
@@ -205,7 +219,7 @@ return [
                     'children' => [
                         ['use' => 'heading', 'id' => 'heading'],
                         [
-                            'id' => 'featuredWrapper', 'label' => 'Featured', 'tag' => 'div', 'initial' => ['style' => ['overflow' => 'hidden']],
+                            'id' => 'featuredWrapper', 'label' => 'Featured', 'tag' => 'div', 'initial' => ['style' => ['position' => 'relative', 'overflow' => 'hidden']],
                             'children' => [
                                 [
                                     'id' => 'featuredContent', 'label' => 'Featured content', 'tag' => 'div',
@@ -222,13 +236,14 @@ return [
                                         ['use' => 'image', 'id' => 'featuredImage', 'label' => 'Featured image'],
                                     ],
                                 ],
+                                $cardLink('featuredLink', 'Featured card link'),
                             ],
                         ],
                         [
                             'id' => 'grid', 'label' => 'Grid', 'tag' => 'div',
                             'children' => [
                                 [
-                                    'id' => 'item', 'label' => 'Item', 'tag' => 'article', 'item' => true, 'initial' => ['style' => ['containerDisplay' => 'flex', 'flexDirection' => 'column', 'overflow' => 'hidden']],
+                                    'id' => 'item', 'label' => 'Item', 'tag' => 'article', 'item' => true, 'initial' => ['style' => ['position' => 'relative', 'containerDisplay' => 'flex', 'flexDirection' => 'column', 'overflow' => 'hidden']],
                                     'children' => [
                                         ['use' => 'image', 'id' => 'image'],
                                         [
@@ -239,6 +254,7 @@ return [
                                             ],
                                         ],
                                         ['use' => 'button', 'id' => 'button', 'initial' => ['style' => ['containerDisplay' => 'inline', 'alignItems' => 'center', 'alignSelf' => 'left']]],
+                                        $cardLink('link', 'Card link'),
                                     ],
                                 ],
                             ],

@@ -34,13 +34,13 @@ function fl_rd_entries_post(int $id, ?string $title, string $date, ?string $cate
     ]);
 }
 
-// Pre:  $posts lists the entries the section query returns; $fields overrides the block's fields
+// Pre:  $posts lists the entries the section query returns; $fields overrides the block's fields; $id is the block's
 // Post: returns [the harness with the 'entries' resolver over $posts, an entries Matrix block styled by
 //       the shipped preset of $variant]
-function fl_rd_entries_site(string $variant, array $posts, array $fields = []): array
+function fl_rd_entries_site(string $variant, array $posts, array $fields = [], int $id = 5527): array
 {
     $h = RenderHarness::make(['listResolvers' => ['entries' => new EntriesResolver(static fn (string $section, int $limit, array $with): array => array_slice($posts, 0, $limit))]]);
-    $block = new FakeElement(5527, 'fl_entries_module', $fields + [
+    $block = new FakeElement($id, 'fl_entries_module', $fields + [
         'fl_entries_style' => FL_RD_ENTRIES_PRESETS[$variant],
         'fl_section_titles' => fl_rd_block(['fl_title_field' => fl_rd_block(['fl_inline_text' => fl_rd_inline('Latest from the blog')])]),
         'fl_entries_mode' => false,
@@ -188,5 +188,125 @@ describe('entries on the site', function () {
         expect($labels)->toBe(['cards' => 'Read more', 'portfolio' => 'View project', 'featured' => 'Read more'])
             ->and(substr_count($sources, "'Read more'|t('fields-library')"))->toBe(3)
             ->and($sources)->toContain("'View project'|t('fields-library')", "'Featured'|t('fields-library')");
+    });
+});
+
+describe('a card linked as a whole', function () {
+    // Pre:  $variant is an Entries variant; $posts the entries listed; $settings stand in for its shipped preset's,
+    //       given the preset's own; $id is the block's
+    // Post: returns the block's markup on the site
+    $render = static function (string $variant, array $posts, ?callable $settings = null, int $id = 5527): string {
+        [$h, $block] = fl_rd_entries_site($variant, $posts, [], $id);
+        $preset = $h->presets->byUid(FL_RD_ENTRIES_PRESETS[$variant]);
+
+        return (string) $h->engine->renderPreset('entries', $preset, ['mode' => 'site', 'source' => $block, 'settings' => $settings === null ? $preset->settings : $settings($preset->settings)]);
+    };
+    $posts = [fl_rd_entries_post(1, 'Lead', '2026-03-01'), fl_rd_entries_post(2, 'Two', '2026-02-01'), fl_rd_entries_post(3, 'Three', '2026-01-01')];
+
+    it('lays an empty link to the entry over each Portfolio tile, its last element, named by its title', function () use ($render, $posts) {
+        $x = fl_rd_dom($render('portfolio', $posts));
+        $covers = $x->query('//article/a[@data-fl-card-link]');
+
+        expect($covers->length)->toBe(3);
+        foreach ([1, 2, 3] as $n) {
+            $cover = $covers->item($n - 1);
+            $title = $x->query('//article[' . $n . ']//h3')->item(0);
+            expect($cover->getAttribute('href'))->toBe("https://example.com/fl-posts/{$n}")
+                ->and($cover->childNodes->length)->toBe(0)
+                ->and($x->query('following-sibling::*', $cover)->length)->toBe(0)
+                ->and($title->getAttribute('id'))->toBe("fl-entries-5527-title-{$n}")
+                ->and($cover->getAttribute('aria-labelledby'))->toBe($title->getAttribute('id'))
+                ->and(explode(' ', $cover->getAttribute('class')))->toContain('absolute', 'inset-0', 'rounded-[inherit]')
+                ->and(explode(' ', $cover->parentNode->getAttribute('class')))->toContain('relative', 'overflow-hidden');
+        }
+        expect($x->query('//a//a')->length)->toBe(0);
+    });
+
+    it('names each title once on a page of two lists', function () use ($render, $posts) {
+        $ids = [];
+        foreach ([5527, 5528] as $id) {
+            foreach (fl_rd_dom($render('portfolio', $posts, null, $id))->query('//h3[@id]') as $el) {
+                $ids[] = $el->getAttribute('id');
+            }
+        }
+
+        expect(count($ids))->toBe(6)
+            ->and(array_unique($ids))->toBe($ids);
+    });
+
+    it('keeps the card\'s own link beside it, never inside it, where a preset shows both', function () use ($render, $posts) {
+        $x = fl_rd_dom($render('cards', $posts, static fn (array $s): array => fl_rd_shown_all($s, 'link')));
+
+        expect($x->query('//article/a[@data-fl-card-link]')->length)->toBe(3)
+            ->and(trim((string) $x->query('//article[1]/a[not(@data-fl-card-link)]')->item(0)?->textContent))->toBe('Read more')
+            ->and($x->query('//article[1]/a[last()]')->item(0)->hasAttribute('data-fl-card-link'))->toBeTrue()
+            ->and($x->query('//a//a')->length)->toBe(0);
+    });
+
+    it('links the featured card as a whole, named by its title', function () use ($render, $posts) {
+        $x = fl_rd_dom($render('featured', $posts, static fn (array $s): array => fl_rd_shown_all($s, 'featuredLink', 'link')));
+        $cover = $x->query('//a[@data-fl-card-link][@href="https://example.com/fl-posts/1"]')->item(0);
+
+        expect($cover->getAttribute('aria-labelledby'))->toBe('fl-entries-5527-featured-title')
+            ->and($x->query('//h2[@id="fl-entries-5527-featured-title"]')->item(0)?->textContent)->toBe('Lead')
+            ->and($cover->parentNode->getAttribute('class'))->toContain('relative')
+            ->and($x->query('following-sibling::*', $cover)->length)->toBe(0)
+            ->and($x->query('//article/a[@data-fl-card-link]')->length)->toBe(2)
+            ->and($x->query('//article[1]//h3')->item(0)->getAttribute('id'))->toBe('fl-entries-5527-title-1');
+    });
+
+    it('states the link on every shipped preset with its starting look, and lays it over each card where it shows: Portfolio Grid\'s alone', function () use ($render, $posts) {
+        $links = ['cards' => ['link'], 'portfolio' => ['link'], 'featured' => ['featuredLink', 'link']];
+        $shown = [];
+        foreach (FL_RD_ENTRIES_PRESETS as $variant => $uid) {
+            $settings = RenderHarness::make()->presets->byUid($uid)->settings;
+            $initial = RenderHarness::library()->get('entries')->initialSettings($variant)['nodes'];
+            $x = fl_rd_dom($render($variant, $posts));
+            $expected = 0;
+            foreach ($links[$variant] as $link) {
+                $style = $settings['nodes'][$link]['style'];
+                $start = $initial[$link]['style'];
+                if (($style['visibility'] ?? null) !== 'hidden') {
+                    $shown[] = "{$variant}/{$link}";
+                    $expected += $link === 'featuredLink' ? 1 : $x->query('//article')->length;
+                }
+                unset($style['visibility'], $start['visibility']);
+                expect($style)->toEqual($start, "{$variant}/{$link}");
+            }
+            expect($x->query('//a[@data-fl-card-link]')->length)->toBe($expected, $variant);
+        }
+        expect($shown)->toBe(['portfolio/link']);
+    });
+
+    it('draws what it drew before where the link is hidden: no link and no title id', function (string $variant) use ($render, $posts) {
+        $links = $variant === 'featured' ? ['featuredLink', 'link'] : ['link'];
+        $hidden = $render($variant, $posts, static fn (array $s): array => fl_rd_hidden($s, ...$links));
+        $absent = $render($variant, $posts, static function (array $s): array {
+            unset($s['nodes']['link'], $s['nodes']['featuredLink']);
+
+            return $s;
+        });
+
+        expect($hidden)->toBe($absent)
+            ->and($hidden)->not->toContain('data-fl-card-link', 'aria-labelledby', 'id="fl-entries-');
+    })->with(['cards', 'portfolio', 'featured']);
+
+    it('draws no link a card does not hold: a card or link not placed, an entry with no title or no URL', function () use ($render, $posts) {
+        $place = static fn (string $node, mixed $position): callable => static function (array $s) use ($node, $position): array {
+            $s['nodes'][$node]['style']['position'] = $position;
+
+            return $s;
+        };
+        $unplaced = static function (array $s): array {
+            unset($s['nodes']['item']['style']['position']);
+
+            return $s;
+        };
+        $untitled = [fl_rd_entries_post(1, null, '2026-03-01'), new FakeElement(2, 'fl_post', ['title' => 'No page', 'url' => null, 'postDate' => new DateTime('2026-02-01'), 'section' => (object) ['name' => 'FL Posts'], 'fl_category' => null])];
+
+        foreach ([$place('item', 'static'), $place('item', ['base' => 'relative', 'md' => 'static']), $unplaced, $place('link', 'relative'), $place('link', ['base' => 'absolute', 'lg' => 'static'])] as $settings) {
+            expect($render('portfolio', $posts, $settings))->not->toContain('data-fl-card-link', 'aria-labelledby', 'id="fl-entries-');
+        }
+        expect($render('portfolio', $untitled))->not->toContain('data-fl-card-link', 'aria-labelledby', 'id="fl-entries-');
     });
 });

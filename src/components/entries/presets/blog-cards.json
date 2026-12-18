@@ -83,6 +83,7 @@
                     "ground": "page",
                     "bgColor": "white",
                     "overflow": "hidden",
+                    "position": "relative",
                     "containerDisplay": "flex",
                     "flexDirection": "column",
                     "borderRadius": "lg",
@@ -144,6 +145,29 @@
                     "alignSelf": "left",
                     "buttonWidth": "auto",
                     "contentAlign": "start"
+                }
+            },
+            "link": {
+                "style": {
+                    "position": "absolute",
+                    "insetAll": "0",
+                    "borderRadius": "inherit",
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "outlineInset": {
+                        "focus": "medium"
+                    },
+                    "outlineColor": {
+                        "focus": "black"
+                    },
+                    "boxShadow": {
+                        "focus": "inset_0px_0px_0px_4px_#ffffff"
+                    },
+                    "visibility": "hidden"
                 }
             },
             "loadMoreRow": {

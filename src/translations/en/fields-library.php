@@ -43,6 +43,7 @@ return [
     'Start slide rotation' => 'Start slide rotation',
     'Stop slide rotation' => 'Stop slide rotation',
     'Toggle submenu' => 'Toggle submenu',
+    'View' => 'View',
     'View project' => 'View project',
     'Yearly' => 'Yearly',
 

@@ -781,19 +781,24 @@ CSS cannot read another element's colours, so the renderer names them (`render\H
 
 ## 23. cursor (a cursor label)
 
-A carousel viewport's **Cursor label** (the group `cursorLabel`, plugin `docs/specs/MOTION.md`) names a label the page's
-cursor layer shows by a mouse pointer over it, saying what a drag there does. The layer is a Section on a **Cursor
-label** preset (the Section's `cursor` variant), placed once in Library · Popups; its look is that preset's.
+A carousel viewport's or a card link's **Cursor label** (the group `cursorLabel`, plugin `docs/specs/MOTION.md`) names
+a label the page's cursor layer shows by a mouse pointer over it, saying what a drag or a click there does. The layer
+is a Section on a **Cursor label** preset (the Section's `cursor` variant), placed once in Library · Popups; its look is
+that preset's.
 
 - **Owner:** `fl.attrs()`, on a node whose preset sets the group (`NodeClasses::cursorLabel()`), with its marker class
-  `fl-cursor-drag`, and the Section's `cursor` template for the layer.
-- **`data-fl-cursor`** on that node: the label's name, `drag`.
+  `fl-cursor-drag` or `fl-cursor-view`, and the Section's `cursor` template for the layer.
+- **`data-fl-cursor`** on that node: the label's name, `drag` (a carousel's viewport) or `view` (a card's link as a
+  whole, plugin `docs/specs/CARD-LINK.md`).
 - **`data-fl-cursor-layer`** on the layer's root, **`data-fl-cursor-label`** on its label, which carries each label's
-  text, translated by the template, as **`data-fl-cursor-text-<name>`** (`data-fl-cursor-text-drag`). The runtime holds
-  no text of its own.
+  text, translated by the template, as **`data-fl-cursor-text-<name>`** (`data-fl-cursor-text-drag`,
+  `data-fl-cursor-text-view`). The runtime holds no text of its own.
+- **`data-fl-card-link`** on a card's link as a whole: an empty link laid over its card, named by the card's title
+  (`aria-labelledby`). The Entries templates write it; the editor's canvas looks through it to the card's content.
 - **Set by the runtime** (`resources/runtime/cursor.js`), at most once a frame, while a mouse is over a node with
   `data-fl-cursor` and not over a text, a form field or a control inside it (`p`, `h1`–`h6`, `li`, `blockquote`,
-  `figcaption`, `label`, `input`, `select`, `textarea`, `button`, `a`, an editable element):
+  `figcaption`, `label`, `input`, `select`, `textarea`, `button`, `a`, an editable element; the node itself is never
+  one, so a card's link names its own click):
   - **`--fl-cursor-x`** and **`--fl-cursor-y`**, inline on the layer: the pointer's place in the viewport, in px;
   - the label's text, from its `data-fl-cursor-text-<name>`;
   - **`data-fl-open`** on the layer and on its label, removed when the pointer leaves the node, the page or its mouse

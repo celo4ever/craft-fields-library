@@ -54,7 +54,7 @@ it('renders the site-wide popups, the layers of «Library · Popups», through f
         ->and((string) RenderHarness::make()->engine->renderSitePopups())->toBe('');
 });
 
-it('draws the page\'s cursor label, a layer too: closed, hidden from assistive technology, carrying its label\'s text', function () {
+it('draws the page\'s cursor label, a layer too: closed, hidden from assistive technology, carrying its labels\' texts', function () {
     $engine = RenderHarness::make()->engine;
     $x = fl_rd_dom((string) $engine->renderLayers(new FakeQuery([fl_ly_section(FL_LY_CURSOR, 7105)])));
     $layer = $x->query('//div[@data-fl-cursor-layer]')->item(0);
@@ -66,6 +66,7 @@ it('draws the page\'s cursor label, a layer too: closed, hidden from assistive t
         ->and($layer->hasAttribute('data-fl-open') || $layer->hasAttribute('data-fl-pinned'))->toBeFalse()
         ->and($label)->toBeInstanceOf(DOMElement::class)
         ->and($label->getAttribute('data-fl-cursor-text-drag'))->toBe('Drag')
+        ->and($label->getAttribute('data-fl-cursor-text-view'))->toBe('View')
         ->and($label->textContent)->toBe('Drag')
         ->and($label->getAttribute('class'))->toContain('not-data-fl-open:opacity-0')
         ->and($x->query('//dialog|//section')->length)->toBe(0);

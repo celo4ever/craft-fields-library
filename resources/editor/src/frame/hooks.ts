@@ -119,6 +119,23 @@ export function elementOf(target: EventTarget | null): Element | null {
   return node.nodeType === 1 ? (node as Element) : node.parentElement;
 }
 
+/** A card's link as a whole (docs/specs/CARD-LINK.md): an empty link laid over its card's content. */
+export const CARD_LINK_ATTR = 'data-fl-card-link';
+
+/**
+ * @pre doc is target's document; x and y are the pointer's place in its viewport.
+ * @post Returns what the pointer picks there: target, or, where target is a card's link as a whole, the topmost
+ *       element beneath that link at x, y, so a click or a hover on a linked card reaches its title or its picture;
+ *       target itself when nothing lies beneath. The Layers list still selects the link.
+ */
+export function pickedAt(target: EventTarget | null, x: number, y: number, doc: Document): EventTarget | null {
+  const link = elementOf(target)?.closest(`[${CARD_LINK_ATTR}]`) ?? null;
+  if (link === null) {
+    return target;
+  }
+  return doc.elementsFromPoint(x, y).find((el) => !link.contains(el)) ?? target;
+}
+
 /**
  * @pre el is a hooked element.
  * @post Returns el's scope: the component and preset of its nearest component root; for an element outside

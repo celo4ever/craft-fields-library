@@ -7,10 +7,14 @@
 
   Context: c (node classes), p (props: heading.*, items with item.title|url|image|category|sectionName,
   sectionCta), t, o, r, s, fl, meta.
-  Nodes: section > heading (chip, title, subtitle, description), grid > item > image, meta, title, button;
+  Nodes: section > heading (chip, title, subtitle, description), grid > item > image, meta, title, button, link;
   loadMoreRow > loadMore. The tile body <div class="flex-1"> has no node: it is a template literal. The overlay positioning (item relative, meta absolute top-4 left-4, title absolute bottom-0
   left-0 right-0) is the structural tokens P2 moved off this variant's nodes. The root renders as a div:
   the Section block wraps every module in its <section>.
+
+  The tile's link as a whole ('link', docs/specs/CARD-LINK.md) is its last child, as in cards.twig: an empty link to the
+  entry named by the tile's title, laid over the tile and over its meta and title, which lie over the image; it renders
+  only over a positioned tile (c.covers()), with a title and a URL.
 
   The meta line is the entry's fl_category, else its section name. The button's place is its own
   alignment, as in cards.twig, and the link row keeps its rule: the block's own link, only when there is one, its margin and
@@ -26,6 +30,8 @@
 		{% for item in p.items %}
 			<article {{ fl.attrs(c, 'item') }}>
 				{% block item %}
+				{%- set cover = c.visible('link') and c.covers('link') and item.title is not empty and item.url and item.url.url %}
+				{%- set titleId = cover ? 'fl-entries-' ~ meta.blockId ~ '-title-' ~ loop.index : null %}
 				{% if c.visible('image') %}
 					{% include '_fl/_fragments/image.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'image', asset: item.image, alt: item.image.title ?? '', dims: false} only %}
 				{% endif %}
@@ -34,12 +40,15 @@
 						<div {{ fl.attrs(c, 'meta') }}>{{ item.category ?? item.sectionName ?? '' }}</div>
 					{% endif %}
 					{% if item.title is not null %}
-						<{{ c.tag('title') }} {{ fl.attrs(c, 'title') }}>{{ item.title }}</{{ c.tag('title') }}>
+						<{{ c.tag('title') }} {{ fl.attrs(c, 'title', {id: titleId}) }}>{{ item.title }}</{{ c.tag('title') }}>
 					{% endif %}
 				</div>
 				{% if c.visible('button') %}
 					{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'button', link: item.url, label: 'View project'|t('fields-library')} only %}
 				{% endif %}
+				{%- if cover %}
+					<a {{ fl.attrs(c, 'link', item.url.attrs({'aria-labelledby': titleId, 'data-fl-card-link': true})) }}></a>
+				{%- endif %}
 				{% endblock %}
 			</article>
 		{% endfor %}

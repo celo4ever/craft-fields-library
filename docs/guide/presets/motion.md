@@ -83,15 +83,15 @@ The dark Section now shows the light Section's background and text colours until
 
 ## A cursor label
 
-A cursor label is a small label, «Drag», that follows the mouse pointer over a carousel, so a visitor sees they can drag the slides. Two steps turn it on:
+A cursor label is a small label that follows the mouse pointer: «Drag» over a carousel, so a visitor sees they can drag the slides, and «View» over a card linked as a whole, so they see a click opens it. Two steps turn it on:
 
 1. **Place the label once.** In **Library · Popups**, add a Section and choose the **Cursor label** preset. That Section draws the label on every page, in its preset's look: white on your Brand's primary colour, round, 12 px from the pointer. Edit that preset to change it.
-2. **Give a carousel the label.** In the preset editor, open a **Carousel** or **Hero carousel** preset, select its **Viewport**, and in **Motion**, set **Cursor label** to **Drag**.
+2. **Give a carousel or a card the label.** In the preset editor, open a **Carousel** or **Hero carousel** preset, select its **Viewport**, and in **Motion**, set **Cursor label** to **Drag**. For a card, open an **Entries** preset whose cards are [linked as a whole](editor.md#link-a-card-as-a-whole), select its **Card link**, and set **Cursor label** to **View**.
 
-The label shows only for a mouse or a trackpad, never on a touch screen, and never for a visitor who asks for reduced motion. It stays away from the slides' texts, buttons and links and from the carousel's arrows and dots, and the system's own pointer stays.
+The label shows only for a mouse or a trackpad, never on a touch screen, and never for a visitor who asks for reduced motion. Over a carousel it stays away from the slides' texts, buttons and links and from the arrows and dots; over a card it shows anywhere on it, since a click anywhere opens it. The system's own pointer stays.
 
-- **Its words:** «Drag» is the plugin's. To show it in another language, translate it in your site's `translations/<language>/fields-library.php`, as `'Drag' => 'Arrastrar'`.
-- **Where:** a carousel's viewport only, where a drag anywhere moves the slides. Give a Section one at most: it is the Section's one standout motion.
+- **Its words:** «Drag» and «View» are the plugin's. To show them in another language, translate them in your site's `translations/<language>/fields-library.php`, as `'Drag' => 'Arrastrar'` and `'View' => 'Ver'`.
+- **Where:** **Drag** on a carousel's viewport, where a drag anywhere moves the slides, and **View** on a card's link as a whole, where a click anywhere opens the card. Give a Section one at most: it is the Section's one standout motion.
 - **Browsers:** Chrome and Edge 104, Safari 14.1 and Firefox 72. An older browser shows no label.
 
 ## Motion on hover
