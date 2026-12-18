@@ -657,8 +657,9 @@ export function rangeProblems(byId, design, at, width, bp) {
  * @pre doc has loaded a render, and may just have changed its state or its width.
  * @post Resolves once that change is drawn, the fonts are loaded, every image is loaded and decoded (a lazy one loaded
  *       at once, wherever it lies: a shot of a tall component can be taken before an image below the first screen
- *       paints) and every finite animation and transition is over, however long it runs; an endless one (a marquee)
- *       is not waited for. An image that fails to load is not waited for again. Self-contained.
+ *       paints) and every finite animation and transition the document's clock runs is over, however long it runs; an
+ *       endless one (a marquee) is not waited for, nor one the scroll drives (a motion With the scroll), which stands
+ *       where the scroll leaves it. An image that fails to load is not waited for again. Self-contained.
  * @param {Document} [doc]
  * @returns {Promise<void>}
  */
@@ -676,7 +677,10 @@ export async function settleIn(doc = document) {
       await image.decode().catch(() => null);
     }
   }));
-  await Promise.all(doc.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => null)));
+  // A scroll-driven animation finishes only when the page scrolls past its element, which a measuring frame never does;
+  // its times are a share of the scroll range, so only the document's timeline says the clock runs it.
+  const clocked = (a) => a.timeline instanceof view.DocumentTimeline && Number.isFinite(a.effect?.getComputedTiming().endTime);
+  await Promise.all(doc.getAnimations().filter(clocked).map((a) => a.finished.catch(() => null)));
 }
 
 /**
