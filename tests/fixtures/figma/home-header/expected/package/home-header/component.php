@@ -147,6 +147,9 @@ return [
                                             'label' => 'Brand',
                                             'tag' => 'div',
                                             'focusable' => true,
+                                            'initial' => [
+                                                'focusRing' => 'outside',
+                                            ],
                                             'children' => [
                                                 [
                                                     'id' => 'logoMark',
@@ -195,6 +198,9 @@ return [
                                                     'label' => 'Menu icon',
                                                     'tag' => 'span',
                                                     'focusable' => true,
+                                                    'initial' => [
+                                                        'focusRing' => 'outside',
+                                                    ],
                                                     'children' => [
                                                         [
                                                             'id' => 'menuIcon.drawing',
