@@ -1,11 +1,12 @@
 import { expect, test, type Locator, type Page } from '../test';
 
 // The looping videos on the E2E fixture site's motion page as a visitor meets them (resources/runtime/HOOKS.md §10,
-// docs/specs/A11Y.md §7, WCAG 2.2.2), in each engine: a Hero's video and a Section's background video play by themselves,
-// muted, each with a pause control the runtime shows, which pauses and plays it by keyboard; with reduced motion each
-// starts paused, its control pressed; and a loop beyond half a viewport downloads nothing until the visitor scrolls
-// near it (docs/specs/PERFORMANCE.md §4). Read-only. Runs against the E2E fixture site (tests/e2e/README.md); its motion
-// page carries both, from fixtures/loop.webm (tests/e2e/scripts/seed-fixture-content.php).
+// docs/specs/A11Y.md §7, WCAG 2.2.2), in each engine: a Hero's video and a Section's background video play by
+// themselves, muted, each with a pause control the runtime shows, named for what it pauses, which pauses and plays it
+// by keyboard; with reduced motion each starts paused, its control pressed; and a loop beyond half a viewport downloads
+// nothing until the visitor scrolls near it (docs/specs/PERFORMANCE.md §4). Read-only. Runs against the E2E fixture
+// site (tests/e2e/README.md); its motion page carries both, from fixtures/loop.webm
+// (tests/e2e/scripts/seed-fixture-content.php).
 const PAGE = '/fixture-motion';
 
 /** HTMLMediaElement.NETWORK_EMPTY: the element has chosen no source and fetched nothing. */
@@ -13,6 +14,12 @@ const HTMLMediaElement_NETWORK_EMPTY = 0;
 
 /** The motion page's loops, in page order: a Hero's video, then a Section's background. */
 const LOOPS = ['Hero video', 'Section background'] as const;
+
+/** Each loop's pause control's name: a background's says so, so a block with both tells them apart (WCAG 2.4.6). */
+const CONTROL_NAMES: Record<(typeof LOOPS)[number], string> = {
+  'Hero video': 'Pause video',
+  'Section background': 'Pause background video',
+};
 
 /**
  * @pre page is open on PAGE.
@@ -61,7 +68,7 @@ test.describe('looping videos (WCAG 2.2.2)', () => {
       // In view, as a visitor sees it: Chrome holds a muted loop paused while it is offscreen.
       await video.scrollIntoViewIfNeeded();
       await expect(control, name).toBeVisible();
-      await expect(control, name).toHaveAccessibleName('Pause video');
+      await expect(control, name).toHaveAccessibleName(CONTROL_NAMES[name]);
       await expect(control, name).toHaveAttribute('aria-pressed', 'false');
       expect(await video.evaluate((el: HTMLVideoElement) => el.muted), name).toBe(true);
       await expect.poll(() => playing(video), { message: name }).toBe(true);
