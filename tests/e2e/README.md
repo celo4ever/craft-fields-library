@@ -136,7 +136,7 @@ saving in that browser. The other specs, the editor's whole matrix and the axe a
 the same in every engine, so they run in Chromium only. Firefox left the suite on 2026-12-18 (the owner's ruling,
 #478): in 1.12.0's and 1.13.0's five gates, every test it failed Chromium failed too.
 
-`scripts/release-suite.sh` is the release gate, about 75 minutes: the fixture site rebuilt from clean, then that
+`scripts/release-suite.sh` is the release gate, about 90 minutes (89 at 051efa3, 2026-12-18): the fixture site rebuilt from clean, then that
 split, the write specs between `scripts/db.sh snapshot` and `restore`, and `browser-<sha>.json` beside the test
 sites. `release-suite.sh --full` runs every spec in both engines: the weekly run, whose failures
 go to the roadmap, and which no release waits on. A failure Playwright's own build causes, not the plugin, is listed
