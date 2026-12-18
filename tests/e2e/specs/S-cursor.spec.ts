@@ -30,6 +30,10 @@ const CONTROLS: Array<[string, string]> = [
   ['next', '[data-fl-carousel-control="next"]'],
   ['dots', '[data-fl-carousel-control="dots"] > button'],
 ];
+// The kinds of control a carousel may draw, and those each block's preset draws: Standard its arrows and dots, Full
+// screen its rotation and dots. A control gone from either preset fails here before the keyboard is walked.
+const CONTROL_KINDS = ['prev', 'next', 'dots', 'rotation'];
+const DRAWN: Record<string, string[]> = { [CAROUSEL]: ['prev', 'next', 'dots'], [HERO]: ['dots', 'rotation'] };
 
 test.use({ viewport: SIZE });
 
@@ -85,13 +89,31 @@ async function frames(page: Page, n = 3): Promise<void> {
  * @post Returns the viewport (data-fl-cursor) of the carousel whose Section holds that heading.
  */
 function viewport(page: Page, heading: string): Locator {
-  return page.locator('section', { has: page.getByRole('heading', { name: heading, exact: true }) }).last().locator('[data-fl-cursor]');
+  return stage(page, heading).locator('[data-fl-cursor]');
+}
+
+/**
+ * @pre page shows /fixture-cursor; heading is the title of a block on it.
+ * @post Returns the carousel (data-fl-carousel: its controls and its viewport) whose Section holds that heading.
+ */
+function stage(page: Page, heading: string): Locator {
+  return page.locator('section', { has: page.getByRole('heading', { name: heading, exact: true }) }).last().locator('[data-fl-carousel]');
+}
+
+/**
+ * @pre page shows /fixture-cursor; heading is the title of a carousel's block on it.
+ * @post Returns the kinds of control that carousel draws (prev, next, dots, rotation), in CONTROL_KINDS' order.
+ */
+async function drawn(page: Page, heading: string): Promise<string[]> {
+  const kinds = await stage(page, heading).locator('[data-fl-carousel-control]').evaluateAll((els) => els.map((el) => el.getAttribute('data-fl-carousel-control') ?? ''));
+  return CONTROL_KINDS.filter((kind) => kinds.includes(kind));
 }
 
 /**
  * @pre view is a carousel's viewport, scrolled into the screen.
  * @post Returns a point on the screen inside view where a slide's picture lies uppermost (nothing over it), the one
- *       nearest the top left after skip px, scanning in 40 px steps; fails when there is none.
+ *       nearest the top left after skip px, scanning in 40 px steps; fails when there is none. A picture is whatever
+ *       element draws it (an img, a picture, a video, or an inline svg, as the fixture's images render).
  */
 async function aim(view: Locator, skip = 0): Promise<[number, number]> {
   const point = await view.evaluate((el, from) => {
@@ -99,7 +121,8 @@ async function aim(view: Locator, skip = 0): Promise<[number, number]> {
     for (let y = Math.max(r.top, 0) + 20; y < Math.min(r.bottom, innerHeight) - 20; y += 40) {
       for (let x = Math.max(r.left, 0) + 20 + from; x < Math.min(r.right, innerWidth) - 20; x += 40) {
         const top = document.elementFromPoint(x, y);
-        if (top !== null && el.contains(top) && top.matches('img')) return [Math.round(x), Math.round(y)];
+        const picture = top?.closest('img, picture, video, svg') ?? null;
+        if (picture !== null && el.contains(picture)) return [Math.round(x), Math.round(y)];
       }
     }
     return null;
@@ -199,10 +222,9 @@ async function quiet(page: Page, places: Array<{ name: string; view: Locator; ta
 
 test('the label stays away from the arrows and the dots over the slides, and from the carousel\'s heading outside its viewport', async ({ page }) => {
   const carousel = viewport(page, CAROUSEL);
-  const stage = page.locator('[data-fl-carousel]', { has: carousel });
   const places: Array<{ name: string; view: Locator; target: Locator }> = [];
   for (const [name, control] of CONTROLS) {
-    const target = stage.locator(control).first();
+    const target = stage(page, CAROUSEL).locator(control).first();
     if (await target.isVisible()) places.push({ name, view: carousel, target });
   }
   // The Standard carousel draws its arrows and its dots: a fixture whose preset lost them would check nothing here.
@@ -277,7 +299,10 @@ test('the system cursor is the carousel\'s own, the label is hidden from assisti
     };
   });
   expect(layer).toEqual({ hidden: true, focusable: 0 });
-  // The keyboard reaches each carousel's arrows and a dot, from the top of the page.
+  for (const heading of [CAROUSEL, HERO]) {
+    expect(await drawn(page, heading), `${heading}: the controls its preset draws`).toEqual(DRAWN[heading]);
+  }
+  // The keyboard reaches each control each carousel draws, from the top of the page.
   const key = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
   const reached = new Set<string>();
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -295,7 +320,7 @@ test('the system cursor is the carousel\'s own, the label is hidden from assisti
     if (node !== null) reached.add(node);
   }
   for (const heading of [CAROUSEL, HERO]) {
-    for (const [name] of CONTROLS) {
+    for (const name of DRAWN[heading]) {
       expect([...reached], `${heading} › ${name} by the keyboard`).toContain(`${heading} ${name}`);
     }
   }
