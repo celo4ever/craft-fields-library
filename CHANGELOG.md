@@ -2,7 +2,7 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
-## Unreleased
+## 1.13.0 - 2026-12-18
 
 ### Added
 - **Focus over an image.** A button or a link over a photo or a video can draw a keyboard look of its own there. In the preset editor it's **Focus** › **Over an image** (the state `mediaFocus`), and it applies to everything inside an element that draws a picture or a video under its content:
