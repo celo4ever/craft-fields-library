@@ -214,6 +214,10 @@
       "paths": ["resources/runtime/pricing.js"],
       "why": "the runtime's pricing module"
     },
+    "runtime:sizes": {
+      "paths": ["resources/runtime/sizes.js"],
+      "why": "the runtime's sizes module: a covering picture's sizes raised to the width it is drawn at"
+    },
     "runtime:sticky": {
       "paths": ["resources/runtime/sticky.js"],
       "why": "the runtime's sticky module"
@@ -433,7 +437,7 @@
     "S-hand-off.spec.ts": { "surfaces": ["component:button-style", "component:footer", "component:link-style", "component:nav", "component:section", "controls", "forms", "renderer", "runtime:hand-off", "runtime:inline-submit", "runtime:nav", "runtime:popup", "social"], "tier": "public" },
     "S-cursor.spec.ts": { "surfaces": ["component:button-style", "component:carousel", "component:footer", "component:hero-carousel", "component:link-style", "component:nav", "component:section", "controls", "forms", "renderer", "runtime:carousel", "runtime:cursor", "runtime:inline-submit", "runtime:nav", "runtime:popup", "social"], "tier": "public" },
     "S-marquee.spec.ts": { "surfaces": ["component:brands", "component:button-style", "component:countdown", "component:footer", "component:hero", "component:link-style", "component:nav", "component:section", "component:testimonials", "forms", "fragments", "media", "runtime:countdown", "runtime:inline-submit", "runtime:marquee", "runtime:nav", "runtime:popup", "runtime:video", "social"], "tier": "public" },
-    "S-media-density.spec.ts": { "surfaces": ["animation", "component:brands", "component:button-style", "component:carousel", "component:content", "component:countdown", "component:feature", "component:footer", "component:form", "component:hero", "component:link-style", "component:nav", "component:pricing", "component:rich-text-style", "component:section", "component:tabs", "component:testimonials", "component:timeline", "component:toc", "forms", "fragments", "importer", "media", "page-templates", "renderer", "runtime:animation", "runtime:carousel", "runtime:countdown", "runtime:faqs", "runtime:inline-submit", "runtime:marquee", "runtime:motion", "runtime:nav", "runtime:popup", "runtime:pricing", "runtime:sticky", "runtime:tabs", "runtime:toc", "runtime:video", "social"], "tier": "licensed" },
+    "S-media-density.spec.ts": { "surfaces": ["animation", "component:brands", "component:button-style", "component:carousel", "component:content", "component:countdown", "component:feature", "component:footer", "component:form", "component:hero", "component:link-style", "component:nav", "component:pricing", "component:rich-text-style", "component:section", "component:tabs", "component:testimonials", "component:timeline", "component:toc", "forms", "fragments", "importer", "media", "page-templates", "renderer", "runtime:animation", "runtime:carousel", "runtime:countdown", "runtime:faqs", "runtime:hand-off", "runtime:inline-submit", "runtime:marquee", "runtime:motion", "runtime:nav", "runtime:popup", "runtime:pricing", "runtime:sizes", "runtime:sticky", "runtime:tabs", "runtime:toc", "runtime:video", "social"], "tier": "licensed" },
     "S-motion.spec.ts": { "surfaces": ["brand", "component:*", "controls", "forms", "guide", "runtime:inline-submit", "runtime:motion", "runtime:nav", "runtime:popup", "social"], "tier": "site", "shell": "component:*" },
     "S-page-links.spec.ts": { "surfaces": ["component:button-style", "component:footer", "component:link-style", "component:nav", "component:section", "fields", "forms", "page-templates", "renderer", "runtime:inline-submit", "runtime:nav", "runtime:popup", "social"], "tier": "public" },
     "S-popup.spec.ts": { "surfaces": ["component:button-style", "component:footer", "component:link-style", "component:nav", "component:section", "component:toc", "forms", "renderer", "runtime:inline-submit", "runtime:nav", "runtime:popup", "runtime:sticky", "runtime:toc", "social"], "tier": "public" },
