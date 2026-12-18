@@ -13,6 +13,8 @@
 //   background, each with its pause control (HOOKS.md §10, S-video-loop), from fixtures/loop.webm, a canvas animation
 //   of our own;
 // - a Contact form block alone, /fixture-contact;
+// - a Carousel at a Section's end, /fixture-carousel-sections: the shipped Standard as the last block of a default
+//   Section, another Section after it (S-carousel-controls);
 // - a Table of contents on its Bar preset in a Section on Sticky bar, over anchored Sections, /fixture-toc (S-toc);
 // - motions, /fixture-motions: a Features block below the fold on a fixture preset whose title fades in on load and
 //   whose items rise as they scroll into view, 100 ms apart, an item's title wiggling on its hover; then one whose items
@@ -628,6 +630,31 @@ if (!Craft::$app->getElements()->saveElement($sitePopups)) {
     exit(1);
 }
 echo "fl_popups given its site-wide popup.\n";
+
+// === /fixture-carousel-sections (S-carousel-controls, docs/specs/CAROUSEL.md): the shipped Standard carousel itself,
+// as the version installs it, as the last block of a Section on the default preset, then another Section. The default
+// Section pads only its top, and each Section is a stacking context of its own, so the one after it lies over anything
+// the carousel hangs past its Section's end: the case where its row of dots must stay inside the carousel's block ===
+$carouselSectionsPage = $fixturePage('fixtureCarouselSections', 'Fixture: Carousel and Sections', 'fixture-carousel-sections', '_fixture/library.twig', 'Carousel and Sections');
+$carouselSectionsPage->setFieldValue('fl_sections_engine', ['sortOrder' => ['gallery', 'after'], 'entries' => [
+    'gallery' => ['type' => 'fl_section_module', 'enabled' => true, 'fields' => [
+        'fl_section_dropdown' => $sectionPreset,
+        'fl_modules_engine' => ['sortOrder' => ['carouselModule'], 'entries' => ['carouselModule' => [
+            'type' => 'fl_carousel_module', 'enabled' => true, 'fields' => [
+                'fl_carousel_style' => $presets->getByHandle('carousel', 'standard')->uid,
+                // Written out: the pages loop above takes $title for each page's title.
+                'fl_section_titles' => ['fields' => ['fl_title_field' => $inline('A carousel at a Section\'s end')]],
+                'fl_image_multiple' => array_map(static fn (Asset $a): int => $a->id, $images),
+            ],
+        ]]],
+    ]],
+    'after' => $introSection('After the carousel', '<p>This Section follows the carousel\'s, as a page\'s next block does.</p>'),
+]]);
+if (!Craft::$app->getElements()->saveElement($carouselSectionsPage)) {
+    echo 'ERROR saving the fixtureCarouselSections entry: ' . json_encode($carouselSectionsPage->getErrors()) . "\n";
+    exit(1);
+}
+echo "fixtureCarouselSections entry saved.\n";
 
 // === /fixture-motions (S-motion, docs/specs/MOTION.md): a tall intro, then a Features block on a fixture preset made from
 // Feature grid: its title fades in on load, its items rise as they scroll into view, 100 ms apart, and an item's title
