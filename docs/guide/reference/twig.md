@@ -174,12 +174,14 @@ For an icon, such as a chip's, pass `false` as `candidate`, so it never takes th
 
 ### `fl.imageSizes(c, nodeId, asset, dims)`
 
-The `fl.imageSizes` function returns the `sizes` of one `<img>` and the widest it is drawn at, as `{sizes, widest}`, read from its preset: on each screen size, the widest its width, its column or its container lets it be. Pass `widest` to the asset's `srcset()` and `src()`, so the image is delivered up to the width that fills it on a 2× screen and no wider. Where the preset leaves the width to the content, `sizes` is `100vw` and `widest` is empty, so every width is offered. Pass `false` as `dims` when the `<img>` doesn't carry its asset's width and height:
+The `fl.imageSizes` function returns the `sizes` of one `<img>` and the widest it is drawn at, as `{sizes, widest, cover}`, read from its preset: on each screen size, the widest its width, its column or its container lets it be. Pass `widest` to the asset's `srcset()` and `src()`, so the image is delivered up to the width that fills it on a 2× screen and no wider. Where the preset leaves the width to the content, `sizes` is `100vw` and `widest` is empty, so every width is offered. Pass `false` as `dims` when the `<img>` doesn't carry its asset's width and height.
+
+An image that covers a box whose height the preset doesn't state, such as a Section's background behind its text, is drawn as wide as that box's height allows, which the server can only reckon from the screen's height. A Section with a lot of text is taller than the screen on a phone, and draws its picture wider than that. For such an image `cover` holds the file's width over its height. Pass it as `data-fl-cover-ratio`, and once the page is laid out the runtime raises `sizes` to the width the picture is really drawn at, so the browser loads the file it needs ([runtime hooks](runtime.md#pictures-that-cover-a-tall-box)):
 
 ```twig
 {% set slot = fl.imageSizes(c, id, asset) %}
 {% set srcset = asset.srcset(slot.widest) %}
-<img {{ fl.attrs(c, id, {src: asset.src(slot.widest), srcset: srcset, sizes: srcset ? slot.sizes : null, alt: asset.alt, width: asset.width, height: asset.height}) }}>
+<img {{ fl.attrs(c, id, {src: asset.src(slot.widest), srcset: srcset, sizes: srcset ? slot.sizes : null, alt: asset.alt, width: asset.width, height: asset.height, data: srcset and slot.cover ? {'fl-cover-ratio': slot.cover} : {}}) }}>
 ```
 
 ### `fl.drawsBackgroundImage(c, nodeId)`
@@ -189,7 +191,7 @@ The `fl.drawsBackgroundImage` function tells a block's background layer, **Backg
 ```twig
 {% if background and background.hasImage() and fl.drawsBackgroundImage(c, id) %}
   {% set slot = fl.imageSizes(c, id, background.image, false) %}
-  <img {{ fl.attrs(c, id, {background: background, src: background.image.src(slot.widest), srcset: background.image.srcset(slot.widest), sizes: slot.sizes, alt: ''}) }}>
+  <img {{ fl.attrs(c, id, {background: background, src: background.image.src(slot.widest), srcset: background.image.srcset(slot.widest), sizes: slot.sizes, alt: '', data: slot.cover ? {'fl-cover-ratio': slot.cover} : {}}) }}>
 {% endif %}
 ```
 

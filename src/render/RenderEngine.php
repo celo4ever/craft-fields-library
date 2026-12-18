@@ -465,13 +465,13 @@ final class RenderEngine
     }
 
     // Pre:  $classes and $id are an <img>'s node classes and node id; $dims whether it carries its asset's width and height
-    // Post: returns ['sizes' => its sizes, 'widest' => the widest slot it is drawn in, in px, or null], from its slot's
-    //       widths (SlotWidths); 100vw and null for a template the site overrides, whose markup the manifest no longer
-    //       describes
+    // Post: returns ['sizes' => its sizes, 'widest' => the widest slot it is drawn in, in px, or null, 'cover' => the ratio
+    //       the runtime raises its sizes by, or null], from its slot's widths (SlotWidths::of()); 100vw, null and null for
+    //       a template the site overrides, whose markup the manifest no longer describes
     public function imageSizes(NodeClasses $classes, string $id, AssetView $asset, bool $dims): array
     {
         if ($this->overridden !== null && ($this->overridden)(self::templateName($classes->component(), $classes->variant()))) {
-            return ['sizes' => '100vw', 'widest' => null];
+            return ['sizes' => '100vw', 'widest' => null, 'cover' => null];
         }
         $this->slotWidths ??= new SlotWidths($this->library->registry(), $this->brand ?? static fn (): array => Brand::service()->current());
 

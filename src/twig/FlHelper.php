@@ -213,10 +213,11 @@ final class FlHelper
 
     // Pre:  $classes and $nodeId are the image's node classes and node id, when it has a node; $dims whether the <img>
     //       carries its asset's width and height
-    // Post: as RenderEngine::imageSizes(); ['sizes' => '100vw', 'widest' => null] for an image without a node
+    // Post: as RenderEngine::imageSizes(); ['sizes' => '100vw', 'widest' => null, 'cover' => null] for an image without a
+    //       node
     public function imageSizes(?NodeClasses $classes, ?string $nodeId, AssetView $asset, bool $dims = true): array
     {
-        return $classes !== null && $nodeId !== null ? $this->engine()->imageSizes($classes, $nodeId, $asset, $dims) : ['sizes' => '100vw', 'widest' => null];
+        return $classes !== null && $nodeId !== null ? $this->engine()->imageSizes($classes, $nodeId, $asset, $dims) : ['sizes' => '100vw', 'widest' => null, 'cover' => null];
     }
 
     // Pre:  $classes and $nodeId are a background layer's node classes and node id (the backgroundVideo fragment's)

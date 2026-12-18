@@ -2054,6 +2054,7 @@
             "data-fl-countdown-control",
             "data-fl-countdown-end",
             "data-fl-countdown-unit",
+            "data-fl-cover-ratio",
             "data-fl-cursor",
             "data-fl-cursor-label",
             "data-fl-cursor-layer",
