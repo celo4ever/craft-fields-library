@@ -3,6 +3,7 @@
 namespace celo4ever\fieldslibrary\figma\verify;
 
 use celo4ever\fieldslibrary\figma\build\ItemSamples;
+use celo4ever\fieldslibrary\figma\model\Modeler;
 
 /**
  * What Verify's browser half measures a render against (docs/figma/CONTRACTS.md §8, figma-verify@1): the width of
@@ -136,16 +137,16 @@ final class VerifyMeta
 
     // Pre:  $structure is a figma-structure@1 document
     // Post: returns the sample keys a site may fill with a looping video, in document order: every image node's (its
-    //       field takes a video, which the image fragment plays as a loop with its pause control) and every slot's
-    //       that plays as a loop, each followed by its list items' own (ItemSamples::keys()). A player slot's is none,
-    //       its play control being the design's, nor is a box's own image fill's (J6): a video there plays as a player,
-    //       with no pause control to reach
+    //       field takes a video, which the image fragment plays as a loop with its pause control), every slot's that
+    //       plays as a loop and every box's own image fill's (J6, which the video fragment plays as a loop behind the
+    //       box's content), each followed by its list items' own (ItemSamples::keys()). A player slot's is none, its
+    //       play control being the design's
     public static function loops(array $structure): array
     {
         $items = ItemSamples::keys($structure);
         $keys = [];
         foreach ($structure['nodes'] as $node) {
-            if (($node['role'] ?? null) === 'image' || ($node['video']['mode'] ?? null) === 'loop') {
+            if (($node['role'] ?? null) === 'image' || ($node['video']['mode'] ?? null) === 'loop' || (!isset($node['video']) && Modeler::backgroundOf($node) !== null)) {
                 $keys = [...$keys, (string) $node['id'], ...array_column($items[$node['id']] ?? [], 'key')];
             }
         }

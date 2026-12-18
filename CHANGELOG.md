@@ -2,6 +2,11 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Fixed
+- **A video in an imported frame's background plays as a loop behind its content, with a pause button.** A frame whose fill is an image keeps it as its background, and that field takes a video too, but a video there played as a player with the browser's controls, under the frame's content, where no click reached it and with no pause button. It now plays as a silent loop, as a block's background video does, with a pause button at the frame's bottom right, above its content, which has the media ring. `figma-verify` puts a video in each frame background too, on the page where it checks the pause buttons' rings. A frame whose background is an image renders as before. An import built before this version needs `figma/plan` and `figma/build` again; a preset of it you edited needs a look for the pause button ([Give older video controls the media ring](docs/guide/figma/updating.md#give-older-video-controls-the-media-ring)).
+
 ## 1.13.1 - 2026-12-21
 
 ### Fixed
