@@ -7,12 +7,12 @@
 // after the host's network changed, from the specs' reports and the global setup's log, beside the address, interface
 // and default-route changes route's monitor logged while the run lasted.
 // Each case runs tests/e2e/scripts/release-suite.sh in a tree of its own under the system's temporary folder: a plugin
-// repository with the script, stubs of the reset, the seed and db.sh, a read spec, a write spec and the performance
-// spec, and engines.json listing the read one; a site whose plugin is a clone of it; and a PATH of only the commands the
-// script runs, with stubs of pmset, of route, which prints two dated messages and waits, of docker, which prints one
-// idle worker, and of npx, which records each step's
-// output folder and gives the report and the log the case left for it under reports/, else a report of no test, so no
-// case reaches a real site, a browser, ddev or docker.
+// repository with the script, stubs of the reset, the seed and db.sh, two read specs, a write spec and the performance
+// spec, engines.json listing the first read one and alone.json the other; a site whose plugin is a clone of it; and a
+// PATH of only the commands the script runs, with stubs of pmset, of route, which prints two dated messages and waits,
+// of docker, which prints one idle worker, and of npx, which records each step's output folder and its arguments and
+// gives the report and the log the case left for it under reports/, else a report of no test, so no case reaches a
+// real site, a browser, ddev or docker.
 
 const FL_RS_COMMANDS = ['bash', 'dirname', 'git', 'python3', 'awk', 'date', 'mkdir', 'uptime', 'sed', 'ls', 'grep', 'tr', 'sleep', 'cat'];
 
@@ -50,13 +50,14 @@ function fl_rs_remove(string $path): void
 //       repository at one commit (a DDEV name and a tracked config file), the notes one at one commit (a fixture and a
 //       record), the plugin a git repository at one commit holding release-suite.sh, fixture.json pinning both, a
 //       reset-fixture-site.sh that exits 0 when $resets else 1, a seed that exits 0, a db.sh that appends its
-//       FL_E2E_SITE_ROOT and argument to db-calls, specs S-read, S-write-thing and P-performance, and engines.json
-//       listing S-read; the site's plugin its clone, with the notes cloned in its docs/internal and the vendor link;
+//       FL_E2E_SITE_ROOT and argument to db-calls, specs S-read, S-alone, S-write-thing and P-performance, engines.json
+//       listing S-read and alone.json S-alone; the site's plugin its clone, with the notes cloned in its docs/internal and the vendor link;
 //       bin the PATH, with a pmset stub that prints $power and $lowPower unless $power is null, a route stub unless
 //       $route is false, which answers `-n monitor` with an address removed from en0 at 18:17:02 and a host route
 //       deleted at 18:17:03 and then sleeps until killed, a docker stub that prints one idle PHP-FPM worker, and an npx
-//       stub that appends FL_E2E_OUTPUT to outputs and writes reports/<step>.json as the step's report, else a report
-//       of no test, and prints reports/<step>.log when there is one
+//       stub that appends FL_E2E_OUTPUT to outputs and the step's name and arguments to calls, writes
+//       reports/<step>.json as the step's report, else a report of no test, and prints reports/<step>.log when there is
+//       one
 function fl_rs_tree(?string $power, int $lowPower = 0, bool $resets = false, bool $route = true, ?string $declaredFixtures = null): array
 {
     $root = sys_get_temp_dir() . '/fl-release-suite-' . bin2hex(random_bytes(6));
@@ -81,10 +82,11 @@ function fl_rs_tree(?string $power, int $lowPower = 0, bool $resets = false, boo
         file_put_contents("{$plugin}/tests/e2e/scripts/{$name}", "#!/usr/bin/env bash\n{$body}");
         chmod("{$plugin}/tests/e2e/scripts/{$name}", 0755);
     }
-    foreach (['S-read.spec.ts', 'S-write-thing.spec.ts', 'P-performance.spec.ts'] as $spec) {
+    foreach (['S-read.spec.ts', 'S-alone.spec.ts', 'S-write-thing.spec.ts', 'P-performance.spec.ts'] as $spec) {
         file_put_contents("{$plugin}/tests/e2e/specs/{$spec}", "// a stub: npx is stubbed\n");
     }
     file_put_contents("{$plugin}/tests/e2e/engines.json", "{\"crossEngine\": [{\"file\": \"S-read.spec.ts\"}]}\n");
+    file_put_contents("{$plugin}/tests/e2e/alone.json", "{\"alone\": [{\"file\": \"S-alone.spec.ts\"}]}\n");
     $git = ['git', '-c', 'user.name=Release Suite Test', '-c', 'user.email=test@example.invalid', '-c', 'core.hooksPath=/dev/null', '-c', 'commit.gpgsign=false'];
     $commit = function (string $dir, string $message) use ($git): string {
         foreach ([['add', '-A'], ['commit', '-q', '-m', $message]] as $step) {
@@ -148,6 +150,7 @@ function fl_rs_tree(?string $power, int $lowPower = 0, bool $resets = false, boo
         #!/bin/sh
         echo "\$FL_E2E_OUTPUT" >> '{$root}/outputs'
         step="\${FL_E2E_OUTPUT##*/}"
+        echo "\$step \$*" >> '{$root}/calls'
         if [ -f "{$root}/reports/\$step.json" ]; then cat "{$root}/reports/\$step.json"; else printf '{"suites": []}'; fi > "\$PLAYWRIGHT_JSON_OUTPUT_NAME"
         if [ -f "{$root}/reports/\$step.log" ]; then cat "{$root}/reports/\$step.log"; fi
         exit 0
@@ -250,7 +253,7 @@ it('gives each Playwright step its own output folder in the run folder, outside 
         ->and($runs)->toHaveCount(1)
         ->and(file($this->tree['outputs'], FILE_IGNORE_NEW_LINES))->toBe(array_map(
             static fn (string $label): string => "{$runs[0]}/{$label}",
-            ['read-chromium', 'read-webkit', 'write-chromium', 'performance'],
+            ['read-chromium', 'alone-chromium', 'read-webkit', 'write-chromium', 'performance'],
         ))
         // db.sh restores the site FL_E2E_SITE_ROOT names, which it inherits from the suite's own environment.
         ->and(file("{$this->tree['root']}/db-calls", FILE_IGNORE_NEW_LINES))->toBe(["{$this->tree['site']} snapshot", "{$this->tree['site']} restore"]);
@@ -271,9 +274,41 @@ it('runs Chromium and WebKit, never Firefox: every spec in Chromium, engines.jso
         ->and($out)->toContain($summary)
         ->and(strtolower($out . $err))->not->toContain('firefox');
 })->with([
-    'the gate' => [[], 'gate', ['read-chromium', 'read-webkit', 'write-chromium', 'performance'], ['S-read.spec.ts'], 'the gate run: Chromium every spec, WebKit the 1 spec files of engines.json'],
-    'the full run' => [['--full'], 'full', ['read-chromium', 'read-webkit', 'write-chromium', 'write-webkit', 'performance'], 'every spec', 'the full run: Chromium every spec, WebKit every spec'],
+    'the gate' => [[], 'gate', ['read-chromium', 'alone-chromium', 'read-webkit', 'write-chromium', 'performance'], ['S-read.spec.ts'], 'the gate run: Chromium every spec, WebKit the 1 spec files of engines.json'],
+    'the full run' => [['--full'], 'full', ['read-chromium', 'alone-chromium', 'read-webkit', 'alone-webkit', 'write-chromium', 'write-webkit', 'performance'], 'every spec', 'the full run: Chromium every spec, WebKit every spec'],
 ]);
+
+it('runs the read-only specs on 4 workers, then the ones alone.json lists on one, and the write specs and the budgets on one', function () {
+    $this->tree = fl_rs_tree('AC Power', 0, true);
+
+    [$code, $err] = fl_rs_suite($this->tree);
+
+    expect($code)->toBe(0, $err)
+        ->and(file("{$this->tree['root']}/calls", FILE_IGNORE_NEW_LINES))->toBe([
+            'read-chromium playwright test --project=chromium --workers=4 specs/S-read.spec.ts --reporter=json',
+            'alone-chromium playwright test --project=chromium --workers=1 specs/S-alone.spec.ts --reporter=json',
+            'read-webkit playwright test --project=webkit --workers=4 specs/S-read.spec.ts --reporter=json',
+            'write-chromium playwright test --project=chromium --workers=1 specs/S-write-thing.spec.ts --reporter=json',
+            'performance playwright test --project=chromium --workers=1 specs/P-performance.spec.ts --reporter=json',
+        ]);
+});
+
+it('refuses an alone.json that lists a write spec, and makes no run', function () {
+    $this->tree = fl_rs_tree('AC Power', 0, true);
+    file_put_contents("{$this->tree['plugin']}/tests/e2e/alone.json", "{\"alone\": [{\"file\": \"S-write-thing.spec.ts\"}]}\n");
+    $sha = ($this->tree['commit'])($this->tree['plugin'], 'a write spec alone');
+    // The fixture's plugin at the candidate, as the suite asks before it reads the lists.
+    foreach ([['fetch', '-q', 'origin'], ['checkout', '-q', '--detach', $sha]] as $step) {
+        [$code, , $err] = fl_rs_run(['git', ...$step], "{$this->tree['site']}/plugins/fields-library");
+        expect($code)->toBe(0, $err);
+    }
+
+    [$code, $err] = fl_rs_suite($this->tree);
+
+    expect($code)->toBe(65, $err)
+        ->and($err)->toContain('alone.json lists spec files that are not read-only specs: S-write-thing.spec.ts')
+        ->and(file_exists("{$this->tree['root']}/calls"))->toBeFalse();
+});
 
 it('samples the load and the fixture\'s PHP-FPM workers while a run lasts, and stops sampling when it ends', function () {
     $this->tree = fl_rs_tree('AC Power', 0, true);

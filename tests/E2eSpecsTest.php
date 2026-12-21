@@ -67,6 +67,20 @@ it('has the global setup\'s sign-in retry a network change, with a new impersona
         ->and($structure)->toMatch('/const impersonation = \(\): string => \{[^}]*users\/impersonate/');
 });
 
+it('signs each worker in on a CP session of its own, through the global setup\'s sign-in', function () {
+    $setup = (string) file_get_contents(__DIR__ . '/e2e/global-setup.ts');
+    $test = (string) file_get_contents(__DIR__ . '/e2e/test.ts');
+
+    // PHP locks a session's file while a request holds it: workers sharing one session would wait on each other.
+    expect($setup)->toContain('export async function signIn(project: FullProject, path: string, record: (event: string) => void)')
+        ->and($setup)->toContain('await signIn(project, ')
+        ->and($test)->toContain("import { signIn } from './global-setup';")
+        ->and($test)->toContain('.worker-${workerInfo.parallelIndex}.json`')
+        ->and($test)->toContain('await signIn(workerInfo.project, path, ')
+        ->and($test)->toContain("{ scope: 'worker' },")
+        ->and($test)->toContain('storageState: async ({ workerSession }, use) => {');
+});
+
 it('writes into the run\'s output folder only, never a test-results path of its own', function () {
     $files = [...(glob(__DIR__ . '/e2e/*.ts') ?: []), ...(glob(__DIR__ . '/e2e/specs/*.ts') ?: [])];
     $literal = array_values(array_filter($files, static fn (string $file): bool => preg_match('#[\'"`](?:\.\./)*test-results#', (string) file_get_contents($file)) === 1));

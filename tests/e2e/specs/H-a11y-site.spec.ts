@@ -10,9 +10,11 @@ import { audit, report } from '../a11y';
 // and /fixture-post a post whose body holds every element the
 // rich text styles (tests/e2e/scripts/seed-fixture-content.php); no FAQ (its answer text falls just short of 4.5:1
 // under Area's own imported Brand, out of scope here), so that check never opens here.
-// The guide's pages, as docs/guide/guide.json declares them: every page the website shows is audited.
+// The guide's pages, as docs/guide/guide.json declares them: the first of each section, since every guide page is the
+// same template over its own text (the release gate in about 40 minutes, the owner's ruling of 2026-12-21); each
+// fixture page is a kind of its own.
 const GUIDE: { sections: { id: string; pages: { slug: string }[] }[] } = JSON.parse(readFileSync(new URL('../../../docs/guide/guide.json', import.meta.url), 'utf8'));
-const PAGES = ['/', '/fixture-kit', '/fixture-motion', '/fixture-post', '/fixture-toc', '/fixture-popup', '/fixture-motions', '/fixture-animation', ...GUIDE.sections.flatMap((section) => section.pages.map((page) => `/docs/${section.id}/${page.slug}`))];
+const PAGES = ['/', '/fixture-kit', '/fixture-motion', '/fixture-post', '/fixture-toc', '/fixture-popup', '/fixture-motions', '/fixture-animation', ...GUIDE.sections.flatMap((section) => section.pages.slice(0, 1).map((page) => `/docs/${section.id}/${page.slug}`))];
 
 const WIDTHS = [375, 1280];
 
