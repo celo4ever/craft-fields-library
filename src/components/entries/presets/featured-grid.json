@@ -70,6 +70,7 @@
             "featuredWrapper": {
                 "style": {
                     "textColor": "white",
+                    "ground": "brand",
                     "bgColor": "primary-500",
                     "marginBottom": "12",
                     "overflow": "hidden",

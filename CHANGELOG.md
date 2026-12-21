@@ -2,6 +2,11 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Fixed
+- **The focus ring shows on the dark Nav and on the featured entry's button.** Nav › **Links Right Dark** drew your Brand's accent ring on its dark bar, at 1.78:1 with the default Brand, and the button of Entries › **Featured + Grid** drew it on the featured entry's box, which is painted in that same accent. The bar now takes the Background tone Dark and the featured box Brand, so their links and buttons draw that tone's lighter ring: 4.90:1 and 5.35:1 with the default Brand. Their texts keep their colours. A shipped preset you haven't edited takes it with `presets/install`. On one you edited, or a preset of your own made from one, set **Background tone** to **Dark** on **Nav**, or to **Brand** on **Featured**.
+
 ## 1.13.0 - 2026-12-18
 
 ### Added
