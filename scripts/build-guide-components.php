@@ -240,7 +240,12 @@ $page = static function (string $handle, array $manifest, array $list) use ($mod
             $md = [...$md, 'It moves on its own, with a pause control a visitor presses to stop it. It also stands still while the pointer is over it, and for a visitor who asks for reduced motion, until they press play.', ''];
         }
         if ($manifest['variants'][$preset['variant']]['layer'] ?? false) {
-            $md = [...$md, 'It opens over the page as a popup, from a link to its section\'s anchor or by its own trigger: after a delay, at a scroll depth or when the visitor leaves the page. [Add a popup](../presets/content-editors.md#add-a-popup) shows how.', ''];
+            // Each of the Section's layers is placed and shown its own way: a popup opens over the page, the cursor
+            // label follows the mouse.
+            $md = [...$md, match ($preset['variant']) {
+                'cursor' => 'It draws the label that follows the mouse over a carousel whose **Viewport** has a **Cursor label**. Add one Section on it to **Library · Popups**: [A cursor label](../presets/motion.md#a-cursor-label) shows how.',
+                default => 'It opens over the page as a popup, from a link to its section\'s anchor or by its own trigger: after a delay, at a scroll depth or when the visitor leaves the page. [Add a popup](../presets/content-editors.md#add-a-popup) shows how.',
+            }, ''];
         }
         $root = (string) ($manifest['variants'][$preset['variant']]['nodes'][0]['id'] ?? '');
         if ($category === 'sections' && ($preset['settings']['nodes'][$root]['style']['position'] ?? null) === 'sticky') {
@@ -293,8 +298,13 @@ $page = static function (string $handle, array $manifest, array $list) use ($mod
     };
     $layers = array_values(array_filter($manifest['variants'], static fn (array $variant): bool => $variant['layer'] ?? false));
     $md[] = "To change a look, open **Fields Library › Presets › {$name}** and edit one of its presets, or duplicate one to make a look of your own. {$follows} [The presets grid](../presets/grid.md) shows how to duplicate a preset, and [The editor](../presets/editor.md) how to change one.";
-    foreach ($layers as $layer) {
-        $md = [...$md, '', "Its {$layer['label']} presets have a grid of their own, **{$layer['label']}**, listed right after {$name} in the sidebar."];
+    $labels = array_column($layers, 'label');
+    $and = static fn (array $words): string => count($words) > 1 ? implode(', ', array_slice($words, 0, -1)) . ' and ' . end($words) : (string) reset($words);
+    if (count($labels) === 1) {
+        $md = [...$md, '', "Its {$labels[0]} presets have a grid of their own, **{$labels[0]}**, listed right after {$name} in the sidebar."];
+    } elseif ($labels !== []) {
+        $grids = $and(array_map(static fn (string $label): string => "**{$label}**", $labels));
+        $md = [...$md, '', "Its {$and($labels)} presets each have a grid of their own, {$grids}, listed after {$name} in the sidebar."];
     }
 
     return implode("\n", $md) . "\n";
