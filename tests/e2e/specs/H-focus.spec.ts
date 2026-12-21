@@ -56,8 +56,9 @@ const SAMPLE = {
   own: ['button-style/primary', 'faqs/accordion', 'nav/links-right-dark', 'hero-carousel/full-screen'],
   // The media ring: a carousel's arrows over its slides and its dots below them, a video's pause controls over its
   // picture and its background, a Hero carousel's rotation and dots, a band's background video, and the strip VEILED
-  // records.
-  media: ['carousel/standard', 'content/image-left', 'hero-carousel/full-screen', 'section/band-slant', 'brands/scroll'],
+  // records. Each control's calibration runs on the first sampled preset that has it, so a control a veil covers is
+  // never the first: Minimal carries the rotation control's, the Hero carousel's own lying under its overlay's tint.
+  media: ['carousel/minimal', 'carousel/standard', 'content/image-left', 'hero-carousel/full-screen', 'section/band-slant', 'brands/scroll'],
   // A button over a picture, a second one too, on a slide VEILED records and on a CTA's background, and a button on its
   // card's plain white.
   styled: ['hero-carousel/cinematic', 'cta/text-center', 'content/card'],
