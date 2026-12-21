@@ -150,6 +150,14 @@ const FL_SC_BG_ROOM = [
     ],
 ];
 
+// A box that paints a colour takes the Background tone of what it paints, so the rings inside it take that tone's accent
+// and hold 3:1 (#485, CHANGELOG): the dark Nav's bar and the featured entry's box. A shipped design change of the same
+// kind.
+const FL_SC_RING_GROUNDS = [
+    'entries' => ['featured-grid' => ['featuredWrapper' => [['ground' => 'brand'], []]]],
+    'nav' => ['links-right-dark' => ['nav' => [['ground' => 'dark'], []]]],
+];
+
 // Balanced headings (2026-12-14, the motion layer's base level): every heading node, its manifest tag h1 to h4, sets
 // Line balance › Balance at rest. A shipped design change of the same kind.
 const FL_SC_HEADINGS = ['h1', 'h2', 'h3', 'h4'];
@@ -200,14 +208,14 @@ const FL_SC_TIMING = [
 ];
 
 // Pre:  $settings are a preset's settings; $handle its current shipped handle
-// Post: returns them with the standard's, the review's, the frames', the dots', the overlay's, the dots' room's and the
-//       background video's edits for that preset: each group set at rest
+// Post: returns them with the standard's, the review's, the frames', the dots', the overlay's, the dots' room's, the
+//       background video's and the rings' grounds' edits for that preset: each group set at rest
 //       (another breakpoint's or state's value kept, unless the value is a map), each removed group or reference gone;
 //       then with the focus ring, the hover looks' keyboard twins and the press (fl_sc_focus()), the balanced
 //       headings (fl_sc_balance()) and the transitions' Brand timing (fl_sc_timing())
 function fl_sc_apply(string $component, string $handle, array $settings): array
 {
-    foreach ([FL_SC_EDITS, FL_SC_REVIEW, FL_SC_FRAMES, FL_SC_DOTS, FL_SC_OVERLAY, FL_SC_DOTS_ROOM, FL_SC_BG_ROOM] as $edits) {
+    foreach ([FL_SC_EDITS, FL_SC_REVIEW, FL_SC_FRAMES, FL_SC_DOTS, FL_SC_OVERLAY, FL_SC_DOTS_ROOM, FL_SC_BG_ROOM, FL_SC_RING_GROUNDS] as $edits) {
         foreach ($edits[$component][$handle] ?? [] as $node => $edit) {
             if ($edit === null) {
                 unset($settings['nodes'][$node]);
