@@ -5,7 +5,7 @@ import { expect, retryNetworkChanges, serveRemoteCopies, test, type Locator, typ
 // Section on the shipped Cursor label preset. A mouse over a slide's picture shows «Drag» by the pointer: it opens where
 // the pointer is, then follows over the Brand's fast duration and ease-out, the label fading in. It stays away from the
 // arrows and the dots, from a text or a control inside a slide and from everything outside the viewport (over the Hero
-// carousel, its heading and button: known #451 for now), closes when a scroll carries the carousel from under a still
+// carousel, its heading and button), closes when a scroll carries the carousel from under a still
 // pointer, and writes the pointer's place at most once a frame. It never shows under reduced motion or for a touch,
 // never changes the system cursor, and is hidden from assistive technology while the carousels' own controls keep the
 // keyboard. Every value a check expects is read from the page: the label's text and margin, the Brand's duration and
@@ -18,11 +18,11 @@ const HERO = 'A hero that can be dragged';
 const AFTER = 'After the carousels';
 // WCAG 1.4.3 for the label's text: text-sm, semibold, so not large text.
 const CONTRAST = 4.5;
-// A known fault, its own work: the shipped Hero carousels' overlay (absolute, inset 0, above the slides) takes the
-// pointer, so no slide is uppermost and the label cannot open there (nor can a mouse drag the slides). While it is
-// recorded, the Hero's test checks that fault alone and says so in a `known` annotation; once the overlay lets the
-// pointer through, it fails until this is null, and then checks the label there.
-const HERO_OVERLAY: string | null = 'roadmap #451: the Hero carousel\'s overlay takes the pointer over its slides';
+// A known fault of the shipped Hero carousels' overlay (absolute, inset 0, above the slides), recorded here while it
+// takes the pointer, so that no slide is uppermost and the label cannot open there: the Hero's test then checks that
+// fault alone, says so in a `known` annotation, and fails once the overlay lets the pointer through. Null: the overlay
+// lets it through (roadmap #451), and the test checks the label there.
+const HERO_OVERLAY: string | null = null;
 
 // A carousel's arrows and a dot, by the hooks the live page carries (carousel-controls.twig).
 const CONTROLS: Array<[string, string]> = [
