@@ -18,7 +18,7 @@ use celo4ever\fieldslibrary\controls\TokenSets;
 // the state shipped; With a background video, a block's room for its video's pause control, since that state shipped;
 // a motion played With the scroll, its timing shown only on a clock, a Section's Color from the Section before and a
 // carousel viewport's Cursor label, since 1.13.0): building with or without display gives it.
-const FL_DT_HASH = 'bf27e36dd0ba70ef425e851543d74e79c6f699e9';
+const FL_DT_HASH = 'f489468e807cde188fbcb9adcd49704739793357';
 
 // Pre:  none
 // Post: returns the plugin root
