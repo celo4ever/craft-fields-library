@@ -363,7 +363,7 @@
                 "widget": "pills"
             },
             "cursorLabel": {
-                "help": "While a mouse is over it, and not over a text, a form field or a control, the page's Cursor label shows this label by the pointer, in the look of its preset (a Section on a Cursor label preset in Library · Popups). Not on a touch screen, nor with reduced motion; the system cursor stays.",
+                "help": "While a mouse is over it, and not over a text, a form field or a control inside it, the page's Cursor label shows this label by the pointer, in the look of its preset (a Section on a Cursor label preset in Library · Popups). Drag where a drag moves the slides; View on a card's link, where a click anywhere on the card opens it. Not on a touch screen, nor with reduced motion; the system cursor stays.",
                 "label": "Cursor label",
                 "widget": "pills"
             },
@@ -3831,6 +3831,9 @@
             "cursorLabel": {
                 "drag": {
                     "label": "Drag"
+                },
+                "view": {
+                    "label": "View"
                 }
             },
             "fadeLeft": {
@@ -24605,7 +24608,7 @@
             "boxModel": null,
             "custom": null,
             "label": "Cursor label",
-            "match": "^fl-cursor-drag$",
+            "match": "^fl-cursor-(?:drag|view)$",
             "ranges": false,
             "responsive": false,
             "section": "motion",
@@ -24615,6 +24618,10 @@
                 {
                     "class": "fl-cursor-drag",
                     "value": "drag"
+                },
+                {
+                    "class": "fl-cursor-view",
+                    "value": "view"
                 }
             ],
             "visibleWhen": null,
@@ -46716,7 +46723,7 @@
             "widget": "pills"
         }
     },
-    "hash": "bf27e36dd0ba70ef425e851543d74e79c6f699e9",
+    "hash": "f489468e807cde188fbcb9adcd49704739793357",
     "order": [
         "textStyle",
         "textSize",
@@ -47008,6 +47015,70 @@
             "fxGap",
             "fxDuration",
             "fxEase"
+        ],
+        "card:link": [
+            "borderRadius",
+            "borderWidth",
+            "borderColor",
+            "bgColor",
+            "textColor",
+            "hoverEffect",
+            "alignSelf",
+            "order",
+            "flexGrow",
+            "flexShrink",
+            "borderWidthY",
+            "borderWidthX",
+            "borderWidthTop",
+            "borderWidthRight",
+            "borderWidthBottom",
+            "borderWidthLeft",
+            "transition",
+            "transitionDuration",
+            "borderStyle",
+            "borderRadiusTopLeft",
+            "borderRadiusTopRight",
+            "borderRadiusBottomRight",
+            "borderRadiusBottomLeft",
+            "boxShadow",
+            "opacity",
+            "blur",
+            "backdropBlur",
+            "scale",
+            "rotate",
+            "translateX",
+            "translateY",
+            "transitionEase",
+            "transitionDelay",
+            "transitionBehavior",
+            "imageWidth",
+            "imageHeight",
+            "minWidth",
+            "maxHeight",
+            "outlineWidth",
+            "outlineInset",
+            "outlineColor",
+            "stroke",
+            "flexBasis",
+            "placeSelf",
+            "justifySelf",
+            "colSpan",
+            "colStart",
+            "rowSpan",
+            "rowStart",
+            "outlineStyle",
+            "skewX",
+            "skewY",
+            "transformOrigin",
+            "scaleX",
+            "scaleY",
+            "fxFill",
+            "fxOrigin",
+            "fxDistance",
+            "fxGap",
+            "fxDuration",
+            "fxEase",
+            "cursorLabel"
         ],
         "carousel:dot": [
             "bgColor",
