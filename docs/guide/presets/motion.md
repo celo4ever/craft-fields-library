@@ -27,7 +27,7 @@ A motion you add to the Brand appears in the list too, as [Brand motions](../bra
 
 ## When and how it plays
 
-A motion plays as the page loads, unless **Plays** is **When in view**. Then it waits until the element first scrolls into view, which suits an element far down the page, because a motion that plays on load has already finished by the time the visitor gets there.
+A motion plays as the page loads, unless **Plays** is **When in view** or **With the scroll**. When in view, it waits until the element first scrolls into view, which suits an element far down the page, because a motion that plays on load has already finished by the time the visitor gets there.
 
 **Plays: With the scroll** has the scroll drive the motion instead of a clock. It moves as the element crosses the screen, and goes back as the visitor scrolls up. That's what a [parallax](#parallax) needs.
 
@@ -51,9 +51,9 @@ A parallax moves a picture inside its frame, more slowly than the page, as the v
 4. In **Motion**, choose **Parallax 10%**.
 5. In **Plays**, choose **With the scroll**.
 
-The boxes around the picture clip with **Clip**, never **Hidden**, **Auto** or **Scroll**. Each of those makes its box something the browser can scroll, even when nothing in it overflows, and the picture would then follow that box, which never moves, instead of the page. When a box of the block does, the picture's **Motion** section says so and names the box; **Select it** takes you there. The same goes for the boxes of your own templates around the block, which the editor cannot see.
+The boxes around the picture clip with **Clip**, never **Hidden**, **Auto** or **Scroll**. Each of those makes its box something the browser can scroll, even when nothing in it overflows, and the picture would then follow that box, which never moves, instead of the page. When a box of the block does, the picture's **Motion** section says so and names the box; **Select it** takes you there. The same goes for the Section the block sits in and for the boxes of your own templates around it, which the block's editor cannot see.
 
-As the frame crosses the screen, from the bottom edge to the top one (the bottom of the header, on a site whose header stays on screen), the picture moves 10% of its height within it. It's drawn 10% larger so the frame never shows its edge, and the site asks for a correspondingly larger image file so it stays sharp. **Parallax 5%** and **Parallax 15%** move it less or more.
+As the frame crosses the screen, from the bottom edge to the top one (the bottom of the header, on a site whose header stays on screen), the picture moves 10% of its height within it. It's drawn 10% larger so the frame never shows its edge, and the site asks for a correspondingly larger image file so it stays sharp, as long as the motion keeps the library's keyframes: if you change them in the Brand, the site asks for no larger file and the picture may load soft. **Parallax 5%** and **Parallax 15%** move it less or more.
 
 - **Where:** pictures and decoration only, never text. Give a Section one parallax at most: it is the Section's one standout motion.
 - **Browsers:** Chrome and Edge 115, Safari 26 and Firefox 159 follow the scroll. In an older browser, the picture stands still, whole in its frame.
@@ -85,8 +85,8 @@ The dark Section now shows the light Section's background and text colours until
 
 A cursor label is a small label, «Drag», that follows the mouse pointer over a carousel, so a visitor sees they can drag the slides. Two steps turn it on:
 
-1. **Place the label once.** In **Library · Popups**, add a Section and choose the **Cursor label** preset. That Section draws the label on every page, in its preset's look: white on your Brand's primary colour, round, 12 px from the pointer. Edit that preset to change it.
-2. **Give a carousel the label.** In the preset editor, open a **Carousel** or **Hero carousel** preset, select its **Viewport**, and in **Motion**, set **Cursor label** to **Drag**.
+1. **Place the label once.** In **Library · Popups**, add a Section and choose the **Cursor label** preset. That Section draws the label on every page that holds the site-wide popups: while **Site-wide popups** is on in **Fields Library › Settings**, as it is by default, and on a page whose template doesn't set `sitePopups` to `false`. It draws in its preset's look: white on your Brand's primary colour, round, 12 px from the pointer. Edit that preset to change it.
+2. **Give a carousel the label.** In the preset editor, open a **Carousel** or **Hero carousel** preset, select its **Viewport**, and in **Motion**, set **Cursor label** to **Drag**. On a Hero carousel preset you made or edited before 1.13.0, also select its **Overlay** and set **Interactions › Pointer events** to **None**: the Overlay lies over the slides, and while it takes the pointer, neither a drag nor the label reaches the carousel.
 
 The label shows only for a mouse or a trackpad, never on a touch screen, and never for a visitor who asks for reduced motion. It stays away from the slides' texts, buttons and links and from the carousel's arrows and dots, and the system's own pointer stays.
 

@@ -49,11 +49,11 @@ To find a setting without knowing its section, type its name in **Search propert
 - **Background**, **Border**, **Effects** and **Transform**: colours, images, borders, radius, outline, stroke, shadow, blur, an SVG drawing's fill and stroke, an animation's loop, scale, rotation, slant and movement.
 - **Visibility**: on which screen sizes the element shows, its opacity, whether it's invisible but keeps its space, or shows to screen readers only.
 - **Interactions**: the cursor and whether the pointer goes through the element; text selection and touch gestures under **More**.
-- **Motion**: the motion the element plays, when it plays and for how long, which [Motion](motion.md) explains.
+- **Motion**: the motion the element plays, when it plays and for how long; on a Section, **Color from the Section before**; on a carousel's viewport, **Cursor label**. [Motion](motion.md) explains them.
 - **Advanced**: extra classes.
 - **Preview content**: the sample content of the preview.
 
-A setting shows only where it applies. A list's marker shows on a list and an SVG's fill on a drawing. A motion's timing shows once the element plays a motion, and a popup's delay once it opens after one. A setting the element already holds always shows, so you can change or reset it.
+A setting shows only where it applies. A list's marker shows on a list and an SVG's fill on a drawing. A motion's timing shows once the element plays a motion on load or in view, and a popup's delay once it opens after one. A setting the element already holds always shows, so you can change or reset it.
 
 A section's settings for developers, such as **Will change**, **Containment** or a grid's **Place items**, sit under **More** at its end. **More** opens by itself while one of them holds a value.
 

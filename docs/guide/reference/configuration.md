@@ -10,7 +10,7 @@ The choice is saved in Project Config, so you make it in your development enviro
 
 If you remove the component a dropdown names, the site shows no header (or footer) there, and the page marks the choice as missing until you choose another.
 
-While **Site-wide popups** is on, as it is by default, every page holds the popups of **Library · Popups** in **Globals**: each one a section on a Popup preset, opened by a link to its anchor or by its preset's trigger. A page template can still leave them out on its page. [Twig functions](twig.md#fl-sitepopups) shows how, with the `fl.sitePopups()` function.
+While **Site-wide popups** is on, as it is by default, every page holds the popups of **Library · Popups** in **Globals**: each one a section on a Popup preset, opened by a link to its anchor or by its preset's trigger, and the cursor label, a section on the Cursor label preset. A page template can still leave them out on its page. [Twig functions](twig.md#fl-sitepopups) shows how, with the `fl.sitePopups()` function.
 
 ## The config file
 
@@ -18,7 +18,7 @@ While **Site-wide popups** is on, as it is by default, every page holds the popu
 |---|---|---|---|
 | `componentsPath` | string | `@root/fields-library/components` | The folder where your project's own component packages live, which are the components you made with the `fields-library/components/create` command and the components imported from Figma. It has one sub-folder per component, each with its manifest, templates and presets. It accepts a Craft alias. |
 | `globals` | array | `{nav: 'nav', footer: 'footer'}` | The header and footer every page shows, which the settings page chooses. Set here, it wins over the page, which then shows them locked. Give each slot the handle of a global component, the library's or one imported from Figma, such as `'home-nav'`, or `false` for none. A slot you leave out keeps its default. The starter's layout reads it through the `fl.siteGlobals()` function. |
-| `sitePopups` | boolean | `true` | Whether every page holds the site-wide popups of **Library · Popups**, which the settings page's switch chooses. Set here, it wins over the page, which then shows the switch locked. The starter's layout prints them through the `fl.sitePopups()` function. |
+| `sitePopups` | boolean | `true` | Whether every page holds the site-wide popups of **Library · Popups**, and the cursor label it holds, which the settings page's switch chooses. Set here, it wins over the page, which then shows the switch locked. The starter's layout prints them through the `fl.sitePopups()` function. |
 | `importerQa` | boolean | `false` | Whether the import review line offers "In the importer" as a place to fix a problem, besides Figma and the preset editor. This is a tool for the plugin's own makers while they test designs. Leave it off, so a problem is always fixed in Figma or in the preset editor. |
 
 Like any Craft plugin's config file, this one can return different values per environment. For example, this file turns the `importerQa` setting on in the `dev` environment only:
