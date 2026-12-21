@@ -31,11 +31,13 @@ function fl_fl_focusable(array $node): bool
 
 // Pre:  $node is a manifest node a visitor can focus; $inside whether its ring is drawn inside its box
 // Post: returns the ring it draws under Focus: the media ring where its manifest declares one (a control over a photo, a
-//       video or a scene, Registry::MEDIA_RING, whose white band is a box shadow), the Brand's ring otherwise
+//       video or a scene, Registry::MEDIA_RING, whose white band is a box shadow), on the side its name gives
+//       (Registry::MEDIA_RING_NAMES) or inside where $inside; the Brand's ring otherwise
 function fl_fl_ring(array $node, bool $inside): array
 {
-    if (isset(Registry::MEDIA_RING_NAMES[$node['initial']['focusRing'] ?? ''])) {
-        return Registry::MEDIA_RING[$inside ? 'inside' : 'outside'];
+    $media = Registry::MEDIA_RING_NAMES[$node['initial']['focusRing'] ?? ''] ?? null;
+    if ($media !== null) {
+        return Registry::MEDIA_RING[$inside ? 'inside' : $media];
     }
 
     return $inside ? ['outlineInset' => 'medium'] + FL_FL_RING : FL_FL_RING;
