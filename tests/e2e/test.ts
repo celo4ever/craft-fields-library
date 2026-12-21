@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test as base, type BrowserContext, type Route } from '@playwright/test';
+import { signIn } from './global-setup';
 import { retryNetworkChanges } from './network-change';
 
 export * from '@playwright/test';
@@ -77,9 +78,23 @@ async function answer(route: Route, folder: string, id: string): Promise<void> {
 // Playwright's test, every context of it answering Google Fonts and the preview's script from the copy unless a spec
 // sets remoteCopies to false: one that measures what a visitor downloads, since a copy arrives uncompressed (no engine
 // decodes a fulfilled body's content-encoding), the font stylesheet 35 KB where Google sends 1.4 KB. Each of its pages
-// retries once a navigation the host's network change aborts, whatever remoteCopies says (network-change.ts).
-export const test = base.extend<{ remoteCopies: boolean }>({
+// retries once a navigation the host's network change aborts, whatever remoteCopies says (network-change.ts). Each
+// worker signs in once, a session of its own: PHP keeps the fixture's sessions in files, locked while a request holds
+// one, so workers sharing the global setup's session would wait on each other's requests. A spec that sets its own
+// storageState (a visitor's, none) keeps it.
+export const test = base.extend<{ remoteCopies: boolean }, { workerSession: string }>({
   remoteCopies: [true, { option: true }],
+  workerSession: [
+    async ({}, use, workerInfo) => {
+      const path = resolve(fileURLToPath(new URL('./.auth/', import.meta.url)), `admin.${workerInfo.project.name}.worker-${workerInfo.parallelIndex}.json`);
+      await signIn(workerInfo.project, path, (event) => console.log(`environment, a worker's sign-in in ${workerInfo.project.name}: ${event}`));
+      await use(path);
+    },
+    { scope: 'worker' },
+  ],
+  storageState: async ({ workerSession }, use) => {
+    await use(workerSession);
+  },
   context: async ({ context, remoteCopies }, use) => {
     if (remoteCopies) {
       await serveRemoteCopies(context);

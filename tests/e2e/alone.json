@@ -1,0 +1,10 @@
+{
+  "about": "The read-only spec files the release gate runs alone, one worker with nothing else on the fixture site, after its parallel read step (scripts/release-suite.sh): each waits a set time for something the page does in real time, which the load of the other workers can push past it. Every other read-only spec runs on FL_E2E_WORKERS workers; the write specs and the performance budgets run on one, as before.",
+  "alone": [
+    { "file": "S-cursor.spec.ts", "why": "the label follows the pointer over the Brand's fast duration and writes its place at most once a frame" },
+    { "file": "S-motion.spec.ts", "why": "motions on load and on scroll, read after a fixed wait for them to finish" },
+    { "file": "S-popup.spec.ts", "why": "a popup that opens after its delay, read after a fixed wait" },
+    { "file": "S-video-loop.spec.ts", "why": "a loop's time moving within 400 ms of playback" },
+    { "file": "S-countdown.spec.ts", "why": "the timer's tick, read after 1.5 s" }
+  ]
+}
