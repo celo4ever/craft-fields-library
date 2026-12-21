@@ -3034,7 +3034,7 @@
                 "boxModel": null,
                 "custom": null,
                 "label": "Cursor label",
-                "match": "^fl-cursor-drag$",
+                "match": "^fl-cursor-(?:drag|view)$",
                 "ranges": false,
                 "responsive": false,
                 "section": "motion",
@@ -3044,6 +3044,10 @@
                     {
                         "class": "fl-cursor-drag",
                         "value": "drag"
+                    },
+                    {
+                        "class": "fl-cursor-view",
+                        "value": "view"
                     }
                 ],
                 "visibleWhen": null,
@@ -25145,7 +25149,7 @@
                 "widget": "pills"
             }
         },
-        "hash": "bf27e36dd0ba70ef425e851543d74e79c6f699e9",
+        "hash": "f489468e807cde188fbcb9adcd49704739793357",
         "order": [
             "textStyle",
             "textSize",
@@ -25437,6 +25441,70 @@
                 "fxGap",
                 "fxDuration",
                 "fxEase"
+            ],
+            "card:link": [
+                "borderRadius",
+                "borderWidth",
+                "borderColor",
+                "bgColor",
+                "textColor",
+                "hoverEffect",
+                "alignSelf",
+                "order",
+                "flexGrow",
+                "flexShrink",
+                "borderWidthY",
+                "borderWidthX",
+                "borderWidthTop",
+                "borderWidthRight",
+                "borderWidthBottom",
+                "borderWidthLeft",
+                "transition",
+                "transitionDuration",
+                "borderStyle",
+                "borderRadiusTopLeft",
+                "borderRadiusTopRight",
+                "borderRadiusBottomRight",
+                "borderRadiusBottomLeft",
+                "boxShadow",
+                "opacity",
+                "blur",
+                "backdropBlur",
+                "scale",
+                "rotate",
+                "translateX",
+                "translateY",
+                "transitionEase",
+                "transitionDelay",
+                "transitionBehavior",
+                "imageWidth",
+                "imageHeight",
+                "minWidth",
+                "maxHeight",
+                "outlineWidth",
+                "outlineInset",
+                "outlineColor",
+                "stroke",
+                "flexBasis",
+                "placeSelf",
+                "justifySelf",
+                "colSpan",
+                "colStart",
+                "rowSpan",
+                "rowStart",
+                "outlineStyle",
+                "skewX",
+                "skewY",
+                "transformOrigin",
+                "scaleX",
+                "scaleY",
+                "fxFill",
+                "fxOrigin",
+                "fxDistance",
+                "fxGap",
+                "fxDuration",
+                "fxEase",
+                "cursorLabel"
             ],
             "carousel:dot": [
                 "bgColor",
@@ -67629,6 +67697,15 @@
                 }
             },
             "expected": "fl-cursor-drag"
+        },
+        {
+            "name": "cursorLabel=view@base",
+            "node": {
+                "style": {
+                    "cursorLabel": "view"
+                }
+            },
+            "expected": "fl-cursor-view"
         },
         {
             "name": "sceneTrigger=hover@base",

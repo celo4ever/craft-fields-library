@@ -812,6 +812,7 @@
                         "title",
                         "description",
                         "button",
+                        "link",
                         "loadMoreRow",
                         "loadMore"
                     ],
@@ -837,6 +838,7 @@
                         "meta",
                         "title",
                         "button",
+                        "link",
                         "loadMoreRow",
                         "loadMore"
                     ],
@@ -863,6 +865,7 @@
                         "featuredButton",
                         "featuredImageCol",
                         "featuredImage",
+                        "featuredLink",
                         "grid",
                         "item",
                         "image",
@@ -871,6 +874,7 @@
                         "date",
                         "title",
                         "button",
+                        "link",
                         "sectionCta",
                         "sectionCtaButton"
                     ],
@@ -2040,6 +2044,7 @@
             "data-fl-animation-trigger",
             "data-fl-bar",
             "data-fl-before",
+            "data-fl-card-link",
             "data-fl-carousel",
             "data-fl-carousel-align",
             "data-fl-carousel-control",
@@ -2060,6 +2065,7 @@
             "data-fl-cursor-layer",
             "data-fl-cursor-text",
             "data-fl-cursor-text-drag",
+            "data-fl-cursor-text-view",
             "data-fl-dropdown",
             "data-fl-dropdown-panel",
             "data-fl-dropdown-toggle",
