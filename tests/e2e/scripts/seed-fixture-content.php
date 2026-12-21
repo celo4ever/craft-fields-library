@@ -842,14 +842,9 @@ $cursorModule = static fn (string $type, array $fields, string $section): array 
     'fl_section_dropdown' => $section,
     'fl_modules_engine' => ['sortOrder' => ['module'], 'entries' => ['module' => ['type' => $type, 'enabled' => true, 'fields' => $fields]]],
 ]];
-// The shipped Cursor label preset is this version's, and the seed installs the version's shipped presets after the
-// content (seed-fixture-site.sh): the Section's presets are installed here, as that step installs them, so the page's
-// Section takes the shipped preset itself. No section preset is read after this block.
-$cursorLabel = $presets->getByHandle('section', 'cursor-label');
-if ($cursorLabel === null) {
-    $presets->installComponent('section');
-    $cursorLabel = $presets->getByHandle('section', 'cursor-label') ?? throw new RuntimeException('section/cursor-label is not among the shipped presets');
-}
+// The page's Section takes the version's shipped Cursor label preset itself, which seed-fixture-site.sh installs
+// before this script with every shipped preset.
+$cursorLabel = $presets->getByHandle('section', 'cursor-label') ?? throw new RuntimeException('section/cursor-label is not stored: seed-fixture-site.sh installs the shipped presets before this script');
 $cursorPage = $fixturePage('fixtureCursor', 'Fixture: Cursor label', 'fixture-cursor', '_fixture/library.twig', 'Cursor label');
 $cursorPage->setFieldValue('fl_sections_engine', ['sortOrder' => ['intro', 'carousel', 'hero', 'outro', 'cursor'], 'entries' => [
     'intro' => $introSection('A label by the mouse', '<p>Over a carousel that can be dragged, a label follows the pointer.</p>'),

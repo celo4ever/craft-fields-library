@@ -272,17 +272,18 @@ ddev craft formie/forms/import "/var/www/html/plugins/fields-library/tests/e2e/f
 echo "== importing the page template =="
 ddev craft fields-library/templates/import "/var/www/html/plugins/fields-library/tests/e2e/fixtures/page-templates.json"
 
+# The version's shipped presets, as a site that updates installs them: what the specs read is what such a site gets,
+# not the presets the fixture's Project Config was last written with. Before the content seed, whose fixture presets
+# are copies of shipped ones and so copy the version's, and before css/export and the build, which take their classes.
+echo "== installing the shipped presets =="
+ddev craft fields-library/presets/install
+
 echo "== seeding the fixture pages (the kit, Contact, /area, the post) =="
 mkdir -p "$SITE_ROOT/templates/_fixture"
 cp "$PLUGIN_ROOT/docs/internal/fixtures/e2e/templates/area.twig" "$SITE_ROOT/templates/_fixture/area.twig"
 cp "$PLUGIN_ROOT/tests/e2e/fixtures/templates/library.twig" "$SITE_ROOT/templates/_fixture/library.twig"
 ddev exec php "/var/www/html/plugins/fields-library/tests/e2e/scripts/seed-fixture-content.php"
 
-# The version's shipped presets, as a site that updates installs them: what the specs read is what such a site gets,
-# not the presets the fixture's Project Config was last written with. Before css/export and the build, which take
-# their classes.
-echo "== installing the shipped presets =="
-ddev craft fields-library/presets/install
 ddev craft project-config/diff
 ddev craft fields-library/css/export
 ddev npm run build

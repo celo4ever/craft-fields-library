@@ -328,9 +328,11 @@ already holds a Tabs module). The gotchas found building it:
   The two detached packages (`home-nav`, `home-pricing`: the site's own components, with no lock) use five tokens
   of `site.json` that the default Brand lacks, so their presets would wait for it too. The seed carries those tokens
   into the default Brand (`SITE_TOKENS`, `scripts/carry-brand-tokens.php`), so the packages draw their looks.
-- **The seed installs the version's shipped presets** (`presets/install`, which must exit 0) before `css/export` and
-  the build, as a site that updates does: the specs read the presets of the plugin under test, not those the
-  fixture's Project Config was last written with.
+- **The seed installs the version's shipped presets** (`presets/install`, which must exit 0) before the content
+  seed and before `css/export` and the build, as a site that updates does: the specs read the presets of the plugin
+  under test, not those the fixture's Project Config was last written with, and the fixture's own presets, copies
+  of shipped ones (`seed-fixture-content.php`), copy the version's. The content seed installs none itself
+  (`tests/E2eSpecsTest.php` holds both).
 - **An import's form field is its own instance of `fl_form`**, named after its prop's source (`form` for
   area-footer), not `fl_form`: set it by that handle. `FORM_PLACES` marks the form's place after the import, as
   `figma/form` does for a site builder.
