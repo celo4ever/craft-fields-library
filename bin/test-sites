@@ -36,6 +36,29 @@ mkdir -p "$root"
 results="$root/report-$sha.tsv"
 : >"$results"
 
+# Craft 5.12.6, the newest Craft 5, pins yiisoft/yii2 ~2.0.55.0 and twig/twig ~3.31.1, and Composer refuses the versions
+# those pins allow for the advisories below, so a require that updates them resolves nothing (a site with Formie or
+# SEOmatic). These IDs alone are let through, as .github/workflows/ci.yml does, in each site's Composer global config so
+# its composer.json stays as a customer's: any other advisory still fails the step. Remove this when a Craft release
+# lifts both pins.
+advisories='{
+  "PKSA-sfx9-ky39-8gjr": "yiisoft/yii2 2.0.55: craftcms/cms 5.12.6 requires ~2.0.55.0",
+  "PKSA-n7hy-2ywx-y251": "yiisoft/yii2 2.0.55: craftcms/cms 5.12.6 requires ~2.0.55.0",
+  "PKSA-vy1g-tpv6-ft23": "yiisoft/yii2 2.0.55 (CVE-2026-57182): craftcms/cms 5.12.6 requires ~2.0.55.0",
+  "PKSA-p5f1-51ff-2hvs": "yiisoft/yii2 2.0.55 (CVE-2026-109548): craftcms/cms 5.12.6 requires ~2.0.55.0",
+  "PKSA-g7qk-4w65-9474": "yiisoft/yii2 2.0.55 (CVE-2026-63331): craftcms/cms 5.12.6 requires ~2.0.55.0",
+  "PKSA-16w7-jpkv-htfp": "yiisoft/yii2 2.0.55 (CVE-2026-63332): craftcms/cms 5.12.6 requires ~2.0.55.0",
+  "PKSA-w57v-ncth-bz6f": "yiisoft/yii2 2.0.55: craftcms/cms 5.12.6 requires ~2.0.55.0",
+  "PKSA-nx9m-wsbm-75kp": "yiisoft/yii2 2.0.55: craftcms/cms 5.12.6 requires ~2.0.55.0",
+  "PKSA-5snn-ghzn-54j9": "yiisoft/yii2 2.0.55: craftcms/cms 5.12.6 requires ~2.0.55.0",
+  "PKSA-44bw-kvrr-8shx": "yiisoft/yii2 2.0.55: craftcms/cms 5.12.6 requires ~2.0.55.0",
+  "PKSA-zq94-3rtk-fp4j": "yiisoft/yii2 2.0.55: craftcms/cms 5.12.6 requires ~2.0.55.0",
+  "PKSA-f86z-x44d-xqqr": "twig/twig 3.31.1 (CVE-2026-156285): craftcms/cms 5.12.6 requires ~3.31.1, the fix is 3.32.1",
+  "PKSA-z3tt-2wwq-j9dq": "twig/twig 3.31.1 (CVE-2026-156286): craftcms/cms 5.12.6 requires ~3.31.1, the fix is 3.32.1",
+  "PKSA-rgff-47cp-r7qy": "twig/twig 3.31.1 (CVE-2026-156287): craftcms/cms 5.12.6 requires ~3.31.1, the fix is 3.32.1",
+  "PKSA-hw1r-dr9r-zdcm": "twig/twig 3.31.1 (CVE-2026-156288): craftcms/cms 5.12.6 requires ~3.31.1, the fix is 3.32.1"
+}'
+
 conf() { python3 -c 'import json,sys; v=json.load(open(sys.argv[1]))[sys.argv[2]].get(sys.argv[3]); print(" ".join(p for pair in v for p in pair) if isinstance(v, list) else ("" if v is None else v))' "$matrix" "$1" "$2"; }
 
 # One step of a site: its output in .logs/<site>/<n>-<name>.log, its line in the results; false when it failed.
@@ -150,6 +173,7 @@ build() {
   step recreate recreate || return 1
   cd "$dir" || return 1
   step ddev-config ddev_config "$php" "$database" && step ddev-start ddev start -y &&
+    step advisories ddev composer config --global --json policy.advisories.ignore-id "$advisories" &&
     step craft-project ddev composer create-project craftcms/craft --no-interaction --no-scripts && step env-file env_file &&
     { [ "$craft" != lowest ] || step craft-lowest craft_lowest; } && step craft-version ddev composer show craftcms/cms &&
     step craft-keys ddev craft setup/keys --interactive=0 && step env env_lines && step craft-install craft_install &&
