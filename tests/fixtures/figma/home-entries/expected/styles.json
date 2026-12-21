@@ -939,6 +939,155 @@
             },
             "tag": "img"
         },
+        "productDemo.background.pause": {
+            "controls": [
+                "+justifyContent"
+            ],
+            "decisions": [
+                {
+                    "breakpoint": null,
+                    "delta": null,
+                    "figma": null,
+                    "group": "video",
+                    "measure": null,
+                    "rule": "media.background",
+                    "value": "Pause control"
+                },
+                {
+                    "breakpoint": "focus",
+                    "delta": null,
+                    "figma": null,
+                    "group": "outlineStyle",
+                    "measure": null,
+                    "rule": "keyboard.ring",
+                    "value": "solid"
+                },
+                {
+                    "breakpoint": "focus",
+                    "delta": null,
+                    "figma": null,
+                    "group": "outlineWidth",
+                    "measure": null,
+                    "rule": "keyboard.ring",
+                    "value": "medium"
+                },
+                {
+                    "breakpoint": "focus",
+                    "delta": null,
+                    "figma": null,
+                    "group": "outlineInset",
+                    "measure": null,
+                    "rule": "keyboard.ring",
+                    "value": "out-medium"
+                },
+                {
+                    "breakpoint": "focus",
+                    "delta": null,
+                    "figma": null,
+                    "group": "outlineColor",
+                    "measure": null,
+                    "rule": "keyboard.ring",
+                    "value": "black"
+                },
+                {
+                    "breakpoint": "focus",
+                    "delta": null,
+                    "figma": null,
+                    "group": "boxShadow",
+                    "measure": null,
+                    "rule": "keyboard.ring",
+                    "value": "0px_0px_0px_2px_#ffffff"
+                }
+            ],
+            "focusRing": "media",
+            "label": "Pause control",
+            "parent": "productDemo",
+            "profile": "button",
+            "ref": null,
+            "style": {
+                "alignItems": "center",
+                "bgColor": "black",
+                "borderRadius": "full",
+                "bottom": "3",
+                "boxShadow": {
+                    "focus": "0px_0px_0px_2px_#ffffff"
+                },
+                "containerDisplay": "inline",
+                "imageHeight": "10",
+                "imageWidth": "10",
+                "justifyContent": "center",
+                "outlineColor": {
+                    "focus": "black"
+                },
+                "outlineInset": {
+                    "focus": "out-medium"
+                },
+                "outlineStyle": {
+                    "focus": "solid"
+                },
+                "outlineWidth": {
+                    "focus": "medium"
+                },
+                "position": "absolute",
+                "right": "3",
+                "textColor": "white",
+                "zIndex": "10"
+            },
+            "tag": "button"
+        },
+        "productDemo.background.pauseIcon": {
+            "controls": [],
+            "decisions": [
+                {
+                    "breakpoint": null,
+                    "delta": null,
+                    "figma": null,
+                    "group": "video",
+                    "measure": null,
+                    "rule": "media.background",
+                    "value": "Pause icon"
+                }
+            ],
+            "label": "Pause icon",
+            "parent": "productDemo.background.pause",
+            "profile": "tag:span",
+            "ref": null,
+            "style": {
+                "containerDisplay": {
+                    "inPaused": "none"
+                },
+                "size": "4",
+                "svgFill": "current"
+            },
+            "tag": "svg"
+        },
+        "productDemo.background.resumeIcon": {
+            "controls": [],
+            "decisions": [
+                {
+                    "breakpoint": null,
+                    "delta": null,
+                    "figma": null,
+                    "group": "video",
+                    "measure": null,
+                    "rule": "media.background",
+                    "value": "Play icon"
+                }
+            ],
+            "label": "Play icon",
+            "parent": "productDemo.background.pause",
+            "profile": "tag:span",
+            "ref": null,
+            "style": {
+                "containerDisplay": {
+                    "base": "none",
+                    "inPaused": "block"
+                },
+                "size": "4",
+                "svgFill": "current"
+            },
+            "tag": "svg"
+        },
         "section": {
             "controls": [],
             "decisions": [
