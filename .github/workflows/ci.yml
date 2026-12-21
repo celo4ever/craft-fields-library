@@ -44,9 +44,10 @@ jobs:
           coverage: none
       # Craft 5.12.6, the newest Craft 5, pins yiisoft/yii2 ~2.0.55.0 and twig/twig ~3.31.1, and Composer refuses the
       # versions those pins allow for the advisories below, so no Craft 5 resolves. These IDs alone are let through, in
-      # Composer's global config so composer.json stays as it ships: any other advisory still fails the job. Remove this
-      # step when a Craft release lifts both pins.
-      - name: Let through the advisories Craft 5.12.6's pins hold
+      # Composer's global config so composer.json stays as it ships: any other advisory still fails the job. Remove those
+      # when a Craft release lifts both pins. The last ID is Formie's (require-dev): every Formie 4 requires
+      # giggsey/libphonenumber-for-php ^8.12, and the fix is 9.0.46; remove it when a Formie release allows the fix.
+      - name: Let through the advisories Craft 5.12.6's and Formie's pins hold
         run: |
           config="$(composer config --global home)/config.json"
           [ -f "$config" ] || echo '{}' > "$config"
@@ -65,7 +66,8 @@ jobs:
             "PKSA-f86z-x44d-xqqr": "twig/twig 3.31.1 (CVE-2026-156285): craftcms/cms 5.12.6 requires ~3.31.1, the fix is 3.32.1",
             "PKSA-z3tt-2wwq-j9dq": "twig/twig 3.31.1 (CVE-2026-156286): craftcms/cms 5.12.6 requires ~3.31.1, the fix is 3.32.1",
             "PKSA-rgff-47cp-r7qy": "twig/twig 3.31.1 (CVE-2026-156287): craftcms/cms 5.12.6 requires ~3.31.1, the fix is 3.32.1",
-            "PKSA-hw1r-dr9r-zdcm": "twig/twig 3.31.1 (CVE-2026-156288): craftcms/cms 5.12.6 requires ~3.31.1, the fix is 3.32.1"
+            "PKSA-hw1r-dr9r-zdcm": "twig/twig 3.31.1 (CVE-2026-156288): craftcms/cms 5.12.6 requires ~3.31.1, the fix is 3.32.1",
+            "PKSA-bwjr-ntkx-rszd": "giggsey/libphonenumber-for-php <=9.0.45: verbb/formie requires ^8.12, the fix is 9.0.46"
           }' '.config.policy.advisories["ignore-id"] = $ids' "$config" > "$config.new"
           mv "$config.new" "$config"
           jq .config.policy "$config"
