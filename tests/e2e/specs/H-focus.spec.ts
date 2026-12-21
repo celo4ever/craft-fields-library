@@ -5,7 +5,8 @@ import { RING_CONTRAST, cutIn, ringContrast } from '../../../resources/figma/fid
 import { expect, test, type Page } from '../test';
 import { siteRoot } from '../site';
 
-// Keyboard focus and press on every shipped preset (the motion standard's press and focus, WCAG 2.4.7): each element a
+// Keyboard focus and press on SAMPLE's shipped presets, each kind of ring on each ground (the motion standard's press
+// and focus, WCAG 2.4.7; that every shipped element declares its ring, and its contrast, are Pest's): each element a
 // visitor reaches with the Tab key draws a solid outline of at least 2 px that it lacks at rest, of which nothing that
 // clips it cuts more than half a pixel (Verify's own measure, cutIn(): a box whose overflow is not visible, at its
 // rounded corners too, or the screen sideways), every element whose ring a box could cut being reached or declared
@@ -45,6 +46,35 @@ const ABSENT: Record<string, Record<string, string>> = {
 // loop video there, so the video's pause control renders. A video, never a picture, whose transforms would write rows
 // to Craft's transform index; a video's header goes to Craft's file cache only, as on any page that shows it.
 const VIDEO_SAMPLES: Record<string, string[]> = { content: ['visual'], feature: ['showcase'] };
+// The presets the walks below render (the release gate in about 40 minutes, the owner's ruling of 2026-12-21): each
+// kind of ring on each ground it is drawn on, and the presets whose controls an entry below records. That every shipped
+// element declares its ring, and that the ring holds 3:1 on the colour its preset paints under it, is Pest's, with no
+// browser (tests/Presets/FocusLooksTest.php). WebKit walks one preset, its keyboard reaching it with Alt+Tab.
+const SAMPLE = {
+  // An element's own ring: a button style, also pressed and in forced colours; a FAQ on the preview's plain page; a nav
+  // on its dark band; and a Hero carousel, with controls declared absent and over its slides.
+  own: ['button-style/primary', 'faqs/accordion', 'nav/links-right-dark', 'hero-carousel/full-screen'],
+  // The media ring: a carousel's arrows over its slides and its dots below them, a video's pause controls over its
+  // picture and its background, a Hero carousel's rotation and dots, a band's background video, and the strip VEILED
+  // records.
+  media: ['carousel/standard', 'content/image-left', 'hero-carousel/full-screen', 'section/band-slant', 'brands/scroll'],
+  // A button over a picture, a second one too, on a slide VEILED records and on a CTA's background, and a button on its
+  // card's plain white.
+  styled: ['hero-carousel/cinematic', 'cta/text-center', 'content/card'],
+  // The animations' pause controls on /fixture-animation measured on the six grounds.
+  pauses: 1,
+  webkit: ['button-style/primary'],
+};
+// The engine that measures the rings on the six grounds: the measure reads the engine's pixels, and Chromium's suffice.
+const GROUNDS_ENGINE = 'chromium';
+
+/**
+ * @pre names are SAMPLE's presets.
+ * @post Returns the shipped presets among them, in the walks' order.
+ */
+function sampled(presets: Shipped[], names: string[]): Shipped[] {
+  return presets.filter((p) => names.includes(`${p.component}/${p.handle}`));
+}
 
 type Shipped = { component: string; handle: string; uid: string; variant: string; settings: unknown };
 
@@ -827,25 +857,37 @@ function knownHolds(reads: RingRead[], side: string): boolean {
   return reads.filter((read) => read.ring === 'own').every((read) => failing(read) === side);
 }
 
-test('every element of every shipped preset shows its focus ring by keyboard, in forced colours too, and a button style shrinks while pressed', async ({ page, browserName }) => {
-  test.setTimeout(1_200_000);
+test('the sample names shipped presets: a media control in each media one, a button or link in each styled one', () => {
+  const manifests = JSON.parse(readFileSync(MANIFESTS, 'utf8')) as Manifests;
   const presets = shipped();
+  const names = presets.map((p) => `${p.component}/${p.handle}`);
+  expect([...SAMPLE.own, ...SAMPLE.media, ...SAMPLE.styled, ...SAMPLE.webkit].filter((name) => !names.includes(name))).toEqual([]);
+  expect(sampled(presets, SAMPLE.media).filter((p) => mediaNodes(p, manifests).length === 0)).toEqual([]);
+  expect(sampled(presets, SAMPLE.styled).filter((p) => styledNodes(p, manifests).length === 0)).toEqual([]);
+  // Every entry recorded below is read by a walk of the sample.
+  const walked = [...SAMPLE.media, ...SAMPLE.styled];
+  expect(RECORDED.filter((where) => !walked.includes(where.split(' › ')[0]))).toEqual([]);
+});
+
+test('every element of the sample\'s presets shows its focus ring by keyboard, in forced colours too, and a button style shrinks while pressed', async ({ page, browserName }) => {
+  test.setTimeout(600_000);
   // The glob reached the shipped presets: 90 is the count the library shipped at 1.9.4.
-  expect(presets.length).toBeGreaterThanOrEqual(90);
-  expect(Object.keys(ABSENT).filter((name) => !presets.some((p) => `${p.component}/${p.handle}` === name))).toEqual([]);
+  expect(shipped().length).toBeGreaterThanOrEqual(90);
+  expect(Object.keys(ABSENT).filter((name) => !shipped().some((p) => `${p.component}/${p.handle}` === name))).toEqual([]);
+  const presets = sampled(shipped(), browserName === 'webkit' ? SAMPLE.webkit : SAMPLE.own);
   await servePreviews(page, presets, loopVideo());
   const key = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
   const manifests = JSON.parse(readFileSync(MANIFESTS, 'utf8')) as Manifests;
   const found: string[] = [];
   const missed: string[] = [];
-  let reached = 0;
+  const unreached: string[] = [];
   for (const preset of presets) {
     const name = `${preset.component}/${preset.handle}`;
     await page.emulateMedia({ forcedColors: 'none' });
     await page.goto(`${RENDER}${name}`, { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     const stops = await tabThrough(page, key);
-    reached += stops.length;
+    if (stops.length === 0) unreached.push(name);
     found.push(...faults(name, stops));
     const seen = new Set(stops.map((stop) => stop.node));
     const absent = ABSENT[name] ?? {};
@@ -858,7 +900,7 @@ test('every element of every shipped preset shows its focus ring by keyboard, in
     const risky = atRisk(preset, manifests);
     if (risky.length > 0) console.log(`${browserName} ${name}: at risk ${risky.map((id) => `${id} ${state(id)}`).join(', ')}`);
     missed.push(...risky.filter((id) => state(id) === 'MISSED').map((id) => `${name} › ${id}`));
-    if (browserName === 'chromium') {
+    if (browserName === 'chromium' && name === SAMPLE.own[0]) {
       await page.emulateMedia({ forcedColors: 'active' });
       await page.goto(`${RENDER}${name}`, { waitUntil: 'networkidle' });
       found.push(...faults(`${name} (forced colours)`, await tabThrough(page, key)));
@@ -878,7 +920,8 @@ test('every element of every shipped preset shows its focus ring by keyboard, in
       if (Math.abs(value - 0.97) > 0.001) found.push(`${name} › button: pressed scale ${scale}`);
     }
   }
-  expect(reached).toBeGreaterThan(100);
+  // A walk that reached nothing passes nothing.
+  expect(unreached).toEqual([]);
   expect(found).toEqual([]);
   // Every element whose ring a box could cut was reached, or its preset declares it absent, so a cut of 0 is a
   // measure, not an absence.
@@ -986,13 +1029,15 @@ async function stillMarquees(page: Page): Promise<Array<{ axis: string; move: nu
   );
 }
 
-test('every media control of every shipped preset draws a ring that holds on any picture under it: six grounds, where the single-ink rings it replaced fail', async ({ page, browserName }) => {
-  test.setTimeout(1_800_000);
+test('every media control of the sample\'s presets draws a ring that holds on any picture under it: six grounds, where the single-ink rings it replaced fail', async ({ page, browserName }) => {
+  test.skip(browserName !== GROUNDS_ENGINE, `the six grounds are measured in ${GROUNDS_ENGINE}`);
+  test.setTimeout(600_000);
   const manifests = JSON.parse(readFileSync(MANIFESTS, 'utf8')) as Manifests;
-  const presets = shipped().filter((p) => mediaNodes(p, manifests).length > 0);
+  const media = shipped().filter((p) => mediaNodes(p, manifests).length > 0);
   for (const [where, entry] of Object.entries(VEILED)) expect(Object.keys(entry.fails).sort(), `VEILED names every calibration ring at ${where}`).toEqual(Object.keys(CALIBRATION).sort());
   // The presets with a control over a picture: 37 when the media ring shipped.
-  expect(presets.length).toBeGreaterThanOrEqual(37);
+  expect(media.length).toBeGreaterThanOrEqual(37);
+  const presets = sampled(media, SAMPLE.media);
   await servePreviews(page, presets, loopVideo(), MEDIA_SAMPLES);
   const decoder = await page.context().newPage();
   const photo = `data:image/jpeg;base64,${readFileSync(new URL('../fixtures/sample-photo.jpg', import.meta.url)).toString('base64')}`;
@@ -1073,11 +1118,6 @@ test('every media control of every shipped preset draws a ring that holds on any
   expect([...overPictures].filter((id) => !calibrated.has(id)), 'each kind of control over a picture, calibrated over one').toEqual([]);
 });
 
-// The styled controls with a picture under their ring in the shipped presets when Focus over an image shipped, each
-// button after the first included: the count a walk that reaches them gives, 21 in Chromium on the fixture site on
-// 2026-12-18 at 5034946 (content/card's button, on its card's white, has none seen under it).
-const STYLED_OVER_PICTURES = 21;
-
 /**
  * @pre manifests are that plugin's exported manifests; nodesOf picks a preset's nodes (mediaNodes(), styledNodes()).
  * @post Returns the RECORDED entries whose control is one of the nodes nodesOf picks: the entries a test over
@@ -1092,10 +1132,11 @@ function recordedFor(manifests: Manifests, nodesOf: (preset: Shipped, manifests:
   });
 }
 
-test('every button and link a shipped preset puts over a picture draws the media ring there, a button after the first too: six grounds, where the single-ink rings fail', async ({ page, browserName }) => {
-  test.setTimeout(1_800_000);
+test('every button and link the sample\'s presets put over a picture draws the media ring there, a button after the first too: six grounds, where the single-ink rings fail', async ({ page, browserName }) => {
+  test.skip(browserName !== GROUNDS_ENGINE, `the six grounds are measured in ${GROUNDS_ENGINE}`);
+  test.setTimeout(600_000);
   const manifests = JSON.parse(readFileSync(MANIFESTS, 'utf8')) as Manifests;
-  const presets = shipped().filter((p) => styledNodes(p, manifests).length > 0);
+  const presets = sampled(shipped().filter((p) => styledNodes(p, manifests).length > 0), SAMPLE.styled);
   await servePreviews(page, presets, loopVideo(), MEDIA_SAMPLES);
   const decoder = await page.context().newPage();
   const photo = `data:image/jpeg;base64,${readFileSync(new URL('../fixtures/sample-photo.jpg', import.meta.url)).toString('base64')}`;
@@ -1152,8 +1193,8 @@ test('every button and link a shipped preset puts over a picture draws the media
   expect(found).toEqual([]);
   // A known fault, or a veiled picture, of a styled control is read where it is recorded.
   expect(recordedFor(manifests, styledNodes).filter((where) => !reached.has(where))).toEqual([]);
-  // A measure that never ran passes nothing: every styled control over a picture, a button after the first among them.
-  expect(overPictures.length).toBeGreaterThanOrEqual(STYLED_OVER_PICTURES);
+  // A measure that never ran passes nothing: a styled control over a picture, a button after the first among them.
+  expect(overPictures.length).toBeGreaterThan(0);
   expect(overPictures.filter((where) => /#\d+$/.test(where)), 'a button after the first, over a picture').not.toEqual([]);
 });
 
@@ -1199,8 +1240,9 @@ test('a button after the first keeps over a picture the media ring its first sty
   }
 });
 
-test('every animation\'s pause control on /fixture-animation draws a ring that holds on any picture: the scene swapped for six grounds', async ({ page, browserName }) => {
-  test.setTimeout(600_000);
+test('an animation\'s pause control on /fixture-animation draws a ring that holds on any picture: the scene swapped for six grounds', async ({ page, browserName }) => {
+  test.skip(browserName !== GROUNDS_ENGINE, `the six grounds are measured in ${GROUNDS_ENGINE}`);
+  test.setTimeout(300_000);
   // The seed's scenes (fixture-animation-pauses.php), as the cut test above reads them; run it with this plugin's
   // presets installed and the site's CSS built from them, as a site that updates has.
   await page.goto('/fixture-animation', { waitUntil: 'networkidle' });
@@ -1215,7 +1257,7 @@ test('every animation\'s pause control on /fixture-animation draws a ring that h
   expect(marked.length).toBe(total);
   const found: string[] = [];
   const shares: ReturnType<typeof shareRows> = [];
-  for (const [i, id] of marked.entries()) {
+  for (const [i, id] of marked.slice(0, SAMPLE.pauses).entries()) {
     await page.evaluate((id) => {
       document.querySelector('[data-fl-h-focus-media]')?.removeAttribute('data-fl-h-focus-media');
       document.querySelector(`[data-fl-h-focus-id="${CSS.escape(id)}"]`)!.setAttribute('data-fl-h-focus-media', '');

@@ -1,7 +1,10 @@
 <?php
 
+use celo4ever\fieldslibrary\brand\BrandGrounds;
+use celo4ever\fieldslibrary\brand\BrandModel;
 use celo4ever\fieldslibrary\controls\Compiler;
 use celo4ever\fieldslibrary\controls\Registry;
+use celo4ever\fieldslibrary\helpers\Contrast;
 use celo4ever\fieldslibrary\presets\ShippedPresets;
 use celo4ever\fieldslibrary\render\NodeClasses;
 use celo4ever\fieldslibrary\render\StyleRefs;
@@ -52,14 +55,15 @@ function fl_fl_holds_focus(array $node): bool
 }
 
 // Pre:  none
-// Post: yields [entry, node, own settings, own look, in a scroller] for every node of every shipped preset's variant,
-//       where own look says the node draws its own look rather than a style preset's, and in a scroller that an
-//       ancestor scrolls (overflow auto or scroll at some breakpoint) in that preset
+// Post: yields [entry, node, own settings, own look, in a scroller, scrolls, ancestors] for every node of every shipped
+//       preset's variant, where own look says the node draws its own look rather than a style preset's, in a scroller
+//       that an ancestor scrolls (overflow auto or scroll at some breakpoint) in that preset, scrolls that the node
+//       does, and ancestors its ancestors' [node, own settings], its parent first
 function fl_fl_nodes(): Generator
 {
     $library = fl_mf_library();
     foreach (ShippedPresets::load(dirname(__DIR__, 2) . '/src/components') as $entry) {
-        $walk = function (array $nodes, bool $scrolled) use (&$walk, $entry): Generator {
+        $walk = function (array $nodes, bool $scrolled, array $up) use (&$walk, $entry): Generator {
             foreach ($nodes as $node) {
                 $settings = $entry['settings']['nodes'][$node['id']] ?? [];
                 $styled = ($node['styleRef'] ?? []) !== [] && (isset($settings['ref']) || ($node['defaultStyle'] ?? false));
@@ -67,11 +71,11 @@ function fl_fl_nodes(): Generator
                 foreach (['overflow', 'overflowX', 'overflowY'] as $group) {
                     $scrolls = $scrolls || array_intersect((array) ($settings['style'][$group] ?? []), ['auto', 'scroll']) !== [];
                 }
-                yield [$entry, $node, $settings, !$styled, $scrolled, $scrolls];
-                yield from $walk($node['children'] ?? [], $scrolled || $scrolls);
+                yield [$entry, $node, $settings, !$styled, $scrolled, $scrolls, $up];
+                yield from $walk($node['children'] ?? [], $scrolled || $scrolls, [[$node, $settings], ...$up]);
             }
         };
-        yield from $walk($library->get($entry['component'])->toArray()['variants'][$entry['variant']]['nodes'], false);
+        yield from $walk($library->get($entry['component'])->toArray()['variants'][$entry['variant']]['nodes'], false, []);
     }
 }
 
@@ -274,4 +278,101 @@ it('shrinks every shipped button style to 97 % while pressed', function () {
 
     expect($scales)->toHaveCount(7)
         ->and(array_unique(array_values($scales)))->toBe(['97']);
+});
+
+// Pre:  $value is a style group's value, a string or a map of breakpoint and state keys; $order the breakpoint keys,
+//       'base' first
+// Post: returns the value in force at breakpoint $bp, mobile first, or null where none is set
+function fl_fl_at(mixed $value, string $bp, array $order): ?string
+{
+    if (!is_array($value)) {
+        return is_string($value) ? $value : null;
+    }
+    $found = null;
+    foreach ($order as $key) {
+        $found = is_string($value[$key] ?? null) ? $value[$key] : $found;
+        if ($key === $bp) {
+            break;
+        }
+    }
+
+    return $found;
+}
+
+// Pre:  $chain is [node, own settings] pairs, nearest first; $order the breakpoint keys
+// Post: returns the Background tone in force at the first of them, at $bp: the nearest ground set, else the page's
+function fl_fl_tone(array $chain, string $bp, array $order): string
+{
+    foreach ($chain as [, $settings]) {
+        $tone = fl_fl_at($settings['style']['ground'] ?? null, $bp, $order);
+        if ($tone !== null) {
+            return $tone;
+        }
+    }
+
+    return 'page';
+}
+
+// The keyboard ring holds 3:1 (WCAG 2.2 SC 1.4.11, Keyboard::RING_RATIO) on the solid colour its preset paints under
+// it, under the default Brand: the ink-accent of the Background tone in force on the element, on the nearest box up
+// the tree that paints (the element's own first, for a ring drawn inside); and every box that sets a tone and paints
+// holds that tone's ring, so a band holds the rings of what it holds. A picture, a translucent or gradient fill, and
+// the Section's band outside the preset are read in the browser (H-focus) or as that band's own preset here; a media
+// ring holds on any colour by its two tones (Registry::MEDIA_RING, WCAG technique C40).
+it('draws every shipped focus ring 3:1 on the solid colour its preset paints under it, and every band holds its tone\'s ring, under the default Brand', function () {
+    $model = BrandModel::defaults();
+    $grounds = BrandGrounds::colours($model);
+    $hex = array_map('strtolower', BrandModel::activeColors($model)) + ['white' => '#ffffff', 'black' => '#000000'];
+    $order = array_column(fl_mf_registry()->breakpoints(), 'key');
+    // An opaque '#rrggbb', or null for what no single colour stands for: transparent, an alpha, a gradient.
+    $opaque = static function (string $paint, string $tone) use ($grounds, $hex): ?string {
+        $colour = $grounds[$tone][$paint] ?? $hex[$paint] ?? null;
+
+        return is_string($colour) && preg_match('/^#[0-9a-f]{6}$/i', $colour) === 1 ? strtolower($colour) : null;
+    };
+    $low = [];
+    $judged = 0;
+    $judge = static function (string $where, string $tone, string $under) use ($grounds, &$low, &$judged): void {
+        $ink = $grounds[$tone][FL_FL_RING['outlineColor']];
+        $judged++;
+        $ratio = Contrast::ratio($ink, $under);
+        if ($ratio < 3.0) {
+            $low[] = sprintf('%s: %s\'s ring %s reads %.2f:1 on %s', $where, $tone, $ink, floor($ratio * 100) / 100, $under);
+        }
+    };
+    foreach (fl_fl_nodes() as [$entry, $node, $settings, , $scrolled, $scrolls, $up]) {
+        $where = "{$entry['component']}/{$entry['handle']}.{$node['id']}";
+        $ringed = fl_fl_focusable($node) && !isset(Registry::MEDIA_RING_NAMES[$node['initial']['focusRing'] ?? '']);
+        $chain = $scrolled || $scrolls || $node['tag'] === 'dialog' ? [[$node, $settings], ...$up] : $up;
+        $reads = [];
+        foreach ($order as $bp) {
+            $tone = fl_fl_at($settings['style']['ground'] ?? null, $bp, $order);
+            $paint = fl_fl_at($settings['style']['bgColor'] ?? null, $bp, $order);
+            $under = $tone === null || $paint === null ? null : $opaque($paint, $tone);
+            if ($under !== null) {
+                $reads["{$where} (band)|{$tone}|{$under}"] = true;
+            }
+            if (!$ringed) {
+                continue;
+            }
+            foreach ($chain as $i => [, $s]) {
+                $paint = fl_fl_at($s['style']['bgColor'] ?? null, $bp, $order);
+                if ($paint === null || $paint === 'transparent') {
+                    continue;
+                }
+                $under = $opaque($paint, fl_fl_tone(array_slice($chain, $i), $bp, $order));
+                if ($under !== null) {
+                    // The ring's ink is the element's own tone's: the outline reads --fl-ink-accent on the element.
+                    $reads["{$where}|" . fl_fl_tone([[$node, $settings], ...$up], $bp, $order) . "|{$under}"] = true;
+                }
+                break;
+            }
+        }
+        foreach (array_keys($reads) as $read) {
+            $judge(...explode('|', $read));
+        }
+    }
+
+    expect($judged)->toBeGreaterThan(0)
+        ->and($low)->toBe([]);
 });

@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # The browser suite at a release candidate (docs/internal/records/UPGRADES.md §7, step 5): the E2E fixture site rebuilt
-# from clean at the candidate, then the read-only specs per engine (a Playwright run per engine, FL_E2E_WORKERS workers,
-# 1 by default: the engines at once saturate the fixture site and take as long) and the write specs one engine at
-# a time between db.sh snapshot and restore, each run reported by Playwright's JSON reporter.
+# from clean at the candidate, then the read-only specs per engine (a Playwright run per engine, one engine at a time,
+# since the engines at once saturate the fixture site and take as long: FL_E2E_WORKERS workers, 4 by default, each
+# signed in on its own (test.ts); then the files tests/e2e/alone.json lists, which wait a set time for what a page does
+# in real time, on one worker with nothing else running) and the write specs one engine at a time on one worker between
+# db.sh snapshot and restore, each run reported by Playwright's JSON reporter.
 #
 # The release gate, the default: Chromium runs every spec, WebKit the spec files tests/e2e/engines.json lists, what a
 # visitor's browser runs on the site and the CP opened and saving in it. The other specs (the editor's
@@ -52,7 +54,7 @@ plugin="$(cd "$e2e/../.." && pwd)"
 site_root="${FL_E2E_SITE_ROOT:?set FL_E2E_SITE_ROOT to the E2E fixture site checkout}"
 fixture="$site_root/plugins/fields-library"
 sites="${FL_TEST_SITES_ROOT:-$(cd "$plugin/../../.." && pwd)/test-sites}"
-workers="${FL_E2E_WORKERS:-1}"
+workers="${FL_E2E_WORKERS:-4}"
 sha="$(git -C "$plugin" rev-parse HEAD)"
 
 # The specs run from this checkout against the fixture site, so both must be the candidate, committed.
@@ -103,6 +105,16 @@ if missing:
 print(' '.join(files))
 PY
 )" || exit 65
+# The read-only spec files alone.json lists, each of which must exist and be read-only.
+alone="$(python3 - "$e2e/alone.json" "$e2e/specs" <<'PY'
+import json, os, sys
+files = [entry['file'] for entry in json.load(open(sys.argv[1]))['alone']]
+wrong = [f for f in files if not os.path.isfile(os.path.join(sys.argv[2], f)) or '-write-' in f or f == 'P-performance.spec.ts']
+if wrong:
+    sys.exit('alone.json lists spec files that are not read-only specs: ' + ', '.join(wrong))
+print(' '.join('specs/' + f for f in files))
+PY
+)" || exit 65
 name="$(awk '/^name:/ { print $2; exit }' "$site_root/.ddev/config.yaml")"
 base="https://$name.ddev.site"
 # Each run its own folder, so a run again at the same commit never reads an earlier run's reports.
@@ -150,7 +162,10 @@ FL_E2E_SITE_ROOT="$site_root" "$fixture/tests/e2e/scripts/reset-fixture-site.sh"
 FL_E2E_SITE_ROOT="$site_root" "$fixture/tests/e2e/scripts/seed-fixture-site.sh" >"$out/seed.log" 2>&1 || { echo "The seed failed: $out/seed.log" >&2; exit 70; }
 
 specs() { ls "$e2e/specs" | grep "$@" | sed 's|^|specs/|' | tr '\n' ' '; }
-read_only="$(specs -v -e -write- -e P-performance)"
+read_only=""
+for file in $(specs -v -e -write- -e P-performance); do
+  case " $alone " in *" $file "*) ;; *) read_only="$read_only $file" ;; esac
+done
 writing="$(specs -e -write-)"
 # An engine's share of a list of spec files: all of it in Chromium and in the full run, else the files engines.json lists.
 share() {
@@ -203,6 +218,15 @@ for engine in chromium webkit; do
   again="$(failed "read-$engine" "$engine")"
   # shellcheck disable=SC2086
   [ -z "$again" ] || { suite "read-again-$engine" --project="$engine" --workers=1 $again; echo "  $engine run again: $again"; }
+  # shellcheck disable=SC2086
+  files="$(share "$engine" $alone)"
+  [ -n "${files// /}" ] || { echo "== alone, $engine: no spec file in this run =="; skipped="$skipped alone-$engine"; continue; }
+  echo "== alone, $engine, 1 worker =="
+  # shellcheck disable=SC2086
+  suite "alone-$engine" --project="$engine" --workers=1 $files
+  again="$(failed "alone-$engine" "$engine")"
+  # shellcheck disable=SC2086
+  [ -z "$again" ] || { suite "alone-again-$engine" --project="$engine" --workers=1 $again; echo "  $engine run again: $again"; }
 done
 
 for engine in chromium webkit; do
@@ -257,7 +281,7 @@ for engine in ('chromium', 'webkit'):
     row = {'expected': 0, 'unexpected': 0, 'flaky': 0, 'skipped': 0, 'passedAgain': 0, 'missing': [], 'known': [], 'knownPassed': []}
     causes = {(k['file'], k['title']): k['cause'] for k in known if k.get('engine') == engine}
     passed = set()
-    for first_name, again_name in ((f'read-{engine}', f'read-again-{engine}'), (f'write-{engine}', f'write-again-{engine}')):
+    for first_name, again_name in ((f'read-{engine}', f'read-again-{engine}'), (f'alone-{engine}', f'alone-again-{engine}'), (f'write-{engine}', f'write-again-{engine}')):
         first, again = load(first_name), load(again_name)
         if first is None:
             if first_name not in skipped:
@@ -284,7 +308,7 @@ budgets = {'passed': count(performance, 'chromium', 'expected'), 'overBudget': [
 # The times the specs recorded (timing.ts), from every run of every engine, each test's once.
 measured = {}
 for engine in ('chromium', 'webkit'):
-    for name in (f'read-{engine}', f'read-again-{engine}', f'write-{engine}', f'write-again-{engine}'):
+    for name in (f'read-{engine}', f'read-again-{engine}', f'alone-{engine}', f'alone-again-{engine}', f'write-{engine}', f'write-again-{engine}'):
         for spec, test in tests(load(name), engine):
             notes = list(test.get('annotations', [])) + [a for r in test.get('results', []) for a in r.get('annotations', [])]
             for note in notes:
@@ -301,7 +325,7 @@ timings = {'measured': len(measured), 'over': over}
 # from its test's annotations, which the report holds on the test and on its result alike, and the global setup's from
 # its run's log, which names the engine it signed in. Each is the environment's, and listed so a pass says what it needed.
 environment = []
-for name in [f'{kind}-{engine}' for kind in ('read', 'read-again', 'write', 'write-again') for engine in ('chromium', 'webkit')] + ['performance']:
+for name in [f'{kind}-{engine}' for kind in ('read', 'read-again', 'alone', 'alone-again', 'write', 'write-again') for engine in ('chromium', 'webkit')] + ['performance']:
     engine = name.rsplit('-', 1)[-1] if name != 'performance' else 'chromium'
     for spec, test in tests(load(name), engine):
         notes = list(test.get('annotations', [])) + [a for r in test.get('results', []) for a in r.get('annotations', [])]
@@ -312,9 +336,9 @@ for name in [f'{kind}-{engine}' for kind in ('read', 'read-again', 'write', 'wri
     except OSError:
         log = []
     for line in log:
-        match = re.match(r'environment, global setup in (\w+): (.*)$', line)
+        match = re.match(r"environment, (global setup|a worker's sign-in) in (\w+): (.*)$", line)
         if match:
-            environment.append({'run': name, 'engine': match[1], 'file': 'global-setup.ts', 'test': 'global setup', 'description': match[2]})
+            environment.append({'run': name, 'engine': match[2], 'file': 'global-setup.ts' if match[1] == 'global setup' else 'test.ts', 'test': match[1], 'description': match[3]})
 # The host's network changes route logged (network.log): each address added or removed, each interface's change and
 # each default route's, with its interface; every other message (a host route aging out, a lookup) only counted.
 network = None
