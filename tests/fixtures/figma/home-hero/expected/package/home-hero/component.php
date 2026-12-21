@@ -134,6 +134,30 @@ return [
                                                     'tag' => 'img',
                                                     'profile' => 'tag:img',
                                                 ],
+                                                [
+                                                    'id' => 'productDemo.background.pause',
+                                                    'label' => 'Pause control',
+                                                    'tag' => 'button',
+                                                    'profile' => 'button',
+                                                    'initial' => [
+                                                        'focusRing' => 'media',
+                                                    ],
+                                                    'controls' => ['+justifyContent'],
+                                                    'children' => [
+                                                        [
+                                                            'id' => 'productDemo.background.pauseIcon',
+                                                            'label' => 'Pause icon',
+                                                            'tag' => 'svg',
+                                                            'profile' => 'tag:span',
+                                                        ],
+                                                        [
+                                                            'id' => 'productDemo.background.resumeIcon',
+                                                            'label' => 'Play icon',
+                                                            'tag' => 'svg',
+                                                            'profile' => 'tag:span',
+                                                        ],
+                                                    ],
+                                                ],
                                             ],
                                         ],
                                         [
@@ -160,6 +184,9 @@ return [
     'editor' => [
         'previewStates' => [],
         'repeat' => null,
+        'states' => [
+            'inPaused' => ['productDemo.background.pauseIcon', 'productDemo.background.resumeIcon'],
+        ],
     ],
     'heading' => 'heading',
 ];

@@ -133,6 +133,56 @@
                     "zIndex": "-10"
                 }
             },
+            "productDemo.background.pause": {
+                "style": {
+                    "alignItems": "center",
+                    "bgColor": "black",
+                    "borderRadius": "full",
+                    "bottom": "3",
+                    "boxShadow": {
+                        "focus": "0px_0px_0px_2px_#ffffff"
+                    },
+                    "containerDisplay": "inline",
+                    "imageHeight": "10",
+                    "imageWidth": "10",
+                    "justifyContent": "center",
+                    "outlineColor": {
+                        "focus": "black"
+                    },
+                    "outlineInset": {
+                        "focus": "out-medium"
+                    },
+                    "outlineStyle": {
+                        "focus": "solid"
+                    },
+                    "outlineWidth": {
+                        "focus": "medium"
+                    },
+                    "position": "absolute",
+                    "right": "3",
+                    "textColor": "white",
+                    "zIndex": "10"
+                }
+            },
+            "productDemo.background.pauseIcon": {
+                "style": {
+                    "containerDisplay": {
+                        "inPaused": "none"
+                    },
+                    "size": "4",
+                    "svgFill": "current"
+                }
+            },
+            "productDemo.background.resumeIcon": {
+                "style": {
+                    "containerDisplay": {
+                        "base": "none",
+                        "inPaused": "block"
+                    },
+                    "size": "4",
+                    "svgFill": "current"
+                }
+            },
             "section": {
                 "style": {
                     "alignItems": "center",
