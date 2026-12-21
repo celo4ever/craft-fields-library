@@ -21,7 +21,7 @@
 												{% if c.visible('text') and item.text is not empty %}<{{ c.tag('text') }} {{ fl.attrs(c, 'text') }}>{{ item.text|nl2br }}</{{ c.tag('text') }}>{% endif %}
 											</div>
 										{% endif %}
-										{% if c.visible('logo') and item.showLogo %}{% include '_fl/_fragments/image.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'logo', asset: item.logo} only %}{% endif %}
+										{% if c.visible('logo') and item.showLogo %}{% include '_fl/_fragments/image.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'logo', key: loop.index, asset: item.logo} only %}{% endif %}
 									</div>
 								{% endfor %}
 							{% endif %}

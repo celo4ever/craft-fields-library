@@ -24,7 +24,7 @@
 				<div {{ fl.attrs(c, 'demoPanel') }}>
 					{% if c.visible('productDemo') %}
 						<div {{ fl.attrs(c, 'productDemo') }}>
-							{% include '_fl/_fragments/image.twig' with {c: c, fl: fl, meta: meta, id: 'productDemo.background', asset: p.productDemo, alt: '', dims: false} only %}
+							{% include '_fl/_fragments/video.twig' with {c: c, fl: fl, meta: meta, id: 'productDemo.background', name: 'productDemo-background', video: p.productDemo, mode: 'loop', layer: true, decorative: true, dims: false} only %}
 						</div>
 					{% endif %}
 					{% if c.visible('belowImage') %}
