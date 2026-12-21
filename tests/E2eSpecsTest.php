@@ -10,7 +10,9 @@
 // helper writes goes to the run's output folder (the config's outputDir, FL_E2E_OUTPUT, which the release suite points
 // outside the site's synced tree), never to a test-results path of its own. db.sh's restore writes back, from the
 // restored database, the files a write spec rewrites besides it: Project Config's, and the Brand's stylesheet that
-// loading a Brand writes. H-focus reads how much of a focus ring is cut with Verify's own cutIn(), so the browser suite
+// loading a Brand writes. The seed installs the version's shipped presets before its content script, which makes the
+// fixture's own presets as copies of shipped ones and installs none itself, so a copy is of the plugin under test.
+// H-focus reads how much of a focus ring is cut with Verify's own cutIn(), so the browser suite
 // and the importer's check measure it one way. A change's browser proof runs the specs the map tests/e2e/surfaces.json
 // says read what it touched (scripts/specs-for.mjs), so the map is held whole here: every spec declared with every
 // surface its pages, the files it names and its tier need, no inert path a spec or the seed reads, and a run records
@@ -82,6 +84,26 @@ it('has db.sh\'s restore write back Project Config\'s files, then the Brand\'s s
         'ddev craft project-config/write',
         'ddev craft fields-library/brand/export',
     ]);
+});
+
+it('installs the version\'s shipped presets before the content seed copies any into the fixture\'s own', function () {
+    $lines = preg_split('/\R/', (string) file_get_contents(__DIR__ . '/e2e/scripts/seed-fixture-site.sh')) ?: [];
+    $install = array_search('ddev craft fields-library/presets/install', $lines, true);
+    $content = array_search('ddev exec php "/var/www/html/plugins/fields-library/tests/e2e/scripts/seed-fixture-content.php"', $lines, true);
+
+    expect($install)->toBeInt()
+        ->and($content)->toBeInt()
+        ->and($install < $content)->toBeTrue();
+});
+
+it('leaves the shipped presets\' install to the seed script, never inside the content seed', function () {
+    $code = '';
+    foreach (token_get_all((string) file_get_contents(__DIR__ . '/e2e/scripts/seed-fixture-content.php')) as $token) {
+        $code .= !is_array($token) ? $token : (in_array($token[0], [T_COMMENT, T_DOC_COMMENT], true) ? '' : $token[1]);
+    }
+
+    expect($code)->not->toContain('installComponent(')
+        ->and($code)->not->toContain('->install(');
 });
 
 it('has H-focus measure a ring\'s cut with Verify\'s cutIn() and its contrast with ringContrast(), and read no overflow of its own', function () {
