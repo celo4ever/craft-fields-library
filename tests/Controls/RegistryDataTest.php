@@ -724,7 +724,8 @@ it('gives tag:h5 and tag:h6 the groups of tag:h4, so a text keeps its controls w
 
 it('joins each group to the profiles of its companion, by the rules of profiles.php', function () {
     $boxes = ['tag:section', 'tag:div', 'tag:article', 'tag:span', 'tag:footer', 'tag:nav'];
-    $sized = ['tag:a', 'tag:button', 'button', 'link'];
+    // A card's link as a whole takes a link's groups (profiles.php).
+    $sized = ['tag:a', 'tag:button', 'button', 'link', 'card:link'];
     // companion => the groups every profile holding it holds too
     $companions = [
         // R3 and J8 S4: the width of every side and axis; P7: the border style, the radius and its corners.
