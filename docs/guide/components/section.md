@@ -54,7 +54,7 @@ It opens over the page as a popup, from a link to its section's anchor or by its
 
 ### Cursor label
 
-It opens over the page as a popup, from a link to its section's anchor or by its own trigger: after a delay, at a scroll depth or when the visitor leaves the page. [Add a popup](../presets/content-editors.md#add-a-popup) shows how.
+It draws the label that follows the mouse over a carousel whose **Viewport** has a **Cursor label**. Add one Section on it to **Library · Popups**: [A cursor label](../presets/motion.md#a-cursor-label) shows how.
 
 <!-- fl:preview section/cursor-label -->
 
@@ -83,6 +83,4 @@ It opens over the page as a popup, from a link to its section's anchor or by its
 
 To change a look, open **Fields Library › Presets › Section** and edit one of its presets, or duplicate one to make a look of your own. Every block that uses a preset follows it. [The presets grid](../presets/grid.md) shows how to duplicate a preset, and [The editor](../presets/editor.md) how to change one.
 
-Its Popup presets have a grid of their own, **Popup**, listed right after Section in the sidebar.
-
-Its Cursor label presets have a grid of their own, **Cursor label**, listed right after Section in the sidebar.
+Its Popup and Cursor label presets each have a grid of their own, **Popup** and **Cursor label**, listed after Section in the sidebar.

@@ -213,7 +213,7 @@ The `presets/keyboard-looks` command gives the presets you made, and the shipped
 php craft fields-library/presets/keyboard-looks
 ```
 
-The `--dry-run` option lists each preset and the looks it would take, without writing anything. A line with `=` is an element that keeps a focus ring of its own. A line with `~` is a ring the plugin itself wrote, which the command replaces: the old `#1199ff` box-shadow ring, or the Brand's ring that 1.10.0 to 1.11.0 wrote on a control over a photo, a video or an animation, which takes the two-tone ring. Those are the only values the command overwrites, so read those lines before you run it. The command leaves your imports, and the shipped presets you haven't changed, as they are. It also leaves the presets of a component you imported from Figma before 1.12.0 that has a video, and lists the commands that rebuild the component first. See [Give your own presets the keyboard looks](../presets/hover.md#give-your-own-presets-the-keyboard-looks).
+The `--dry-run` option lists each preset and the looks it would take, without writing anything. A line with `=` is an element that keeps a focus ring of its own. A line with `~` is a ring the plugin itself wrote, which the command replaces: the old `#1199ff` box-shadow ring, or the Brand's ring the plugin wrote on a control over a photo, a video or an animation (1.10.0 to 1.11.0 on most such controls, up to 1.12.0 on the pause button of a scrolling Brands strip), which takes the two-tone ring. Those are the only values the command overwrites, so read those lines before you run it. The command leaves your imports, and the shipped presets you haven't changed, as they are. It also leaves the presets of a component you imported from Figma before 1.12.0 that has a video, and lists the commands that rebuild the component first. Rebuild a component you imported from Figma before 1.13.0 before you run it, so the rings it adds sit on the side the import draws them ([Let the commands draw each ring on its side](../figma/updating.md#let-the-commands-draw-each-ring-on-its-side)). See [Give your own presets the keyboard looks](../presets/hover.md#give-your-own-presets-the-keyboard-looks).
 
 ### `presets/delete`
 
@@ -331,13 +331,14 @@ php craft fields-library/brand/motion
 
 It prints:
 
-- `timing`: each timing token from the Motion tab's Timing card, with its value, its CSS variable and whether your Brand sets it (`set`) or keeps the library's. The tokens are `fast`, `base`, `slow`, `ease-out`, `ease-in-out`, `stagger` and `stagger-span`.
+- `timing`: each timing token from the Motion tab's Timing card, with its value, its CSS variable and whether your Brand sets it (`set`) or keeps the library's. The tokens are `fast`, `base`, `slow`, `page`, `ease-out`, `ease-in-out`, `stagger` and `stagger-span`.
 - `staggerSteps`: the steps a preset's Stagger can take, in milliseconds.
 - `motions`: every motion of the Motion tab. Each one has:
-  - its kind: `entrance`, `attention`, `loop`, `stepped`, or `own` for one you added;
+  - its kind: `entrance`, `attention`, `loop`, `stepped`, `scroll` for the three parallax motions, or `own` for one you added;
   - whether it is the library's as shipped (`library`), one you changed (`changed`) or your own (`own`);
   - its duration and its easing. Where one follows a timing token, `token` names it;
   - how many times it repeats, and how long it runs in all (`totalMs`, which is `null` for one that repeats forever).
+- `pageTransitions`: whether the **Page transitions** switch is on (`on`), and the duration and curve the crossfade runs at, the **Page** duration and the **Ease out** curve, each with its `token`.
 - `reducedMotion`: what each moving part does for a visitor who asks for reduced motion.
 
 The `format` line says which version of this output you have, `fields-library-brand-motion@1`. Later versions of the plugin may add keys, but they never rename or remove one, so a script should ignore keys it doesn't know.
@@ -431,7 +432,7 @@ The `figma/keyboard-looks` command gives each button and link style that the `fi
 php craft fields-library/figma/keyboard-looks
 ```
 
-Then it gives the pause and play buttons of each imported component's video, and a play button drawn over it, the media ring in place of the Brand's ring an earlier import gave them, or where it gave them none, on the side the import draws it, and changes nothing else. A media ring on the other side moves: 1.12.0 drew it outside a play button whose box cuts it there. A ring you changed stays, and a component built before the importer gave its controls that ring is listed with the commands that rebuild it.
+Then it gives the pause and play buttons of each imported component's video, and a play button drawn over it, the media ring in place of the Brand's ring an earlier import gave them, or where it gave them none, on the side the import draws it, and changes nothing else. A media ring on the other side moves: 1.12.0 drew it outside a play button whose box cuts it there. A ring you changed stays, and a component built before the importer gave its controls that ring is listed with the commands that rebuild it. It leaves the presets you made of an imported component to `presets/keyboard-looks`: after a rebuild, run that command too.
 
 The `--dry-run` option lists each style and the looks it would take, then each component and the rings it would replace, move or give, without writing anything. It leaves the styles and presets you made or duplicated in the editor, and the library's own, as they are. See [Give older button and link styles the keyboard focus](../figma/updating.md#give-older-button-and-link-styles-the-keyboard-focus) and [Give older video controls the media ring](../figma/updating.md#give-older-video-controls-the-media-ring).
 

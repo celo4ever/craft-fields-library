@@ -46,7 +46,7 @@ The `fl.siteGlobals` function returns the header and footer every page shows, as
 
 ### `fl.sitePopups()`
 
-The `fl.sitePopups` function prints the site-wide popups: the sections of **Library · Popups** in **Globals** that are on a Popup preset. It prints them while **Site-wide popups** is on in **Fields Library › Settings**, or `sitePopups` in `config/fields-library.php`, and nothing otherwise. A popup stays closed until a link to its anchor or its preset's trigger opens it. The starter's layout prints them after the footer, and a page template sets `sitePopups` to `false` to leave them out on its page:
+The `fl.sitePopups` function prints what **Library · Popups** in **Globals** holds: the site-wide popups, each a section on a Popup preset, and the label a section on the **Cursor label** preset shows by the mouse over a carousel. It prints them while **Site-wide popups** is on in **Fields Library › Settings**, or `sitePopups` in `config/fields-library.php`, and nothing otherwise. A popup stays closed until a link to its anchor or its preset's trigger opens it. The starter's layout prints them after the footer, and a page template sets `sitePopups` to `false` to leave them out on its page, the cursor label with them:
 
 ```twig
 {% if sitePopups ?? true %}{{ fl.sitePopups() }}{% endif %}
@@ -105,6 +105,14 @@ The library's own templates and fragments pass no class, because every look is a
 ```
 
 If your template adds a class that the preset also compiles, pass that class string or list in `without`, and the preset's copy is left out.
+
+It also writes the hooks the runtime and a preset's states read:
+
+- `data-fl-media` on an element that draws a picture or a video under its content: one you pass the block's `background`, as the library's templates do, one whose preset gives it a background image, or one its manifest marks `media`. **Focus** › **Over an image** and **With a background video** read it.
+- `data-fl-before`, and the colours of the Section before in `style`, on a Section whose preset turns on **Color from the Section before**.
+- `data-fl-cursor` on a carousel's viewport whose preset sets a **Cursor label**.
+
+The `fl.cls` function writes none of these, so print those elements with `fl.attrs`.
 
 ### `fl.cls(c, nodeId)`
 

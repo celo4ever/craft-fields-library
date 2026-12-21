@@ -31,7 +31,7 @@ Each page answers one question. Its sources are where the facts come from; check
 | `presets/grid` | How do I create, duplicate, rename, delete and set the default preset? | `docs/specs/P4-CONTRACTS.md`, `src/presets/PresetManager.php` |
 | `presets/editor` | How do I style a preset: the element tree, the panel, breakpoints, visibility, a text's HTML tag? | `docs/specs/P7-EDITOR-UX.md`, `P8-VISIBILITY.md`, `P11-FLEX-CHILD.md`, `P12-HEADING-TAGS.md`, `P14-STROKE.md` |
 | `presets/hover` | How do I make an element react to the pointer: on itself, on its card, on the whole component? | `docs/specs/P7-EDITOR-UX.md`, `P9-COMPONENT-HOVER.md`, `P10-ITEM-HOVER.md` |
-| `presets/motion` | How do I make an element move on its own: as the page loads, as it scrolls into view, staggered along a list or on hover? | `docs/specs/MOTION.md` |
+| `presets/motion` | How do I make an element move on its own: as the page loads, as it scrolls into view, with the scroll (a parallax), staggered along a list or on hover? How does a Section take over from the colours of the one before, and how does a label follow the mouse over a carousel? | `docs/specs/MOTION.md` |
 | `presets/style-presets` | How do buttons, links and cards share one look across components? | `docs/specs/P13-STYLE-ICON.md`, `docs/specs/P2-CONTRACTS.md` |
 | `presets/templates` | How do I put presets together into a page and see the whole page, or edit a preset on its page? | `docs/specs/PAGE-TEMPLATES.md` §4.1–4.5 |
 | `presets/linked-pages` | How do I keep pages on a template so editors only write content, and what does a change to the template do to them? | `docs/specs/PAGE-TEMPLATES.md` §4.6 |
@@ -50,7 +50,7 @@ Hero, Hero carousel, CTA, Columns, Content, Entries, Features, Carousel, FAQs, B
 | `brand/colours` | How do I set the site's colours and their scales? | `docs/specs/P4-BRAND.md` |
 | `brand/typography` | How do I choose fonts and the type scale, and why does nothing shift when a font loads? | `docs/specs/P4-BRAND.md` §6 |
 | `brand/spacing` | How do I set spacing and corner radius? | `docs/specs/P4-BRAND.md` |
-| `brand/motion` | How do I tune the motions presets use, add my own, or paste one from a design tool? | `docs/specs/MOTION.md` |
+| `brand/motion` | How do I tune the motions presets use, add my own, paste one from a design tool, or crossfade my pages? | `docs/specs/MOTION.md` |
 | `brand/contrast` | How do I check the Brand keeps text readable? | `docs/specs/A11Y.md` §4 |
 | `brand/files` | How do I save a Brand to a file and load it back? | `docs/specs/P4-BRAND.md` §9 |
 

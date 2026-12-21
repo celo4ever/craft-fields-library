@@ -85,9 +85,17 @@ php craft fields-library/presets/install
 npm run build
 ```
 
-The `craft up` command runs the plugin's migrations, which bring your stored presets up to the new version and, when an update needs it, the preset files of your own components and imports in `fields-library/components/` too. The `presets/install` command then adds the new presets and updates the shipped ones you haven't changed. A shipped preset you edited is never overwritten, so your work is safe. When an update improves the keyboard looks, the `presets/keyboard-looks` command gives them to your own presets and the ones you edited, adding only what they lack (see [Give your own presets the keyboard looks](../presets/hover.md#give-your-own-presets-the-keyboard-looks)).
+The `craft up` command runs the plugin's migrations, which bring your stored presets up to the new version and, when an update needs it, the preset files of your own components and imports in `fields-library/components/` too. The `presets/install` command then adds the new presets and updates the shipped ones you haven't changed. A shipped preset you edited is never overwritten, so your work is safe. When an update improves the keyboard looks, the `presets/keyboard-looks` command gives them to your own presets and the ones you edited, and the `figma/keyboard-looks` command to what you imported from Figma, each adding only what they lack (see [Give your own presets the keyboard looks](../presets/hover.md#give-your-own-presets-the-keyboard-looks) and [Give older video controls the media ring](../figma/updating.md#give-older-video-controls-the-media-ring)).
 
-A fix to a shipped preset reaches only the shipped presets you haven't changed. A preset you made from one, or one you edited, keeps its own values, so set the fix there by hand. For example, since 1.12.0 a carousel's row of dots lets a click through to what lies under it. In a Hero carousel preset you made from **Full screen**, the row covers the rotation control. Select the preset's **Dots** in the editor and set **Interactions › Pointer events** to **None**, then its **Dot target** to **Auto**.
+A fix to a shipped preset reaches only the shipped presets you haven't changed. A preset you made from one, or one you edited, keeps its own values, so set the fix there by hand. Each version's entry in the [Changelog](../reference/changelog.md) names the fixes to set by hand. For 1.13.0:
+
+- On a Content, CTA, Hero or Section preset of your own that can show a background video, select the element the video fills (the block's root, a CTA's **Card**, a popup's **Panel**), open **With a background video** and give it a **Bottom padding** of 15 (60 px). Where the preset draws a divider at the bottom, also raise the background video's pause control above it with its **Bottom** under **Position**.
+- On a Carousel preset of your own whose dots sit below the slides, give its **Carousel** element a **Bottom padding** of 9 (36 px).
+- On a Hero carousel preset of your own, set the **Overlay**'s **Interactions › Pointer events** to **None**.
+
+For 1.12.0, whose carousel dots let a click through to what lies under them: in a Hero carousel preset you made from **Full screen**, the row covers the rotation control. Select the preset's **Dots** in the editor and set **Interactions › Pointer events** to **None**, then its **Dot target** to **Auto**.
+
+If your site translates the plugin's texts, add «Pause background video» and «Drag» to its `translations/<language>/fields-library.php`.
 
 An update can also need a line your templates don't have yet, such as the favicon's in the layout. To list what's missing without changing anything, run the `install/frontend` command with the `--dry-run` option:
 

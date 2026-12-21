@@ -84,7 +84,7 @@ The preset then matches the design again, and later imports update it as usual.
 
 ### Give older button and link styles the keyboard focus
 
-An import gives the button and link styles that the `figma/styles` command makes the library's keyboard looks: the Brand's focus ring, the two-tone ring over a photo or a video, the hover's look while the keyboard focus is on them, and a button's press. Styles imported by an earlier version have none of these. Importing their file again updates only the styles you haven't edited, so your edited button and link styles keep their looks and stay without a ring. The `figma/keyboard-looks` command adds only what each style lacks, and keeps every value you set.
+An import gives the button and link styles that the `figma/styles` command makes the library's keyboard looks: the Brand's focus ring, the two-tone ring over a photo or a video, the hover's look while the keyboard focus is on them, and a button's press. Styles imported before 1.11.0 have none of these, and styles imported by 1.11.0 or 1.12.0 lack the two-tone ring. Importing their file again updates only the styles you haven't edited, so your edited button and link styles keep their looks and stay without a ring. The `figma/keyboard-looks` command adds only what each style lacks, and keeps every value you set.
 
 Ask Claude Code:
 
@@ -98,7 +98,7 @@ It runs the commands below, which you can also run yourself. First see the focus
 php craft fields-library/figma/keyboard-looks --dry-run
 ```
 
-It lists each style, then one line for each look it would take, such as `+ button  outlineColor  focus  ink-accent`. A look you gave a style is never replaced: a style with its own focus colour keeps it, and one whose box shadow is its focus ring takes no outline. Your own styles and the library's are left as they are. If you want what it lists, back up the database and run it without the option:
+It lists each style, then one line for each look it would take, such as `+ button  outlineColor  focus  ink-accent`, or `+ button  outlineColor  mediaFocus  black` for the two-tone ring over a picture. A look you gave a style is never replaced: a style with its own focus colour keeps it, one whose box shadow is its focus ring takes no outline and no two-tone ring, and one with a look of its own under **Over an image** keeps it. Your own styles and the library's are left as they are. If you want what it lists, back up the database and run it without the option:
 
 ```bash
 php craft db/backup
@@ -123,16 +123,16 @@ It runs the commands below, which you can also run yourself. First see what woul
 php craft fields-library/figma/keyboard-looks --dry-run
 ```
 
-After the button and link styles, it lists each imported component with a video, then a line for each ring it would replace, such as `~ video.video.pause  replaces the Brand's ring solid medium out-medium ink-accent`, and a line with `+` for each value of the media ring it would give a control that has no ring. A line with `~` that `moves the media ring inside its box` is a play button drawn over a video whose box cuts a ring drawn outside it, where `presets/keyboard-looks` of 1.12.0 drew it: the import draws its ring inside, and the command moves it there. The editor can't tell that ring from one you set there yourself, so if you did, leave the run out or set your ring again after it. A line with `=` is a control whose ring you changed: it keeps your ring. Nothing else of the preset changes, and a preset you never edited stays as imported, so importing its design again still updates it.
+After the button and link styles, it lists each imported component with a video, then a line for each ring it would replace, such as `~ video.video.pause  replaces the Brand's ring solid medium out-medium ink-accent`, and a line with `+` for each value of the media ring it would give a control that has no ring. A line with `~` that `moves the media ring inside its box` is a play button drawn over a video whose box cuts a ring drawn outside it, where `presets/keyboard-looks` of 1.12.0 drew it: the import draws its ring inside, and the command moves it there. The command can't tell that ring from one you set there yourself, so if you did, leave the run out or set your ring again after it. A line with `=` is a control whose ring you changed: it keeps your ring. Nothing else of the preset changes, and a preset you never edited stays as imported, so importing its design again still updates it.
 
-A component built before this version may not say which of its controls sit on a video, or its presets may give them no ring at all. The command then lists it as `left as it is` and gives the two commands that rebuild it from what it imported, without reading Figma again:
+A component built before 1.12.0 may not say which of its controls sit on a video, or its presets may give them no ring at all. The command then lists it as `left as it is` and gives the two commands that rebuild it from what it imported, without reading Figma again:
 
 ```bash
 php craft fields-library/figma/plan <handle>
 php craft fields-library/figma/build <handle>
 ```
 
-Install what the build lists, as in [Import a changed design](#import-a-changed-design). That alone gives the media ring to the presets you never edited. Then run `figma/keyboard-looks` again for the ones you did. When the dry run lists what you want, back up the database and run it without the option:
+Install what the build lists, as in [Import a changed design](#import-a-changed-design). That alone gives the media ring to the presets you never edited. Then run `figma/keyboard-looks` again for the ones you edited, and `presets/keyboard-looks` for the presets you made of the component, which `figma/keyboard-looks` leaves as they are. When the dry run lists what you want, back up the database and run it without the option:
 
 ```bash
 php craft db/backup
@@ -140,6 +140,17 @@ php craft fields-library/figma/keyboard-looks
 ```
 
 A button or a link on a photo or a video gets the media ring the same way, from this version on: the import marks the frame that draws the photo, where a button's style draws its **Focus** › **Over an image** look. An import built before doesn't, so build it again with the two commands above and install what the build lists. Only its `component.php` changes for a button. Then run `figma/keyboard-looks` for the presets you edited, as above, which gives a link there the media ring.
+
+### Let the commands draw each ring on its side
+
+The import draws a control's focus ring inside where the edge of a box that clips would cut a ring drawn outside it, and since 1.13.0 the component says on which side each ring is drawn. A component you imported before 1.13.0 doesn't say it, so `presets/keyboard-looks` draws a ring it adds there outside, where the box cuts it, and doesn't list the component. Rebuild each such component before you run the keyboard-looks commands:
+
+```bash
+php craft fields-library/figma/plan <handle>
+php craft fields-library/figma/build <handle>
+```
+
+The rebuild reads what the component imported, not Figma, and changes only its `component.php`.
 
 ### Read the content model's diff first
 

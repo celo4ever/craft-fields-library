@@ -9,7 +9,7 @@ The **Timing** card at the top of the **Motion** tab holds the durations and cur
 - **Fast** is for what a person starts, such as a hover or a press. The library's value is 120 ms. A focus ring takes no timing: it appears at once.
 - **Base** is for a change of state, such as a tab becoming active or a panel opening. The library's value is 220 ms.
 - **Slow** is for something that appears, such as an entrance. The library's value is 450 ms.
-- **Page** is for a page transition, which [Page transitions](#page-transitions) turns on. The library's value is 300 ms.
+- **Page** is for a change that spans the screen: a page transition, which [Page transitions](#page-transitions) turns on, and a Section taking over from the [colours of the Section before](../presets/motion.md#color-from-the-section-before). The library's value is 300 ms.
 - **Ease out** and **Ease in and out** are the two curves. **Ease out** starts quickly and settles into place, `cubic-bezier(0.22, 1, 0.36, 1)` in the library, for what appears or answers a person. **Ease in and out** speeds up and slows down evenly, `cubic-bezier(0.65, 0, 0.35, 1)`, for what moves from one place to another, such as a tab's underline.
 - **Stagger** is the delay between the items of a list, 60 ms in the library. **Stagger span** is the longest the whole list may take to start, 400 ms in the library: the items past it start together.
 
