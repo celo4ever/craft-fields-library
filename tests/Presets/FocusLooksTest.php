@@ -21,19 +21,6 @@ require_once dirname(__DIR__) . '/Manifest/support.php';
 // drawn outside its edges, and so does a popup's dialog, whose edges may be the screen's.
 
 const FL_FL_RING = ['outlineStyle' => 'solid', 'outlineWidth' => 'medium', 'outlineInset' => 'out-medium', 'outlineColor' => 'ink-accent'];
-// The shipped rings known to read under 3:1, each where its preset paints a band without the ground whose inks the band
-// needs, so the ring keeps the page's accent (roadmap #485, fixed in the presets): an entry goes when its fix lands, and
-// a ring missing from here that reads under 3:1 is a new fault.
-const FL_FL_LOW_KNOWN = [
-    'entries/featured-grid.featuredButton: page\'s ring #5558e6 reads 1.00:1 on #5558e6',
-    'nav/links-right-dark.logoLink: page\'s ring #5558e6 reads 1.78:1 on #3c4653',
-    'nav/links-right-dark.link: page\'s ring #5558e6 reads 1.78:1 on #3c4653',
-    'nav/links-right-dark.dropdownHeaderLink: page\'s ring #5558e6 reads 1.78:1 on #3c4653',
-    'nav/links-right-dark.dropdownToggle: page\'s ring #5558e6 reads 1.78:1 on #3c4653',
-    'nav/links-right-dark.dropdown: page\'s ring #5558e6 reads 1.78:1 on #3c4653',
-    'nav/links-right-dark.cta: page\'s ring #5558e6 reads 1.78:1 on #3c4653',
-    'nav/links-right-dark.mobileToggle: page\'s ring #5558e6 reads 1.78:1 on #3c4653',
-];
 
 // Pre:  $node is a manifest node
 // Post: returns whether a visitor can focus it: by its profile, its element or its manifest's focusable
@@ -401,5 +388,5 @@ it('draws every shipped focus ring 3:1 on the solid colour its preset paints und
     }
 
     expect($judged)->toBeGreaterThan(0)
-        ->and($low)->toEqualCanonicalizing(FL_FL_LOW_KNOWN);
+        ->and($low)->toBe([]);
 });
