@@ -42,6 +42,33 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: bcmath, gd, intl, zip
           coverage: none
+      # Craft 5.12.6, the newest Craft 5, pins yiisoft/yii2 ~2.0.55.0 and twig/twig ~3.31.1, and Composer refuses the
+      # versions those pins allow for the advisories below, so no Craft 5 resolves. These IDs alone are let through, in
+      # Composer's global config so composer.json stays as it ships: any other advisory still fails the job. Remove this
+      # step when a Craft release lifts both pins.
+      - name: Let through the advisories Craft 5.12.6's pins hold
+        run: |
+          config="$(composer config --global home)/config.json"
+          [ -f "$config" ] || echo '{}' > "$config"
+          jq --argjson ids '{
+            "PKSA-sfx9-ky39-8gjr": "yiisoft/yii2 2.0.55: craftcms/cms 5.12.6 requires ~2.0.55.0",
+            "PKSA-n7hy-2ywx-y251": "yiisoft/yii2 2.0.55: craftcms/cms 5.12.6 requires ~2.0.55.0",
+            "PKSA-vy1g-tpv6-ft23": "yiisoft/yii2 2.0.55 (CVE-2026-57182): craftcms/cms 5.12.6 requires ~2.0.55.0",
+            "PKSA-p5f1-51ff-2hvs": "yiisoft/yii2 2.0.55 (CVE-2026-109548): craftcms/cms 5.12.6 requires ~2.0.55.0",
+            "PKSA-g7qk-4w65-9474": "yiisoft/yii2 2.0.55 (CVE-2026-63331): craftcms/cms 5.12.6 requires ~2.0.55.0",
+            "PKSA-16w7-jpkv-htfp": "yiisoft/yii2 2.0.55 (CVE-2026-63332): craftcms/cms 5.12.6 requires ~2.0.55.0",
+            "PKSA-w57v-ncth-bz6f": "yiisoft/yii2 2.0.55: craftcms/cms 5.12.6 requires ~2.0.55.0",
+            "PKSA-nx9m-wsbm-75kp": "yiisoft/yii2 2.0.55: craftcms/cms 5.12.6 requires ~2.0.55.0",
+            "PKSA-5snn-ghzn-54j9": "yiisoft/yii2 2.0.55: craftcms/cms 5.12.6 requires ~2.0.55.0",
+            "PKSA-44bw-kvrr-8shx": "yiisoft/yii2 2.0.55: craftcms/cms 5.12.6 requires ~2.0.55.0",
+            "PKSA-zq94-3rtk-fp4j": "yiisoft/yii2 2.0.55: craftcms/cms 5.12.6 requires ~2.0.55.0",
+            "PKSA-f86z-x44d-xqqr": "twig/twig 3.31.1 (CVE-2026-156285): craftcms/cms 5.12.6 requires ~3.31.1, the fix is 3.32.1",
+            "PKSA-z3tt-2wwq-j9dq": "twig/twig 3.31.1 (CVE-2026-156286): craftcms/cms 5.12.6 requires ~3.31.1, the fix is 3.32.1",
+            "PKSA-rgff-47cp-r7qy": "twig/twig 3.31.1 (CVE-2026-156287): craftcms/cms 5.12.6 requires ~3.31.1, the fix is 3.32.1",
+            "PKSA-hw1r-dr9r-zdcm": "twig/twig 3.31.1 (CVE-2026-156288): craftcms/cms 5.12.6 requires ~3.31.1, the fix is 3.32.1"
+          }' '.config.policy.advisories["ignore-id"] = $ids' "$config" > "$config.new"
+          mv "$config.new" "$config"
+          jq .config.policy "$config"
       - uses: ramsey/composer-install@v4
         with:
           dependency-versions: ${{ matrix.dependencies }}
