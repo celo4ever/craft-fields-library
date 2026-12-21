@@ -48,8 +48,9 @@ describe('manifest helpers', () => {
     // 2.18.0 gave the three moving variants their pause control (3), 598 before 2.19.0 made every element a template
     // drew a node of its own (P15), 700 before 2.21.0 gave the Section a shape divider at each edge (2), 702 before the
     // Timeline module (22) joined, 724 before the Countdown module (26) joined, 750 before the Table of contents (11), 804
-    // before the Section's cursor label (2).
-    expect(total).toBe(806);
+    // before the Section's cursor label (2), 806 before the Entries card link, one per card of each variant and the
+    // featured card's (4).
+    expect(total).toBe(810);
   });
 
   it('memoizes variant nodes per manifest and returns [] for an unknown variant', () => {

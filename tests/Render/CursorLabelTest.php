@@ -28,16 +28,25 @@ it('marks a viewport whose preset gives it a Cursor label for the runtime, with 
         ->and(fl_cl_viewport($component, null))->not->toContain('data-fl-cursor', 'fl-cursor-');
 })->with(['carousel', 'hero-carousel']);
 
-it('marks a card\'s link as a whole whose preset gives it View, with its marker class', function () {
+// Pre:  $label is a Cursor label, or null for none
+// Post: returns what fl.attrs() writes on Portfolio Grid's card link with its shipped settings and $label, from a
+//       harness of its own: an engine keeps the classes it compiled for a preset's uid
+function fl_cl_card_link(?string $label): string
+{
     $h = RenderHarness::make();
     $preset = $h->presets->byHandle('entries', 'portfolio-grid');
     $settings = $preset->settings;
-    $settings['nodes']['link']['style']['cursorLabel'] = 'view';
+    if ($label !== null) {
+        $settings['nodes']['link']['style']['cursorLabel'] = $label;
+    }
     $vars = $h->engine->context('entries', $preset->with(['settings' => $settings]), ['mode' => 'site'])['vars'];
-    $plain = $h->engine->context('entries', $preset, ['mode' => 'site'])['vars'];
 
-    expect((string) $vars['fl']->attrs($vars['c'], 'link'))->toContain('data-fl-cursor="view"', 'fl-cursor-view')
-        ->and((string) $plain['fl']->attrs($plain['c'], 'link'))->not->toContain('data-fl-cursor', 'fl-cursor-');
+    return (string) $vars['fl']->attrs($vars['c'], 'link');
+}
+
+it('marks a card\'s link as a whole whose preset gives it View, with its marker class', function () {
+    expect(fl_cl_card_link('view'))->toContain('data-fl-cursor="view"', 'fl-cursor-view')
+        ->and(fl_cl_card_link(null))->not->toContain('data-fl-cursor', 'fl-cursor-');
 });
 
 it('offers the Cursor label where a pointer\'s action spans a whole box: a carousel\'s viewport, which a drag anywhere moves, and a card\'s link as a whole, which a click anywhere opens', function () {
