@@ -299,6 +299,20 @@ function fl_fl_at(mixed $value, string $bp, array $order): ?string
     return $found;
 }
 
+// Pre:  $chain is [node, own settings] pairs, the element first, then its ancestors; $order the breakpoint keys
+// Post: returns whether the element is drawn at $bp: no box of the chain has Display none or Visible on hidden there,
+//       both of which compile to display: none
+function fl_fl_shown(array $chain, string $bp, array $order): bool
+{
+    foreach ($chain as [, $settings]) {
+        if (fl_fl_at($settings['style']['containerDisplay'] ?? null, $bp, $order) === 'none' || fl_fl_at($settings['style']['visibility'] ?? null, $bp, $order) === 'hidden') {
+            return false;
+        }
+    }
+
+    return true;
+}
+
 // Pre:  $chain is [node, own settings] pairs, nearest first; $order the breakpoint keys
 // Post: returns the Background tone in force at the first of them, at $bp: the nearest ground set, else the page's
 function fl_fl_tone(array $chain, string $bp, array $order): string
@@ -352,7 +366,7 @@ it('draws every shipped focus ring 3:1 on the solid colour its preset paints und
             if ($under !== null) {
                 $reads["{$where} (band)|{$tone}|{$under}"] = true;
             }
-            if (!$ringed) {
+            if (!$ringed || !fl_fl_shown([[$node, $settings], ...$up], $bp, $order)) {
                 continue;
             }
             foreach ($chain as $i => [, $s]) {
