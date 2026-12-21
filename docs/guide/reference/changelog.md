@@ -2,6 +2,31 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
+## 1.13.1 — 2026-12-21
+
+An imported button or link over a photo or a video draws its ring as the media ring there. `figma-verify` checks the pause button of every imported image. A video inside a list's item stops the import with a message, not a PHP error. A part that a changed design adds reaches the presets you edited. The dark Nav and the featured entry's button show their focus ring.
+
+After updating, run `presets/install`. Then rebuild each component you imported before with a button or a link over a photo or a video (`figma/plan` and `figma/build`), and run `figma/keyboard-looks` for the presets you edited.
+
+- **An imported button or link over a photo or a video draws the media ring there.** The import drew its photos and videos as layers that marked nothing, so a button kept its style's accent ring, which can vanish on the picture's colours, and the style's **Focus** › **Over an image** look never applied.
+  - The import now marks the frame that draws the photo or video, when every button inside it sits on it in every version, through a translucent overlay too.
+  - A link there draws the media ring itself.
+  - A button on a solid panel over the photo keeps its style's ring.
+  - A component you imported before needs `figma/plan` and `figma/build` again, which change only its `component.php` for a button. See [Give older video controls the media ring](../figma/updating.md#give-older-video-controls-the-media-ring).
+- **`figma-verify` checks the pause button of an imported image or looping video.** Any image you import can hold a video, which plays as a loop with a pause button at its bottom right.
+  - `figma/render` now renders the component a second time with a video in each image and loop.
+  - `figma-verify` moves the keyboard focus through their pause buttons and checks each ring as it checks the others.
+  - See [`figma/render`](commands.md#figma-render).
+- **A video inside a list's item stops the import with a message.** A `#video` mark or a Play video prototype inside an item of a list made `figma/plan` and `figma/build` stop with a PHP error. The plan now reports `contract.video`, which names the layer and the list. For a video in each item, an image layer is enough: it takes a video. See [`contract.video`](../figma/messages.md#contract-video).
+- **A part that a changed design adds reaches the presets you edited.** `presets/install` leaves an edited preset as it is, so a part that a new import added, such as a badge or a video's pause button, had no look there.
+  - The build now lists such parts, and `presets/install` gives each one its look from the new design in every preset you edited before that import. Everything you set stays.
+  - A preset you duplicated in the Control Panel is listed as `incomplete`, for you to finish in the editor.
+  - It starts with your first import after updating. See [What a new import keeps](../figma/updating.md#what-a-new-import-keeps).
+- **The dark Nav and the featured entry's button show their focus ring.**
+  - Nav › **Links Right Dark** drew your Brand's accent ring on its dark bar, and Entries › **Featured + Grid** drew it on a box painted that same accent.
+  - The bar now takes the Background tone **Dark**, and the featured box **Brand**, so their rings show.
+  - `presets/install` updates a shipped preset you haven't edited. On one you edited, or a preset of your own made from one, set **Background tone** yourself: **Dark** on **Nav**, or **Brand** on **Featured**.
+
 ## 1.13.0 — 2026-12-18
 
 Your pages can crossfade into each other, a picture can move inside its frame as the page scrolls, a Section can take over in the colours of the Section before it, and a label can follow the mouse over a carousel. A button or a link over a photo or a video can draw a look of its own there, and the shipped button and link styles draw the two-tone media ring over a picture. After updating, run `presets/install` and build your site's CSS, as [After updating the plugin](../getting-started/deploying.md#after-updating-the-plugin) shows: the shipped presets you haven't edited take the new looks and fixes, and the new Cursor label preset is added. Rebuild each component you imported from Figma before 1.13.0 with `figma/plan <handle>` and `figma/build <handle>`, which changes only its `component.php`. Then run [`presets/keyboard-looks`](../presets/hover.md#give-your-own-presets-the-keyboard-looks) for the presets you made and the shipped ones you edited, and [`figma/keyboard-looks`](../figma/updating.md#give-older-video-controls-the-media-ring) for what you imported from Figma. If either lists a component to rebuild first, rebuild it, install what the build lists, and run both again. A preset you made from a shipped one takes the fixes below by hand, and a site that translates the plugin's texts adds «Pause background video» and «Drag». A site that builds the front-end runtime into its own bundle builds it again. A page cache, such as Craft's `{% cache %}` tag or Blitz, keeps serving the old pages until you clear it.
