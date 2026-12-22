@@ -296,7 +296,9 @@ it('reads every package of the importer\'s goldens that declares the media ring 
         $declares = false;
         $strip = static function (array $nodes) use (&$strip, &$declares): array {
             foreach ($nodes as $i => $node) {
-                $declares = $declares || isset(Registry::MEDIA_RING_NAMES[$node['initial']['focusRing'] ?? '']);
+                // A box's background loop has had its pause control only since that control declares its ring: no
+                // package holds it undeclared.
+                $declares = $declares || (isset(Registry::MEDIA_RING_NAMES[$node['initial']['focusRing'] ?? '']) && !str_ends_with($node['id'], '.background.pause'));
                 unset($nodes[$i]['initial']['focusRing']);
                 if (isset($node['children'])) {
                     $nodes[$i]['children'] = $strip($node['children']);
