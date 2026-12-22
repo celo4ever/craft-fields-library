@@ -1,7 +1,27 @@
 #!/bin/sh
 # The history is public and carries no attribution trailer, whatever a tool's default (the owner's rule); CI's
-# Commits job checks the same on every pull request.
+# Commits job runs this same file on every pull request's commits.
 if grep -v '^#' "$1" | grep -qiE '^co-authored-by:|generated with \[?claude'; then
   echo "commit-msg: the message carries an attribution trailer; take it out." >&2
+  exit 1
+fi
+
+# Nor does it carry the makers' private roadmap card numbers. A number that names something public declares its kind
+# (PR #12, pull request #12, issue #12, a closing keyword such as fixes #12, or a URL); any other # followed by two or
+# three digits and no further hex digit is refused. A colour of six or eight hex digits, a three-digit one with a
+# letter (#1af), another repository's owner/repo#12 and a one- or four-digit number pass. Git's own comment lines
+# (a lone #, or # and a space or tab) and a verbose commit's diff below the scissors line are not the message.
+kinds='prs?|pull requests?|issues?|close[sd]?|fix(e[sd])?|resolve[sd]?'
+found="$(sed -n '/^# -* >8 -*$/q;p' "$1" \
+  | grep -vE '^#([[:space:]]|$)' \
+  | tr 'A-Z' 'a-z' \
+  | sed -E 's,https?://[^[:space:]]*,,g' \
+  | sed -E "s/(^|[^a-z0-9])($kinds):?[[:space:]]*#[0-9]+/\\1/g" \
+  | grep -oE '(^|[^a-z0-9/&#])#[0-9]{2,3}([^0-9a-f]|$)' \
+  | grep -oE '#[0-9]+' | sort -u | tr '\n' ' ')"
+if [ -n "$found" ]; then
+  echo "commit-msg: ${found}reads as a roadmap card number, which stays private. Name a public reference" >&2
+  echo "with its kind (PR #12, issue #12, fixes #12, or its URL), write a digits-only colour in full (#333333)," >&2
+  echo "or leave the number out." >&2
   exit 1
 fi
