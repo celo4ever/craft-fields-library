@@ -77,18 +77,22 @@ a change to the seed.
 
 `release-suite.sh` refuses a site at another commit, or notes whose `fixtures/` tree is not the pinned one or has
 uncommitted changes. `bin/figma-bench` refuses those notes too. Each prints the checkout that fixes it and moves none
-itself. The site's tree always holds the seed's changes, so only its commit is compared; the notes' records move
-every day, so only their `fixtures/` tree is. Every report records the three (its config's metadata), and `specs-for
---proof` holds them to the head's pins. A change that needs another site commit (a new shipped preset, which the
-fresh install takes from the site's `config/project`, 2026-11-26) or private fixtures on a notes branch moves the pin
-in its own pull request, beside its code: a harness change, proved by a full run. A migration that raises the
-plugin's schema is one (2026-12-22, schema 2.28.0): Craft's install refuses a Project Config of another schema, so the
-pin moves to a site commit whose `config/project` that migration upgraded (a fresh install at the old pin with the
-last version, then the candidate and `craft up`, committing only `config/project` on a site branch until the site's
-own `main` carries the schema), and `release-suite.sh` refuses a pin whose schema is not the candidate's. Its notes branch lands on the
-notes' `main` once it merges, rebased onto it when the records moved meanwhile: the `fixtures/` tree, which is what
-is compared, stays the pinned one. Take the checkouts to the pins with `git -C /path/to/fields-library-e2e checkout
--- config fields-library src && git -C /path/to/fields-library-e2e checkout --detach <site>` and `git -C
+itself. The site's tree always holds the seed's changes, so only its commit is compared; the notes' records move every
+day, so only their `fixtures/` tree is. Every report records the three (its config's metadata), and `specs-for
+--proof` holds them to the head's pins. A change that needs another site commit (a new shipped preset, which the fresh
+install takes from the site's `config/project`, 2026-11-26) or private fixtures on a notes branch moves the pin in its
+own pull request, beside its code: a harness change, proved by a full run. A migration that raises the plugin's schema
+is one (2026-12-22, schema 2.28.0): Craft's install refuses a Project Config of another schema, so the pin moves to a
+site commit whose `config/project` that migration upgraded: a fresh install at the current pin with the last version,
+then the candidate and `craft up`, and a commit of only `config/project` on a new fields-library-web branch from that
+pin, `fixture-schema-<schema>` (2.28.0's is `fixture-schema-2.28.0-2`). The pin stays on that branch, never on the
+site's `main`: the site has had no Formie or SEOmatic since 2026-12-08, and the fixture is where the plugin is checked
+against both (the seed imports the two Formie forms, and five specs read them). The commit holds no licence key, which
+the install's licence check can write into Project Config: `git log -p <old pin>..<new pin> | grep -ci licenseKey`
+reads 0. `release-suite.sh` refuses a pin whose schema is not the candidate's. A change's notes branch lands on the
+notes' `main` once it merges, rebased onto it when the records moved meanwhile: the `fixtures/` tree, which is what is
+compared, stays the pinned one. Take the checkouts to the pins with `git -C /path/to/fields-library-e2e checkout --
+config fields-library src && git -C /path/to/fields-library-e2e checkout --detach <site>` and `git -C
 /path/to/fields-library-e2e/plugins/fields-library/docs/internal fetch && … checkout --detach <notes commit>`.
 
 ## Setting up `fields-library-e2e` once
