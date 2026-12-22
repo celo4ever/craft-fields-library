@@ -2,7 +2,7 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
-## Unreleased
+## 1.14.0-beta.1 - 2026-12-22
 
 ### Added
 - **An Entries card can be one link to its entry.** A click anywhere on the card, its picture, its title or the space between, opens the entry, and a screen reader names that link by the card's title. Each card has a new element, **Card link** (**Featured card link** on the featured card): an empty link laid over the card, its focus ring drawn inside the card's edge in black with a white band. **Portfolio Grid** now ships with its tiles linked so; **Blog Cards** and **Featured + Grid** keep «Read more» and offer the link hidden. An Entries preset can also give its **Card link** the cursor label **View**, which then shows by the mouse pointer over the card. Updating runs a migration that gives your Entries presets the link, hidden, so they draw as before; run `presets/install` after updating to bring Portfolio Grid's shown link to a preset you haven't edited ([Link a card as a whole](docs/guide/presets/editor.md#link-a-card-as-a-whole)).
