@@ -146,6 +146,35 @@ final class Placement
         return false;
     }
 
+    // Pre:  $box is a structure node's id; $content the ids of the nodes drawn over its background media, in order (its
+    //       children, or for a layer() its later siblings); $byId every node by id
+    // Post: returns bp => the id of the first node of $content that hides $box whole there, at each breakpoint $box
+    //       exists in where one does: shown at that breakpoint and opaque there (opaque()), it covers $box either placed
+    //       over it (covers()) or as the only child in its flow (fills()). Read from the structure alone, with no
+    //       geometry: a cover two nodes share, or a translucent or rounded one, is not one
+    public static function coveredAt(string $box, array $content, array $byId): array
+    {
+        $covered = [];
+        foreach (array_map('strval', array_keys($byId[$box]['size'])) as $bp) {
+            foreach ($content as $id) {
+                $node = $byId[$id];
+                if (!isset($node['size'][$bp]) || ($node['shown'] ?? true) === false || !self::opaque($node, $bp)) {
+                    continue;
+                }
+                $place = is_array($node['position'] ?? null) ? ($node['position'][$bp] ?? null) : null;
+                $covers = is_array($node['position'] ?? null)
+                    ? is_array($place) && self::covers(self::sides($place, $node['size'][$bp]['box']))
+                    : self::fills($byId[$box], $id, $bp, $byId);
+                if ($covers) {
+                    $covered[$bp] = $id;
+                    break;
+                }
+            }
+        }
+
+        return $covered;
+    }
+
     // Pre:  $node is a structure node; $byId every node by id
     // Post: returns whether $node is the root and Figma draws nothing outside it: no descendant's box, nor any list
     //       item's, passes the root's box in any version. Figma lets a text's line run past its fixed box (a wordmark's
@@ -237,6 +266,46 @@ final class Placement
     private static function covers(array $sides): bool
     {
         return array_intersect_key($sides, array_flip(['top', 'right', 'bottom', 'left'])) === ['top' => '0', 'right' => '0', 'bottom' => '0', 'left' => '0'];
+    }
+
+    // Pre:  $node is a structure node present at $bp
+    // Post: returns whether it hides what lies under its box at $bp: a box or a shape at full opacity, with square
+    //       corners and no blend mode, that paints an opaque solid fill of its own that does not blend either, which
+    //       Paint draws opaque down to it. A text's fills are its glyphs', an image's picture may hold transparency,
+    //       and a blend mixes the layer with what is under it
+    private static function opaque(array $node, string $bp): bool
+    {
+        $paint = $node['paint'][$bp] ?? null;
+        if (!in_array($node['role'], ['container', 'shape'], true) || !is_array($paint) || isset($paint['blend']) || (float) ($paint['opacity'] ?? 1) < Numbers::OPAQUE) {
+            return false;
+        }
+        if (array_filter($paint['radius'] ?? [], static fn (mixed $radius): bool => (float) $radius > 0) !== []) {
+            return false;
+        }
+
+        return array_filter($paint['fills'] ?? [], static fn (array $fill): bool => ($fill['type'] ?? null) === 'solid' && !isset($fill['blend']) && (float) ($fill['opacity'] ?? 1) >= Numbers::OPAQUE) !== [];
+    }
+
+    // Pre:  $box is a structure node; $id one of its children, present at $bp; $byId every node by id
+    // Post: returns whether $id fills $box at $bp in its flow: $box lays its children out in a row or a column without
+    //       padding, $id is the only one of them in the flow there, filling or stretched across, and filling along or
+    //       along a box that hugs it with no minimum of its own
+    private static function fills(array $box, string $id, string $bp, array $byId): bool
+    {
+        $layout = $box['layout'][$bp] ?? [];
+        if (($layout['mode'] ?? null) !== 'flex' || array_filter($layout['padding'] ?? [1], static fn (mixed $side): bool => (float) $side !== 0.0) !== []) {
+            return false;
+        }
+        $flow = array_values(array_filter($box['children'], static fn (string $child): bool => isset($byId[$child]['size'][$bp]) && ($byId[$child]['shown'] ?? true) !== false && !($byId[$child]['size'][$bp]['absolute'] ?? false)));
+        if ($flow !== [$id]) {
+            return false;
+        }
+        [$along, $across, $minimum] = ($layout['direction'] ?? 'row') === 'column' ? ['v', 'h', 'minHeight'] : ['h', 'v', 'minWidth'];
+        $size = $byId[$id]['size'][$bp];
+        $outer = $box['size'][$bp];
+
+        return (($size[$across]['sizing'] ?? null) === 'fill' || ($size['alignSelf'] ?? null) === 'stretch')
+            && (($size[$along]['sizing'] ?? null) === 'fill' || (($outer[$along]['sizing'] ?? null) === 'hug' && ($outer[$minimum] ?? null) === null));
     }
 
     // Pre:  $position is a structure position {h, v, inset [t, r, b, l], fill}; $box the node's box

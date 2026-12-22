@@ -2010,6 +2010,77 @@ describe('background media (J6)', function () use ($text) {
         expect($pauses($card([fl_fg_node('RECTANGLE', 'Screenshot', ['fills' => [$image]], [], [20, 20, 600, 320])]))['tile.background.pause'])->toBe(['left' => '3'])
             ->and($pauses($card([$text('Title', 'Hello', 40)]))['tile.background.pause'])->toBe(['right' => '3']);
     });
+
+    $image = ['type' => 'IMAGE', 'imageRef' => 'r1', 'scaleMode' => 'FILL'];
+    $black = ['type' => 'SOLID', 'color' => ['r' => 0, 'g' => 0, 'b' => 0, 'a' => 1]];
+    $padded = ['paddingTop' => 40, 'paddingBottom' => 40, 'paddingLeft' => 40, 'paddingRight' => 40];
+    // Pre:  $root are the footer's props in one version, $panel its panel's, $more the children drawn after the panel
+    // Post: returns that version of a footer whose backdrop covers it, with a panel stretched across it in its flow
+    $footer = static fn (array $root, array $panel, array $more = []): array => fl_fg_node('COMPONENT', 'Footer', $root + ['layoutMode' => 'VERTICAL'], [
+        fl_fg_node('FRAME', 'Backdrop', ['fills' => [$image], 'layoutPositioning' => 'ABSOLUTE', 'constraints' => ['horizontal' => 'LEFT_RIGHT', 'vertical' => 'TOP_BOTTOM']], [], [0, 0, 640, 360]),
+        fl_fg_node('FRAME', 'Panel', $panel + ['layoutMode' => 'VERTICAL', 'layoutSizingHorizontal' => 'FILL', 'fills' => [$black]], [], [0, 0, 640, 360]),
+        ...$more,
+    ], [0, 0, 640, 360]);
+    // Pre:  $snapshot is a figma-snapshot@1 whose image fills are r1; $layer a background layer's node
+    // Post: returns [its visibility, its pause control's, the breakpoints media.covered names] in the translation
+    $covered = static function (array $snapshot, string $layer): array {
+        $snapshot['fills'] = ['r1' => 'fills/r1.png'];
+        $nodes = fl_fg_translator()->translate((new Interpreter())->interpret($snapshot, 'footer', 'Footer'))['nodes'];
+        $decision = array_values(array_filter($nodes[$layer]['decisions'], static fn (array $d): bool => $d['rule'] === 'media.covered'));
+
+        return [$nodes[$layer]['style']['visibility'] ?? null, $nodes["{$layer}.pause"]['style']['visibility'] ?? null, $decision[0]['figma'] ?? null];
+    };
+
+    it('hides a background layer\'s loop and its pause control in a version whose opaque panel covers the layer\'s parent whole (J6)', function () use ($footer, $covered, $padded) {
+        $snapshot = fl_fg_set_snap(['Mobile' => $footer([], []), 'Desktop' => $footer($padded, [])]);
+
+        // In Mobile the panel fills the footer, which has no padding: nothing of the backdrop shows there. In Desktop
+        // the footer's padding shows the backdrop around the panel.
+        expect($covered($snapshot, 'backdrop.background'))->toBe([['base' => 'hidden', 'lg' => 'visible'], ['base' => 'hidden', 'lg' => 'visible'], ['base' => 'panel']]);
+
+        $snapshot['fills'] = ['r1' => 'fills/r1.png'];
+        $structure = (new Interpreter())->interpret($snapshot, 'footer', 'Footer');
+        $files = PackageBuilder::build($structure, fl_fg_translator()->translate($structure), (new Modeler())->model($structure), 'x', ['backdrop' => ['ext' => 'png', 'bytes' => '']]);
+        $dom = fl_rd_dom(fl_fg_preview('footer', $files, [SampleAssets::uid('footer', 'backdrop') => AssetView::fromElement(new FakeAsset('/uploads/loop.mp4', null, null, 1920, 1080, 'video', 'video/mp4'))]));
+        $classes = static fn (?DOMNode $node): array => $node instanceof DOMElement ? explode(' ', $node->getAttribute('class')) : [];
+
+        // The page draws the video and its control, each hidden below lg, where the runtime's observer never finds the
+        // video in view, so it neither loads nor plays.
+        expect($classes($dom->query('//*[@data-fl-node="backdrop"]/video')->item(0)))->toContain('max-lg:hidden!')
+            ->and($classes($dom->query('//button[@data-fl-video-pause]')->item(0)))->toContain('max-lg:hidden!');
+    });
+
+    it('keeps a background layer\'s loop and its pause control wherever its later siblings leave some of it to see (J6)', function (array $root, array $panel, bool $note) use ($footer, $covered, $padded, $text) {
+        $more = $note ? [$text('Note', 'Hi', 16)] : [];
+        $snapshot = fl_fg_set_snap(['Mobile' => $footer($root, $panel, $more), 'Desktop' => $footer($padded, $panel, $more)]);
+
+        expect($covered($snapshot, 'backdrop.background'))->toBe([null, null, null]);
+    })->with([
+        'a footer with padding' => [['paddingTop' => 8], [], false],
+        'a translucent panel' => [[], ['fills' => [['type' => 'SOLID', 'color' => ['r' => 0, 'g' => 0, 'b' => 0, 'a' => 1], 'opacity' => 0.9]]], false],
+        'a rounded panel' => [[], ['cornerRadius' => 12], false],
+        'a panel that multiplies with what is under it' => [[], ['blendMode' => 'MULTIPLY'], false],
+        'a panel beside another child in the flow' => [[], [], true],
+        'a panel hugging its content in a footer of fixed height' => [['layoutSizingVertical' => 'FIXED'], [], false],
+    ]);
+
+    it('hides a background layer\'s loop under an opaque layer placed over its parent whole, and a box\'s own under its only child filling it (J6)', function () use ($covered, $image, $black, $padded, $text) {
+        $shaded = fl_fg_snap(fl_fg_node('COMPONENT', 'Footer', ['layoutMode' => 'VERTICAL'], [
+            fl_fg_node('FRAME', 'Backdrop', ['fills' => [$image], 'layoutPositioning' => 'ABSOLUTE', 'constraints' => ['horizontal' => 'LEFT_RIGHT', 'vertical' => 'TOP_BOTTOM']], [], [0, 0, 640, 360]),
+            $text('Title', 'Hello', 40),
+            fl_fg_node('RECTANGLE', 'Shade', ['fills' => [$black], 'layoutPositioning' => 'ABSOLUTE', 'constraints' => ['horizontal' => 'LEFT_RIGHT', 'vertical' => 'TOP_BOTTOM']], [], [0, 0, 640, 360]),
+        ], [0, 0, 640, 360]));
+        $card = static fn (array $tile): array => fl_fg_node('COMPONENT', 'Card', ['layoutMode' => 'VERTICAL'], [
+            fl_fg_node('FRAME', 'Tile', ['layoutMode' => 'VERTICAL', 'fills' => [$image]] + $tile, [
+                fl_fg_node('FRAME', 'Cover', ['layoutMode' => 'VERTICAL', 'layoutSizingHorizontal' => 'FILL', 'fills' => [$black]], [$text('Title', 'Hello', 40)], [0, 0, 640, 360]),
+            ], [0, 0, 640, 360]),
+        ], [0, 0, 640, 360]);
+
+        // The shade hides the backdrop in the one version; the tile's padding shows its own image around the cover
+        // in Desktop.
+        expect($covered($shaded, 'backdrop.background'))->toBe(['hidden', 'hidden', ['base' => 'shade']])
+            ->and($covered(fl_fg_set_snap(['Mobile' => $card([]), 'Desktop' => $card($padded)]), 'tile.background'))->toBe([['base' => 'hidden', 'lg' => 'visible'], ['base' => 'hidden', 'lg' => 'visible'], ['base' => 'cover']]);
+    });
 });
 
 describe('sample images (I4h)', function () {
