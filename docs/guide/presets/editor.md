@@ -125,7 +125,7 @@ A list's items can alternate, such as a timeline's events left and right of its 
 An **Entries** card can be one link to its entry, so a click anywhere on it, its picture, its title or the space between, opens the entry. **Portfolio Grid** ships so. On **Blog Cards** and **Featured + Grid**, select the card's **Card link** in the tree (the featured card's is **Featured card link**) and, under **Visibility**, turn on every chip of **Visible on**.
 
 - **One link per card:** a screen reader names it by the card's title, and Tab stops on it once. The card's own button, «Read more», goes to the same page: hide it to leave one link per card, or keep it.
-- **Its focus ring** is drawn just inside the card's edge, black with a white band, so it shows on the picture and on the card's colour alike. The card's hover looks show while the keyboard is on it too.
+- **Its focus ring** is drawn just inside the card's edge, black with a white band, so it shows on the picture and on the card's colour alike. The card's **Focus** › **The item** looks show while the keyboard is on it, as its hover looks do for the mouse ([Keyboard focus](hover.md#keyboard-focus)).
 - **Something that keeps its own click** above the link needs **Position** › Relative and a **Stack order** above it.
 - **It draws only over a placed card:** the card's **Position** is Relative (not Static) and the link's Absolute, as the presets ship. Otherwise the card draws without it.
 - A mouse can't select a linked card's texts, since the link lies over them.

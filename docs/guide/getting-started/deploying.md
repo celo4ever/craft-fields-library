@@ -95,7 +95,7 @@ A fix to a shipped preset reaches only the shipped presets you haven't changed. 
 
 For 1.12.0, whose carousel dots let a click through to what lies under them: in a Hero carousel preset you made from **Full screen**, the row covers the rotation control. Select the preset's **Dots** in the editor and set **Interactions › Pointer events** to **None**, then its **Dot target** to **Auto**.
 
-If your site translates the plugin's texts, add «Pause background video» and «Drag» to its `translations/<language>/fields-library.php`.
+If your site translates the plugin's texts, add «Pause background video», «Drag» and «View» to its `translations/<language>/fields-library.php`.
 
 An update can also need a line your templates don't have yet, such as the favicon's in the layout. To list what's missing without changing anything, run the `install/frontend` command with the `--dry-run` option:
 

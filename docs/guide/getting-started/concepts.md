@@ -38,7 +38,7 @@ The Nav and the Footer are *globals*, which every page shows. Their content is i
 - **Library · Header**: the nav's links and its call-to-action button;
 - **Library · Footer**: a short description, columns of links and more links, and, for the presets that show them, an image and a form with its title and text;
 - **Library · Company**: your logo, favicon, name, contact details and social links;
-- **Library · Popups**: the popups every page holds, and the cursor label shown over a carousel, while **Site-wide popups** is on in **Fields Library › Settings**.
+- **Library · Popups**: the popups every page holds, and the cursor label shown over a carousel or a card linked as a whole, while **Site-wide popups** is on in **Fields Library › Settings**.
 
 A header or footer imported from Figma is listed after them, under its design system's name, such as **Home · Nav**. You choose which header and footer every page shows in **Fields Library › Settings**, and [Configuration](../reference/configuration.md) describes that page.
 

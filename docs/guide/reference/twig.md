@@ -46,7 +46,7 @@ The `fl.siteGlobals` function returns the header and footer every page shows, as
 
 ### `fl.sitePopups()`
 
-The `fl.sitePopups` function prints what **Library · Popups** in **Globals** holds: the site-wide popups, each a section on a Popup preset, and the label a section on the **Cursor label** preset shows by the mouse over a carousel. It prints them while **Site-wide popups** is on in **Fields Library › Settings**, or `sitePopups` in `config/fields-library.php`, and nothing otherwise. A popup stays closed until a link to its anchor or its preset's trigger opens it. The starter's layout prints them after the footer, and a page template sets `sitePopups` to `false` to leave them out on its page, the cursor label with them:
+The `fl.sitePopups` function prints what **Library · Popups** in **Globals** holds: the site-wide popups, each a section on a Popup preset, and the label a section on the **Cursor label** preset shows by the mouse over a carousel or a card linked as a whole. It prints them while **Site-wide popups** is on in **Fields Library › Settings**, or `sitePopups` in `config/fields-library.php`, and nothing otherwise. A popup stays closed until a link to its anchor or its preset's trigger opens it. The starter's layout prints them after the footer, and a page template sets `sitePopups` to `false` to leave them out on its page, the cursor label with them:
 
 ```twig
 {% if sitePopups ?? true %}{{ fl.sitePopups() }}{% endif %}
