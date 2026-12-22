@@ -2,6 +2,16 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
+## 1.14.0-beta.1 — 2026-12-22
+
+A beta of 1.14.0, which carries a migration: try it on a copy of your site before production. An Entries card can be one link to its entry, and the cursor label can say «View» over it. After updating, run `presets/install`, so Portfolio Grid takes its linked tiles if you haven't edited it. A site that translates the plugin's texts adds «View».
+
+- **An Entries card can be one link to its entry.** A click anywhere on the card, its picture, its title or the space between, opens the entry, and a screen reader names the link by the card's title.
+  - Each card has a new element, **Card link** (**Featured card link** on the featured card): an empty link laid over the card, its focus ring drawn inside the card's edge in black with a white band.
+  - **Portfolio Grid** now ships with its tiles linked so. **Blog Cards** and **Featured + Grid** keep «Read more» and offer the link hidden.
+  - An Entries preset can give its **Card link** the cursor label **View**, which then shows by the mouse pointer over the card.
+  - The update's migration gives your Entries presets the link, hidden, so they draw as before. See [Link a card as a whole](../presets/editor.md#link-a-card-as-a-whole).
+
 ## 1.13.1 — 2026-12-21
 
 An imported button or link over a photo or a video draws its ring as the media ring there. `figma-verify` checks the pause button of every imported image. A video inside a list's item stops the import with a message, not a PHP error. A part that a changed design adds reaches the presets you edited. The dark Nav and the featured entry's button show their focus ring.
