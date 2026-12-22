@@ -1374,11 +1374,10 @@ test('a FAQ item drops its hover look once the pointer leaves, even with its que
 
 /**
  * @pre page is signed in to the CP.
- * @post The shipped Portfolio grid is shown. Returns its first two cards, a link added to the first card's title (its
- *       click does nothing), and a reader of a card's picture opacity once its transition is done. The shipped cards
- *       hold nothing the keyboard reaches (their button is hidden), so the link stands for a card's title link (the
- *       title lies over the card's lower part, so only a link in it takes a click there), and the second card is made
- *       focusable itself, as a card that is its own link is; the page changes, nothing is saved.
+ * @post The shipped Portfolio grid is shown. Returns its first two cards, the first card's card link (the link over
+ *       the whole card that Portfolio grid shows; every card link's click does nothing), and a reader of a card's
+ *       picture opacity once its transition is done. The card link is its card's last child, so the second card, made
+ *       focusable itself as a site may make a card, comes next in the Tab order; the page changes, nothing is saved.
  */
 async function portfolioCards(page: Page) {
   const grid = shipped().find((preset) => preset.component === 'entries' && preset.handle === 'portfolio-grid');
@@ -1386,13 +1385,11 @@ async function portfolioCards(page: Page) {
   await servePreviews(page, [grid!]);
   await page.goto(`${RENDER}entries/portfolio-grid`, { waitUntil: 'networkidle' });
   const cards = page.locator('[data-fl-node="item"]');
-  await cards.first().evaluate((card) => {
-    const link = card.ownerDocument.createElement('a');
-    link.href = '#';
-    link.textContent = 'Open';
-    link.setAttribute('data-h-focus', 'link');
-    link.addEventListener('click', (event) => event.preventDefault());
-    card.querySelector('[data-fl-node="title"]')!.append(link);
+  const link = cards.first().locator('[data-fl-card-link]');
+  await expect(link).toHaveCount(1);
+  await link.evaluate((el) => el.setAttribute('data-h-focus', 'link'));
+  await page.locator('[data-fl-card-link]').evaluateAll((links) => {
+    for (const el of links) el.addEventListener('click', (event) => event.preventDefault());
   });
   await cards.nth(1).evaluate((card) => card.setAttribute('tabindex', '0'));
   const opacity = async (card: number): Promise<string> => {
@@ -1400,7 +1397,7 @@ async function portfolioCards(page: Page) {
     await picture.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
     return picture.evaluate((el) => getComputedStyle(el).opacity);
   };
-  return { cards, link: cards.first().locator('[data-h-focus="link"]'), opacity };
+  return { cards, link, opacity };
 }
 
 test('a card takes its hover look while a link in it, or the card itself, has the keyboard focus (Item focus)', async ({ page, browserName }) => {
