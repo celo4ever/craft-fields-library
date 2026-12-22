@@ -2,7 +2,7 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
-## Unreleased
+## 1.14.1 - 2026-12-22
 
 ### Fixed
 - **An imported frame's background video and its pause button are hidden in a version where the content over the frame hides it whole.** A footer whose opaque panel fills it on phones showed the pause button over the panel there, for a video nobody could see. The video and its button are now hidden in such a version, where the video neither loads nor plays: under an opaque layer with square corners laid over the frame, or under the only layer in its parent's flow, which has no padding, stretched across the parent and filling it. Build an import again with `figma/plan` and `figma/build`, and install what the build lists. Only its presets change.

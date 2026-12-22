@@ -2,6 +2,17 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
+## 1.14.1 — 2026-12-22
+
+An imported frame's background video and its pause button are hidden in a version where the content over the frame hides it whole.
+
+After updating, rebuild each component you imported with a frame whose fill is an image under content that covers it (`figma/plan` and `figma/build`), and install what the build lists.
+
+- **An imported frame's background video and its pause button are hidden where the content over the frame hides it whole.** A footer whose opaque panel fills it on phones showed the pause button over the panel there, for a video nobody could see.
+  - In such a version, the video and its button are now hidden, and the video neither loads nor plays.
+  - The content hides the frame when an opaque layer with square corners covers it: laid over the frame, or as the only layer in the frame's flow, when the frame has no padding and the layer stretches across it and fills it.
+  - A component you imported before needs `figma/plan` and `figma/build` again, which change only its presets. The install skips a preset you edited: set **Visible on** under its **Background image** and **Pause control** yourself. See [Give older video controls the media ring](../figma/updating.md#give-older-video-controls-the-media-ring).
+
 ## 1.14.0 — 2026-12-22
 
 An Entries card can be one link to its entry, and the cursor label can say «View» over it. A video in an imported frame's background plays as a loop with a pause button, and each imported image in a list pauses its own video.
