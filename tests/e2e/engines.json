@@ -3,6 +3,7 @@
   "crossEngine": [
     { "file": "S-site.spec.ts", "why": "the site's pages laid out and run: no sideways scroll, no script error, the menu, FAQ, carousel and tabs" },
     { "file": "S-carousel-controls.spec.ts", "why": "every shipped carousel's controls by pointer, and its row of dots letting a click through" },
+    { "file": "S-card-link.spec.ts", "why": "a control raised above a card linked as a whole: its click, the keyboard and the card's looks" },
     { "file": "S-popup.spec.ts", "why": "popups as native dialogs: focus, Escape, a click outside, their triggers" },
     { "file": "S-tabs.spec.ts", "why": "the tabs and accordion patterns, and a width change between them" },
     { "file": "S-toc.spec.ts", "why": "the table of contents marking the Section in view as the page scrolls" },
