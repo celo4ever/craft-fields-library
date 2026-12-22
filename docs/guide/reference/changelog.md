@@ -2,15 +2,28 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
-## 1.14.0-beta.1 — 2026-12-22
+## 1.14.0 — 2026-12-22
 
-A beta of 1.14.0, which carries a migration: try it on a copy of your site before production. An Entries card can be one link to its entry, and the cursor label can say «View» over it. After updating, run `presets/install`, so Portfolio Grid takes its linked tiles if you haven't edited it. A site that translates the plugin's texts adds «View».
+An Entries card can be one link to its entry, and the cursor label can say «View» over it. A video in an imported frame's background plays as a loop with a pause button, and each imported image in a list pauses its own video.
+
+1.14.0 is the first version since 1.0.0 that changes the plugin's schema, from 2.27.0 to 2.28.0, so prepare the update ([After updating the plugin](../getting-started/deploying.md#after-updating-the-plugin)):
+- Before you update, `php craft project-config/diff` must report nothing. Apply or write what it lists first.
+- Set the plugin's licence key as an environment variable, so a key Craft fetches during `craft up` goes into `.env` and not into Project Config.
+- If `craft up` stops because Fields Library «is installed with schema version of 2.28.0 while 2.27.0 was expected», run `php craft project-config/write`, then `php craft up`.
+
+After updating, run `presets/install`, so Portfolio Grid takes its linked tiles if you haven't edited it. Then rebuild each component you imported with a frame whose fill is an image, or with images in a list (`figma/plan` and `figma/build`). A site that translates the plugin's texts adds «View».
 
 - **An Entries card can be one link to its entry.** A click anywhere on the card, its picture, its title or the space between, opens the entry, and a screen reader names the link by the card's title.
   - Each card has a new element, **Card link** (**Featured card link** on the featured card): an empty link laid over the card, its focus ring drawn inside the card's edge in black with a white band.
   - **Portfolio Grid** now ships with its tiles linked so. **Blog Cards** and **Featured + Grid** keep «Read more» and offer the link hidden.
   - An Entries preset can give its **Card link** the cursor label **View**, which then shows by the mouse pointer over the card.
   - The update's migration gives your Entries presets the link, hidden, so they draw as before. See [Link a card as a whole](../presets/editor.md#link-a-card-as-a-whole).
+- **A video in an imported frame's background plays as a loop behind its content.** A frame whose fill is an image takes a video there too, which played as a player under the frame's content, where no click reached it.
+  - It now plays as a silent loop, with a pause button above the content at the frame's bottom right, or at its bottom left where the frame holds a picture or a video of its own.
+  - A frame laid under the content after it has its button beside that content, so nothing covers it.
+  - `figma-verify` puts a video in each frame's background on the page where it checks the pause buttons' rings.
+  - A component you imported before needs `figma/plan` and `figma/build` again, and a preset of it you edited needs a look for the pause button. See [Give older video controls the media ring](../figma/updating.md#give-older-video-controls-the-media-ring).
+- **Each imported image in a list pauses its own video.** Every item gave its video the same id, so each item's pause button paused the first item's video. Each item's video now has an id of its own. A component you imported before needs `figma/plan` and `figma/build` again, which change only its template.
 
 ## 1.13.1 — 2026-12-21
 
