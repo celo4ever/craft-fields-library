@@ -60,7 +60,7 @@ final class Placement
                     self::offCentre($node, $bp, $place, $issues);
                 }
                 $spans = $node['role'] === 'image' && is_array($place) ? self::stretchedImage($node, $bp, $place, $sides, $issues) : [];
-                if (array_intersect_key($sides, array_flip(['top', 'right', 'bottom', 'left'])) === ['top' => '0', 'right' => '0', 'bottom' => '0', 'left' => '0']) {
+                if (self::covers($sides)) {
                     // It covers its parent: one inset, and an image keeps its own size between its insets.
                     $set($bp, 'insetAll', '0', 'layout.covers', $place);
                     if ($node['role'] === 'image') {
@@ -105,6 +105,41 @@ final class Placement
                 if (($fill['type'] ?? null) === 'image') {
                     return true;
                 }
+            }
+        }
+
+        return false;
+    }
+
+    // Pre:  $node is a structure node; $byId every node by id
+    // Post: returns whether it is a layer under its parent's content: placed in every version it exists in, covering
+    //       its parent there, no list, and followed by siblings, which paint above it and the stacking context its
+    //       media gives it (of())
+    public static function layer(array $node, array $byId): bool
+    {
+        $parent = $node['parent'] === null ? null : ($byId[$node['parent']] ?? null);
+        if ($parent === null || !is_array($node['position'] ?? null) || is_array($node['list'] ?? null) || end($parent['children']) === $node['id']) {
+            return false;
+        }
+        foreach ($node['size'] as $bp => $size) {
+            $place = $node['position'][$bp] ?? null;
+            if (!is_array($place) || !self::covers(self::sides($place, $size['box']))) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // Pre:  $ids are structure node ids; $byId every node by id
+    // Post: returns whether one of them, or a node inside one, draws media a loop may play in with a pause control of
+    //       its own: an image (its field takes a video), a video slot or a box with background media
+    public static function holdsMedia(array $ids, array $byId): bool
+    {
+        foreach ($ids as $id) {
+            $node = $byId[$id];
+            if ($node['role'] === 'image' || isset($node['video']) || self::hasMedia($node) || self::holdsMedia($node['children'], $byId)) {
+                return true;
             }
         }
 
@@ -195,6 +230,13 @@ final class Placement
         }
 
         return $spans;
+    }
+
+    // Pre:  $sides are sides() of a placement
+    // Post: returns whether they cover the parent: every inset 0
+    private static function covers(array $sides): bool
+    {
+        return array_intersect_key($sides, array_flip(['top', 'right', 'bottom', 'left'])) === ['top' => '0', 'right' => '0', 'bottom' => '0', 'left' => '0'];
     }
 
     // Pre:  $position is a structure position {h, v, inset [t, r, b, l], fill}; $box the node's box

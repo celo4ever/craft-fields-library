@@ -192,9 +192,10 @@ final class Keyboard
         $media = [];
         foreach (array_keys($focusable) as $id) {
             $id = (string) $id;
+            // Up the name, not the parent: a layer's pause control sits in the layer's parent (Translator::background()).
             $owner = $id;
-            while (!isset($byId[$owner]) && $parent($owner) !== null) {
-                $owner = (string) $parent($owner);
+            while (!isset($byId[$owner]) && str_contains($owner, '.')) {
+                $owner = substr($owner, 0, (int) strrpos($owner, '.'));
             }
             $part = $owner !== $id && (isset($byId[$owner]['video']) || ($byId[$owner]['role'] ?? null) === 'image' || (isset($byId[$owner]) && Placement::hasMedia($byId[$owner])));
             if (($byId[$id]['role'] ?? null) !== 'button' && (isset($byId[$id]['play']) || $part)) {

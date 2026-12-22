@@ -553,6 +553,15 @@ final class PackageBuilder
             }
         };
         $kinds($content['props']);
+        // A layer's background loop has its pause control in the layer's parent, beside the content drawn over the
+        // layer (Translator::background()): the layer draws its video alone, the parent the control after its content.
+        foreach ($byId as $id => $node) {
+            $pause = $styles['nodes']["{$id}.background.pause"]['parent'] ?? $id;
+            if (isset($node['background']) && !isset($node['video']) && $pause !== $id && isset($byId[$pause])) {
+                $byId[$id]['pauseApart'] = true;
+                $byId[$pause]['pauses'][] = (string) $id;
+            }
+        }
         // A play control's layers render inside its <button>, as phrasing content (spans).
         $inPlay = static function (string $id) use (&$inPlay, &$byId): void {
             foreach ($byId[$id]['children'] as $child) {
@@ -853,13 +862,14 @@ final class PackageBuilder
             // The background media (J6): an image or a video covering the box behind the content, decorative, drawn by
             // the video fragment as the library's block background is: an image through the image fragment, a video
             // as a loop whose pause control is the box's child beside the layer, above the content in the box's
-            // stacking context; each item's video an id of its own. A video slot's video (C17), a layer under its
+            // stacking context, or, for a layer under its parent's content, the parent's, after that content (template());
+            // each item's video an id of its own. A video slot's video (C17), a layer under its
             // play control, played as its «Plays as» says, first in the box and so under its content without a
             // stacking context of its own (placement()).
             // Each is a node of its own whose values Translate gives (Translator::background(), video()).
             array_unshift($inner, $pad . "\t" . (isset($node['video'])
                 ? self::videoInclude($node, $scope, "id: '{$node['id']}.video', name: '" . self::videoKey($node) . "'", 'layer: true, dims: false')
-                : "{% include '_fl/_fragments/video.twig' with {c: c, fl: fl, meta: meta, id: '{$node['id']}.background', name: " . self::itemId("{$node['id']}-background", $scope) . ", video: {$scope}.{$node['background']['key']}, mode: 'loop', layer: true, decorative: true, dims: false} only %}"));
+                : self::backgroundInclude($node, $scope, ($node['pauseApart'] ?? false) ? 'video' : null)));
         }
         if (isset($node['form'])) {
             // The form placed after the import (Modeler::formSlot()); the fragment guards its node's visibility.
@@ -869,6 +879,11 @@ final class PackageBuilder
             } else {
                 $inner[] = $include;
             }
+        }
+        foreach ($node['pauses'] ?? [] as $layer) {
+            // A layer's loop control, after the content that paints over the layer, under the layer's own conditions.
+            $when = ["c.visible('{$layer}')", ...(isset($byId[$layer]['switch']) ? ["{$scope}.{$byId[$layer]['switch']}"] : [])];
+            $inner[] = "{$pad}\t{% if " . implode(' and ', $when) . ' %}' . self::backgroundInclude($byId[$layer], $scope, 'pause') . '{% endif %}';
         }
 
         $start = "<{$open} {{ {$attrs} }}>";
@@ -937,6 +952,15 @@ final class PackageBuilder
     }
 
 
+
+    // Pre:  $node is a box with background media and no video slot, its 'background' set by template(); $scope as
+    //       markup(); $part the video fragment's part to draw ('video', 'pause'), or null for both
+    // Post: returns the video fragment's include that draws its background (J6): decorative, a loop, its id its node
+    //       id's, each list item's its own (itemId())
+    private static function backgroundInclude(array $node, string $scope, ?string $part): string
+    {
+        return "{% include '_fl/_fragments/video.twig' with {c: c, fl: fl, meta: meta, id: '{$node['id']}.background', name: " . self::itemId("{$node['id']}-background", $scope) . ", video: {$scope}.{$node['background']['key']}, mode: 'loop', layer: true, decorative: true, dims: false" . ($part === null ? '' : ", part: '{$part}'") . '} only %}';
+    }
 
     // Pre:  $structure is a figma-structure@1 document
     // Post: returns its presets' options: a nav (isNav()) takes the defaults of SCROLL_OPTIONS; [] otherwise
