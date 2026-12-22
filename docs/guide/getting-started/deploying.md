@@ -77,7 +77,32 @@ Turn off the `allowAdminChanges` setting in production, as Craft recommends. The
 
 ## After updating the plugin
 
-An update can bring new presets, improve the ones the plugin ships, and change how presets are stored. In development, apply the update first, then add its presets:
+An update can bring new presets, improve the ones the plugin ships, and change how presets are stored.
+
+Before you update, check that Project Config has nothing pending: `php craft project-config/diff` must report no changes. If it lists some, bring them in first: `php craft up` applies the changes in your files, and `php craft project-config/write` saves to the files the changes made in the database. An update that raises the plugin's schema version, as 1.14.0 does, can't apply Project Config files written for the version before it, so a change left pending stops `craft up` halfway.
+
+Set the plugin's licence key as an environment variable too. In **Settings › Plugins › Fields Library**, write a variable such as `$FIELDS_LIBRARY_LICENSE_KEY`, and define it in `.env`, empty if you have no key yet.
+- **Why it matters:** `craft up` first asks Craft's licensing service about your licences. A site that has never done so, such as one installed from the command line whose Control Panel nobody has opened, gets its key then. Craft stores that key in Project Config, which leaves a change pending in the middle of the update.
+- **With the variable defined,** Craft writes the key into `.env` instead. It also keeps the key out of your repository.
+
+If `craft up` still stops with this message, a change was pending:
+
+```
+Your project config files were created for different versions of Craft and/or plugins than what's currently installed.
+
+Fields Library is installed with schema version of 2.28.0 while 2.27.0 was expected.
+```
+
+Craft's advice to run `composer install` doesn't help here. When the pending change is the licence key Craft just fetched, save the database's Project Config to the files, then run the update again:
+
+```bash
+php craft project-config/write
+php craft up
+```
+
+The `project-config/write` command replaces the files with what the database holds. If your files held changes the database didn't, it drops them, which is why the diff comes before the update.
+
+In development, apply the update first, then add its presets:
 
 ```bash
 php craft up
