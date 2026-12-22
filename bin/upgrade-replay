@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The upgrade replay (docs/internal/records/UPGRADES.md): a site's database from an older plugin schema, upgraded by today's plugin.
-# It snapshots the site, imports <dump>, writes config/project from that database (project-config/write, so the YAML
-# is exactly what that database stored) and, with --site, puts the site's own files of that commit on disk (its
+# It snapshots the site, imports <dump>, runs Craft's licence check on it (a key Craft's API issues lands in that
+# database), writes config/project from that database (project-config/write, so the YAML is exactly what that database
+# stored) and, with --site, puts the site's own files of that commit on disk (its
 # packages and Brand files, templates, migrations and generated CSS: a plugin upgrade leaves them as they were). Then
 # it runs `craft up`, checks what came out, runs the upgrade commands a site runs after it (the keyboard looks', each
 # with --dry-run, then for real, then dry once more) and restores the site whatever happens: its snapshot, then those
@@ -70,6 +71,16 @@ restore() {
 trap restore EXIT
 
 ddev import-db --file="$dump" >/dev/null 2>&1 || { echo "Could not import $dump." >&2; exit 70; }
+# A dump that stores no licence key for a plugin gets one from Craft's API at its first licence check, which `craft up`
+# makes before it looks for pending Project Config: the YAML written below from the database would then lag it, and
+# `craft up` would apply that YAML instead of writing it, which Craft refuses once a migration raised the plugin's
+# schema. Craft's own update check, run first, puts that key in the database, as on a site whose CP checked its licences.
+# Only each key's hash is read, so no key reaches the output or the record.
+licence_keys() { sql "select concat(path, ' ', md5(value)) from projectconfig where path like 'plugins.%.licenseKey'" | sort; }
+keys_before="$(licence_keys)"
+ddev craft update/info --interactive=0 >/dev/null 2>&1 || { echo "Could not run Craft's licence check (craft update/info)." >&2; exit 70; }
+licence_set="$(comm -13 <(printf '%s\n' "$keys_before") <(licence_keys) | sed -n 's/^plugins\.\([^ ]*\)\.licenseKey .*/\1/p' | tr '\n' ' ')"
+echo "synced: $(wc -w <<<"$licence_set" | tr -d ' ') licence key(s) set before the upgrade${licence_set:+: ${licence_set% }}"
 rm -rf config/project && mkdir config/project
 if [ -n "$commit" ]; then
   rm -rf "${own[@]}"
@@ -154,7 +165,7 @@ upgrade_seconds=$(( $(date +%s) - upgrade_started ))
 # The plugin the replay ran, which bin/release holds to the candidate.
 plugin_sha="$(git -C "$plugin" rev-parse HEAD)"
 plugin_dirty="$(git -C "$plugin" status --porcelain --untracked-files=no)"
-export plugin_sha plugin_dirty declared html name="$(basename "$dump" .sql.gz)" commit from to craft_from craft_to up_exit seconds missing diff_out css_exit css_out plan_exit plan_out presets_exit presets_out pages up_out
+export plugin_sha plugin_dirty licence_set declared html name="$(basename "$dump" .sql.gz)" commit from to craft_from craft_to up_exit seconds missing diff_out css_exit css_out plan_exit plan_out presets_exit presets_out pages up_out
 export commands upgrade_exits again_exits upgraded pages_upgraded rings_out rings_exit upgrade_seconds
 python3 - "$report" <<'PY'
 import glob, json, os, re, sys
@@ -270,7 +281,7 @@ checks = {
     'pages render after the upgrade commands': all(part.endswith('=ok') for part in e['pages_upgraded'].split()),
 }
 report = {
-    'dump': e['name'], 'site': e['commit'] or None, 'plugin': e['plugin_sha'], 'pluginDirty': e['plugin_dirty'] != '', 'from': e['from'], 'to': e['to'], 'craft': [e['craft_from'], e['craft_to']], 'upSeconds': int(e['seconds']),
+    'dump': e['name'], 'site': e['commit'] or None, 'plugin': e['plugin_sha'], 'pluginDirty': e['plugin_dirty'] != '', 'from': e['from'], 'to': e['to'], 'craft': [e['craft_from'], e['craft_to']], 'licenceKeysSet': e['licence_set'].split(), 'upSeconds': int(e['seconds']),
     'checks': checks, 'ok': all(checks.values()),
     'missingMigrations': e['missing'].split(), 'pages': dict(part.split('=', 1) for part in e['pages'].split()), 'badLinks': bad_links,
     'up': tail(e['up_out']), 'diff': tail(e['diff_out'], 4), 'css': tail(e['css_out'], 4), 'plan': tail(e['plan_out'], 4), 'presets': tail(e['presets_out'], 6),
