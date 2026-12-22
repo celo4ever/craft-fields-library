@@ -81,6 +81,15 @@ read -r site_pin notes_pin fixtures_pin <<<"$pins"
 if [ "$(git -C "$site_root" rev-parse HEAD 2>/dev/null)" != "$site_pin" ]; then
   echo "The fixture site is not at the commit tests/e2e/fixture.json pins: git -C $site_root checkout --detach $site_pin" >&2; exit 65
 fi
+# The reset installs from the pinned commit's Project Config, which Craft refuses for a plugin of another schema: a
+# migration that raises it moves the site pin to a commit whose config/project that migration upgraded (README, «The
+# fixture's three checkouts»). Read from the pin, not the tree, which holds the seed's changes.
+plugin_schema="$(sed -n "s/.*public string \$schemaVersion = '\([^']*\)';.*/\1/p" "$plugin/src/BaseFields.php" 2>/dev/null)"
+site_schema="$(git -C "$site_root" show "$site_pin:config/project/project.yaml" 2>/dev/null \
+  | awk '/^plugins:/ { p = 1; next } p && /^[^ ]/ { p = 0 } p && /^  fields-library:/ { f = 1; next } f && /^  [^ ]/ { f = 0 } f && /^    schemaVersion:/ { gsub(/["\047]/, "", $2); print $2; exit }')"
+if [ -z "$plugin_schema" ] || [ "$plugin_schema" != "$site_schema" ]; then
+  echo "The fixture site's pinned Project Config expects Fields Library schema ${site_schema:-none}, the candidate's is ${plugin_schema:-none}: a fresh install refuses it. Pin a site commit whose config/project the candidate's migrations upgraded (tests/e2e/README.md, «The fixture's three checkouts»)." >&2; exit 65
+fi
 notes="$fixture/docs/internal"
 if git -C "$notes" cat-file -e "$notes_pin^{commit}" 2>/dev/null && [ "$(git -C "$notes" rev-parse "$notes_pin:fixtures" 2>/dev/null)" != "$fixtures_pin" ]; then
   echo "tests/e2e/fixture.json's notes commit $notes_pin does not hold the fixtures tree it declares." >&2; exit 65
