@@ -2,18 +2,16 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
-## Unreleased
+## 1.14.0 - 2026-12-22
 
 **Before updating to 1.14.0, apply what Project Config has pending.** 1.14.0 is the first version since 1.0.0 that raises the plugin's schema version, from 2.27.0 to 2.28.0. Craft refuses to apply Project Config files written for an older schema, so `php craft project-config/diff` must report nothing before you update. Set the plugin's licence key as an environment variable as well, so a key Craft fetches during `craft up` goes into `.env` and leaves Project Config as it was. If `craft up` stops because Fields Library «is installed with schema version of 2.28.0 while 2.27.0 was expected», run `php craft project-config/write`, then `php craft up` ([After updating the plugin](docs/guide/getting-started/deploying.md#after-updating-the-plugin)).
+
+### Added
+- **An Entries card can be one link to its entry.** A click anywhere on the card, its picture, its title or the space between, opens the entry, and a screen reader names that link by the card's title. Each card has a new element, **Card link** (**Featured card link** on the featured card): an empty link laid over the card, its focus ring drawn inside the card's edge in black with a white band. **Portfolio Grid** now ships with its tiles linked so; **Blog Cards** and **Featured + Grid** keep «Read more» and offer the link hidden. An Entries preset can also give its **Card link** the cursor label **View**, which then shows by the mouse pointer over the card. Updating runs a migration that gives your Entries presets the link, hidden, so they draw as before; run `presets/install` after updating to bring Portfolio Grid's shown link to a preset you haven't edited ([Link a card as a whole](docs/guide/presets/editor.md#link-a-card-as-a-whole)).
 
 ### Fixed
 - **A video in an imported frame's background plays as a loop behind its content, with a pause button.** A frame whose fill is an image keeps it as its background, and that field takes a video too, but a video there played as a player with the browser's controls, under the frame's content, where no click reached it and with no pause button. It now plays as a silent loop, as a block's background video does, with a pause button above its content, which has the media ring: at the frame's bottom right, or its bottom left where the frame holds a picture or a video of its own, whose button has the bottom right. A frame laid under the content after it has its button beside that content, so nothing covers it. `figma-verify` puts a video in each frame background too, on the page where it checks the pause buttons' rings. A frame whose background is an image renders as before. An import built before this version needs `figma/plan` and `figma/build` again; a preset of it you edited needs a look for the pause button ([Give older video controls the media ring](docs/guide/figma/updating.md#give-older-video-controls-the-media-ring)).
 - **Each imported image in a list pauses its own video.** An image you import can hold a video, but every item of a list gave its video the same id, so each item's pause button paused the first item's video. Each item's video now has an id of its own. An import built before this version needs `figma/plan` and `figma/build` again, which change only its template.
-
-## 1.14.0-beta.1 - 2026-12-22
-
-### Added
-- **An Entries card can be one link to its entry.** A click anywhere on the card, its picture, its title or the space between, opens the entry, and a screen reader names that link by the card's title. Each card has a new element, **Card link** (**Featured card link** on the featured card): an empty link laid over the card, its focus ring drawn inside the card's edge in black with a white band. **Portfolio Grid** now ships with its tiles linked so; **Blog Cards** and **Featured + Grid** keep «Read more» and offer the link hidden. An Entries preset can also give its **Card link** the cursor label **View**, which then shows by the mouse pointer over the card. Updating runs a migration that gives your Entries presets the link, hidden, so they draw as before; run `presets/install` after updating to bring Portfolio Grid's shown link to a preset you haven't edited ([Link a card as a whole](docs/guide/presets/editor.md#link-a-card-as-a-whole)).
 
 ## 1.13.1 - 2026-12-21
 
