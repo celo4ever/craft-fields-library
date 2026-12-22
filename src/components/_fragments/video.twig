@@ -9,7 +9,8 @@
     ('player' or 'loop', the block's «Plays as» or the design's; anything else is 'player'), control (true: the
     design draws the play control a player starts with, outside this fragment), label (the video's accessible name),
     decorative (true: hidden from assistive technology, unnamed, as a block's background video), dims (as the image
-    fragment's). Every element's look is its node's: the video {id}, a loop's pause control {id}.pause and its icons
+    fragment's), part ('video': everything but a loop's pause control, which the template draws elsewhere with
+    'pause': that control alone, and nothing else in any case; by default both). Every element's look is its node's: the video {id}, a loop's pause control {id}.pause and its icons
     ({id}.pauseIcon, {id}.resumeIcon), an embed's poster {id}.still, play control {id}.play and its icon {id}.playIcon,
     and the provider's player {id}.frame.
 
@@ -58,6 +59,7 @@
 {%- set decorative = decorative ?? false -%}
 {%- set label = decorative ? '' : label ?? '' -%}
 {%- set layer = layer ?? false -%}
+{%- set part = part ?? null -%}
 {%- set domId = meta ?? null ? 'fl-' ~ meta.component ~ '-' ~ meta.blockId ~ '-' ~ (name ?? id ?? '')|replace({'.': '-'}) : null -%}
 {%- if video and video.url and video.isVideo() -%}
 {%- set still = poster and poster.url ? poster : null -%}
@@ -67,19 +69,22 @@
 {%- set common = {id: domId, width: withDims ? sized.width : null, height: withDims ? sized.height : null, playsinline: true, aria: {label: label != '' ? label : null, hidden: decorative ? 'true' : null}} -%}
 {%- set eager = fl.imageLoading(c ?? null, id, false).loading is null -%}
 {%- set ladder = not eager and still ? {'fl-video-poster': still.srcset() ?? still.src(), 'fl-video-ratio': still.width and still.height ? (still.width / still.height)|round(4) : null} : {} -%}
-{%- if mode == 'player' -%}
+{%- if mode == 'player' and part != 'pause' -%}
 <video {{ fl.attrs(c ?? null, id, {data: {'fl-video': 'player', 'fl-video-layer': layer ? true : null, 'fl-video-sources': sources} + ladder} + common + {src: video.url, poster: eager and still ? still.src() : null, controls: true, preload: 'none'}) }}>
 {%- if captions ?? null and captions.url -%}<track kind="captions" src="{{ captions.url }}" label="{{ 'Captions'|t('fields-library') }}" default>{%- endif -%}
 </video>
-{%- else -%}
+{%- elseif mode == 'loop' -%}
 {%- set pauseNode = id ~ '.pause' -%}
+{%- if part != 'pause' -%}
 <video {{ fl.attrs(c, id, {data: {'fl-video': 'loop', 'fl-video-src': video.url, 'fl-video-sources': sources, 'fl-video-poster': still ? (still.srcset() ?? still.src()) : null, 'fl-video-ratio': still and still.width and still.height ? (still.width / still.height)|round(4) : null}} + common + {poster: eager and still ? still.src() : null, muted: true, loop: true, preload: 'none', tabindex: '-1'}) }}></video>
+{% endif %}{% if part != 'video' -%}
 <button {{ fl.attrs(c, pauseNode, {type: 'button', data: {'fl-video-pause': true}, aria: {controls: domId, pressed: 'false', label: decorative ? 'Pause background video'|t('fields-library') : 'Pause video'|t('fields-library')}, hidden: true}) }}>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" {{ fl.attrs(c, pauseNode ~ 'Icon', {'aria-hidden': 'true'}) }}><path d="M4 2h3v12H4zM9 2h3v12H9z"/></svg>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" {{ fl.attrs(c, id ~ '.resumeIcon', {'aria-hidden': 'true'}) }}><path d="M4 2.5v11l9-5.5z"/></svg>
 </button>
 {%- endif -%}
-{%- elseif link -%}
+{%- endif -%}
+{%- elseif link and part != 'pause' -%}
 {%- set still = poster and poster.url ? poster : (video and video.url ? video : null) -%}
 {%- set stillNode = has and c.has(id ~ '.still') ? id ~ '.still' : null -%}
 {%- set playNode = has and c.has(id ~ '.play') ? id ~ '.play' : null -%}
@@ -98,6 +103,6 @@
 {#- The provider's player, which the runtime puts in the slot when a visitor plays it (HOOKS.md §video). -#}
 <template data-fl-video-frame><iframe {{ fl.attrs(c ?? null, frameNode) }}></iframe></template>
 </div>
-{%- else -%}
+{%- elseif part != 'pause' -%}
 {%- include '_fl/_fragments/image.twig' with {c: c ?? null, fl: fl, meta: meta ?? null, id: id, asset: poster ?? video, alt: label, dims: dims ?? true} only -%}
 {%- endif -%}

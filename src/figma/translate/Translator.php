@@ -213,7 +213,7 @@ final class Translator
         $out = [];
         foreach ($structure['nodes'] as $node) {
             $out[$node['id']] = $this->node($node, $node['parent'] === null ? null : $byId[$node['parent']], $byId, $breakpoints);
-            $out += self::lists($node) + self::drawings($node, $breakpoints) + self::video($node) + self::background($node);
+            $out += self::lists($node) + self::drawings($node, $breakpoints) + self::video($node) + self::background($node, $byId);
             if ($node['role'] === 'image') {
                 // Its field takes a video too (fl_image_video): the image fragment's video nodes (P15) take a loop's
                 // looks, the video at the image's own fit, the box placing its pause control.
@@ -284,15 +284,19 @@ final class Translator
         ];
     }
 
-    // Pre:  $node is a structure node
+    // Pre:  $node is a structure node; $byId every node by id
     // Post: returns, for a box with a background image and no video slot (J6), the nodes the video fragment draws it
     //       with (P15), as the library's block background: '<id>.background', the layer, which covers the box behind
     //       its content at the image's fit, inside the box's own stacking context, follows the box's corners (Figma
     //       paints a frame's own fill inside its radius, clip or not), lets clicks through, and takes the image fill's
     //       opacity in its widest version that has one, as Figma paints the image over the box's other fills; and,
     //       since its field takes a video too (fl_image_video), which plays there as a loop, the loop's pause control
-    //       and its icons (pauseParts()). [] for any other node
-    private static function background(array $node): array
+    //       and its icons (pauseParts()). The control sits by the content the box shows the loop under: the box's own,
+    //       or, for a box that is a layer under its parent's content (Placement::layer()), its later siblings', in the
+    //       parent beside them, since they paint over the layer and anything inside it. It takes the bottom-left
+    //       corner where that content holds media of its own (Placement::holdsMedia()), whose loop's control has the
+    //       bottom-right. [] for any other node
+    private static function background(array $node, array $byId): array
     {
         if (isset($node['video']) || !Placement::hasMedia($node)) {
             return [];
@@ -300,24 +304,32 @@ final class Translator
         [$fit, $opacity, $alpha] = self::imageFill($node);
         $style = ['position' => 'absolute', 'insetAll' => '0', 'zIndex' => '-10', 'imageWidth' => 'full', 'imageHeight' => 'full', 'borderRadius' => 'inherit', 'objectFit' => $fit, 'pointerEvents' => 'none'] + ($opacity === null ? [] : ['opacity' => $opacity]);
         $layer = "{$node['id']}.background";
+        $box = $node['id'];
+        $content = $node['children'];
+        if (Placement::layer($node, $byId)) {
+            $box = (string) $node['parent'];
+            $siblings = $byId[$box]['children'];
+            $content = array_slice($siblings, (int) array_search($node['id'], $siblings, true) + 1);
+        }
 
         return [$layer => [
             'parent' => $node['id'], 'tag' => 'img', 'label' => 'Background image', 'profile' => 'tag:img', 'style' => $style, 'ref' => null, 'controls' => [],
             'decisions' => [['breakpoint' => null, 'group' => 'objectFit', 'value' => $fit, 'rule' => 'media.background', 'figma' => $alpha, 'measure' => null, 'delta' => null]],
-        ]] + self::pauseParts($node['id'], $layer, 'media.background');
+        ]] + self::pauseParts($box, $layer, 'media.background', Placement::holdsMedia($content, $byId) ? 'left' : 'right');
     }
 
-    // Pre:  $box is the node a loop plays in; $layer the video's node; $rule the decision rule they come from
-    // Post: returns the nodes of the loop's pause control the video fragment draws beside $layer, in $box (P15):
-    //       '<layer>.pause', dark and round at the box's bottom-right corner, above the box's content, and its icons
+    // Pre:  $box is the node the loop's control sits in; $layer the video's node; $rule the decision rule they come
+    //       from; $corner the side of the box's bottom the control takes: 'right' or 'left'
+    // Post: returns the nodes of the loop's pause control the video fragment draws for $layer, in $box (P15):
+    //       '<layer>.pause', dark and round at the box's bottom $corner, above the box's content, and its icons
     //       ('.pauseIcon', '.resumeIcon'), which show by the mark of a paused control
-    private static function pauseParts(string $box, string $layer, string $rule): array
+    private static function pauseParts(string $box, string $layer, string $rule, string $corner = 'right'): array
     {
         $part = self::part($rule);
         $icon = ['size' => '4', 'svgFill' => 'current'];
 
         return [
-            "{$layer}.pause" => $part($box, 'Pause control', 'button', 'button', ['position' => 'absolute', 'bottom' => '3', 'right' => '3', 'zIndex' => '10', 'imageWidth' => '10', 'imageHeight' => '10'] + self::ROUND_CONTROL),
+            "{$layer}.pause" => $part($box, 'Pause control', 'button', 'button', ['position' => 'absolute', 'bottom' => '3', $corner => '3', 'zIndex' => '10', 'imageWidth' => '10', 'imageHeight' => '10'] + self::ROUND_CONTROL),
             "{$layer}.pauseIcon" => $part("{$layer}.pause", 'Pause icon', 'svg', 'tag:span', $icon + ['containerDisplay' => ['inPaused' => 'none']]),
             "{$layer}.resumeIcon" => $part("{$layer}.pause", 'Play icon', 'svg', 'tag:span', $icon + ['containerDisplay' => ['base' => 'none', 'inPaused' => 'block']]),
         ];
