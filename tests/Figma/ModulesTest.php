@@ -1951,6 +1951,65 @@ describe('background media (J6)', function () use ($text) {
             ->and($control->getAttribute('aria-label'))->toBe('Pause background video')
             ->and($control->getAttribute('aria-controls'))->toBe($video->getAttribute('id'));
     });
+
+    it('puts the pause control of a background layer\'s loop in the layer\'s parent, after the content drawn over the layer (J6)', function () use ($text) {
+        $image = ['type' => 'IMAGE', 'imageRef' => 'r1', 'scaleMode' => 'FILL'];
+        $black = ['type' => 'SOLID', 'color' => ['r' => 0, 'g' => 0, 'b' => 0, 'a' => 1]];
+        // A footer's backdrop covers it, and its opaque panel is drawn over the backdrop and the stacking context the
+        // backdrop's media gives it.
+        $root = fl_fg_node('COMPONENT', 'Footer', ['layoutMode' => 'VERTICAL'], [
+            fl_fg_node('FRAME', 'Backdrop', ['fills' => [$image], 'layoutPositioning' => 'ABSOLUTE', 'constraints' => ['horizontal' => 'LEFT_RIGHT', 'vertical' => 'TOP_BOTTOM']], [], [0, 0, 640, 360]),
+            fl_fg_node('FRAME', 'Panel', ['layoutMode' => 'VERTICAL', 'fills' => [$black]], [$text('Title', 'Hello', 40)], [0, 0, 640, 360]),
+        ], [0, 0, 640, 360]);
+        $snapshot = fl_fg_snap($root);
+        $snapshot['fills'] = ['r1' => 'fills/r1.png'];
+        $structure = (new Interpreter())->interpret($snapshot, 'footer', 'Footer');
+        $styles = fl_fg_translator()->translate($structure);
+        $files = PackageBuilder::build($structure, $styles, (new Modeler())->model($structure), 'x', ['backdrop' => ['ext' => 'png', 'bytes' => '']]);
+        $library = new ComponentLibrary(fl_fg_figma_registry(), [fl_fg_write_package('footer', $files)]);
+        $root = $structure['root'];
+        $pause = $styles['nodes']['backdrop.background.pause'];
+
+        // The control sits in the footer beside the panel, at the footer's corner, the panel holding no media; it keeps
+        // the media ring of its loop's box.
+        expect($pause['parent'])->toBe($root)
+            ->and($pause['style'])->toMatchArray(['position' => 'absolute', 'bottom' => '3', 'right' => '3', 'zIndex' => '10'])
+            ->and($styles['nodes']['backdrop.background']['parent'])->toBe('backdrop')
+            ->and($library->get('footer')->node('default', 'backdrop.background.pause')['initial']['focusRing'] ?? null)->toBe('media')
+            ->and($library->validate('footer', 'default', json_decode($files['presets/default.json'], true, 512, JSON_THROW_ON_ERROR)['settings'])->errors())->toBe([]);
+
+        $dom = fl_rd_dom(fl_fg_preview('footer', $files, [SampleAssets::uid('footer', 'backdrop') => AssetView::fromElement(new FakeAsset('/uploads/loop.mp4', null, null, 1920, 1080, 'video', 'video/mp4'))]));
+        $video = $dom->query('//*[@data-fl-node="backdrop"]/video')->item(0);
+        $children = iterator_to_array($dom->query("//*[@data-fl-node=\"{$root}\"]/*"));
+        $last = end($children);
+
+        // The backdrop draws its video alone; the footer draws the control last, after the panel, so it paints above.
+        expect($video?->getAttribute('data-fl-video'))->toBe('loop')
+            ->and($dom->query('//*[@data-fl-node="backdrop"]//button')->length)->toBe(0)
+            ->and($dom->query('//button[@data-fl-video-pause]')->length)->toBe(1)
+            ->and($last->getAttribute('data-fl-node'))->toBe('backdrop.background.pause')
+            ->and($last->getAttribute('aria-controls'))->toBe($video->getAttribute('id'))
+            ->and($last->getAttribute('aria-label'))->toBe('Pause background video');
+    });
+
+    it('gives a background loop\'s pause control the bottom-left corner when the box holds media of its own, whose loop has the bottom-right (J6)', function () use ($text) {
+        $image = ['type' => 'IMAGE', 'imageRef' => 'r1', 'scaleMode' => 'FILL'];
+        $card = static fn (array $content): array => fl_fg_node('COMPONENT', 'Card', ['layoutMode' => 'VERTICAL'], [
+            fl_fg_node('FRAME', 'Tile', ['layoutMode' => 'VERTICAL', 'paddingLeft' => 20, 'paddingRight' => 20, 'paddingTop' => 20, 'paddingBottom' => 20, 'fills' => [$image]], $content, [0, 0, 640, 360]),
+        ], [0, 0, 640, 360]);
+        $pauses = static function (array $root): array {
+            $snapshot = fl_fg_snap($root);
+            $snapshot['fills'] = ['r1' => 'fills/r1.png'];
+            $styles = fl_fg_translator()->translate((new Interpreter())->interpret($snapshot, 'card', 'Card'));
+
+            return array_map(static fn (array $node): array => array_intersect_key($node['style'], array_flip(['left', 'right'])), array_filter($styles['nodes'], static fn (string $id): bool => str_ends_with($id, '.pause'), ARRAY_FILTER_USE_KEY));
+        };
+
+        // A tile framing a screenshot, an image whose field takes a video, as Ilumnia's steps do; with a text alone,
+        // the tile's control keeps the bottom-right.
+        expect($pauses($card([fl_fg_node('RECTANGLE', 'Screenshot', ['fills' => [$image]], [], [20, 20, 600, 320])]))['tile.background.pause'])->toBe(['left' => '3'])
+            ->and($pauses($card([$text('Title', 'Hello', 40)]))['tile.background.pause'])->toBe(['right' => '3']);
+    });
 });
 
 describe('sample images (I4h)', function () {
