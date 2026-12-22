@@ -81,7 +81,11 @@ itself. The site's tree always holds the seed's changes, so only its commit is c
 every day, so only their `fixtures/` tree is. Every report records the three (its config's metadata), and `specs-for
 --proof` holds them to the head's pins. A change that needs another site commit (a new shipped preset, which the
 fresh install takes from the site's `config/project`, 2026-11-26) or private fixtures on a notes branch moves the pin
-in its own pull request, beside its code: a harness change, proved by a full run. Its notes branch lands on the
+in its own pull request, beside its code: a harness change, proved by a full run. A migration that raises the
+plugin's schema is one (2026-12-22, schema 2.28.0): Craft's install refuses a Project Config of another schema, so the
+pin moves to a site commit whose `config/project` that migration upgraded (a fresh install at the old pin with the
+last version, then the candidate and `craft up`, committing only `config/project` on a site branch until the site's
+own `main` carries the schema), and `release-suite.sh` refuses a pin whose schema is not the candidate's. Its notes branch lands on the
 notes' `main` once it merges, rebased onto it when the records moved meanwhile: the `fixtures/` tree, which is what
 is compared, stays the pinned one. Take the checkouts to the pins with `git -C /path/to/fields-library-e2e checkout
 -- config fields-library src && git -C /path/to/fields-library-e2e checkout --detach <site>` and `git -C

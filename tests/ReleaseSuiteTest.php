@@ -44,11 +44,13 @@ function fl_rs_remove(string $path): void
 
 // Pre:  $power is pmset's power source ('AC Power', 'Battery Power'), or null for a host without pmset; $lowPower
 //       is its lowpowermode; $resets says whether the reset succeeds; $declaredFixtures, when given, is the notes'
-//       fixtures tree fixture.json declares in place of the pinned commit's own
+//       fixtures tree fixture.json declares in place of the pinned commit's own; $siteSchema is the plugin schema the
+//       site's Project Config expects
 // Post: returns the tree's paths (root, plugin, site, sites, bin, outputs, reports, notes), the plugin's commit (sha),
 //       the site's and the notes' (siteSha, notesSha) and the closure that commits a folder (commit): the site a git
-//       repository at one commit (a DDEV name and a tracked config file), the notes one at one commit (a fixture and a
-//       record), the plugin a git repository at one commit holding release-suite.sh, fixture.json pinning both, a
+//       repository at one commit (a DDEV name and a Project Config expecting $siteSchema), the notes one at one commit (a fixture and a
+//       record), the plugin a git repository at one commit holding release-suite.sh, a BaseFields.php of schema 2.28.0,
+//       fixture.json pinning both, a
 //       reset-fixture-site.sh that exits 0 when $resets else 1, a seed that exits 0, a db.sh that appends its
 //       FL_E2E_SITE_ROOT and argument to db-calls, specs S-read, S-alone, S-write-thing and P-performance, engines.json
 //       listing S-read and alone.json S-alone; the site's plugin its clone, with the notes cloned in its docs/internal and the vendor link;
@@ -58,7 +60,7 @@ function fl_rs_remove(string $path): void
 //       stub that appends FL_E2E_OUTPUT to outputs and the step's name and arguments to calls, writes
 //       reports/<step>.json as the step's report, else a report of no test, and prints reports/<step>.log when there is
 //       one
-function fl_rs_tree(?string $power, int $lowPower = 0, bool $resets = false, bool $route = true, ?string $declaredFixtures = null): array
+function fl_rs_tree(?string $power, int $lowPower = 0, bool $resets = false, bool $route = true, ?string $declaredFixtures = null, string $siteSchema = '2.28.0'): array
 {
     $root = sys_get_temp_dir() . '/fl-release-suite-' . bin2hex(random_bytes(6));
     $plugin = "{$root}/plugin";
@@ -66,6 +68,8 @@ function fl_rs_tree(?string $power, int $lowPower = 0, bool $resets = false, boo
     $bin = "{$root}/bin";
     mkdir("{$plugin}/tests/e2e/scripts", 0777, true);
     mkdir("{$plugin}/tests/e2e/specs");
+    mkdir("{$plugin}/src");
+    file_put_contents("{$plugin}/src/BaseFields.php", "<?php\nclass BaseFields\n{\n    public string \$schemaVersion = '2.28.0';\n}\n");
     mkdir("{$site}/plugins", 0777, true);
     mkdir("{$site}/vendor/celo4ever", 0777, true);
     mkdir("{$site}/.ddev", 0777, true);
@@ -96,11 +100,11 @@ function fl_rs_tree(?string $power, int $lowPower = 0, bool $resets = false, boo
 
         return trim(fl_rs_run(['git', 'rev-parse', 'HEAD'], $dir)[1]);
     };
-    // The site and the notes the plugin's fixture.json pins: a site commit with a DDEV name and a tracked config file,
-    // and a notes commit with a fixture and a record.
-    mkdir("{$site}/config", 0777, true);
+    // The site and the notes the plugin's fixture.json pins: a site commit with a DDEV name and a Project Config, and a
+    // notes commit with a fixture and a record.
+    mkdir("{$site}/config/project", 0777, true);
     file_put_contents("{$site}/.ddev/config.yaml", "name: fake\n");
-    file_put_contents("{$site}/config/project.yaml", "dateModified: 1\n");
+    file_put_contents("{$site}/config/project/project.yaml", "dateModified: 1\nplugins:\n  ckeditor:\n    schemaVersion: 4.0.0\n  fields-library:\n    enabled: true\n    schemaVersion: {$siteSchema}\n    settings: {  }\nsystem:\n  schemaVersion: 5.12.0\n");
     file_put_contents("{$site}/.gitignore", "/plugins/\n/vendor/\n");
     fl_rs_run([...$git, 'init', '-q'], $site);
     $siteSha = $commit($site, 'the fixture site');
@@ -404,13 +408,25 @@ it('runs where route is missing, its network not logged', function () {
 // run folder, prints the checkout that fixes it, and moves neither itself.
 it('refuses a fixture site at another commit than fixture.json pins, and makes no run folder', function () {
     $this->tree = fl_rs_tree('AC Power');
-    file_put_contents("{$this->tree['site']}/config/project.yaml", "dateModified: 2\n");
+    file_put_contents("{$this->tree['site']}/config/project/project.yaml", "dateModified: 2\n");
     ($this->tree['commit'])($this->tree['site'], 'a later site commit');
 
     [$code, $err] = fl_rs_suite($this->tree);
 
     expect($code)->toBe(65)
         ->and($err)->toContain("The fixture site is not at the commit tests/e2e/fixture.json pins: git -C {$this->tree['site']} checkout --detach {$this->tree['siteSha']}")
+        ->and(glob("{$this->tree['sites']}/browser-*"))->toBe([]);
+});
+
+// A fresh install from the pinned Project Config refuses a plugin of another schema, so the run refuses that pin before
+// the reset drops the site's database.
+it('refuses a site pin whose Project Config expects another plugin schema than the candidate\'s, and makes no run folder', function () {
+    $this->tree = fl_rs_tree('AC Power', siteSchema: '2.27.0');
+
+    [$code, $err] = fl_rs_suite($this->tree);
+
+    expect($code)->toBe(65)
+        ->and($err)->toContain("The fixture site's pinned Project Config expects Fields Library schema 2.27.0, the candidate's is 2.28.0: a fresh install refuses it.")
         ->and(glob("{$this->tree['sites']}/browser-*"))->toBe([]);
 });
 
@@ -446,7 +462,7 @@ it('runs on notes whose records moved past the pin and a site whose tree holds t
     $this->tree = fl_rs_tree('AC Power');
     file_put_contents("{$this->tree['notes']}/records/ROADMAP.md", "the roadmap, a day later\n");
     ($this->tree['commit'])($this->tree['notes'], 'a record moved');
-    file_put_contents("{$this->tree['site']}/config/project.yaml", "dateModified: 3\n");
+    file_put_contents("{$this->tree['site']}/config/project/project.yaml", "dateModified: 3\n");
 
     [$code, $err] = fl_rs_suite($this->tree);
 
