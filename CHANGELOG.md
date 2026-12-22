@@ -2,6 +2,11 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Fixed
+- **An imported frame's background video and its pause button are hidden in a version where the content over the frame hides it whole.** A footer whose opaque panel fills it on phones showed the pause button over the panel there, for a video nobody could see. The video and its button are now hidden in such a version, where the video neither loads nor plays: under an opaque layer with square corners laid over the frame, or under the only layer in its parent's flow, which has no padding, stretched across the parent and filling it. Build an import again with `figma/plan` and `figma/build`, and install what the build lists. Only its presets change.
+
 ## 1.14.0 - 2026-12-22
 
 **Before updating to 1.14.0, apply what Project Config has pending.** 1.14.0 is the first version since 1.0.0 that raises the plugin's schema version, from 2.27.0 to 2.28.0. Craft refuses to apply Project Config files written for an older schema, so `php craft project-config/diff` must report nothing before you update. Set the plugin's licence key as an environment variable as well, so a key Craft fetches during `craft up` goes into `.env` and leaves Project Config as it was. If `craft up` stops because Fields Library «is installed with schema version of 2.28.0 while 2.27.0 was expected», run `php craft project-config/write`, then `php craft up` ([After updating the plugin](docs/guide/getting-started/deploying.md#after-updating-the-plugin)).

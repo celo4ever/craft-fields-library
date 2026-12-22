@@ -213,7 +213,7 @@ final class Translator
         $out = [];
         foreach ($structure['nodes'] as $node) {
             $out[$node['id']] = $this->node($node, $node['parent'] === null ? null : $byId[$node['parent']], $byId, $breakpoints);
-            $out += self::lists($node) + self::drawings($node, $breakpoints) + self::video($node) + self::background($node, $byId);
+            $out += self::lists($node) + self::drawings($node, $breakpoints) + self::video($node) + self::background($node, $byId, $breakpoints);
             if ($node['role'] === 'image') {
                 // Its field takes a video too (fl_image_video): the image fragment's video nodes (P15) take a loop's
                 // looks, the video at the image's own fit, the box placing its pause control.
@@ -295,8 +295,10 @@ final class Translator
     //       or, for a box that is a layer under its parent's content (Placement::layer()), its later siblings', in the
     //       parent beside them, since they paint over the layer and anything inside it. It takes the bottom-left
     //       corner where that content holds media of its own (Placement::holdsMedia()), whose loop's control has the
-    //       bottom-right. [] for any other node
-    private static function background(array $node, array $byId): array
+    //       bottom-right. Where that content hides the box whole at a breakpoint of $breakpoints (Placement::coveredAt()),
+    //       the layer and its control are hidden there (media.covered): nothing of the loop shows, and a loop out of
+    //       view neither loads nor plays. [] for any other node
+    private static function background(array $node, array $byId, array $breakpoints): array
     {
         if (isset($node['video']) || !Placement::hasMedia($node)) {
             return [];
@@ -312,10 +314,21 @@ final class Translator
             $content = array_slice($siblings, (int) array_search($node['id'], $siblings, true) + 1);
         }
 
-        return [$layer => [
+        $nodes = [$layer => [
             'parent' => $node['id'], 'tag' => 'img', 'label' => 'Background image', 'profile' => 'tag:img', 'style' => $style, 'ref' => null, 'controls' => [],
             'decisions' => [['breakpoint' => null, 'group' => 'objectFit', 'value' => $fit, 'rule' => 'media.background', 'figma' => $alpha, 'measure' => null, 'delta' => null]],
         ]] + self::pauseParts($box, $layer, 'media.background', Placement::holdsMedia($content, $byId) ? 'left' : 'right');
+        $covered = Placement::coveredAt($box, $content, $byId);
+        if ($covered !== []) {
+            $shown = array_values(array_filter($breakpoints, static fn (string $bp): bool => isset($node['size'][$bp]) && !isset($covered[$bp])));
+            $visibility = Responsive::visibility($breakpoints, $shown);
+            foreach ([$layer, "{$layer}.pause"] as $id) {
+                $nodes[$id]['style']['visibility'] = $visibility;
+                $nodes[$id]['decisions'][] = ['breakpoint' => null, 'group' => 'visibility', 'value' => $visibility, 'rule' => 'media.covered', 'figma' => $covered, 'measure' => null, 'delta' => null];
+            }
+        }
+
+        return $nodes;
     }
 
     // Pre:  $box is the node the loop's control sits in; $layer the video's node; $rule the decision rule they come
