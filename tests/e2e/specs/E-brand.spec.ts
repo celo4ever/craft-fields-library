@@ -6,38 +6,26 @@ import { checkContrast } from '../a11y';
 import { pick } from '../select-menu';
 
 // Brand v2 (docs/specs/P4-BRAND.md), read-only checks: nothing here saves. The page and API are reached through
-// their CP URL rules (BrandController::cpUrlRules()); until the orchestrator merges them into BaseFields, the
-// same actions are reached through Craft's action URLs.
+// their CP URL rules (BrandController::cpUrlRules()), the routes the CP links to.
 
 const PAGE_ROUTE = '/admin/fields-library/brand';
-const PAGE_ACTION = '/admin/actions/fields-library/brand/index';
 const API_ROUTE = '/admin/fields-library/api/brand';
-const API_ACTION = '/admin/actions/fields-library/brand/get';
 
 // The shipped Primary button style: white text on primary-500.
 const PRIMARY_BUTTON: string = JSON.parse(readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../../../src/components/button-style/presets/primary.json'), 'utf8')).uid;
 
 /**
  * @pre the session is logged in.
- * @post Returns the URL that serves `route` (the CP rule), or `action` when the rule is not registered yet.
- */
-async function reachable(page: Page, route: string, action: string): Promise<string> {
-  const response = await page.request.get(route, { headers: { Accept: 'application/json' } });
-  return response.status() === 404 ? action : route;
-}
-
-/**
- * @pre the session is logged in.
  * @post The Brand page is open and mounted.
  */
 async function openBrand(page: Page): Promise<void> {
-  await page.goto(await reachable(page, PAGE_ROUTE, PAGE_ACTION));
+  await page.goto(PAGE_ROUTE);
   await expect(page.locator('[data-fl-brand]')).toBeVisible();
 }
 
 test.describe('Brand v2 (read-only)', () => {
   test('GET api/brand answers the stored brand from Project Config', async ({ page }) => {
-    const response = await page.request.get(await reachable(page, API_ROUTE, API_ACTION), { headers: { Accept: 'application/json' } });
+    const response = await page.request.get(API_ROUTE, { headers: { Accept: 'application/json' } });
     expect(response.status()).toBe(200);
     const body = await response.json();
     expect(body.ok).toBe(true);
@@ -52,8 +40,7 @@ test.describe('Brand v2 (read-only)', () => {
   });
 
   test('POST api/brand without the CSRF token is refused, writing nothing', async ({ page }) => {
-    const url = (await reachable(page, API_ROUTE, API_ACTION)).replace('/brand/get', '/brand/save');
-    const response = await page.request.post(url, { data: { brand: {} }, headers: { Accept: 'application/json' } });
+    const response = await page.request.post(API_ROUTE, { data: { brand: {} }, headers: { Accept: 'application/json' } });
     expect(response.status()).toBeGreaterThanOrEqual(400);
   });
 
