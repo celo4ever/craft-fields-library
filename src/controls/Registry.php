@@ -237,14 +237,15 @@ final class Registry
     // alpha (color-mix() with transparent) or transparent, so a value never holds a raw colour (DESIGN-CONTRACT
     // C4). A radial gradient has its two radii, as Figma's fill gives them, or is a circle that reaches its box's
     // farthest corner (circle_at_X%_Y%), as a glow is written by hand. Angles, stop positions and the centre may
-    // be negative or past 100 %; radii and alphas may not.
+    // be negative or past 100 %; radii and alphas may not. A stop's position is a share of the gradient's line or a
+    // length in px, as a texture's hard edge is (a dot 1px wide).
     private const GRADIENT_NUMBER = '-?\\d+(?:\\.\\d+)?';
 
     private const GRADIENT_AMOUNT = '\\d+(?:\\.\\d+)?';
 
     private const GRADIENT_VAR = 'var\\(--fl-[a-z0-9]+(?:-[a-z0-9]+)*\\)';
 
-    private const GRADIENT_STOP = '(?:transparent|' . self::GRADIENT_VAR . '|color-mix\\(in_(?:srgb|oklab),' . self::GRADIENT_VAR . '_' . self::GRADIENT_AMOUNT . '%,transparent\\))_' . self::GRADIENT_NUMBER . '%';
+    private const GRADIENT_STOP = '(?:transparent|' . self::GRADIENT_VAR . '|color-mix\\(in_(?:srgb|oklab),' . self::GRADIENT_VAR . '_' . self::GRADIENT_AMOUNT . '%,transparent\\))_' . self::GRADIENT_NUMBER . '(?:%|px)';
 
     private const GRADIENT_CENTRE = '_at_' . self::GRADIENT_NUMBER . '%_' . self::GRADIENT_NUMBER . '%';
 
@@ -1349,7 +1350,8 @@ final class Registry
 
     // Pre:  $match is the group's validated match pattern or null; $ranges its validated ranges flag
     // Post: returns null for null, else ['kind' => a CUSTOM_KINDS key, 'class' => one whitespace-free token
-    //       holding CUSTOM_PLACEHOLDER once, which $match accepts filled with a value of the kind]; throws
+    //       holding CUSTOM_PLACEHOLDER once or more (a square tile names its size twice, its width and height),
+    //       which $match accepts filled with a value of the kind]; throws
     //       otherwise, and for a range group, whose values must be enumerable
     private static function readCustom(mixed $raw, string $at, ?string $match, bool $ranges): ?array
     {
@@ -1364,8 +1366,8 @@ final class Registry
             self::fail("{$at}.kind", 'unknown kind ' . json_encode($raw['kind']) . ' (allowed: ' . implode(', ', array_keys(self::CUSTOM_KINDS)) . ')');
         }
         $class = $raw['class'];
-        if (!is_string($class) || preg_match(self::VALUE_KEY, $class) !== 1 || substr_count($class, self::CUSTOM_PLACEHOLDER) !== 1) {
-            self::fail("{$at}.class", 'must be one class token holding ' . self::CUSTOM_PLACEHOLDER . ' once');
+        if (!is_string($class) || preg_match(self::VALUE_KEY, $class) !== 1 || !str_contains($class, self::CUSTOM_PLACEHOLDER)) {
+            self::fail("{$at}.class", 'must be one class token holding ' . self::CUSTOM_PLACEHOLDER);
         }
         $sample = str_replace(self::CUSTOM_PLACEHOLDER, self::CUSTOM_SAMPLES[$raw['kind']], $class);
         if ($match !== null && preg_match('/' . $match . '/', $sample) !== 1) {

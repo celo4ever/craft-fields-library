@@ -23,7 +23,7 @@ export const CUSTOM_KINDS: Readonly<Record<CustomKind, { readonly unit: string |
 const GRADIENT_NUMBER = '-?\\d+(?:\\.\\d+)?';
 const GRADIENT_AMOUNT = '\\d+(?:\\.\\d+)?';
 const GRADIENT_VAR = 'var\\(--fl-[a-z0-9]+(?:-[a-z0-9]+)*\\)';
-const GRADIENT_STOP = `(?:transparent|${GRADIENT_VAR}|color-mix\\(in_(?:srgb|oklab),${GRADIENT_VAR}_${GRADIENT_AMOUNT}%,transparent\\))_${GRADIENT_NUMBER}%`;
+const GRADIENT_STOP = `(?:transparent|${GRADIENT_VAR}|color-mix\\(in_(?:srgb|oklab),${GRADIENT_VAR}_${GRADIENT_AMOUNT}%,transparent\\))_${GRADIENT_NUMBER}(?:%|px)`;
 const GRADIENT_CENTRE = `_at_${GRADIENT_NUMBER}%_${GRADIENT_NUMBER}%`;
 /** A linear gradient's way (Registry::GRADIENT_WAY): an angle, or a side or a corner, either in oklab or not. */
 const GRADIENT_WAY = `(?:${GRADIENT_NUMBER}deg|to_(?:top|bottom)(?:_(?:left|right))?|to_(?:left|right))(?:_in_oklab)?`;
@@ -166,7 +166,7 @@ export function classFor(group: GroupDef, valueKey: string): string | null {
     return own;
   }
   const custom = group.custom ?? null;
-  return custom !== null && isCustomValue(group, valueKey) ? custom.class.replace(CUSTOM_PLACEHOLDER, () => valueKey) : null;
+  return custom !== null && isCustomValue(group, valueKey) ? custom.class.replaceAll(CUSTOM_PLACEHOLDER, () => valueKey) : null;
 }
 
 const customPatterns = new Map<CustomKind, RegExp>();

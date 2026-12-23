@@ -80,6 +80,8 @@ The colours that follow the background are **Text strong**, **Text**, **Text bod
 
 A background can take the text colours too, for a mark that sits straight on the background, such as a carousel's dots. The shipped presets use them for every text and mark that sits on the page, so a block stays readable inside the Section's **Band** presets. Choose a colour of the palette instead when a text must keep one colour on every background. **Background tone** is in the **Background** section of any box.
 
+**Image size**, **Image position** and **Image repeat** lay out a gradient background as they lay out an image. An exact **Image size** in px, such as 20, repeats the background in squares of that size, so one small gradient draws a texture, such as a grid of dots or lines. It sizes every layer of the element's background, so give a texture an element of its own, laid over the box.
+
 ## Keep an element in view
 
 Any element can stay in view while the page scrolls. Under **Position**, choose **Sticky** and give it a **Top** inset, such as 0. To stop it under a sticky header instead of behind it, choose **Below the header** as its top. It then rises with the header when the header hides on scroll.

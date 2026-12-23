@@ -5,7 +5,8 @@
 // 'help' is a short hint under the label; 'grid' places the focal-grid cells;
 // 'clearsDependents' makes the panel's clear of the group at a breakpoint also clear, at that breakpoint
 // only, every group whose visibleWhen tests it on the node itself (EI E41, Q12);
-// 'requiresBg' shows the group only on a node that has a background image (the image's own settings);
+// 'requiresBg' shows the group only on a node that has a background image (the image's own settings), or a gradient
+// in its background colour, which they lay out the same way;
 // 'tags' shows a universal group only on a node of one of these tags, or one that stores a value in it (the panel review,
 // 2026-11-28): what the property styles, as CSS applies it, so an h1 lists no list marker and a div no SVG paint.
 // 'fallback' names the value the plugin draws while a preset sets none, 'buttons' the values kept as buttons beside a

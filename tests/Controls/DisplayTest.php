@@ -18,7 +18,7 @@ use celo4ever\fieldslibrary\controls\TokenSets;
 // the state shipped; With a background video, a block's room for its video's pause control, since that state shipped;
 // a motion played With the scroll, its timing shown only on a clock, a Section's Color from the Section before and a
 // carousel viewport's Cursor label, since 1.13.0): building with or without display gives it.
-const FL_DT_HASH = 'f489468e807cde188fbcb9adcd49704739793357';
+const FL_DT_HASH = '26b7466f96f90895498e63af1ffed91c1ec73a9b';
 
 // Pre:  none
 // Post: returns the plugin root
@@ -271,6 +271,8 @@ describe('breakpoints and groups', function () {
             ->and($inputs['borderWidthBottom'])->toBe($length)
             ->and($inputs['bgColor'])->toBe(['kind' => 'gradient'])
             ->and($inputs['boxShadow'])->toBe(['kind' => 'shadow'])
+            // A background's square tile, in px.
+            ->and($inputs['bgSize'])->toBe($length)
             ->and($inputs['stroke'])->toBe(['kind' => 'stroke'])
             ->and($inputs['outlineWidth'])->toBe($length)
             ->and($inputs['outlineInset'])->toBe($length)
@@ -290,7 +292,7 @@ describe('breakpoints and groups', function () {
             ->and($inputs['motionDuration'])->toBe(['kind' => 'ms', 'unit' => 'ms', 'step' => 1, 'min' => 0])
             ->and($inputs['motionDelay'])->toBe(['kind' => 'ms', 'unit' => 'ms', 'step' => 1, 'min' => 0])
             ->and($inputs['transitionDelay'])->toBe(['kind' => 'ms', 'unit' => 'ms', 'step' => 1, 'min' => 0])
-            ->and(count($inputs))->toBe(67);
+            ->and(count($inputs))->toBe(68);
     });
 
     it('encodes the v1 border-in-Button rule as section overrides (E21)', function () {

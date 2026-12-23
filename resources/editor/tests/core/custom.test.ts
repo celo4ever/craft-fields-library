@@ -91,6 +91,8 @@ describe('canonicalCustom', () => {
     ['gradient', 'radial-gradient(circle_10px_at_50%_50%,var(--fl-c-a)_0%,transparent_100%)', null],
     ['gradient', 'radial-gradient(ellipse_at_50%_50%,var(--fl-c-a)_0%,transparent_100%)', null],
     ['gradient', 'radial-gradient(circle,var(--fl-c-a)_0%,transparent_100%)', null],
+    ['gradient', 'radial-gradient(circle_at_50%_50%,var(--fl-c-a)_01.0px,transparent_1.00px)', 'radial-gradient(circle_at_50%_50%,var(--fl-c-a)_1px,transparent_1px)'],
+    ['gradient', 'linear-gradient(to_right,var(--fl-c-a)_1em,transparent_1em)', null],
     ['gradient', 'conic-gradient(from_-90deg_at_50%_50%,var(--fl-c-a)_0%,var(--fl-c-a)_100%)', 'conic-gradient(from_-90deg_at_50%_50%,var(--fl-c-a)_0%,var(--fl-c-a)_100%)'],
     ['gradient', 'linear-gradient(90deg,var(--fl-c-a)_0%)', null],
     ['gradient', 'linear-gradient(90deg,#051b1d_0%,transparent_100%)', null],
@@ -143,7 +145,7 @@ describe('canonicalCustom', () => {
     expect(customPattern('offset').source).toBe('^-?\\d+(?:\\.\\d+)?px$');
     // Pinned to the same string as tests/Controls/RegistryBuilderTest.php's FL_RBT_GRADIENT_PATTERN.
     expect(customPattern('gradient').source).toBe(
-      '^(?:linear-gradient\\((?:-?\\d+(?:\\.\\d+)?deg|to_(?:top|bottom)(?:_(?:left|right))?|to_(?:left|right))(?:_in_oklab)?|radial-gradient\\((?:\\d+(?:\\.\\d+)?(?:px|%)_\\d+(?:\\.\\d+)?(?:px|%)|circle)_at_-?\\d+(?:\\.\\d+)?%_-?\\d+(?:\\.\\d+)?%|conic-gradient\\(from_-?\\d+(?:\\.\\d+)?deg_at_-?\\d+(?:\\.\\d+)?%_-?\\d+(?:\\.\\d+)?%)(?:,(?:transparent|var\\(--fl-[a-z0-9]+(?:-[a-z0-9]+)*\\)|color-mix\\(in_(?:srgb|oklab),var\\(--fl-[a-z0-9]+(?:-[a-z0-9]+)*\\)_\\d+(?:\\.\\d+)?%,transparent\\))_-?\\d+(?:\\.\\d+)?%){2,}\\)(?:,(?:linear-gradient\\((?:-?\\d+(?:\\.\\d+)?deg|to_(?:top|bottom)(?:_(?:left|right))?|to_(?:left|right))(?:_in_oklab)?|radial-gradient\\((?:\\d+(?:\\.\\d+)?(?:px|%)_\\d+(?:\\.\\d+)?(?:px|%)|circle)_at_-?\\d+(?:\\.\\d+)?%_-?\\d+(?:\\.\\d+)?%|conic-gradient\\(from_-?\\d+(?:\\.\\d+)?deg_at_-?\\d+(?:\\.\\d+)?%_-?\\d+(?:\\.\\d+)?%)(?:,(?:transparent|var\\(--fl-[a-z0-9]+(?:-[a-z0-9]+)*\\)|color-mix\\(in_(?:srgb|oklab),var\\(--fl-[a-z0-9]+(?:-[a-z0-9]+)*\\)_\\d+(?:\\.\\d+)?%,transparent\\))_-?\\d+(?:\\.\\d+)?%){2,}\\))*$',
+      '^(?:linear-gradient\\((?:-?\\d+(?:\\.\\d+)?deg|to_(?:top|bottom)(?:_(?:left|right))?|to_(?:left|right))(?:_in_oklab)?|radial-gradient\\((?:\\d+(?:\\.\\d+)?(?:px|%)_\\d+(?:\\.\\d+)?(?:px|%)|circle)_at_-?\\d+(?:\\.\\d+)?%_-?\\d+(?:\\.\\d+)?%|conic-gradient\\(from_-?\\d+(?:\\.\\d+)?deg_at_-?\\d+(?:\\.\\d+)?%_-?\\d+(?:\\.\\d+)?%)(?:,(?:transparent|var\\(--fl-[a-z0-9]+(?:-[a-z0-9]+)*\\)|color-mix\\(in_(?:srgb|oklab),var\\(--fl-[a-z0-9]+(?:-[a-z0-9]+)*\\)_\\d+(?:\\.\\d+)?%,transparent\\))_-?\\d+(?:\\.\\d+)?(?:%|px)){2,}\\)(?:,(?:linear-gradient\\((?:-?\\d+(?:\\.\\d+)?deg|to_(?:top|bottom)(?:_(?:left|right))?|to_(?:left|right))(?:_in_oklab)?|radial-gradient\\((?:\\d+(?:\\.\\d+)?(?:px|%)_\\d+(?:\\.\\d+)?(?:px|%)|circle)_at_-?\\d+(?:\\.\\d+)?%_-?\\d+(?:\\.\\d+)?%|conic-gradient\\(from_-?\\d+(?:\\.\\d+)?deg_at_-?\\d+(?:\\.\\d+)?%_-?\\d+(?:\\.\\d+)?%)(?:,(?:transparent|var\\(--fl-[a-z0-9]+(?:-[a-z0-9]+)*\\)|color-mix\\(in_(?:srgb|oklab),var\\(--fl-[a-z0-9]+(?:-[a-z0-9]+)*\\)_\\d+(?:\\.\\d+)?%,transparent\\))_-?\\d+(?:\\.\\d+)?(?:%|px)){2,}\\))*$',
     );
     // Pinned to the same string as tests/Controls/RegistryBuilderTest.php's FL_RBT_SHADOW_PATTERN.
     expect(customPattern('shadow').source).toBe(
@@ -184,6 +186,11 @@ describe('resolveValueKey / classFor / customValue / isCustomValue', () => {
   it('fills a template whatever characters the value holds, without replacement patterns', () => {
     const patched = withGroup(registry, 'textColor', { custom: { kind: 'em', class: 'tracking-[{v}]' } });
     expect(classFor(group('textColor', patched), '-0.02em')).toBe('tracking-[-0.02em]');
+  });
+
+  it('fills every placeholder of a template that names the value twice, as Registry::classFor', () => {
+    const patched = withGroup(registry, 'textColor', { custom: { kind: 'length', class: 'w-[{v}_{v}]' } });
+    expect(classFor(group('textColor', patched), '2.5px')).toBe('w-[2.5px_2.5px]');
   });
 });
 
@@ -273,6 +280,7 @@ describe('the real registry (schemas/controls.json)', () => {
       'outlineInset',
       'stroke',
       'boxShadow',
+      'bgSize',
       'fxDistance',
       'fxGap',
       'fxDuration',
@@ -335,6 +343,12 @@ describe('the real registry (schemas/controls.json)', () => {
     expect(compileNode({ style: { bgColor: { base: 'white', lg: fade, hover: halo } } }, real)).toBe(`bg-white lg:bg-[${fade}] hover:bg-[${halo}]`);
     expect(prefixedClass('bgColor', 'md', fade, real)).toBe(`md:bg-[${fade}]`);
     expectInvalidValue(() => normalizeStyle({ bgColor: 'linear-gradient(90deg,#051b1d_0%,transparent_100%)' }, real), 'style.bgColor');
+  });
+
+  it('compiles an exact size on bgSize as a square tile, beside its steps', () => {
+    expect(normalizeStyle({ bgSize: { base: '020.0px', lg: 'cover' } }, real)).toEqual({ bgSize: { base: '20px', lg: 'cover' } });
+    expect(compileNode({ style: { bgSize: { base: '20px', lg: 'cover' } } }, real)).toBe('bg-size-[20px_20px] lg:bg-cover');
+    expectInvalidValue(() => normalizeStyle({ bgSize: '20' }, real), 'style.bgSize');
   });
 
   it('compiles a shadow on boxShadow per breakpoint and state as a shadow class, like a value', () => {

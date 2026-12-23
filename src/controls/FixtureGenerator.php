@@ -27,7 +27,7 @@ final class FixtureGenerator
         'cqw' => ['value' => '22.08cqw', 'spelling' => '022.080cqw', 'zero' => '0.0cqw', 'malformed' => '22.08'],
         'gradient' => [
             'value' => 'linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)',
-            'spelling' => 'radial-gradient(050.0%_50%_at_25.50%_-0.0%,var(--fl-navy)_0.0%,transparent_100.00%)',
+            'spelling' => 'radial-gradient(050.0%_50%_at_25.50%_-0.0%,var(--fl-navy)_0.0%,transparent_0120.0px)',
             'zero' => 'conic-gradient(from_-0deg_at_50%_50%,var(--fl-navy)_-0.0%,var(--fl-navy)_100%)',
             'malformed' => 'linear-gradient(135deg,#051b1d_0%,transparent_100%)',
         ],
