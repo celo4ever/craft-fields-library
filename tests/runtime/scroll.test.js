@@ -80,6 +80,35 @@ describe('smooth scroll', () => {
     expect(fragmentTarget(document, '#a:hover')).toBeNull();
   });
 
+  it('scrolls for a link written with the page\'s own address, as a site-wide header writes it', () => {
+    history.replaceState(null, '', '/?ref=1');
+    mount('<a href="/?ref=1#pricing" id="link">Pricing</a><section id="pricing"></section>');
+    init();
+    const scroll = spyScroll('pricing');
+    expect(click($('#link')).defaultPrevented).toBe(true);
+    expect(scroll).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+    expect(window.location.href).toBe(`${window.location.origin}/?ref=1#pricing`);
+  });
+
+  it('leaves a link to another page, or to this one with another query, to the browser', () => {
+    history.replaceState(null, '', '/');
+    mount('<a href="/other#pricing" id="away">Away</a><a href="/?q=1#pricing" id="query">Query</a><section id="pricing"></section>');
+    init();
+    const scroll = spyScroll('pricing');
+    /** @type {boolean[]} */
+    const prevented = [];
+    const stop = (/** @type {Event} */ event) => {
+      prevented.push(event.defaultPrevented);
+      event.preventDefault();
+    };
+    window.addEventListener('click', stop);
+    click($('#away'));
+    click($('#query'));
+    window.removeEventListener('click', stop);
+    expect(prevented).toEqual([false, false]);
+    expect(scroll).not.toHaveBeenCalled();
+  });
+
   it('handles links inserted after init, once per click', () => {
     init();
     init();

@@ -4,7 +4,7 @@ This page lists what each version of Fields Library brings. [Backward compatibil
 
 ## 1.15.0 — 2026-12-24
 
-New looks for a preset: a list's other items can dim around the one the visitor points at, an element inside a header can change once the page has scrolled, a glass surface can saturate what shows through it, what an opening panel holds can settle into place, and a background can repeat as a texture.
+New looks for a preset: a list's other items can dim around the one the visitor points at, an element inside a header can change once the page has scrolled, a glass surface can saturate what shows through it, what an opening panel holds can settle into place, and a background can repeat as a texture. A link from the phone menu to a Section closes the menu and stops below the bar.
 
 Nothing needs to run after updating.
 
@@ -15,6 +15,7 @@ Nothing needs to run after updating.
 - **Overshoot, a curve for a transition.** **Easing** has **Overshoot**, which runs a little past the end and back, so what a panel holds can settle into place as the panel opens. A height that grows with **Rows** stops at its content, so it never overshoots. See [The Hover tab](../presets/hover.md#the-hover-tab).
 - **A background repeats in tiles of an exact size**, for a texture such as a grid of dots or lines. **Image size** takes an exact size in px, which repeats the background in squares of that size, and a gradient's stops take a position in px, so a 1px dot or line keeps its hard edge. **Image size**, **Image position** and **Image repeat** now show on an element whose background is a gradient.
 - **A radial glow centred on a point.** A gradient written into a preset by hand may be a circle at a point, such as `radial-gradient(circle_at_92%_8%,var(--fl-primary-500)_0%,transparent_60%)`, which reaches the box's farthest corner at any width. Until now a radial gradient needed its two radii, so a round glow stayed round at one width only.
+- **A link from the phone menu to a Section closes the menu and stops below the bar.** A link written with the page's address, such as `/#pricing` on the home page, the way a header on every page writes it, left the phone menu open. From a menu that opens inside the bar, the Section stopped as far below the bar as the open menu was tall. Now the menu closes, and the page scrolls once it has closed, smoothly unless the visitor asks for reduced motion. See [Front-end runtime hooks](runtime.md#nav).
 
 ## 1.14.2 — 2026-12-23
 

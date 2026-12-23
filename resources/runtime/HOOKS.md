@@ -115,8 +115,10 @@ toggle's `aria-expanded="true"`; closing removes the mark and sets them to `fals
   that fades does so by its own values: its Appearing look (opacity 0) as it shows, and, closing, its Closed opacity with
   **Hide after: Transition**, which keeps it on screen until its transition has run; under reduced motion both are off.
   A pinned target never changes.
-- A link to an anchor of the page (`a[href^="#"]`) followed from inside an open target closes it, its toggle's
-  `aria-expanded` with it, so the page scrolls to what the link names with the phone menu out of the way.
+- A link to an anchor of the page followed from inside an open target closes it, its toggle's `aria-expanded` with it:
+  written as one (`#pricing`), or as the page's own address with one (`/#pricing` on the Home, as a site-wide header
+  writes it). The page then scrolls to what the link names once the target has closed, its transitions run, as §5
+  scrolls, so it stops below the closed bar and not below the open menu. A link to a popup opens the popup (§18).
 - Escape closes, as a disclosure does (WAI-ARIA): the innermost open target that holds the focus, or whose toggle has
   it, with the focus back on its toggle (a mobile dropdown's sub-list first, the menu on the next Escape); with the
   focus elsewhere, every open target, the focus left where it is. A pinned target never changes.
@@ -237,7 +239,9 @@ Item `n` is 1-based over the whole list. In `two-columns`, the second column con
 
 ## 5. Smooth scroll (global)
 
-- **No template work.** It covers every `<a href="#…">` on the page, including fl link fragments.
+- **No template work.** It covers every link to an anchor of the page, including fl link fragments: written as one
+  (`<a href="#…">`), or as the page's own address with one (`/#…` on the Home). Origin, path and query all count, as for
+  the browser, which loads any other address.
 - **Matching fragment:** a click on a fragment that names an element id (raw or percent-decoded) is prevented and scrolls that element to `block: 'start'`, smoothly unless the visitor asks for reduced motion. A Section's anchor is its id (`fl_anchor`), and the start sits below a sticky nav (§1.1), as for the browser's own jump to `/#anchor`.
 - **Arriving** as the browser's own jump does, which the prevented click loses: the address takes the fragment (`history.pushState`, a new history entry), and the target takes the focus without scrolling again (`tabindex="-1"` added on a target that takes no focus), so the next Tab continues from it. A table of contents' link (§17) arrives the same way.
 - **Anything else** (`#`, an empty or unknown fragment) is left to the browser and never throws (N12).

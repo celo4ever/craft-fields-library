@@ -13,6 +13,9 @@
 - **A background repeats in tiles of an exact size, for a texture such as a grid of dots or lines.** **Image size** takes an exact size in px, which repeats the background in squares of that size, and a gradient's stops take a position in px, so a 1px dot or line keeps its hard edge. **Image size**, **Image position** and **Image repeat** now show on an element whose background is a gradient too.
 - **A preset's background takes a radial glow centred on a point, `circle_at_X%_Y%`.** A gradient written into a preset by hand, such as `radial-gradient(circle_at_92%_8%,var(--fl-primary-500)_0%,transparent_60%)`, is a circle that reaches the box's farthest corner, at any width. Until now a radial gradient needed its two radii, so a round glow stayed round at one width only.
 
+### Fixed
+- **A link from the phone menu to a Section of the page closes the menu and stops below the bar.** A link written with the page's address, such as `/#pricing` on the Home, the way a header shown on every page writes it, left the menu open. From a menu that opens inside the bar, the Section stopped as far below the bar as the open menu was tall. The menu now closes, and the page scrolls once it has closed, smoothly unless the visitor asks for reduced motion. Such a link outside the menu now scrolls smoothly too, as `#pricing` does.
+
 ## 1.14.2 - 2026-12-23
 
 ### Fixed
