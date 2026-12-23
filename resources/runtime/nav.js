@@ -1,5 +1,5 @@
 import { bindOnce, closestTo, docOf, docState, holds, inlineStyle, queryAll } from './dom.js';
-import { arrive, fragmentTarget, pageFragment, reducedMotion } from './scroll.js';
+import { arrive, fragmentTarget, opensElsewhere, pageFragment, reducedMotion } from './scroll.js';
 import { HEADER_OFFSET_EVENT } from './sticky.js';
 
 /** The desktop dropdown wrapper hook (HOOKS.md §1.2). */
@@ -412,7 +412,8 @@ export function showToggleTarget(target, open) {
  *       and the page scrolls to what it names once it has closed (followFromMenu). Escape closes, as a disclosure does
  *       (WAI-ARIA): the innermost open target that holds the focus, or whose button has it, with the focus back on its
  *       button (a sub-list inside the menu first, the menu on the next Escape); with the focus elsewhere, every open target,
- *       the focus left where it is. The keyboard moving the focus from a target or its button to an element outside
+ *       the focus left where it is; with the focus in an open dialog (a popup opened from the menu), none, as the Escape
+ *       is the dialog's. The keyboard moving the focus from a target or its button to an element outside
  *       both closes it, so it never leaves a panel open behind the focus: a sub-list when the focus moves on through
  *       the menu, the menu and its sub-lists when it leaves the menu. A focus a pointer moves (a click or a tap
  *       elsewhere, which closes no disclosure), one that goes nowhere (the browser's own interface) and one moving
@@ -443,7 +444,7 @@ function bindToggles(doc) {
   });
 
   doc.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape') {
+    if (event.key !== 'Escape' || closestTo(doc.activeElement, 'dialog[open]') !== null) {
       return;
     }
     const open = [];
@@ -486,12 +487,14 @@ function bindToggles(doc) {
 
 /**
  * @pre event is a click on anchor, a link to fragment on doc's own page (pageFragment()).
- * @post Every open, unpinned toggle target holding anchor is closed, its button no longer expanded. When one was, the
- *       click is not yet prevented, and fragment names an element outside a dialog (a popup's link opens the popup), the
- *       click is prevented, and once the closing is over (settled()) the scroll padding is measured again and the page
- *       scrolls that element to the top, smoothly unless the visitor asks for reduced motion, then arrives there
- *       (arrive()). The browser's jump and the smooth scroll would both run at once, below the open menu, which the
- *       padding still measures and the page still lays out.
+ * @post Nothing changes for a click that opens the link elsewhere (opensElsewhere()) or a link to an element inside a
+ *       dialog: a popup opens over the target, which stays open behind it, so the focus can go back to the link when
+ *       the popup closes. Otherwise every open, unpinned toggle target holding anchor is closed, its button no longer
+ *       expanded. When one was, the click is not yet prevented, and fragment names an element, the click is prevented,
+ *       and once the closing is over (settled()) the scroll padding is measured again and the page scrolls that element
+ *       to the top, smoothly unless the visitor asks for reduced motion, then arrives there (arrive()). The browser's
+ *       jump and the smooth scroll would both run at once, below the open menu, which the padding still measures and
+ *       the page still lays out.
  * @param {Document} doc
  * @param {MouseEvent} event
  * @param {Element} anchor
@@ -499,6 +502,10 @@ function bindToggles(doc) {
  * @returns {void}
  */
 function followFromMenu(doc, event, anchor, fragment) {
+  const named = fragmentTarget(doc, fragment);
+  if (opensElsewhere(event, anchor) || (named !== null && named.closest('dialog') !== null)) {
+    return;
+  }
   /** @type {Element[]} */
   const closed = [];
   for (const toggle of queryAll(doc, TOGGLE)) {
@@ -509,8 +516,7 @@ function followFromMenu(doc, event, anchor, fragment) {
       closed.push(target);
     }
   }
-  const named = fragmentTarget(doc, fragment);
-  if (closed.length === 0 || event.defaultPrevented || named === null || named.closest('dialog') !== null) {
+  if (closed.length === 0 || event.defaultPrevented || named === null) {
     return;
   }
   event.preventDefault();

@@ -109,6 +109,27 @@ describe('smooth scroll', () => {
     expect(scroll).not.toHaveBeenCalled();
   });
 
+  it('leaves a click that opens a link with the page\'s address elsewhere to the browser: Ctrl, Cmd, Shift, Alt, another button, a target', () => {
+    history.replaceState(null, '', '/');
+    mount('<a href="/#pricing" id="link">Pricing</a><a href="/#pricing" target="_blank" id="tab">Pricing</a><section id="pricing"></section>');
+    init();
+    const scroll = spyScroll('pricing');
+    /** @type {boolean[]} */
+    const prevented = [];
+    const stop = (/** @type {Event} */ event) => {
+      prevented.push(event.defaultPrevented);
+      event.preventDefault();
+    };
+    window.addEventListener('click', stop);
+    for (const kind of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { altKey: true }, { button: 1 }]) {
+      $('#link').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, ...kind }));
+    }
+    click($('#tab'));
+    window.removeEventListener('click', stop);
+    expect(prevented).toEqual([false, false, false, false, false, false]);
+    expect(scroll).not.toHaveBeenCalled();
+  });
+
   it('handles links inserted after init, once per click', () => {
     init();
     init();

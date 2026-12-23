@@ -5,7 +5,8 @@ import { bindOnce, closestTo } from './dom.js';
  * @post Binds, once per document, a delegated click handler: a click on a link to a fragment of the page (pageFragment())
  *       that names an element of doc is prevented and scrolls that element to the top, smoothly unless the visitor asks
  *       for reduced motion, then arrives there (arrive()); `#`, an empty or unknown fragment is left to the browser (N12),
- *       and a click another handler already prevented (a table of contents' link, a popup's) is left alone.
+ *       and so is a click that opens the link elsewhere (opensElsewhere()); a click another handler already prevented (a
+ *       table of contents' link, a popup's) is left alone.
  * @param {Document} doc
  * @returns {void}
  */
@@ -13,7 +14,7 @@ export function bindSmoothScroll(doc) {
   bindOnce(doc, 'smoothScroll', () => {
     doc.addEventListener('click', (event) => {
       const anchor = event.defaultPrevented ? null : closestTo(event.target, 'a[href]');
-      const fragment = anchor === null ? null : pageFragment(doc, anchor);
+      const fragment = anchor === null || opensElsewhere(event, anchor) ? null : pageFragment(doc, anchor);
       const target = fragment === null ? null : fragmentTarget(doc, fragment);
       if (fragment === null || target === null) {
         return;
@@ -50,6 +51,23 @@ export function pageFragment(doc, anchor) {
   }
   const same = link.origin === page.origin && link.pathname === page.pathname && link.search === page.search;
   return same && link.hash !== '' ? link.hash : null;
+}
+
+/**
+ * @pre event is a click on anchor.
+ * @post Returns whether the click opens anchor, a link written as an address, in another tab or window, which the browser
+ *       does: a button other than the main one, Alt, Ctrl, Meta or Shift held, or a target other than _self. A link
+ *       written as a fragment alone (`#pricing`) is never so taken, as before any address was.
+ * @param {MouseEvent} event
+ * @param {Element} anchor
+ * @returns {boolean}
+ */
+export function opensElsewhere(event, anchor) {
+  if ((anchor.getAttribute('href') ?? '').startsWith('#')) {
+    return false;
+  }
+  const target = (anchor.getAttribute('target') ?? '').toLowerCase();
+  return event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || (target !== '' && target !== '_self');
 }
 
 /**
