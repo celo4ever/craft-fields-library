@@ -50,6 +50,12 @@
             "lg": "92:9"
         }
     },
+    "parts": [
+        "productDemo.background",
+        "productDemo.background.pause",
+        "productDemo.background.pauseIcon",
+        "productDemo.background.resumeIcon"
+    ],
     "schema": "figma-lock@1",
     "snapshot": "6419001d29e3130ff5a99b27499256141dd3eafe",
     "source": {

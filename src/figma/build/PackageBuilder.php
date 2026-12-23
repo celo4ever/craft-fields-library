@@ -81,9 +81,9 @@ final class PackageBuilder
     //       had before (preset handle => names, Rebuild::earlierNames()): the lock keeps those its preset no longer has
     //       as names {<preset>: [names]}, so the preset install renames a stored preset that still has one
     //       (presets\ImportRenames); a lock with none has no names. $before is the lock of the build before (Rebuild::
-    //       earlierLock()), or null: the lock keeps which build each node came in, and the manifest's settingsVersion is
-    //       its version (NodeHistory), so the preset install gives a stored preset the nodes that came after its last
-    //       save (presets\ImportNewParts)
+    //       earlierLock()), or null: the lock keeps its parts and which build each node or part came in, and the
+    //       manifest's settingsVersion is its version (NodeHistory), so the preset install gives a stored preset the
+    //       nodes and parts that came after its last save (presets\ImportNewParts)
     public static function build(array $structure, array $styles, array $content, string $snapshotHash, array $samples = [], array $icons = [], array $earlier = [], ?array $before = null): array
     {
         $handle = $structure['handle'];
@@ -110,13 +110,15 @@ final class PackageBuilder
             }
         }
 
-        $history = NodeHistory::next($before, array_column($structure['nodes'], 'id'));
+        $parts = NodeHistory::parts($structure, $styles);
+        $history = NodeHistory::next($before, [...array_column($structure['nodes'], 'id'), ...$parts]);
         $lock = [
             'schema' => self::LOCK_SCHEMA,
             'handle' => $handle,
             'source' => $structure['source'],
             'snapshot' => $snapshotHash,
             'nodes' => array_column(array_map(static fn (array $n): array => ['id' => $n['id'], 'figma' => $n['figmaId']], $structure['nodes']), 'figma', 'id'),
+            'parts' => $parts,
         ] + NodeHistory::lock($history);
         foreach ($structure['nodes'] as $node) {
             if (is_array($node['list'] ?? null)) {
