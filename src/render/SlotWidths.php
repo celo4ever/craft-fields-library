@@ -797,7 +797,8 @@ final class SlotWidths
         $scale = 1.0;
         foreach ($values as $value) {
             $class = $this->registry->classFor('scale', (string) $value) ?? self::unknown();
-            $scale = max($scale, (float) substr($class, strlen('scale-')) / 100);
+            // A step (scale-105) or an exact percentage (scale-[101.8%]).
+            $scale = max($scale, (float) trim(substr($class, strlen('scale-')), '[%]') / 100);
         }
         if (($style['motionTrigger'] ?? null) !== 'scroll') {
             return $scale;

@@ -312,8 +312,9 @@ describe('a slot\'s widths', function () {
             ->and(fl_sw('section', 'vertical-none', 'bgVideo', ['section' => $holder + ['bgSize' => 'contain'], 'bgVideo' => $layer + ['objectFit' => 'cover']]))->toBe('100vw');
     });
 
-    it('widens what a hover zoom draws', function () {
-        expect(fl_sw_hero(['imageWidth' => '48', 'scale' => ['base' => '100', 'hover' => '110']], ['imageWidth' => 'full']))->toBe('13.2rem');
+    it('widens what a hover zoom draws, a step or an exact percentage', function () {
+        expect(fl_sw_hero(['imageWidth' => '48', 'scale' => ['base' => '100', 'hover' => '110']], ['imageWidth' => 'full']))->toBe('13.2rem')
+            ->and(fl_sw_hero(['imageWidth' => '48', 'scale' => ['base' => '100', 'hover' => '125%']], ['imageWidth' => 'full']))->toBe('15rem');
     });
 
     it('widens a picture a parallax draws larger With the scroll, while the Brand keeps the parallax\'s keyframes', function () {

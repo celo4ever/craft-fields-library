@@ -11,7 +11,7 @@ Select an element and switch the panel from **Base** to **Hover**. The Hover tab
 - scale, rotation, slant and movement;
 - the motion it plays, which [Motion](motion.md) describes.
 
-Set a value here as you would on **Base**. It applies while the pointer is over the element, at the breakpoints where you set it.
+Set a value here as you would on **Base**. It applies while the pointer is over the element, at the breakpoints where you set it. **Scale** also takes an exact percentage, such as 101.8 % for a slight zoom between its steps.
 
 The first hover value you set also adds a transition, so the change animates instead of jumping. The transition is **Only what changes**: it animates only the properties the element's states change, such as its colour or its scale. It runs at **Brand fast** with **Brand ease out**, the Brand's timing from its [Timing](../brand/motion.md#timing) card. Other states start other timings: a change of state, such as an active tab or an open panel, takes **Brand base**, and something that appears takes **Brand slow**. Change it in the **Transition** section, with **Transition**, **Duration**, **Easing** and **Delay**. An element whose states change nothing has nothing to animate, so it takes no transition, and its **Duration**, **Easing** and **Delay** wait until a state look gives it a change. A focus ring is the exception: it appears at once, as [Keyboard focus](#keyboard-focus) explains. A visitor who asks their system for reduced motion sees every change at once: the transition runs only for the others.
 
