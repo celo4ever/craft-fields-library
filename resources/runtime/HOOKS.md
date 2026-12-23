@@ -118,7 +118,9 @@ toggle's `aria-expanded="true"`; closing removes the mark and sets them to `fals
 - A link to an anchor of the page followed from inside an open target closes it, its toggle's `aria-expanded` with it:
   written as one (`#pricing`), or as the page's own address with one (`/#pricing` on the Home, as a site-wide header
   writes it). The page then scrolls to what the link names once the target has closed, its transitions run, as §5
-  scrolls, so it stops below the closed bar and not below the open menu. A link to a popup opens the popup (§18).
+  scrolls, so it stops below the closed bar and not below the open menu. A link to a popup opens the popup (§18) over
+  the target, which stays open behind it, so the focus goes back to the link when the popup closes; an Escape inside
+  the popup is the popup's. A click that opens the link in another tab (§5) leaves the target open.
 - Escape closes, as a disclosure does (WAI-ARIA): the innermost open target that holds the focus, or whose toggle has
   it, with the focus back on its toggle (a mobile dropdown's sub-list first, the menu on the next Escape); with the
   focus elsewhere, every open target, the focus left where it is. A pinned target never changes.
@@ -245,6 +247,9 @@ Item `n` is 1-based over the whole list. In `two-columns`, the second column con
 - **Matching fragment:** a click on a fragment that names an element id (raw or percent-decoded) is prevented and scrolls that element to `block: 'start'`, smoothly unless the visitor asks for reduced motion. A Section's anchor is its id (`fl_anchor`), and the start sits below a sticky nav (§1.1), as for the browser's own jump to `/#anchor`.
 - **Arriving** as the browser's own jump does, which the prevented click loses: the address takes the fragment (`history.pushState`, a new history entry), and the target takes the focus without scrolling again (`tabindex="-1"` added on a target that takes no focus), so the next Tab continues from it. A table of contents' link (§17) arrives the same way.
 - **Anything else** (`#`, an empty or unknown fragment) is left to the browser and never throws (N12).
+- **A click that opens the link in another tab or window** is left to the browser when the link is written as an
+  address (`/#…`): a button other than the main one, Alt, Ctrl, Meta or Shift held, or a `target` other than `_self`.
+  A link written as a fragment alone (`#…`) is scrolled whatever the click, as before.
 - **A click another handler already prevented** is left alone: a table of contents' link (§17) scrolls to its own line,
   and a link to a popup (§18) opens it.
 

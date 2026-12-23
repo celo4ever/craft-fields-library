@@ -734,7 +734,7 @@ describe('the phone menu after an in-page link (launch bug R3)', () => {
     expect(menu.hasAttribute('data-fl-open')).toBe(true);
   });
 
-  it('leaves a link to a popup to the popup, which opens, and scrolls nowhere', async () => {
+  it('leaves a link to a popup to the popup, which opens over the menu, open behind it, and scrolls nowhere', async () => {
     mount(navHtml({ menuOpen: true }) + popupHtml());
     init();
     $('.menu').insertAdjacentHTML('beforeend', '<a href="#news" class="anchor">Join</a>');
@@ -744,8 +744,56 @@ describe('the phone menu after an in-page link (launch bug R3)', () => {
     mouseClick($('.anchor'));
     await tick();
 
-    expect($('.menu').hasAttribute('data-fl-open')).toBe(false);
+    expect($('.menu').hasAttribute('data-fl-open')).toBe(true);
+    expect($('.menu-button').getAttribute('aria-expanded')).toBe('true');
     expect(dialog.open).toBe(true);
+    expect(scroll).not.toHaveBeenCalled();
+  });
+
+  it('stays open behind a popup the keyboard opened from it: Escape closes the popup alone, and the focus goes back to the link', async () => {
+    mount(navHtml({ menuOpen: true }) + popupHtml());
+    init();
+    $('.menu').insertAdjacentHTML('beforeend', '<a href="#news" class="anchor">Join</a>');
+    const link = $('.anchor');
+    const dialog = /** @type {HTMLDialogElement} */ ($('#news'));
+    link.focus();
+
+    keyActivate(link);
+    // Where showModal() puts the focus, then Escape, which the browser answers by closing the modal dialog.
+    $('.close', dialog).focus();
+    press('Escape');
+    dialog.close();
+    await tick();
+
+    expect($('.menu').hasAttribute('data-fl-open')).toBe(true);
+    expect($('.menu-button').getAttribute('aria-expanded')).toBe('true');
+    expect(document.activeElement).toBe(link);
+  });
+
+  it('leaves a click that opens a link with the page\'s address elsewhere to the browser, the menu open: Ctrl, Cmd, Shift, Alt, another button, a target', async () => {
+    history.replaceState(null, '', '/');
+    mount(navHtml({ menuOpen: true }) + '<section id="pricing"></section>');
+    init();
+    const menu = $('.menu');
+    menu.insertAdjacentHTML('beforeend', '<a href="/#pricing" class="anchor">Pricing</a><a href="/#pricing" target="_blank" class="tab">Pricing</a>');
+    const scroll = vi.spyOn($('#pricing'), 'scrollIntoView').mockImplementation(() => {});
+    /** @type {boolean[]} */
+    const prevented = [];
+    const stop = (/** @type {Event} */ event) => {
+      prevented.push(event.defaultPrevented);
+      event.preventDefault();
+    };
+    window.addEventListener('click', stop);
+
+    for (const kind of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { altKey: true }, { button: 1 }]) {
+      $('.anchor').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, ...kind }));
+    }
+    $('.tab').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+    window.removeEventListener('click', stop);
+    await tick();
+
+    expect(prevented).toEqual([false, false, false, false, false, false]);
+    expect(menu.hasAttribute('data-fl-open')).toBe(true);
     expect(scroll).not.toHaveBeenCalled();
   });
 });

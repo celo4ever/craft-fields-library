@@ -152,7 +152,7 @@ No markup of your own is needed for a library component. A picture that covers a
 
 ## Smooth scroll
 
-No markup of your own is needed here either. Every link on the page whose `href` is a same-page fragment, such as `#section`, or the page's own address with one, such as `/#section` on the home page, scrolls smoothly to the matching element, if one exists. Anything else is left to the browser. Under a sticky nav, the jump stops below the bar. For a visitor who asks for reduced motion, the jump is instant. As the browser's own jump does, the address takes the fragment and the target takes the focus. A click another script has already handled, such as a table of contents link, is left alone.
+No markup of your own is needed here either. Every link on the page whose `href` is a same-page fragment, such as `#section`, or the page's own address with one, such as `/#section` on the home page, scrolls smoothly to the matching element, if one exists. Anything else is left to the browser, and so is a click on such an address that opens it in a new tab or window: with Ctrl, Cmd, Shift or Alt held, with the middle button, or on a link with a `target`. Under a sticky nav, the jump stops below the bar. For a visitor who asks for reduced motion, the jump is instant. As the browser's own jump does, the address takes the fragment and the target takes the focus. A click another script has already handled, such as a table of contents link, is left alone.
 
 ## Start the runtime
 

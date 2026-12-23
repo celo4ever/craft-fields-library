@@ -28,7 +28,8 @@ import { bindVideos, initVideos } from './video.js';
  *           one call gives it.
  * @property {import('./carousel.js').AutoplayLike} [Autoplay] Embla's Autoplay plugin (embla-carousel-autoplay), for
  *           the carousels with autoPlay.
- * @property {boolean} [smoothScroll] false leaves `a[href^="#"]` clicks to the browser (default true).
+ * @property {boolean} [smoothScroll] false leaves a click on a link to the page's own anchor to the browser (default
+ *           true), but for one followed from the open phone menu, which the nav still scrolls once the menu has closed.
  */
 
 /**
