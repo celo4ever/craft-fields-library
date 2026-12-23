@@ -31,7 +31,7 @@ like is its node's values in that state, which the editor's state tabs edit:
 |---|---|---|
 | `data-fl-open` | a panel while open: a dropdown's `dropdownPanel`, the `mobileMenu`, a `mobileDropdownList` | without it, the panel's **Closed** look (`not-data-fl-open:`); its **Appearing** look (`motion-safe:starting:`) is the look it starts from as it shows |
 | `aria-expanded="true"` | a toggle while what it opens is open: `dropdown`, `dropdownToggle`, `mobileToggle`, `mobileDropdown` | **Open** (`aria-expanded:`) on the toggle, and **Open · Its toggle** (`in-aria-expanded:`) on what sits in it: the chevrons, the hamburger's three bars |
-| `data-fl-scrolled` | every nav past its **Scrolled after** (20 px by default) | the root's **Scrolled** look (`data-fl-scrolled:`) |
+| `data-fl-scrolled` | every nav past its **Scrolled after** (20 px by default) | the root's **Scrolled** look (`data-fl-scrolled:`), and an element's inside it (`in-data-fl-scrolled:`, **Its header**) |
 | `data-fl-scroll-hidden` | every nav while the page scrolls down past its **Hide on scroll after** (80 px by default) | the root's **Hidden on scroll** look (`data-fl-scroll-hidden:`) |
 
 ### 1.1 Scrolling (node `nav`, or an imported nav's root)
