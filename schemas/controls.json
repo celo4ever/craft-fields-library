@@ -1084,6 +1084,12 @@
                 "widget": "pills"
             },
             "scale": {
+                "custom": {
+                    "kind": "percent",
+                    "min": 0,
+                    "step": 1,
+                    "unit": "%"
+                },
                 "label": "Scale",
                 "widget": "segmented"
             },
@@ -41836,7 +41842,10 @@
             "animatesIn": null,
             "appearance": false,
             "boxModel": null,
-            "custom": null,
+            "custom": {
+                "class": "scale-[{v}]",
+                "kind": "percent"
+            },
             "label": "Scale",
             "match": "^-?scale-(?:\\d+|\\[[^\\]]+\\])$",
             "ranges": false,
@@ -46865,7 +46874,7 @@
             "widget": "pills"
         }
     },
-    "hash": "5de7029ba2aeb0339b2cd22612e2dd6506652b5f",
+    "hash": "a962079e474b79fc7a5f887ac304e28590f2e7ea",
     "order": [
         "textStyle",
         "textSize",

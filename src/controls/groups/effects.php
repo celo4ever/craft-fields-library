@@ -530,7 +530,8 @@ return [
         'aliases'     => [],
         'animates'    => ['scale'],
         'animatesIn'  => null,
-        'custom'      => null,
+        // A zoom between the steps, such as a hover's 101.8 %, which a design draws and no step reaches.
+        'custom'      => ['kind' => 'percent', 'class' => 'scale-[{v}]'],
         'values'      => array_map(
             static fn (string $step): array => ['value' => $step, 'class' => "scale-{$step}"],
             ['0', '50', '75', '90', '95', '97', '100', '105', '110', '125', '150'],

@@ -75,6 +75,7 @@ const FL_RDT_CUSTOM = [
     'backdropBlur'            => ['kind' => 'length', 'class' => 'backdrop-blur-[{v}]'],
     // 1.15.0: a glass surface's saturation of what shows through it, exact (140%).
     'backdropSaturate'        => ['kind' => 'percent', 'class' => 'backdrop-saturate-[{v}]'],
+    'scale'                   => ['kind' => 'percent', 'class' => 'scale-[{v}]'],
     // A background's square tile, its width and height: a texture a small gradient draws, such as a grid of dots.
     'bgSize'                  => ['kind' => 'length', 'class' => 'bg-size-[{v}_{v}]'],
     'transitionDuration'      => ['kind' => 'ms', 'class' => 'motion-safe:duration-[{v}]'],

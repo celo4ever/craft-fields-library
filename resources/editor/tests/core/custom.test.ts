@@ -292,6 +292,7 @@ describe('the real registry (schemas/controls.json)', () => {
       'backdropSaturate',
       'fadeLeft',
       'fadeRight',
+      'scale',
       'translateX',
       'translateY',
       'animationDuration',
@@ -328,6 +329,7 @@ describe('the real registry (schemas/controls.json)', () => {
     );
     expect(compileNode({ style: { transition: 'all', transitionDuration: '300', blur: 'sm' } }, real)).toBe('motion-safe:transition-all motion-safe:duration-300 blur-sm');
     expect(compileNode({ style: { backdropBlur: '18px', backdropSaturate: { base: '140%', lg: '150' } } }, real)).toBe('backdrop-blur-[18px] backdrop-saturate-[140%] lg:backdrop-saturate-150');
+    expect(compileNode({ style: { scale: { base: '100', groupHover: '101.8%' } } }, real)).toBe('scale-100 group-hover/fl:scale-[101.8%]');
     expect(real.display?.groups.backdropSaturate?.custom).toEqual({ kind: 'percent', unit: '%', step: 1, min: 0 });
     expect(isCustomValue(group('opacity', real), '50')).toBe(false);
     expect(resolveValueKey(group('opacity', real), '15')).toBeNull();

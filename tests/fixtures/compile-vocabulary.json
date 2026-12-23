@@ -20216,7 +20216,10 @@
                 "animatesIn": null,
                 "appearance": false,
                 "boxModel": null,
-                "custom": null,
+                "custom": {
+                    "class": "scale-[{v}]",
+                    "kind": "percent"
+                },
                 "label": "Scale",
                 "match": "^-?scale-(?:\\d+|\\[[^\\]]+\\])$",
                 "ranges": false,
@@ -25245,7 +25248,7 @@
                 "widget": "pills"
             }
         },
-        "hash": "5de7029ba2aeb0339b2cd22612e2dd6506652b5f",
+        "hash": "a962079e474b79fc7a5f887ac304e28590f2e7ea",
         "order": [
             "textStyle",
             "textSize",
@@ -355397,6 +355400,310 @@
             "expected": "mask-r-from-[calc(100%-547.5px)]"
         },
         {
+            "name": "custom: scale=15%@base",
+            "node": {
+                "style": {
+                    "scale": "15%"
+                }
+            },
+            "expected": "scale-[15%]"
+        },
+        {
+            "name": "custom: scale=15%@hover",
+            "node": {
+                "style": {
+                    "scale": {
+                        "hover": "15%"
+                    }
+                }
+            },
+            "expected": "hover:scale-[15%]"
+        },
+        {
+            "name": "custom: scale=15%@itemHover",
+            "node": {
+                "style": {
+                    "scale": {
+                        "itemHover": "15%"
+                    }
+                }
+            },
+            "expected": "group-hover/item:scale-[15%]"
+        },
+        {
+            "name": "custom: scale=15%@groupHover",
+            "node": {
+                "style": {
+                    "scale": {
+                        "groupHover": "15%"
+                    }
+                }
+            },
+            "expected": "group-hover/fl:scale-[15%]"
+        },
+        {
+            "name": "custom: scale=15%@styleHover",
+            "node": {
+                "style": {
+                    "scale": {
+                        "styleHover": "15%"
+                    }
+                }
+            },
+            "expected": "group-hover/style:scale-[15%]"
+        },
+        {
+            "name": "custom: scale=15%@active",
+            "node": {
+                "style": {
+                    "scale": {
+                        "active": "15%"
+                    }
+                }
+            },
+            "expected": "data-active:scale-[15%]"
+        },
+        {
+            "name": "custom: scale=15%@activeTab",
+            "node": {
+                "style": {
+                    "scale": {
+                        "activeTab": "15%"
+                    }
+                }
+            },
+            "expected": "in-data-active:scale-[15%]"
+        },
+        {
+            "name": "custom: scale=15%@focus",
+            "node": {
+                "style": {
+                    "scale": {
+                        "focus": "15%"
+                    }
+                }
+            },
+            "expected": "focus-visible:scale-[15%]"
+        },
+        {
+            "name": "custom: scale=15%@itemFocus",
+            "node": {
+                "style": {
+                    "scale": {
+                        "itemFocus": "15%"
+                    }
+                }
+            },
+            "expected": "group-fl-focus-visible-within/item:scale-[15%]"
+        },
+        {
+            "name": "custom: scale=15%@styleFocus",
+            "node": {
+                "style": {
+                    "scale": {
+                        "styleFocus": "15%"
+                    }
+                }
+            },
+            "expected": "group-focus-visible/style:scale-[15%]"
+        },
+        {
+            "name": "custom: scale=15%@focusInside",
+            "node": {
+                "style": {
+                    "scale": {
+                        "focusInside": "15%"
+                    }
+                }
+            },
+            "expected": "has-focus-visible:scale-[15%]"
+        },
+        {
+            "name": "custom: scale=15%@pressed",
+            "node": {
+                "style": {
+                    "scale": {
+                        "pressed": "15%"
+                    }
+                }
+            },
+            "expected": "active:scale-[15%]"
+        },
+        {
+            "name": "custom: scale=15%@currentSlide",
+            "node": {
+                "style": {
+                    "scale": {
+                        "currentSlide": "15%"
+                    }
+                }
+            },
+            "expected": "in-aria-[current=true]:scale-[15%]"
+        },
+        {
+            "name": "custom: scale=15%@expanded",
+            "node": {
+                "style": {
+                    "scale": {
+                        "expanded": "15%"
+                    }
+                }
+            },
+            "expected": "aria-expanded:scale-[15%]"
+        },
+        {
+            "name": "custom: scale=15%@inExpanded",
+            "node": {
+                "style": {
+                    "scale": {
+                        "inExpanded": "15%"
+                    }
+                }
+            },
+            "expected": "in-aria-expanded:scale-[15%]"
+        },
+        {
+            "name": "custom: scale=15%@closed",
+            "node": {
+                "style": {
+                    "scale": {
+                        "closed": "15%"
+                    }
+                }
+            },
+            "expected": "not-data-fl-open:scale-[15%]"
+        },
+        {
+            "name": "custom: scale=15%@starting",
+            "node": {
+                "style": {
+                    "scale": {
+                        "starting": "15%"
+                    }
+                }
+            },
+            "expected": "motion-safe:starting:scale-[15%]"
+        },
+        {
+            "name": "custom: scale=15%@paused",
+            "node": {
+                "style": {
+                    "scale": {
+                        "paused": "15%"
+                    }
+                }
+            },
+            "expected": "data-fl-paused:scale-[15%]"
+        },
+        {
+            "name": "custom: scale=15%@inPaused",
+            "node": {
+                "style": {
+                    "scale": {
+                        "inPaused": "15%"
+                    }
+                }
+            },
+            "expected": "in-data-fl-paused:scale-[15%]"
+        },
+        {
+            "name": "custom: scale=15%@scrolled",
+            "node": {
+                "style": {
+                    "scale": {
+                        "scrolled": "15%"
+                    }
+                }
+            },
+            "expected": "data-fl-scrolled:scale-[15%]"
+        },
+        {
+            "name": "custom: scale=15%@scrollHidden",
+            "node": {
+                "style": {
+                    "scale": {
+                        "scrollHidden": "15%"
+                    }
+                }
+            },
+            "expected": "data-fl-scroll-hidden:scale-[15%]"
+        },
+        {
+            "name": "custom: scale=15%@inScrolled",
+            "node": {
+                "style": {
+                    "scale": {
+                        "inScrolled": "15%"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:scale-[15%]"
+        },
+        {
+            "name": "custom: scale=15%@stuck",
+            "node": {
+                "style": {
+                    "scale": {
+                        "stuck": "15%"
+                    }
+                }
+            },
+            "expected": "data-fl-stuck:scale-[15%]"
+        },
+        {
+            "name": "custom: scale=15%@inStuck",
+            "node": {
+                "style": {
+                    "scale": {
+                        "inStuck": "15%"
+                    }
+                }
+            },
+            "expected": "in-data-fl-stuck:scale-[15%]"
+        },
+        {
+            "name": "custom: scale=15%@ended",
+            "node": {
+                "style": {
+                    "scale": {
+                        "ended": "15%"
+                    }
+                }
+            },
+            "expected": "data-fl-ended:scale-[15%]"
+        },
+        {
+            "name": "custom: scale=15%@inEnded",
+            "node": {
+                "style": {
+                    "scale": {
+                        "inEnded": "15%"
+                    }
+                }
+            },
+            "expected": "in-data-fl-ended:scale-[15%]"
+        },
+        {
+            "name": "custom: scale=15%@current",
+            "node": {
+                "style": {
+                    "scale": {
+                        "current": "15%"
+                    }
+                }
+            },
+            "expected": "aria-[current=true]:scale-[15%]"
+        },
+        {
+            "name": "custom: scale=072.20% compiles as its canonical form",
+            "node": {
+                "style": {
+                    "scale": "072.20%"
+                }
+            },
+            "expected": "scale-[72.2%]"
+        },
+        {
             "name": "custom: translateX=-7px@base",
             "node": {
                 "style": {
@@ -359154,6 +359461,42 @@
             },
             "expected": null,
             "errorPath": "style.fadeRight.base"
+        },
+        {
+            "name": "custom: scale stores the canonical form",
+            "input": {
+                "scale": "072.20%"
+            },
+            "expected": {
+                "scale": "72.2%"
+            }
+        },
+        {
+            "name": "custom: scale=0.0% stores 0%",
+            "input": {
+                "scale": "0.0%"
+            },
+            "expected": {
+                "scale": "0%"
+            }
+        },
+        {
+            "name": "error: malformed custom value for scale",
+            "input": {
+                "scale": "15"
+            },
+            "expected": null,
+            "errorPath": "style.scale"
+        },
+        {
+            "name": "error: malformed custom value for scale under base",
+            "input": {
+                "scale": {
+                    "base": "15"
+                }
+            },
+            "expected": null,
+            "errorPath": "style.scale.base"
         },
         {
             "name": "custom: translateX stores the canonical form",
