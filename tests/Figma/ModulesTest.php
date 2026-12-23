@@ -30,6 +30,8 @@ use celo4ever\fieldslibrary\figma\verify\SampleAssetSource;
 use celo4ever\fieldslibrary\figma\verify\VerifyMeta;
 use celo4ever\fieldslibrary\figma\styles\StylePresetBuilder;
 use celo4ever\fieldslibrary\manifest\ComponentLibrary;
+use celo4ever\fieldslibrary\manifest\ManifestLoader;
+use celo4ever\fieldslibrary\manifest\SettingsValidator;
 use celo4ever\fieldslibrary\packages\MigrationWriter;
 use celo4ever\fieldslibrary\packages\SampleAssets;
 use celo4ever\fieldslibrary\presets\KeyboardLooksUpgrade;
@@ -3223,6 +3225,12 @@ describe('item hover (P10)', function () use ($text) {
         $styles = fl_fg_translator($mapping)->translate($structure);
         $files = PackageBuilder::build($structure, $styles, (new Modeler())->model($structure), 'x');
         $title = $styles['nodes']['title']['style'];
+        // The package as a site loads it: Another item hovered is the card's alone, since its mark is the item's.
+        $package = fl_fg_temp() . '/cards';
+        mkdir($package, 0775, true);
+        file_put_contents("{$package}/component.php", $files['component.php']);
+        $definition = (new ManifestLoader())->load($package, fl_fg_registry());
+        $dims = static fn (string $node): array => array_column(SettingsValidator::validate($definition, 'default', ['nodes' => [$node => ['style' => ['opacity' => ['base' => '100', 'siblingHover' => '60']]]]], fl_fg_registry())->errors(), 'path');
 
         expect($nodes['card']['item'])->toBe(['breakpoint' => 'lg', 'figmaId' => 'h:1', 'transition' => ['type' => 'SMART_ANIMATE', 'ms' => 300, 'easing' => 'EASE_OUT']])
             ->and($nodes['background']['itemHoverOnly'])->toBe(['breakpoint' => 'lg'])
@@ -3245,6 +3253,8 @@ describe('item hover (P10)', function () use ($text) {
             ->and($styles['nodes']['button']['style']['transitionDuration'])->toBe('300')
             ->and($files['presets/default.json'])->toContain('"lg:itemHover": "uid-light"')
             ->and($files['component.php'])->toContain("'item' => true")
+            ->and($dims('card'))->toBe([])
+            ->and($dims('title'))->toBe(['nodes.title.style.opacity.siblingHover'])
             // The hover-only layer covers the card where it exists, by its values (P15).
             ->and($styles['nodes']['background']['style'])->toMatchArray(['position' => ['lg' => 'absolute'], 'insetAll' => ['lg' => '0'], 'imageWidth' => ['lg' => 'full'], 'imageHeight' => ['lg' => 'full']])
             ->and($files['templates/default.twig'])->not->toContain('class:');
