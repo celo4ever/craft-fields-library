@@ -2,7 +2,7 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
-## 1.14.2 — 2026-12-24
+## 1.14.2 — 2026-12-23
 
 A part a rebuilt import adds under one of its elements, such as the pause button of a frame's background video, now reaches a preset you edited.
 
