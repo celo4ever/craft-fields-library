@@ -142,6 +142,9 @@ final class SettingsValidator
                         $errors[] = self::error("nodes.{$id}.style.{$where}", 'state_not_allowed', "The first, last and even item looks are for a list item (a node the manifest marks item): node '{$id}' is none.");
                     }
                 }
+                foreach (Registry::stateValues($canonical['style'] ?? [], Registry::SIBLING_HOVER) as $where) {
+                    $errors[] = self::error("nodes.{$id}.style.{$where}", 'state_not_allowed', "The look while another item is hovered is for a list item (a node the manifest marks item): node '{$id}' is none.");
+                }
             }
             foreach (array_keys($canonical['stateRefs'] ?? []) as $key) {
                 $state = $registry->stateOf((string) $key);

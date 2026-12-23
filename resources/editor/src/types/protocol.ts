@@ -126,9 +126,10 @@ export type RuntimeForceKind = 'expanded' | 'inExpanded' | 'closed' | 'starting'
 
 /**
  * What the frame forces on a node: its hover, its keyboard focus, its keyboard focus over an image (the mark of an
- * element that draws a picture set around it), the focus inside it (a form field's), disabled, or a runtime state.
+ * element that draws a picture set around it), the focus inside it (a form field's), disabled, another of its list's items
+ * hovered, or a runtime state.
  */
-export type ForceKind = 'hover' | 'focus' | 'mediaFocus' | 'focusWithin' | 'disabled' | 'pressed' | RuntimeForceKind;
+export type ForceKind = 'hover' | 'focus' | 'mediaFocus' | 'focusWithin' | 'disabled' | 'pressed' | 'siblingHover' | RuntimeForceKind;
 
 /** parent → frame: force one state on one node (PV8, optional; docs/integrations/FORMS-PRESET-LOOK.md). */
 export interface ForceMessage {

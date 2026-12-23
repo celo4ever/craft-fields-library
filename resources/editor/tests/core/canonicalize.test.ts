@@ -33,7 +33,7 @@ describe('canonicalize (TS2) against PHP SettingsValidator', () => {
 });
 
 describe('canonicalize (TS2) against PHP SettingsValidator on the rules after P8', () => {
-  it('covers the component hover, the item hover, stateRefs, every node field, the tag, the container size, the active looks and the look inside a scrolled header', () => {
+  it('covers the component hover, the item hover, stateRefs, every node field, the tag, the container size, the active looks, another item hovered and the look inside a scrolled header', () => {
     expect(syntheticCanonicalCases.map((c) => c.name.split(':')[0])).toEqual([
       'component hover (P9)',
       'item hover (P10)',
@@ -42,6 +42,7 @@ describe('canonicalize (TS2) against PHP SettingsValidator on the rules after P8
       'tag (P12)',
       'container size (J4b)',
       'active looks (J6)',
+      'another item hovered',
       'the look inside a scrolled header',
     ]);
     const everyField = syntheticCanonicalCases.find((c) => c.name.startsWith('every node field'));
@@ -66,6 +67,7 @@ describe('changeProblem against the refusals of PHP SettingsValidator', () => {
     expect(refusalCases.map((c) => c.error.code).sort()).toEqual([
       'invalid_value',
       'ref_not_allowed',
+      'state_not_allowed',
       'state_not_allowed',
       'state_not_allowed',
       'state_not_allowed',

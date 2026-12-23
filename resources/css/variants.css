@@ -5,3 +5,15 @@
    link inside it. The preview's Tailwind build reads no site CSS: frame/bridge.ts declares the same variant there, with
    the mark the editor forces it by. */
 @custom-variant fl-focus-visible-within (&:is(:focus-visible, :has(:focus-visible)));
+
+/* Another item hovered: a list item's look while the pointer is on another item of its list, the one pointed at keeping
+   its own. It reads the item's siblings that carry the same class, as every item of a list does, so pointing at a
+   heading beside the items or at a gap between them changes none: the items are the list element's own children. As
+   Tailwind's hover, it applies only on a device that hovers, so a tap leaves no item dimmed. */
+@custom-variant fl-sibling-hover {
+  @media (hover: hover) {
+    &:is(:has(> &:hover) > :not(:hover)) {
+      @slot;
+    }
+  }
+}

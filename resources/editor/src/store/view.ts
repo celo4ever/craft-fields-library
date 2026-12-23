@@ -3,7 +3,7 @@ import { computed, reactive, ref } from 'vue';
 import { isTabsState } from '../core/tabs';
 import { isRuntimeState } from '../core/runtimeStates';
 import { isFormState } from '../core/formStates';
-import { FOCUS_INSIDE, IN_EVEN, ITEM_FOCUS, POSITION_STATES, STYLE_FOCUS } from '../core/states';
+import { FOCUS_INSIDE, IN_EVEN, ITEM_FOCUS, POSITION_STATES, SIBLING_HOVER, STYLE_FOCUS } from '../core/states';
 import type { VisibilityContext } from '../core/visibleWhen';
 import { type EditableInput, editableStates } from '../panels/model';
 import { useBootStore } from './boot';
@@ -123,8 +123,8 @@ export const useViewStore = defineStore('fl-view', () => {
   // switch's button), as a form state's tab (Focus, Error, Disabled, Pressed; Focus also holds the item's and the style's
   // focus and Focus inside, the hover's twins, which need an item or a style around the element, or an element inside it
   // a visitor can focus), a runtime state's (Open, Closed,
-  // Paused…) and a list item's (First item, Last item, Even item, whose tab also holds the look inside an even item) show
-  // while it can take one of their states.
+  // Paused…) and a list item's (First item, Last item, Even item, whose tab also holds the look inside an even item, and
+  // Another item hovered) show while it can take one of their states.
   const stateTabs = computed<ReadonlyArray<StateTab>>(() =>
     buildStateTabs(boot.registry, boot.display, boot.nodes[0]?.label ?? null).filter(
       (tab) =>
@@ -133,7 +133,7 @@ export const useViewStore = defineStore('fl-view', () => {
           (!tab.states.every((choice) => isFormState(choice.state) || choice.state === ITEM_FOCUS || choice.state === STYLE_FOCUS || choice.state === FOCUS_INSIDE) ||
             tab.states.some((choice) => availableStates.value.includes(choice.state))) &&
           (!tab.states.every((choice) => isRuntimeState(choice.state)) || tab.states.some((choice) => availableStates.value.includes(choice.state))) &&
-          (!tab.states.every((choice) => POSITION_STATES.includes(choice.state) || choice.state === IN_EVEN) || tab.states.some((choice) => availableStates.value.includes(choice.state)))),
+          (!tab.states.every((choice) => POSITION_STATES.includes(choice.state) || choice.state === IN_EVEN || choice.state === SIBLING_HOVER) || tab.states.some((choice) => availableStates.value.includes(choice.state)))),
     ),
   );
   const stateTab = computed<StateTab>(() => {

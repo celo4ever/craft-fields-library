@@ -1,6 +1,7 @@
 <?php
 
 use celo4ever\fieldslibrary\controls\Compiler;
+use celo4ever\fieldslibrary\controls\Registry;
 use celo4ever\fieldslibrary\css\CssVerifier;
 use celo4ever\fieldslibrary\manifest\ManifestLoader;
 use celo4ever\fieldslibrary\manifest\SettingsValidator;
@@ -179,5 +180,29 @@ describe('item focus', function () {
 
         expect($codes('button', ['itemHover' => $uid, 'itemFocus' => $uid]))->toBe([])
             ->and($codes('outside', ['itemFocus' => $uid]))->toBe(['state_not_allowed']);
+    });
+});
+
+// Another item hovered: a list item's look while the pointer is on another item of its list, such as the others dimming
+// around the one pointed at. Its variant (resources/css/variants.css) reads the item's siblings that carry the same
+// class, so pointing at a heading beside the items, or between them, changes none.
+describe('another item hovered', function () {
+    it('writes it under fl-sibling-hover:, on the opacity only, timed as a hover', function () {
+        $registry = RenderHarness::registry();
+        $c = fl_ih_classes(['card' => ['style' => ['opacity' => ['base' => '100', 'siblingHover' => '60']]]]);
+        $takers = array_values(array_filter($registry->order(), static fn (string $group): bool => in_array('siblingHover', $registry->group($group)['states'], true)));
+
+        expect(array_column($registry->toArray()['states'], 'prefix', 'key')['siblingHover'])->toBe('fl-sibling-hover:')
+            ->and(Compiler::splitTokens($c->get('card')))->toContain('fl-sibling-hover:opacity-60')
+            ->and($takers)->toBe(['opacity'])
+            ->and(Registry::STATE_TIMING['siblingHover'])->toBe(Registry::STATE_TIMING['hover']);
+    });
+
+    it('lets only a list item take it', function () {
+        $paths = static fn (string $node): array => array_column(SettingsValidator::validate(fl_ih_demo(), 'default', ['nodes' => [$node => ['style' => ['opacity' => ['base' => '100', 'siblingHover' => '60']]]]], RenderHarness::registry())->errors(), 'path');
+
+        expect($paths('card'))->toBe([])
+            ->and($paths('title'))->toBe(['nodes.title.style.opacity.siblingHover'])
+            ->and($paths('heading'))->toBe(['nodes.heading.style.opacity.siblingHover']);
     });
 });

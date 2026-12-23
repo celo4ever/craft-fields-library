@@ -647,6 +647,7 @@ describe('force a form state (docs/integrations/FORMS-PRESET-LOOK.md)', () => {
       `@custom-variant focus-within (&:is(:focus-within, [${FORCE_ATTRS.focusWithin}]));`,
       `@custom-variant has-focus-visible (&:is(:has(:focus-visible), [${FORCE_ATTRS.focusWithin}]));`,
       `@custom-variant fl-focus-visible-within (&:is(:focus-visible, :has(:focus-visible), [${FORCE_ATTRS.focusWithin}]));`,
+      `@custom-variant fl-sibling-hover (&:is(:has(> &:hover) > :not(:hover), [${FORCE_ATTRS.siblingHover}]));`,
       `@custom-variant disabled (&:is(:disabled, [${FORCE_ATTRS.disabled}]));`,
       `@custom-variant active (&:is(:active, [${FORCE_ATTRS.pressed}]));`,
       `@custom-variant starting { @starting-style { @slot; } &[${FORCE_ATTRS.starting}] { @slot; } }`,
@@ -742,6 +743,35 @@ describe('Item focus', () => {
     expect(title.matches(descendant)).toBe(true);
     sendFromParent(started.parent, { type: 'force', nodeId: null, kind: 'focusWithin' });
     expect(title.matches(descendant)).toBe(false);
+  });
+});
+
+describe('Another item hovered', () => {
+  const DIM = 'fl-sibling-hover:opacity-60';
+  // Read from disk: Vitest serves a stylesheet import as an empty string.
+  const siteVariants = readFileSync(resolve(__dirname, '../../../css/variants.css'), 'utf8');
+  /** @pre css is Tailwind's output. @post Returns the selector of the rule that styles DIM, or undefined. */
+  const ruleOf = (css: string): string | undefined => css.split('\n').find((line) => line.includes('.fl-sibling-hover'))?.trim().replace(/ \{$/, '');
+
+  // The site's CSS gets the variant from the plugin (resources/css/variants.css, which _fl-sources.css imports).
+  it('compiles on the site only with the plugin\'s variant: an item whose sibling with the same class is pointed at, on a device that hovers', async () => {
+    expect(ruleOf((await compile('@tailwind utilities;')).build([DIM]))).toBeUndefined();
+    const css = (await compile(`@tailwind utilities;\n${siteVariants}`)).build([DIM]);
+    expect(ruleOf(css)).toBe('.fl-sibling-hover\\:opacity-60:is(:has( > .fl-sibling-hover\\:opacity-60:hover) > :not(:hover))');
+    expect(css).toContain('@media (hover: hover)');
+  });
+
+  it('compiles under FORCE_CSS to the forced mark too, which the bridge sets on every item but the one it points at', async () => {
+    const css = (await compile(`@tailwind utilities;\n${FORCE_CSS}`)).build([DIM]);
+    expect(ruleOf(css)).toBe(`.fl-sibling-hover\\:opacity-60:is(:has( > .fl-sibling-hover\\:opacity-60:hover) > :not(:hover), [${FORCE_ATTRS.siblingHover}])`);
+
+    const { parent } = boot('faqs-accordion');
+    const items = [...document.querySelectorAll('[data-fl-node="item"]')];
+    expect(items.length).toBeGreaterThan(2);
+    sendFromParent(parent, { type: 'force', nodeId: 'item', kind: 'siblingHover' });
+    expect(items.map((item) => item.hasAttribute(FORCE_ATTRS.siblingHover))).toEqual(items.map((_item, index) => index !== 1));
+    sendFromParent(parent, { type: 'force', nodeId: null, kind: 'hover' });
+    expect(items.some((item) => item.hasAttribute(FORCE_ATTRS.siblingHover))).toBe(false);
   });
 });
 

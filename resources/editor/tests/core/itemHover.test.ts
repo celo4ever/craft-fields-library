@@ -116,6 +116,8 @@ describe('item hover rules (P10, PHP Registry + ComponentDefinition + NodeClasse
     expect(forceTarget('itemHover', 'body', 'root', itemOf).nodeId).toBe('card');
     expect(forceTarget('itemHover', 'heading', 'root', itemOf).nodeId).toBe('heading');
     expect(forceTarget('itemHover', null, 'root', itemOf).nodeId).toBeNull();
+    // Another item hovered forces the item itself: the frame marks every copy but the one it points at.
+    expect(forceTarget('siblingHover', 'card', 'root', itemOf)).toEqual({ nodeId: 'card', kind: 'siblingHover' });
   });
 
   it('offers The item inside an item, or on a node that holds item hover values', () => {

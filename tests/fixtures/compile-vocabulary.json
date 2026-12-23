@@ -15071,6 +15071,7 @@
                     "itemHover",
                     "groupHover",
                     "styleHover",
+                    "siblingHover",
                     "itemFocus",
                     "styleFocus",
                     "focusInside",
@@ -25248,7 +25249,7 @@
                 "widget": "pills"
             }
         },
-        "hash": "a962079e474b79fc7a5f887ac304e28590f2e7ea",
+        "hash": "934cf52245b574e79a9fbf323419427761c77145",
         "order": [
             "textStyle",
             "textSize",
@@ -27702,6 +27703,11 @@
                 "key": "styleHover",
                 "label": "Style hover",
                 "prefix": "group-hover/style:"
+            },
+            {
+                "key": "siblingHover",
+                "label": "Another item hovered",
+                "prefix": "fl-sibling-hover:"
             },
             {
                 "key": "active",
@@ -286778,6 +286784,171 @@
             "expected": "group-hover/style:opacity-100"
         },
         {
+            "name": "opacity=0@siblingHover",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "siblingHover": "0"
+                    }
+                }
+            },
+            "expected": "fl-sibling-hover:opacity-0"
+        },
+        {
+            "name": "opacity=5@siblingHover",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "siblingHover": "5"
+                    }
+                }
+            },
+            "expected": "fl-sibling-hover:opacity-5"
+        },
+        {
+            "name": "opacity=10@siblingHover",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "siblingHover": "10"
+                    }
+                }
+            },
+            "expected": "fl-sibling-hover:opacity-10"
+        },
+        {
+            "name": "opacity=20@siblingHover",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "siblingHover": "20"
+                    }
+                }
+            },
+            "expected": "fl-sibling-hover:opacity-20"
+        },
+        {
+            "name": "opacity=25@siblingHover",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "siblingHover": "25"
+                    }
+                }
+            },
+            "expected": "fl-sibling-hover:opacity-25"
+        },
+        {
+            "name": "opacity=30@siblingHover",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "siblingHover": "30"
+                    }
+                }
+            },
+            "expected": "fl-sibling-hover:opacity-30"
+        },
+        {
+            "name": "opacity=40@siblingHover",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "siblingHover": "40"
+                    }
+                }
+            },
+            "expected": "fl-sibling-hover:opacity-40"
+        },
+        {
+            "name": "opacity=50@siblingHover",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "siblingHover": "50"
+                    }
+                }
+            },
+            "expected": "fl-sibling-hover:opacity-50"
+        },
+        {
+            "name": "opacity=60@siblingHover",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "siblingHover": "60"
+                    }
+                }
+            },
+            "expected": "fl-sibling-hover:opacity-60"
+        },
+        {
+            "name": "opacity=70@siblingHover",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "siblingHover": "70"
+                    }
+                }
+            },
+            "expected": "fl-sibling-hover:opacity-70"
+        },
+        {
+            "name": "opacity=75@siblingHover",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "siblingHover": "75"
+                    }
+                }
+            },
+            "expected": "fl-sibling-hover:opacity-75"
+        },
+        {
+            "name": "opacity=80@siblingHover",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "siblingHover": "80"
+                    }
+                }
+            },
+            "expected": "fl-sibling-hover:opacity-80"
+        },
+        {
+            "name": "opacity=90@siblingHover",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "siblingHover": "90"
+                    }
+                }
+            },
+            "expected": "fl-sibling-hover:opacity-90"
+        },
+        {
+            "name": "opacity=95@siblingHover",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "siblingHover": "95"
+                    }
+                }
+            },
+            "expected": "fl-sibling-hover:opacity-95"
+        },
+        {
+            "name": "opacity=100@siblingHover",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "siblingHover": "100"
+                    }
+                }
+            },
+            "expected": "fl-sibling-hover:opacity-100"
+        },
+        {
             "name": "opacity=0@active",
             "node": {
                 "style": {
@@ -354155,6 +354326,17 @@
                 }
             },
             "expected": "group-hover/style:opacity-[15%]"
+        },
+        {
+            "name": "custom: opacity=15%@siblingHover",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "siblingHover": "15%"
+                    }
+                }
+            },
+            "expected": "fl-sibling-hover:opacity-[15%]"
         },
         {
             "name": "custom: opacity=15%@active",

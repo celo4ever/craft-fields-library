@@ -575,7 +575,7 @@ it('makes visibility the only range group, and gives every node its placement, o
         ->and($groups['visibility']['values'])->toBe([['value' => 'visible', 'class' => ''], ['value' => 'hidden', 'class' => 'hidden!']])
         ->and([$groups['visibility']['section'], $groups['visibility']['widget'], $groups['visibility']['responsive'], $groups['visibility']['states']])->toBe(['visibility', 'visibility', true, []])
         ->and($groups['opacity']['section'])->toBe('visibility')
-        ->and($groups['opacity']['states'])->toBe(['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'focusInside', 'active', 'activeTab', 'focus', 'fieldFocus', 'invalid', 'fieldInvalid', 'disabled', 'pressed', 'currentSlide', ...FL_RDT_RUNTIME_STATES]);
+        ->and($groups['opacity']['states'])->toBe(['hover', 'itemHover', 'groupHover', 'styleHover', 'siblingHover', 'itemFocus', 'styleFocus', 'focusInside', 'active', 'activeTab', 'focus', 'fieldFocus', 'invalid', 'fieldInvalid', 'disabled', 'pressed', 'currentSlide', ...FL_RDT_RUNTIME_STATES]);
 });
 
 it('makes the border width a box-model domain: borderWidth on every side, a group per axis and side (J8 S4)', function () {
@@ -691,7 +691,7 @@ it('marks the appearance, fixed and stateful groups', function () {
             expect($groups[$name]['states'])->toBe(['even', 'inEven'], $name);
             continue;
         }
-        $hover = in_array($name, ['outlineWidth', 'outlineInset', 'outlineStyle', 'placeholderColor', 'cursor', ...FL_RDT_RUNTIME_ONLY], true) ? [] : ['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'focusInside', 'active', 'activeTab'];
+        $hover = in_array($name, ['outlineWidth', 'outlineInset', 'outlineStyle', 'placeholderColor', 'cursor', ...FL_RDT_RUNTIME_ONLY], true) ? [] : ['hover', 'itemHover', 'groupHover', 'styleHover', ...($name === 'opacity' ? ['siblingHover'] : []), 'itemFocus', 'styleFocus', 'focusInside', 'active', 'activeTab'];
         $runtime = $hover !== [] || in_array($name, FL_RDT_RUNTIME_ONLY, true) ? FL_RDT_RUNTIME_STATES : [];
         expect($groups[$name]['states'])->toBe([...$hover, ...(FL_RDT_OWN_STATES[$name] ?? []), ...(in_array($name, FL_RDT_FORM_STATEFUL, true) ? [...(in_array($name, Registry::FOCUS_RING_GROUPS, true) ? FL_RDT_RING_STATES : ($name === 'boxShadow' ? FL_RDT_BAND_STATES : FL_RDT_FORM_STATES)), ...($name === 'placeholderColor' ? [] : ['pressed'])] : []), ...(in_array($name, FL_RDT_CURRENT_SLIDE_STATEFUL, true) ? ['currentSlide'] : []), ...$runtime, ...($name === 'pointerEvents' ? ['loop'] : []), ...($name === 'translateX' ? ['even', 'inEven'] : [])], $name);
     }
@@ -996,6 +996,7 @@ it('declares breakpoints, states and system bundles as the contract specifies', 
         ['key' => 'itemHover', 'prefix' => 'group-hover/item:', 'label' => 'Item hover'],
         ['key' => 'groupHover', 'prefix' => 'group-hover/fl:', 'label' => 'Component hover'],
         ['key' => 'styleHover', 'prefix' => 'group-hover/style:', 'label' => 'Style hover'],
+        ['key' => 'siblingHover', 'prefix' => 'fl-sibling-hover:', 'label' => 'Another item hovered'],
         ['key' => 'active', 'prefix' => 'data-active:', 'label' => 'Active'],
         ['key' => 'activeTab', 'prefix' => 'in-data-active:', 'label' => 'Inside the active tab'],
         ['key' => 'focus', 'prefix' => 'focus-visible:', 'label' => 'Focus'],

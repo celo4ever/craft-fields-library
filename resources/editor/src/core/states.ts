@@ -14,6 +14,9 @@ export const ITEM_HOVER = 'itemHover';
 /** A list item's place among its siblings (PHP `Registry::POSITION_STATES`): the nodes the manifest marks `item` take them. */
 export const POSITION_STATES: ReadonlyArray<string> = Object.freeze(['first', 'last', 'notFirst', 'even']);
 
+/** A list item's look while the pointer is on another item of its list (`Registry::SIBLING_HOVER`): as the position states, the nodes the manifest marks `item` take it. */
+export const SIBLING_HOVER = 'siblingHover';
+
 /** Every item after the first (`Registry::NOT_FIRST`): a styled item takes another style preset there (stateRefs). */
 export const NOT_FIRST = 'notFirst';
 
@@ -63,7 +66,7 @@ export const AT_ONCE_STATES: ReadonlyArray<string> = Object.freeze(['first', 'la
  * slow one and eases out. AT_ONCE_STATES start none.
  */
 export const STATE_TIMING: Readonly<Record<string, readonly [string, string]>> = Object.freeze({
-  hover: ['fast', 'brand-out'], itemHover: ['fast', 'brand-out'], groupHover: ['fast', 'brand-out'], styleHover: ['fast', 'brand-out'],
+  hover: ['fast', 'brand-out'], itemHover: ['fast', 'brand-out'], groupHover: ['fast', 'brand-out'], styleHover: ['fast', 'brand-out'], siblingHover: ['fast', 'brand-out'],
   focus: ['fast', 'brand-out'], itemFocus: ['fast', 'brand-out'], styleFocus: ['fast', 'brand-out'], focusInside: ['fast', 'brand-out'], fieldFocus: ['fast', 'brand-out'], optionFocus: ['fast', 'brand-out'], mediaFocus: ['fast', 'brand-out'],
   pressed: ['fast', 'brand-out'],
   active: ['base', 'brand-in-out'], activeTab: ['base', 'brand-in-out'], disabled: ['base', 'brand-in-out'], currentSlide: ['base', 'brand-in-out'],

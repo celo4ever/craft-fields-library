@@ -148,6 +148,9 @@ $synthetic = [
     ['name' => 'active looks (J6): the tab states of a tabs component, keys in canonical order', 'definition' => $tabs, 'input' => ['nodes' => [
         'tab' => ['style' => ['textColor' => ['activeTab' => 'white', 'active' => 'black', 'base' => 'neutral-800']]],
     ]]],
+    ['name' => 'another item hovered: an item\'s look while another item of its list is pointed at', 'definition' => $cards, 'input' => ['nodes' => [
+        'card' => ['style' => ['opacity' => ['siblingHover' => '60', 'base' => '100']]],
+    ]]],
     ['name' => 'the look inside a scrolled header: a value of a node inside the nav the runtime marks scrolled', 'definition' => $shipped('nav'), 'input' => ['nodes' => [
         'link' => ['style' => ['opacity' => ['lg:inScrolled' => '90', 'inScrolled' => '80', 'base' => '100']]],
     ]]],
@@ -165,6 +168,7 @@ $refusals = [
     ['name' => 'a tag on a node whose tag is fixed (P12)', 'definition' => $shipped('hero'), 'input' => ['nodes' => ['heading.description' => ['tag' => 'h3']]]],
     ['name' => 'a tag outside the choices (P12)', 'definition' => $shipped('hero'), 'input' => ['nodes' => ['heading.title' => ['tag' => 'span']]]],
     ['name' => 'an active look outside a tabs component (J6)', 'definition' => $shipped('cta'), 'input' => ['nodes' => ['heading.title' => ['style' => ['textColor' => ['activeTab' => 'white']]]]]],
+    ['name' => 'the look while another item is hovered on a node that is no item', 'definition' => $cards, 'input' => ['nodes' => ['title' => ['style' => ['opacity' => ['siblingHover' => '60']]]]]],
     ['name' => 'the look inside a scrolled header outside one', 'definition' => $shipped('cta'), 'input' => ['nodes' => ['heading.title' => ['style' => ['textColor' => ['inScrolled' => 'white']]]]]],
 ];
 // Pre:  $definition is a shipped component or a demo one
