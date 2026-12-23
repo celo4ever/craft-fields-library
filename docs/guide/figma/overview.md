@@ -86,7 +86,7 @@ Build writes the component into `fields-library/components/<handle>/`, where `<h
 | `presets/*.json` | Its presets, which hold the look of each element at each breakpoint |
 | `content-model.json` | The fields and the entry type its migration creates |
 | `samples/` | The design's images, used as sample content in the editor's preview |
-| `figma.lock.json` | Where it came from, with the Figma file and version and the Figma layer behind each element |
+| `figma.lock.json` | Where it came from: the Figma file and version, the Figma layer behind each element, and the parts the importer adds under them |
 
 > [!WARNING]
 > The importer rewrites all of these files each time you import the component again, so an edit you make to them by hand is lost.

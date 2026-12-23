@@ -22,6 +22,9 @@
             "lg": "99:106"
         }
     },
+    "parts": [
+        "icon.drawing"
+    ],
     "schema": "figma-lock@1",
     "snapshot": "8294fcb10e2749c65a2e46458f89fac479274ec5",
     "source": {

@@ -62,6 +62,12 @@
             "lg": "I93:29;93:3"
         }
     },
+    "parts": [
+        "productDemo.background",
+        "productDemo.background.pause",
+        "productDemo.background.pauseIcon",
+        "productDemo.background.resumeIcon"
+    ],
     "schema": "figma-lock@1",
     "snapshot": "584801c4cfa8955f96651bb599fbae6dac05a71b",
     "source": {

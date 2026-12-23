@@ -192,8 +192,10 @@ function fl_fg_declare(array $node): array
 
 // The fixtures frozen from bought or Community design kits (Ilumnia, Area, and the kit cases built on Ilumnia's
 // foundations) and their design systems' files: their licences forbid redistributing them, so the makers' private
-// repository holds them, cloned at docs/internal/, under fixtures/figma/.
-const FL_FG_PRIVATE = '~^(ilumnia-|area-|kit-|(foundations|map|presets)-(ilumnia|area)\.json|brands/(ilumnia|area)\.json|styles/|sync/)~';
+// repository holds them, cloned at docs/internal/, under fixtures/figma/. So do the plugin website's six imports
+// frozen after its first public ones: most of their images hold others' work (a kit's art, stock photos, Figma's
+// logo), and the public ones are what the tests of an installed site's imports list.
+const FL_FG_PRIVATE = '~^(ilumnia-|area-|kit-|home-(branding|figma|intro|modular|reuse|templates)(/|$)|(foundations|map|presets)-(ilumnia|area)\.json|brands/(ilumnia|area)\.json|styles/|sync/)~';
 
 // Pre:  $name is a path, or a glob pattern, under the Figma fixtures
 // Post: returns it in tests/fixtures/figma, or for a kit's fixture (FL_FG_PRIVATE) in the private repository's

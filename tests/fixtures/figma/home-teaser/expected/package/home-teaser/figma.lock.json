@@ -58,6 +58,17 @@
             "lg": "291:220"
         }
     },
+    "parts": [
+        "playTriangle.drawing",
+        "video.video",
+        "video.video.frame",
+        "video.video.pause",
+        "video.video.pauseIcon",
+        "video.video.play",
+        "video.video.playIcon",
+        "video.video.resumeIcon",
+        "video.video.still"
+    ],
     "schema": "figma-lock@1",
     "snapshot": "d4cf5b9ebbec8cc2db5cfa531cbc1f70573cc12f",
     "source": {

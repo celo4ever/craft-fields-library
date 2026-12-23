@@ -82,6 +82,16 @@
             "lg": "463:237"
         }
     },
+    "parts": [
+        "codeScreenshot.video",
+        "codeScreenshot.video.pause",
+        "codeScreenshot.video.pauseIcon",
+        "codeScreenshot.video.resumeIcon",
+        "logo.video",
+        "logo.video.pause",
+        "logo.video.pauseIcon",
+        "logo.video.resumeIcon"
+    ],
     "schema": "figma-lock@1",
     "snapshot": "f4266d7871e6e29d8baa5d9e2effb4f1a39e84e6",
     "source": {

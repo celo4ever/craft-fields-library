@@ -8,7 +8,6 @@ use celo4ever\fieldslibrary\brand\Brand;
 use celo4ever\fieldslibrary\brand\BrandCss;
 use celo4ever\fieldslibrary\brand\FoundationsMerge;
 use celo4ever\fieldslibrary\figma\build\ImportCatalog;
-use celo4ever\fieldslibrary\figma\build\NodeHistory;
 use celo4ever\fieldslibrary\figma\build\PackageBuilder;
 use celo4ever\fieldslibrary\figma\extract\SnapshotBuilder;
 use celo4ever\fieldslibrary\figma\interpret\Interpreter;
@@ -209,8 +208,10 @@ final class Rebuild
                 self::removeFile($dir, $path);
             }
         }
-        $history = NodeHistory::next($before, array_column($structure['nodes'], 'id'));
-        $grew = $before !== null && $history['version'] > (is_int($before['version'] ?? null) ? $before['version'] : 1);
+        // The report reads the lock the build wrote, so the parts it names are those the preset install gives.
+        $lock = json_decode($files[ImportCatalog::LOCK], true);
+        $version = is_int($lock['version'] ?? null) ? $lock['version'] : 1;
+        $grew = $before !== null && $version > (is_int($before['version'] ?? null) ? $before['version'] : 1);
         $plan = MigrationWriter::plan($this->migrations, $handle, $files, new \DateTimeImmutable());
         if (!$dryRun) {
             MigrationWriter::apply($this->migrations, $plan);
@@ -226,8 +227,8 @@ final class Rebuild
             'written' => $plan['source'] !== null,
             'removedMigrations' => $plan['remove'],
             'presetsChanged' => $presetsChanged,
-            'added' => $grew ? array_keys(array_filter($history['since'], static fn (int $at): bool => $at === $history['version'])) : [],
-            'settingsVersion' => $history['version'],
+            'added' => $grew ? array_keys(array_filter($lock['since'], static fn (int $at): bool => $at === $version)) : [],
+            'settingsVersion' => $version,
         ];
     }
 
@@ -536,12 +537,26 @@ final class Rebuild
 
     // Pre:  $dir is a package's directory (it may not exist yet)
     // Post: returns its figma.lock.json as the build before this one wrote it, for the node history
-    //       (PackageBuilder::build(), NodeHistory); null for a package with no lock, or one that is no JSON object
+    //       (PackageBuilder::build(), NodeHistory); null for a package with no lock, or one that is no JSON object. A
+    //       lock written before it kept its parts gets as parts the nodes its preset files style that its nodes lack
     public static function earlierLock(string $dir): ?array
     {
         $lock = is_file("{$dir}/" . ImportCatalog::LOCK) ? json_decode((string) file_get_contents("{$dir}/" . ImportCatalog::LOCK), true) : null;
+        if (!is_array($lock)) {
+            return null;
+        }
+        // The parts the package shipped are none of a rebuild's new ones: the store drops a node whose values were
+        // cleared, so a preset that cleared one would get it back.
+        if (!array_key_exists('parts', $lock)) {
+            $styled = [];
+            foreach (glob("{$dir}/presets/*.json") ?: [] as $file) {
+                $preset = json_decode((string) file_get_contents($file), true);
+                $styled = [...$styled, ...array_keys(is_array($preset['settings']['nodes'] ?? null) ? $preset['settings']['nodes'] : [])];
+            }
+            $lock['parts'] = array_values(array_diff(array_unique(array_map('strval', $styled)), array_map('strval', array_keys(is_array($lock['nodes'] ?? null) ? $lock['nodes'] : []))));
+        }
 
-        return is_array($lock) ? $lock : null;
+        return $lock;
     }
 
     // Pre:  $files are a package's files (Pipeline::package())
