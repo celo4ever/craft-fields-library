@@ -56,7 +56,7 @@ it('curates its controls, the text colour hover being a state of its group, then
         'borderStyle', 'borderColor',
         ...Registry::FOCUS_RING_GROUPS, 'boxShadow',
     ]))
-        ->and(fl_mf_registry()->group('textColor')['states'])->toBe(['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'focusInside', 'active', 'activeTab', 'focus', 'fieldFocus', 'invalid', 'fieldInvalid', 'disabled', 'pressed', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current']);
+        ->and(fl_mf_registry()->group('textColor')['states'])->toBe(['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'focusInside', 'active', 'activeTab', 'focus', 'fieldFocus', 'invalid', 'fieldInvalid', 'disabled', 'pressed', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'inScrolled', 'stuck', 'inStuck', 'ended', 'inEnded', 'current']);
 });
 
 it('holds the shipped styles in its own groups, the underline offset its own too since 2.19.0', function () {

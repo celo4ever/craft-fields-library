@@ -18,7 +18,7 @@ use celo4ever\fieldslibrary\controls\TokenSets;
 // the state shipped; With a background video, a block's room for its video's pause control, since that state shipped;
 // a motion played With the scroll, its timing shown only on a clock, a Section's Color from the Section before and a
 // carousel viewport's Cursor label, since 1.13.0): building with or without display gives it.
-const FL_DT_HASH = 'c6e23a24fe7db4b7fba343f89347cccc53b86b21';
+const FL_DT_HASH = '5de7029ba2aeb0339b2cd22612e2dd6506652b5f';
 
 // Pre:  none
 // Post: returns the plugin root
@@ -214,7 +214,7 @@ describe('breakpoints and groups', function () {
     });
 
     it('keeps the hover animation and transition sections in the Hover tab only (P7), and times the active look (J6)', function () {
-        expect(fl_dt_display()['stateSections'])->toBe(['hover' => ['hover-effect', 'transition'], 'itemHover' => ['transition'], 'groupHover' => ['transition'], 'styleHover' => ['transition'], 'active' => ['transition'], 'activeTab' => ['transition'], 'focus' => ['transition'], 'itemFocus' => ['transition'], 'styleFocus' => ['transition'], 'focusInside' => ['transition'], 'fieldFocus' => ['transition'], 'pressed' => ['transition'], 'expanded' => ['transition'], 'inExpanded' => ['transition'], 'closed' => ['transition'], 'starting' => ['transition'], 'paused' => ['transition'], 'inPaused' => ['transition'], 'scrolled' => ['transition'], 'scrollHidden' => ['transition'], 'stuck' => ['transition'], 'inStuck' => ['transition'], 'ended' => ['transition'], 'inEnded' => ['transition'], 'current' => ['transition']])
+        expect(fl_dt_display()['stateSections'])->toBe(['hover' => ['hover-effect', 'transition'], 'itemHover' => ['transition'], 'groupHover' => ['transition'], 'styleHover' => ['transition'], 'active' => ['transition'], 'activeTab' => ['transition'], 'focus' => ['transition'], 'itemFocus' => ['transition'], 'styleFocus' => ['transition'], 'focusInside' => ['transition'], 'fieldFocus' => ['transition'], 'pressed' => ['transition'], 'expanded' => ['transition'], 'inExpanded' => ['transition'], 'closed' => ['transition'], 'starting' => ['transition'], 'paused' => ['transition'], 'inPaused' => ['transition'], 'scrolled' => ['transition'], 'scrollHidden' => ['transition'], 'inScrolled' => ['transition'], 'stuck' => ['transition'], 'inStuck' => ['transition'], 'ended' => ['transition'], 'inEnded' => ['transition'], 'current' => ['transition']])
             ->and(fl_dt_display()['stateTriggers'])->toBe([
                 'hover' => ['tab' => 'hover', 'label' => 'This element'],
                 'itemHover' => ['tab' => 'hover', 'label' => 'The item'],
@@ -239,6 +239,8 @@ describe('breakpoints and groups', function () {
                 'inExpanded' => ['tab' => 'expanded', 'label' => 'Its toggle'],
                 'paused' => ['tab' => 'paused', 'label' => 'This element'],
                 'inPaused' => ['tab' => 'paused', 'label' => 'Its control'],
+                'scrolled' => ['tab' => 'scrolled', 'label' => 'This element'],
+                'inScrolled' => ['tab' => 'scrolled', 'label' => 'Its header'],
                 'stuck' => ['tab' => 'stuck', 'label' => 'This element'],
                 'inStuck' => ['tab' => 'stuck', 'label' => 'Its sticky container'],
                 'ended' => ['tab' => 'ended', 'label' => 'This element'],

@@ -152,7 +152,14 @@ describe('stateTabs and tabOf', () => {
           { state: 'inPaused', label: 'Its control' },
         ],
       },
-      { key: 'scrolled', label: 'Scrolled', states: [{ state: 'scrolled', label: 'Scrolled' }] },
+      {
+        key: 'scrolled',
+        label: 'Scrolled',
+        states: [
+          { state: 'scrolled', label: 'This element' },
+          { state: 'inScrolled', label: 'Its header' },
+        ],
+      },
       { key: 'scrollHidden', label: 'Hidden on scroll', states: [{ state: 'scrollHidden', label: 'Hidden on scroll' }] },
       {
         key: 'stuck',
@@ -217,6 +224,7 @@ describe('stateTabs and tabOf', () => {
       ['inPaused', 'Inside a paused control', ['Inside a paused control']],
       ['scrolled', 'Scrolled', ['Scrolled']],
       ['scrollHidden', 'Hidden on scroll', ['Hidden on scroll']],
+      ['inScrolled', 'Inside a scrolled header', ['Inside a scrolled header']],
       ['stuck', 'Stuck', ['Stuck']],
       ['inStuck', 'Inside a stuck element', ['Inside a stuck element']],
       ['ended', 'Ended', ['Ended']],

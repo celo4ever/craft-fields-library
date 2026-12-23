@@ -648,8 +648,9 @@ describe('buildPanel: the component hover (P9 §2.4)', () => {
   it('is offered on the elements of modules and globals but the root, and nowhere in sections and style presets', () => {
     // A Hero's section also takes the look it has while its background video plays (With a background video).
     expect(buildPanel(input('hero', 'default', 'section', split)).availableStates).toEqual(['hover', 'backgroundVideo']);
-    // Links Left's nav is sticky, so its CTA also takes the look inside a stuck element.
-    expect(buildPanel(input('nav', 'start', 'cta', settingsOf('nav', 'links-left'))).availableStates).toEqual(['hover', 'groupHover', 'focus', 'mediaFocus', 'disabled', 'pressed', 'inStuck']);
+    // Inside the nav, which the runtime marks scrolled, its CTA takes the look inside a scrolled header; Links Left's nav
+    // is sticky, so also the look inside a stuck element.
+    expect(buildPanel(input('nav', 'start', 'cta', settingsOf('nav', 'links-left'))).availableStates).toEqual(['hover', 'groupHover', 'focus', 'mediaFocus', 'disabled', 'pressed', 'inScrolled', 'inStuck']);
     expect(buildPanel(input('nav', 'start', 'nav', settingsOf('nav', 'links-left'))).availableStates).not.toContain('groupHover');
     expect(buildPanel(input('section', 'default', 'heading.title', settingsOf('section', 'vertical-none'))).availableStates).toEqual(['hover']);
     expect(buildPanel(input('button-style', 'default', 'button', settingsOf('button-style', 'primary'))).availableStates).toEqual(['hover', 'focus', 'mediaFocus', 'disabled', 'pressed']);

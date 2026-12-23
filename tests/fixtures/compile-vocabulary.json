@@ -335,6 +335,7 @@
                     "inPaused",
                     "scrolled",
                     "scrollHidden",
+                    "inScrolled",
                     "stuck",
                     "inStuck",
                     "ended",
@@ -414,6 +415,7 @@
                     "inPaused",
                     "scrolled",
                     "scrollHidden",
+                    "inScrolled",
                     "stuck",
                     "inStuck",
                     "ended",
@@ -488,6 +490,7 @@
                     "inPaused",
                     "scrolled",
                     "scrollHidden",
+                    "inScrolled",
                     "stuck",
                     "inStuck",
                     "ended",
@@ -843,6 +846,7 @@
                     "inPaused",
                     "scrolled",
                     "scrollHidden",
+                    "inScrolled",
                     "stuck",
                     "inStuck",
                     "ended",
@@ -953,6 +957,7 @@
                     "inPaused",
                     "scrolled",
                     "scrollHidden",
+                    "inScrolled",
                     "stuck",
                     "inStuck",
                     "ended",
@@ -2328,6 +2333,7 @@
                     "inPaused",
                     "scrolled",
                     "scrollHidden",
+                    "inScrolled",
                     "stuck",
                     "inStuck",
                     "ended",
@@ -2371,6 +2377,7 @@
                     "inPaused",
                     "scrolled",
                     "scrollHidden",
+                    "inScrolled",
                     "stuck",
                     "inStuck",
                     "ended",
@@ -2866,6 +2873,7 @@
                     "inPaused",
                     "scrolled",
                     "scrollHidden",
+                    "inScrolled",
                     "stuck",
                     "inStuck",
                     "ended",
@@ -3019,6 +3027,7 @@
                     "inPaused",
                     "scrolled",
                     "scrollHidden",
+                    "inScrolled",
                     "stuck",
                     "inStuck",
                     "ended",
@@ -7954,6 +7963,7 @@
                     "inPaused",
                     "scrolled",
                     "scrollHidden",
+                    "inScrolled",
                     "stuck",
                     "inStuck",
                     "ended",
@@ -14528,6 +14538,7 @@
                     "inPaused",
                     "scrolled",
                     "scrollHidden",
+                    "inScrolled",
                     "stuck",
                     "inStuck",
                     "ended",
@@ -15080,6 +15091,7 @@
                     "inPaused",
                     "scrolled",
                     "scrollHidden",
+                    "inScrolled",
                     "stuck",
                     "inStuck",
                     "ended",
@@ -15266,6 +15278,7 @@
                     "inPaused",
                     "scrolled",
                     "scrollHidden",
+                    "inScrolled",
                     "stuck",
                     "inStuck",
                     "ended",
@@ -15306,6 +15319,7 @@
                     "inPaused",
                     "scrolled",
                     "scrollHidden",
+                    "inScrolled",
                     "stuck",
                     "inStuck",
                     "ended",
@@ -19355,6 +19369,7 @@
                     "inPaused",
                     "scrolled",
                     "scrollHidden",
+                    "inScrolled",
                     "stuck",
                     "inStuck",
                     "ended",
@@ -19996,6 +20011,7 @@
                     "inPaused",
                     "scrolled",
                     "scrollHidden",
+                    "inScrolled",
                     "stuck",
                     "inStuck",
                     "ended",
@@ -20227,6 +20243,7 @@
                     "inPaused",
                     "scrolled",
                     "scrollHidden",
+                    "inScrolled",
                     "stuck",
                     "inStuck",
                     "ended",
@@ -21004,6 +21021,7 @@
                     "inPaused",
                     "scrolled",
                     "scrollHidden",
+                    "inScrolled",
                     "stuck",
                     "inStuck",
                     "ended",
@@ -21076,6 +21094,7 @@
                     "inPaused",
                     "scrolled",
                     "scrollHidden",
+                    "inScrolled",
                     "stuck",
                     "inStuck",
                     "ended",
@@ -22067,6 +22086,7 @@
                     "inPaused",
                     "scrolled",
                     "scrollHidden",
+                    "inScrolled",
                     "stuck",
                     "inStuck",
                     "ended",
@@ -22115,6 +22135,7 @@
                     "inPaused",
                     "scrolled",
                     "scrollHidden",
+                    "inScrolled",
                     "stuck",
                     "inStuck",
                     "ended",
@@ -22323,6 +22344,7 @@
                     "inPaused",
                     "scrolled",
                     "scrollHidden",
+                    "inScrolled",
                     "stuck",
                     "inStuck",
                     "ended",
@@ -22706,6 +22728,7 @@
                     "inPaused",
                     "scrolled",
                     "scrollHidden",
+                    "inScrolled",
                     "stuck",
                     "inStuck",
                     "ended",
@@ -22966,6 +22989,7 @@
                     "inPaused",
                     "scrolled",
                     "scrollHidden",
+                    "inScrolled",
                     "stuck",
                     "inStuck",
                     "ended",
@@ -24421,6 +24445,7 @@
                     "inPaused",
                     "scrolled",
                     "scrollHidden",
+                    "inScrolled",
                     "stuck",
                     "inStuck",
                     "ended",
@@ -24572,6 +24597,7 @@
                     "inPaused",
                     "scrolled",
                     "scrollHidden",
+                    "inScrolled",
                     "stuck",
                     "inStuck",
                     "ended",
@@ -25219,7 +25245,7 @@
                 "widget": "pills"
             }
         },
-        "hash": "c6e23a24fe7db4b7fba343f89347cccc53b86b21",
+        "hash": "5de7029ba2aeb0339b2cd22612e2dd6506652b5f",
         "order": [
             "textStyle",
             "textSize",
@@ -27808,6 +27834,11 @@
                 "key": "scrollHidden",
                 "label": "Hidden on scroll",
                 "prefix": "data-fl-scroll-hidden:"
+            },
+            {
+                "key": "inScrolled",
+                "label": "Inside a scrolled header",
+                "prefix": "in-data-fl-scrolled:"
             },
             {
                 "key": "stuck",
@@ -130533,6 +130564,512 @@
             "expected": "data-fl-scroll-hidden:text-[var(--fl-neutral-500)]/80"
         },
         {
+            "name": "textColor=white@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "white"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-white"
+        },
+        {
+            "name": "textColor=primary-50@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "primary-50"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-primary-50)]"
+        },
+        {
+            "name": "textColor=primary-100@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "primary-100"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-primary-100)]"
+        },
+        {
+            "name": "textColor=primary-200@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "primary-200"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-primary-200)]"
+        },
+        {
+            "name": "textColor=primary-300@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "primary-300"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-primary-300)]"
+        },
+        {
+            "name": "textColor=primary-400@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "primary-400"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-primary-400)]"
+        },
+        {
+            "name": "textColor=primary-500@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "primary-500"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-primary-500)]"
+        },
+        {
+            "name": "textColor=primary-600@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "primary-600"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-primary-600)]"
+        },
+        {
+            "name": "textColor=primary-700@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "primary-700"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-primary-700)]"
+        },
+        {
+            "name": "textColor=primary-800@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "primary-800"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-primary-800)]"
+        },
+        {
+            "name": "textColor=primary-900@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "primary-900"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-primary-900)]"
+        },
+        {
+            "name": "textColor=secondary-50@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "secondary-50"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-secondary-50)]"
+        },
+        {
+            "name": "textColor=secondary-100@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "secondary-100"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-secondary-100)]"
+        },
+        {
+            "name": "textColor=secondary-200@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "secondary-200"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-secondary-200)]"
+        },
+        {
+            "name": "textColor=secondary-300@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "secondary-300"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-secondary-300)]"
+        },
+        {
+            "name": "textColor=secondary-400@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "secondary-400"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-secondary-400)]"
+        },
+        {
+            "name": "textColor=secondary-500@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "secondary-500"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-secondary-500)]"
+        },
+        {
+            "name": "textColor=secondary-600@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "secondary-600"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-secondary-600)]"
+        },
+        {
+            "name": "textColor=secondary-700@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "secondary-700"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-secondary-700)]"
+        },
+        {
+            "name": "textColor=secondary-800@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "secondary-800"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-secondary-800)]"
+        },
+        {
+            "name": "textColor=secondary-900@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "secondary-900"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-secondary-900)]"
+        },
+        {
+            "name": "textColor=neutral-50@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "neutral-50"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-neutral-50)]"
+        },
+        {
+            "name": "textColor=neutral-100@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "neutral-100"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-neutral-100)]"
+        },
+        {
+            "name": "textColor=neutral-200@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "neutral-200"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-neutral-200)]"
+        },
+        {
+            "name": "textColor=neutral-300@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "neutral-300"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-neutral-300)]"
+        },
+        {
+            "name": "textColor=neutral-400@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "neutral-400"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-neutral-400)]"
+        },
+        {
+            "name": "textColor=neutral-500@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "neutral-500"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-neutral-500)]"
+        },
+        {
+            "name": "textColor=neutral-600@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "neutral-600"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-neutral-600)]"
+        },
+        {
+            "name": "textColor=neutral-700@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "neutral-700"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-neutral-700)]"
+        },
+        {
+            "name": "textColor=neutral-800@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "neutral-800"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-neutral-800)]"
+        },
+        {
+            "name": "textColor=neutral-900@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "neutral-900"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-neutral-900)]"
+        },
+        {
+            "name": "textColor=ink-strong@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "ink-strong"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-ink-strong)]"
+        },
+        {
+            "name": "textColor=ink@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "ink"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-ink)]"
+        },
+        {
+            "name": "textColor=ink-body@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "ink-body"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-ink-body)]"
+        },
+        {
+            "name": "textColor=ink-soft@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "ink-soft"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-ink-soft)]"
+        },
+        {
+            "name": "textColor=ink-muted@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "ink-muted"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-ink-muted)]"
+        },
+        {
+            "name": "textColor=ink-accent@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "ink-accent"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-ink-accent)]"
+        },
+        {
+            "name": "textColor=ink-accent-strong@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "ink-accent-strong"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-ink-accent-strong)]"
+        },
+        {
+            "name": "textColor=black@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "black"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-black"
+        },
+        {
+            "name": "textColor=amber-400@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "amber-400"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-amber-400"
+        },
+        {
+            "name": "textColor=white/60@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "white/60"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-white/60"
+        },
+        {
+            "name": "textColor=white/70@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "white/70"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-white/70"
+        },
+        {
+            "name": "textColor=white/75@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "white/75"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-white/75"
+        },
+        {
+            "name": "textColor=white/80@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "white/80"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-white/80"
+        },
+        {
+            "name": "textColor=white/90@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "white/90"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-white/90"
+        },
+        {
+            "name": "textColor=neutral-500/80@inScrolled",
+            "node": {
+                "style": {
+                    "textColor": {
+                        "inScrolled": "neutral-500/80"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:text-[var(--fl-neutral-500)]/80"
+        },
+        {
             "name": "textColor=white@stuck",
             "node": {
                 "style": {
@@ -142928,6 +143465,435 @@
                 }
             },
             "expected": "data-fl-scroll-hidden:decoration-[var(--fl-ink-accent-strong)]"
+        },
+        {
+            "name": "textDecorationColor=white@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "white"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-white"
+        },
+        {
+            "name": "textDecorationColor=black@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "black"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-black"
+        },
+        {
+            "name": "textDecorationColor=primary-50@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "primary-50"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-primary-50)]"
+        },
+        {
+            "name": "textDecorationColor=primary-100@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "primary-100"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-primary-100)]"
+        },
+        {
+            "name": "textDecorationColor=primary-200@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "primary-200"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-primary-200)]"
+        },
+        {
+            "name": "textDecorationColor=primary-300@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "primary-300"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-primary-300)]"
+        },
+        {
+            "name": "textDecorationColor=primary-400@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "primary-400"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-primary-400)]"
+        },
+        {
+            "name": "textDecorationColor=primary-500@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "primary-500"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-primary-500)]"
+        },
+        {
+            "name": "textDecorationColor=primary-600@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "primary-600"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-primary-600)]"
+        },
+        {
+            "name": "textDecorationColor=primary-700@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "primary-700"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-primary-700)]"
+        },
+        {
+            "name": "textDecorationColor=primary-800@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "primary-800"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-primary-800)]"
+        },
+        {
+            "name": "textDecorationColor=primary-900@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "primary-900"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-primary-900)]"
+        },
+        {
+            "name": "textDecorationColor=secondary-50@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "secondary-50"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-secondary-50)]"
+        },
+        {
+            "name": "textDecorationColor=secondary-100@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "secondary-100"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-secondary-100)]"
+        },
+        {
+            "name": "textDecorationColor=secondary-200@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "secondary-200"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-secondary-200)]"
+        },
+        {
+            "name": "textDecorationColor=secondary-300@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "secondary-300"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-secondary-300)]"
+        },
+        {
+            "name": "textDecorationColor=secondary-400@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "secondary-400"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-secondary-400)]"
+        },
+        {
+            "name": "textDecorationColor=secondary-500@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "secondary-500"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-secondary-500)]"
+        },
+        {
+            "name": "textDecorationColor=secondary-600@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "secondary-600"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-secondary-600)]"
+        },
+        {
+            "name": "textDecorationColor=secondary-700@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "secondary-700"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-secondary-700)]"
+        },
+        {
+            "name": "textDecorationColor=secondary-800@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "secondary-800"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-secondary-800)]"
+        },
+        {
+            "name": "textDecorationColor=secondary-900@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "secondary-900"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-secondary-900)]"
+        },
+        {
+            "name": "textDecorationColor=neutral-50@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "neutral-50"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-neutral-50)]"
+        },
+        {
+            "name": "textDecorationColor=neutral-100@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "neutral-100"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-neutral-100)]"
+        },
+        {
+            "name": "textDecorationColor=neutral-200@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "neutral-200"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-neutral-200)]"
+        },
+        {
+            "name": "textDecorationColor=neutral-300@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "neutral-300"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-neutral-300)]"
+        },
+        {
+            "name": "textDecorationColor=neutral-400@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "neutral-400"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-neutral-400)]"
+        },
+        {
+            "name": "textDecorationColor=neutral-500@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "neutral-500"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-neutral-500)]"
+        },
+        {
+            "name": "textDecorationColor=neutral-600@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "neutral-600"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-neutral-600)]"
+        },
+        {
+            "name": "textDecorationColor=neutral-700@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "neutral-700"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-neutral-700)]"
+        },
+        {
+            "name": "textDecorationColor=neutral-800@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "neutral-800"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-neutral-800)]"
+        },
+        {
+            "name": "textDecorationColor=neutral-900@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "neutral-900"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-neutral-900)]"
+        },
+        {
+            "name": "textDecorationColor=ink-strong@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "ink-strong"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-ink-strong)]"
+        },
+        {
+            "name": "textDecorationColor=ink@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "ink"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-ink)]"
+        },
+        {
+            "name": "textDecorationColor=ink-body@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "ink-body"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-ink-body)]"
+        },
+        {
+            "name": "textDecorationColor=ink-soft@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "ink-soft"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-ink-soft)]"
+        },
+        {
+            "name": "textDecorationColor=ink-muted@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "ink-muted"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-ink-muted)]"
+        },
+        {
+            "name": "textDecorationColor=ink-accent@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "ink-accent"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-ink-accent)]"
+        },
+        {
+            "name": "textDecorationColor=ink-accent-strong@inScrolled",
+            "node": {
+                "style": {
+                    "textDecorationColor": {
+                        "inScrolled": "ink-accent-strong"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:decoration-[var(--fl-ink-accent-strong)]"
         },
         {
             "name": "textDecorationColor=white@stuck",
@@ -157217,6 +158183,512 @@
                 }
             },
             "expected": "data-fl-scroll-hidden:bg-[var(--fl-primary-500)]/10"
+        },
+        {
+            "name": "bgColor=white@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "white"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-white"
+        },
+        {
+            "name": "bgColor=primary-50@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "primary-50"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-primary-50)]"
+        },
+        {
+            "name": "bgColor=primary-100@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "primary-100"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-primary-100)]"
+        },
+        {
+            "name": "bgColor=primary-200@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "primary-200"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-primary-200)]"
+        },
+        {
+            "name": "bgColor=primary-300@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "primary-300"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-primary-300)]"
+        },
+        {
+            "name": "bgColor=primary-400@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "primary-400"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-primary-400)]"
+        },
+        {
+            "name": "bgColor=primary-500@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "primary-500"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-primary-500)]"
+        },
+        {
+            "name": "bgColor=primary-600@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "primary-600"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-primary-600)]"
+        },
+        {
+            "name": "bgColor=primary-700@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "primary-700"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-primary-700)]"
+        },
+        {
+            "name": "bgColor=primary-800@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "primary-800"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-primary-800)]"
+        },
+        {
+            "name": "bgColor=primary-900@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "primary-900"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-primary-900)]"
+        },
+        {
+            "name": "bgColor=secondary-50@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "secondary-50"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-secondary-50)]"
+        },
+        {
+            "name": "bgColor=secondary-100@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "secondary-100"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-secondary-100)]"
+        },
+        {
+            "name": "bgColor=secondary-200@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "secondary-200"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-secondary-200)]"
+        },
+        {
+            "name": "bgColor=secondary-300@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "secondary-300"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-secondary-300)]"
+        },
+        {
+            "name": "bgColor=secondary-400@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "secondary-400"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-secondary-400)]"
+        },
+        {
+            "name": "bgColor=secondary-500@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "secondary-500"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-secondary-500)]"
+        },
+        {
+            "name": "bgColor=secondary-600@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "secondary-600"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-secondary-600)]"
+        },
+        {
+            "name": "bgColor=secondary-700@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "secondary-700"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-secondary-700)]"
+        },
+        {
+            "name": "bgColor=secondary-800@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "secondary-800"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-secondary-800)]"
+        },
+        {
+            "name": "bgColor=secondary-900@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "secondary-900"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-secondary-900)]"
+        },
+        {
+            "name": "bgColor=neutral-50@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "neutral-50"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-neutral-50)]"
+        },
+        {
+            "name": "bgColor=neutral-100@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "neutral-100"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-neutral-100)]"
+        },
+        {
+            "name": "bgColor=neutral-200@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "neutral-200"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-neutral-200)]"
+        },
+        {
+            "name": "bgColor=neutral-300@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "neutral-300"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-neutral-300)]"
+        },
+        {
+            "name": "bgColor=neutral-400@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "neutral-400"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-neutral-400)]"
+        },
+        {
+            "name": "bgColor=neutral-500@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "neutral-500"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-neutral-500)]"
+        },
+        {
+            "name": "bgColor=neutral-600@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "neutral-600"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-neutral-600)]"
+        },
+        {
+            "name": "bgColor=neutral-700@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "neutral-700"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-neutral-700)]"
+        },
+        {
+            "name": "bgColor=neutral-800@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "neutral-800"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-neutral-800)]"
+        },
+        {
+            "name": "bgColor=neutral-900@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "neutral-900"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-neutral-900)]"
+        },
+        {
+            "name": "bgColor=ink-strong@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "ink-strong"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-ink-strong)]"
+        },
+        {
+            "name": "bgColor=ink@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "ink"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-ink)]"
+        },
+        {
+            "name": "bgColor=ink-body@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "ink-body"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-ink-body)]"
+        },
+        {
+            "name": "bgColor=ink-soft@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "ink-soft"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-ink-soft)]"
+        },
+        {
+            "name": "bgColor=ink-muted@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "ink-muted"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-ink-muted)]"
+        },
+        {
+            "name": "bgColor=ink-accent@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "ink-accent"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-ink-accent)]"
+        },
+        {
+            "name": "bgColor=ink-accent-strong@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "ink-accent-strong"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-ink-accent-strong)]"
+        },
+        {
+            "name": "bgColor=ink-surface@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "ink-surface"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-ink-surface)]"
+        },
+        {
+            "name": "bgColor=ink-surface-accent@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "ink-surface-accent"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-ink-surface-accent)]"
+        },
+        {
+            "name": "bgColor=transparent@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "transparent"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-transparent"
+        },
+        {
+            "name": "bgColor=black@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "black"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-black"
+        },
+        {
+            "name": "bgColor=black/40@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "black/40"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-black/40"
+        },
+        {
+            "name": "bgColor=white/75@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "white/75"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-white/75"
+        },
+        {
+            "name": "bgColor=white/90@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "white/90"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-white/90"
+        },
+        {
+            "name": "bgColor=primary-500/10@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "primary-500/10"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[var(--fl-primary-500)]/10"
         },
         {
             "name": "bgColor=white@stuck",
@@ -248244,6 +249716,160 @@
             "expected": "data-fl-scroll-hidden:list-item"
         },
         {
+            "name": "containerDisplay=block@inScrolled",
+            "node": {
+                "style": {
+                    "containerDisplay": {
+                        "inScrolled": "block"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:block"
+        },
+        {
+            "name": "containerDisplay=inline-block@inScrolled",
+            "node": {
+                "style": {
+                    "containerDisplay": {
+                        "inScrolled": "inline-block"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:inline-block"
+        },
+        {
+            "name": "containerDisplay=inline@inScrolled",
+            "node": {
+                "style": {
+                    "containerDisplay": {
+                        "inScrolled": "inline"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:inline-flex"
+        },
+        {
+            "name": "containerDisplay=flex@inScrolled",
+            "node": {
+                "style": {
+                    "containerDisplay": {
+                        "inScrolled": "flex"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:flex"
+        },
+        {
+            "name": "containerDisplay=grid@inScrolled",
+            "node": {
+                "style": {
+                    "containerDisplay": {
+                        "inScrolled": "grid"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:grid"
+        },
+        {
+            "name": "containerDisplay=none@inScrolled",
+            "node": {
+                "style": {
+                    "containerDisplay": {
+                        "inScrolled": "none"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:hidden"
+        },
+        {
+            "name": "containerDisplay=inline-text@inScrolled",
+            "node": {
+                "style": {
+                    "containerDisplay": {
+                        "inScrolled": "inline-text"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:inline"
+        },
+        {
+            "name": "containerDisplay=inline-grid@inScrolled",
+            "node": {
+                "style": {
+                    "containerDisplay": {
+                        "inScrolled": "inline-grid"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:inline-grid"
+        },
+        {
+            "name": "containerDisplay=contents@inScrolled",
+            "node": {
+                "style": {
+                    "containerDisplay": {
+                        "inScrolled": "contents"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:contents"
+        },
+        {
+            "name": "containerDisplay=flow-root@inScrolled",
+            "node": {
+                "style": {
+                    "containerDisplay": {
+                        "inScrolled": "flow-root"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:flow-root"
+        },
+        {
+            "name": "containerDisplay=table@inScrolled",
+            "node": {
+                "style": {
+                    "containerDisplay": {
+                        "inScrolled": "table"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:table"
+        },
+        {
+            "name": "containerDisplay=table-row@inScrolled",
+            "node": {
+                "style": {
+                    "containerDisplay": {
+                        "inScrolled": "table-row"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:table-row"
+        },
+        {
+            "name": "containerDisplay=table-cell@inScrolled",
+            "node": {
+                "style": {
+                    "containerDisplay": {
+                        "inScrolled": "table-cell"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:table-cell"
+        },
+        {
+            "name": "containerDisplay=list-item@inScrolled",
+            "node": {
+                "style": {
+                    "containerDisplay": {
+                        "inScrolled": "list-item"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:list-item"
+        },
+        {
             "name": "containerDisplay=block@stuck",
             "node": {
                 "style": {
@@ -250486,6 +252112,105 @@
                 }
             },
             "expected": "data-fl-scroll-hidden:grid-rows-none"
+        },
+        {
+            "name": "gridRows=1@inScrolled",
+            "node": {
+                "style": {
+                    "gridRows": {
+                        "inScrolled": "1"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:grid-rows-1"
+        },
+        {
+            "name": "gridRows=2@inScrolled",
+            "node": {
+                "style": {
+                    "gridRows": {
+                        "inScrolled": "2"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:grid-rows-2"
+        },
+        {
+            "name": "gridRows=3@inScrolled",
+            "node": {
+                "style": {
+                    "gridRows": {
+                        "inScrolled": "3"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:grid-rows-3"
+        },
+        {
+            "name": "gridRows=4@inScrolled",
+            "node": {
+                "style": {
+                    "gridRows": {
+                        "inScrolled": "4"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:grid-rows-4"
+        },
+        {
+            "name": "gridRows=5@inScrolled",
+            "node": {
+                "style": {
+                    "gridRows": {
+                        "inScrolled": "5"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:grid-rows-5"
+        },
+        {
+            "name": "gridRows=6@inScrolled",
+            "node": {
+                "style": {
+                    "gridRows": {
+                        "inScrolled": "6"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:grid-rows-6"
+        },
+        {
+            "name": "gridRows=1fr@inScrolled",
+            "node": {
+                "style": {
+                    "gridRows": {
+                        "inScrolled": "1fr"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:grid-rows-[1fr]"
+        },
+        {
+            "name": "gridRows=0fr@inScrolled",
+            "node": {
+                "style": {
+                    "gridRows": {
+                        "inScrolled": "0fr"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:grid-rows-[0fr]"
+        },
+        {
+            "name": "gridRows=none@inScrolled",
+            "node": {
+                "style": {
+                    "gridRows": {
+                        "inScrolled": "none"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:grid-rows-none"
         },
         {
             "name": "gridRows=1@stuck",
@@ -263345,6 +265070,457 @@
                 }
             },
             "expected": "data-fl-scroll-hidden:border-[var(--fl-neutral-400)]/30"
+        },
+        {
+            "name": "borderColor=white@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "white"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-white"
+        },
+        {
+            "name": "borderColor=black@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "black"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-black"
+        },
+        {
+            "name": "borderColor=primary-50@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "primary-50"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-primary-50)]"
+        },
+        {
+            "name": "borderColor=primary-100@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "primary-100"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-primary-100)]"
+        },
+        {
+            "name": "borderColor=primary-200@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "primary-200"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-primary-200)]"
+        },
+        {
+            "name": "borderColor=primary-300@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "primary-300"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-primary-300)]"
+        },
+        {
+            "name": "borderColor=primary-400@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "primary-400"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-primary-400)]"
+        },
+        {
+            "name": "borderColor=primary-500@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "primary-500"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-primary-500)]"
+        },
+        {
+            "name": "borderColor=primary-600@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "primary-600"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-primary-600)]"
+        },
+        {
+            "name": "borderColor=primary-700@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "primary-700"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-primary-700)]"
+        },
+        {
+            "name": "borderColor=primary-800@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "primary-800"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-primary-800)]"
+        },
+        {
+            "name": "borderColor=primary-900@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "primary-900"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-primary-900)]"
+        },
+        {
+            "name": "borderColor=secondary-50@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "secondary-50"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-secondary-50)]"
+        },
+        {
+            "name": "borderColor=secondary-100@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "secondary-100"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-secondary-100)]"
+        },
+        {
+            "name": "borderColor=secondary-200@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "secondary-200"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-secondary-200)]"
+        },
+        {
+            "name": "borderColor=secondary-300@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "secondary-300"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-secondary-300)]"
+        },
+        {
+            "name": "borderColor=secondary-400@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "secondary-400"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-secondary-400)]"
+        },
+        {
+            "name": "borderColor=secondary-500@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "secondary-500"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-secondary-500)]"
+        },
+        {
+            "name": "borderColor=secondary-600@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "secondary-600"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-secondary-600)]"
+        },
+        {
+            "name": "borderColor=secondary-700@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "secondary-700"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-secondary-700)]"
+        },
+        {
+            "name": "borderColor=secondary-800@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "secondary-800"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-secondary-800)]"
+        },
+        {
+            "name": "borderColor=secondary-900@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "secondary-900"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-secondary-900)]"
+        },
+        {
+            "name": "borderColor=neutral-50@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "neutral-50"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-neutral-50)]"
+        },
+        {
+            "name": "borderColor=neutral-100@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "neutral-100"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-neutral-100)]"
+        },
+        {
+            "name": "borderColor=neutral-200@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "neutral-200"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-neutral-200)]"
+        },
+        {
+            "name": "borderColor=neutral-300@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "neutral-300"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-neutral-300)]"
+        },
+        {
+            "name": "borderColor=neutral-400@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "neutral-400"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-neutral-400)]"
+        },
+        {
+            "name": "borderColor=neutral-500@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "neutral-500"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-neutral-500)]"
+        },
+        {
+            "name": "borderColor=neutral-600@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "neutral-600"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-neutral-600)]"
+        },
+        {
+            "name": "borderColor=neutral-700@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "neutral-700"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-neutral-700)]"
+        },
+        {
+            "name": "borderColor=neutral-800@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "neutral-800"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-neutral-800)]"
+        },
+        {
+            "name": "borderColor=neutral-900@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "neutral-900"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-neutral-900)]"
+        },
+        {
+            "name": "borderColor=ink-strong@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "ink-strong"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-ink-strong)]"
+        },
+        {
+            "name": "borderColor=ink@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "ink"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-ink)]"
+        },
+        {
+            "name": "borderColor=ink-body@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "ink-body"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-ink-body)]"
+        },
+        {
+            "name": "borderColor=ink-soft@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "ink-soft"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-ink-soft)]"
+        },
+        {
+            "name": "borderColor=ink-muted@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "ink-muted"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-ink-muted)]"
+        },
+        {
+            "name": "borderColor=ink-accent@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "ink-accent"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-ink-accent)]"
+        },
+        {
+            "name": "borderColor=ink-accent-strong@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "ink-accent-strong"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-ink-accent-strong)]"
+        },
+        {
+            "name": "borderColor=transparent@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "transparent"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-transparent"
+        },
+        {
+            "name": "borderColor=neutral-400/30@inScrolled",
+            "node": {
+                "style": {
+                    "borderColor": {
+                        "inScrolled": "neutral-400/30"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:border-[var(--fl-neutral-400)]/30"
         },
         {
             "name": "borderColor=white@stuck",
@@ -277570,6 +279746,446 @@
             "expected": "data-fl-scroll-hidden:outline-transparent"
         },
         {
+            "name": "outlineColor=white@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "white"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-white"
+        },
+        {
+            "name": "outlineColor=black@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "black"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-black"
+        },
+        {
+            "name": "outlineColor=primary-50@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "primary-50"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-primary-50)]"
+        },
+        {
+            "name": "outlineColor=primary-100@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "primary-100"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-primary-100)]"
+        },
+        {
+            "name": "outlineColor=primary-200@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "primary-200"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-primary-200)]"
+        },
+        {
+            "name": "outlineColor=primary-300@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "primary-300"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-primary-300)]"
+        },
+        {
+            "name": "outlineColor=primary-400@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "primary-400"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-primary-400)]"
+        },
+        {
+            "name": "outlineColor=primary-500@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "primary-500"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-primary-500)]"
+        },
+        {
+            "name": "outlineColor=primary-600@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "primary-600"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-primary-600)]"
+        },
+        {
+            "name": "outlineColor=primary-700@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "primary-700"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-primary-700)]"
+        },
+        {
+            "name": "outlineColor=primary-800@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "primary-800"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-primary-800)]"
+        },
+        {
+            "name": "outlineColor=primary-900@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "primary-900"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-primary-900)]"
+        },
+        {
+            "name": "outlineColor=secondary-50@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "secondary-50"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-secondary-50)]"
+        },
+        {
+            "name": "outlineColor=secondary-100@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "secondary-100"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-secondary-100)]"
+        },
+        {
+            "name": "outlineColor=secondary-200@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "secondary-200"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-secondary-200)]"
+        },
+        {
+            "name": "outlineColor=secondary-300@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "secondary-300"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-secondary-300)]"
+        },
+        {
+            "name": "outlineColor=secondary-400@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "secondary-400"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-secondary-400)]"
+        },
+        {
+            "name": "outlineColor=secondary-500@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "secondary-500"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-secondary-500)]"
+        },
+        {
+            "name": "outlineColor=secondary-600@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "secondary-600"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-secondary-600)]"
+        },
+        {
+            "name": "outlineColor=secondary-700@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "secondary-700"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-secondary-700)]"
+        },
+        {
+            "name": "outlineColor=secondary-800@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "secondary-800"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-secondary-800)]"
+        },
+        {
+            "name": "outlineColor=secondary-900@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "secondary-900"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-secondary-900)]"
+        },
+        {
+            "name": "outlineColor=neutral-50@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "neutral-50"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-neutral-50)]"
+        },
+        {
+            "name": "outlineColor=neutral-100@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "neutral-100"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-neutral-100)]"
+        },
+        {
+            "name": "outlineColor=neutral-200@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "neutral-200"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-neutral-200)]"
+        },
+        {
+            "name": "outlineColor=neutral-300@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "neutral-300"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-neutral-300)]"
+        },
+        {
+            "name": "outlineColor=neutral-400@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "neutral-400"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-neutral-400)]"
+        },
+        {
+            "name": "outlineColor=neutral-500@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "neutral-500"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-neutral-500)]"
+        },
+        {
+            "name": "outlineColor=neutral-600@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "neutral-600"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-neutral-600)]"
+        },
+        {
+            "name": "outlineColor=neutral-700@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "neutral-700"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-neutral-700)]"
+        },
+        {
+            "name": "outlineColor=neutral-800@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "neutral-800"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-neutral-800)]"
+        },
+        {
+            "name": "outlineColor=neutral-900@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "neutral-900"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-neutral-900)]"
+        },
+        {
+            "name": "outlineColor=ink-strong@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "ink-strong"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-ink-strong)]"
+        },
+        {
+            "name": "outlineColor=ink@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "ink"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-ink)]"
+        },
+        {
+            "name": "outlineColor=ink-body@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "ink-body"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-ink-body)]"
+        },
+        {
+            "name": "outlineColor=ink-soft@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "ink-soft"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-ink-soft)]"
+        },
+        {
+            "name": "outlineColor=ink-muted@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "ink-muted"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-ink-muted)]"
+        },
+        {
+            "name": "outlineColor=ink-accent@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "ink-accent"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-ink-accent)]"
+        },
+        {
+            "name": "outlineColor=ink-accent-strong@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "ink-accent-strong"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-[var(--fl-ink-accent-strong)]"
+        },
+        {
+            "name": "outlineColor=transparent@inScrolled",
+            "node": {
+                "style": {
+                    "outlineColor": {
+                        "inScrolled": "transparent"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:outline-transparent"
+        },
+        {
             "name": "outlineColor=white@stuck",
             "node": {
                 "style": {
@@ -279957,6 +282573,17 @@
             "expected": "data-fl-scroll-hidden:inset-shadow-none"
         },
         {
+            "name": "stroke=none@inScrolled",
+            "node": {
+                "style": {
+                    "stroke": {
+                        "inScrolled": "none"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:inset-shadow-none"
+        },
+        {
             "name": "stroke=none@stuck",
             "node": {
                 "style": {
@@ -281937,6 +284564,83 @@
             "expected": "data-fl-scroll-hidden:shadow-inner"
         },
         {
+            "name": "boxShadow=none@inScrolled",
+            "node": {
+                "style": {
+                    "boxShadow": {
+                        "inScrolled": "none"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:shadow-none"
+        },
+        {
+            "name": "boxShadow=sm@inScrolled",
+            "node": {
+                "style": {
+                    "boxShadow": {
+                        "inScrolled": "sm"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:shadow-sm"
+        },
+        {
+            "name": "boxShadow=md@inScrolled",
+            "node": {
+                "style": {
+                    "boxShadow": {
+                        "inScrolled": "md"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:shadow-md"
+        },
+        {
+            "name": "boxShadow=lg@inScrolled",
+            "node": {
+                "style": {
+                    "boxShadow": {
+                        "inScrolled": "lg"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:shadow-lg"
+        },
+        {
+            "name": "boxShadow=xl@inScrolled",
+            "node": {
+                "style": {
+                    "boxShadow": {
+                        "inScrolled": "xl"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:shadow-xl"
+        },
+        {
+            "name": "boxShadow=2xl@inScrolled",
+            "node": {
+                "style": {
+                    "boxShadow": {
+                        "inScrolled": "2xl"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:shadow-2xl"
+        },
+        {
+            "name": "boxShadow=inner@inScrolled",
+            "node": {
+                "style": {
+                    "boxShadow": {
+                        "inScrolled": "inner"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:shadow-inner"
+        },
+        {
             "name": "boxShadow=none@stuck",
             "node": {
                 "style": {
@@ -283211,6 +285915,39 @@
                 }
             },
             "expected": "data-fl-scroll-hidden:sr-only"
+        },
+        {
+            "name": "cssVisibility=visible@inScrolled",
+            "node": {
+                "style": {
+                    "cssVisibility": {
+                        "inScrolled": "visible"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:visible"
+        },
+        {
+            "name": "cssVisibility=invisible@inScrolled",
+            "node": {
+                "style": {
+                    "cssVisibility": {
+                        "inScrolled": "invisible"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:invisible"
+        },
+        {
+            "name": "cssVisibility=screen-reader@inScrolled",
+            "node": {
+                "style": {
+                    "cssVisibility": {
+                        "inScrolled": "screen-reader"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:sr-only"
         },
         {
             "name": "cssVisibility=visible@stuck",
@@ -287338,6 +290075,171 @@
             "expected": "data-fl-scroll-hidden:opacity-100"
         },
         {
+            "name": "opacity=0@inScrolled",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "inScrolled": "0"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:opacity-0"
+        },
+        {
+            "name": "opacity=5@inScrolled",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "inScrolled": "5"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:opacity-5"
+        },
+        {
+            "name": "opacity=10@inScrolled",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "inScrolled": "10"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:opacity-10"
+        },
+        {
+            "name": "opacity=20@inScrolled",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "inScrolled": "20"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:opacity-20"
+        },
+        {
+            "name": "opacity=25@inScrolled",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "inScrolled": "25"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:opacity-25"
+        },
+        {
+            "name": "opacity=30@inScrolled",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "inScrolled": "30"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:opacity-30"
+        },
+        {
+            "name": "opacity=40@inScrolled",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "inScrolled": "40"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:opacity-40"
+        },
+        {
+            "name": "opacity=50@inScrolled",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "inScrolled": "50"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:opacity-50"
+        },
+        {
+            "name": "opacity=60@inScrolled",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "inScrolled": "60"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:opacity-60"
+        },
+        {
+            "name": "opacity=70@inScrolled",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "inScrolled": "70"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:opacity-70"
+        },
+        {
+            "name": "opacity=75@inScrolled",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "inScrolled": "75"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:opacity-75"
+        },
+        {
+            "name": "opacity=80@inScrolled",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "inScrolled": "80"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:opacity-80"
+        },
+        {
+            "name": "opacity=90@inScrolled",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "inScrolled": "90"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:opacity-90"
+        },
+        {
+            "name": "opacity=95@inScrolled",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "inScrolled": "95"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:opacity-95"
+        },
+        {
+            "name": "opacity=100@inScrolled",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "inScrolled": "100"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:opacity-100"
+        },
+        {
             "name": "opacity=0@stuck",
             "node": {
                 "style": {
@@ -289659,6 +292561,94 @@
             "expected": "data-fl-scroll-hidden:blur-3xl"
         },
         {
+            "name": "blur=none@inScrolled",
+            "node": {
+                "style": {
+                    "blur": {
+                        "inScrolled": "none"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:blur-none"
+        },
+        {
+            "name": "blur=xs@inScrolled",
+            "node": {
+                "style": {
+                    "blur": {
+                        "inScrolled": "xs"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:blur-xs"
+        },
+        {
+            "name": "blur=sm@inScrolled",
+            "node": {
+                "style": {
+                    "blur": {
+                        "inScrolled": "sm"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:blur-sm"
+        },
+        {
+            "name": "blur=md@inScrolled",
+            "node": {
+                "style": {
+                    "blur": {
+                        "inScrolled": "md"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:blur-md"
+        },
+        {
+            "name": "blur=lg@inScrolled",
+            "node": {
+                "style": {
+                    "blur": {
+                        "inScrolled": "lg"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:blur-lg"
+        },
+        {
+            "name": "blur=xl@inScrolled",
+            "node": {
+                "style": {
+                    "blur": {
+                        "inScrolled": "xl"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:blur-xl"
+        },
+        {
+            "name": "blur=2xl@inScrolled",
+            "node": {
+                "style": {
+                    "blur": {
+                        "inScrolled": "2xl"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:blur-2xl"
+        },
+        {
+            "name": "blur=3xl@inScrolled",
+            "node": {
+                "style": {
+                    "blur": {
+                        "inScrolled": "3xl"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:blur-3xl"
+        },
+        {
             "name": "blur=none@stuck",
             "node": {
                 "style": {
@@ -291595,6 +294585,94 @@
             "expected": "data-fl-scroll-hidden:backdrop-blur-3xl"
         },
         {
+            "name": "backdropBlur=none@inScrolled",
+            "node": {
+                "style": {
+                    "backdropBlur": {
+                        "inScrolled": "none"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:backdrop-blur-none"
+        },
+        {
+            "name": "backdropBlur=xs@inScrolled",
+            "node": {
+                "style": {
+                    "backdropBlur": {
+                        "inScrolled": "xs"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:backdrop-blur-xs"
+        },
+        {
+            "name": "backdropBlur=sm@inScrolled",
+            "node": {
+                "style": {
+                    "backdropBlur": {
+                        "inScrolled": "sm"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:backdrop-blur-sm"
+        },
+        {
+            "name": "backdropBlur=md@inScrolled",
+            "node": {
+                "style": {
+                    "backdropBlur": {
+                        "inScrolled": "md"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:backdrop-blur-md"
+        },
+        {
+            "name": "backdropBlur=lg@inScrolled",
+            "node": {
+                "style": {
+                    "backdropBlur": {
+                        "inScrolled": "lg"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:backdrop-blur-lg"
+        },
+        {
+            "name": "backdropBlur=xl@inScrolled",
+            "node": {
+                "style": {
+                    "backdropBlur": {
+                        "inScrolled": "xl"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:backdrop-blur-xl"
+        },
+        {
+            "name": "backdropBlur=2xl@inScrolled",
+            "node": {
+                "style": {
+                    "backdropBlur": {
+                        "inScrolled": "2xl"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:backdrop-blur-2xl"
+        },
+        {
+            "name": "backdropBlur=3xl@inScrolled",
+            "node": {
+                "style": {
+                    "backdropBlur": {
+                        "inScrolled": "3xl"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:backdrop-blur-3xl"
+        },
+        {
             "name": "backdropBlur=none@stuck",
             "node": {
                 "style": {
@@ -292968,6 +296046,61 @@
                 }
             },
             "expected": "data-fl-scroll-hidden:backdrop-saturate-200"
+        },
+        {
+            "name": "backdropSaturate=0@inScrolled",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "inScrolled": "0"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:backdrop-saturate-0"
+        },
+        {
+            "name": "backdropSaturate=50@inScrolled",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "inScrolled": "50"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:backdrop-saturate-50"
+        },
+        {
+            "name": "backdropSaturate=100@inScrolled",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "inScrolled": "100"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:backdrop-saturate-100"
+        },
+        {
+            "name": "backdropSaturate=150@inScrolled",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "inScrolled": "150"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:backdrop-saturate-150"
+        },
+        {
+            "name": "backdropSaturate=200@inScrolled",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "inScrolled": "200"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:backdrop-saturate-200"
         },
         {
             "name": "backdropSaturate=0@stuck",
@@ -295663,6 +298796,127 @@
                 }
             },
             "expected": "data-fl-scroll-hidden:scale-150"
+        },
+        {
+            "name": "scale=0@inScrolled",
+            "node": {
+                "style": {
+                    "scale": {
+                        "inScrolled": "0"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:scale-0"
+        },
+        {
+            "name": "scale=50@inScrolled",
+            "node": {
+                "style": {
+                    "scale": {
+                        "inScrolled": "50"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:scale-50"
+        },
+        {
+            "name": "scale=75@inScrolled",
+            "node": {
+                "style": {
+                    "scale": {
+                        "inScrolled": "75"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:scale-75"
+        },
+        {
+            "name": "scale=90@inScrolled",
+            "node": {
+                "style": {
+                    "scale": {
+                        "inScrolled": "90"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:scale-90"
+        },
+        {
+            "name": "scale=95@inScrolled",
+            "node": {
+                "style": {
+                    "scale": {
+                        "inScrolled": "95"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:scale-95"
+        },
+        {
+            "name": "scale=97@inScrolled",
+            "node": {
+                "style": {
+                    "scale": {
+                        "inScrolled": "97"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:scale-97"
+        },
+        {
+            "name": "scale=100@inScrolled",
+            "node": {
+                "style": {
+                    "scale": {
+                        "inScrolled": "100"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:scale-100"
+        },
+        {
+            "name": "scale=105@inScrolled",
+            "node": {
+                "style": {
+                    "scale": {
+                        "inScrolled": "105"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:scale-105"
+        },
+        {
+            "name": "scale=110@inScrolled",
+            "node": {
+                "style": {
+                    "scale": {
+                        "inScrolled": "110"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:scale-110"
+        },
+        {
+            "name": "scale=125@inScrolled",
+            "node": {
+                "style": {
+                    "scale": {
+                        "inScrolled": "125"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:scale-125"
+        },
+        {
+            "name": "scale=150@inScrolled",
+            "node": {
+                "style": {
+                    "scale": {
+                        "inScrolled": "150"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:scale-150"
         },
         {
             "name": "scale=0@stuck",
@@ -299821,6 +303075,193 @@
                 }
             },
             "expected": "data-fl-scroll-hidden:rotate-180"
+        },
+        {
+            "name": "rotate=-180@inScrolled",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "inScrolled": "-180"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-rotate-180"
+        },
+        {
+            "name": "rotate=-90@inScrolled",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "inScrolled": "-90"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-rotate-90"
+        },
+        {
+            "name": "rotate=-45@inScrolled",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "inScrolled": "-45"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-rotate-45"
+        },
+        {
+            "name": "rotate=-12@inScrolled",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "inScrolled": "-12"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-rotate-12"
+        },
+        {
+            "name": "rotate=-6@inScrolled",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "inScrolled": "-6"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-rotate-6"
+        },
+        {
+            "name": "rotate=-3@inScrolled",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "inScrolled": "-3"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-rotate-3"
+        },
+        {
+            "name": "rotate=-2@inScrolled",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "inScrolled": "-2"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-rotate-2"
+        },
+        {
+            "name": "rotate=-1@inScrolled",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "inScrolled": "-1"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-rotate-1"
+        },
+        {
+            "name": "rotate=0@inScrolled",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "inScrolled": "0"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:rotate-0"
+        },
+        {
+            "name": "rotate=1@inScrolled",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "inScrolled": "1"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:rotate-1"
+        },
+        {
+            "name": "rotate=2@inScrolled",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "inScrolled": "2"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:rotate-2"
+        },
+        {
+            "name": "rotate=3@inScrolled",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "inScrolled": "3"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:rotate-3"
+        },
+        {
+            "name": "rotate=6@inScrolled",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "inScrolled": "6"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:rotate-6"
+        },
+        {
+            "name": "rotate=12@inScrolled",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "inScrolled": "12"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:rotate-12"
+        },
+        {
+            "name": "rotate=45@inScrolled",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "inScrolled": "45"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:rotate-45"
+        },
+        {
+            "name": "rotate=90@inScrolled",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "inScrolled": "90"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:rotate-90"
+        },
+        {
+            "name": "rotate=180@inScrolled",
+            "node": {
+                "style": {
+                    "rotate": {
+                        "inScrolled": "180"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:rotate-180"
         },
         {
             "name": "rotate=-180@stuck",
@@ -306533,6 +309974,281 @@
             "expected": "data-fl-scroll-hidden:translate-x-full"
         },
         {
+            "name": "translateX=-full@inScrolled",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "inScrolled": "-full"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-translate-x-full"
+        },
+        {
+            "name": "translateX=-1/2@inScrolled",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "inScrolled": "-1/2"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-translate-x-1/2"
+        },
+        {
+            "name": "translateX=-16@inScrolled",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "inScrolled": "-16"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-translate-x-16"
+        },
+        {
+            "name": "translateX=-12@inScrolled",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "inScrolled": "-12"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-translate-x-12"
+        },
+        {
+            "name": "translateX=-8@inScrolled",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "inScrolled": "-8"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-translate-x-8"
+        },
+        {
+            "name": "translateX=-6@inScrolled",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "inScrolled": "-6"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-translate-x-6"
+        },
+        {
+            "name": "translateX=-4@inScrolled",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "inScrolled": "-4"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-translate-x-4"
+        },
+        {
+            "name": "translateX=-3@inScrolled",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "inScrolled": "-3"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-translate-x-3"
+        },
+        {
+            "name": "translateX=-2@inScrolled",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "inScrolled": "-2"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-translate-x-2"
+        },
+        {
+            "name": "translateX=-1@inScrolled",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "inScrolled": "-1"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-translate-x-1"
+        },
+        {
+            "name": "translateX=-0.5@inScrolled",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "inScrolled": "-0.5"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-translate-x-0.5"
+        },
+        {
+            "name": "translateX=-px@inScrolled",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "inScrolled": "-px"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-translate-x-px"
+        },
+        {
+            "name": "translateX=0@inScrolled",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "inScrolled": "0"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:translate-x-0"
+        },
+        {
+            "name": "translateX=px@inScrolled",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "inScrolled": "px"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:translate-x-px"
+        },
+        {
+            "name": "translateX=0.5@inScrolled",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "inScrolled": "0.5"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:translate-x-0.5"
+        },
+        {
+            "name": "translateX=1@inScrolled",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "inScrolled": "1"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:translate-x-1"
+        },
+        {
+            "name": "translateX=2@inScrolled",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "inScrolled": "2"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:translate-x-2"
+        },
+        {
+            "name": "translateX=3@inScrolled",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "inScrolled": "3"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:translate-x-3"
+        },
+        {
+            "name": "translateX=4@inScrolled",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "inScrolled": "4"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:translate-x-4"
+        },
+        {
+            "name": "translateX=6@inScrolled",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "inScrolled": "6"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:translate-x-6"
+        },
+        {
+            "name": "translateX=8@inScrolled",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "inScrolled": "8"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:translate-x-8"
+        },
+        {
+            "name": "translateX=12@inScrolled",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "inScrolled": "12"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:translate-x-12"
+        },
+        {
+            "name": "translateX=16@inScrolled",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "inScrolled": "16"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:translate-x-16"
+        },
+        {
+            "name": "translateX=1/2@inScrolled",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "inScrolled": "1/2"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:translate-x-1/2"
+        },
+        {
+            "name": "translateX=full@inScrolled",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "inScrolled": "full"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:translate-x-full"
+        },
+        {
             "name": "translateX=-full@stuck",
             "node": {
                 "style": {
@@ -313133,6 +316849,281 @@
             "expected": "data-fl-scroll-hidden:translate-y-full"
         },
         {
+            "name": "translateY=-full@inScrolled",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "inScrolled": "-full"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-translate-y-full"
+        },
+        {
+            "name": "translateY=-1/2@inScrolled",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "inScrolled": "-1/2"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-translate-y-1/2"
+        },
+        {
+            "name": "translateY=-16@inScrolled",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "inScrolled": "-16"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-translate-y-16"
+        },
+        {
+            "name": "translateY=-12@inScrolled",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "inScrolled": "-12"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-translate-y-12"
+        },
+        {
+            "name": "translateY=-8@inScrolled",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "inScrolled": "-8"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-translate-y-8"
+        },
+        {
+            "name": "translateY=-6@inScrolled",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "inScrolled": "-6"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-translate-y-6"
+        },
+        {
+            "name": "translateY=-4@inScrolled",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "inScrolled": "-4"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-translate-y-4"
+        },
+        {
+            "name": "translateY=-3@inScrolled",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "inScrolled": "-3"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-translate-y-3"
+        },
+        {
+            "name": "translateY=-2@inScrolled",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "inScrolled": "-2"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-translate-y-2"
+        },
+        {
+            "name": "translateY=-1@inScrolled",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "inScrolled": "-1"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-translate-y-1"
+        },
+        {
+            "name": "translateY=-0.5@inScrolled",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "inScrolled": "-0.5"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-translate-y-0.5"
+        },
+        {
+            "name": "translateY=-px@inScrolled",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "inScrolled": "-px"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-translate-y-px"
+        },
+        {
+            "name": "translateY=0@inScrolled",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "inScrolled": "0"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:translate-y-0"
+        },
+        {
+            "name": "translateY=px@inScrolled",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "inScrolled": "px"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:translate-y-px"
+        },
+        {
+            "name": "translateY=0.5@inScrolled",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "inScrolled": "0.5"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:translate-y-0.5"
+        },
+        {
+            "name": "translateY=1@inScrolled",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "inScrolled": "1"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:translate-y-1"
+        },
+        {
+            "name": "translateY=2@inScrolled",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "inScrolled": "2"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:translate-y-2"
+        },
+        {
+            "name": "translateY=3@inScrolled",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "inScrolled": "3"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:translate-y-3"
+        },
+        {
+            "name": "translateY=4@inScrolled",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "inScrolled": "4"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:translate-y-4"
+        },
+        {
+            "name": "translateY=6@inScrolled",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "inScrolled": "6"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:translate-y-6"
+        },
+        {
+            "name": "translateY=8@inScrolled",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "inScrolled": "8"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:translate-y-8"
+        },
+        {
+            "name": "translateY=12@inScrolled",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "inScrolled": "12"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:translate-y-12"
+        },
+        {
+            "name": "translateY=16@inScrolled",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "inScrolled": "16"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:translate-y-16"
+        },
+        {
+            "name": "translateY=1/2@inScrolled",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "inScrolled": "1/2"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:translate-y-1/2"
+        },
+        {
+            "name": "translateY=full@inScrolled",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "inScrolled": "full"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:translate-y-full"
+        },
+        {
             "name": "translateY=-full@stuck",
             "node": {
                 "style": {
@@ -315817,6 +319808,83 @@
             "expected": "data-fl-scroll-hidden:skew-x-12"
         },
         {
+            "name": "skewX=-12@inScrolled",
+            "node": {
+                "style": {
+                    "skewX": {
+                        "inScrolled": "-12"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-skew-x-12"
+        },
+        {
+            "name": "skewX=-6@inScrolled",
+            "node": {
+                "style": {
+                    "skewX": {
+                        "inScrolled": "-6"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-skew-x-6"
+        },
+        {
+            "name": "skewX=-3@inScrolled",
+            "node": {
+                "style": {
+                    "skewX": {
+                        "inScrolled": "-3"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-skew-x-3"
+        },
+        {
+            "name": "skewX=0@inScrolled",
+            "node": {
+                "style": {
+                    "skewX": {
+                        "inScrolled": "0"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:skew-x-0"
+        },
+        {
+            "name": "skewX=3@inScrolled",
+            "node": {
+                "style": {
+                    "skewX": {
+                        "inScrolled": "3"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:skew-x-3"
+        },
+        {
+            "name": "skewX=6@inScrolled",
+            "node": {
+                "style": {
+                    "skewX": {
+                        "inScrolled": "6"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:skew-x-6"
+        },
+        {
+            "name": "skewX=12@inScrolled",
+            "node": {
+                "style": {
+                    "skewX": {
+                        "inScrolled": "12"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:skew-x-12"
+        },
+        {
             "name": "skewX=-12@stuck",
             "node": {
                 "style": {
@@ -317509,6 +321577,83 @@
                 }
             },
             "expected": "data-fl-scroll-hidden:skew-y-12"
+        },
+        {
+            "name": "skewY=-12@inScrolled",
+            "node": {
+                "style": {
+                    "skewY": {
+                        "inScrolled": "-12"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-skew-y-12"
+        },
+        {
+            "name": "skewY=-6@inScrolled",
+            "node": {
+                "style": {
+                    "skewY": {
+                        "inScrolled": "-6"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-skew-y-6"
+        },
+        {
+            "name": "skewY=-3@inScrolled",
+            "node": {
+                "style": {
+                    "skewY": {
+                        "inScrolled": "-3"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:-skew-y-3"
+        },
+        {
+            "name": "skewY=0@inScrolled",
+            "node": {
+                "style": {
+                    "skewY": {
+                        "inScrolled": "0"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:skew-y-0"
+        },
+        {
+            "name": "skewY=3@inScrolled",
+            "node": {
+                "style": {
+                    "skewY": {
+                        "inScrolled": "3"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:skew-y-3"
+        },
+        {
+            "name": "skewY=6@inScrolled",
+            "node": {
+                "style": {
+                    "skewY": {
+                        "inScrolled": "6"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:skew-y-6"
+        },
+        {
+            "name": "skewY=12@inScrolled",
+            "node": {
+                "style": {
+                    "skewY": {
+                        "inScrolled": "12"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:skew-y-12"
         },
         {
             "name": "skewY=-12@stuck",
@@ -325561,6 +329706,457 @@
                 }
             },
             "expected": "data-fl-scroll-hidden:fill-black"
+        },
+        {
+            "name": "svgFill=current@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "current"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-current"
+        },
+        {
+            "name": "svgFill=none@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "none"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-none"
+        },
+        {
+            "name": "svgFill=white@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "white"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-white"
+        },
+        {
+            "name": "svgFill=primary-50@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "primary-50"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-primary-50)]"
+        },
+        {
+            "name": "svgFill=primary-100@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "primary-100"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-primary-100)]"
+        },
+        {
+            "name": "svgFill=primary-200@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "primary-200"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-primary-200)]"
+        },
+        {
+            "name": "svgFill=primary-300@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "primary-300"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-primary-300)]"
+        },
+        {
+            "name": "svgFill=primary-400@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "primary-400"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-primary-400)]"
+        },
+        {
+            "name": "svgFill=primary-500@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "primary-500"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-primary-500)]"
+        },
+        {
+            "name": "svgFill=primary-600@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "primary-600"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-primary-600)]"
+        },
+        {
+            "name": "svgFill=primary-700@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "primary-700"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-primary-700)]"
+        },
+        {
+            "name": "svgFill=primary-800@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "primary-800"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-primary-800)]"
+        },
+        {
+            "name": "svgFill=primary-900@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "primary-900"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-primary-900)]"
+        },
+        {
+            "name": "svgFill=secondary-50@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "secondary-50"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-secondary-50)]"
+        },
+        {
+            "name": "svgFill=secondary-100@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "secondary-100"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-secondary-100)]"
+        },
+        {
+            "name": "svgFill=secondary-200@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "secondary-200"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-secondary-200)]"
+        },
+        {
+            "name": "svgFill=secondary-300@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "secondary-300"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-secondary-300)]"
+        },
+        {
+            "name": "svgFill=secondary-400@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "secondary-400"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-secondary-400)]"
+        },
+        {
+            "name": "svgFill=secondary-500@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "secondary-500"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-secondary-500)]"
+        },
+        {
+            "name": "svgFill=secondary-600@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "secondary-600"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-secondary-600)]"
+        },
+        {
+            "name": "svgFill=secondary-700@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "secondary-700"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-secondary-700)]"
+        },
+        {
+            "name": "svgFill=secondary-800@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "secondary-800"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-secondary-800)]"
+        },
+        {
+            "name": "svgFill=secondary-900@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "secondary-900"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-secondary-900)]"
+        },
+        {
+            "name": "svgFill=neutral-50@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "neutral-50"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-neutral-50)]"
+        },
+        {
+            "name": "svgFill=neutral-100@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "neutral-100"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-neutral-100)]"
+        },
+        {
+            "name": "svgFill=neutral-200@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "neutral-200"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-neutral-200)]"
+        },
+        {
+            "name": "svgFill=neutral-300@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "neutral-300"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-neutral-300)]"
+        },
+        {
+            "name": "svgFill=neutral-400@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "neutral-400"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-neutral-400)]"
+        },
+        {
+            "name": "svgFill=neutral-500@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "neutral-500"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-neutral-500)]"
+        },
+        {
+            "name": "svgFill=neutral-600@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "neutral-600"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-neutral-600)]"
+        },
+        {
+            "name": "svgFill=neutral-700@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "neutral-700"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-neutral-700)]"
+        },
+        {
+            "name": "svgFill=neutral-800@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "neutral-800"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-neutral-800)]"
+        },
+        {
+            "name": "svgFill=neutral-900@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "neutral-900"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-neutral-900)]"
+        },
+        {
+            "name": "svgFill=ink-strong@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "ink-strong"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-ink-strong)]"
+        },
+        {
+            "name": "svgFill=ink@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "ink"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-ink)]"
+        },
+        {
+            "name": "svgFill=ink-body@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "ink-body"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-ink-body)]"
+        },
+        {
+            "name": "svgFill=ink-soft@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "ink-soft"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-ink-soft)]"
+        },
+        {
+            "name": "svgFill=ink-muted@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "ink-muted"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-ink-muted)]"
+        },
+        {
+            "name": "svgFill=ink-accent@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "ink-accent"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-ink-accent)]"
+        },
+        {
+            "name": "svgFill=ink-accent-strong@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "ink-accent-strong"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-[var(--fl-ink-accent-strong)]"
+        },
+        {
+            "name": "svgFill=black@inScrolled",
+            "node": {
+                "style": {
+                    "svgFill": {
+                        "inScrolled": "black"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fill-black"
         },
         {
             "name": "svgFill=current@stuck",
@@ -335485,6 +340081,457 @@
             "expected": "data-fl-scroll-hidden:stroke-black"
         },
         {
+            "name": "svgStroke=current@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "current"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-current"
+        },
+        {
+            "name": "svgStroke=none@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "none"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-none"
+        },
+        {
+            "name": "svgStroke=white@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "white"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-white"
+        },
+        {
+            "name": "svgStroke=primary-50@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "primary-50"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-primary-50)]"
+        },
+        {
+            "name": "svgStroke=primary-100@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "primary-100"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-primary-100)]"
+        },
+        {
+            "name": "svgStroke=primary-200@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "primary-200"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-primary-200)]"
+        },
+        {
+            "name": "svgStroke=primary-300@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "primary-300"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-primary-300)]"
+        },
+        {
+            "name": "svgStroke=primary-400@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "primary-400"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-primary-400)]"
+        },
+        {
+            "name": "svgStroke=primary-500@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "primary-500"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-primary-500)]"
+        },
+        {
+            "name": "svgStroke=primary-600@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "primary-600"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-primary-600)]"
+        },
+        {
+            "name": "svgStroke=primary-700@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "primary-700"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-primary-700)]"
+        },
+        {
+            "name": "svgStroke=primary-800@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "primary-800"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-primary-800)]"
+        },
+        {
+            "name": "svgStroke=primary-900@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "primary-900"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-primary-900)]"
+        },
+        {
+            "name": "svgStroke=secondary-50@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "secondary-50"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-secondary-50)]"
+        },
+        {
+            "name": "svgStroke=secondary-100@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "secondary-100"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-secondary-100)]"
+        },
+        {
+            "name": "svgStroke=secondary-200@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "secondary-200"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-secondary-200)]"
+        },
+        {
+            "name": "svgStroke=secondary-300@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "secondary-300"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-secondary-300)]"
+        },
+        {
+            "name": "svgStroke=secondary-400@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "secondary-400"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-secondary-400)]"
+        },
+        {
+            "name": "svgStroke=secondary-500@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "secondary-500"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-secondary-500)]"
+        },
+        {
+            "name": "svgStroke=secondary-600@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "secondary-600"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-secondary-600)]"
+        },
+        {
+            "name": "svgStroke=secondary-700@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "secondary-700"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-secondary-700)]"
+        },
+        {
+            "name": "svgStroke=secondary-800@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "secondary-800"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-secondary-800)]"
+        },
+        {
+            "name": "svgStroke=secondary-900@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "secondary-900"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-secondary-900)]"
+        },
+        {
+            "name": "svgStroke=neutral-50@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "neutral-50"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-neutral-50)]"
+        },
+        {
+            "name": "svgStroke=neutral-100@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "neutral-100"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-neutral-100)]"
+        },
+        {
+            "name": "svgStroke=neutral-200@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "neutral-200"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-neutral-200)]"
+        },
+        {
+            "name": "svgStroke=neutral-300@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "neutral-300"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-neutral-300)]"
+        },
+        {
+            "name": "svgStroke=neutral-400@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "neutral-400"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-neutral-400)]"
+        },
+        {
+            "name": "svgStroke=neutral-500@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "neutral-500"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-neutral-500)]"
+        },
+        {
+            "name": "svgStroke=neutral-600@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "neutral-600"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-neutral-600)]"
+        },
+        {
+            "name": "svgStroke=neutral-700@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "neutral-700"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-neutral-700)]"
+        },
+        {
+            "name": "svgStroke=neutral-800@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "neutral-800"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-neutral-800)]"
+        },
+        {
+            "name": "svgStroke=neutral-900@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "neutral-900"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-neutral-900)]"
+        },
+        {
+            "name": "svgStroke=ink-strong@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "ink-strong"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-ink-strong)]"
+        },
+        {
+            "name": "svgStroke=ink@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "ink"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-ink)]"
+        },
+        {
+            "name": "svgStroke=ink-body@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "ink-body"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-ink-body)]"
+        },
+        {
+            "name": "svgStroke=ink-soft@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "ink-soft"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-ink-soft)]"
+        },
+        {
+            "name": "svgStroke=ink-muted@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "ink-muted"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-ink-muted)]"
+        },
+        {
+            "name": "svgStroke=ink-accent@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "ink-accent"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-ink-accent)]"
+        },
+        {
+            "name": "svgStroke=ink-accent-strong@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "ink-accent-strong"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-[var(--fl-ink-accent-strong)]"
+        },
+        {
+            "name": "svgStroke=black@inScrolled",
+            "node": {
+                "style": {
+                    "svgStroke": {
+                        "inScrolled": "black"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:stroke-black"
+        },
+        {
             "name": "svgStroke=current@stuck",
             "node": {
                 "style": {
@@ -341667,6 +346714,237 @@
             "expected": "data-fl-scroll-hidden:fl-motion-parallax-15"
         },
         {
+            "name": "motion=none@inScrolled",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inScrolled": "none"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fl-motion-none"
+        },
+        {
+            "name": "motion=fade-in@inScrolled",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inScrolled": "fade-in"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fl-motion-fade-in"
+        },
+        {
+            "name": "motion=rise@inScrolled",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inScrolled": "rise"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fl-motion-rise"
+        },
+        {
+            "name": "motion=drop@inScrolled",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inScrolled": "drop"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fl-motion-drop"
+        },
+        {
+            "name": "motion=slide-in-left@inScrolled",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inScrolled": "slide-in-left"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fl-motion-slide-in-left"
+        },
+        {
+            "name": "motion=slide-in-right@inScrolled",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inScrolled": "slide-in-right"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fl-motion-slide-in-right"
+        },
+        {
+            "name": "motion=pop@inScrolled",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inScrolled": "pop"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fl-motion-pop"
+        },
+        {
+            "name": "motion=zoom-out@inScrolled",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inScrolled": "zoom-out"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fl-motion-zoom-out"
+        },
+        {
+            "name": "motion=blur-in@inScrolled",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inScrolled": "blur-in"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fl-motion-blur-in"
+        },
+        {
+            "name": "motion=reveal-up@inScrolled",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inScrolled": "reveal-up"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fl-motion-reveal-up"
+        },
+        {
+            "name": "motion=typing@inScrolled",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inScrolled": "typing"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fl-motion-typing"
+        },
+        {
+            "name": "motion=wiggle@inScrolled",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inScrolled": "wiggle"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fl-motion-wiggle"
+        },
+        {
+            "name": "motion=shake@inScrolled",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inScrolled": "shake"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fl-motion-shake"
+        },
+        {
+            "name": "motion=bounce@inScrolled",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inScrolled": "bounce"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fl-motion-bounce"
+        },
+        {
+            "name": "motion=pulse@inScrolled",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inScrolled": "pulse"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fl-motion-pulse"
+        },
+        {
+            "name": "motion=float@inScrolled",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inScrolled": "float"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fl-motion-float"
+        },
+        {
+            "name": "motion=spin@inScrolled",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inScrolled": "spin"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fl-motion-spin"
+        },
+        {
+            "name": "motion=blink@inScrolled",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inScrolled": "blink"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fl-motion-blink"
+        },
+        {
+            "name": "motion=parallax-5@inScrolled",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inScrolled": "parallax-5"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fl-motion-parallax-5"
+        },
+        {
+            "name": "motion=parallax-10@inScrolled",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inScrolled": "parallax-10"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fl-motion-parallax-10"
+        },
+        {
+            "name": "motion=parallax-15@inScrolled",
+            "node": {
+                "style": {
+                    "motion": {
+                        "inScrolled": "parallax-15"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:fl-motion-parallax-15"
+        },
+        {
             "name": "motion=none@stuck",
             "node": {
                 "style": {
@@ -343106,6 +348384,28 @@
                 }
             },
             "expected": "data-fl-scroll-hidden:pointer-events-none"
+        },
+        {
+            "name": "pointerEvents=auto@inScrolled",
+            "node": {
+                "style": {
+                    "pointerEvents": {
+                        "inScrolled": "auto"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:pointer-events-auto"
+        },
+        {
+            "name": "pointerEvents=none@inScrolled",
+            "node": {
+                "style": {
+                    "pointerEvents": {
+                        "inScrolled": "none"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:pointer-events-none"
         },
         {
             "name": "pointerEvents=auto@stuck",
@@ -345443,6 +350743,17 @@
                 }
             },
             "expected": "data-fl-scroll-hidden:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
+        },
+        {
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@inScrolled",
+            "node": {
+                "style": {
+                    "bgColor": {
+                        "inScrolled": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
             "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@stuck",
@@ -348182,6 +353493,17 @@
             "expected": "data-fl-scroll-hidden:inset-shadow-[0px_1px_0px_0px_var(--fl-navy),0px_-0.5px_0px_0px_var(--fl-navy)]"
         },
         {
+            "name": "custom: stroke=0px_1px_0px_0px_var(--fl-navy),0px_-0.5px_0px_0px_var(--fl-navy)@inScrolled",
+            "node": {
+                "style": {
+                    "stroke": {
+                        "inScrolled": "0px_1px_0px_0px_var(--fl-navy),0px_-0.5px_0px_0px_var(--fl-navy)"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:inset-shadow-[0px_1px_0px_0px_var(--fl-navy),0px_-0.5px_0px_0px_var(--fl-navy)]"
+        },
+        {
             "name": "custom: stroke=0px_1px_0px_0px_var(--fl-navy),0px_-0.5px_0px_0px_var(--fl-navy)@stuck",
             "node": {
                 "style": {
@@ -348550,6 +353872,17 @@
                 }
             },
             "expected": "data-fl-scroll-hidden:shadow-[0px_-4px_20px_0px_#0000001a,inset_0px_2px_4px_0px_color-mix(in_srgb,var(--fl-navy)_50%,transparent)]"
+        },
+        {
+            "name": "custom: boxShadow=0px_-4px_20px_0px_#0000001a,inset_0px_2px_4px_0px_color-mix(in_srgb,var(--fl-navy)_50%,transparent)@inScrolled",
+            "node": {
+                "style": {
+                    "boxShadow": {
+                        "inScrolled": "0px_-4px_20px_0px_#0000001a,inset_0px_2px_4px_0px_color-mix(in_srgb,var(--fl-navy)_50%,transparent)"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:shadow-[0px_-4px_20px_0px_#0000001a,inset_0px_2px_4px_0px_color-mix(in_srgb,var(--fl-navy)_50%,transparent)]"
         },
         {
             "name": "custom: boxShadow=0px_-4px_20px_0px_#0000001a,inset_0px_2px_4px_0px_color-mix(in_srgb,var(--fl-navy)_50%,transparent)@stuck",
@@ -349041,6 +354374,17 @@
             "expected": "data-fl-scroll-hidden:opacity-[15%]"
         },
         {
+            "name": "custom: opacity=15%@inScrolled",
+            "node": {
+                "style": {
+                    "opacity": {
+                        "inScrolled": "15%"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:opacity-[15%]"
+        },
+        {
             "name": "custom: opacity=15%@stuck",
             "node": {
                 "style": {
@@ -349321,6 +354665,17 @@
                 }
             },
             "expected": "data-fl-scroll-hidden:blur-[547px]"
+        },
+        {
+            "name": "custom: blur=547px@inScrolled",
+            "node": {
+                "style": {
+                    "blur": {
+                        "inScrolled": "547px"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:blur-[547px]"
         },
         {
             "name": "custom: blur=547px@stuck",
@@ -349605,6 +354960,17 @@
             "expected": "data-fl-scroll-hidden:backdrop-blur-[547px]"
         },
         {
+            "name": "custom: backdropBlur=547px@inScrolled",
+            "node": {
+                "style": {
+                    "backdropBlur": {
+                        "inScrolled": "547px"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:backdrop-blur-[547px]"
+        },
+        {
             "name": "custom: backdropBlur=547px@stuck",
             "node": {
                 "style": {
@@ -349885,6 +355251,17 @@
                 }
             },
             "expected": "data-fl-scroll-hidden:backdrop-saturate-[15%]"
+        },
+        {
+            "name": "custom: backdropSaturate=15%@inScrolled",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "inScrolled": "15%"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:backdrop-saturate-[15%]"
         },
         {
             "name": "custom: backdropSaturate=15%@stuck",
@@ -350271,6 +355648,17 @@
             "expected": "data-fl-scroll-hidden:translate-x-[-7px]"
         },
         {
+            "name": "custom: translateX=-7px@inScrolled",
+            "node": {
+                "style": {
+                    "translateX": {
+                        "inScrolled": "-7px"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:translate-x-[-7px]"
+        },
+        {
             "name": "custom: translateX=-7px@stuck",
             "node": {
                 "style": {
@@ -350573,6 +355961,17 @@
                 }
             },
             "expected": "data-fl-scroll-hidden:translate-y-[-7px]"
+        },
+        {
+            "name": "custom: translateY=-7px@inScrolled",
+            "node": {
+                "style": {
+                    "translateY": {
+                        "inScrolled": "-7px"
+                    }
+                }
+            },
+            "expected": "in-data-fl-scrolled:translate-y-[-7px]"
         },
         {
             "name": "custom: translateY=-7px@stuck",

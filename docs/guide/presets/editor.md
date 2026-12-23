@@ -93,7 +93,7 @@ While it sticks it can look different, such as a shadow or another background. S
 A nav, the library's or an imported header, can stay at the top of the page, change once the page has scrolled and slide away while the page scrolls down. Select its root, the first element in the tree:
 
 1. Under **Position**, choose **Sticky**, with a **Top** of 0 and a **Stack order** such as 50, so it stays above the page.
-2. Open the **Scrolled** tab and set how it looks once the page has scrolled, such as a solid **Background** or a **Shadow** under **Effects**.
+2. Open the **Scrolled** tab and set how it looks once the page has scrolled, such as a solid **Background** or a **Shadow** under **Effects**. An element inside the nav gets the same tab, set to **Its header**, for its own look once the page has scrolled, such as a bar inside it that turns solid or links that change colour.
 3. Open the **Hidden on scroll** tab and, under **Transform**, set **Move Y** to **−100%**. In the same tab, under **Transition**, choose **Only what changes** with the **Brand base** duration, so it slides instead of jumping.
 4. Under **Interactions**, **Scrolled after** and **Hide on scroll after** set how far the page scrolls before each look starts, 20 px and 80 px by default.
 

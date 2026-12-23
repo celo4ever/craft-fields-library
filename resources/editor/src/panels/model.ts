@@ -23,7 +23,7 @@ import { groupLabel } from '../widgets/labels';
 import type { InheritedValue } from '../widgets/types';
 import { offersState, tabOf } from '../store/editState';
 import { TABS_STATES, takesActiveState } from '../core/tabs';
-import { runtimeStatesOf, stickyStatesOf } from '../core/runtimeStates';
+import { runtimeStatesOf, scrolledStatesOf, stickyStatesOf } from '../core/runtimeStates';
 import { visibleWhen, type VisibilityContext } from '../core/visibleWhen';
 import { splitTokens } from '../core/compile';
 import { breakpointOfVariant, splitVariants, stateOfVariant } from '../core/extraConflicts';
@@ -348,7 +348,7 @@ function statesOffered(input: EditableInput, offered: (group: string) => boolean
     node,
     settings: nodeSettings,
     activeStates: TABS_STATES.filter((state) => takesActiveState(manifest.editor, state, node.id)),
-    runtimeStates: [...runtimeStatesOf(manifest.editor, node.id), ...stickyStatesOf(input.settings.nodes, node.id, input.visibility.parentOf)],
+    runtimeStates: [...runtimeStatesOf(manifest.editor, node.id), ...scrolledStatesOf(manifest.editor, node.id, input.visibility.parentOf), ...stickyStatesOf(input.settings.nodes, node.id, input.visibility.parentOf)],
     inItem: input.inItem === true,
     isItem: input.isItem === true,
     inField: input.inField === true,

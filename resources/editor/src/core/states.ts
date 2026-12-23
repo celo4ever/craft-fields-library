@@ -68,7 +68,8 @@ export const STATE_TIMING: Readonly<Record<string, readonly [string, string]>> =
   pressed: ['fast', 'brand-out'],
   active: ['base', 'brand-in-out'], activeTab: ['base', 'brand-in-out'], disabled: ['base', 'brand-in-out'], currentSlide: ['base', 'brand-in-out'],
   expanded: ['base', 'brand-in-out'], inExpanded: ['base', 'brand-in-out'], closed: ['base', 'brand-in-out'], paused: ['base', 'brand-in-out'],
-  inPaused: ['base', 'brand-in-out'], scrolled: ['base', 'brand-out'], scrollHidden: ['base', 'brand-out'], stuck: ['base', 'brand-out'],
+  inPaused: ['base', 'brand-in-out'], scrolled: ['base', 'brand-out'], scrollHidden: ['base', 'brand-out'], inScrolled: ['base', 'brand-out'],
+  stuck: ['base', 'brand-out'],
   inStuck: ['base', 'brand-out'], ended: ['base', 'brand-in-out'], inEnded: ['base', 'brand-in-out'], current: ['base', 'brand-in-out'],
   starting: ['slow', 'brand-out'],
 });

@@ -122,7 +122,7 @@ export interface StatesMessage {
 }
 
 /** A runtime state the frame forces by setting the mark the runtime sets (frame/bridge.ts RUNTIME_MARKS). */
-export type RuntimeForceKind = 'expanded' | 'inExpanded' | 'closed' | 'starting' | 'paused' | 'inPaused' | 'scrolled' | 'scrollHidden' | 'stuck' | 'inStuck' | 'ended' | 'inEnded' | 'current' | 'loop' | 'backgroundVideo';
+export type RuntimeForceKind = 'expanded' | 'inExpanded' | 'closed' | 'starting' | 'paused' | 'inPaused' | 'scrolled' | 'scrollHidden' | 'inScrolled' | 'stuck' | 'inStuck' | 'ended' | 'inEnded' | 'current' | 'loop' | 'backgroundVideo';
 
 /**
  * What the frame forces on a node: its hover, its keyboard focus, its keyboard focus over an image (the mark of an

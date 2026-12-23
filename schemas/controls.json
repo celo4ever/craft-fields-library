@@ -1866,6 +1866,9 @@
             "inPaused": [
                 "transition"
             ],
+            "inScrolled": [
+                "transition"
+            ],
             "inStuck": [
                 "transition"
             ],
@@ -1965,6 +1968,10 @@
                 "label": "Its control",
                 "tab": "paused"
             },
+            "inScrolled": {
+                "label": "Its header",
+                "tab": "scrolled"
+            },
             "inStuck": {
                 "label": "Its sticky container",
                 "tab": "stuck"
@@ -1996,6 +2003,10 @@
             "pressed": {
                 "label": "This element",
                 "tab": "pressed"
+            },
+            "scrolled": {
+                "label": "This element",
+                "tab": "scrolled"
             },
             "stuck": {
                 "label": "This element",
@@ -21944,6 +21955,7 @@
                 "inPaused",
                 "scrolled",
                 "scrollHidden",
+                "inScrolled",
                 "stuck",
                 "inStuck",
                 "ended",
@@ -22023,6 +22035,7 @@
                 "inPaused",
                 "scrolled",
                 "scrollHidden",
+                "inScrolled",
                 "stuck",
                 "inStuck",
                 "ended",
@@ -22097,6 +22110,7 @@
                 "inPaused",
                 "scrolled",
                 "scrollHidden",
+                "inScrolled",
                 "stuck",
                 "inStuck",
                 "ended",
@@ -22452,6 +22466,7 @@
                 "inPaused",
                 "scrolled",
                 "scrollHidden",
+                "inScrolled",
                 "stuck",
                 "inStuck",
                 "ended",
@@ -22562,6 +22577,7 @@
                 "inPaused",
                 "scrolled",
                 "scrollHidden",
+                "inScrolled",
                 "stuck",
                 "inStuck",
                 "ended",
@@ -23937,6 +23953,7 @@
                 "inPaused",
                 "scrolled",
                 "scrollHidden",
+                "inScrolled",
                 "stuck",
                 "inStuck",
                 "ended",
@@ -23980,6 +23997,7 @@
                 "inPaused",
                 "scrolled",
                 "scrollHidden",
+                "inScrolled",
                 "stuck",
                 "inStuck",
                 "ended",
@@ -24475,6 +24493,7 @@
                 "inPaused",
                 "scrolled",
                 "scrollHidden",
+                "inScrolled",
                 "stuck",
                 "inStuck",
                 "ended",
@@ -24628,6 +24647,7 @@
                 "inPaused",
                 "scrolled",
                 "scrollHidden",
+                "inScrolled",
                 "stuck",
                 "inStuck",
                 "ended",
@@ -29563,6 +29583,7 @@
                 "inPaused",
                 "scrolled",
                 "scrollHidden",
+                "inScrolled",
                 "stuck",
                 "inStuck",
                 "ended",
@@ -36137,6 +36158,7 @@
                 "inPaused",
                 "scrolled",
                 "scrollHidden",
+                "inScrolled",
                 "stuck",
                 "inStuck",
                 "ended",
@@ -36689,6 +36711,7 @@
                 "inPaused",
                 "scrolled",
                 "scrollHidden",
+                "inScrolled",
                 "stuck",
                 "inStuck",
                 "ended",
@@ -36875,6 +36898,7 @@
                 "inPaused",
                 "scrolled",
                 "scrollHidden",
+                "inScrolled",
                 "stuck",
                 "inStuck",
                 "ended",
@@ -36915,6 +36939,7 @@
                 "inPaused",
                 "scrolled",
                 "scrollHidden",
+                "inScrolled",
                 "stuck",
                 "inStuck",
                 "ended",
@@ -40964,6 +40989,7 @@
                 "inPaused",
                 "scrolled",
                 "scrollHidden",
+                "inScrolled",
                 "stuck",
                 "inStuck",
                 "ended",
@@ -41605,6 +41631,7 @@
                 "inPaused",
                 "scrolled",
                 "scrollHidden",
+                "inScrolled",
                 "stuck",
                 "inStuck",
                 "ended",
@@ -41836,6 +41863,7 @@
                 "inPaused",
                 "scrolled",
                 "scrollHidden",
+                "inScrolled",
                 "stuck",
                 "inStuck",
                 "ended",
@@ -42613,6 +42641,7 @@
                 "inPaused",
                 "scrolled",
                 "scrollHidden",
+                "inScrolled",
                 "stuck",
                 "inStuck",
                 "ended",
@@ -42685,6 +42714,7 @@
                 "inPaused",
                 "scrolled",
                 "scrollHidden",
+                "inScrolled",
                 "stuck",
                 "inStuck",
                 "ended",
@@ -43676,6 +43706,7 @@
                 "inPaused",
                 "scrolled",
                 "scrollHidden",
+                "inScrolled",
                 "stuck",
                 "inStuck",
                 "ended",
@@ -43724,6 +43755,7 @@
                 "inPaused",
                 "scrolled",
                 "scrollHidden",
+                "inScrolled",
                 "stuck",
                 "inStuck",
                 "ended",
@@ -43932,6 +43964,7 @@
                 "inPaused",
                 "scrolled",
                 "scrollHidden",
+                "inScrolled",
                 "stuck",
                 "inStuck",
                 "ended",
@@ -44315,6 +44348,7 @@
                 "inPaused",
                 "scrolled",
                 "scrollHidden",
+                "inScrolled",
                 "stuck",
                 "inStuck",
                 "ended",
@@ -44575,6 +44609,7 @@
                 "inPaused",
                 "scrolled",
                 "scrollHidden",
+                "inScrolled",
                 "stuck",
                 "inStuck",
                 "ended",
@@ -46030,6 +46065,7 @@
                 "inPaused",
                 "scrolled",
                 "scrollHidden",
+                "inScrolled",
                 "stuck",
                 "inStuck",
                 "ended",
@@ -46181,6 +46217,7 @@
                 "inPaused",
                 "scrolled",
                 "scrollHidden",
+                "inScrolled",
                 "stuck",
                 "inStuck",
                 "ended",
@@ -46828,7 +46865,7 @@
             "widget": "pills"
         }
     },
-    "hash": "c6e23a24fe7db4b7fba343f89347cccc53b86b21",
+    "hash": "5de7029ba2aeb0339b2cd22612e2dd6506652b5f",
     "order": [
         "textStyle",
         "textSize",
@@ -49417,6 +49454,11 @@
             "key": "scrollHidden",
             "label": "Hidden on scroll",
             "prefix": "data-fl-scroll-hidden:"
+        },
+        {
+            "key": "inScrolled",
+            "label": "Inside a scrolled header",
+            "prefix": "in-data-fl-scrolled:"
         },
         {
             "key": "stuck",

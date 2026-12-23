@@ -35,6 +35,9 @@ return [
     'inExpanded' => ['tab' => 'expanded', 'label' => 'Its toggle'],
     'paused' => ['tab' => 'paused', 'label' => 'This element'],
     'inPaused' => ['tab' => 'paused', 'label' => 'Its control'],
+    // A nav once the page has scrolled, or what it holds.
+    'scrolled' => ['tab' => 'scrolled', 'label' => 'This element'],
+    'inScrolled' => ['tab' => 'scrolled', 'label' => 'Its header'],
     'stuck' => ['tab' => 'stuck', 'label' => 'This element'],
     'inStuck' => ['tab' => 'stuck', 'label' => 'Its sticky container'],
     // A countdown's look once it has reached zero (docs/specs/COUNTDOWN.md), or what it holds.

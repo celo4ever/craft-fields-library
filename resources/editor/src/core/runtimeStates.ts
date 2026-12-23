@@ -6,7 +6,8 @@
  * manifest's `editor.states` names it. These rules mirror PHP (`Registry::RUNTIME_STATES`,
  * `ComponentDefinition::takesRuntimeState()`, `SettingsValidator`). The stuck states (`stuck`, `inStuck`,
  * docs/specs/STICKY.md) are runtime marks too, which a node takes by its settings instead (`Registry::STICKY_STATES`,
- * `Registry::sticks()`).
+ * `Registry::sticks()`), and so is the look inside a scrolled header (`inScrolled`), which a node takes inside one its
+ * manifest names for scrolled (`Registry::IN_SCROLLED`).
  */
 
 /** The runtime states (`Registry::RUNTIME_STATES`), in registry order. */
@@ -15,12 +16,15 @@ export const RUNTIME_STATES: ReadonlyArray<string> = Object.freeze(['expanded', 
 /** The stuck states (`Registry::STICKY_STATES`), in registry order. */
 export const STICKY_STATES: ReadonlyArray<string> = Object.freeze(['stuck', 'inStuck']);
 
+/** The look inside a scrolled header (`Registry::IN_SCROLLED`). */
+export const IN_SCROLLED = 'inScrolled';
+
 /**
  * @pre none.
- * @post Returns whether state is a runtime state, the stuck states included.
+ * @post Returns whether state is a runtime state, the stuck states and the look inside a scrolled header included.
  */
 export function isRuntimeState(state: string): boolean {
-  return RUNTIME_STATES.includes(state) || STICKY_STATES.includes(state);
+  return RUNTIME_STATES.includes(state) || STICKY_STATES.includes(state) || state === IN_SCROLLED;
 }
 
 /**
@@ -67,4 +71,17 @@ export function takesRuntimeState(editor: { readonly states?: Readonly<Record<st
  */
 export function runtimeStatesOf(editor: Parameters<typeof takesRuntimeState>[0], nodeId: string): string[] {
   return RUNTIME_STATES.filter((state) => takesRuntimeState(editor, state, nodeId));
+}
+
+/**
+ * @pre parentOf gives a node's tree parent, null at the root.
+ * @post Returns ['inScrolled'] when a node around node nodeId takes scrolled (`SettingsValidator`), else none.
+ */
+export function scrolledStatesOf(editor: Parameters<typeof takesRuntimeState>[0], nodeId: string, parentOf: (id: string) => string | null): string[] {
+  for (let at = parentOf(nodeId); at !== null; at = parentOf(at)) {
+    if (takesRuntimeState(editor, 'scrolled', at)) {
+      return [IN_SCROLLED];
+    }
+  }
+  return [];
 }

@@ -765,6 +765,11 @@ describe('force a runtime state (P15)', () => {
     expect(document.querySelector('[data-fl-node="nav"]')?.hasAttribute('data-fl-scrolled')).toBe(true);
     sendFromParent(parent, { type: 'force', nodeId: null, kind: 'hover' });
     expect(document.querySelector('[data-fl-node="nav"]')?.hasAttribute('data-fl-scrolled')).toBe(false);
+    // The look inside a scrolled header marks the nav around the node.
+    sendFromParent(parent, { type: 'force', nodeId: 'barTop', kind: 'inScrolled' });
+    expect(document.querySelector('[data-fl-node="nav"]')?.hasAttribute('data-fl-scrolled')).toBe(true);
+    sendFromParent(parent, { type: 'force', nodeId: null, kind: 'hover' });
+    expect(document.querySelector('[data-fl-node="nav"]')?.hasAttribute('data-fl-scrolled')).toBe(false);
 
     // A sticky element's stuck look, and the look inside it, which marks the sticky element around the node.
     const nav = document.querySelector('[data-fl-node="nav"]') as HTMLElement;

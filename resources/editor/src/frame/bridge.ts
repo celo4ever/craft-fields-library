@@ -112,6 +112,7 @@ export const RUNTIME_MARKS: Readonly<Record<Exclude<RuntimeForceKind, 'starting'
   inPaused: { attr: 'data-fl-paused', value: '', around: 'button' },
   scrolled: { attr: 'data-fl-scrolled', value: '' },
   scrollHidden: { attr: 'data-fl-scroll-hidden', value: '' },
+  inScrolled: { attr: 'data-fl-scrolled', value: '', around: '[data-fl-nav]' },
   stuck: { attr: 'data-fl-stuck', value: '' },
   inStuck: { attr: 'data-fl-stuck', value: '', around: '[data-fl-sticky]' },
   ended: { attr: 'data-fl-ended', value: '' },
