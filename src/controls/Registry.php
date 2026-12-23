@@ -235,7 +235,9 @@ final class Registry
     // The syntax of a gradient value: one linear-, radial- or conic-gradient() of two stops or more, written as
     // a Tailwind arbitrary value (a space as '_'). Each stop's colour is a brand variable, that variable at an
     // alpha (color-mix() with transparent) or transparent, so a value never holds a raw colour (DESIGN-CONTRACT
-    // C4). Angles, stop positions and the centre may be negative or past 100 %; radii and alphas may not.
+    // C4). A radial gradient has its two radii, as Figma's fill gives them, or is a circle that reaches its box's
+    // farthest corner (circle_at_X%_Y%), as a glow is written by hand. Angles, stop positions and the centre may
+    // be negative or past 100 %; radii and alphas may not.
     private const GRADIENT_NUMBER = '-?\\d+(?:\\.\\d+)?';
 
     private const GRADIENT_AMOUNT = '\\d+(?:\\.\\d+)?';
@@ -251,7 +253,7 @@ final class Registry
     private const GRADIENT_WAY = '(?:' . self::GRADIENT_NUMBER . 'deg|to_(?:top|bottom)(?:_(?:left|right))?|to_(?:left|right))(?:_in_oklab)?';
 
     private const GRADIENT_LAYER = '(?:linear-gradient\\(' . self::GRADIENT_WAY
-        . '|radial-gradient\\(' . self::GRADIENT_AMOUNT . '(?:px|%)_' . self::GRADIENT_AMOUNT . '(?:px|%)' . self::GRADIENT_CENTRE
+        . '|radial-gradient\\((?:' . self::GRADIENT_AMOUNT . '(?:px|%)_' . self::GRADIENT_AMOUNT . '(?:px|%)|circle)' . self::GRADIENT_CENTRE
         . '|conic-gradient\\(from_' . self::GRADIENT_NUMBER . 'deg' . self::GRADIENT_CENTRE
         . ')(?:,' . self::GRADIENT_STOP . '){2,}\\)';
 

@@ -28,10 +28,10 @@ const GRADIENT_CENTRE = `_at_${GRADIENT_NUMBER}%_${GRADIENT_NUMBER}%`;
 /** A linear gradient's way (Registry::GRADIENT_WAY): an angle, or a side or a corner, either in oklab or not. */
 const GRADIENT_WAY = `(?:${GRADIENT_NUMBER}deg|to_(?:top|bottom)(?:_(?:left|right))?|to_(?:left|right))(?:_in_oklab)?`;
 
-/** One layer of a gradient value: a linear-, radial- or conic-gradient() of two stops or more. */
+/** One layer of a gradient value: a linear-, radial- (two radii, or a circle at a point) or conic-gradient() of two stops or more. */
 const GRADIENT_LAYER =
   `(?:linear-gradient\\(${GRADIENT_WAY}` +
-  `|radial-gradient\\(${GRADIENT_AMOUNT}(?:px|%)_${GRADIENT_AMOUNT}(?:px|%)${GRADIENT_CENTRE}` +
+  `|radial-gradient\\((?:${GRADIENT_AMOUNT}(?:px|%)_${GRADIENT_AMOUNT}(?:px|%)|circle)${GRADIENT_CENTRE}` +
   `|conic-gradient\\(from_${GRADIENT_NUMBER}deg${GRADIENT_CENTRE}` +
   `)(?:,${GRADIENT_STOP}){2,}\\)`;
 

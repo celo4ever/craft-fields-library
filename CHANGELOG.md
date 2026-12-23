@@ -2,6 +2,11 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Added
+- **A preset's background takes a radial glow centred on a point, `circle_at_X%_Y%`.** A gradient written into a preset by hand, such as `radial-gradient(circle_at_92%_8%,var(--fl-c-primary-500)_0%,transparent_60%)`, is a circle that reaches the box's farthest corner, at any width. Until now a radial gradient needed its two radii, so a round glow stayed round at one width only.
+
 ## 1.14.2 - 2026-12-23
 
 ### Fixed
