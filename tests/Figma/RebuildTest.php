@@ -271,6 +271,36 @@ it('keeps which build each node came in: a node the earlier lock lacks comes in 
         ->and(array_values(array_unique($again['files'])))->toBe(['unchanged']);
 });
 
+it('counts the parts Build adds under a node, and reads a lock written before it kept them from its preset files', function () {
+    [$rebuild, $root] = fl_rb_site();
+    $dir = "{$root}/packages/area-footer";
+    $lock = json_decode((string) file_get_contents("{$dir}/figma.lock.json"), true);
+    $pause = ['logo.video.pause', 'logo.video.pauseIcon', 'logo.video.resumeIcon'];
+
+    expect($lock['parts'])->toBe(['logo.video', ...$pause]);
+
+    // A lock written before it kept its parts, beside the preset files of its own build: no part is new.
+    unset($lock['parts']);
+    file_put_contents("{$dir}/figma.lock.json", json_encode($lock));
+    $quiet = $rebuild->build('area-footer');
+
+    expect([$quiet['added'], $quiet['settingsVersion']])->toBe([[], 1])
+        ->and(json_decode((string) file_get_contents("{$dir}/figma.lock.json"), true)['parts'])->toBe(['logo.video', ...$pause]);
+
+    // The same lock beside preset files built before the frame's video had its pause control: the control's parts are new.
+    file_put_contents("{$dir}/figma.lock.json", json_encode($lock));
+    foreach (glob("{$dir}/presets/*.json") as $file) {
+        $preset = json_decode((string) file_get_contents($file), true);
+        $preset['settings']['nodes'] = array_diff_key($preset['settings']['nodes'], array_flip($pause));
+        file_put_contents($file, json_encode($preset));
+    }
+    $grown = $rebuild->build('area-footer');
+    $after = json_decode((string) file_get_contents("{$dir}/figma.lock.json"), true);
+
+    expect([$grown['added'], $grown['settingsVersion']])->toBe([$pause, 2])
+        ->and([$after['version'], $after['since']])->toBe([2, array_fill_keys($pause, 2)]);
+});
+
 it('keeps a preset whose style option is renamed in Figma: its file and uid, its new name, and the names it had in the lock', function () {
     [$rebuild, $root, $workspace] = fl_rb_header();
     $preset = static fn (string $file): array => json_decode((string) file_get_contents("{$root}/packages/home-header/presets/{$file}"), true);
