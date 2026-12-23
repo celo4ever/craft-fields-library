@@ -37,7 +37,7 @@ return [
         'widget'      => 'segmented',
         'responsive'  => true,
         'ranges'      => false,
-        'states'      => ['disabled', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current', 'loop'],
+        'states'      => ['disabled', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'inScrolled', 'stuck', 'inStuck', 'ended', 'inEnded', 'current', 'loop'],
         'appearance'  => false,
         'universal'   => true,
         'boxModel'    => null,

@@ -185,6 +185,12 @@ final class SettingsValidator
                     $errors[] = self::error("nodes.{$id}.style.{$where}", 'state_not_allowed', "The look inside a stuck element is for an element inside a sticky one: node '{$id}' is in none.");
                 }
             }
+            $inScrolled = array_filter($component->ancestorsOf($variant, $id), static fn (string $above): bool => $component->takesRuntimeState(Registry::SCROLLED, $above));
+            if ($inScrolled === []) {
+                foreach (Registry::stateValues($canonical['style'] ?? [], Registry::IN_SCROLLED) as $where) {
+                    $errors[] = self::error("nodes.{$id}.style.{$where}", 'state_not_allowed', "The look inside a scrolled header is for an element inside one the runtime marks scrolled: node '{$id}' is in none.");
+                }
+            }
             foreach (Registry::CONTROL_STATES as $state => $profiles) {
                 if (!Registry::takesControlState($state, (string) $definition['profile'], (string) $definition['tag'], (bool) ($definition['focusable'] ?? false))) {
                     $elements = isset(Registry::CONTROL_TAGS[$state]) ? ' or the elements ' . implode(', ', Registry::CONTROL_TAGS[$state]) : '';

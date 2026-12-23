@@ -31,6 +31,7 @@ return [
     'inPaused' => ['transition'],
     'scrolled' => ['transition'],
     'scrollHidden' => ['transition'],
+    'inScrolled' => ['transition'],
     'stuck' => ['transition'],
     'inStuck' => ['transition'],
     'ended' => ['transition'],

@@ -149,6 +149,11 @@ final class Registry
     public const IN_STUCK = 'inStuck';
     public const STICKY_STATES = [self::STUCK, self::IN_STUCK];
 
+    // A nav once the page has scrolled (the runtime's data-fl-scrolled, on the nodes its manifest names for scrolled), and
+    // what it holds: a node inside one of those takes inScrolled, so every imported header has it as the library's nav.
+    public const SCROLLED = 'scrolled';
+    public const IN_SCROLLED = 'inScrolled';
+
     // The field states: a node inside a form field (a manifest node marked 'field'), while a control of that field has
     // the focus or is invalid; the field takes system.fieldGroup.
     public const FIELD_STATES = ['fieldFocus', 'fieldInvalid'];
@@ -172,7 +177,7 @@ final class Registry
         'focus' => ['fast', 'brand-out'], 'itemFocus' => ['fast', 'brand-out'], 'styleFocus' => ['fast', 'brand-out'], 'focusInside' => ['fast', 'brand-out'], 'fieldFocus' => ['fast', 'brand-out'], 'optionFocus' => ['fast', 'brand-out'], 'mediaFocus' => ['fast', 'brand-out'], 'pressed' => ['fast', 'brand-out'],
         'active' => ['base', 'brand-in-out'], 'activeTab' => ['base', 'brand-in-out'], 'disabled' => ['base', 'brand-in-out'], 'currentSlide' => ['base', 'brand-in-out'],
         'expanded' => ['base', 'brand-in-out'], 'inExpanded' => ['base', 'brand-in-out'], 'closed' => ['base', 'brand-in-out'], 'paused' => ['base', 'brand-in-out'],
-        'inPaused' => ['base', 'brand-in-out'], 'scrolled' => ['base', 'brand-out'], 'scrollHidden' => ['base', 'brand-out'], 'stuck' => ['base', 'brand-out'],
+        'inPaused' => ['base', 'brand-in-out'], 'scrolled' => ['base', 'brand-out'], 'scrollHidden' => ['base', 'brand-out'], 'inScrolled' => ['base', 'brand-out'], 'stuck' => ['base', 'brand-out'],
         'inStuck' => ['base', 'brand-out'], 'ended' => ['base', 'brand-in-out'], 'inEnded' => ['base', 'brand-in-out'], 'current' => ['base', 'brand-in-out'],
         'starting' => ['slow', 'brand-out'],
     ];

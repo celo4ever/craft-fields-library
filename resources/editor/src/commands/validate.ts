@@ -6,7 +6,7 @@ import { CONTROL_STATES, CONTROL_TAGS, FIELD_STATES, fieldLookup, takesControlSt
 import { TEXT_TAGS, findNode, tagChoices, variantNodes } from '../core/manifest';
 import { InvalidValueError, normalizeStyle, parseStyleKey } from '../core/normalize';
 import { TABS_STATES, takesActiveState } from '../core/tabs';
-import { RUNTIME_STATES, takesRuntimeState } from '../core/runtimeStates';
+import { IN_SCROLLED, RUNTIME_STATES, scrolledStatesOf, takesRuntimeState } from '../core/runtimeStates';
 import type { NodeSettings, Settings } from '../types/settings';
 
 /**
@@ -72,6 +72,11 @@ function nodeProblem(id: string, node: NodeSettings, ctx: CommandContext): strin
       if (where !== undefined) {
         return `nodes.${id}.style.${where}: The ${state} look is for an element the component's runtime marks, or one inside it: node '${id}' is none.`;
       }
+    }
+    const parents = new Map(variantNodes(ctx.manifest, ctx.variant).map((flat) => [flat.id, flat.parent]));
+    const [inScrolled] = scrolledStatesOf(ctx.manifest.editor, id, (at) => parents.get(at) ?? null).length > 0 ? [] : stateValues(node.style, IN_SCROLLED);
+    if (inScrolled !== undefined) {
+      return `nodes.${id}.style.${inScrolled}: The look inside a scrolled header is for an element inside one the runtime marks scrolled: node '${id}' is in none.`;
     }
     for (const [state, profiles] of Object.entries(CONTROL_STATES)) {
       const [control] = takesControlState(state, def.profile, def.tag, def.focusable === true) ? [] : stateValues(node.style, state);

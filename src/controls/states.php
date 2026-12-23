@@ -44,7 +44,8 @@
 // a panel the runtime opens, which carries data-fl-open while open (closed: the look it takes without it, so its own
 // look is the open one the editor shows), a control whose motion the visitor paused (data-fl-paused: a carousel's
 // rotation control, a video's or a strip's pause button, or a node inside it, such as its icons), and a nav while the
-// page is scrolled (data-fl-scrolled) or while it hides on scrolling down (data-fl-scroll-hidden). Stuck is a sticky
+// page is scrolled (data-fl-scrolled) or while it hides on scrolling down (data-fl-scroll-hidden), and, once scrolled, what
+// it holds (Inside a scrolled header: a node inside one its manifest names for scrolled, Registry::IN_SCROLLED). Stuck is a sticky
 // element's look while it sticks (data-fl-stuck, docs/specs/STICKY.md), and Inside a stuck element its children's; a node
 // takes them by its settings, not its manifest (Registry::STICKY_STATES): Stuck where its position is sticky, Inside a
 // stuck element where a node around it is. Appearing is the
@@ -92,6 +93,8 @@ return [
     ['key' => 'inPaused', 'prefix' => 'in-data-fl-paused:', 'label' => 'Inside a paused control'],
     ['key' => 'scrolled', 'prefix' => 'data-fl-scrolled:', 'label' => 'Scrolled'],
     ['key' => 'scrollHidden', 'prefix' => 'data-fl-scroll-hidden:', 'label' => 'Hidden on scroll'],
+    // What a nav holds once the page has scrolled (data-fl-scrolled around it), such as a bar inside it that turns solid.
+    ['key' => 'inScrolled', 'prefix' => 'in-data-fl-scrolled:', 'label' => 'Inside a scrolled header'],
     ['key' => 'stuck', 'prefix' => 'data-fl-stuck:', 'label' => 'Stuck'],
     ['key' => 'inStuck', 'prefix' => 'in-data-fl-stuck:', 'label' => 'Inside a stuck element'],
     // A countdown that has reached zero (data-fl-ended, docs/specs/COUNTDOWN.md), and what it holds.

@@ -163,7 +163,7 @@ const FL_RDT_OWN_STATES = ['pointerEvents' => ['disabled'], 'cursor' => ['presse
 
 // The runtime states (P15): every group that takes the hover, and the display, CSS visibility, grid rows and pointer
 // events a panel closes or appears with.
-const FL_RDT_RUNTIME_STATES = ['expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current'];
+const FL_RDT_RUNTIME_STATES = ['expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'inScrolled', 'stuck', 'inStuck', 'ended', 'inEnded', 'current'];
 // A layer video lets clicks through while it plays as a loop: the loop state is the pointer events' only.
 const FL_RDT_RUNTIME_ONLY = ['containerDisplay', 'cssVisibility', 'gridRows', 'pointerEvents'];
 
@@ -1022,6 +1022,7 @@ it('declares breakpoints, states and system bundles as the contract specifies', 
         ['key' => 'inPaused', 'prefix' => 'in-data-fl-paused:', 'label' => 'Inside a paused control'],
         ['key' => 'scrolled', 'prefix' => 'data-fl-scrolled:', 'label' => 'Scrolled'],
         ['key' => 'scrollHidden', 'prefix' => 'data-fl-scroll-hidden:', 'label' => 'Hidden on scroll'],
+        ['key' => 'inScrolled', 'prefix' => 'in-data-fl-scrolled:', 'label' => 'Inside a scrolled header'],
         ['key' => 'stuck', 'prefix' => 'data-fl-stuck:', 'label' => 'Stuck'],
         ['key' => 'inStuck', 'prefix' => 'in-data-fl-stuck:', 'label' => 'Inside a stuck element'],
         ['key' => 'ended', 'prefix' => 'data-fl-ended:', 'label' => 'Ended'],

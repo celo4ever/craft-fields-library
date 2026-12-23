@@ -77,7 +77,7 @@ const appliesWhile = computed(() => {
     case 'paused':
       return view.state === 'inPaused' ? 'while the control it sits in is paused' : 'while the visitor has paused its motion';
     case 'scrolled':
-      return 'while the page is scrolled';
+      return view.state === 'inScrolled' ? 'while the header around it is scrolled' : 'while the page is scrolled';
     case 'scrollHidden':
       return 'while it hides as the page scrolls down';
     case 'stuck':
