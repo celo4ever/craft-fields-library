@@ -2,6 +2,19 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
+## 1.15.0 — 2026-12-24
+
+New looks for a preset: a list's other items can dim around the one the visitor points at, an element inside a header can change once the page has scrolled, a glass surface can saturate what shows through it, and a background can repeat as a texture.
+
+Nothing needs to run after updating.
+
+- **Another item hovered: dim a list's other items.** An item of a list, such as a card, has an **Another item hovered** tab. Set its **Opacity**, such as 60 %, and the other items fade while the visitor points at one; the one under the pointer keeps its own look. Pointing at the block's heading or between the items fades none, and neither does a tap on a phone. See [Dim the other items](../presets/hover.md#dim-the-other-items).
+- **A look inside a scrolled header.** An element inside a nav, the library's or an imported header, gets the **Scrolled** tab, set to **Its header**: its own look once the page has scrolled, such as a bar inside the header that turns solid. See [Make a nav stick, change and hide](../presets/editor.md#make-a-nav-stick-change-and-hide).
+- **Background saturation, beside Background blur.** Under **Effects**, a glass surface can make what shows through it more vivid, such as 140 %. An exact percentage now goes past 100 % wherever CSS allows it: only **Opacity** stops there.
+- **Scale takes an exact percentage**, such as 101.8 % for a slight hover zoom, beside its steps. A picture that zooms still loads at its zoomed width, so it stays sharp.
+- **A background repeats in tiles of an exact size**, for a texture such as a grid of dots or lines. **Image size** takes an exact size in px, which repeats the background in squares of that size, and a gradient's stops take a position in px, so a 1px dot or line keeps its hard edge. **Image size**, **Image position** and **Image repeat** now show on an element whose background is a gradient.
+- **A radial glow centred on a point.** A gradient written into a preset may be a circle at a point, such as `radial-gradient(circle_at_92%_8%,var(--fl-c-primary-500)_0%,transparent_60%)`, which reaches the box's farthest corner at any width. Until now a radial gradient needed its two radii, so a round glow stayed round at one width only.
+
 ## 1.14.2 — 2026-12-23
 
 A part a rebuilt import adds under one of its elements, such as the pause button of a frame's background video, now reaches a preset you edited.
