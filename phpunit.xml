@@ -5,7 +5,9 @@
          colors="true"
 >
     <php>
-        <ini name="memory_limit" value="512M"/>
+        <!-- The suite keeps each fixture's run and the tracked texts once per process: with the makers' private
+             fixtures it peaks near 512M. -->
+        <ini name="memory_limit" value="1G"/>
     </php>
     <testsuites>
         <testsuite name="Test Suite">
