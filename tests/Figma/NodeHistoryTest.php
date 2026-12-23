@@ -39,3 +39,17 @@ it('never lowers the version when a build takes the newest nodes out, and brings
         ->and(NodeHistory::lock($out))->toBe(['version' => 2])
         ->and($back)->toBe(['version' => 3, 'since' => ['badge' => 3]]);
 });
+
+it('names as parts the nodes the presets style that are no node of the structure, sorted', function () {
+    $structure = ['nodes' => [['id' => 'section'], ['id' => 'logo']]];
+    $styles = ['nodes' => ['section' => [], 'logo' => [], 'logo.video.pause' => [], 'logo.video' => []], 'presets' => ['dark' => ['nodes' => ['logo' => [], 'logo.drawing' => []]]]];
+
+    expect(NodeHistory::parts($structure, $styles))->toBe(['logo.drawing', 'logo.video', 'logo.video.pause']);
+});
+
+it('counts the parts a lock keeps as known, and a part added under a known node as new', function () {
+    $lock = ['nodes' => fl_nh_nodes(['section', 'logo']), 'parts' => ['logo.video']];
+
+    expect(NodeHistory::next($lock, ['section', 'logo', 'logo.video']))->toBe(['version' => 1, 'since' => []])
+        ->and(NodeHistory::next($lock, ['section', 'logo', 'logo.video', 'logo.video.pause', 'logo.video.pauseIcon']))->toBe(['version' => 2, 'since' => ['logo.video.pause' => 2, 'logo.video.pauseIcon' => 2]]);
+});

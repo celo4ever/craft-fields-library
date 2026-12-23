@@ -57,6 +57,10 @@
             "base": "342:712"
         }
     },
+    "parts": [
+        "menuIcon.drawing",
+        "menuIcon.openDrawing"
+    ],
     "schema": "figma-lock@1",
     "snapshot": "9a9549b53a31ffde36172dad0894e4924957701f",
     "source": {

@@ -2,6 +2,11 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Fixed
+- **A part a rebuilt import adds under one of its elements reaches a preset you edited.** Since 1.13.1, `presets/install` gives an import's preset you edited the elements a changed design adds, but it missed the parts the importer adds under an element, such as the pause button of a frame's background video: a preset you had edited showed that button with no look of its own. The build now lists them as new parts, and the install gives each its look from the new design, keeping everything you set. A part the import had before stays as you left it, styled or cleared. An import you rebuilt with 1.14.0 or 1.14.1 already has the pause button, so a preset you had edited by then still needs its look given in the editor ([Import a changed design](docs/guide/figma/updating.md#what-a-new-import-keeps)).
+
 ## 1.14.1 - 2026-12-22
 
 ### Fixed

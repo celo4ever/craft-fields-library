@@ -1,5 +1,7 @@
 <?php
 
+use celo4ever\fieldslibrary\figma\Rebuild;
+use celo4ever\fieldslibrary\figma\build\NodeHistory;
 use celo4ever\fieldslibrary\presets\BatchReport;
 use celo4ever\fieldslibrary\presets\ImportNewParts;
 use celo4ever\fieldslibrary\presets\Preset;
@@ -91,6 +93,31 @@ it('gives an edited preset the part a rebuild added since it was saved, keeps ev
 
     expect(array_column($again->items(), 'action'))->toBe(['skip'])
         ->and($h->config->values)->toBe($values);
+});
+
+it('gives a preset edited before its lock kept parts only the part a rebuild adds, and keeps a part it shipped as the site styled or cleared it', function () {
+    // Built before the lock kept its parts: content and title are Figma's nodes, the badge a part its preset styles.
+    $old = fl_inp_package(['default' => [FL_INP_DEFAULT, 'Default', FL_INP_FILE]], ['nodes' => ['content' => ['base' => '1:1'], 'title' => ['base' => '1:2']]]);
+    $before = Rebuild::earlierLock("{$old}/promo");
+    // The rebuild adds the button under the content. Read without its parts, the lock would count the badge as new too.
+    $history = NodeHistory::next($before, ['content', 'title', 'badge', 'button']);
+
+    expect($before['parts'])->toBe(['badge'])
+        ->and(NodeHistory::next(array_diff_key($before, ['parts' => true]), ['content', 'title', 'badge', 'button'])['since'])->toBe(['badge' => 2, 'button' => 2])
+        ->and($history)->toBe(['version' => 2, 'since' => ['button' => 2]]);
+
+    $file = ['nodes' => FL_INP_FILE['nodes'] + ['button' => ['style' => ['textColor' => 'white']]]];
+    $dir = fl_inp_package(['default' => [FL_INP_DEFAULT, 'Default', $file]], ['nodes' => $before['nodes'], 'parts' => ['badge', 'button']] + NodeHistory::lock($history));
+    // One site restyled the badge; the other cleared it, which the store keeps as no badge at all.
+    $styled = Harness::make();
+    fl_inp_stored($styled, FL_INP_DEFAULT, 'default', 1, ['nodes' => FL_INP_EDITED['nodes'] + ['badge' => ['style' => ['textColor' => 'white']]]], FL_INP_SHIPPED);
+    $cleared = Harness::make();
+    fl_inp_stored($cleared, FL_INP_DEFAULT, 'default', 1, FL_INP_EDITED, FL_INP_SHIPPED);
+
+    expect(fl_inp_install($styled, $dir)->items()[1]['reason'])->toBe('new since it was saved: button')
+        ->and(fl_inp_install($cleared, $dir)->items()[1]['reason'])->toBe('new since it was saved: button')
+        ->and($styled->manager()->byUid(FL_INP_DEFAULT)->settings['nodes'])->toEqual(['title' => ['style' => ['textColor' => 'black']], 'badge' => ['style' => ['textColor' => 'white']], 'button' => ['style' => ['textColor' => 'white']]])
+        ->and($cleared->manager()->byUid(FL_INP_DEFAULT)->settings['nodes'])->toEqual(['title' => ['style' => ['textColor' => 'black']], 'button' => ['style' => ['textColor' => 'white']]]);
 });
 
 it('says in a dry run which parts it would give, and writes nothing', function () {
