@@ -87,6 +87,10 @@ describe('canonicalCustom', () => {
       'linear-gradient(90deg,color-mix(in_srgb,var(--fl-c-navy)_50%,transparent)_-12.5%,transparent_112.5%)',
     ],
     ['gradient', 'radial-gradient(50%_120px_at_25%_75%,var(--fl-c-a)_0%,var(--fl-c-b)_50%,transparent_100%)', 'radial-gradient(50%_120px_at_25%_75%,var(--fl-c-a)_0%,var(--fl-c-b)_50%,transparent_100%)'],
+    ['gradient', 'radial-gradient(circle_at_092%_8.0%,var(--fl-c-a)_0%,transparent_60%)', 'radial-gradient(circle_at_92%_8%,var(--fl-c-a)_0%,transparent_60%)'],
+    ['gradient', 'radial-gradient(circle_10px_at_50%_50%,var(--fl-c-a)_0%,transparent_100%)', null],
+    ['gradient', 'radial-gradient(ellipse_at_50%_50%,var(--fl-c-a)_0%,transparent_100%)', null],
+    ['gradient', 'radial-gradient(circle,var(--fl-c-a)_0%,transparent_100%)', null],
     ['gradient', 'conic-gradient(from_-90deg_at_50%_50%,var(--fl-c-a)_0%,var(--fl-c-a)_100%)', 'conic-gradient(from_-90deg_at_50%_50%,var(--fl-c-a)_0%,var(--fl-c-a)_100%)'],
     ['gradient', 'linear-gradient(90deg,var(--fl-c-a)_0%)', null],
     ['gradient', 'linear-gradient(90deg,#051b1d_0%,transparent_100%)', null],
@@ -139,7 +143,7 @@ describe('canonicalCustom', () => {
     expect(customPattern('offset').source).toBe('^-?\\d+(?:\\.\\d+)?px$');
     // Pinned to the same string as tests/Controls/RegistryBuilderTest.php's FL_RBT_GRADIENT_PATTERN.
     expect(customPattern('gradient').source).toBe(
-      '^(?:linear-gradient\\((?:-?\\d+(?:\\.\\d+)?deg|to_(?:top|bottom)(?:_(?:left|right))?|to_(?:left|right))(?:_in_oklab)?|radial-gradient\\(\\d+(?:\\.\\d+)?(?:px|%)_\\d+(?:\\.\\d+)?(?:px|%)_at_-?\\d+(?:\\.\\d+)?%_-?\\d+(?:\\.\\d+)?%|conic-gradient\\(from_-?\\d+(?:\\.\\d+)?deg_at_-?\\d+(?:\\.\\d+)?%_-?\\d+(?:\\.\\d+)?%)(?:,(?:transparent|var\\(--fl-[a-z0-9]+(?:-[a-z0-9]+)*\\)|color-mix\\(in_(?:srgb|oklab),var\\(--fl-[a-z0-9]+(?:-[a-z0-9]+)*\\)_\\d+(?:\\.\\d+)?%,transparent\\))_-?\\d+(?:\\.\\d+)?%){2,}\\)(?:,(?:linear-gradient\\((?:-?\\d+(?:\\.\\d+)?deg|to_(?:top|bottom)(?:_(?:left|right))?|to_(?:left|right))(?:_in_oklab)?|radial-gradient\\(\\d+(?:\\.\\d+)?(?:px|%)_\\d+(?:\\.\\d+)?(?:px|%)_at_-?\\d+(?:\\.\\d+)?%_-?\\d+(?:\\.\\d+)?%|conic-gradient\\(from_-?\\d+(?:\\.\\d+)?deg_at_-?\\d+(?:\\.\\d+)?%_-?\\d+(?:\\.\\d+)?%)(?:,(?:transparent|var\\(--fl-[a-z0-9]+(?:-[a-z0-9]+)*\\)|color-mix\\(in_(?:srgb|oklab),var\\(--fl-[a-z0-9]+(?:-[a-z0-9]+)*\\)_\\d+(?:\\.\\d+)?%,transparent\\))_-?\\d+(?:\\.\\d+)?%){2,}\\))*$',
+      '^(?:linear-gradient\\((?:-?\\d+(?:\\.\\d+)?deg|to_(?:top|bottom)(?:_(?:left|right))?|to_(?:left|right))(?:_in_oklab)?|radial-gradient\\((?:\\d+(?:\\.\\d+)?(?:px|%)_\\d+(?:\\.\\d+)?(?:px|%)|circle)_at_-?\\d+(?:\\.\\d+)?%_-?\\d+(?:\\.\\d+)?%|conic-gradient\\(from_-?\\d+(?:\\.\\d+)?deg_at_-?\\d+(?:\\.\\d+)?%_-?\\d+(?:\\.\\d+)?%)(?:,(?:transparent|var\\(--fl-[a-z0-9]+(?:-[a-z0-9]+)*\\)|color-mix\\(in_(?:srgb|oklab),var\\(--fl-[a-z0-9]+(?:-[a-z0-9]+)*\\)_\\d+(?:\\.\\d+)?%,transparent\\))_-?\\d+(?:\\.\\d+)?%){2,}\\)(?:,(?:linear-gradient\\((?:-?\\d+(?:\\.\\d+)?deg|to_(?:top|bottom)(?:_(?:left|right))?|to_(?:left|right))(?:_in_oklab)?|radial-gradient\\((?:\\d+(?:\\.\\d+)?(?:px|%)_\\d+(?:\\.\\d+)?(?:px|%)|circle)_at_-?\\d+(?:\\.\\d+)?%_-?\\d+(?:\\.\\d+)?%|conic-gradient\\(from_-?\\d+(?:\\.\\d+)?deg_at_-?\\d+(?:\\.\\d+)?%_-?\\d+(?:\\.\\d+)?%)(?:,(?:transparent|var\\(--fl-[a-z0-9]+(?:-[a-z0-9]+)*\\)|color-mix\\(in_(?:srgb|oklab),var\\(--fl-[a-z0-9]+(?:-[a-z0-9]+)*\\)_\\d+(?:\\.\\d+)?%,transparent\\))_-?\\d+(?:\\.\\d+)?%){2,}\\))*$',
     );
     // Pinned to the same string as tests/Controls/RegistryBuilderTest.php's FL_RBT_SHADOW_PATTERN.
     expect(customPattern('shadow').source).toBe(

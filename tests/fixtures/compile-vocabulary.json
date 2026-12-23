@@ -343748,354 +343748,354 @@
             "expected": "ps-[1em]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@base",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@base",
             "node": {
                 "style": {
-                    "bgColor": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                    "bgColor": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                 }
             },
-            "expected": "bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@md",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@md",
             "node": {
                 "style": {
                     "bgColor": {
-                        "md": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                        "md": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                     }
                 }
             },
-            "expected": "md:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "md:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@hover",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@hover",
             "node": {
                 "style": {
                     "bgColor": {
-                        "hover": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                        "hover": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                     }
                 }
             },
-            "expected": "hover:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "hover:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@itemHover",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@itemHover",
             "node": {
                 "style": {
                     "bgColor": {
-                        "itemHover": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                        "itemHover": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                     }
                 }
             },
-            "expected": "group-hover/item:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "group-hover/item:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@groupHover",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@groupHover",
             "node": {
                 "style": {
                     "bgColor": {
-                        "groupHover": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                        "groupHover": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                     }
                 }
             },
-            "expected": "group-hover/fl:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "group-hover/fl:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@styleHover",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@styleHover",
             "node": {
                 "style": {
                     "bgColor": {
-                        "styleHover": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                        "styleHover": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                     }
                 }
             },
-            "expected": "group-hover/style:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "group-hover/style:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@active",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@active",
             "node": {
                 "style": {
                     "bgColor": {
-                        "active": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                        "active": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                     }
                 }
             },
-            "expected": "data-active:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "data-active:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@activeTab",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@activeTab",
             "node": {
                 "style": {
                     "bgColor": {
-                        "activeTab": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                        "activeTab": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                     }
                 }
             },
-            "expected": "in-data-active:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "in-data-active:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@focus",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@focus",
             "node": {
                 "style": {
                     "bgColor": {
-                        "focus": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                        "focus": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                     }
                 }
             },
-            "expected": "focus-visible:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "focus-visible:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@itemFocus",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@itemFocus",
             "node": {
                 "style": {
                     "bgColor": {
-                        "itemFocus": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                        "itemFocus": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                     }
                 }
             },
-            "expected": "group-fl-focus-visible-within/item:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "group-fl-focus-visible-within/item:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@styleFocus",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@styleFocus",
             "node": {
                 "style": {
                     "bgColor": {
-                        "styleFocus": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                        "styleFocus": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                     }
                 }
             },
-            "expected": "group-focus-visible/style:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "group-focus-visible/style:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@focusInside",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@focusInside",
             "node": {
                 "style": {
                     "bgColor": {
-                        "focusInside": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                        "focusInside": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                     }
                 }
             },
-            "expected": "has-focus-visible:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "has-focus-visible:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@fieldFocus",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@fieldFocus",
             "node": {
                 "style": {
                     "bgColor": {
-                        "fieldFocus": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                        "fieldFocus": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                     }
                 }
             },
-            "expected": "group-focus-within/field:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "group-focus-within/field:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@invalid",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@invalid",
             "node": {
                 "style": {
                     "bgColor": {
-                        "invalid": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                        "invalid": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                     }
                 }
             },
-            "expected": "aria-[invalid=true]:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "aria-[invalid=true]:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@fieldInvalid",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@fieldInvalid",
             "node": {
                 "style": {
                     "bgColor": {
-                        "fieldInvalid": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                        "fieldInvalid": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                     }
                 }
             },
-            "expected": "group-has-[[aria-invalid=true]]/field:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "group-has-[[aria-invalid=true]]/field:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@disabled",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@disabled",
             "node": {
                 "style": {
                     "bgColor": {
-                        "disabled": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                        "disabled": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                     }
                 }
             },
-            "expected": "disabled:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "disabled:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@pressed",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@pressed",
             "node": {
                 "style": {
                     "bgColor": {
-                        "pressed": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                        "pressed": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                     }
                 }
             },
-            "expected": "active:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "active:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@currentSlide",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@currentSlide",
             "node": {
                 "style": {
                     "bgColor": {
-                        "currentSlide": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                        "currentSlide": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                     }
                 }
             },
-            "expected": "in-aria-[current=true]:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "in-aria-[current=true]:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@expanded",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@expanded",
             "node": {
                 "style": {
                     "bgColor": {
-                        "expanded": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                        "expanded": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                     }
                 }
             },
-            "expected": "aria-expanded:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "aria-expanded:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@inExpanded",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@inExpanded",
             "node": {
                 "style": {
                     "bgColor": {
-                        "inExpanded": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                        "inExpanded": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                     }
                 }
             },
-            "expected": "in-aria-expanded:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "in-aria-expanded:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@closed",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@closed",
             "node": {
                 "style": {
                     "bgColor": {
-                        "closed": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                        "closed": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                     }
                 }
             },
-            "expected": "not-data-fl-open:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "not-data-fl-open:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@starting",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@starting",
             "node": {
                 "style": {
                     "bgColor": {
-                        "starting": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                        "starting": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                     }
                 }
             },
-            "expected": "motion-safe:starting:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "motion-safe:starting:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@paused",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@paused",
             "node": {
                 "style": {
                     "bgColor": {
-                        "paused": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                        "paused": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                     }
                 }
             },
-            "expected": "data-fl-paused:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "data-fl-paused:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@inPaused",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@inPaused",
             "node": {
                 "style": {
                     "bgColor": {
-                        "inPaused": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                        "inPaused": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                     }
                 }
             },
-            "expected": "in-data-fl-paused:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "in-data-fl-paused:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@scrolled",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@scrolled",
             "node": {
                 "style": {
                     "bgColor": {
-                        "scrolled": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                        "scrolled": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                     }
                 }
             },
-            "expected": "data-fl-scrolled:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "data-fl-scrolled:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@scrollHidden",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@scrollHidden",
             "node": {
                 "style": {
                     "bgColor": {
-                        "scrollHidden": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                        "scrollHidden": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                     }
                 }
             },
-            "expected": "data-fl-scroll-hidden:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "data-fl-scroll-hidden:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@stuck",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@stuck",
             "node": {
                 "style": {
                     "bgColor": {
-                        "stuck": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                        "stuck": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                     }
                 }
             },
-            "expected": "data-fl-stuck:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "data-fl-stuck:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@inStuck",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@inStuck",
             "node": {
                 "style": {
                     "bgColor": {
-                        "inStuck": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                        "inStuck": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                     }
                 }
             },
-            "expected": "in-data-fl-stuck:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "in-data-fl-stuck:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@ended",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@ended",
             "node": {
                 "style": {
                     "bgColor": {
-                        "ended": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                        "ended": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                     }
                 }
             },
-            "expected": "data-fl-ended:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "data-fl-ended:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@inEnded",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@inEnded",
             "node": {
                 "style": {
                     "bgColor": {
-                        "inEnded": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                        "inEnded": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                     }
                 }
             },
-            "expected": "in-data-fl-ended:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "in-data-fl-ended:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@current",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@current",
             "node": {
                 "style": {
                     "bgColor": {
-                        "current": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                        "current": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                     }
                 }
             },
-            "expected": "aria-[current=true]:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "aria-[current=true]:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)@md:hover",
+            "name": "custom: bgColor=linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)@md:hover",
             "node": {
                 "style": {
                     "bgColor": {
-                        "md:hover": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)"
+                        "md:hover": "linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)"
                     }
                 }
             },
-            "expected": "md:hover:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%)]"
+            "expected": "md:hover:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
             "name": "custom: bgColor=radial-gradient(050.0%_50%_at_25.50%_-0.0%,var(--fl-navy)_0.0%,transparent_100.00%) compiles as its canonical form",
