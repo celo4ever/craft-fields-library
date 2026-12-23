@@ -11,6 +11,7 @@ use celo4ever\fieldslibrary\tests\Render\Support\RenderHarness;
 use celo4ever\fieldslibrary\tests\Render\Support\ShippedPresetSource;
 
 require_once dirname(__DIR__) . '/Manifest/support.php';
+require_once dirname(__DIR__) . '/Figma/support.php';
 
 // The item hover (docs/specs/P10-ITEM-HOVER.md): a node's itemHover value applies while the pointer is on the
 // item around it, a node the manifest marks 'item', which takes the named group group/item.
@@ -204,5 +205,16 @@ describe('another item hovered', function () {
         expect($paths('card'))->toBe([])
             ->and($paths('title'))->toBe(['nodes.title.style.opacity.siblingHover'])
             ->and($paths('heading'))->toBe(['nodes.heading.style.opacity.siblingHover']);
+    });
+
+    // An import's card is an item only when its Figma component has a hover variant (ItemHovers), so the state
+    // reaches an imported list through that mark alone, as Build writes it into the package.
+    it('lets an import\'s card take it where Build marked the card an item, and nothing else of the import', function () {
+        $import = (new ManifestLoader())->load(fl_fg_fixture('ilumnia-services/expected/package/ilumnia-services'), RenderHarness::registry());
+        $paths = static fn (string $node): array => array_column(SettingsValidator::validate($import, 'default', ['nodes' => [$node => ['style' => ['opacity' => ['base' => '100', 'siblingHover' => '60']]]]], RenderHarness::registry())->errors(), 'path');
+
+        expect($paths('cardService'))->toBe([])
+            ->and($paths('cards'))->toBe(['nodes.cards.style.opacity.siblingHover'])
+            ->and($paths('overlay'))->toBe(['nodes.overlay.style.opacity.siblingHover']);
     });
 });
