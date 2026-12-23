@@ -10,7 +10,7 @@ After updating, rebuild each component you imported with a frame whose fill is a
 
 - **An imported frame's background video and its pause button are hidden where the content over the frame hides it whole.** A footer whose opaque panel fills it on phones showed the pause button over the panel there, for a video nobody could see.
   - In such a version, the video and its button are now hidden, and the video neither loads nor plays.
-  - The content hides the frame when an opaque layer with square corners covers it: laid over the frame, or as the only layer in the frame's flow, when the frame has no padding and the layer stretches across it and fills it.
+  - The content hides the frame when an opaque layer with square corners covers it: laid over the frame, or as the only layer in the flow over the frame (the frame's own, or its parent's for a frame laid under the content after it), when that box has no padding and the layer stretches across it and fills it.
   - A component you imported before needs `figma/plan` and `figma/build` again, which change only its presets. The install skips a preset you edited: set **Visible on** under its **Background image** and **Pause control** yourself. See [Give older video controls the media ring](../figma/updating.md#give-older-video-controls-the-media-ring).
 
 ## 1.14.0 — 2026-12-22
