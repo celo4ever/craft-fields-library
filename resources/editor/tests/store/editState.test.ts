@@ -88,6 +88,8 @@ describe('stateTabs and tabOf', () => {
           { state: 'styleHover', label: 'The element' },
         ],
       },
+      // A list item's look while the pointer is on another item of its list.
+      { key: 'siblingHover', label: 'Another item hovered', states: [{ state: 'siblingHover', label: 'Another item hovered' }] },
       {
         key: 'active',
         label: 'Active',
@@ -197,6 +199,7 @@ describe('stateTabs and tabOf', () => {
       ['itemHover', 'Item hover', ['Item hover']],
       ['groupHover', 'Component hover', ['Component hover']],
       ['styleHover', 'Style hover', ['Style hover']],
+      ['siblingHover', 'Another item hovered', ['Another item hovered']],
       ['active', 'Active', ['Active']],
       ['activeTab', 'Inside the active tab', ['Inside the active tab']],
       ['focus', 'Focus', ['Focus']],
@@ -318,6 +321,15 @@ describe('the even item looks (docs/specs/TIMELINE.md)', () => {
     expect([offersState('even', inside), offersState('inEven', inside)]).toEqual([false, true]);
     expect([offersState('even', neither), offersState('inEven', neither)]).toEqual([false, false]);
     expect(offersState('inEven', ctx('hero', 'default', 'heading.title', { style: { left: { 'md:inEven': '0' } } }))).toBe(true);
+  });
+});
+
+describe('another item hovered', () => {
+  it('offers a list item its look while another item is pointed at, and keeps it where values are', () => {
+    const item: ChoiceContext = { ...ctx('hero', 'default', 'heading.title'), isItem: true };
+    const inside: ChoiceContext = { ...ctx('hero', 'default', 'heading.title'), inItem: true };
+    expect([offersState('siblingHover', item), offersState('siblingHover', inside), offersState('siblingHover', ctx('hero', 'default', 'heading.title'))]).toEqual([true, false, false]);
+    expect(offersState('siblingHover', ctx('hero', 'default', 'heading.title', { style: { opacity: { siblingHover: '60' } } }))).toBe(true);
   });
 });
 

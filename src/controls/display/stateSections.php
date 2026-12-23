@@ -12,6 +12,7 @@ return [
     'itemHover' => ['transition'],
     'groupHover' => ['transition'],
     'styleHover' => ['transition'],
+    'siblingHover' => ['transition'],
     // A tab's change of look is timed like a hover's.
     'active' => ['transition'],
     'activeTab' => ['transition'],

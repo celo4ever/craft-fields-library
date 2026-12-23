@@ -1,6 +1,6 @@
 import type { CommandContext } from './types';
 import { COMPONENT_HOVER, allowsComponentHover, allowsStyleHover, stateValues } from '../core/componentHover';
-import { ITEM_FOCUS, ITEM_STATES, NOT_FIRST, POSITION_STATES, REF_STATES, STYLE_HOVER, STYLE_STATES } from '../core/states';
+import { ITEM_FOCUS, ITEM_STATES, NOT_FIRST, POSITION_STATES, REF_STATES, SIBLING_HOVER, STYLE_HOVER, STYLE_STATES } from '../core/states';
 import { ITEM_HOVER, itemLookup } from '../core/itemHover';
 import { CONTROL_STATES, CONTROL_TAGS, FIELD_STATES, fieldLookup, takesControlState } from '../core/formStates';
 import { TEXT_TAGS, findNode, tagChoices, variantNodes } from '../core/manifest';
@@ -58,6 +58,10 @@ function nodeProblem(id: string, node: NodeSettings, ctx: CommandContext): strin
     const [atEdge] = POSITION_STATES.flatMap((state) => stateValues(node.style, state));
     if (atEdge !== undefined && def.item !== true) {
       return `nodes.${id}.style.${atEdge}: The first, last and even item looks are for a list item (a node the manifest marks item): node '${id}' is none.`;
+    }
+    const [bySibling] = def.item === true ? [] : stateValues(node.style, SIBLING_HOVER);
+    if (bySibling !== undefined) {
+      return `nodes.${id}.style.${bySibling}: The look while another item is hovered is for a list item (a node the manifest marks item): node '${id}' is none.`;
     }
     for (const state of TABS_STATES) {
       const [where] = takesActiveState(ctx.manifest.editor, state, id) ? [] : stateValues(node.style, state);

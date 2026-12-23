@@ -66,6 +66,9 @@ return [
     ['key' => 'itemHover', 'prefix' => 'group-hover/item:', 'label' => 'Item hover'],
     ['key' => 'groupHover', 'prefix' => 'group-hover/fl:', 'label' => 'Component hover'],
     ['key' => 'styleHover', 'prefix' => 'group-hover/style:', 'label' => 'Style hover'],
+    // A list item while the pointer is on another item of its list (resources/css/variants.css), such as the others
+    // dimming around the one pointed at: a node the manifest marks item takes it, on its opacity.
+    ['key' => 'siblingHover', 'prefix' => 'fl-sibling-hover:', 'label' => 'Another item hovered'],
     ['key' => 'active', 'prefix' => 'data-active:', 'label' => 'Active'],
     ['key' => 'activeTab', 'prefix' => 'in-data-active:', 'label' => 'Inside the active tab'],
     ['key' => 'focus', 'prefix' => 'focus-visible:', 'label' => 'Focus'],

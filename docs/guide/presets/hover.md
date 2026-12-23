@@ -39,6 +39,12 @@ So a card's image can zoom when the visitor points anywhere on the card, or a He
 
 A button or a link takes its whole look from its style preset, as [Style presets](style-presets.md) explains, so you don't recolour it on a card's hover. You swap its style instead. Under **The item** or **The component**, **Style preset while hovered** gives it another style while its card or block is hovered. For example, a dark button can turn light when the visitor points at its card. **Keep its own style** leaves it as it is.
 
+## Dim the other items
+
+An item of a list, such as a card, a feature or a FAQ question, has an **Another item hovered** tab: its look while the visitor points at another item of the same list. Set **Opacity** there, such as 60 %, and when the visitor points at one card the others fade, while the card under the pointer keeps its own look. Pointing at the block's heading, or at the gap between the items, fades none. The tab is on the elements the list repeats, its items, and its first value adds a transition, as a hover's does.
+
+The items must be the list's own children, side by side in the same element, as every library block and import writes them. In a template of your own that wraps each item in another element, the wrapper is what sits side by side, so give it the item's place. Like every hover, the look applies only on a device with a pointer: a tap on a phone fades nothing.
+
 ## Keyboard focus
 
 A visitor who moves through the page with the Tab key sees the **Focus** look of the element they reach, so give each hover look its focus look:

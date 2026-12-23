@@ -76,6 +76,8 @@ const appliesWhile = computed(() => {
       return 'as it appears, so its transition brings it in';
     case 'paused':
       return view.state === 'inPaused' ? 'while the control it sits in is paused' : 'while the visitor has paused its motion';
+    case 'siblingHover':
+      return 'while the pointer is over another item of its list';
     case 'scrolled':
       return view.state === 'inScrolled' ? 'while the header around it is scrolled' : 'while the page is scrolled';
     case 'scrollHidden':

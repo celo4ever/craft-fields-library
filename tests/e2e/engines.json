@@ -18,6 +18,7 @@
     { "file": "S-timeline.spec.ts", "why": "the timeline on both sides from md and on one side on phones" },
     { "file": "S-pricing.spec.ts", "why": "the billing switch by pointer and keyboard, the comparison table on a phone" },
     { "file": "S-sticky.spec.ts", "why": "the sticky header's stuck state and its offset" },
+    { "file": "S-state-variants.spec.ts", "why": "the plugin's own state variants: a list's other items dimming around the one pointed at, and the look inside a scrolled header" },
     { "file": "S-dividers.spec.ts", "why": "the shape dividers' height and drawing" },
     { "file": "S-form-row.spec.ts", "why": "a newsletter's button kept on its field's row, its errors shown" },
     { "file": "S-media-density.spec.ts", "why": "each srcset image loaded sharp at a phone's, a laptop's and a desktop's density" },

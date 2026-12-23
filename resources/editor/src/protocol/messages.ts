@@ -13,7 +13,7 @@ const isNullableString = (value: unknown): boolean => value === null || typeof v
 const isFiniteNumber = (value: unknown): boolean => typeof value === 'number' && Number.isFinite(value);
 
 /** The states the frame can force (ForceKind). */
-const FORCE_KINDS: ReadonlyArray<string> = ['hover', 'focus', 'mediaFocus', 'focusWithin', 'disabled', 'pressed', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'inScrolled', 'stuck', 'inStuck', 'ended', 'inEnded', 'current', 'loop', 'backgroundVideo'];
+const FORCE_KINDS: ReadonlyArray<string> = ['hover', 'focus', 'mediaFocus', 'focusWithin', 'disabled', 'pressed', 'siblingHover', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'inScrolled', 'stuck', 'inStuck', 'ended', 'inEnded', 'current', 'loop', 'backgroundVideo'];
 
 /** Payload checks per frame → parent type. */
 const FRAME_CHECKS: Readonly<Record<FrameMessage['type'], (m: Fields) => boolean>> = {

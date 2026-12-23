@@ -74,13 +74,15 @@ export const RENDER_EVENT = 'fl:render';
  *  looks for a focus inside the box, so it is redefined on the box's own mark, which the bridge sets on the box. The
  *  plugin's own variants (resources/css/variants.css), which the site's CSS declares and this build never reads, are
  *  declared here with the same selector and the mark: Item focus's `group-fl-focus-visible-within/item:` follows the
- *  item the bridge forces. */
+ *  item the bridge forces, and Another item hovered's `fl-sibling-hover:` the items it marks, every copy of the item but
+ *  the one it stands for the pointed. */
 export const FORCE_ATTRS: Readonly<Record<Exclude<ForceKind, RuntimeForceKind | 'mediaFocus'> | 'starting', string>> = Object.freeze({
   hover: 'data-fl-force-hover',
   focus: 'data-fl-force-focus',
   focusWithin: 'data-fl-force-focus-within',
   disabled: 'data-fl-force-disabled',
   pressed: 'data-fl-force-pressed',
+  siblingHover: 'data-fl-force-sibling-hover',
   starting: 'data-fl-force-starting',
 });
 export const FORCE_CSS = [
@@ -89,6 +91,7 @@ export const FORCE_CSS = [
   `@custom-variant focus-within (&:is(:focus-within, [${FORCE_ATTRS.focusWithin}]));`,
   `@custom-variant has-focus-visible (&:is(:has(:focus-visible), [${FORCE_ATTRS.focusWithin}]));`,
   `@custom-variant fl-focus-visible-within (&:is(:focus-visible, :has(:focus-visible), [${FORCE_ATTRS.focusWithin}]));`,
+  `@custom-variant fl-sibling-hover (&:is(:has(> &:hover) > :not(:hover), [${FORCE_ATTRS.siblingHover}]));`,
   `@custom-variant disabled (&:is(:disabled, [${FORCE_ATTRS.disabled}]));`,
   `@custom-variant active (&:is(:active, [${FORCE_ATTRS.pressed}]));`,
   `@custom-variant starting { @starting-style { @slot; } &[${FORCE_ATTRS.starting}] { @slot; } }`,
@@ -387,7 +390,12 @@ export function createBridge(options: BridgeOptions): Bridge {
     }
     const kind = forced.kind;
     const mark = kind in RUNTIME_MARKS ? RUNTIME_MARKS[kind as Exclude<RuntimeForceKind, 'starting'>] : null;
+    // The second copy of an item stands for the one pointed at, so the first, which the selection outlines, shows the look.
+    const pointed = kind === 'siblingHover' ? (nodeElements(scope, forced.nodeId)[1] ?? null) : null;
     for (const el of nodeElements(scope, forced.nodeId)) {
+      if (el === pointed) {
+        continue;
+      }
       if (kind === 'mediaFocus') {
         el.setAttribute(FORCE_ATTRS.focus, '');
         const around = el.parentElement;

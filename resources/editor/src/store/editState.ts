@@ -12,7 +12,7 @@ import { splitTokens } from '../core/compile';
 import { COMPONENT_HOVER, allowsComponentHover, allowsStyleHover, stateValues } from '../core/componentHover';
 import { ITEM_STATES } from '../core/states';
 import { CONTROL_STATES, FIELD_STATES, takesControlState } from '../core/formStates';
-import { FOCUS_INSIDE, POSITION_STATES, STYLE_STATES } from '../core/states';
+import { FOCUS_INSIDE, POSITION_STATES, SIBLING_HOVER, STYLE_STATES } from '../core/states';
 import { isTabsState } from '../core/tabs';
 import { isRuntimeState } from '../core/runtimeStates';
 import { hasStateVariant } from '../core/extraConflicts';
@@ -141,7 +141,7 @@ export function offersState(state: string, ctx: ChoiceContext): boolean {
   if (ITEM_STATES.includes(state)) {
     return ctx.node !== null && (ctx.inItem === true || holdsState(ctx.settings, state, ctx.registry));
   }
-  if (POSITION_STATES.includes(state)) {
+  if (POSITION_STATES.includes(state) || state === SIBLING_HOVER) {
     return ctx.node !== null && (ctx.isItem === true || holdsState(ctx.settings, state, ctx.registry));
   }
   if (CONTROL_STATES[state] !== undefined) {
