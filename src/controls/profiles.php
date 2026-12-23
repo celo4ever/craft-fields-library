@@ -19,7 +19,7 @@
 // which also removed imageHoverEffect from tag:img:
 // - borderStyle joins every profile with borderWidth; borderRadius joins the ones of them that lack it;
 //   the four corner radii join every profile with borderRadius.
-// - boxShadow, blur, backdropBlur and the transforms join every profile except tag:hr; opacity joins all.
+// - boxShadow, blur, backdropBlur, backdropSaturate and the transforms join every profile except tag:hr; opacity joins all.
 // - transitionEase and transitionDelay join every profile with transition.
 // - imageWidth and imageHeight join every profile that lacks them; maxWidth every one that lacks it except
 //   the button and link profiles, which size with buttonWidth; minWidth and maxHeight join every profile
@@ -203,7 +203,7 @@ foreach ($profiles as $name => $list) {
             $list = $add($list, $corner);
         }
     }
-    foreach ($name === 'tag:hr' ? ['opacity'] : ['boxShadow', 'opacity', 'blur', 'backdropBlur', 'scale', 'rotate', 'translateX', 'translateY'] as $group) {
+    foreach ($name === 'tag:hr' ? ['opacity'] : ['boxShadow', 'opacity', 'blur', 'backdropBlur', 'backdropSaturate', 'scale', 'rotate', 'translateX', 'translateY'] as $group) {
         $list = $add($list, $group);
     }
     if (in_array('transition', $list, true)) {

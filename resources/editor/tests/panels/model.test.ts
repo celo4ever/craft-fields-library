@@ -374,7 +374,7 @@ describe('buildPanel: state tabs (N9, E42, P7)', () => {
     const rows = panel.sections.flatMap((section) => section.rows) as GroupRowModel[];
     const atHover = rows.filter((row) => row.scope.state === 'hover').map((row) => row.group);
     const atBase = rows.filter((row) => row.scope.state === null).map((row) => row.group);
-    expect(atHover).toEqual(['textColor', 'bgColor', 'borderColor', 'outlineColor', 'stroke', 'boxShadow', 'blur', 'backdropBlur', 'scale', 'rotate', 'translateX', 'translateY', 'skewX', 'skewY', 'opacity', 'motion']);
+    expect(atHover).toEqual(['textColor', 'bgColor', 'borderColor', 'outlineColor', 'stroke', 'boxShadow', 'blur', 'backdropBlur', 'backdropSaturate', 'scale', 'rotate', 'translateX', 'translateY', 'skewX', 'skewY', 'opacity', 'motion']);
     expect(atBase).toEqual(['hoverEffect', 'transition']);
     expect(rows[0]!.scope).toEqual({ bp: 'base', state: 'hover' });
     expect(rows[0]!.inherited).toEqual({ value: 'ink', from: 'base' });
@@ -610,7 +610,7 @@ describe('buildPanel: the component hover (P9 §2.4)', () => {
     const panel = buildPanel(input('hero', 'default', 'heading.title', split, { state: 'groupHover' }));
     expect(panel.state).toBe('groupHover');
     expect(panel.tab).toBe('hover');
-    expect(groups(panel, 'groupHover')).toEqual(['textColor', 'bgColor', 'borderColor', 'outlineColor', 'stroke', 'boxShadow', 'blur', 'backdropBlur', 'scale', 'rotate', 'translateX', 'translateY', 'skewX', 'skewY', 'opacity', 'motion']);
+    expect(groups(panel, 'groupHover')).toEqual(['textColor', 'bgColor', 'borderColor', 'outlineColor', 'stroke', 'boxShadow', 'blur', 'backdropBlur', 'backdropSaturate', 'scale', 'rotate', 'translateX', 'translateY', 'skewX', 'skewY', 'opacity', 'motion']);
     expect(groups(panel, null)).toEqual(['transition']);
     expect(panel.sections.map((section) => section.id)).not.toContain('hover-effect');
     expect(panel.sections.map((section) => section.id)).toContain('transition');

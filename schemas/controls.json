@@ -112,6 +112,17 @@
                 "label": "Background blur",
                 "widget": "pills"
             },
+            "backdropSaturate": {
+                "custom": {
+                    "kind": "percent",
+                    "min": 0,
+                    "step": 1,
+                    "unit": "%"
+                },
+                "help": "Saturates what shows through a translucent background, beside its blur. 100% leaves it as it is.",
+                "label": "Background saturation",
+                "widget": "pills"
+            },
             "bgColor": {
                 "custom": {
                     "kind": "gradient"
@@ -1472,6 +1483,7 @@
                     "boxShadow",
                     "blur",
                     "backdropBlur",
+                    "backdropSaturate",
                     "fadeLeft",
                     "fadeRight",
                     "animation",
@@ -2127,6 +2139,23 @@
                 },
                 "xs": {
                     "label": "4px"
+                }
+            },
+            "backdropSaturate": {
+                "0": {
+                    "label": "0%"
+                },
+                "100": {
+                    "label": "100%"
+                },
+                "150": {
+                    "label": "150%"
+                },
+                "200": {
+                    "label": "200%"
+                },
+                "50": {
+                    "label": "50%"
                 }
             },
             "bgColor": {
@@ -21954,6 +21983,73 @@
                 {
                     "class": "backdrop-blur-3xl",
                     "value": "3xl"
+                }
+            ],
+            "visibleWhen": null,
+            "widget": "pills"
+        },
+        "backdropSaturate": {
+            "aliases": {},
+            "animates": [
+                "backdrop-filter"
+            ],
+            "animatesIn": null,
+            "appearance": false,
+            "boxModel": null,
+            "custom": {
+                "class": "backdrop-saturate-[{v}]",
+                "kind": "percent"
+            },
+            "label": "Background saturation",
+            "match": "^backdrop-saturate-(?:\\d+|\\[[^\\]]+\\])$",
+            "ranges": false,
+            "responsive": true,
+            "section": "effects",
+            "states": [
+                "hover",
+                "itemHover",
+                "groupHover",
+                "styleHover",
+                "itemFocus",
+                "styleFocus",
+                "focusInside",
+                "active",
+                "activeTab",
+                "expanded",
+                "inExpanded",
+                "closed",
+                "starting",
+                "paused",
+                "inPaused",
+                "scrolled",
+                "scrollHidden",
+                "stuck",
+                "inStuck",
+                "ended",
+                "inEnded",
+                "current"
+            ],
+            "universal": false,
+            "values": [
+                {
+                    "class": "backdrop-saturate-0",
+                    "value": "0"
+                },
+                {
+                    "class": "backdrop-saturate-50",
+                    "value": "50"
+                },
+                {
+                    "class": "backdrop-saturate-100",
+                    "value": "100"
+                },
+                {
+                    "class": "backdrop-saturate-150",
+                    "value": "150"
+                },
+                {
+                    "class": "backdrop-saturate-200",
+                    "value": "200"
                 }
             ],
             "visibleWhen": null,
@@ -46732,7 +46828,7 @@
             "widget": "pills"
         }
     },
-    "hash": "26b7466f96f90895498e63af1ffed91c1ec73a9b",
+    "hash": "c6e23a24fe7db4b7fba343f89347cccc53b86b21",
     "order": [
         "textStyle",
         "textSize",
@@ -46874,6 +46970,7 @@
         "opacity",
         "blur",
         "backdropBlur",
+        "backdropSaturate",
         "fadeLeft",
         "fadeRight",
         "shape",
@@ -46982,6 +47079,7 @@
             "opacity",
             "blur",
             "backdropBlur",
+            "backdropSaturate",
             "scale",
             "rotate",
             "translateX",
@@ -47053,6 +47151,7 @@
             "opacity",
             "blur",
             "backdropBlur",
+            "backdropSaturate",
             "scale",
             "rotate",
             "translateX",
@@ -47180,6 +47279,7 @@
             "opacity",
             "blur",
             "backdropBlur",
+            "backdropSaturate",
             "scale",
             "rotate",
             "translateX",
@@ -47370,6 +47470,7 @@
             "opacity",
             "blur",
             "backdropBlur",
+            "backdropSaturate",
             "scale",
             "rotate",
             "translateX",
@@ -47436,6 +47537,7 @@
             "opacity",
             "blur",
             "backdropBlur",
+            "backdropSaturate",
             "scale",
             "rotate",
             "translateX",
@@ -47536,6 +47638,7 @@
             "opacity",
             "blur",
             "backdropBlur",
+            "backdropSaturate",
             "scale",
             "rotate",
             "translateX",
@@ -47618,6 +47721,7 @@
             "opacity",
             "blur",
             "backdropBlur",
+            "backdropSaturate",
             "scale",
             "rotate",
             "translateX",
@@ -47718,6 +47822,7 @@
             "opacity",
             "blur",
             "backdropBlur",
+            "backdropSaturate",
             "scale",
             "rotate",
             "translateX",
@@ -47822,6 +47927,7 @@
             "opacity",
             "blur",
             "backdropBlur",
+            "backdropSaturate",
             "scale",
             "rotate",
             "translateX",
@@ -47913,6 +48019,7 @@
             "opacity",
             "blur",
             "backdropBlur",
+            "backdropSaturate",
             "scale",
             "rotate",
             "translateX",
@@ -48007,6 +48114,7 @@
             "opacity",
             "blur",
             "backdropBlur",
+            "backdropSaturate",
             "scale",
             "rotate",
             "translateX",
@@ -48101,6 +48209,7 @@
             "opacity",
             "blur",
             "backdropBlur",
+            "backdropSaturate",
             "scale",
             "rotate",
             "translateX",
@@ -48195,6 +48304,7 @@
             "opacity",
             "blur",
             "backdropBlur",
+            "backdropSaturate",
             "scale",
             "rotate",
             "translateX",
@@ -48289,6 +48399,7 @@
             "opacity",
             "blur",
             "backdropBlur",
+            "backdropSaturate",
             "scale",
             "rotate",
             "translateX",
@@ -48383,6 +48494,7 @@
             "opacity",
             "blur",
             "backdropBlur",
+            "backdropSaturate",
             "scale",
             "rotate",
             "translateX",
@@ -48507,6 +48619,7 @@
             "opacity",
             "blur",
             "backdropBlur",
+            "backdropSaturate",
             "scale",
             "rotate",
             "translateX",
@@ -48589,6 +48702,7 @@
             "opacity",
             "blur",
             "backdropBlur",
+            "backdropSaturate",
             "scale",
             "rotate",
             "translateX",
@@ -48681,6 +48795,7 @@
             "opacity",
             "blur",
             "backdropBlur",
+            "backdropSaturate",
             "scale",
             "rotate",
             "translateX",
@@ -48792,6 +48907,7 @@
             "opacity",
             "blur",
             "backdropBlur",
+            "backdropSaturate",
             "scale",
             "rotate",
             "translateX",
@@ -48904,6 +49020,7 @@
             "opacity",
             "blur",
             "backdropBlur",
+            "backdropSaturate",
             "scale",
             "rotate",
             "translateX",
@@ -48988,6 +49105,7 @@
             "opacity",
             "blur",
             "backdropBlur",
+            "backdropSaturate",
             "scale",
             "rotate",
             "translateX",

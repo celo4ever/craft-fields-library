@@ -46,7 +46,7 @@ To find a setting without knowing its section, type its name in **Search propert
 - **Flex / Grid** and **Layout**: how an element lays out its children (flex or grid, its columns, rows, flow and alignment), its width, height and size, and how its overflow scrolls or clips.
 - **Position**: how an element is placed, static, relative, absolute, fixed or sticky, its insets from each side, its stack order and whether it isolates what's inside it.
 - **Flex child**: how an element grows, shrinks, starts, aligns and orders itself inside a row or a grid, and how many columns or rows it spans.
-- **Background**, **Border**, **Effects** and **Transform**: colours, images, borders, radius, outline, stroke, shadow, blur, an SVG drawing's fill and stroke, an animation's loop, scale, rotation, slant and movement.
+- **Background**, **Border**, **Effects** and **Transform**: colours, images, borders, radius, outline, stroke, shadow, blur, the blur and saturation behind a glass background, an SVG drawing's fill and stroke, an animation's loop, scale, rotation, slant and movement.
 - **Visibility**: on which screen sizes the element shows, its opacity, whether it's invisible but keeps its space, or shows to screen readers only.
 - **Interactions**: the cursor and whether the pointer goes through the element; text selection and touch gestures under **More**.
 - **Motion**: the motion the element plays, when it plays and for how long; on a Section, **Color from the Section before**; on a carousel's viewport, **Cursor label**. [Motion](motion.md) explains them.

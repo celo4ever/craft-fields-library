@@ -73,6 +73,8 @@ const FL_RDT_CUSTOM = [
     'translateY'              => ['kind' => 'offset', 'class' => 'translate-y-[{v}]'],
     'blur'                    => ['kind' => 'length', 'class' => 'blur-[{v}]'],
     'backdropBlur'            => ['kind' => 'length', 'class' => 'backdrop-blur-[{v}]'],
+    // 1.15.0: a glass surface's saturation of what shows through it, exact (140%).
+    'backdropSaturate'        => ['kind' => 'percent', 'class' => 'backdrop-saturate-[{v}]'],
     // A background's square tile, its width and height: a texture a small gradient draws, such as a grid of dots.
     'bgSize'                  => ['kind' => 'length', 'class' => 'bg-size-[{v}_{v}]'],
     'transitionDuration'      => ['kind' => 'ms', 'class' => 'motion-safe:duration-[{v}]'],
@@ -147,7 +149,7 @@ const FL_RDT_POSITION_STATEFUL = [
 
 // The groups that take the interaction states (P7 hover, P10 item hover, P9 component hover, P13 style hover, J6
 // active looks).
-const FL_RDT_STATEFUL = ['motion', 'textColor', 'textDecorationColor', 'placeholderColor', 'bgColor', 'borderColor', 'outlineColor', 'outlineWidth', 'outlineInset', 'outlineStyle', 'stroke', 'boxShadow', 'opacity', 'blur', 'backdropBlur', 'scale', 'rotate', 'translateX', 'translateY', 'skewX', 'skewY', 'svgFill', 'svgStroke', 'containerDisplay', 'cssVisibility', 'gridRows', 'pointerEvents', 'cursor', ...FL_RDT_POSITION_STATEFUL, 'flexDirection', 'justifyContent', 'alignItems', 'alignSelf', 'order', 'colStart', 'textAlign', 'insetAll', 'insetY', 'insetX', 'top', 'right', 'bottom', 'left'];
+const FL_RDT_STATEFUL = ['motion', 'textColor', 'textDecorationColor', 'placeholderColor', 'bgColor', 'borderColor', 'outlineColor', 'outlineWidth', 'outlineInset', 'outlineStyle', 'stroke', 'boxShadow', 'opacity', 'blur', 'backdropBlur', 'backdropSaturate', 'scale', 'rotate', 'translateX', 'translateY', 'skewX', 'skewY', 'svgFill', 'svgStroke', 'containerDisplay', 'cssVisibility', 'gridRows', 'pointerEvents', 'cursor', ...FL_RDT_POSITION_STATEFUL, 'flexDirection', 'justifyContent', 'alignItems', 'alignSelf', 'order', 'colStart', 'textAlign', 'insetAll', 'insetY', 'insetX', 'top', 'right', 'bottom', 'left'];
 
 // An alternating list (docs/specs/TIMELINE.md): the groups that lay a list out take an even item's look and an even item's
 // inside, besides the position states' spacing and borders (and translateX, beside its hover and runtime states).
@@ -302,6 +304,7 @@ const FL_RDT_MATCH_SAMPLES = [
     'opacity'             => [['opacity-35', 'opacity-[0.15]'], ['after:opacity-50', 'bg-black/40']],
     'blur'                => [['blur', 'blur-md', 'blur-[2px]'], ['backdrop-blur-md', 'blur-none-x']],
     'backdropBlur'        => [['backdrop-blur', 'backdrop-blur-xl', 'backdrop-blur-[6px]'], ['blur-md']],
+    'backdropSaturate'    => [['backdrop-saturate-150', 'backdrop-saturate-[140%]'], ['saturate-150', 'backdrop-blur-md']],
     'scale'               => [['scale-105', '-scale-100', 'scale-[1.02]'], ['scale-x-0', 'before:scale-x-100']],
     'rotate'              => [['rotate-45', '-rotate-12', 'rotate-[17deg]'], ['rotate-x-45']],
     'translateX'          => [['translate-x-4', '-translate-x-1/2', 'translate-x-px', 'translate-x-[3px]'], ['translate-y-4', 'translate-x']],
@@ -760,7 +763,7 @@ it('joins each group to the profiles of its companion, by the rules of profiles.
         foreach (['opacity', 'imageWidth', 'imageHeight'] as $group) {
             expect($has($group))->toBeTrue("{$name}: {$group}");
         }
-        foreach (['boxShadow', 'blur', 'backdropBlur', 'scale', 'rotate', 'translateX', 'translateY', 'minWidth', 'maxHeight'] as $group) {
+        foreach (['boxShadow', 'blur', 'backdropBlur', 'backdropSaturate', 'scale', 'rotate', 'translateX', 'translateY', 'minWidth', 'maxHeight'] as $group) {
             expect($has($group))->toBe($name !== 'tag:hr', "{$name}: {$group}");
         }
         // P7: the button and link profiles size with buttonWidth; the box containers clip and take the background image.
@@ -795,7 +798,7 @@ it('gives each form part only what it can take: gaps, a place, a type, a box (Fo
         ->and($profiles['form:text'])->toBe(['textStyle', 'textSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'textTransform', 'textColor'])
         ->and(array_diff($box, $profiles['form:control']))->toBe([])
         ->and(array_diff($box, $profiles['form:box']))->toBe([])
-        ->and(array_intersect(['scale', 'rotate', 'translateX', 'translateY', 'blur', 'backdropBlur'], array_merge(...array_values($profiles))))->toBe([]);
+        ->and(array_intersect(['scale', 'rotate', 'translateX', 'translateY', 'blur', 'backdropBlur', 'backdropSaturate'], array_merge(...array_values($profiles))))->toBe([]);
 });
 
 it('gives a carousel dot its paint, its size and shape, its scale and its transition (CarouselControlsFragment)', function () {

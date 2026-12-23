@@ -31,8 +31,8 @@ final class DisplayBuilder
     public const GROUP_KEYS = ['widget', 'label', 'help', 'grid', 'clearsDependents', 'requiresBg', 'custom', 'fallback', 'buttons', 'tags', 'advanced', 'crossAxis'];
 
     // display.groups.<g>.custom of each custom kind (Registry::CUSTOM_KINDS): the unit the editor's input shows
-    // and appends to the number, the step of its arrows and, when the kind has them, the lowest and the highest
-    // number (an opacity stops at 100 %, which CSS would clamp anyway). A gradient and a shadow have no number to
+    // and appends to the number, the step of its arrows and, when the kind has one, the lowest number (CAPPED gives
+    // the highest a group takes). A gradient and a shadow have no number to
     // type: the editor shows each as a swatch of its CSS, and the import writes it. A stroke has its own widget,
     // which writes its sides and colour.
     public const CUSTOM_INPUTS = [
@@ -43,12 +43,16 @@ final class DisplayBuilder
         'gradient' => [],
         'shadow' => [],
         'stroke' => [],
-        'percent' => ['unit' => '%', 'step' => 1, 'min' => 0, 'max' => 100],
+        'percent' => ['unit' => '%', 'step' => 1, 'min' => 0],
         'ms' => ['unit' => 'ms', 'step' => 1, 'min' => 0],
         's' => ['unit' => 's', 'step' => 1, 'min' => 0],
         'offset' => ['unit' => 'px', 'step' => 1],
         'place' => ['unit' => 'px', 'step' => 1],
     ];
+
+    // The highest number a group's input takes, where CSS clamps its property: an opacity stops at 100 %, while a
+    // scale or a saturation goes past it.
+    public const CAPPED = ['opacity' => 100];
 
     // display.bgSlots keys: a node's 'bg' slots.
     public const BG_SLOTS = ['image', 'hover'];
@@ -247,12 +251,12 @@ final class DisplayBuilder
         return str_contains($class, "var(--fl-text-{$key})") ? "--fl-text-{$key}" : null;
     }
 
-    // Pre:  $kind is a Registry::CUSTOM_KINDS key
+    // Pre:  $kind is a Registry::CUSTOM_KINDS key, the custom kind of group $name
     // Post: returns display.groups.<g>.custom for a group taking custom values of that kind:
-    //       {kind, unit, step, min?, max?} (CUSTOM_INPUTS), {kind} alone for a gradient
-    public static function customInput(string $kind): array
+    //       {kind, unit, step, min?, max?} (CUSTOM_INPUTS, max from CAPPED), {kind} alone for a gradient
+    public static function customInput(string $name, string $kind): array
     {
-        return ['kind' => $kind] + self::CUSTOM_INPUTS[$kind];
+        return ['kind' => $kind] + self::CUSTOM_INPUTS[$kind] + (isset(self::CAPPED[$name]) ? ['max' => self::CAPPED[$name]] : []);
     }
 
     // Pre:  $group is the expanded group; $authored is its display/groups.php entry
@@ -274,7 +278,7 @@ final class DisplayBuilder
             }
         }
         if ($group['custom'] !== null) {
-            $display['custom'] = self::customInput($group['custom']['kind']);
+            $display['custom'] = self::customInput($name, $group['custom']['kind']);
         }
 
         return $display;
