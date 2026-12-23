@@ -2,6 +2,17 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
+## 1.14.2 — 2026-12-24
+
+A part a rebuilt import adds under one of its elements, such as the pause button of a frame's background video, now reaches a preset you edited.
+
+Nothing needs to run after updating. The next time you rebuild an import (`figma/plan` and `figma/build`), its `figma.lock.json` also lists its parts; nothing else in the package changes unless the design did.
+
+- **A part a rebuilt import adds under one of its elements reaches a preset you edited.** `presets/install` gave a preset you edited the elements a changed design adds, but not the parts the importer adds under an element. Since 1.14.0 a frame's background video has played with a pause button, which a preset you had edited showed with no look of its own.
+  - The build now lists such parts as new, and `presets/install` gives each one its look from the new design and keeps everything you set (`complete`).
+  - A part the import already had stays as you left it, styled or cleared.
+  - An import you rebuilt with 1.14.0 or 1.14.1 already has the pause button, so this doesn't reach a preset you had edited by then: give its **Pause control** a look in the editor. See [Import a changed design](../figma/updating.md#what-a-new-import-keeps).
+
 ## 1.14.1 — 2026-12-22
 
 An imported frame's background video and its pause button are hidden in a version where the content over the frame hides it whole.
