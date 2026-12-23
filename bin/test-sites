@@ -40,11 +40,11 @@ results="$root/report-$sha.tsv"
 # those pins allow for the advisories below, so a require that updates them resolves nothing (a site with Formie or
 # SEOmatic). These IDs alone are let through, as .github/workflows/ci.yml does, in each site's Composer global config so
 # its composer.json stays as a customer's: any other advisory still fails the step. Remove those when a Craft release
-# lifts both pins. The last two IDs are Formie's. Every Formie 3 and 4 requires giggsey/libphonenumber-for-php ^8.12,
-# and the fix is 9.0.46, so fl-full resolves nothing without it. Every Formie 4 requires openspout/openspout ^4.28.5,
-# whose every 4.x release has the advisory, in its ODS and XLSX readers, which no test site calls, and the fix is 5.16.1;
-# without it fl-full takes openspout's 4.x-dev branch, which craftcms/craft's minimum-stability dev allows, instead of
-# its last release. Remove each when a Formie release allows its fix.
+# lifts both pins. The last ID is Formie's: every Formie 4 requires openspout/openspout ^4.28.5, whose every 4.x release
+# has the advisory, in its ODS and XLSX readers, which no test site calls, and the fix is 5.16.1. Without it fl-full
+# takes openspout's 4.x-dev branch, which craftcms/craft's minimum-stability dev allows, instead of its last release.
+# Remove it when a Formie release allows the fix. CI's libphonenumber ID is not needed here: fl-full takes the newest
+# Formie, which allows giggsey/libphonenumber-for-php ^9.0.46, the fix.
 advisories='{
   "PKSA-sfx9-ky39-8gjr": "yiisoft/yii2 2.0.55: craftcms/cms 5.12.6 requires ~2.0.55.0",
   "PKSA-n7hy-2ywx-y251": "yiisoft/yii2 2.0.55: craftcms/cms 5.12.6 requires ~2.0.55.0",
@@ -61,7 +61,6 @@ advisories='{
   "PKSA-z3tt-2wwq-j9dq": "twig/twig 3.31.1 (CVE-2026-156286): craftcms/cms 5.12.6 requires ~3.31.1, the fix is 3.32.1",
   "PKSA-rgff-47cp-r7qy": "twig/twig 3.31.1 (CVE-2026-156287): craftcms/cms 5.12.6 requires ~3.31.1, the fix is 3.32.1",
   "PKSA-hw1r-dr9r-zdcm": "twig/twig 3.31.1 (CVE-2026-156288): craftcms/cms 5.12.6 requires ~3.31.1, the fix is 3.32.1",
-  "PKSA-bwjr-ntkx-rszd": "giggsey/libphonenumber-for-php <=9.0.45: verbb/formie requires ^8.12, the fix is 9.0.46",
   "PKSA-fzw3-cjhk-3239": "openspout/openspout 4.x: verbb/formie requires ^4.28.5, the fix is 5.16.1; no ODS/XLSX read in the test sites"
 }'
 
