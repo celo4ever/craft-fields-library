@@ -24395,6 +24395,10 @@
                     {
                         "class": "ease-in-out",
                         "value": "in-out"
+                    },
+                    {
+                        "class": "ease-[cubic-bezier(0.34,1.56,0.64,1)]",
+                        "value": "overshoot"
                     }
                 ],
                 "visibleWhen": {
@@ -25249,7 +25253,7 @@
                 "widget": "pills"
             }
         },
-        "hash": "934cf52245b574e79a9fbf323419427761c77145",
+        "hash": "4d2a94f8085b4599f34f4048641a244b31aa3a19",
         "order": [
             "textStyle",
             "textSize",
@@ -64940,6 +64944,15 @@
                 }
             },
             "expected": "ease-in-out"
+        },
+        {
+            "name": "transitionEase=overshoot@base",
+            "node": {
+                "style": {
+                    "transitionEase": "overshoot"
+                }
+            },
+            "expected": "ease-[cubic-bezier(0.34,1.56,0.64,1)]"
         },
         {
             "name": "transitionDelay=0@base",
@@ -285660,6 +285673,17 @@
                 }
             },
             "expected": "not-data-fl-open:ease-in-out"
+        },
+        {
+            "name": "transitionEase=overshoot@closed",
+            "node": {
+                "style": {
+                    "transitionEase": {
+                        "closed": "overshoot"
+                    }
+                }
+            },
+            "expected": "not-data-fl-open:ease-[cubic-bezier(0.34,1.56,0.64,1)]"
         },
         {
             "name": "cssVisibility=visible@expanded",

@@ -295,6 +295,9 @@ return [
             ['value' => 'in',     'class' => 'ease-in'],
             ['value' => 'out',    'class' => 'ease-out'],
             ['value' => 'in-out', 'class' => 'ease-in-out'],
+            // The motions' overshoot: past the end and back, so what a panel holds settles in as it opens. A grid row's
+            // height stops at its content, so on Rows it reads as a quick ease out.
+            ['value' => 'overshoot', 'class' => 'ease-[cubic-bezier(0.34,1.56,0.64,1)]'],
         ],
     ],
     'transitionDelay' => [

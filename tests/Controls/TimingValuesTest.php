@@ -82,6 +82,16 @@ it('staggers by the Brand\'s step and the standard\'s 50, 60 and 80 ms beside th
     }
 });
 
+it('gives a transition the motions\' overshoot curve, so what an opening panel holds settles past its place and back', function () {
+    preg_match('/cubic-bezier\([^)]+\)/', fl_tmv_classes('motionEase')['overshoot'], $curve);
+    $classes = explode(' ', (new Compiler(fl_tmv_registry()))->compileNode(['style' => [
+        'transition' => 'transform', 'transitionDuration' => 'base', 'transitionEase' => ['base' => 'overshoot', 'closed' => 'brand-out'],
+    ]]));
+
+    expect(fl_tmv_classes('transitionEase')['overshoot'] ?? null)->toBe("ease-[{$curve[0]}]")
+        ->and($classes)->toContain('ease-[cubic-bezier(0.34,1.56,0.64,1)]', 'not-data-fl-open:ease-[var(--fl-ease-out)]');
+});
+
 it('gives a transition its own duration and curve while closed, so a popup opens at base and closes at fast', function () {
     $classes = explode(' ', (new Compiler(fl_tmv_registry()))->compileNode(['style' => [
         'transition' => 'opacity', 'transitionDuration' => ['base' => 'base', 'closed' => 'fast'], 'transitionEase' => ['base' => 'brand-out', 'closed' => 'brand-in-out'],

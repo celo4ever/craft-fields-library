@@ -494,6 +494,7 @@ return [
         'in' => ['label' => 'Ease in'],
         'out' => ['label' => 'Ease out'],
         'in-out' => ['label' => 'Ease in and out'],
+        'overshoot' => ['label' => 'Overshoot'],
     ],
     'transitionDelay' => $labels(['0', '75', '100', '150', '200', '300', '500', '700', '1000'], $ms),
     'opacity' => $labels(['0', '5', '10', '20', '25', '30', '40', '50', '60', '70', '75', '80', '90', '95', '100'], $percent),
