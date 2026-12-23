@@ -105,3 +105,66 @@ for (const path of PAGES) {
     });
   }
 }
+
+// A link from the phone menu to a Section, written with the page's address as a site-wide header writes it (/path#x),
+// closes the menu and stops below the closed bar (HOOKS.md §1.3), under either motion setting. The kit's menu drops over
+// the page (Links Left's, absolute), which leaves the bar's height alone. So the page lays it out inside the bar, as a
+// menu inside a pill is, with a fade that keeps it laid out until the fade ends: the jump waits for both. DOM only.
+for (const motion of ['no-preference', 'reduce'] as const) {
+  test(`a link from the phone menu to a Section of the page closes it and stops below the closed bar (${motion} motion)`, async ({ page }) => {
+    const errors = watchConsole(page);
+    await page.emulateMedia({ reducedMotion: motion });
+    await page.setViewportSize({ width: 375, height: 900 });
+    await page.goto(PAGES[0]);
+    await settle(page);
+    const nav = page.locator('[data-fl-nav]').first();
+    const toggle = nav.locator('button[data-fl-toggle][aria-controls$="-menu"]').first();
+    await expect(toggle).toBeVisible();
+    const menuId = (await toggle.getAttribute('aria-controls')) ?? '';
+    const section = await page.evaluate((id) => {
+      const menu = document.getElementById(id);
+      const target = [...document.querySelectorAll('main > *')].find((el) => {
+        const top = el.getBoundingClientRect().top + window.scrollY;
+        return top > 1000 && document.documentElement.scrollHeight - top > window.innerHeight;
+      });
+      if (menu === null || target === undefined) {
+        return null;
+      }
+      target.id ||= 'fl-e2e-menu-anchor';
+      const style = document.createElement('style');
+      const sel = `#${CSS.escape(id)}`;
+      style.textContent = `${sel} { position: static; }`
+        + ` @media (prefers-reduced-motion: no-preference) { ${sel} { transition: opacity 300ms, display 300ms allow-discrete; } ${sel}:not([data-fl-open]) { opacity: 0; } }`;
+      document.head.append(style);
+      const link = document.createElement('a');
+      link.className = 'fl-e2e-menu-anchor';
+      link.setAttribute('href', `${location.pathname}#${target.id}`);
+      link.textContent = 'To the Section';
+      menu.append(link);
+      return target.id;
+    }, menuId);
+    expect(section, 'the kit page has a Section to scroll to, with the page going on a screen below it').not.toBeNull();
+    // The bar's height as the runtime pads the page's scroll by it (nav.js wholePixels).
+    const height = () => nav.evaluate((el) => Math.ceil(el.getBoundingClientRect().height - 0.01));
+    const padding = () => page.evaluate(() => getComputedStyle(document.documentElement).scrollPaddingTop);
+    const closed = await height();
+
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const open = await height();
+    expect(open, 'the open menu makes the bar taller').toBeGreaterThan(closed);
+    await expect.poll(padding).toBe(`${open}px`);
+    await page.locator(`#${menuId} a.fl-e2e-menu-anchor`).click();
+
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    // Its top meets the closed bar, which its Scrolled look may make shorter as the page moves: between the bar's height
+    // now and before, never the open menu's.
+    const top = () => page.evaluate((id) => document.getElementById(id)!.getBoundingClientRect().top, section ?? '');
+    await expect.poll(async () => {
+      const [at, bar] = [await top(), await height()];
+      return at >= Math.min(bar, closed) - 1 && at <= Math.max(bar, closed) + 1 ? 'below the closed bar' : `at ${at} px, the bar ${bar} px, closed ${closed} px`;
+    }, { timeout: 5_000 }).toBe('below the closed bar');
+    expect(new URL(page.url()).hash).toBe(`#${section}`);
+    expect(errors, 'the page logged errors').toEqual([]);
+  });
+}

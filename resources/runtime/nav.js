@@ -1,4 +1,5 @@
 import { bindOnce, closestTo, docOf, docState, holds, inlineStyle, queryAll } from './dom.js';
+import { arrive, fragmentTarget, pageFragment, reducedMotion } from './scroll.js';
 import { HEADER_OFFSET_EVENT } from './sticky.js';
 
 /** The desktop dropdown wrapper hook (HOOKS.md §1.2). */
@@ -408,9 +409,9 @@ export function showToggleTarget(target, open) {
  * @pre Runs once per document (bindOnce).
  * @post A delegated click on any [data-fl-toggle] flips its target's open mark and the button's aria-expanded; a pinned
  *       target never changes. A link to an anchor of the page followed from an open target (the phone menu) closes it,
- *       or the page scrolls to what it names under the menu. Escape closes, as a disclosure does (WAI-ARIA): the
- *       innermost open target that holds the focus, or whose button has it, with the focus back on its button (a
- *       sub-list inside the menu first, the menu on the next Escape); with the focus elsewhere, every open target,
+ *       and the page scrolls to what it names once it has closed (followFromMenu). Escape closes, as a disclosure does
+ *       (WAI-ARIA): the innermost open target that holds the focus, or whose button has it, with the focus back on its
+ *       button (a sub-list inside the menu first, the menu on the next Escape); with the focus elsewhere, every open target,
  *       the focus left where it is. The keyboard moving the focus from a target or its button to an element outside
  *       both closes it, so it never leaves a panel open behind the focus: a sub-list when the focus moves on through
  *       the menu, the menu and its sub-lists when it leaves the menu. A focus a pointer moves (a click or a tap
@@ -422,15 +423,10 @@ export function showToggleTarget(target, open) {
  */
 function bindToggles(doc) {
   doc.addEventListener('click', (event) => {
-    const anchor = closestTo(event.target, 'a[href^="#"]');
-    if (anchor !== null) {
-      for (const toggle of queryAll(doc, TOGGLE)) {
-        const target = toggleTarget(doc, toggle);
-        if (target !== null && !isPinned(target) && isOpen(target) && target.contains(anchor)) {
-          showToggleTarget(target, false);
-          decorateToggle(toggle, false);
-        }
-      }
+    const anchor = closestTo(event.target, 'a[href]');
+    const fragment = anchor === null ? null : pageFragment(doc, anchor);
+    if (anchor !== null && fragment !== null) {
+      followFromMenu(doc, event, anchor, fragment);
       return;
     }
     const button = closestTo(event.target, TOGGLE);
@@ -486,6 +482,59 @@ function bindToggles(doc) {
       }
     }
   });
+}
+
+/**
+ * @pre event is a click on anchor, a link to fragment on doc's own page (pageFragment()).
+ * @post Every open, unpinned toggle target holding anchor is closed, its button no longer expanded. When one was, the
+ *       click is not yet prevented, and fragment names an element outside a dialog (a popup's link opens the popup), the
+ *       click is prevented, and once the closing is over (settled()) the scroll padding is measured again and the page
+ *       scrolls that element to the top, smoothly unless the visitor asks for reduced motion, then arrives there
+ *       (arrive()). The browser's jump and the smooth scroll would both run at once, below the open menu, which the
+ *       padding still measures and the page still lays out.
+ * @param {Document} doc
+ * @param {MouseEvent} event
+ * @param {Element} anchor
+ * @param {string} fragment
+ * @returns {void}
+ */
+function followFromMenu(doc, event, anchor, fragment) {
+  /** @type {Element[]} */
+  const closed = [];
+  for (const toggle of queryAll(doc, TOGGLE)) {
+    const target = toggleTarget(doc, toggle);
+    if (target !== null && !isPinned(target) && isOpen(target) && target.contains(anchor)) {
+      showToggleTarget(target, false);
+      decorateToggle(toggle, false);
+      closed.push(target);
+    }
+  }
+  const named = fragmentTarget(doc, fragment);
+  if (closed.length === 0 || event.defaultPrevented || named === null || named.closest('dialog') !== null) {
+    return;
+  }
+  event.preventDefault();
+  void settled(closed).then(() => {
+    registerStickyNavs(doc, queryAll(doc, NAV));
+    named.scrollIntoView({ behavior: reducedMotion(doc) ? 'auto' : 'smooth', block: 'start' });
+    arrive(doc, named, fragment);
+  });
+}
+
+/**
+ * @pre targets were closed in this task.
+ * @post Resolves once every CSS transition running in the nav that holds each target, or in the target outside a nav,
+ *       has ended or been cancelled; at once with none, or in a browser that lists no animations. The nav, since its
+ *       height is what the jump stops below. Transitions only: a motion that loops inside never ends.
+ * @param {Element[]} targets
+ * @returns {Promise<unknown>}
+ */
+function settled(targets) {
+  const transitions = targets
+    .map((target) => target.closest(NAV) ?? target)
+    .flatMap((box) => (typeof box.getAnimations === 'function' ? box.getAnimations({ subtree: true }) : []))
+    .filter((animation) => 'transitionProperty' in animation);
+  return Promise.all(transitions.map((transition) => transition.finished.catch(() => null)));
 }
 
 /**

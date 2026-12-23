@@ -12,12 +12,22 @@ import {
   mouseClick,
   movePointer,
   navHtml,
+  popupHtml,
   press,
   reset,
   touchTap,
 } from './fixtures.js';
 
 const OUTSIDE = '<button type="button" id="outside">Elsewhere</button>';
+
+/**
+ * @pre none.
+ * @post Resolves after the tasks already queued, the runtime's promise callbacks among them.
+ * @returns {Promise<void>}
+ */
+function tick() {
+  return new Promise((resolve) => setTimeout(resolve));
+}
 
 /**
  * @pre dropdown carries data-fl-dropdown and holds a panel.
@@ -664,5 +674,78 @@ describe('the phone menu after an in-page link (launch bug R3)', () => {
 
     expect(menu.hasAttribute('data-fl-open')).toBe(false);
     expect($('.menu-button').getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('closes for a link written with the page\'s own address, as a site-wide header writes it, and scrolls there once closed', async () => {
+    history.replaceState(null, '', '/');
+    mount(navHtml({ menuOpen: true }) + '<section id="pricing"></section>');
+    init();
+    const menu = $('.menu');
+    menu.insertAdjacentHTML('beforeend', '<a href="/#pricing" class="anchor">Pricing</a>');
+    const section = $('#pricing');
+    const scroll = vi.spyOn(section, 'scrollIntoView').mockImplementation(() => {});
+
+    const event = mouseClick($('.anchor'));
+    await tick();
+
+    expect(menu.hasAttribute('data-fl-open')).toBe(false);
+    expect($('.menu-button').getAttribute('aria-expanded')).toBe('false');
+    expect(event.defaultPrevented).toBe(true);
+    expect(scroll).toHaveBeenCalledTimes(1);
+    expect(scroll).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+    expect(window.location.hash).toBe('#pricing');
+    expect(document.activeElement).toBe(section);
+  });
+
+  it('jumps without the smooth scroll under reduced motion', async () => {
+    mount(navHtml({ menuOpen: true }) + '<section id="pricing"></section>');
+    init();
+    $('.menu').insertAdjacentHTML('beforeend', '<a href="#pricing" class="anchor">Pricing</a>');
+    const scroll = vi.spyOn($('#pricing'), 'scrollIntoView').mockImplementation(() => {});
+    const media = window.matchMedia;
+    window.matchMedia = /** @type {typeof window.matchMedia} */ (/** @type {unknown} */ (() => ({ matches: true })));
+
+    mouseClick($('.anchor'));
+    await tick();
+    window.matchMedia = media;
+
+    expect(scroll).toHaveBeenCalledWith({ behavior: 'auto', block: 'start' });
+  });
+
+  it('leaves a link to another page, or to this one with another query, to the browser, the menu open', () => {
+    history.replaceState(null, '', '/');
+    mount(navHtml({ menuOpen: true }) + '<section id="pricing"></section>');
+    init();
+    const menu = $('.menu');
+    menu.insertAdjacentHTML('beforeend', '<a href="/other#pricing" class="away">Away</a><a href="/?q=1#pricing" class="query">Query</a>');
+    /** @type {boolean[]} */
+    const prevented = [];
+    const stop = (/** @type {Event} */ event) => {
+      prevented.push(event.defaultPrevented);
+      event.preventDefault();
+    };
+    window.addEventListener('click', stop);
+
+    mouseClick($('.away'));
+    mouseClick($('.query'));
+    window.removeEventListener('click', stop);
+
+    expect(prevented).toEqual([false, false]);
+    expect(menu.hasAttribute('data-fl-open')).toBe(true);
+  });
+
+  it('leaves a link to a popup to the popup, which opens, and scrolls nowhere', async () => {
+    mount(navHtml({ menuOpen: true }) + popupHtml());
+    init();
+    $('.menu').insertAdjacentHTML('beforeend', '<a href="#news" class="anchor">Join</a>');
+    const dialog = /** @type {HTMLDialogElement} */ ($('#news'));
+    const scroll = vi.spyOn(dialog, 'scrollIntoView').mockImplementation(() => {});
+
+    mouseClick($('.anchor'));
+    await tick();
+
+    expect($('.menu').hasAttribute('data-fl-open')).toBe(false);
+    expect(dialog.open).toBe(true);
+    expect(scroll).not.toHaveBeenCalled();
   });
 });

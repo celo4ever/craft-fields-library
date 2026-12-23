@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { init } from '../../resources/runtime/index.js';
-import { $$, mount, reset } from './fixtures.js';
+import { $, $$, mount, mouseClick, navHtml, reset } from './fixtures.js';
 
 /** The elements the runtime's ResizeObserver watches, and its callback: happy-dom lays nothing out. */
 const observed = new Set();
@@ -48,6 +48,15 @@ function heights(navs, heights) {
   navs.forEach((nav, i) => {
     nav.getBoundingClientRect = () => /** @type {DOMRect} */ ({ height: heights[i] ?? 0 });
   });
+}
+
+/**
+ * @pre none.
+ * @post Resolves after the tasks already queued, the runtime's promise callbacks among them.
+ * @returns {Promise<void>}
+ */
+function tick() {
+  return new Promise((resolve) => setTimeout(resolve));
 }
 
 afterEach(() => {
@@ -119,3 +128,57 @@ describe('the header\'s offset, which a sticky element below the header reads (H
   });
 });
 
+describe('a link from the phone menu to an anchor of the page stops below the closed bar (HOOKS.md §1.3)', () => {
+  /**
+   * @pre none.
+   * @post Mounts an open phone menu in a sticky nav as tall as the open menu, holding a link to the page's own
+   *       #pricing written with its address, as a site-wide header writes it, and returns the nav and every padding
+   *       the page's scroll had when the section was scrolled to.
+   * @returns {{ nav: HTMLElement, paddings: string[] }}
+   */
+  function openMenu() {
+    history.replaceState(null, '', '/');
+    mount(navHtml({ menuOpen: true }) + '<section id="pricing"></section>');
+    const nav = $('nav');
+    nav.style.position = 'sticky';
+    $('.menu').insertAdjacentHTML('beforeend', '<a href="/#pricing" class="anchor">Pricing</a>');
+    heights([nav], [392]);
+    init();
+    /** @type {string[]} */
+    const paddings = [];
+    vi.spyOn($('#pricing'), 'scrollIntoView').mockImplementation(() => {
+      paddings.push(document.documentElement.style.scrollPaddingTop);
+    });
+    return { nav, paddings };
+  }
+
+  it('scrolls once the bar\'s closing transitions end, with the closed bar\'s padding', async () => {
+    const { nav, paddings } = openMenu();
+    /** @type {(value?: unknown) => void} */
+    let end = () => {};
+    const fade = { transitionProperty: 'opacity', finished: new Promise((resolve) => { end = resolve; }) };
+    nav.getAnimations = () => [/** @type {Animation} */ (/** @type {unknown} */ (fade))];
+
+    mouseClick($('.anchor'));
+    await tick();
+    const whileClosing = [...paddings];
+    heights([nav], [68]);
+    end();
+    await tick();
+
+    expect(whileClosing).toEqual([]);
+    expect(paddings).toEqual(['68px']);
+  });
+
+  it('waits for transitions only, so a motion that loops in the bar never holds the scroll', async () => {
+    const { nav, paddings } = openMenu();
+    const loop = { animationName: 'spin', finished: new Promise(() => {}) };
+    nav.getAnimations = () => [/** @type {Animation} */ (/** @type {unknown} */ (loop))];
+    heights([nav], [68]);
+
+    mouseClick($('.anchor'));
+    await tick();
+
+    expect(paddings).toEqual(['68px']);
+  });
+});

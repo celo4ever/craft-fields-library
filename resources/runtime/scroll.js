@@ -1,12 +1,10 @@
 import { bindOnce, closestTo } from './dom.js';
 
-const FRAGMENT_LINK = 'a[href^="#"]';
-
 /**
  * @pre none.
- * @post Binds, once per document, a delegated click handler: a click on an `a[href^="#"]` whose fragment
- *       names an element of doc is prevented and scrolls that element to the top, smoothly unless the visitor asks for
- *       reduced motion, then arrives there (arrive()); `#`, an empty or unknown fragment is left to the browser (N12),
+ * @post Binds, once per document, a delegated click handler: a click on a link to a fragment of the page (pageFragment())
+ *       that names an element of doc is prevented and scrolls that element to the top, smoothly unless the visitor asks
+ *       for reduced motion, then arrives there (arrive()); `#`, an empty or unknown fragment is left to the browser (N12),
  *       and a click another handler already prevented (a table of contents' link, a popup's) is left alone.
  * @param {Document} doc
  * @returns {void}
@@ -14,19 +12,44 @@ const FRAGMENT_LINK = 'a[href^="#"]';
 export function bindSmoothScroll(doc) {
   bindOnce(doc, 'smoothScroll', () => {
     doc.addEventListener('click', (event) => {
-      const anchor = event.defaultPrevented ? null : closestTo(event.target, FRAGMENT_LINK);
-      if (anchor === null) {
-        return;
-      }
-      const target = fragmentTarget(doc, anchor.getAttribute('href') ?? '');
-      if (target === null) {
+      const anchor = event.defaultPrevented ? null : closestTo(event.target, 'a[href]');
+      const fragment = anchor === null ? null : pageFragment(doc, anchor);
+      const target = fragment === null ? null : fragmentTarget(doc, fragment);
+      if (fragment === null || target === null) {
         return;
       }
       event.preventDefault();
       target.scrollIntoView({ behavior: reducedMotion(doc) ? 'auto' : 'smooth', block: 'start' });
-      arrive(doc, target, anchor.getAttribute('href') ?? '');
+      arrive(doc, target, fragment);
     });
   });
+}
+
+/**
+ * @pre anchor carries an href.
+ * @post Returns the fragment, '#' included, of a link to doc's own page: written as one (`#pricing`), or as an address that
+ *       is the page's but for its fragment (`/#pricing` on the Home, as a site-wide header writes it to work from every
+ *       page). Origin, path and query all count, as for the browser, which jumps within the page only then and loads
+ *       the address otherwise. Returns null for any other link, an empty fragment of an address included. Never throws.
+ * @param {Document} doc
+ * @param {Element} anchor
+ * @returns {string | null}
+ */
+export function pageFragment(doc, anchor) {
+  const href = anchor.getAttribute('href') ?? '';
+  if (href.startsWith('#')) {
+    return href;
+  }
+  let link;
+  let page;
+  try {
+    link = new URL(href, doc.baseURI);
+    page = new URL(doc.URL);
+  } catch {
+    return null;
+  }
+  const same = link.origin === page.origin && link.pathname === page.pathname && link.search === page.search;
+  return same && link.hash !== '' ? link.hash : null;
 }
 
 /**
