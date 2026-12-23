@@ -73,6 +73,8 @@ const FL_RDT_CUSTOM = [
     'translateY'              => ['kind' => 'offset', 'class' => 'translate-y-[{v}]'],
     'blur'                    => ['kind' => 'length', 'class' => 'blur-[{v}]'],
     'backdropBlur'            => ['kind' => 'length', 'class' => 'backdrop-blur-[{v}]'],
+    // A background's square tile, its width and height: a texture a small gradient draws, such as a grid of dots.
+    'bgSize'                  => ['kind' => 'length', 'class' => 'bg-size-[{v}_{v}]'],
     'transitionDuration'      => ['kind' => 'ms', 'class' => 'motion-safe:duration-[{v}]'],
     'transitionDelay'         => ['kind' => 'ms', 'class' => 'motion-safe:delay-[{v}]'],
     'motionDuration'          => ['kind' => 'ms', 'class' => '[--fl-motion-duration:{v}]'],
@@ -1086,7 +1088,8 @@ it('gives exactly the I3b, J4b, J8, gradient, A7, edge fade, shadow, outline, mo
         $class = str_replace('{v}', $samples[$def['kind']], $def['class']);
         expect(preg_match('/' . $groups[$name]['match'] . '/', $class))->toBe(1, "{$name}: match rejects {$class}");
         $prefix = strstr($def['class'], '[', true);
-        if ($prefix !== '') {
+        // Tailwind writes an exact background size with bg-size-[…], beside its bg-cover and bg-contain.
+        if ($prefix !== '' && $prefix !== 'bg-size-') {
             expect(array_filter(array_column($groups[$name]['values'], 'class'), fn ($c) => is_string($c) && str_starts_with($c, $prefix)))->not->toBeEmpty("{$name}: {$prefix} is not the group's utility");
         }
     }

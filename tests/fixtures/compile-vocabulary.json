@@ -713,9 +713,12 @@
                 "animatesIn": null,
                 "appearance": false,
                 "boxModel": null,
-                "custom": null,
+                "custom": {
+                    "class": "bg-size-[{v}_{v}]",
+                    "kind": "length"
+                },
                 "label": "Image size",
-                "match": "^bg-(?:auto|cover|contain)$",
+                "match": "^bg-(?:auto|cover|contain|size-\\[[^\\]]+\\])$",
                 "ranges": false,
                 "responsive": true,
                 "section": "background",
@@ -25149,7 +25152,7 @@
                 "widget": "pills"
             }
         },
-        "hash": "f489468e807cde188fbcb9adcd49704739793357",
+        "hash": "26b7466f96f90895498e63af1ffed91c1ec73a9b",
         "order": [
             "textStyle",
             "textSize",
@@ -344098,13 +344101,13 @@
             "expected": "md:hover:bg-[linear-gradient(135deg,var(--fl-navy)_16.67%,color-mix(in_srgb,var(--fl-navy)_50%,transparent)_50%,transparent_83.33%),radial-gradient(circle_at_92%_8%,var(--fl-navy)_0%,transparent_60%)]"
         },
         {
-            "name": "custom: bgColor=radial-gradient(050.0%_50%_at_25.50%_-0.0%,var(--fl-navy)_0.0%,transparent_100.00%) compiles as its canonical form",
+            "name": "custom: bgColor=radial-gradient(050.0%_50%_at_25.50%_-0.0%,var(--fl-navy)_0.0%,transparent_0120.0px) compiles as its canonical form",
             "node": {
                 "style": {
-                    "bgColor": "radial-gradient(050.0%_50%_at_25.50%_-0.0%,var(--fl-navy)_0.0%,transparent_100.00%)"
+                    "bgColor": "radial-gradient(050.0%_50%_at_25.50%_-0.0%,var(--fl-navy)_0.0%,transparent_0120.0px)"
                 }
             },
-            "expected": "bg-[radial-gradient(50%_50%_at_25.5%_0%,var(--fl-navy)_0%,transparent_100%)]"
+            "expected": "bg-[radial-gradient(50%_50%_at_25.5%_0%,var(--fl-navy)_0%,transparent_120px)]"
         },
         {
             "name": "custom: paddingAll=547px@base",
@@ -347214,6 +347217,35 @@
             "expected": "shadow-[0px_-4px_20.5px_0px_var(--fl-navy)]"
         },
         {
+            "name": "custom: bgSize=547px@base",
+            "node": {
+                "style": {
+                    "bgSize": "547px"
+                }
+            },
+            "expected": "bg-size-[547px_547px]"
+        },
+        {
+            "name": "custom: bgSize=547px@md",
+            "node": {
+                "style": {
+                    "bgSize": {
+                        "md": "547px"
+                    }
+                }
+            },
+            "expected": "md:bg-size-[547px_547px]"
+        },
+        {
+            "name": "custom: bgSize=0547.50px compiles as its canonical form",
+            "node": {
+                "style": {
+                    "bgSize": "0547.50px"
+                }
+            },
+            "expected": "bg-size-[547.5px_547.5px]"
+        },
+        {
             "name": "custom: fxDistance=-7px@base",
             "node": {
                 "style": {
@@ -349646,12 +349678,12 @@
             "input": {
                 "bgColor": {
                     "md": "conic-gradient(from_-0deg_at_50%_50%,var(--fl-navy)_-0.0%,var(--fl-navy)_100%)",
-                    "base": "radial-gradient(050.0%_50%_at_25.50%_-0.0%,var(--fl-navy)_0.0%,transparent_100.00%)"
+                    "base": "radial-gradient(050.0%_50%_at_25.50%_-0.0%,var(--fl-navy)_0.0%,transparent_0120.0px)"
                 }
             },
             "expected": {
                 "bgColor": {
-                    "base": "radial-gradient(50%_50%_at_25.5%_0%,var(--fl-navy)_0%,transparent_100%)",
+                    "base": "radial-gradient(50%_50%_at_25.5%_0%,var(--fl-navy)_0%,transparent_120px)",
                     "md": "conic-gradient(from_0deg_at_50%_50%,var(--fl-navy)_0%,var(--fl-navy)_100%)"
                 }
             }
@@ -351557,6 +351589,48 @@
             },
             "expected": null,
             "errorPath": "style.boxShadow.base"
+        },
+        {
+            "name": "custom: bgSize stores the canonical form",
+            "input": {
+                "bgSize": {
+                    "md": "0.0px",
+                    "base": "0547.50px"
+                }
+            },
+            "expected": {
+                "bgSize": {
+                    "base": "547.5px",
+                    "md": "0px"
+                }
+            }
+        },
+        {
+            "name": "custom: bgSize=0.0px stores 0px",
+            "input": {
+                "bgSize": "0.0px"
+            },
+            "expected": {
+                "bgSize": "0px"
+            }
+        },
+        {
+            "name": "error: malformed custom value for bgSize",
+            "input": {
+                "bgSize": "547"
+            },
+            "expected": null,
+            "errorPath": "style.bgSize"
+        },
+        {
+            "name": "error: malformed custom value for bgSize under base",
+            "input": {
+                "bgSize": {
+                    "base": "547"
+                }
+            },
+            "expected": null,
+            "errorPath": "style.bgSize.base"
         },
         {
             "name": "custom: fxDistance stores the canonical form",

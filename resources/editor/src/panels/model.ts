@@ -27,7 +27,7 @@ import { runtimeStatesOf, stickyStatesOf } from '../core/runtimeStates';
 import { visibleWhen, type VisibilityContext } from '../core/visibleWhen';
 import { splitTokens } from '../core/compile';
 import { breakpointOfVariant, splitVariants, stateOfVariant } from '../core/extraConflicts';
-import { parseStyleKey } from '../core/normalize';
+import { isCustomValue, parseStyleKey } from '../core/normalize';
 import { registryPattern } from '../core/pattern';
 import { REF_STATES } from '../core/states';
 import { styleMap } from '../core/styleValue';
@@ -295,7 +295,7 @@ export type EditableInput = Omit<PanelInput, 'state'>;
  * @pre none.
  * @post Returns whether group renders on input.node at all, memoized per group: the node allows nothing
  *       else, so this is a group of the registry that is not replaced by the style preset, whose
- *       visibleWhen holds at the breakpoint and whose image is present when it requires one.
+ *       visibleWhen holds at the breakpoint and whose background image, or gradient, is present when it requires one.
  */
 function groupOffer(input: EditableInput): (group: string) => boolean {
   const { registry, display, node, settings, breakpoint, refApplies } = input;
@@ -307,7 +307,11 @@ function groupOffer(input: EditableInput): (group: string) => boolean {
     return tags === undefined || (tag !== null && tags.includes(tag)) || Object.hasOwn(nodeSettings?.style ?? {}, group);
   };
   const bgSettings = nodeSettings?.bg;
-  const hasBgImage = node !== null && node.background && bgSettings !== undefined && ((bgSettings.image ?? null) !== null || (bgSettings.hover ?? null) !== null);
+  // A gradient in the background colour is a background image too, which the image's size, position and repeat lay
+  // out: a texture's tile.
+  const bgColor = registry.groups.bgColor;
+  const hasGradient = bgColor !== undefined && Object.values(styleMap(nodeSettings?.style?.bgColor)).some((value) => isCustomValue(bgColor, value));
+  const hasBgImage = hasGradient || (node !== null && node.background && bgSettings !== undefined && ((bgSettings.image ?? null) !== null || (bgSettings.hover ?? null) !== null));
   const known = new Map<string, boolean>();
   return (group: string): boolean => {
     let found = known.get(group);

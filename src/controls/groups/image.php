@@ -67,12 +67,14 @@ return [
         'appearance'  => false,
         'universal'   => false,
         'boxModel'    => null,
-        'match'       => '^bg-(?:auto|cover|contain)$',
+        'match'       => '^bg-(?:auto|cover|contain|size-\[[^\]]+\])$',
         'visibleWhen' => null,
         'aliases'     => [],
         'animates'    => null,
         'animatesIn'  => null,
-        'custom'      => null,
+        // An exact size is a square tile, the background repeated at that width and height: a texture a small gradient
+        // draws, such as a grid of dots. One length alone would leave a gradient's height the whole box's.
+        'custom'      => ['kind' => 'length', 'class' => 'bg-size-[{v}_{v}]'],
         'values'      => [
             ['value' => 'cover',   'class' => 'bg-cover'],
             ['value' => 'contain', 'class' => 'bg-contain'],

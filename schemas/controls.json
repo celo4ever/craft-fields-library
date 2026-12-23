@@ -147,6 +147,12 @@
                 "widget": "segmented"
             },
             "bgSize": {
+                "custom": {
+                    "kind": "length",
+                    "min": 0,
+                    "step": 1,
+                    "unit": "px"
+                },
                 "label": "Image size",
                 "requiresBg": true,
                 "widget": "segmented"
@@ -22287,9 +22293,12 @@
             "animatesIn": null,
             "appearance": false,
             "boxModel": null,
-            "custom": null,
+            "custom": {
+                "class": "bg-size-[{v}_{v}]",
+                "kind": "length"
+            },
             "label": "Image size",
-            "match": "^bg-(?:auto|cover|contain)$",
+            "match": "^bg-(?:auto|cover|contain|size-\\[[^\\]]+\\])$",
             "ranges": false,
             "responsive": true,
             "section": "background",
@@ -46723,7 +46732,7 @@
             "widget": "pills"
         }
     },
-    "hash": "f489468e807cde188fbcb9adcd49704739793357",
+    "hash": "26b7466f96f90895498e63af1ffed91c1ec73a9b",
     "order": [
         "textStyle",
         "textSize",

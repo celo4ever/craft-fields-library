@@ -528,6 +528,15 @@ describe('buildPanel: toggles, options and backgrounds (E50, E51, E57, Q20, Q21)
     expect(rowNames(panel, 'background')).toEqual(expect.arrayContaining(['bgSize', 'bgPosition', 'bgRepeat']));
   });
 
+  it('shows the background image settings on a node whose background is a gradient, which they size as a tile', () => {
+    const settings = settingsOf('section', 'vertical-none');
+    const { bg: _bg, ...content } = settings.nodes.content ?? {};
+    const dots = 'radial-gradient(circle_at_50%_50%,var(--fl-c-primary-500)_1px,transparent_1px)';
+    const textured: Settings = { ...settings, nodes: { ...settings.nodes, content: { ...content, style: { ...content.style, bgColor: { base: 'white', md: dots } } } } };
+    const panel = buildPanel(input('section', 'default', 'content', textured));
+    expect(rowNames(panel, 'background')).toEqual(expect.arrayContaining(['bgSize', 'bgPosition', 'bgRepeat']));
+  });
+
   it('offers the background slots of nodes that take one, the image in Base and the hover image in the Hover tab (E57, N16, P7)', () => {
     const shipped = settingsOf('section', 'vertical-none');
     const settings: Settings = { ...shipped, nodes: { ...shipped.nodes, content: { ...shipped.nodes.content, bg: { image: null, hover: 'asset-uid' } } } };

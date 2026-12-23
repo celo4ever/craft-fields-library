@@ -10,7 +10,7 @@ use celo4ever\fieldslibrary\controls\RegistryBuilder;
 const FL_RBT_SCALE = ['0', 'px', '0.5', '1', '1.5', '2', '2.5', '3', '3.5', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '34', '35', '36', '37', '38', '39', '40', '41', '42', '43', '44', '45', '46', '47', '48', '49', '50', '51', '52', '53', '54', '55', '56', '57', '58', '59', '60', '61', '62', '63', '64', '65', '66', '67', '68', '69', '70', '71', '72', '73', '74', '75', '76', '77', '78', '79', '80', '81', '82', '83', '84', '85', '86', '87', '88', '89', '90', '91', '92', '93', '94', '95', '96'];
 
 // The syntax of a gradient value (Registry::GRADIENT_PATTERN), as resources/editor/tests/core/custom.test.ts pins it.
-const FL_RBT_GRADIENT_PATTERN = '^(?:linear-gradient\\((?:-?\\d+(?:\\.\\d+)?deg|to_(?:top|bottom)(?:_(?:left|right))?|to_(?:left|right))(?:_in_oklab)?|radial-gradient\\((?:\\d+(?:\\.\\d+)?(?:px|%)_\\d+(?:\\.\\d+)?(?:px|%)|circle)_at_-?\\d+(?:\\.\\d+)?%_-?\\d+(?:\\.\\d+)?%|conic-gradient\\(from_-?\\d+(?:\\.\\d+)?deg_at_-?\\d+(?:\\.\\d+)?%_-?\\d+(?:\\.\\d+)?%)(?:,(?:transparent|var\\(--fl-[a-z0-9]+(?:-[a-z0-9]+)*\\)|color-mix\\(in_(?:srgb|oklab),var\\(--fl-[a-z0-9]+(?:-[a-z0-9]+)*\\)_\\d+(?:\\.\\d+)?%,transparent\\))_-?\\d+(?:\\.\\d+)?%){2,}\\)(?:,(?:linear-gradient\\((?:-?\\d+(?:\\.\\d+)?deg|to_(?:top|bottom)(?:_(?:left|right))?|to_(?:left|right))(?:_in_oklab)?|radial-gradient\\((?:\\d+(?:\\.\\d+)?(?:px|%)_\\d+(?:\\.\\d+)?(?:px|%)|circle)_at_-?\\d+(?:\\.\\d+)?%_-?\\d+(?:\\.\\d+)?%|conic-gradient\\(from_-?\\d+(?:\\.\\d+)?deg_at_-?\\d+(?:\\.\\d+)?%_-?\\d+(?:\\.\\d+)?%)(?:,(?:transparent|var\\(--fl-[a-z0-9]+(?:-[a-z0-9]+)*\\)|color-mix\\(in_(?:srgb|oklab),var\\(--fl-[a-z0-9]+(?:-[a-z0-9]+)*\\)_\\d+(?:\\.\\d+)?%,transparent\\))_-?\\d+(?:\\.\\d+)?%){2,}\\))*$';
+const FL_RBT_GRADIENT_PATTERN = '^(?:linear-gradient\\((?:-?\\d+(?:\\.\\d+)?deg|to_(?:top|bottom)(?:_(?:left|right))?|to_(?:left|right))(?:_in_oklab)?|radial-gradient\\((?:\\d+(?:\\.\\d+)?(?:px|%)_\\d+(?:\\.\\d+)?(?:px|%)|circle)_at_-?\\d+(?:\\.\\d+)?%_-?\\d+(?:\\.\\d+)?%|conic-gradient\\(from_-?\\d+(?:\\.\\d+)?deg_at_-?\\d+(?:\\.\\d+)?%_-?\\d+(?:\\.\\d+)?%)(?:,(?:transparent|var\\(--fl-[a-z0-9]+(?:-[a-z0-9]+)*\\)|color-mix\\(in_(?:srgb|oklab),var\\(--fl-[a-z0-9]+(?:-[a-z0-9]+)*\\)_\\d+(?:\\.\\d+)?%,transparent\\))_-?\\d+(?:\\.\\d+)?(?:%|px)){2,}\\)(?:,(?:linear-gradient\\((?:-?\\d+(?:\\.\\d+)?deg|to_(?:top|bottom)(?:_(?:left|right))?|to_(?:left|right))(?:_in_oklab)?|radial-gradient\\((?:\\d+(?:\\.\\d+)?(?:px|%)_\\d+(?:\\.\\d+)?(?:px|%)|circle)_at_-?\\d+(?:\\.\\d+)?%_-?\\d+(?:\\.\\d+)?%|conic-gradient\\(from_-?\\d+(?:\\.\\d+)?deg_at_-?\\d+(?:\\.\\d+)?%_-?\\d+(?:\\.\\d+)?%)(?:,(?:transparent|var\\(--fl-[a-z0-9]+(?:-[a-z0-9]+)*\\)|color-mix\\(in_(?:srgb|oklab),var\\(--fl-[a-z0-9]+(?:-[a-z0-9]+)*\\)_\\d+(?:\\.\\d+)?%,transparent\\))_-?\\d+(?:\\.\\d+)?(?:%|px)){2,}\\))*$';
 
 const FL_RBT_SHADOW_PATTERN = '^(?:inset_)?-?\\d+(?:\\.\\d+)?px_-?\\d+(?:\\.\\d+)?px_\\d+(?:\\.\\d+)?px_-?\\d+(?:\\.\\d+)?px_(?:#[0-9a-f]{6}(?:[0-9a-f]{2})?|var\\(--fl-[a-z0-9]+(?:-[a-z0-9]+)*\\)|color-mix\\(in_srgb,var\\(--fl-[a-z0-9]+(?:-[a-z0-9]+)*\\)_\\d+(?:\\.\\d+)?%,transparent\\))(?:,(?:inset_)?-?\\d+(?:\\.\\d+)?px_-?\\d+(?:\\.\\d+)?px_\\d+(?:\\.\\d+)?px_-?\\d+(?:\\.\\d+)?px_(?:#[0-9a-f]{6}(?:[0-9a-f]{2})?|var\\(--fl-[a-z0-9]+(?:-[a-z0-9]+)*\\)|color-mix\\(in_srgb,var\\(--fl-[a-z0-9]+(?:-[a-z0-9]+)*\\)_\\d+(?:\\.\\d+)?%,transparent\\)))*$';
 
@@ -606,6 +606,8 @@ describe('custom values (docs/figma/I3B-EXACT-VALUES.md)', function () {
         'gradient, a circle of its own size' => ['gradient', 'radial-gradient(circle_10px_at_50%_50%,var(--fl-c-a)_0%,transparent_100%)', null],
         'gradient, an ellipse by its keyword' => ['gradient', 'radial-gradient(ellipse_at_50%_50%,var(--fl-c-a)_0%,transparent_100%)', null],
         'gradient, a circle without its centre' => ['gradient', 'radial-gradient(circle,var(--fl-c-a)_0%,transparent_100%)', null],
+        'gradient, stops in px' => ['gradient', 'radial-gradient(circle_at_50%_50%,var(--fl-c-a)_01.0px,transparent_1.00px)', 'radial-gradient(circle_at_50%_50%,var(--fl-c-a)_1px,transparent_1px)'],
+        'gradient, a stop in em' => ['gradient', 'linear-gradient(to_right,var(--fl-c-a)_1em,transparent_1em)', null],
         'gradient, conic' => ['gradient', 'conic-gradient(from_-90deg_at_50%_50%,var(--fl-c-a)_0%,var(--fl-c-a)_100%)', 'conic-gradient(from_-90deg_at_50%_50%,var(--fl-c-a)_0%,var(--fl-c-a)_100%)'],
         'gradient, one stop' => ['gradient', 'linear-gradient(90deg,var(--fl-c-a)_0%)', null],
         'gradient, a raw colour' => ['gradient', 'linear-gradient(90deg,#051b1d_0%,transparent_100%)', null],
@@ -686,10 +688,15 @@ describe('custom values (docs/figma/I3B-EXACT-VALUES.md)', function () {
         'missing class' => [['kind' => 'length'], [], 'missing keys [class]'],
         'unknown key' => [['kind' => 'length', 'class' => 'w-[{v}]', 'unit' => 'px'], [], 'unknown keys [unit]'],
         'no placeholder' => [['kind' => 'length', 'class' => 'w-[1px]'], [], 'registry.groups.width.custom.class'],
-        'two placeholders' => [['kind' => 'length', 'class' => 'w-[{v}]-[{v}]'], ['match' => null], 'registry.groups.width.custom.class'],
         'two tokens' => [['kind' => 'length', 'class' => 'w-[{v}] h-[{v}]'], ['match' => null], 'registry.groups.width.custom.class'],
         'a class the match rejects' => [['kind' => 'length', 'class' => 'max-w-[{v}]'], [], "match does not accept 'max-w-[1.5px]'"],
     ]);
+
+    it('fills every placeholder of a template that names the value twice, as a square tile names its width and height', function () {
+        $registry = fl_rbt_custom(['kind' => 'length', 'class' => 'w-[{v}_{v}]'], ['match' => null]);
+
+        expect($registry->classFor('width', '2.50px'))->toBe('w-[2.5px_2.5px]');
+    });
 
     it('refuses a custom value on a range group', function () {
         $error = fl_rbt_error(fn () => fl_rbt_build(['seen' => [

@@ -319,6 +319,7 @@ describe('an entry or preset background image', function () {
         'a repeat' => [['section' => ['style' => ['bgRepeat' => 'repeat']]]],
         'an auto size' => [['section' => ['style' => ['bgSize' => 'auto']]]],
         'an auto size on one breakpoint' => [['section' => ['style' => ['bgSize' => ['base' => 'cover', 'lg' => 'auto']]]]],
+        'a tile size' => [['section' => ['style' => ['bgSize' => ['base' => 'cover', 'md' => '40px']]]]],
         'no size, which is auto' => [['section' => ['style' => ['bgSize' => null]]]],
         'a holder that is no stacking context' => [['section' => ['style' => ['isolation' => null]]]],
         'a holder the layer cannot be placed in' => [['section' => ['style' => ['position' => ['base' => 'relative', 'md' => 'static']]]]],
