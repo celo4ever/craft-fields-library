@@ -454,6 +454,26 @@ return [
         'custom'      => ['kind' => 'length', 'class' => 'backdrop-blur-[{v}]'],
         'values'      => array_map(static fn (string $step): array => ['value' => $step, 'class' => "backdrop-blur-{$step}"], $blurSteps),
     ],
+    // A glass surface's saturation of what shows through it, beside its blur (Tailwind composes both into one
+    // backdrop-filter).
+    'backdropSaturate' => [
+        'label'       => 'Background saturation',
+        'section'     => 'effects',
+        'widget'      => 'pills',
+        'responsive'  => true,
+        'ranges'      => false,
+        'states'      => ['hover', 'itemHover', 'groupHover', 'styleHover', 'itemFocus', 'styleFocus', 'focusInside', 'active', 'activeTab', 'expanded', 'inExpanded', 'closed', 'starting', 'paused', 'inPaused', 'scrolled', 'scrollHidden', 'stuck', 'inStuck', 'ended', 'inEnded', 'current'],
+        'appearance'  => false,
+        'universal'   => false,
+        'boxModel'    => null,
+        'match'       => '^backdrop-saturate-(?:\d+|\[[^\]]+\])$',
+        'visibleWhen' => null,
+        'aliases'     => [],
+        'animates'    => ['backdrop-filter'],
+        'animatesIn'  => null,
+        'custom'      => ['kind' => 'percent', 'class' => 'backdrop-saturate-[{v}]'],
+        'values'      => array_map(static fn (string $step): array => ['value' => $step, 'class' => "backdrop-saturate-{$step}"], ['0', '50', '100', '150', '200']),
+    ],
     'fadeLeft' => $fade('l', 'Fade left edge'),
     'fadeRight' => $fade('r', 'Fade right edge'),
     // A Section divider's shape (docs/specs/DIVIDERS.md, controls\Shapes): a mask that cuts the element's background colour

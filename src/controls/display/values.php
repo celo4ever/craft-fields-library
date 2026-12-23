@@ -499,6 +499,7 @@ return [
     'opacity' => $labels(['0', '5', '10', '20', '25', '30', '40', '50', '60', '70', '75', '80', '90', '95', '100'], $percent),
     'blur' => $blur,
     'backdropBlur' => $blur,
+    'backdropSaturate' => $labels(['0', '50', '100', '150', '200'], $percent),
     'fadeLeft' => $fades,
     'fadeRight' => $fades,
     'scale' => $labels(['0', '50', '75', '90', '95', '97', '100', '105', '110', '125', '150'], $percent),

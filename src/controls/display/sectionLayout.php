@@ -29,7 +29,7 @@ return [
     ],
     'effects' => [
         'order' => [
-            'boxShadow', 'blur', 'backdropBlur', 'fadeLeft', 'fadeRight',
+            'boxShadow', 'blur', 'backdropBlur', 'backdropSaturate', 'fadeLeft', 'fadeRight',
             'animation', 'animationDuration', 'animationDirection',
             'svgFill', 'svgStroke', 'svgStrokeWidth',
         ],

@@ -379,6 +379,73 @@
                 "visibleWhen": null,
                 "widget": "pills"
             },
+            "backdropSaturate": {
+                "aliases": {},
+                "animates": [
+                    "backdrop-filter"
+                ],
+                "animatesIn": null,
+                "appearance": false,
+                "boxModel": null,
+                "custom": {
+                    "class": "backdrop-saturate-[{v}]",
+                    "kind": "percent"
+                },
+                "label": "Background saturation",
+                "match": "^backdrop-saturate-(?:\\d+|\\[[^\\]]+\\])$",
+                "ranges": false,
+                "responsive": true,
+                "section": "effects",
+                "states": [
+                    "hover",
+                    "itemHover",
+                    "groupHover",
+                    "styleHover",
+                    "itemFocus",
+                    "styleFocus",
+                    "focusInside",
+                    "active",
+                    "activeTab",
+                    "expanded",
+                    "inExpanded",
+                    "closed",
+                    "starting",
+                    "paused",
+                    "inPaused",
+                    "scrolled",
+                    "scrollHidden",
+                    "stuck",
+                    "inStuck",
+                    "ended",
+                    "inEnded",
+                    "current"
+                ],
+                "universal": false,
+                "values": [
+                    {
+                        "class": "backdrop-saturate-0",
+                        "value": "0"
+                    },
+                    {
+                        "class": "backdrop-saturate-50",
+                        "value": "50"
+                    },
+                    {
+                        "class": "backdrop-saturate-100",
+                        "value": "100"
+                    },
+                    {
+                        "class": "backdrop-saturate-150",
+                        "value": "150"
+                    },
+                    {
+                        "class": "backdrop-saturate-200",
+                        "value": "200"
+                    }
+                ],
+                "visibleWhen": null,
+                "widget": "pills"
+            },
             "bgColor": {
                 "aliases": {},
                 "animates": [
@@ -25152,7 +25219,7 @@
                 "widget": "pills"
             }
         },
-        "hash": "26b7466f96f90895498e63af1ffed91c1ec73a9b",
+        "hash": "c6e23a24fe7db4b7fba343f89347cccc53b86b21",
         "order": [
             "textStyle",
             "textSize",
@@ -25294,6 +25361,7 @@
             "opacity",
             "blur",
             "backdropBlur",
+            "backdropSaturate",
             "fadeLeft",
             "fadeRight",
             "shape",
@@ -25402,6 +25470,7 @@
                 "opacity",
                 "blur",
                 "backdropBlur",
+                "backdropSaturate",
                 "scale",
                 "rotate",
                 "translateX",
@@ -25473,6 +25542,7 @@
                 "opacity",
                 "blur",
                 "backdropBlur",
+                "backdropSaturate",
                 "scale",
                 "rotate",
                 "translateX",
@@ -25600,6 +25670,7 @@
                 "opacity",
                 "blur",
                 "backdropBlur",
+                "backdropSaturate",
                 "scale",
                 "rotate",
                 "translateX",
@@ -25790,6 +25861,7 @@
                 "opacity",
                 "blur",
                 "backdropBlur",
+                "backdropSaturate",
                 "scale",
                 "rotate",
                 "translateX",
@@ -25856,6 +25928,7 @@
                 "opacity",
                 "blur",
                 "backdropBlur",
+                "backdropSaturate",
                 "scale",
                 "rotate",
                 "translateX",
@@ -25956,6 +26029,7 @@
                 "opacity",
                 "blur",
                 "backdropBlur",
+                "backdropSaturate",
                 "scale",
                 "rotate",
                 "translateX",
@@ -26038,6 +26112,7 @@
                 "opacity",
                 "blur",
                 "backdropBlur",
+                "backdropSaturate",
                 "scale",
                 "rotate",
                 "translateX",
@@ -26138,6 +26213,7 @@
                 "opacity",
                 "blur",
                 "backdropBlur",
+                "backdropSaturate",
                 "scale",
                 "rotate",
                 "translateX",
@@ -26242,6 +26318,7 @@
                 "opacity",
                 "blur",
                 "backdropBlur",
+                "backdropSaturate",
                 "scale",
                 "rotate",
                 "translateX",
@@ -26333,6 +26410,7 @@
                 "opacity",
                 "blur",
                 "backdropBlur",
+                "backdropSaturate",
                 "scale",
                 "rotate",
                 "translateX",
@@ -26427,6 +26505,7 @@
                 "opacity",
                 "blur",
                 "backdropBlur",
+                "backdropSaturate",
                 "scale",
                 "rotate",
                 "translateX",
@@ -26521,6 +26600,7 @@
                 "opacity",
                 "blur",
                 "backdropBlur",
+                "backdropSaturate",
                 "scale",
                 "rotate",
                 "translateX",
@@ -26615,6 +26695,7 @@
                 "opacity",
                 "blur",
                 "backdropBlur",
+                "backdropSaturate",
                 "scale",
                 "rotate",
                 "translateX",
@@ -26709,6 +26790,7 @@
                 "opacity",
                 "blur",
                 "backdropBlur",
+                "backdropSaturate",
                 "scale",
                 "rotate",
                 "translateX",
@@ -26803,6 +26885,7 @@
                 "opacity",
                 "blur",
                 "backdropBlur",
+                "backdropSaturate",
                 "scale",
                 "rotate",
                 "translateX",
@@ -26927,6 +27010,7 @@
                 "opacity",
                 "blur",
                 "backdropBlur",
+                "backdropSaturate",
                 "scale",
                 "rotate",
                 "translateX",
@@ -27009,6 +27093,7 @@
                 "opacity",
                 "blur",
                 "backdropBlur",
+                "backdropSaturate",
                 "scale",
                 "rotate",
                 "translateX",
@@ -27101,6 +27186,7 @@
                 "opacity",
                 "blur",
                 "backdropBlur",
+                "backdropSaturate",
                 "scale",
                 "rotate",
                 "translateX",
@@ -27212,6 +27298,7 @@
                 "opacity",
                 "blur",
                 "backdropBlur",
+                "backdropSaturate",
                 "scale",
                 "rotate",
                 "translateX",
@@ -27324,6 +27411,7 @@
                 "opacity",
                 "blur",
                 "backdropBlur",
+                "backdropSaturate",
                 "scale",
                 "rotate",
                 "translateX",
@@ -27408,6 +27496,7 @@
                 "opacity",
                 "blur",
                 "backdropBlur",
+                "backdropSaturate",
                 "scale",
                 "rotate",
                 "translateX",
@@ -65234,6 +65323,51 @@
                 }
             },
             "expected": "backdrop-blur-3xl"
+        },
+        {
+            "name": "backdropSaturate=0@base",
+            "node": {
+                "style": {
+                    "backdropSaturate": "0"
+                }
+            },
+            "expected": "backdrop-saturate-0"
+        },
+        {
+            "name": "backdropSaturate=50@base",
+            "node": {
+                "style": {
+                    "backdropSaturate": "50"
+                }
+            },
+            "expected": "backdrop-saturate-50"
+        },
+        {
+            "name": "backdropSaturate=100@base",
+            "node": {
+                "style": {
+                    "backdropSaturate": "100"
+                }
+            },
+            "expected": "backdrop-saturate-100"
+        },
+        {
+            "name": "backdropSaturate=150@base",
+            "node": {
+                "style": {
+                    "backdropSaturate": "150"
+                }
+            },
+            "expected": "backdrop-saturate-150"
+        },
+        {
+            "name": "backdropSaturate=200@base",
+            "node": {
+                "style": {
+                    "backdropSaturate": "200"
+                }
+            },
+            "expected": "backdrop-saturate-200"
         },
         {
             "name": "fadeLeft=4@base",
@@ -116108,6 +116242,61 @@
                 }
             },
             "expected": "md:backdrop-blur-3xl"
+        },
+        {
+            "name": "backdropSaturate=0@md",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "md": "0"
+                    }
+                }
+            },
+            "expected": "md:backdrop-saturate-0"
+        },
+        {
+            "name": "backdropSaturate=50@md",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "md": "50"
+                    }
+                }
+            },
+            "expected": "md:backdrop-saturate-50"
+        },
+        {
+            "name": "backdropSaturate=100@md",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "md": "100"
+                    }
+                }
+            },
+            "expected": "md:backdrop-saturate-100"
+        },
+        {
+            "name": "backdropSaturate=150@md",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "md": "150"
+                    }
+                }
+            },
+            "expected": "md:backdrop-saturate-150"
+        },
+        {
+            "name": "backdropSaturate=200@md",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "md": "200"
+                    }
+                }
+            },
+            "expected": "md:backdrop-saturate-200"
         },
         {
             "name": "fadeLeft=4@md",
@@ -291846,6 +292035,1216 @@
             "expected": "aria-[current=true]:backdrop-blur-3xl"
         },
         {
+            "name": "backdropSaturate=0@hover",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "hover": "0"
+                    }
+                }
+            },
+            "expected": "hover:backdrop-saturate-0"
+        },
+        {
+            "name": "backdropSaturate=50@hover",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "hover": "50"
+                    }
+                }
+            },
+            "expected": "hover:backdrop-saturate-50"
+        },
+        {
+            "name": "backdropSaturate=100@hover",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "hover": "100"
+                    }
+                }
+            },
+            "expected": "hover:backdrop-saturate-100"
+        },
+        {
+            "name": "backdropSaturate=150@hover",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "hover": "150"
+                    }
+                }
+            },
+            "expected": "hover:backdrop-saturate-150"
+        },
+        {
+            "name": "backdropSaturate=200@hover",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "hover": "200"
+                    }
+                }
+            },
+            "expected": "hover:backdrop-saturate-200"
+        },
+        {
+            "name": "backdropSaturate=0@itemHover",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "itemHover": "0"
+                    }
+                }
+            },
+            "expected": "group-hover/item:backdrop-saturate-0"
+        },
+        {
+            "name": "backdropSaturate=50@itemHover",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "itemHover": "50"
+                    }
+                }
+            },
+            "expected": "group-hover/item:backdrop-saturate-50"
+        },
+        {
+            "name": "backdropSaturate=100@itemHover",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "itemHover": "100"
+                    }
+                }
+            },
+            "expected": "group-hover/item:backdrop-saturate-100"
+        },
+        {
+            "name": "backdropSaturate=150@itemHover",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "itemHover": "150"
+                    }
+                }
+            },
+            "expected": "group-hover/item:backdrop-saturate-150"
+        },
+        {
+            "name": "backdropSaturate=200@itemHover",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "itemHover": "200"
+                    }
+                }
+            },
+            "expected": "group-hover/item:backdrop-saturate-200"
+        },
+        {
+            "name": "backdropSaturate=0@groupHover",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "groupHover": "0"
+                    }
+                }
+            },
+            "expected": "group-hover/fl:backdrop-saturate-0"
+        },
+        {
+            "name": "backdropSaturate=50@groupHover",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "groupHover": "50"
+                    }
+                }
+            },
+            "expected": "group-hover/fl:backdrop-saturate-50"
+        },
+        {
+            "name": "backdropSaturate=100@groupHover",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "groupHover": "100"
+                    }
+                }
+            },
+            "expected": "group-hover/fl:backdrop-saturate-100"
+        },
+        {
+            "name": "backdropSaturate=150@groupHover",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "groupHover": "150"
+                    }
+                }
+            },
+            "expected": "group-hover/fl:backdrop-saturate-150"
+        },
+        {
+            "name": "backdropSaturate=200@groupHover",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "groupHover": "200"
+                    }
+                }
+            },
+            "expected": "group-hover/fl:backdrop-saturate-200"
+        },
+        {
+            "name": "backdropSaturate=0@styleHover",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "styleHover": "0"
+                    }
+                }
+            },
+            "expected": "group-hover/style:backdrop-saturate-0"
+        },
+        {
+            "name": "backdropSaturate=50@styleHover",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "styleHover": "50"
+                    }
+                }
+            },
+            "expected": "group-hover/style:backdrop-saturate-50"
+        },
+        {
+            "name": "backdropSaturate=100@styleHover",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "styleHover": "100"
+                    }
+                }
+            },
+            "expected": "group-hover/style:backdrop-saturate-100"
+        },
+        {
+            "name": "backdropSaturate=150@styleHover",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "styleHover": "150"
+                    }
+                }
+            },
+            "expected": "group-hover/style:backdrop-saturate-150"
+        },
+        {
+            "name": "backdropSaturate=200@styleHover",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "styleHover": "200"
+                    }
+                }
+            },
+            "expected": "group-hover/style:backdrop-saturate-200"
+        },
+        {
+            "name": "backdropSaturate=0@active",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "active": "0"
+                    }
+                }
+            },
+            "expected": "data-active:backdrop-saturate-0"
+        },
+        {
+            "name": "backdropSaturate=50@active",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "active": "50"
+                    }
+                }
+            },
+            "expected": "data-active:backdrop-saturate-50"
+        },
+        {
+            "name": "backdropSaturate=100@active",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "active": "100"
+                    }
+                }
+            },
+            "expected": "data-active:backdrop-saturate-100"
+        },
+        {
+            "name": "backdropSaturate=150@active",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "active": "150"
+                    }
+                }
+            },
+            "expected": "data-active:backdrop-saturate-150"
+        },
+        {
+            "name": "backdropSaturate=200@active",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "active": "200"
+                    }
+                }
+            },
+            "expected": "data-active:backdrop-saturate-200"
+        },
+        {
+            "name": "backdropSaturate=0@activeTab",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "activeTab": "0"
+                    }
+                }
+            },
+            "expected": "in-data-active:backdrop-saturate-0"
+        },
+        {
+            "name": "backdropSaturate=50@activeTab",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "activeTab": "50"
+                    }
+                }
+            },
+            "expected": "in-data-active:backdrop-saturate-50"
+        },
+        {
+            "name": "backdropSaturate=100@activeTab",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "activeTab": "100"
+                    }
+                }
+            },
+            "expected": "in-data-active:backdrop-saturate-100"
+        },
+        {
+            "name": "backdropSaturate=150@activeTab",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "activeTab": "150"
+                    }
+                }
+            },
+            "expected": "in-data-active:backdrop-saturate-150"
+        },
+        {
+            "name": "backdropSaturate=200@activeTab",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "activeTab": "200"
+                    }
+                }
+            },
+            "expected": "in-data-active:backdrop-saturate-200"
+        },
+        {
+            "name": "backdropSaturate=0@itemFocus",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "itemFocus": "0"
+                    }
+                }
+            },
+            "expected": "group-fl-focus-visible-within/item:backdrop-saturate-0"
+        },
+        {
+            "name": "backdropSaturate=50@itemFocus",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "itemFocus": "50"
+                    }
+                }
+            },
+            "expected": "group-fl-focus-visible-within/item:backdrop-saturate-50"
+        },
+        {
+            "name": "backdropSaturate=100@itemFocus",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "itemFocus": "100"
+                    }
+                }
+            },
+            "expected": "group-fl-focus-visible-within/item:backdrop-saturate-100"
+        },
+        {
+            "name": "backdropSaturate=150@itemFocus",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "itemFocus": "150"
+                    }
+                }
+            },
+            "expected": "group-fl-focus-visible-within/item:backdrop-saturate-150"
+        },
+        {
+            "name": "backdropSaturate=200@itemFocus",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "itemFocus": "200"
+                    }
+                }
+            },
+            "expected": "group-fl-focus-visible-within/item:backdrop-saturate-200"
+        },
+        {
+            "name": "backdropSaturate=0@styleFocus",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "styleFocus": "0"
+                    }
+                }
+            },
+            "expected": "group-focus-visible/style:backdrop-saturate-0"
+        },
+        {
+            "name": "backdropSaturate=50@styleFocus",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "styleFocus": "50"
+                    }
+                }
+            },
+            "expected": "group-focus-visible/style:backdrop-saturate-50"
+        },
+        {
+            "name": "backdropSaturate=100@styleFocus",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "styleFocus": "100"
+                    }
+                }
+            },
+            "expected": "group-focus-visible/style:backdrop-saturate-100"
+        },
+        {
+            "name": "backdropSaturate=150@styleFocus",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "styleFocus": "150"
+                    }
+                }
+            },
+            "expected": "group-focus-visible/style:backdrop-saturate-150"
+        },
+        {
+            "name": "backdropSaturate=200@styleFocus",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "styleFocus": "200"
+                    }
+                }
+            },
+            "expected": "group-focus-visible/style:backdrop-saturate-200"
+        },
+        {
+            "name": "backdropSaturate=0@focusInside",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "focusInside": "0"
+                    }
+                }
+            },
+            "expected": "has-focus-visible:backdrop-saturate-0"
+        },
+        {
+            "name": "backdropSaturate=50@focusInside",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "focusInside": "50"
+                    }
+                }
+            },
+            "expected": "has-focus-visible:backdrop-saturate-50"
+        },
+        {
+            "name": "backdropSaturate=100@focusInside",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "focusInside": "100"
+                    }
+                }
+            },
+            "expected": "has-focus-visible:backdrop-saturate-100"
+        },
+        {
+            "name": "backdropSaturate=150@focusInside",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "focusInside": "150"
+                    }
+                }
+            },
+            "expected": "has-focus-visible:backdrop-saturate-150"
+        },
+        {
+            "name": "backdropSaturate=200@focusInside",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "focusInside": "200"
+                    }
+                }
+            },
+            "expected": "has-focus-visible:backdrop-saturate-200"
+        },
+        {
+            "name": "backdropSaturate=0@expanded",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "expanded": "0"
+                    }
+                }
+            },
+            "expected": "aria-expanded:backdrop-saturate-0"
+        },
+        {
+            "name": "backdropSaturate=50@expanded",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "expanded": "50"
+                    }
+                }
+            },
+            "expected": "aria-expanded:backdrop-saturate-50"
+        },
+        {
+            "name": "backdropSaturate=100@expanded",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "expanded": "100"
+                    }
+                }
+            },
+            "expected": "aria-expanded:backdrop-saturate-100"
+        },
+        {
+            "name": "backdropSaturate=150@expanded",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "expanded": "150"
+                    }
+                }
+            },
+            "expected": "aria-expanded:backdrop-saturate-150"
+        },
+        {
+            "name": "backdropSaturate=200@expanded",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "expanded": "200"
+                    }
+                }
+            },
+            "expected": "aria-expanded:backdrop-saturate-200"
+        },
+        {
+            "name": "backdropSaturate=0@inExpanded",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "inExpanded": "0"
+                    }
+                }
+            },
+            "expected": "in-aria-expanded:backdrop-saturate-0"
+        },
+        {
+            "name": "backdropSaturate=50@inExpanded",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "inExpanded": "50"
+                    }
+                }
+            },
+            "expected": "in-aria-expanded:backdrop-saturate-50"
+        },
+        {
+            "name": "backdropSaturate=100@inExpanded",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "inExpanded": "100"
+                    }
+                }
+            },
+            "expected": "in-aria-expanded:backdrop-saturate-100"
+        },
+        {
+            "name": "backdropSaturate=150@inExpanded",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "inExpanded": "150"
+                    }
+                }
+            },
+            "expected": "in-aria-expanded:backdrop-saturate-150"
+        },
+        {
+            "name": "backdropSaturate=200@inExpanded",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "inExpanded": "200"
+                    }
+                }
+            },
+            "expected": "in-aria-expanded:backdrop-saturate-200"
+        },
+        {
+            "name": "backdropSaturate=0@closed",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "closed": "0"
+                    }
+                }
+            },
+            "expected": "not-data-fl-open:backdrop-saturate-0"
+        },
+        {
+            "name": "backdropSaturate=50@closed",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "closed": "50"
+                    }
+                }
+            },
+            "expected": "not-data-fl-open:backdrop-saturate-50"
+        },
+        {
+            "name": "backdropSaturate=100@closed",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "closed": "100"
+                    }
+                }
+            },
+            "expected": "not-data-fl-open:backdrop-saturate-100"
+        },
+        {
+            "name": "backdropSaturate=150@closed",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "closed": "150"
+                    }
+                }
+            },
+            "expected": "not-data-fl-open:backdrop-saturate-150"
+        },
+        {
+            "name": "backdropSaturate=200@closed",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "closed": "200"
+                    }
+                }
+            },
+            "expected": "not-data-fl-open:backdrop-saturate-200"
+        },
+        {
+            "name": "backdropSaturate=0@starting",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "starting": "0"
+                    }
+                }
+            },
+            "expected": "motion-safe:starting:backdrop-saturate-0"
+        },
+        {
+            "name": "backdropSaturate=50@starting",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "starting": "50"
+                    }
+                }
+            },
+            "expected": "motion-safe:starting:backdrop-saturate-50"
+        },
+        {
+            "name": "backdropSaturate=100@starting",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "starting": "100"
+                    }
+                }
+            },
+            "expected": "motion-safe:starting:backdrop-saturate-100"
+        },
+        {
+            "name": "backdropSaturate=150@starting",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "starting": "150"
+                    }
+                }
+            },
+            "expected": "motion-safe:starting:backdrop-saturate-150"
+        },
+        {
+            "name": "backdropSaturate=200@starting",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "starting": "200"
+                    }
+                }
+            },
+            "expected": "motion-safe:starting:backdrop-saturate-200"
+        },
+        {
+            "name": "backdropSaturate=0@paused",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "paused": "0"
+                    }
+                }
+            },
+            "expected": "data-fl-paused:backdrop-saturate-0"
+        },
+        {
+            "name": "backdropSaturate=50@paused",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "paused": "50"
+                    }
+                }
+            },
+            "expected": "data-fl-paused:backdrop-saturate-50"
+        },
+        {
+            "name": "backdropSaturate=100@paused",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "paused": "100"
+                    }
+                }
+            },
+            "expected": "data-fl-paused:backdrop-saturate-100"
+        },
+        {
+            "name": "backdropSaturate=150@paused",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "paused": "150"
+                    }
+                }
+            },
+            "expected": "data-fl-paused:backdrop-saturate-150"
+        },
+        {
+            "name": "backdropSaturate=200@paused",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "paused": "200"
+                    }
+                }
+            },
+            "expected": "data-fl-paused:backdrop-saturate-200"
+        },
+        {
+            "name": "backdropSaturate=0@inPaused",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "inPaused": "0"
+                    }
+                }
+            },
+            "expected": "in-data-fl-paused:backdrop-saturate-0"
+        },
+        {
+            "name": "backdropSaturate=50@inPaused",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "inPaused": "50"
+                    }
+                }
+            },
+            "expected": "in-data-fl-paused:backdrop-saturate-50"
+        },
+        {
+            "name": "backdropSaturate=100@inPaused",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "inPaused": "100"
+                    }
+                }
+            },
+            "expected": "in-data-fl-paused:backdrop-saturate-100"
+        },
+        {
+            "name": "backdropSaturate=150@inPaused",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "inPaused": "150"
+                    }
+                }
+            },
+            "expected": "in-data-fl-paused:backdrop-saturate-150"
+        },
+        {
+            "name": "backdropSaturate=200@inPaused",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "inPaused": "200"
+                    }
+                }
+            },
+            "expected": "in-data-fl-paused:backdrop-saturate-200"
+        },
+        {
+            "name": "backdropSaturate=0@scrolled",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "scrolled": "0"
+                    }
+                }
+            },
+            "expected": "data-fl-scrolled:backdrop-saturate-0"
+        },
+        {
+            "name": "backdropSaturate=50@scrolled",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "scrolled": "50"
+                    }
+                }
+            },
+            "expected": "data-fl-scrolled:backdrop-saturate-50"
+        },
+        {
+            "name": "backdropSaturate=100@scrolled",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "scrolled": "100"
+                    }
+                }
+            },
+            "expected": "data-fl-scrolled:backdrop-saturate-100"
+        },
+        {
+            "name": "backdropSaturate=150@scrolled",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "scrolled": "150"
+                    }
+                }
+            },
+            "expected": "data-fl-scrolled:backdrop-saturate-150"
+        },
+        {
+            "name": "backdropSaturate=200@scrolled",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "scrolled": "200"
+                    }
+                }
+            },
+            "expected": "data-fl-scrolled:backdrop-saturate-200"
+        },
+        {
+            "name": "backdropSaturate=0@scrollHidden",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "scrollHidden": "0"
+                    }
+                }
+            },
+            "expected": "data-fl-scroll-hidden:backdrop-saturate-0"
+        },
+        {
+            "name": "backdropSaturate=50@scrollHidden",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "scrollHidden": "50"
+                    }
+                }
+            },
+            "expected": "data-fl-scroll-hidden:backdrop-saturate-50"
+        },
+        {
+            "name": "backdropSaturate=100@scrollHidden",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "scrollHidden": "100"
+                    }
+                }
+            },
+            "expected": "data-fl-scroll-hidden:backdrop-saturate-100"
+        },
+        {
+            "name": "backdropSaturate=150@scrollHidden",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "scrollHidden": "150"
+                    }
+                }
+            },
+            "expected": "data-fl-scroll-hidden:backdrop-saturate-150"
+        },
+        {
+            "name": "backdropSaturate=200@scrollHidden",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "scrollHidden": "200"
+                    }
+                }
+            },
+            "expected": "data-fl-scroll-hidden:backdrop-saturate-200"
+        },
+        {
+            "name": "backdropSaturate=0@stuck",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "stuck": "0"
+                    }
+                }
+            },
+            "expected": "data-fl-stuck:backdrop-saturate-0"
+        },
+        {
+            "name": "backdropSaturate=50@stuck",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "stuck": "50"
+                    }
+                }
+            },
+            "expected": "data-fl-stuck:backdrop-saturate-50"
+        },
+        {
+            "name": "backdropSaturate=100@stuck",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "stuck": "100"
+                    }
+                }
+            },
+            "expected": "data-fl-stuck:backdrop-saturate-100"
+        },
+        {
+            "name": "backdropSaturate=150@stuck",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "stuck": "150"
+                    }
+                }
+            },
+            "expected": "data-fl-stuck:backdrop-saturate-150"
+        },
+        {
+            "name": "backdropSaturate=200@stuck",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "stuck": "200"
+                    }
+                }
+            },
+            "expected": "data-fl-stuck:backdrop-saturate-200"
+        },
+        {
+            "name": "backdropSaturate=0@inStuck",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "inStuck": "0"
+                    }
+                }
+            },
+            "expected": "in-data-fl-stuck:backdrop-saturate-0"
+        },
+        {
+            "name": "backdropSaturate=50@inStuck",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "inStuck": "50"
+                    }
+                }
+            },
+            "expected": "in-data-fl-stuck:backdrop-saturate-50"
+        },
+        {
+            "name": "backdropSaturate=100@inStuck",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "inStuck": "100"
+                    }
+                }
+            },
+            "expected": "in-data-fl-stuck:backdrop-saturate-100"
+        },
+        {
+            "name": "backdropSaturate=150@inStuck",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "inStuck": "150"
+                    }
+                }
+            },
+            "expected": "in-data-fl-stuck:backdrop-saturate-150"
+        },
+        {
+            "name": "backdropSaturate=200@inStuck",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "inStuck": "200"
+                    }
+                }
+            },
+            "expected": "in-data-fl-stuck:backdrop-saturate-200"
+        },
+        {
+            "name": "backdropSaturate=0@ended",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "ended": "0"
+                    }
+                }
+            },
+            "expected": "data-fl-ended:backdrop-saturate-0"
+        },
+        {
+            "name": "backdropSaturate=50@ended",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "ended": "50"
+                    }
+                }
+            },
+            "expected": "data-fl-ended:backdrop-saturate-50"
+        },
+        {
+            "name": "backdropSaturate=100@ended",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "ended": "100"
+                    }
+                }
+            },
+            "expected": "data-fl-ended:backdrop-saturate-100"
+        },
+        {
+            "name": "backdropSaturate=150@ended",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "ended": "150"
+                    }
+                }
+            },
+            "expected": "data-fl-ended:backdrop-saturate-150"
+        },
+        {
+            "name": "backdropSaturate=200@ended",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "ended": "200"
+                    }
+                }
+            },
+            "expected": "data-fl-ended:backdrop-saturate-200"
+        },
+        {
+            "name": "backdropSaturate=0@inEnded",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "inEnded": "0"
+                    }
+                }
+            },
+            "expected": "in-data-fl-ended:backdrop-saturate-0"
+        },
+        {
+            "name": "backdropSaturate=50@inEnded",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "inEnded": "50"
+                    }
+                }
+            },
+            "expected": "in-data-fl-ended:backdrop-saturate-50"
+        },
+        {
+            "name": "backdropSaturate=100@inEnded",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "inEnded": "100"
+                    }
+                }
+            },
+            "expected": "in-data-fl-ended:backdrop-saturate-100"
+        },
+        {
+            "name": "backdropSaturate=150@inEnded",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "inEnded": "150"
+                    }
+                }
+            },
+            "expected": "in-data-fl-ended:backdrop-saturate-150"
+        },
+        {
+            "name": "backdropSaturate=200@inEnded",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "inEnded": "200"
+                    }
+                }
+            },
+            "expected": "in-data-fl-ended:backdrop-saturate-200"
+        },
+        {
+            "name": "backdropSaturate=0@current",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "current": "0"
+                    }
+                }
+            },
+            "expected": "aria-[current=true]:backdrop-saturate-0"
+        },
+        {
+            "name": "backdropSaturate=50@current",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "current": "50"
+                    }
+                }
+            },
+            "expected": "aria-[current=true]:backdrop-saturate-50"
+        },
+        {
+            "name": "backdropSaturate=100@current",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "current": "100"
+                    }
+                }
+            },
+            "expected": "aria-[current=true]:backdrop-saturate-100"
+        },
+        {
+            "name": "backdropSaturate=150@current",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "current": "150"
+                    }
+                }
+            },
+            "expected": "aria-[current=true]:backdrop-saturate-150"
+        },
+        {
+            "name": "backdropSaturate=200@current",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "current": "200"
+                    }
+                }
+            },
+            "expected": "aria-[current=true]:backdrop-saturate-200"
+        },
+        {
             "name": "scale=0@hover",
             "node": {
                 "style": {
@@ -342402,6 +343801,17 @@
             "expected": "md:hover:backdrop-blur-none"
         },
         {
+            "name": "backdropSaturate=0@md:hover",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "md:hover": "0"
+                    }
+                }
+            },
+            "expected": "md:hover:backdrop-saturate-0"
+        },
+        {
             "name": "translateX=-full@md:hover",
             "node": {
                 "style": {
@@ -348270,6 +349680,288 @@
             "expected": "backdrop-blur-[547.5px]"
         },
         {
+            "name": "custom: backdropSaturate=15%@base",
+            "node": {
+                "style": {
+                    "backdropSaturate": "15%"
+                }
+            },
+            "expected": "backdrop-saturate-[15%]"
+        },
+        {
+            "name": "custom: backdropSaturate=15%@md",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "md": "15%"
+                    }
+                }
+            },
+            "expected": "md:backdrop-saturate-[15%]"
+        },
+        {
+            "name": "custom: backdropSaturate=15%@hover",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "hover": "15%"
+                    }
+                }
+            },
+            "expected": "hover:backdrop-saturate-[15%]"
+        },
+        {
+            "name": "custom: backdropSaturate=15%@itemHover",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "itemHover": "15%"
+                    }
+                }
+            },
+            "expected": "group-hover/item:backdrop-saturate-[15%]"
+        },
+        {
+            "name": "custom: backdropSaturate=15%@groupHover",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "groupHover": "15%"
+                    }
+                }
+            },
+            "expected": "group-hover/fl:backdrop-saturate-[15%]"
+        },
+        {
+            "name": "custom: backdropSaturate=15%@styleHover",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "styleHover": "15%"
+                    }
+                }
+            },
+            "expected": "group-hover/style:backdrop-saturate-[15%]"
+        },
+        {
+            "name": "custom: backdropSaturate=15%@active",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "active": "15%"
+                    }
+                }
+            },
+            "expected": "data-active:backdrop-saturate-[15%]"
+        },
+        {
+            "name": "custom: backdropSaturate=15%@activeTab",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "activeTab": "15%"
+                    }
+                }
+            },
+            "expected": "in-data-active:backdrop-saturate-[15%]"
+        },
+        {
+            "name": "custom: backdropSaturate=15%@itemFocus",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "itemFocus": "15%"
+                    }
+                }
+            },
+            "expected": "group-fl-focus-visible-within/item:backdrop-saturate-[15%]"
+        },
+        {
+            "name": "custom: backdropSaturate=15%@styleFocus",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "styleFocus": "15%"
+                    }
+                }
+            },
+            "expected": "group-focus-visible/style:backdrop-saturate-[15%]"
+        },
+        {
+            "name": "custom: backdropSaturate=15%@focusInside",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "focusInside": "15%"
+                    }
+                }
+            },
+            "expected": "has-focus-visible:backdrop-saturate-[15%]"
+        },
+        {
+            "name": "custom: backdropSaturate=15%@expanded",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "expanded": "15%"
+                    }
+                }
+            },
+            "expected": "aria-expanded:backdrop-saturate-[15%]"
+        },
+        {
+            "name": "custom: backdropSaturate=15%@inExpanded",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "inExpanded": "15%"
+                    }
+                }
+            },
+            "expected": "in-aria-expanded:backdrop-saturate-[15%]"
+        },
+        {
+            "name": "custom: backdropSaturate=15%@closed",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "closed": "15%"
+                    }
+                }
+            },
+            "expected": "not-data-fl-open:backdrop-saturate-[15%]"
+        },
+        {
+            "name": "custom: backdropSaturate=15%@starting",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "starting": "15%"
+                    }
+                }
+            },
+            "expected": "motion-safe:starting:backdrop-saturate-[15%]"
+        },
+        {
+            "name": "custom: backdropSaturate=15%@paused",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "paused": "15%"
+                    }
+                }
+            },
+            "expected": "data-fl-paused:backdrop-saturate-[15%]"
+        },
+        {
+            "name": "custom: backdropSaturate=15%@inPaused",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "inPaused": "15%"
+                    }
+                }
+            },
+            "expected": "in-data-fl-paused:backdrop-saturate-[15%]"
+        },
+        {
+            "name": "custom: backdropSaturate=15%@scrolled",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "scrolled": "15%"
+                    }
+                }
+            },
+            "expected": "data-fl-scrolled:backdrop-saturate-[15%]"
+        },
+        {
+            "name": "custom: backdropSaturate=15%@scrollHidden",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "scrollHidden": "15%"
+                    }
+                }
+            },
+            "expected": "data-fl-scroll-hidden:backdrop-saturate-[15%]"
+        },
+        {
+            "name": "custom: backdropSaturate=15%@stuck",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "stuck": "15%"
+                    }
+                }
+            },
+            "expected": "data-fl-stuck:backdrop-saturate-[15%]"
+        },
+        {
+            "name": "custom: backdropSaturate=15%@inStuck",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "inStuck": "15%"
+                    }
+                }
+            },
+            "expected": "in-data-fl-stuck:backdrop-saturate-[15%]"
+        },
+        {
+            "name": "custom: backdropSaturate=15%@ended",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "ended": "15%"
+                    }
+                }
+            },
+            "expected": "data-fl-ended:backdrop-saturate-[15%]"
+        },
+        {
+            "name": "custom: backdropSaturate=15%@inEnded",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "inEnded": "15%"
+                    }
+                }
+            },
+            "expected": "in-data-fl-ended:backdrop-saturate-[15%]"
+        },
+        {
+            "name": "custom: backdropSaturate=15%@current",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "current": "15%"
+                    }
+                }
+            },
+            "expected": "aria-[current=true]:backdrop-saturate-[15%]"
+        },
+        {
+            "name": "custom: backdropSaturate=15%@md:hover",
+            "node": {
+                "style": {
+                    "backdropSaturate": {
+                        "md:hover": "15%"
+                    }
+                }
+            },
+            "expected": "md:hover:backdrop-saturate-[15%]"
+        },
+        {
+            "name": "custom: backdropSaturate=072.20% compiles as its canonical form",
+            "node": {
+                "style": {
+                    "backdropSaturate": "072.20%"
+                }
+            },
+            "expected": "backdrop-saturate-[72.2%]"
+        },
+        {
             "name": "custom: fadeLeft=547px@base",
             "node": {
                 "style": {
@@ -351937,6 +353629,48 @@
             },
             "expected": null,
             "errorPath": "style.backdropBlur.base"
+        },
+        {
+            "name": "custom: backdropSaturate stores the canonical form",
+            "input": {
+                "backdropSaturate": {
+                    "md": "0.0%",
+                    "base": "072.20%"
+                }
+            },
+            "expected": {
+                "backdropSaturate": {
+                    "base": "72.2%",
+                    "md": "0%"
+                }
+            }
+        },
+        {
+            "name": "custom: backdropSaturate=0.0% stores 0%",
+            "input": {
+                "backdropSaturate": "0.0%"
+            },
+            "expected": {
+                "backdropSaturate": "0%"
+            }
+        },
+        {
+            "name": "error: malformed custom value for backdropSaturate",
+            "input": {
+                "backdropSaturate": "15"
+            },
+            "expected": null,
+            "errorPath": "style.backdropSaturate"
+        },
+        {
+            "name": "error: malformed custom value for backdropSaturate under base",
+            "input": {
+                "backdropSaturate": {
+                    "base": "15"
+                }
+            },
+            "expected": null,
+            "errorPath": "style.backdropSaturate.base"
         },
         {
             "name": "custom: fadeLeft stores the canonical form",

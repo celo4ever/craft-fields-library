@@ -1585,7 +1585,7 @@ final class Registry
                 }
                 $read['advanced'] = true;
             }
-            $expected = $group['custom'] === null ? null : DisplayBuilder::customInput($group['custom']['kind']);
+            $expected = $group['custom'] === null ? null : DisplayBuilder::customInput((string) $name, $group['custom']['kind']);
             $given = $entry['custom'] ?? null;
             if (($given === null) !== ($expected === null) || ($given !== null && self::canonicalJson($given) !== self::canonicalJson($expected))) {
                 self::fail("{$at}.custom", $expected === null ? 'must be absent: the group takes no custom value' : 'must be ' . self::canonicalJson($expected) . ', the input of its custom kind');

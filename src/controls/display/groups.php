@@ -116,6 +116,7 @@ return [
     'flexBasis' => ['widget' => 'sized'],
     'overflow' => ['help' => 'Hidden clips the content to the box, like “Clip content” in Figma.'],
     'backdropBlur' => ['help' => 'Blurs what is behind a translucent background (glass effect).'],
+    'backdropSaturate' => ['help' => 'Saturates what shows through a translucent background, beside its blur. 100% leaves it as it is.'],
     'fadeLeft' => ['help' => 'Fades the content out toward the left edge over this width, over any background.'],
     'fadeRight' => ['help' => 'Fades the content out toward the right edge over this width, over any background.'],
     'bgSize' => ['requiresBg' => true],

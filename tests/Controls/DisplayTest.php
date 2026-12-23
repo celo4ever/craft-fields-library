@@ -18,7 +18,7 @@ use celo4ever\fieldslibrary\controls\TokenSets;
 // the state shipped; With a background video, a block's room for its video's pause control, since that state shipped;
 // a motion played With the scroll, its timing shown only on a clock, a Section's Color from the Section before and a
 // carousel viewport's Cursor label, since 1.13.0): building with or without display gives it.
-const FL_DT_HASH = '26b7466f96f90895498e63af1ffed91c1ec73a9b';
+const FL_DT_HASH = 'c6e23a24fe7db4b7fba343f89347cccc53b86b21';
 
 // Pre:  none
 // Post: returns the plugin root
@@ -281,6 +281,8 @@ describe('breakpoints and groups', function () {
             ->and($inputs['opacity'])->toBe(['kind' => 'percent', 'unit' => '%', 'step' => 1, 'min' => 0, 'max' => 100])
             ->and($inputs['blur'])->toBe($length)
             ->and($inputs['backdropBlur'])->toBe($length)
+            // A saturation goes past 100 %: only an opacity, which CSS clamps there, stops at it.
+            ->and($inputs['backdropSaturate'])->toBe(['kind' => 'percent', 'unit' => '%', 'step' => 1, 'min' => 0])
             ->and($inputs['transitionDuration'])->toBe(['kind' => 'ms', 'unit' => 'ms', 'step' => 1, 'min' => 0])
             ->and($inputs['fadeLeft'])->toBe($length)
             ->and($inputs['fadeRight'])->toBe($length)
@@ -292,7 +294,7 @@ describe('breakpoints and groups', function () {
             ->and($inputs['motionDuration'])->toBe(['kind' => 'ms', 'unit' => 'ms', 'step' => 1, 'min' => 0])
             ->and($inputs['motionDelay'])->toBe(['kind' => 'ms', 'unit' => 'ms', 'step' => 1, 'min' => 0])
             ->and($inputs['transitionDelay'])->toBe(['kind' => 'ms', 'unit' => 'ms', 'step' => 1, 'min' => 0])
-            ->and(count($inputs))->toBe(68);
+            ->and(count($inputs))->toBe(69);
     });
 
     it('encodes the v1 border-in-Button rule as section overrides (E21)', function () {
