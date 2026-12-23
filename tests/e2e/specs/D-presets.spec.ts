@@ -7,9 +7,8 @@ import { siteRoot } from '../site';
 // D (P4-CONTRACTS §2 API3/API5/§7.4, §7.1–7.5): read-only checks of the presets API additions, the presets
 // listing pages, the editor header slots and the PresetField picker. Nothing here saves or writes.
 //
-// The listing pages are reached through their action URLs (admin/actions/fields-library/presets-cp/…) until
-// the orchestrator merges PresetsCpController::cpUrlRules(); after that, set FL_E2E_PRETTY=1 to use
-// admin/fields-library/presets[/<component>].
+// The listing pages are opened at the routes the CP links to, admin/fields-library/presets[/<component>]
+// (PresetsCpController::cpUrlRules()).
 
 const API = '/admin/fields-library/api';
 const HERO_SPLIT = 'de2cb205-d3a0-4dca-8ebd-d0872887cdf7';
@@ -21,7 +20,6 @@ const SITE_FACTS = join(siteRoot, 'storage/e2e-fixture-site.json');
 const SAMPLE_ASSET_ID = existsSync(SITE_FACTS)
   ? String(JSON.parse(readFileSync(SITE_FACTS, 'utf8')).sampleAssetId)
   : (process.env.FL_E2E_ASSET_ID ?? '1208');
-const pretty = process.env.FL_E2E_PRETTY === '1';
 const shots = process.env.FL_E2E_SHOTS ?? null;
 
 /**
@@ -39,10 +37,7 @@ async function shot(page: Page, name: string): Promise<void> {
  * @post Returns the URL of the presets index, or of component's grid.
  */
 function listingUrl(component?: string): string {
-  if (pretty) {
-    return component === undefined ? '/admin/fields-library/presets' : `/admin/fields-library/presets/${component}`;
-  }
-  return component === undefined ? '/admin/actions/fields-library/presets-cp/index' : `/admin/actions/fields-library/presets-cp/component?component=${component}`;
+  return component === undefined ? '/admin/fields-library/presets' : `/admin/fields-library/presets/${component}`;
 }
 
 /**
@@ -215,7 +210,7 @@ test.describe('presets listing pages', () => {
   });
 
   test('the create form page renders without writing', async ({ page }) => {
-    await page.goto(pretty ? '/admin/fields-library/presets/footer/new?variant=form' : '/admin/actions/fields-library/presets-cp/new?component=footer&variant=form');
+    await page.goto('/admin/fields-library/presets/footer/new?variant=form');
     await expect(page.locator('form[data-fl-preset-new] input[name="handle"]')).toHaveValue('new-with-form-preset');
     await expect(page.locator('form[data-fl-preset-new] select[name="variant"]')).toHaveValue('form');
   });

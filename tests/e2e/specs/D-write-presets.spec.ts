@@ -5,12 +5,11 @@ import { expect, test, type Page } from '../test';
 // so the orchestrator runs them between `tests/e2e/scripts/db.sh snapshot` and `restore`. The review steps
 // need the reviews table (created by the plugin's Install migration).
 //
-// The listing pages are reached through their action URLs until PresetsCpController::cpUrlRules() is merged;
-// set FL_E2E_PRETTY=1 afterwards to use admin/fields-library/presets/<component>.
+// The grids are opened at the routes the CP links to, admin/fields-library/presets/<component>
+// (PresetsCpController::cpUrlRules()).
 
 test.describe.configure({ mode: 'serial' });
 
-const pretty = process.env.FL_E2E_PRETTY === '1';
 const API = '/admin/fields-library/api';
 const STAMP = Date.now().toString(36);
 const HANDLE = `e2e-hero-${STAMP}`;
@@ -20,7 +19,7 @@ const HANDLE = `e2e-hero-${STAMP}`;
  * @post Returns the URL of component's preset grid.
  */
 function gridUrl(component: string): string {
-  return pretty ? `/admin/fields-library/presets/${component}` : `/admin/actions/fields-library/presets-cp/component?component=${component}`;
+  return `/admin/fields-library/presets/${component}`;
 }
 
 /**
