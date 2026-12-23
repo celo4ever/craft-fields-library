@@ -75,7 +75,7 @@ export const RENDER_EVENT = 'fl:render';
  *  plugin's own variants (resources/css/variants.css), which the site's CSS declares and this build never reads, are
  *  declared here with the same selector and the mark: Item focus's `group-fl-focus-visible-within/item:` follows the
  *  item the bridge forces, and Another item hovered's `fl-sibling-hover:` the items it marks, every copy of the item but
- *  the one it stands for the pointed. */
+ *  the second, which stands for the one pointed at. */
 export const FORCE_ATTRS: Readonly<Record<Exclude<ForceKind, RuntimeForceKind | 'mediaFocus'> | 'starting', string>> = Object.freeze({
   hover: 'data-fl-force-hover',
   focus: 'data-fl-force-focus',

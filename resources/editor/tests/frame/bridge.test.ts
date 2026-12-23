@@ -8,6 +8,8 @@ import { patchedClass } from '../../src/frame/classes';
 import { labelSpot, spacingBands } from '../../src/frame/overlay';
 import { OVERLAY_ATTR, isTopLevel, nodeElements, scopeOf, topLevelRoots } from '../../src/frame/hooks';
 import { stampParent } from '../../src/protocol/messages';
+import { findNode } from '../../src/core/manifest';
+import { manifest, shippedPresets } from '../core/support';
 import { CP_ORIGIN, classTokens, dispatchFromParent, fakeParent, loadBody, render, sendFromParent, setRect, startBridge } from './support';
 import { init } from '../../../runtime/index.js';
 
@@ -765,8 +767,11 @@ describe('Another item hovered', () => {
     const css = (await compile(`@tailwind utilities;\n${FORCE_CSS}`)).build([DIM]);
     expect(ruleOf(css)).toBe(`.fl-sibling-hover\\:opacity-60:is(:has( > .fl-sibling-hover\\:opacity-60:hover) > :not(:hover), [${FORCE_ATTRS.siblingHover}])`);
 
-    const { parent } = boot('faqs-accordion');
-    const items = [...document.querySelectorAll('[data-fl-node="item"]')];
+    const { parent } = boot('entries-blog');
+    const uid = document.querySelector('[data-fl-component="entries"]')?.getAttribute('data-fl-preset');
+    const preset = shippedPresets.find((shippedPreset) => shippedPreset.uid === uid);
+    expect(preset && findNode(manifest('entries'), preset.variant, 'item')?.item).toBe(true);
+    const items = [...document.querySelectorAll('[data-fl-component="entries"] [data-fl-node="item"]')];
     expect(items.length).toBeGreaterThan(2);
     sendFromParent(parent, { type: 'force', nodeId: 'item', kind: 'siblingHover' });
     expect(items.map((item) => item.hasAttribute(FORCE_ATTRS.siblingHover))).toEqual(items.map((_item, index) => index !== 1));

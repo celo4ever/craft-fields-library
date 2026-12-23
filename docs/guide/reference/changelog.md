@@ -13,7 +13,7 @@ Nothing needs to run after updating.
 - **Background saturation, beside Background blur.** Under **Effects**, a glass surface can make what shows through it more vivid, such as 140 %. An exact percentage now goes past 100 % wherever CSS allows it: only **Opacity** stops there.
 - **Scale takes an exact percentage**, such as 101.8 % for a slight hover zoom, beside its steps. A picture that zooms still loads at its zoomed width, so it stays sharp.
 - **A background repeats in tiles of an exact size**, for a texture such as a grid of dots or lines. **Image size** takes an exact size in px, which repeats the background in squares of that size, and a gradient's stops take a position in px, so a 1px dot or line keeps its hard edge. **Image size**, **Image position** and **Image repeat** now show on an element whose background is a gradient.
-- **A radial glow centred on a point.** A gradient written into a preset may be a circle at a point, such as `radial-gradient(circle_at_92%_8%,var(--fl-c-primary-500)_0%,transparent_60%)`, which reaches the box's farthest corner at any width. Until now a radial gradient needed its two radii, so a round glow stayed round at one width only.
+- **A radial glow centred on a point.** A gradient written into a preset by hand may be a circle at a point, such as `radial-gradient(circle_at_92%_8%,var(--fl-primary-500)_0%,transparent_60%)`, which reaches the box's farthest corner at any width. Until now a radial gradient needed its two radii, so a round glow stayed round at one width only.
 
 ## 1.14.2 — 2026-12-23
 
