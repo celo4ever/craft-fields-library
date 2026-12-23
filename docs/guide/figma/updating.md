@@ -57,7 +57,7 @@ If the plan finds a problem this time, nothing is rebuilt, exactly as on the fir
   skip      home-hero          default                      26b7a719-2cb5-44b6-bbe2-c32fe23c4bae  (modified since it was installed)
   ```
 
-- **A part the new design adds reaches a preset you edited.** If the design gains a layer, a badge or a video's pause button, say, the build lists it as a new part. Then `presets/install` gives that part its look from the new design in each preset you edited before the import, and leaves everything you set as it was. A part you've already styled, or that you left without a look after it came, stays as you have it:
+- **A part a new import adds reaches a preset you edited.** If the design gains a layer, a badge or a video's pause button, say, or a newer version of the importer draws a part under one of its elements, such as the pause button of a frame's background video, the build lists it as a new part. Then `presets/install` gives that part its look from the new design in each preset you edited before the import, and leaves everything you set as it was. A part you've already styled, or that you left without a look after it came, stays as you have it:
 
   ```text
   complete  home-hero          default                      26b7a719-2cb5-44b6-bbe2-c32fe23c4bae  (new since it was saved: badge)
