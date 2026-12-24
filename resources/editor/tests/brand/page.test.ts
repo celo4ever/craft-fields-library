@@ -719,6 +719,26 @@ describe('Motion tab (docs/specs/MOTION.md, MOTION-SYSTEM.md §8)', () => {
     expect((server.requests.at(-1)?.body?.brand as BrandModel | undefined)?.timing).toMatchObject({ base: 250, easeOut: 'cubic-bezier(0.22, 1, 0.36, 1)' });
   });
 
+  it('opens Values or Preset motions by itself when the save refuses a timing token or a motion inside it', async () => {
+    const { el } = await page();
+    await openMotion(el);
+    const head = (name: string): string | null | undefined => el.querySelector(`[data-fold="${name}"] .fl-brand-fold__head`)?.getAttribute('aria-expanded');
+    expect([head('motion-values'), head('preset-motions')]).toEqual(['false', 'false']);
+
+    await type(el.querySelector('#fl-brand-timing-base'), '250');
+    server.queue([400, { ok: false, errors: [{ path: 'brand.timing.base', code: 'invalid_value', message: 'A duration is 0–5000 ms.' }] }]);
+    (el.querySelector('[data-action="save"]') as HTMLButtonElement).click();
+    await flushPromises();
+    expect([head('motion-values'), head('preset-motions')]).toEqual(['true', 'false']);
+
+    await type(el.querySelector('#fl-brand-timing-base'), '260');
+    server.queue([400, { ok: false, errors: [{ path: 'brand.motions.0.name', code: 'invalid_value', message: 'Name the motion.' }] }]);
+    (el.querySelector('[data-action="save"]') as HTMLButtonElement).click();
+    await flushPromises();
+    expect(head('preset-motions')).toBe('true');
+    expect(el.querySelector('[data-fold="preset-motions"] [data-fold-errors]')?.textContent).toBe('1 error');
+  });
+
   /** The stage's mock, once its frame has loaded and the camera wrote it. */
   async function mock(el: HTMLElement): Promise<Document> {
     const frame = el.querySelector('[data-motion-frame]') as HTMLIFrameElement;
