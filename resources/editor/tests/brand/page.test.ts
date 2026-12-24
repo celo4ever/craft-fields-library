@@ -839,6 +839,7 @@ describe('Motion tab (docs/specs/MOTION.md, MOTION-SYSTEM.md §8)', () => {
     expect(doc.querySelector('[data-mock-headline]')?.textContent).toBe('Move unhurried');
     expect(doc.getElementById('fl-brand-live')?.textContent, 'the Brand\'s values').toContain('--fl-ground-page-ink-strong');
     expect(doc.getElementById('fl-mock-system')?.textContent, 'every choice on Auto writes nothing').toBe('');
+    expect(el.querySelector('.fl-motion-stage__swatches'), 'and draws with no colour').toBeNull();
 
     chip(el, 'titleEntrance', 'chars').click();
     chip(el, 'scrollIndicator', 'bar').click();
@@ -847,7 +848,11 @@ describe('Motion tab (docs/specs/MOTION.md, MOTION-SYSTEM.md §8)', () => {
     expect(doc.querySelectorAll('[data-mock-headline] .fl-sys-c').length).toBe('Moveunhurried'.length);
     expect(doc.querySelector('[data-fl-scroll-progress] .fl-sys-progress-fill')).not.toBeNull();
     expect(el.querySelector('[data-motion-formula]')?.textContent).toContain('Headline: Letter by letter · Indicator: Bar');
-    expect([...el.querySelectorAll('[data-motion-swatch]')].map((s) => s.textContent?.trim())).toEqual(['Ink ink-strong', 'Paper white', 'Surface ink-surface', 'Tint ink-accent', 'Rule ink-muted/25']);
+    expect([...el.querySelectorAll('[data-motion-swatch]')].map((s) => s.textContent?.trim()), 'only the colours a choice draws with').toEqual(['Tint ink-accent']);
+    chip(el, 'navHover', 'invert').click();
+    chip(el, 'scrollIndicator', 'rail').click();
+    await flushPromises();
+    expect([...el.querySelectorAll('[data-motion-swatch]')].map((s) => s.textContent?.trim())).toEqual(['Ink ink-strong', 'Paper white', 'Rule ink-muted/25']);
   });
 
   it('edits the values, which make the rhythm Custom, and gives a group\'s back', async () => {

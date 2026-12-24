@@ -264,7 +264,7 @@ header's first four link labels, the first current), the headline (the Home's fi
 the ratio bar, three figures, a showcase picture, three rows, three cards, a quote and a footer. The iframe gets the
 draft's `motionSystemCss()` and the Brand's fonts and colours (`liveFrame.ts`), and its nodes carry the role classes and
 hooks the site's would. Overlays: the indicator, the viewfinder (four 9px corners, 1.5px, 0.55 opacity). A bottom strip
-lists the resolved choices and the five colour picks.
+lists the resolved choices and the colour picks a chosen option draws with (`motionColourUses()`), wrapping.
 
 - **The camera** (`zone`: overview, nav, title, progress, scroll, rows, frame, viewport): parts not in focus go to
   opacity 0.22 over 320ms; the viewfinder moves to the part (6px around it) over 420ms; the viewport scrolls to it. No
