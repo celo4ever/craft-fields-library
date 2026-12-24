@@ -11,10 +11,11 @@ import type { BrandApi } from './api';
 import { fontFaces, fontLoads } from './css';
 import { measureFallbacks } from './fontMetrics';
 import { LIBRARY_MOTIONS } from './motions';
+import { AUTO, RHYTHMS, motionBase } from './motionSystem';
 import { pendingUrls } from './liveFrame';
 import { BASE_STOP, LIBRARY_GROUPS, PRINCIPAL_FONT, RESERVED_COLORS, SECONDARY_FONT, fontOf, groundParts, groundValue, groupOf, groupSlug, slugify, uniqueSlug } from './model';
 import { STOP_NAMES, colorScale, normalizeHex } from './scale';
-import type { BrandAsset, BrandData, BrandFile, BrandFont, BrandMark, BrandModel, BrandMotion, BrandTab, ColorGroup, GroundInk, GroundTone, MarkSpecimen, BrandTiming, Provenance, TimingToken } from './types';
+import type { BrandAsset, BrandData, BrandFile, BrandFont, BrandMark, BrandModel, BrandMotion, BrandTab, ColorGroup, GroundInk, GroundTone, MarkSpecimen, BrandTiming, MotionChoice, MotionValue, Provenance, TimingToken } from './types';
 import type { ApiMessage } from '../types/api';
 import { ErrorCode } from '../types/api';
 
@@ -54,6 +55,25 @@ export function sortedJson(value: unknown): string {
  */
 function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
+}
+
+/**
+ * @pre brand is a Brand model the server sent.
+ * @post Returns a deep copy of it whose motionValues is an object: PHP sends an empty map as [], which would never
+ *       compare equal to the {} an edit leaves once its last value is reset, keeping the page dirty.
+ */
+function received(brand: BrandModel): BrandModel {
+  const copy = clone(brand);
+  copy.motionValues = { ...copy.motionValues };
+  return copy;
+}
+
+/**
+ * @pre none.
+ * @post Returns a new map of values without keys.
+ */
+function withoutValues(values: BrandModel['motionValues'], keys: ReadonlyArray<MotionValue>): BrandModel['motionValues'] {
+  return Object.fromEntries(Object.entries(values).filter(([key]) => !keys.includes(key as MotionValue)));
 }
 
 /** A Brand file chosen to load and previewed by the server. */
@@ -164,8 +184,8 @@ export const useBrandStore = defineStore('fl-brand', () => {
    *       text marks are its marks, and no file is pending.
    */
   function load(data: BrandData): void {
-    saved.value = clone(data.brand);
-    draft.value = clone(data.brand);
+    saved.value = received(data.brand);
+    draft.value = received(data.brand);
     version.value = data.version;
     canEdit.value = data.canEdit;
     mayLink.value = data.mayLink ?? false;
@@ -480,6 +500,46 @@ export const useBrandStore = defineStore('fl-brand', () => {
   }
 
   /**
+   * @pre init() ran; option is 'auto' or one of key's options (motionSystem.ts CHOICES).
+   * @post The choice holds option. A rhythm drops the rhythm values set over the one before (MOTION-SYSTEM.md §2.2);
+   *       a view transition other than auto turns the page transition on, or off for instant, as the server saves it.
+   */
+  function setMotionChoice(key: MotionChoice, option: string): void {
+    edit((d) => {
+      d.motionSystem = { ...d.motionSystem, [key]: option };
+      if (key === 'rhythm') {
+        d.motionValues = withoutValues(d.motionValues, Object.keys(RHYTHMS.soft) as MotionValue[]);
+      }
+      if (key === 'viewTransition' && option !== AUTO) {
+        d.pageTransition = option !== 'instant';
+      }
+    });
+  }
+
+  /**
+   * @pre init() ran; value has key's kind (motionSystem.ts VALUES); the server refuses one out of range when the Brand
+   *       is saved.
+   * @post motionValues holds value for key, or no longer holds key when value is what the rhythm gives (MOTION-SYSTEM.md
+   *       §2: a value is stored only when it differs).
+   */
+  function setMotionValue(key: MotionValue, value: number | string): void {
+    edit((d) => {
+      const rest = withoutValues(d.motionValues, [key]);
+      d.motionValues = value === motionBase(d)[key] ? rest : { ...rest, [key]: value };
+    });
+  }
+
+  /**
+   * @pre init() ran.
+   * @post motionValues no longer holds any of keys: each takes the rhythm's value again.
+   */
+  function resetMotionValues(keys: ReadonlyArray<MotionValue>): void {
+    edit((d) => {
+      d.motionValues = withoutValues(d.motionValues, keys);
+    });
+  }
+
+  /**
    * @pre init() ran; motions are motions without slugs (a new one, or those pasted CSS declares).
    * @post Each is appended to the Brand's own motions, named apart from the others by a number when its name is taken;
    *       its slug is made when the Brand is saved.
@@ -711,7 +771,7 @@ export const useBrandStore = defineStore('fl-brand', () => {
       if (draft.value === null || sortedJson(draft.value) === sentText) {
         load(data);
       } else {
-        saved.value = clone(data.brand);
+        saved.value = received(data.brand);
         version.value = data.version;
         assets.value = { ...assets.value, ...(data.assets ?? {}) };
         marks.value = { ...(data.marks ?? {}) };
@@ -921,6 +981,9 @@ export const useBrandStore = defineStore('fl-brand', () => {
     removeMotion,
     setTiming,
     setPageTransition,
+    setMotionChoice,
+    setMotionValue,
+    resetMotionValues,
     recalculate,
     setSecondaryFont,
     applyLetterSpacing,

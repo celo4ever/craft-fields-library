@@ -255,6 +255,71 @@ describe('save', () => {
   });
 });
 
+describe('motion system (docs/specs/MOTION-SYSTEM.md)', () => {
+  it('holds the server\'s empty values as an object, so setting one and resetting it leaves nothing to save', () => {
+    const brand = store();
+    expect(brand.draft?.motionValues).toEqual({});
+    brand.setMotionValue('navMs', 450);
+    expect([brand.draft?.motionValues, brand.dirty]).toEqual([{ navMs: 450 }, true]);
+    brand.resetMotionValues(['navMs']);
+    expect([brand.draft?.motionValues, brand.dirty]).toEqual([{}, false]);
+  });
+
+  it('stores a value only while it differs from what the rhythm gives', () => {
+    const brand = store();
+    brand.setMotionChoice('rhythm', 'quiet');
+    brand.setMotionValue('navMs', 380);
+    brand.setMotionValue('dimOpacity', 0.3);
+    brand.setMotionValue('ink', 'ink-body');
+    expect(brand.draft?.motionValues).toEqual({ dimOpacity: 0.3, ink: 'ink-body' });
+    brand.setMotionValue('dimOpacity', 0.42);
+    expect(brand.draft?.motionValues).toEqual({ ink: 'ink-body' });
+  });
+
+  it('drops the rhythm values set over the rhythm when another is picked, and keeps the others', () => {
+    const brand = store();
+    brand.setMotionValue('enterMs', 700);
+    brand.setMotionValue('ease', 'ease-out');
+    brand.setMotionValue('lineThickness', 3);
+    brand.setMotionChoice('rhythm', 'crisp');
+    expect(brand.draft?.motionSystem.rhythm).toBe('crisp');
+    expect(brand.draft?.motionValues).toEqual({ lineThickness: 3 });
+  });
+
+  it('sets a choice without touching the others, and keeps the page transition in step with a chosen view transition', () => {
+    const brand = store();
+    const before = { ...brand.draft!.motionSystem };
+    brand.setMotionChoice('navHover', 'dot');
+    expect(brand.draft?.motionSystem).toEqual({ ...before, navHover: 'dot' });
+
+    brand.setMotionChoice('viewTransition', 'slide');
+    expect(brand.draft?.pageTransition).toBe(true);
+    brand.setMotionChoice('viewTransition', 'instant');
+    expect(brand.draft?.pageTransition).toBe(false);
+    brand.setPageTransition(true);
+    brand.setMotionChoice('viewTransition', 'auto');
+    expect([brand.draft?.motionSystem.viewTransition, brand.draft?.pageTransition]).toEqual(['auto', true]);
+  });
+
+  it('removes only the values named', () => {
+    const brand = store();
+    brand.setMotionValue('dotSize', 6);
+    brand.setMotionValue('dotOffset', 8);
+    brand.setMotionValue('railWidth', 4);
+    brand.resetMotionValues(['dotSize', 'dotOffset']);
+    expect(brand.draft?.motionValues).toEqual({ railWidth: 4 });
+  });
+
+  it('sends the choices and values with the Brand', async () => {
+    const brand = store();
+    brand.setMotionChoice('titleEntrance', 'words');
+    brand.setMotionValue('wordOffset', 0.5);
+    await brand.save();
+    const sent = server.requests.at(-1)?.body?.brand as BrandModel | undefined;
+    expect([sent?.motionSystem.titleEntrance, sent?.motionValues]).toEqual(['words', { wordOffset: 0.5 }]);
+  });
+});
+
 describe('read-only', () => {
   it('ignores every edit and never posts', async () => {
     const brand = store(false);
@@ -264,6 +329,9 @@ describe('read-only', () => {
     brand.applyLetterSpacing(0.1);
     brand.recalculate();
     brand.pickFontFile('principal', { id: 1, label: 'x', url: null });
+    brand.setMotionChoice('rhythm', 'soft');
+    brand.setMotionValue('navMs', 450);
+    brand.resetMotionValues(['navMs']);
     await brand.save();
     expect(brand.dirty).toBe(false);
     expect(brand.pendingFiles).toEqual({});
