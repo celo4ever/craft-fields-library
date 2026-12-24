@@ -126,7 +126,8 @@
                     "flexDirection": "column",
                     "alignItems": "center",
                     "gap": "xs",
-                    "visibility": "hidden"
+                    "visibility": "hidden",
+                    "entranceRole": "block"
                 }
             },
             "heading.chip": {

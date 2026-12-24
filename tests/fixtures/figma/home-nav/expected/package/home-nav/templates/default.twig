@@ -10,7 +10,7 @@
 <nav {{ fl.attrs(c, 'section', {'data-fl-nav': true, 'data-fl-nav-scrolled-after': o.scrolledAfter, 'data-fl-nav-hide-after': o.hideAfter}) }}>
 	{% if c.visible('container') %}
 		<div {{ fl.attrs(c, 'container') }}>
-			{% if c.visible('logo') and p.logo is not empty %}<{{ c.tag('logo') }} {{ fl.attrs(c, 'logo') }}>{{ fl.inline(p.logo) }}</{{ c.tag('logo') }}>{% endif %}
+			{% if c.visible('logo') and p.logo is not empty %}<{{ c.tag('logo') }} {{ fl.attrs(c, 'logo') }}>{{ fl.inlineIn(p.logo, c, 'logo') }}</{{ c.tag('logo') }}>{% endif %}
 			{% if c.visible('links') %}
 				<div {{ fl.attrs(c, 'links') }}>
 					{% if c.visible('textLink') %}

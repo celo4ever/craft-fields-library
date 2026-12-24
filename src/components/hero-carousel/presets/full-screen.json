@@ -328,7 +328,8 @@
                     },
                     "textColor": "white",
                     "marginBottom": "md",
-                    "textBalance": "balance"
+                    "textBalance": "balance",
+                    "entranceRole": "headline"
                 }
             },
             "heading.subtitle": {

@@ -111,7 +111,8 @@
                     "imageHeight": "full",
                     "position": "relative",
                     "objectFit": "cover",
-                    "objectPosition": "center"
+                    "objectPosition": "center",
+                    "entranceRole": "media"
                 }
             },
             "image.video": {

@@ -31,7 +31,8 @@
                     "containerDisplay": "flex",
                     "flexDirection": "column",
                     "alignItems": "center",
-                    "gap": "xs"
+                    "gap": "xs",
+                    "entranceRole": "block"
                 }
             },
             "heading.chip": {
@@ -205,7 +206,8 @@
                     "aspectRatio": "4/3",
                     "position": "relative",
                     "borderRadius": "lg",
-                    "objectFit": "cover"
+                    "objectFit": "cover",
+                    "entranceRole": "media"
                 }
             },
             "media.video": {

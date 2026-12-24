@@ -10,8 +10,8 @@
 		<div {{ fl.attrs(c, 'container') }}>
 			{% if c.visible('headingRow') %}
 				<div {{ fl.attrs(c, 'headingRow') }}>
-					{% if c.visible('heading') and p.heading is not empty %}<{{ c.tag('heading') }} {{ fl.attrs(c, 'heading') }}>{{ p.heading|nl2br }}</{{ c.tag('heading') }}>{% endif %}
-					{% if c.visible('subtitle') and p.subtitle is not empty %}<{{ c.tag('subtitle') }} {{ fl.attrs(c, 'subtitle') }}>{{ p.subtitle|nl2br }}</{{ c.tag('subtitle') }}>{% endif %}
+					{% if c.visible('heading') and p.heading is not empty %}<{{ c.tag('heading') }} {{ fl.attrs(c, 'heading') }}>{{ fl.inlineIn(p.heading|nl2br, c, 'heading') }}</{{ c.tag('heading') }}>{% endif %}
+					{% if c.visible('subtitle') and p.subtitle is not empty %}<{{ c.tag('subtitle') }} {{ fl.attrs(c, 'subtitle') }}>{{ fl.inlineIn(p.subtitle|nl2br, c, 'subtitle') }}</{{ c.tag('subtitle') }}>{% endif %}
 				</div>
 			{% endif %}
 			{% if c.visible('demoPanel') %}
@@ -28,8 +28,8 @@
 					{% if c.visible('article') %}
 						{% for item in p.articles2 %}
 							<div {{ fl.attrs(c, 'article') }}>
-								{% if c.visible('title') and item.title is not empty %}<{{ c.tag('title') }} {{ fl.attrs(c, 'title') }}>{{ item.title|nl2br }}</{{ c.tag('title') }}>{% endif %}
-								{% if c.visible('paragraph') and item.paragraph is not empty %}<{{ c.tag('paragraph') }} {{ fl.attrs(c, 'paragraph') }}>{{ item.paragraph|nl2br }}</{{ c.tag('paragraph') }}>{% endif %}
+								{% if c.visible('title') and item.title is not empty %}<{{ c.tag('title') }} {{ fl.attrs(c, 'title') }}>{{ fl.inlineIn(item.title|nl2br, c, 'title') }}</{{ c.tag('title') }}>{% endif %}
+								{% if c.visible('paragraph') and item.paragraph is not empty %}<{{ c.tag('paragraph') }} {{ fl.attrs(c, 'paragraph') }}>{{ fl.inlineIn(item.paragraph|nl2br, c, 'paragraph') }}</{{ c.tag('paragraph') }}>{% endif %}
 							</div>
 						{% endfor %}
 					{% endif %}

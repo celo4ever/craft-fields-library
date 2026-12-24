@@ -8,8 +8,8 @@
 <footer {{ fl.attrs(c, 'section') }}>
 	{% if c.visible('container') %}
 		<div {{ fl.attrs(c, 'container') }}>
-			{% if c.visible('logo') and p.logo is not empty %}<{{ c.tag('logo') }} {{ fl.attrs(c, 'logo') }}>{{ fl.inline(p.logo) }}</{{ c.tag('logo') }}>{% endif %}
-			{% if c.visible('tagline') and p.tagline is not empty %}<{{ c.tag('tagline') }} {{ fl.attrs(c, 'tagline') }}>{{ p.tagline|nl2br }}</{{ c.tag('tagline') }}>{% endif %}
+			{% if c.visible('logo') and p.logo is not empty %}<{{ c.tag('logo') }} {{ fl.attrs(c, 'logo') }}>{{ fl.inlineIn(p.logo, c, 'logo') }}</{{ c.tag('logo') }}>{% endif %}
+			{% if c.visible('tagline') and p.tagline is not empty %}<{{ c.tag('tagline') }} {{ fl.attrs(c, 'tagline') }}>{{ fl.inlineIn(p.tagline|nl2br, c, 'tagline') }}</{{ c.tag('tagline') }}>{% endif %}
 			{% if c.visible('backToTop') and p.backToTop %}{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'backToTop', link: p.backToTop} only %}{% endif %}
 		</div>
 	{% endif %}

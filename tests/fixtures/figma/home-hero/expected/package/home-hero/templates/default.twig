@@ -10,8 +10,8 @@
 		<div {{ fl.attrs(c, 'container') }}>
 			{% if c.visible('content') %}
 				<div {{ fl.attrs(c, 'content') }}>
-					{% if c.visible('heading') and p.heading is not empty %}<{{ c.tag('heading') }} {{ fl.attrs(c, 'heading') }}>{{ fl.inline(p.heading) }}</{{ c.tag('heading') }}>{% endif %}
-					{% if c.visible('paragraph') and p.paragraph is not empty %}<{{ c.tag('paragraph') }} {{ fl.attrs(c, 'paragraph') }}>{{ p.paragraph|nl2br }}</{{ c.tag('paragraph') }}>{% endif %}
+					{% if c.visible('heading') and p.heading is not empty %}<{{ c.tag('heading') }} {{ fl.attrs(c, 'heading') }}>{{ fl.inlineIn(p.heading, c, 'heading') }}</{{ c.tag('heading') }}>{% endif %}
+					{% if c.visible('paragraph') and p.paragraph is not empty %}<{{ c.tag('paragraph') }} {{ fl.attrs(c, 'paragraph') }}>{{ fl.inlineIn(p.paragraph|nl2br, c, 'paragraph') }}</{{ c.tag('paragraph') }}>{% endif %}
 					{% if c.visible('links') %}
 						<div {{ fl.attrs(c, 'links') }}>
 							{% if c.visible('primaryCta') and p.primaryCta %}{% include '_fl/_fragments/button.twig' with {c: c, p: p, t: t, fl: fl, meta: meta, id: 'primaryCta', link: p.primaryCta} only %}{% endif %}

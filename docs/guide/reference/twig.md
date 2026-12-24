@@ -242,6 +242,16 @@ Anything else, such as a list or a quote, is kept as it is, and an empty value p
 > [!WARNING]
 > `fl.inline` prints what you pass it as HTML, a plain string included. Pass it a rich text field's value, such as a component's title, or a string you wrote yourself, never text a visitor typed: escape that first with Twig's `e` filter.
 
+### `fl.inlineIn(richText, c, node)`
+
+The `fl.inlineIn` function prints a text as `fl.inline` does, inside the element it gives the node `node`. When that node plays the headline in its preset (Motion › Enters as › Headline) and the Brand's Headline entrance is Letter by letter or Word by word, it splits the text for that entrance: each letter or word in its own element, hidden from assistive technology beside a copy of the whole text, so a screen reader reads the heading as one phrase. Use it for a heading of your own that a preset can make the page's headline:
+
+```twig
+<h1 {{ fl.attrs(c, 'title') }}>{{ fl.inlineIn(p.title, c, 'title') }}</h1>
+```
+
+In any other node, or while the Brand leaves the Headline entrance on Auto, it prints exactly what `fl.inline` prints. The warning above applies to it too.
+
 ### `fl.pricingTable(plans)`
 
 The `fl.pricingTable` function turns a Pricing block's plans into the rows of a comparison table, `{plans, groups}`. You need it only when you wrap or eject the Comparison template of Pricing:

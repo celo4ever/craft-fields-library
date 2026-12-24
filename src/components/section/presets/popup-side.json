@@ -185,7 +185,8 @@
                     "containerDisplay": "flex",
                     "flexDirection": "column",
                     "alignItems": "left",
-                    "gap": "xs"
+                    "gap": "xs",
+                    "entranceRole": "block"
                 }
             },
             "heading.chip": {

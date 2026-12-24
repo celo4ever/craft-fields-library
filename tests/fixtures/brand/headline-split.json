@@ -1,0 +1,74 @@
+{
+    "cases": [
+        {
+            "html": "Move unhurried",
+            "mode": "chars",
+            "split": "<span class=\"fl-sys-split\" aria-hidden=\"true\"><span class=\"fl-sys-w\"><span class=\"fl-sys-c\" style=\"--fl-sys-i:0\">M</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:1\">o</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:2\">v</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:3\">e</span></span> <span class=\"fl-sys-w\"><span class=\"fl-sys-c\" style=\"--fl-sys-i:4\">u</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:5\">n</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:6\">h</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:7\">u</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:8\">r</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:9\">r</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:10\">i</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:11\">e</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:12\">d</span></span></span><span class=\"fl-sys-sr\">Move unhurried</span>"
+        },
+        {
+            "html": "Move unhurried",
+            "mode": "words",
+            "split": "<span class=\"fl-sys-split\" aria-hidden=\"true\"><span class=\"fl-sys-w\" style=\"--fl-sys-i:0\">Move</span> <span class=\"fl-sys-w\" style=\"--fl-sys-i:1\">unhurried</span></span><span class=\"fl-sys-sr\">Move unhurried</span>"
+        },
+        {
+            "html": "Move <em class=\"fl-mark-x\">un</em>hurried<br>now",
+            "mode": "chars",
+            "split": "<span class=\"fl-sys-split\" aria-hidden=\"true\"><span class=\"fl-sys-w\"><span class=\"fl-sys-c\" style=\"--fl-sys-i:0\">M</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:1\">o</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:2\">v</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:3\">e</span></span> <em class=\"fl-mark-x\"><span class=\"fl-sys-w\"><span class=\"fl-sys-c\" style=\"--fl-sys-i:4\">u</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:5\">n</span></span></em><span class=\"fl-sys-w\"><span class=\"fl-sys-c\" style=\"--fl-sys-i:6\">h</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:7\">u</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:8\">r</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:9\">r</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:10\">i</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:11\">e</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:12\">d</span></span><br><span class=\"fl-sys-w\"><span class=\"fl-sys-c\" style=\"--fl-sys-i:13\">n</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:14\">o</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:15\">w</span></span></span><span class=\"fl-sys-sr\">Move <em class=\"fl-mark-x\">un</em>hurried<br>now</span>"
+        },
+        {
+            "html": "Move <em class=\"fl-mark-x\">un</em>hurried<br>now",
+            "mode": "words",
+            "split": "<span class=\"fl-sys-split\" aria-hidden=\"true\"><span class=\"fl-sys-w\" style=\"--fl-sys-i:0\">Move</span> <em class=\"fl-mark-x\"><span class=\"fl-sys-w\" style=\"--fl-sys-i:1\">un</span></em><span class=\"fl-sys-w\" style=\"--fl-sys-i:2\">hurried</span><br><span class=\"fl-sys-w\" style=\"--fl-sys-i:3\">now</span></span><span class=\"fl-sys-sr\">Move <em class=\"fl-mark-x\">un</em>hurried<br>now</span>"
+        },
+        {
+            "html": "A&amp;B 👩‍💻",
+            "mode": "chars",
+            "split": "<span class=\"fl-sys-split\" aria-hidden=\"true\"><span class=\"fl-sys-w\"><span class=\"fl-sys-c\" style=\"--fl-sys-i:0\">A</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:1\">&amp;</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:2\">B</span></span> <span class=\"fl-sys-w\"><span class=\"fl-sys-c\" style=\"--fl-sys-i:3\">👩‍💻</span></span></span><span class=\"fl-sys-sr\">A&amp;B 👩‍💻</span>"
+        },
+        {
+            "html": "A&amp;B 👩‍💻",
+            "mode": "words",
+            "split": "<span class=\"fl-sys-split\" aria-hidden=\"true\"><span class=\"fl-sys-w\" style=\"--fl-sys-i:0\">A&amp;B</span> <span class=\"fl-sys-w\" style=\"--fl-sys-i:1\">👩‍💻</span></span><span class=\"fl-sys-sr\">A&amp;B 👩‍💻</span>"
+        },
+        {
+            "html": "Stays  calm",
+            "mode": "chars",
+            "split": "<span class=\"fl-sys-split\" aria-hidden=\"true\"><span class=\"fl-sys-w\"><span class=\"fl-sys-c\" style=\"--fl-sys-i:0\">S</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:1\">t</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:2\">a</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:3\">y</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:4\">s</span></span> <span class=\"fl-sys-w\"><span class=\"fl-sys-c\" style=\"--fl-sys-i:5\">c</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:6\">a</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:7\">l</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:8\">m</span></span></span><span class=\"fl-sys-sr\">Stays  calm</span>"
+        },
+        {
+            "html": "Stays  calm",
+            "mode": "words",
+            "split": "<span class=\"fl-sys-split\" aria-hidden=\"true\"><span class=\"fl-sys-w\" style=\"--fl-sys-i:0\">Stays</span> <span class=\"fl-sys-w\" style=\"--fl-sys-i:1\">calm</span></span><span class=\"fl-sys-sr\">Stays  calm</span>"
+        },
+        {
+            "html": "<br>",
+            "mode": "chars",
+            "split": "<br>"
+        },
+        {
+            "html": "<br>",
+            "mode": "words",
+            "split": "<br>"
+        },
+        {
+            "html": "Run&nbsp;10&nbsp;km",
+            "mode": "chars",
+            "split": "<span class=\"fl-sys-split\" aria-hidden=\"true\"><span class=\"fl-sys-w\"><span class=\"fl-sys-c\" style=\"--fl-sys-i:0\">R</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:1\">u</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:2\">n</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:3\"> </span><span class=\"fl-sys-c\" style=\"--fl-sys-i:4\">1</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:5\">0</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:6\"> </span><span class=\"fl-sys-c\" style=\"--fl-sys-i:7\">k</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:8\">m</span></span></span><span class=\"fl-sys-sr\">Run&nbsp;10&nbsp;km</span>"
+        },
+        {
+            "html": "Run&nbsp;10&nbsp;km",
+            "mode": "words",
+            "split": "<span class=\"fl-sys-split\" aria-hidden=\"true\"><span class=\"fl-sys-w\" style=\"--fl-sys-i:0\">Run 10 km</span></span><span class=\"fl-sys-sr\">Run&nbsp;10&nbsp;km</span>"
+        },
+        {
+            "html": "Don't \"stop\"\n<strong>now</strong>",
+            "mode": "chars",
+            "split": "<span class=\"fl-sys-split\" aria-hidden=\"true\"><span class=\"fl-sys-w\"><span class=\"fl-sys-c\" style=\"--fl-sys-i:0\">D</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:1\">o</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:2\">n</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:3\">&apos;</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:4\">t</span></span> <span class=\"fl-sys-w\"><span class=\"fl-sys-c\" style=\"--fl-sys-i:5\">&quot;</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:6\">s</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:7\">t</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:8\">o</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:9\">p</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:10\">&quot;</span></span> <strong><span class=\"fl-sys-w\"><span class=\"fl-sys-c\" style=\"--fl-sys-i:11\">n</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:12\">o</span><span class=\"fl-sys-c\" style=\"--fl-sys-i:13\">w</span></span></strong></span><span class=\"fl-sys-sr\">Don't \"stop\"\n<strong>now</strong></span>"
+        },
+        {
+            "html": "Don't \"stop\"\n<strong>now</strong>",
+            "mode": "words",
+            "split": "<span class=\"fl-sys-split\" aria-hidden=\"true\"><span class=\"fl-sys-w\" style=\"--fl-sys-i:0\">Don&apos;t</span> <span class=\"fl-sys-w\" style=\"--fl-sys-i:1\">&quot;stop&quot;</span> <strong><span class=\"fl-sys-w\" style=\"--fl-sys-i:2\">now</span></strong></span><span class=\"fl-sys-sr\">Don't \"stop\"\n<strong>now</strong></span>"
+        }
+    ]
+}

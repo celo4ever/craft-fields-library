@@ -120,10 +120,21 @@ A preset says which of its nodes play which part of the system, with two groups 
 
 Neither is responsive or takes a state. `NodeClasses::role($node)` returns `{entrance, hover}` (each a value or null).
 
-**Shipped presets** set them: `headline` on the heading title of every Hero and Hero carousel preset; `media` on every
-module's image node outside the first block's (the rule below drops it there); `block` on each Section's heading wrapper
-and on card roots; `item` on every node the manifest marks `item`; `nav-link` on the nav's desktop links (`link`,
-`dropdown`, `dropdownHeaderLink`). A site's own presets and imports take them in the preset editor, or a site migration.
+**Shipped presets** set them, each where its manifest has the node:
+
+| Role | Nodes |
+|---|---|
+| `headline` | `heading.title` of Hero and Hero carousel |
+| `media` | `image` of Hero, Content, Feature, Entries and CTA; Entries' `featuredImage`; `media` of Tabs and Timeline |
+| `block` | each Section's heading wrapper, `heading` (Brands, Carousel, Columns, Countdown, Entries, FAQs, Feature, Form, Pricing, Section, Tabs, Testimonials, Timeline, TOC); the CTA's `card`; Timeline's `card` |
+| `item` | Entries' and Feature's `item`, Pricing's `card` and `featuredCard`, Timeline's `event`, TOC's `item` |
+| `nav-link` | the nav's desktop links: `link`, `dropdown`, `dropdownHeaderLink` |
+
+Not given one: a carousel's slides (Carousel, Hero carousel, Testimonials' cards), which enter sideways under the
+carousel's own motion; logos, icons and avatars, which are not pictures; the rich text's and the buttons' repeated
+nodes, which the manifest marks `item` but are not a list's items; the mobile menu's links, which its own motion opens.
+No shipped node takes both an entrance and the `item` role: both write `transition`, and the later rule (the reveal's)
+would replace the list's. A site's own presets and imports take roles in the preset editor, or a site migration.
 
 **The page's first block** (`RenderEngine::withoutEntrances()`) keeps `headline` — its entrance is CSS that plays at first
 paint and its LCP is measured (§10) — and drops `media` and `block`, so the first picture is never held back.
@@ -135,8 +146,9 @@ paint and its LCP is measured (§10) — and drops `media` and `block`, so the f
   hook, HOOKS.md §19), so `motion.js` marks it `data-fl-in-view`; `scrub` writes no hook (a view timeline drives it).
 - `nav-link` with `navHover` `roll`: `fl.attrs()` adds `fx-text-swap`, the marker for which `fx.js` already builds its
   two text layers (HOOKS.md's text-swap); the system's CSS styles them, not the hover effect's classes.
-- A link to the current page takes `aria-current="page"` (the link fragment), for `dot`, `underline`, `centerline` and
-  `invert`, which draw on `[aria-current]` as on `:hover`.
+- A menu link to the page being viewed takes `aria-current="page"` from the runtime (§7.4), for `dot`, `underline`,
+  `centerline` and `invert`, which draw on `[aria-current]` as on `:hover`. Not from the server: a site may cache its
+  header once for every page, and a mark written into it would name the wrong page.
 
 ## 5. The CSS
 
@@ -221,10 +233,11 @@ reduced motion never has it. It re-reads it when that preference changes.
 - Off under `prefers-reduced-motion: reduce`, watched live.
 - Any scroll it did not make (an anchor, find-in-page, the keyboard, a script) ends the glide and re-reads the position.
 
-### 7.4 The menu's current Section
+### 7.4 The menu's current page and Section
 `toc.js`'s current-Section observer moves to `resources/runtime/current-section.js`, which both use. For a
 `.fl-role-nav-link` whose link is `#<id>` or `<this page>#<id>`, it sets `aria-current="true"` on the link to the Section
-in view and removes it from the others.
+in view and removes it from the others. A `.fl-role-nav-link` whose link is this page itself (same origin and path, no
+fragment) takes `aria-current="page"` once, at start; one that already carries `aria-current` keeps it.
 
 ## 8. The Motion tab
 

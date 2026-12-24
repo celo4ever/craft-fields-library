@@ -249,6 +249,22 @@ final class NodeClasses
     }
 
     // Pre:  none
+    // Post: returns the parts of the Brand's motion system node $id plays (its Enters as and Answers the pointer as,
+    //       docs/specs/MOTION-SYSTEM.md §4): {entrance: 'headline', 'media', 'block' or null, hover: 'item', 'nav-link' or
+    //       null}
+    public function role(string $id): array
+    {
+        $style = $this->settings['nodes'][$id]['style'] ?? [];
+        $entrance = is_array($style) ? ($style['entranceRole'] ?? null) : null;
+        $hover = is_array($style) ? ($style['hoverRole'] ?? null) : null;
+
+        return [
+            'entrance' => in_array($entrance, ['headline', 'media', 'block'], true) ? $entrance : null,
+            'hover' => in_array($hover, ['item', 'nav-link'], true) ? $hover : null,
+        ];
+    }
+
+    // Pre:  none
     // Post: returns whether node $id lies over the node around it (a card's link as a whole, docs/specs/CARD-LINK.md):
     //       its position is absolute and that node's is not static, at base and at every breakpoint either sets.
     //       A card left static would let its link cover the next positioned box around it, the whole Section, and a

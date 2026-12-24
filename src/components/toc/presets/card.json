@@ -26,7 +26,8 @@
                     "containerDisplay": "flex",
                     "flexDirection": "column",
                     "alignItems": "center",
-                    "gap": "xs"
+                    "gap": "xs",
+                    "entranceRole": "block"
                 }
             },
             "heading.chip": {
@@ -122,6 +123,11 @@
                         "focus": "ink-accent"
                     },
                     "transitionEase": "brand-out"
+                }
+            },
+            "item": {
+                "style": {
+                    "hoverRole": "item"
                 }
             }
         },

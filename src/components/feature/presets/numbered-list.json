@@ -25,7 +25,8 @@
                     "containerDisplay": "flex",
                     "flexDirection": "column",
                     "alignItems": "center",
-                    "gap": "xs"
+                    "gap": "xs",
+                    "entranceRole": "block"
                 }
             },
             "heading.chip": {
@@ -89,7 +90,8 @@
                     "gap": "lg",
                     "borderRadius": "lg",
                     "borderWidth": "thin",
-                    "borderColor": "neutral-200"
+                    "borderColor": "neutral-200",
+                    "hoverRole": "item"
                 }
             },
             "number": {

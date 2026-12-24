@@ -3,6 +3,7 @@
 use celo4ever\fieldslibrary\presets\ShippedPresets;
 
 require_once __DIR__ . '/Support/surface-contract.php';
+require_once __DIR__ . '/Support/motion-roles.php';
 
 // The surfaces and corners of the shipped presets (docs/specs/LAYOUT.md § Surfaces and corners): one card, one floating
 // panel, one featured plan, pictures and fields at the Brand's corners, every button and badge a pill.
@@ -185,6 +186,8 @@ function fl_sc_sorted(mixed $value): mixed
 it('replays the standard as the upgrade tests apply it, which changes no shipped preset', function () {
     foreach (ShippedPresets::load(dirname(__DIR__, 2) . '/src/components') as $entry) {
         $settings = $entry['settings'];
-        expect(fl_sc_sorted(fl_sc_apply($entry['component'], $entry['handle'], $settings)))->toBe(fl_sc_sorted($settings), "{$entry['component']}/{$entry['handle']}");
+        // The motion system's roles came after the standard, which rebuilds a node it removed without them.
+        $replayed = fl_roles_apply($entry['component'], $entry['variant'], fl_sc_apply($entry['component'], $entry['handle'], $settings));
+        expect(fl_sc_sorted($replayed))->toBe(fl_sc_sorted($settings), "{$entry['component']}/{$entry['handle']}");
     }
 });

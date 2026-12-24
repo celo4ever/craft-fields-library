@@ -95,7 +95,7 @@ describe('hero · default on the site', function () {
         $h = RenderHarness::make(['svg' => static fn (object $a): string => '<svg width="361" height="81"><path/></svg>']);
         $html = (string) $h->engine->renderBlock(fl_rd_hero_block(background: ['fl_image_video' => new FakeQuery([])], fields: ['fl_hero_dropdown' => 'de2cb205-d3a0-4dca-8ebd-d0872887cdf7', 'fl_image_video' => new FakeQuery([$svg])]));
 
-        expect($html)->toContain('<svg width="361" height="81" class="w-full h-auto relative rounded-[var(--fl-radius-lg)] object-contain object-center" role="img" aria-label="Visual"><path/></svg>')
+        expect($html)->toContain('<svg width="361" height="81" class="w-full h-auto relative rounded-[var(--fl-radius-lg)] object-contain object-center fl-role-media" role="img" aria-label="Visual"><path/></svg>')
             ->and($html)->not->toContain('<img');
     });
 
@@ -104,7 +104,7 @@ describe('hero · default on the site', function () {
         $h = RenderHarness::make(['svg' => static fn (object $a): string => '<svg width="361" height="81"><path/></svg>']);
         $html = (string) $h->engine->renderBlock(fl_rd_hero_block(fields: ['fl_hero_dropdown' => 'de2cb205-d3a0-4dca-8ebd-d0872887cdf7', 'fl_image_video' => new FakeQuery([$svg])]));
 
-        expect($html)->toContain('<svg width="361" height="81" class="w-full h-auto relative rounded-[var(--fl-radius-lg)] object-contain object-center" aria-hidden="true"><path/></svg>')
+        expect($html)->toContain('<svg width="361" height="81" class="w-full h-auto relative rounded-[var(--fl-radius-lg)] object-contain object-center fl-role-media" aria-hidden="true"><path/></svg>')
             ->and($html)->not->toContain('role="img"');
     });
 });

@@ -25,7 +25,8 @@
                     "containerDisplay": "flex",
                     "flexDirection": "column",
                     "alignItems": "center",
-                    "gap": "xs"
+                    "gap": "xs",
+                    "entranceRole": "block"
                 }
             },
             "heading.chip": {
@@ -158,7 +159,8 @@
                     "imageWidth": "full",
                     "imageHeight": "full",
                     "objectFit": "cover",
-                    "objectPosition": "center"
+                    "objectPosition": "center",
+                    "entranceRole": "media"
                 }
             },
             "featuredLink": {
@@ -204,7 +206,8 @@
                     "flexDirection": "column",
                     "borderRadius": "lg",
                     "borderWidth": "thin",
-                    "borderColor": "neutral-200"
+                    "borderColor": "neutral-200",
+                    "hoverRole": "item"
                 }
             },
             "body": {
@@ -299,6 +302,11 @@
                     "outlineColor": {
                         "focus": "ink-accent"
                     }
+                }
+            },
+            "image": {
+                "style": {
+                    "entranceRole": "media"
                 }
             }
         },

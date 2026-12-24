@@ -126,7 +126,8 @@
                     "position": "relative",
                     "borderRadius": "lg",
                     "objectFit": "cover",
-                    "objectPosition": "center"
+                    "objectPosition": "center",
+                    "entranceRole": "media"
                 }
             },
             "image.video": {

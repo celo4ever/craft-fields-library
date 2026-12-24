@@ -36,7 +36,8 @@
                         "base": "center",
                         "md": "left"
                     },
-                    "gap": "xs"
+                    "gap": "xs",
+                    "entranceRole": "block"
                 }
             },
             "heading.chip": {

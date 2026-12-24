@@ -25,7 +25,8 @@
                     "containerDisplay": "flex",
                     "flexDirection": "column",
                     "alignItems": "center",
-                    "gap": "xs"
+                    "gap": "xs",
+                    "entranceRole": "block"
                 }
             },
             "heading.chip": {
@@ -90,7 +91,8 @@
                 "style": {
                     "containerDisplay": "flex",
                     "alignItems": "left",
-                    "gap": "md"
+                    "gap": "md",
+                    "hoverRole": "item"
                 }
             },
             "check": {
@@ -152,7 +154,8 @@
                     "imageHeight": "full",
                     "position": "relative",
                     "objectFit": "cover",
-                    "objectPosition": "center"
+                    "objectPosition": "center",
+                    "entranceRole": "media"
                 }
             },
             "image.video": {

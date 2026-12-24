@@ -31,7 +31,8 @@
                     "containerDisplay": "flex",
                     "flexDirection": "column",
                     "alignItems": "center",
-                    "gap": "xs"
+                    "gap": "xs",
+                    "entranceRole": "block"
                 }
             },
             "heading.chip": {
@@ -107,7 +108,8 @@
                     "position": "relative",
                     "containerDisplay": "flex",
                     "flexDirection": "row",
-                    "gap": "0"
+                    "gap": "0",
+                    "hoverRole": "item"
                 }
             },
             "marker": {
@@ -139,7 +141,8 @@
                     "containerDisplay": "flex",
                     "flexDirection": "column",
                     "alignItems": "left",
-                    "gap": "xs"
+                    "gap": "xs",
+                    "entranceRole": "block"
                 }
             },
             "title": {
@@ -163,7 +166,8 @@
                     "position": "relative",
                     "borderRadius": "lg",
                     "objectFit": "cover",
-                    "visibility": "hidden"
+                    "visibility": "hidden",
+                    "entranceRole": "media"
                 }
             },
             "media.video": {

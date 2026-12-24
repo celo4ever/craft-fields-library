@@ -82,7 +82,8 @@
                         "focus": "ink-accent"
                     },
                     "transitionDuration": "fast",
-                    "transitionEase": "brand-out"
+                    "transitionEase": "brand-out",
+                    "hoverRole": "nav-link"
                 }
             },
             "dropdownItem": {
@@ -118,7 +119,8 @@
                         "focus": "ink-accent"
                     },
                     "transitionDuration": "fast",
-                    "transitionEase": "brand-out"
+                    "transitionEase": "brand-out",
+                    "hoverRole": "nav-link"
                 }
             },
             "dropdownToggle": {
@@ -166,7 +168,8 @@
                         "focus": "ink-accent"
                     },
                     "transitionDuration": "fast",
-                    "transitionEase": "brand-out"
+                    "transitionEase": "brand-out",
+                    "hoverRole": "nav-link"
                 }
             },
             "dropdownChevron": {

@@ -1,5 +1,6 @@
 <?php
 
+use celo4ever\fieldslibrary\brand\BrandModel;
 use celo4ever\fieldslibrary\render\RenderEngine;
 use celo4ever\fieldslibrary\render\resolvers\EntriesResolver;
 use celo4ever\fieldslibrary\render\SiteReader;
@@ -43,7 +44,7 @@ function fl_rd_engine_without(string $hidden): RenderEngine
             return $this->inner->render($template, $context);
         }
     };
-    $engine = new RenderEngine(RenderHarness::library(), ShippedPresetSource::shipped(), new ArrayAssetSource(), $templates, new SiteReader());
+    $engine = new RenderEngine(RenderHarness::library(), ShippedPresetSource::shipped(), new ArrayAssetSource(), $templates, new SiteReader(), brand: static fn (): array => BrandModel::defaults());
 
     return $engine;
 }

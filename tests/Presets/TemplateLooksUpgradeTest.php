@@ -10,6 +10,7 @@ use celo4ever\fieldslibrary\presets\TemplateLooksUpgrade;
 
 require_once dirname(__DIR__) . '/Manifest/support.php';
 require_once __DIR__ . '/Support/surface-contract.php';
+require_once __DIR__ . '/Support/motion-roles.php';
 
 // P15 (docs/specs/P15-EVERY-VALUE.md): the looks the templates and the runtime drew are preset values. A stored preset
 // of 2.18.0 takes them through the choices every rewrite retires (RetiredChoicesUpgrade) and the looks only the 2.19.0
@@ -40,7 +41,7 @@ it('turns every 2.18.0 shipped preset of the components it touches into its 2.19
             $settings['nodes']['check']['style'] = ['textColor' => 'ink-accent-strong', 'bgColor' => 'ink-surface-accent'] + $settings['nodes']['check']['style'];
         }
 
-        $settings = fl_sc_apply($component, $handle, $settings);
+        $settings = fl_roles_apply($component, $shipped['variant'], fl_sc_apply($component, $handle, $settings));
 
         expect(fl_tl_canonical($component, $old['variant'], $settings))->toBe(fl_tl_canonical($component, $shipped['variant'], $shipped['settings']), "{$component}/{$handle}");
         $checked++;
@@ -101,9 +102,9 @@ it('upgrades a stored preset in the migration as an import does: the upgrades ev
     $migrated = SettingsUpgrades::apply('carousel', $old['variant'], TemplateLooks::upgrade($stored))['settings'];
 
     expect($migrated['nodes']['controls.prev']['style']['bgColor'])->toBe(['base' => 'white/75', 'hover' => 'white'])
-        // The arrows' focus ring and the balanced heading since then are shipped design changes, which no upgrade
-        // makes (fl_sc_apply()).
-        ->and(fl_tl_canonical('carousel', $old['variant'], fl_sc_apply('carousel', 'standard', $migrated)))->toBe(fl_tl_canonical('carousel', $shipped['variant'], $shipped['settings']));
+        // The arrows' focus ring, the balanced heading and the motion system's roles since then are shipped design
+        // changes, which no upgrade makes (fl_sc_apply(), fl_roles_apply()).
+        ->and(fl_tl_canonical('carousel', $old['variant'], fl_roles_apply('carousel', $shipped['variant'], fl_sc_apply('carousel', 'standard', $migrated))))->toBe(fl_tl_canonical('carousel', $shipped['variant'], $shipped['settings']));
 });
 
 it('runs as the 2.19.0 migration, which the plugin declares, refusing to go down', function () {
