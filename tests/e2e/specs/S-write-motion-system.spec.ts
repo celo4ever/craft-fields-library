@@ -430,10 +430,12 @@ for (const [index, picks] of SETS.entries()) {
       } else {
         const name = picks.titleEntrance === 'clip' ? 'fl-sys-clip' : 'fl-sys-up';
         await expect.poll(async () => (await played(page)).filter((p) => p.kind === 'animationstart' && p.name === name && p.classes.includes('fl-role-headline')).map((p) => p.duration)).toEqual([seconds(ms(timing, 'enter'))]);
-        // The end state, polled: an animation's play state is no sure sign it has ended (WebKit lists none mid-way).
-        await expect.poll(() => style(headline, 'opacity')).toBe('1');
-        expect(inPlace(await style(headline, 'transform')), `in place: ${await style(headline, 'transform')}`).toBe(true);
-        expect(unclipped(await style(headline, 'clip-path')), `unclipped: ${await style(headline, 'clip-path')}`).toBe(true);
+        // The end state, polled whole: an animation's play state is no sure sign it has ended (WebKit lists none
+        // mid-way), and clip holds its opacity at 1 while it moves and unclips.
+        await expect.poll(async () => {
+          const [opacity, transform, clip] = await Promise.all([style(headline, 'opacity'), style(headline, 'transform'), style(headline, 'clip-path')]);
+          return [opacity === '1' ? '' : `opacity ${opacity}`, inPlace(transform) ? '' : `transform ${transform}`, unclipped(clip) ? '' : `clip-path ${clip}`].filter(Boolean);
+        }, { message: 'the headline ends shown, in place and unclipped' }).toEqual([]);
       }
     });
 
@@ -614,7 +616,7 @@ for (const [index, picks] of SETS.entries()) {
       }
     });
 
-    test(`viewTransition ${picks.viewTransition}: ${picks.viewTransition === 'instant' ? 'the next fixture page replaces this one at once' : 'leaving this page starts a view transition, which the next page reveals in WebKit'}, with no script error`, async ({ page, browserName }) => {
+    test(`viewTransition ${picks.viewTransition}: the next fixture page ${picks.viewTransition === 'instant' ? 'replaces this one at once' : 'comes in through a view transition, opted in ahead of every stylesheet'}, with no script error`, async ({ page }) => {
       const KEYFRAMES: Record<string, string> = { fade: 'fl-sys-in', slide: 'fl-sys-in-up', curtain: 'fl-sys-curtain' };
       if (picks.viewTransition === 'instant') expect(css).not.toContain('@view-transition');
       else {
@@ -626,22 +628,17 @@ for (const [index, picks] of SETS.entries()) {
       await navLink(page, 'Contact').click();
       await page.waitForURL(/\/fixture-contact$/);
       await page.waitForLoadState('load');
+      // Chromium aborts the arriving page's half of a transition when the sheet holding the opt-in comes in after its
+      // first style pass, so the page prints the opt-in inline, ahead of every stylesheet.
+      const head = await page.evaluate(() => [...document.head.querySelectorAll('style, link[rel="stylesheet"]')].map((el) => ((el.textContent ?? '').includes('@view-transition') ? 'opt-in' : 'sheet')));
+      if (picks.viewTransition === 'instant') expect(head).not.toContain('opt-in');
+      else expect(head[0], 'the opt-in comes first in the head, ahead of every stylesheet').toBe('opt-in');
       if (await page.evaluate(() => 'onpagereveal' in window)) {
         await expect.poll(() => page.evaluate(() => (window as unknown as { __flReveal: string }).__flReveal)).not.toBe('unknown');
         const swap = await page.evaluate(() => (window as unknown as { __flSwap: { transition: boolean; optedIn: boolean } }).__flSwap);
         expect(swap, 'the leaving page opts in, and starts a view transition, exactly when the choice is not instant').toMatchObject({ optedIn: picks.viewTransition !== 'instant', transition: picks.viewTransition !== 'instant' });
         const expected = picks.viewTransition === 'instant' ? 'none' : KEYFRAMES[picks.viewTransition];
-        if (picks.viewTransition === 'instant' || browserName !== 'chromium') {
-          await expect.poll(() => page.evaluate(() => (window as unknown as { __flReveal: string }).__flReveal)).toContain(expected);
-        } else {
-          // Chromium 159 drops the arriving half of a cross-document transition to /fixture-contact in a race with a
-          // render-blocking stylesheet, with or without the system's CSS and runtime, so there the start is held and the
-          // reveal recorded: a reveal still has to play the system's keyframes.
-          await page.waitForTimeout(ms(timing, 'enter'));
-          const reveal = await page.evaluate(() => (window as unknown as { __flReveal: string }).__flReveal);
-          test.info().annotations.push({ type: 'view transition', description: `Chromium revealed: ${reveal}` });
-          if (reveal !== 'none') expect(reveal).toContain(expected);
-        }
+        await expect.poll(() => page.evaluate(() => (window as unknown as { __flReveal: string }).__flReveal)).toContain(expected);
       }
       expect(errors).toEqual([]);
     });
