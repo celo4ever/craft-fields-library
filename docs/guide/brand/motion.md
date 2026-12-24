@@ -1,6 +1,39 @@
 # Motion
 
-The Brand holds the motions a preset can give an element, as it holds the colours and text styles. Because every preset picks from the same set, a site moves in one way: a change to **Rise** here changes every card that rises. You can tune the library's motions and add your own, by hand or from the CSS a design tool exports.
+The Brand's **Motion** tab sets how your site moves. At its top, the [motion system](#the-site-s-motion-system) makes eight choices for the whole site, such as how the headline enters and how the header's links answer the pointer, and plays each on a mock of your site before you save. Below it, the Brand holds the timing and the motions a preset can give an element, as it holds the colours and text styles. Because every preset picks from the same set, a site moves in one way: a change to **Rise** here changes every card that rises. You can tune the library's motions and add your own, by hand or from the CSS a design tool exports.
+
+## The site's motion system
+
+The tab's left column lists the eight choices, each a row of options with **Auto** first, and beside its name what it resolves to. Point at a choice and the mock of your site on the right brings that piece into focus; choose an option and the mock plays it. **Overview** shows the whole mock again, and **Replay** plays the piece once more. The mock shows your site's name, its header's first links and its home page's headline, in the Brand's fonts and colours, and moves with the same CSS your site gets.
+
+| Choice | What it moves | Options |
+|---|---|---|
+| **Rhythm and base curve** | the durations, delays, distances and curves the other choices move at | Unhurried and soft, Quiet and minimal, Lively and rhythmic, Mechanical and dry |
+| **Navigation hover** | how the header's links answer the pointer, and mark the page or the Section the visitor is on | Underline, Centred line, Dimming, Active dot, Solid block, Counter (roll) |
+| **Headline entrance** | how the page's headline appears | Letter by letter, Word by word, Clean block, Mask / curtain, Plain fade |
+| **Scroll indicator** | how far down the page the visitor is | None, 1px line, Bar, Side rail, Percentage |
+| **Scroll speed** | how the page follows a mouse wheel | Native, Gentle smoothing, With inertia |
+| **List interaction** | how a list's cards answer the pointer | Dim the rest, Soft tint, Shift, Static |
+| **Reveal on scroll** | how pictures and blocks appear as the visitor scrolls to them | Subtle zoom, Soft rise, Opacity only, Scale on scroll, No animation |
+| **Transition between views** | how one page gives way to the next | Crossfade, Slide, Curtain, Instant |
+
+**Auto** keeps your site as it is. On the rhythm it follows the [Timing](#timing) card below. On every other choice it adds nothing: the header keeps its own hover, the headline and the blocks show at once, and the wheel scrolls as the browser does. **Transition between views** on Auto follows the [Page transitions](#page-transitions) switch. So a site that updates the plugin moves as before until you pick.
+
+The choices move the elements a preset gives a part, such as **Headline** or **Menu link**, as [Motion](../presets/motion.md#a-part-in-the-brand-s-motion-system) explains. The library's presets give theirs. Give your own presets and your imports theirs in the preset editor.
+
+- **Headline entrance:** **Letter by letter** and **Word by word** split the headline into pieces that rise one after another, and a screen reader still reads it as one phrase. The headline plays in the page's first Section too, from the first paint; further down, it waits until it's seen.
+- **Reveal on scroll:** pictures and blocks wait until they scroll into view, but never in the page's first Section, so its first picture is never held back. **Scale on scroll** follows the scroll in Chrome and Edge 115, Safari 26 and Firefox 159; an older browser shows the picture at rest.
+- **Navigation hover:** **Underline**, **Centred line**, **Active dot** and **Solid block** also mark the link to the page being viewed and, of the header's links to the page's Sections, the one to the Section in view. **Counter (roll)** rolls each link's text up into a copy of itself.
+- **Scroll indicator:** it sits with the header on every page, and screen readers skip it. The side rail shows from a tablet's width up.
+- **Scroll speed:** **Gentle smoothing** and **With inertia** glide the page for a turn of the mouse wheel only. Touch, the keyboard, a pinch, a box under the pointer that can still scroll and an open popup scroll as the browser does, and a jump to a Section or a word found in the page lands as without it. **Auto** never picks inertia.
+- **Transition between views:** the browsers that [crossfade](#page-transitions) play it; an older browser opens the page at once.
+- **Reduced motion:** a visitor who has asked their system to reduce motion sees every element in its final place, with nothing moving, and the page scrolls as the browser does.
+
+### Values
+
+Under the choices, **Values** holds every number and colour the system moves with: the rhythm's durations, delays and curves, the line's thickness, the dot's size, the indicator's place, and the five colours it draws with, each one of the Brand's. The rhythm sets them, and a value you change makes the rhythm read **Custom**. Choosing a rhythm again takes back its own values and keeps the others you changed.
+
+The Brand saves only the choices that aren't **Auto** and the values you changed. To see a change on the site, save, then build the site's CSS, as for [a motion](#paste-css-from-a-design-tool).
 
 ## Timing
 
@@ -23,7 +56,7 @@ Under the Timing card, **Page transitions** has one switch, **Crossfade between 
 - **Reduced motion:** a visitor who has asked their system to reduce motion gets no fade.
 - **Where it applies:** the site's own pages, from the CSS the site builds. The preset editor's preview never crossfades.
 
-The whole page fades, its header and footer included. The switch is off until you turn it on. With it on, open your pages on a phone and check they still appear quickly.
+The whole page fades, its header and footer included. The switch is off until you turn it on. Once the motion system's **Transition between views** is set, it takes over from the switch. With it on, open your pages on a phone and check they still appear quickly.
 
 ## The library's motions
 

@@ -2,6 +2,14 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Added
+- **The site's motion system, on the Brand's Motion tab.** Eight choices set how the whole site moves: its rhythm, how the header's links answer the pointer, how the headline enters, a scroll indicator, the scroll speed, how a list's cards answer the pointer, how pictures and blocks appear on scroll, and how one page gives way to the next. The tab plays each choice on a mock of your site, with your Brand's fonts, colours and headline, and the mock moves with the CSS your site gets. **Values** holds every number and colour it moves with. With every choice on **Auto**, the site moves as before ([Motion](docs/guide/brand/motion.md#the-site-s-motion-system)).
+- **A part in the motion system for an element of a preset.** **Enters as** (**Headline**, **Picture** or **Block**) and **Answers the pointer as** (**List item** or **Menu link**), under **Motion**, say which of the Brand's choices move an element. The library's presets give their elements theirs; a preset of your own or an import's takes them in the editor ([Motion](docs/guide/presets/motion.md#a-part-in-the-brand-s-motion-system)).
+- **A headline can enter letter by letter or word by word,** in the page's first Section too, and a screen reader still reads it as one phrase. A template prints such a headline with **`fl.inlineIn()`**, which the heading fragment and an import built from now on use ([Twig reference](docs/guide/reference/twig.md)).
+- **Three runtime hooks:** `data-fl-scroll-progress` and `data-fl-scroll-percent` on the scroll indicator, and `data-fl-current` on a menu link the runtime marks `aria-current` for the page or the Section in view ([Front-end runtime hooks](docs/guide/reference/runtime.md#the-brand-s-motion-system)).
+
 ## 1.15.0 - 2026-12-24
 
 ### Added
