@@ -160,6 +160,16 @@ export interface BrandTiming {
   staggerSpan: number;
 }
 
+/** `GET api/brand/motion-sample` (PHP brand\MotionSample): the texts the Motion tab's mock of the site is drawn with. */
+export interface MotionSample {
+  readonly name: string;
+  readonly host: string;
+  /** The header's first four link labels, the fallbacks' where it has fewer. */
+  readonly links: ReadonlyArray<string>;
+  /** The Home's first headline as plain text, else the site's name. */
+  readonly headline: string;
+}
+
 /** A motion system choice (PHP BrandMotionSystem::CHOICES), each 'auto' or one of its options. */
 export type MotionChoice = 'rhythm' | 'navHover' | 'titleEntrance' | 'scrollIndicator' | 'scrollPace' | 'listHover' | 'scrollReveal' | 'viewTransition';
 
