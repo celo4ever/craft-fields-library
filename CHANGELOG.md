@@ -10,6 +10,9 @@
 - **A headline can enter letter by letter or word by word,** in the page's first Section too, and a screen reader still reads it as one phrase. A template prints such a headline with **`fl.inlineIn()`**, which the heading fragment and an import built from now on use ([Twig reference](docs/guide/reference/twig.md)).
 - **Three runtime hooks:** `data-fl-scroll-progress` and `data-fl-scroll-percent` on the scroll indicator, and `data-fl-current` on a menu link the runtime marks `aria-current` for the page or the Section in view ([Front-end runtime hooks](docs/guide/reference/runtime.md#the-brand-s-motion-system)).
 
+### Changed
+- **Transition between views takes over from the Page transitions switch.** The Motion tab's last choice plays a crossfade, a slide or a curtain between the site's pages, or none. On **Auto** it keeps what your Brand had: a crossfade where you had turned **Page transitions** on, none where you hadn't.
+
 ## 1.15.0 - 2026-12-24
 
 ### Added
