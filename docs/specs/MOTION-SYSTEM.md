@@ -252,8 +252,10 @@ behaviour brings the camera to that exact piece and plays a live demo.»; then e
 («Auto: <resolved>» or the option's label) and a `role="radiogroup"` of `role="radio"` chips, «Auto» first, every chip a
 tab stop, `aria-checked` in step. Hovering or focusing a group highlights it (surface background, 2px ink bar on its
 left) and aims the camera; clicking a chip sets it, aims and plays the zone's demo (the rhythm replays the headline once
-and aims at the overview). Under them a **Values** fold (§2.1, the colour picks as Brand colour menus), then the
-existing Timing, motions and Paste CSS.
+and aims at the overview). Under them a **Values** fold: first the Brand's Timing tokens (which the rhythm follows on
+Auto), then §2.1's groups, the colour picks as Brand colour menus, each shown only while a chosen option's rules name
+its variable (`motionColourUses()`), with the choices that do. Last, folded, **Preset motions**: the library's motions,
+the Brand's own and Paste CSS.
 
 **Right, `MotionStage.vue`:** the prototype's stage: a dotted studio background, a bar with «Focus» and the zone's name,
 «Overview» (`aria-pressed`; «Back to focus») and «Replay»; a miniature browser (chrome with the site's host, viewport
