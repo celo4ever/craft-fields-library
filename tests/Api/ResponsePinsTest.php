@@ -320,6 +320,9 @@ function fl_pin_cases(): array
     };
     $cases['gate.brand-figma-method'] = static fn (): array => BrandController::gate('apply-figma', false, true);
 
+    // The Motion tab's mock texts (GET api/brand/motion-sample): a header of two links, padded from the fallbacks.
+    $cases['brand.motion-sample'] = static fn (): array => ApiEnvelope::fromOutcome(Outcome::success(celo4ever\fieldslibrary\brand\MotionSample::build('Vela', 'vela.example', ['Projects', 'Studio'], 'Move unhurried')));
+
     // Brand (GET and POST api/brand).
     $cases['brand.get'] = static fn (): array => ApiEnvelope::fromOutcome(Outcome::success(BrandHarness::site()->brand->data()));
     $cases['brand.read-only'] = static function (): array {

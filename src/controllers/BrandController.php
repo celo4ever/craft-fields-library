@@ -9,6 +9,7 @@ use celo4ever\fieldslibrary\assetbundles\EditorAsset;
 use celo4ever\fieldslibrary\BaseFields;
 use celo4ever\fieldslibrary\brand\Brand;
 use celo4ever\fieldslibrary\brand\BrandModel;
+use celo4ever\fieldslibrary\brand\MotionSample;
 use celo4ever\fieldslibrary\css\SafelistBuilder;
 use celo4ever\fieldslibrary\presets\ApiEnvelope;
 use celo4ever\fieldslibrary\presets\Outcome;
@@ -29,7 +30,9 @@ use celo4ever\fieldslibrary\licence\DesignAccess;
  * - GET fields-library/api/brand/file: the Brand file of the stored Brand (brand\BrandFile, §9), which the page
  *   downloads;
  * - POST fields-library/api/brand/load: {file, dryRun?, expectedVersion?}, a Brand file loaded (Brand::loadFile()):
- *   with dryRun what it changes, else the Brand it makes; refused as a save is.
+ *   with dryRun what it changes, else the Brand it makes; refused as a save is;
+ * - GET fields-library/api/brand/motion-sample: {name, host, links, headline}, the texts of the Motion tab's mock of
+ *   the site (brand\MotionSample).
  * Every action needs 'accessPlugin-fields-library'; the API answers the P2 envelope, errors included.
  *
  * @internal
@@ -59,6 +62,7 @@ class BrandController extends Controller
             'POST ' . self::API_ROUTE . '/load' => 'fields-library/brand/load',
             'GET ' . self::API_ROUTE . '/figma' => 'fields-library/brand/figma',
             'POST ' . self::API_ROUTE . '/figma' => 'fields-library/brand/apply-figma',
+            'GET ' . self::API_ROUTE . '/motion-sample' => 'fields-library/brand/motion-sample',
         ];
         $pages = $switched ? ['fields-library/brand', 'fields-library/brand/edit'] : [self::PAGE_ROUTE];
         foreach ($pages as $page) {
@@ -68,7 +72,7 @@ class BrandController extends Controller
         return $rules;
     }
 
-    // Pre:  $actionId is an API action id (get, save, file, load, figma, apply-figma); $isPost says whether the
+    // Pre:  $actionId is an API action id (get, save, file, load, figma, apply-figma, motion-sample); $isPost says whether the
     //       request is a POST
     // Post: returns null when an API request may proceed, else ['status', 'body']: 403 'forbidden' without the
     //       permission, 405 'method_not_allowed' for 'save', 'load' or 'apply-figma' without POST; pure, so the gate
@@ -172,6 +176,15 @@ class BrandController extends Controller
     public function actionFigma(): Response
     {
         return $this->respond(static fn (Brand $brand): array => ApiEnvelope::fromOutcome(Outcome::success($brand->figmaView())));
+    }
+
+    // Pre:  GET
+    // Post: responds with the Motion tab's mock texts (MotionSample::current()), the request's host the fallback host
+    public function actionMotionSample(): Response
+    {
+        $host = $this->request->getHostName();
+
+        return $this->respond(static fn (): array => ApiEnvelope::fromOutcome(Outcome::success(MotionSample::current($host))));
     }
 
     // Pre:  POST with a JSON body {choices, expectedVersion, exportStamp}

@@ -4,7 +4,7 @@
  */
 import { type FetchLike, buildUrl, send } from '../api/http';
 import type { Result } from '../types/api';
-import type { BrandData, BrandFile, BrandLoad, BrandModel, FigmaApplied, FigmaChoice, FigmaRefusal, FigmaView } from './types';
+import type { BrandData, BrandFile, BrandLoad, BrandModel, FigmaApplied, FigmaChoice, FigmaRefusal, FigmaView, MotionSample } from './types';
 
 /** How the client is built. */
 export interface BrandApiOptions {
@@ -30,6 +30,8 @@ export interface BrandApi {
    * (`version_conflict`, `export_changed`) carries the Brand now and its fresh view.
    */
   applyFigma(choices: Readonly<Record<string, FigmaChoice>>, expectedVersion: string, exportStamp: string): Promise<Result<FigmaApplied, FigmaRefusal>>;
+  /** `GET api/brand/motion-sample`: the texts of the Motion tab's mock of the site. */
+  motionSample(): Promise<Result<MotionSample>>;
 }
 
 /**
@@ -68,5 +70,6 @@ export function createBrandApi(options: BrandApiOptions): BrandApi {
         csrfToken: options.csrfToken,
         fetch: doFetch,
       }),
+    motionSample: () => send<MotionSample>({ method: 'GET', url: buildUrl(options.api, 'brand/motion-sample'), csrfToken: options.csrfToken, fetch: doFetch }),
   };
 }

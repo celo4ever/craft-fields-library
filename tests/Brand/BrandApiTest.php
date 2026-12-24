@@ -46,7 +46,10 @@ describe('routes and gate', function () {
             ->and(fl_brand_route($rules, 'POST', 'fields-library/api/brand/load'))->toBe('fields-library/brand/load')
             ->and(fl_brand_route($rules, 'GET', 'fields-library/api/brand/load'))->toBeNull()
             ->and(fl_brand_route($rules, 'GET', 'fields-library/api/brand/figma'))->toBe('fields-library/brand/figma')
-            ->and(fl_brand_route($rules, 'POST', 'fields-library/api/brand/figma'))->toBe('fields-library/brand/apply-figma');
+            ->and(fl_brand_route($rules, 'POST', 'fields-library/api/brand/figma'))->toBe('fields-library/brand/apply-figma')
+            ->and(fl_brand_route($rules, 'GET', 'fields-library/api/brand/motion-sample'))->toBe('fields-library/brand/motion-sample')
+            ->and(fl_brand_route($rules, 'POST', 'fields-library/api/brand/motion-sample'))->toBeNull()
+            ->and(BrandController::gate('motion-sample', false, true))->toBeNull();
     });
 
     it('moves the page to fields-library/brand and the v1 URL in the wave-3 set', function () {
