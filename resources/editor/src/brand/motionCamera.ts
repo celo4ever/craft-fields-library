@@ -5,7 +5,7 @@
  * The prototype's step 05 is the reference for every timing (vibe_tool.js applyCamera(), the play*Demo() functions).
  */
 import { DEMO_HOVER, headlineHtml, indicatorHtml, linksHtml, mockBody } from './motionMock';
-import { motionChoices, motionValues, viewTransitionInForce } from './motionSystem';
+import { motionChoices, motionValues, viewTransitionInForce } from './motionValues';
 import type { Zone } from './motionTab';
 import type { BrandModel, MotionSample } from './types';
 

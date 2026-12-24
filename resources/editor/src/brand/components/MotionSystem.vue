@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { AUTO, motionChoices } from '../motionSystem';
+import { AUTO, motionChoices } from '../motionValues';
 import { CHOICE_GROUPS, readout, type ChoiceGroup, type Zone } from '../motionTab';
 import { useBrandStore } from '../store';
 import type { BrandModel } from '../types';
