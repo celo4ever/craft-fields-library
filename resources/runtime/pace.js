@@ -1,0 +1,169 @@
+// The scroll's pace (HOOKS.md §26, docs/specs/MOTION-SYSTEM.md §7.3): where the Brand's Scroll speed is smooth or inertia
+// it writes --fl-sys-pace on the root, inside its motion query, and a mouse wheel then glides the page towards where it
+// would have jumped, each frame covering that share of the way left. Everything else stays the browser's: touch, keys,
+// a pinch, a scrollable element under the pointer, an open dialog, a locked page, and the visitor who asks for reduced
+// motion, for whom the Brand writes no pace and the runtime checks it again.
+import { bindOnce, docState } from './dom.js';
+import { reducedMotion } from './scroll.js';
+
+const PACE = '--fl-sys-pace';
+/** Under this distance from where it heads, in px, a glide lands there and stops. */
+export const SETTLE = 0.6;
+/** A wheel's line, in px, for a wheel that counts in lines (Firefox's): the root's 16 px text. */
+const LINE = 16;
+
+/**
+ * @pre doc is a document.
+ * @post Returns the share of the way left a glide covers each frame: the root's --fl-sys-pace when it is a number above 0
+ *       and below 1 and the visitor does not ask for reduced motion, else null, which leaves the wheel to the browser.
+ * @param {Document} doc
+ * @returns {number | null}
+ */
+export function paceOf(doc) {
+  const win = doc.defaultView;
+  if (win === null || reducedMotion(doc)) {
+    return null;
+  }
+  const pace = Number.parseFloat(win.getComputedStyle(doc.documentElement).getPropertyValue(PACE));
+  return pace > 0 && pace < 1 ? pace : null;
+}
+
+/**
+ * @pre current and target are scroll positions in px; pace is between 0 and 1.
+ * @post Returns the position one frame of a glide reaches: current plus pace of the way to target, or target itself once
+ *       it is less than SETTLE away.
+ * @param {number} current
+ * @param {number} target
+ * @param {number} pace
+ * @returns {number}
+ */
+export function step(current, target, pace) {
+  const next = current + (target - current) * pace;
+  return Math.abs(target - next) < SETTLE ? target : next;
+}
+
+/**
+ * @pre event is a wheel event on doc.
+ * @post Returns whether the page's glide may take it: a vertical turn of a wheel with a fine pointer, no pinch (Ctrl)
+ *       and no sideways scroll (Shift), nothing having handled it, no dialog open, the page not locked (its root's
+ *       overflow hidden, as an open popup leaves it), and no element between its target and the page that can still
+ *       scroll that way.
+ * @param {Document} doc
+ * @param {WheelEvent} event
+ * @returns {boolean}
+ */
+export function takes(doc, event) {
+  const win = doc.defaultView;
+  if (win === null || event.defaultPrevented || event.ctrlKey || event.shiftKey || event.deltaY === 0 || Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
+    return false;
+  }
+  if (win.matchMedia?.('(pointer: fine)').matches !== true || doc.querySelector('dialog[open]') !== null || win.getComputedStyle(doc.documentElement).overflowY === 'hidden') {
+    return false;
+  }
+  for (let el = event.target instanceof win.Element ? event.target : null; el !== null && el !== doc.body && el !== doc.documentElement; el = el.parentElement) {
+    if (scrollsThatWay(win, el, event.deltaY)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * @pre el is an element of win's document.
+ * @post Returns whether el scrolls vertically (overflow auto or scroll, content taller than its box) and can still move
+ *       the way delta points.
+ * @param {Window} win
+ * @param {Element} el
+ * @param {number} delta
+ * @returns {boolean}
+ */
+function scrollsThatWay(win, el, delta) {
+  if (el.scrollHeight <= el.clientHeight || !/^(auto|scroll|overlay)$/.test(win.getComputedStyle(el).overflowY)) {
+    return false;
+  }
+  return delta > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0;
+}
+
+/**
+ * @pre doc is a document.
+ * @post Once per document: a wheel the glide takes (takes()) is prevented and moves where the page heads by its delta,
+ *       within the page; each frame then scrolls the page a step there (step()), at the pace read as the glide starts
+ *       (paceOf()), until it lands. A scroll it did not make (find in the page, a script), a pointer pressed (a link to
+ *       a Section, the scrollbar), a key or a touch ends the glide where the page stands, and so does the visitor
+ *       asking for reduced motion.
+ * @param {Document} doc
+ * @returns {void}
+ */
+export function bindPace(doc) {
+  bindOnce(doc, 'pace', () => {
+    const win = doc.defaultView;
+    if (win === null) {
+      return;
+    }
+    const glide = docState(doc, 'paceGlide', () => ({ pace: 0, current: 0, target: 0, written: Number.NaN, frame: 0 }));
+    const stop = () => {
+      if (glide.frame !== 0) {
+        win.cancelAnimationFrame(glide.frame);
+        glide.frame = 0;
+      }
+    };
+    const frame = () => {
+      glide.current = step(glide.current, glide.target, glide.pace);
+      glide.written = glide.current;
+      jump(win, glide.current);
+      glide.frame = glide.current === glide.target ? 0 : win.requestAnimationFrame(frame);
+    };
+    win.addEventListener(
+      'wheel',
+      (event) => {
+        const pace = glide.frame === 0 ? paceOf(doc) : glide.pace;
+        if (pace === null || !takes(doc, event)) {
+          return;
+        }
+        event.preventDefault();
+        if (glide.frame === 0) {
+          glide.pace = pace;
+          glide.current = win.scrollY;
+          glide.target = win.scrollY;
+          glide.written = win.scrollY;
+        }
+        const delta = event.deltaY * (event.deltaMode === 1 ? LINE : event.deltaMode === 2 ? win.innerHeight : 1);
+        glide.target = Math.min(Math.max(0, doc.documentElement.scrollHeight - win.innerHeight), Math.max(0, glide.target + delta));
+        if (glide.frame === 0) {
+          glide.frame = win.requestAnimationFrame(frame);
+        }
+      },
+      { passive: false },
+    );
+    win.addEventListener(
+      'scroll',
+      () => {
+        if (glide.frame !== 0 && Math.abs(win.scrollY - glide.written) > 1) {
+          stop();
+        }
+      },
+      { passive: true },
+    );
+    for (const type of ['pointerdown', 'keydown', 'touchstart']) {
+      win.addEventListener(type, stop, { passive: true });
+    }
+    win.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change', stop);
+  });
+}
+
+/**
+ * @pre win is a window; top a scroll position in px.
+ * @post The page stands at top at once, whatever the site's scroll-behavior, which would make each step of the glide a
+ *       smooth scroll of its own; a browser that refuses the instant behavior (a TypeError, before any scroll) takes it
+ *       as an ordinary scroll.
+ * @param {Window} win
+ * @param {number} top
+ * @returns {void}
+ */
+function jump(win, top) {
+  try {
+    win.scrollTo({ top, behavior: 'instant' });
+  } catch {
+    win.scrollTo(0, top);
+  }
+}

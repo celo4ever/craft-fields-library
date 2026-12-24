@@ -111,6 +111,41 @@ describe('pictures, blocks and menu links', function () {
     });
 });
 
+describe('the header\'s scroll indicator and the menu\'s current link', function () {
+    // Pre:  $choices is a motionSystem map
+    // Post: returns a harness whose Brand makes those choices
+    $harness = static function (array $choices): RenderHarness {
+        $brand = BrandModel::defaults();
+        $brand['motionSystem'] = BrandMotionSystem::readChoices($choices);
+
+        return RenderHarness::make(['brand' => static fn (): array => $brand]);
+    };
+
+    it('follows the header with the indicator the Brand draws, once a request, and never a footer', function () use ($harness) {
+        $engine = $harness(['scrollIndicator' => 'bar'])->engine;
+        $nav = (string) $engine->renderGlobal('nav');
+        $again = (string) $engine->renderGlobal('nav');
+        $footer = (string) $harness(['scrollIndicator' => 'bar'])->engine->renderGlobal('footer');
+
+        expect($nav)->toEndWith('<div class="fl-sys-progress" data-fl-scroll-progress aria-hidden="true"><span class="fl-sys-progress-fill"></span></div>')
+            ->and($again)->not->toContain('data-fl-scroll-progress')
+            ->and($footer)->not->toContain('data-fl-scroll-progress');
+    });
+
+    it('draws the percentage as text, and no indicator while the Brand draws none or leaves it on auto', function () use ($harness) {
+        expect((string) $harness(['scrollIndicator' => 'percent'])->engine->renderGlobal('nav'))->toEndWith('<div class="fl-sys-progress" data-fl-scroll-progress aria-hidden="true"><span class="fl-sys-progress-text" data-fl-scroll-percent>00%</span></div>')
+            ->and((string) $harness(['scrollIndicator' => 'none'])->engine->renderGlobal('nav'))->not->toContain('fl-sys-progress')
+            ->and((string) $harness([])->engine->renderGlobal('nav'))->not->toContain('fl-sys-progress');
+    });
+
+    it('flags a menu link for its current mark only while the Brand\'s navigation hover draws one', function () {
+        $link = static fn (string $hover): DOMElement => fl_mr_page(['button' => ['hoverRole' => 'nav-link']], $hover === 'auto' ? [] : ['navHover' => $hover])->query("//*[contains(concat(' ', @class, ' '), ' fl-role-nav-link ')]")->item(0);
+
+        expect(array_map(static fn (string $hover): bool => $link($hover)->hasAttribute('data-fl-current'), ['underline', 'centerline', 'dot', 'invert', 'opacity', 'roll', 'auto']))
+            ->toBe([true, true, true, true, false, false, false]);
+    });
+});
+
 describe('the shipped presets', function () {
     it('carry exactly the roles of the table, and give no node an entrance and the item role both', function () {
         $both = [];

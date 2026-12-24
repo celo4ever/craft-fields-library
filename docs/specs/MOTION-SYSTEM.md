@@ -211,12 +211,12 @@ and the Brand's `titleEntrance` is `chars` or `words`, the inline text is writte
 ## 7. The runtime
 
 ### 7.1 The indicator
-`RenderEngine::renderGlobal()` appends, after the global the settings name as the header, when `scrollIndicator` is
-`hairline`, `bar`, `rail` or `percent`:
+`RenderEngine::renderGlobal()` appends, after the first global of the request that is a header (it holds `data-fl-nav`,
+as the library's nav and an imported header do), when `scrollIndicator` is `hairline`, `bar`, `rail` or `percent`:
 ```html
 <div class="fl-sys-progress" data-fl-scroll-progress aria-hidden="true"><span class="fl-sys-progress-fill"></span></div>
 ```
-(`percent`: `<span class="fl-sys-progress-text">0%</span>` in place of the fill).
+(`percent`: `<span class="fl-sys-progress-text" data-fl-scroll-percent>00%</span>` in place of the fill).
 
 ### 7.2 `progress.js` (HOOKS.md §25)
 For each `[data-fl-scroll-progress]`: on scroll and resize (passive, one write per frame) it sets
@@ -234,8 +234,9 @@ reduced motion never has it. It re-reads it when that preference changes.
 - Any scroll it did not make (an anchor, find-in-page, the keyboard, a script) ends the glide and re-reads the position.
 
 ### 7.4 The menu's current page and Section
-`toc.js`'s current-Section observer moves to `resources/runtime/current-section.js`, which both use. For a
-`.fl-role-nav-link` whose link is `#<id>` or `<this page>#<id>`, it sets `aria-current="true"` on the link to the Section
+`toc.js`'s current-Section observer moves to `resources/runtime/current-section.js`, which both use. `fl.attrs()` marks
+a `.fl-role-nav-link` `data-fl-current` while `navHover` draws a current link (underline, centerline, dot, invert). For
+such a link whose link is `#<id>` or `<this page>#<id>`, it sets `aria-current="true"` on the link to the Section
 in view and removes it from the others. A `.fl-role-nav-link` whose link is this page itself (same origin and path, no
 fragment) takes `aria-current="page"` once, at start; one that already carries `aria-current` keeps it.
 
