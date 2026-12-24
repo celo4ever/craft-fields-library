@@ -244,13 +244,13 @@ Anything else, such as a list or a quote, is kept as it is, and an empty value p
 
 ### `fl.inlineIn(richText, c, node)`
 
-The `fl.inlineIn` function prints a text as `fl.inline` does, inside the element it gives the node `node`. When that node plays the headline in its preset (Motion › Enters as › Headline) and the Brand's Headline entrance is Letter by letter or Word by word, it splits the text for that entrance: each letter or word in its own element, hidden from assistive technology beside a copy of the whole text, so a screen reader reads the heading as one phrase. Use it for a heading of your own that a preset can make the page's headline:
+The `fl.inlineIn` function prints a text as `fl.inline` does, for the element of the node `node`. When that node plays the headline in its preset (Motion › Enters as › Headline) and the Brand's Headline entrance is Letter by letter or Word by word, it splits the text for that entrance: each letter or word in its own element, hidden from assistive technology beside a copy of the whole text, so a screen reader reads the heading as one phrase. Use it for a heading of your own that a preset can make the page's headline:
 
 ```twig
 <h1 {{ fl.attrs(c, 'title') }}>{{ fl.inlineIn(p.title, c, 'title') }}</h1>
 ```
 
-In any other node, or while the Brand leaves the Headline entrance on Auto, it prints exactly what `fl.inline` prints. The warning above applies to it too.
+In any other node, or while the Headline entrance is anything but **Letter by letter** or **Word by word**, it prints exactly what `fl.inline` prints. The warning above applies to it too.
 
 ### `fl.pricingTable(plans)`
 
@@ -277,7 +277,7 @@ It returns `null` for an empty or unknown value, which is a link set to **Other*
 
 ### `fl.brandFonts()`
 
-The `fl.brandFonts` function prints the Brand's font tags: a stylesheet link for each font you host yourself, then the Google Fonts preconnects and the stylesheet request for the rest. While the Brand plays a transition between pages (**Transition between views** on the Motion tab), it prints that transition's switch first, as a short `<style>`: Chrome finds the switch on the page arriving only when it comes before the page's stylesheets, and otherwise often opens the page with no transition. Put it in your layout's `<head>`, before any stylesheet, and nowhere else, because a page loads its fonts once:
+The `fl.brandFonts` function prints the Brand's font tags: a stylesheet link for each font you host yourself, then the Google Fonts preconnects and the stylesheet request for the rest. While the Brand plays a transition between pages (**Transition between views** on the Motion tab, or on **Auto** the crossfade an earlier **Page transitions** turned on), it prints that transition's switch first, as a short `<style>`: Chrome finds the switch on the page arriving only when it comes before the page's stylesheets, and otherwise often opens the page with no transition. Put it in your layout's `<head>`, before any stylesheet, and nowhere else, because a page loads its fonts once:
 
 ```twig
 <head>

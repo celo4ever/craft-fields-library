@@ -24,9 +24,9 @@ Nothing needs to run after updating: with every choice on **Auto**, your site mo
   - **Answers the pointer as:** **List item** or **Menu link**.
 
   The part says which choices move the element. Once the Brand picks an option other than **Auto**, that choice styles the element, even over its preset's own look. Leave the part empty to keep the preset's look. See [A part in the Brand's motion system](../presets/motion.md#a-part-in-the-brand-s-motion-system).
-- **A headline can enter letter by letter or word by word,** in the page's first Section too, and a screen reader still reads it as one phrase. A template prints such a headline with [`fl.inlineIn()`](twig.md).
+- **A headline can enter letter by letter or word by word,** in the page's first Section too, and a screen reader still reads it as one phrase. A template prints such a headline with [`fl.inlineIn()`](twig.md#fl-inlinein-richtext-c-node).
 - **Transition between views replaces the Page transitions switch.** It plays a crossfade, a slide or a curtain between your pages, or none. On **Auto** it keeps what you had: a crossfade if **Page transitions** was on.
-- **The Motion tab's earlier cards move to the end.** The motions a preset plays, the Brand's own and **Paste CSS** sit under **Preset motions**, folded at the end of the tab, and every one keeps its value.
+- **The motions move to the end of the Motion tab.** The motions a preset plays, the Brand's own and **Paste CSS** sit under **Preset motions**, folded at the end of the tab, and every one keeps its value.
 - **Three runtime hooks** for the scroll indicator and the menu's current link: `data-fl-scroll-progress`, `data-fl-scroll-percent` and `data-fl-current`. See [Front-end runtime hooks](runtime.md#the-brand-s-motion-system).
 - **A transition between pages comes in reliably in Chrome.** [`fl.brandFonts()`](twig.md#fl-brandfonts) prints the transition's switch first in your layout's `<head>`. Before, Chrome often opened the next page without the transition. This also fixes the earlier **Page transitions** crossfade.
 

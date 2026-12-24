@@ -12,7 +12,7 @@ Select the element in the preset editor and open the **Motion** section of the p
 4. In **Stagger**, choose **Brand**.
 5. Click **Play the motion** to see it again in the preview.
 
-Each card now waits at the start of its motion until it scrolls into view, and then rises one stagger step after the card before it: 60 ms, unless you change **Stagger** on the Brand's [Timing](../brand/motion.md#timing) card.
+Each card now waits at the start of its motion until it scrolls into view, and then rises one stagger step after the card before it: 60 ms, unless you change **Stagger** in the Brand's [Timing](../brand/motion.md#timing).
 
 The **Motion** list offers the Brand's motions:
 
@@ -35,7 +35,7 @@ Each motion has its own duration, easing and number of runs. You change them for
 
 - **Duration** sets how long one run lasts, from 150 to 3000 ms, or any duration in **Exact**.
 - **Delay** sets how long the motion waits before it starts, from 0 to 1500 ms, or any delay in **Exact**.
-- **Easing** sets how it speeds up and slows down: **Linear**, **Ease out**, **Ease in and out**, **Spring**, **Overshoot**, or the Brand's **Brand ease out** and **Brand ease in and out**, from the [Timing](../brand/motion.md#timing) card.
+- **Easing** sets how it speeds up and slows down: **Linear**, **Ease out**, **Ease in and out**, **Spring**, **Overshoot**, or the Brand's **Brand ease out** and **Brand ease in and out**, from the Brand's [Timing](../brand/motion.md#timing).
 - **Repeats** sets how many times it runs: **Once**, **Twice**, **3 times** or **Forever**.
 - **Stagger** delays each item of a list after the one before it: **Brand** follows the Brand's stagger step, or choose 50 to 300 ms. The items that come into view together count from the first of them, wherever the list was scrolled to; an item played as the page loads counts from its place in the list. No item waits longer than the Brand's stagger span, so the rest of a long list starts together.
 
@@ -66,7 +66,7 @@ A Section can take over from the Section before it in that Section's colours, an
 1. Edit the **Wave band** preset and select the Section itself, **Section**.
 2. In **Motion**, turn on **Color from the Section before**.
 
-The dark Section now shows the light Section's background and text colours until its top crosses the middle of the screen. Then its background changes to its own over 300 ms, the Brand's **Page** duration on its [Timing](../brand/motion.md) card, and its texts switch to theirs at the moment both read best on the changing background. Scrolling back up changes it back.
+The dark Section now shows the light Section's background and text colours until its top crosses the middle of the screen. Then its background changes to its own over 300 ms, the Brand's **Page** duration in its [Timing](../brand/motion.md#timing), and its texts switch to theirs at the moment both read best on the changing background. Scrolling back up changes it back.
 
 - **What it reads:** each Section's own **Background color** and **Background tone**, set on the Section itself. A colour an element inside the Section paints isn't handed on.
 - **A white page:** the switch is derived on a white page, so a Section with no background colour or a translucent one is read as drawn on white.
@@ -115,11 +115,11 @@ The library's presets give their elements their parts:
 |---|---|
 | Headline | the **Title** of Hero and Hero carousel |
 | Picture | the **Image** of Hero, Content, Features, Entries, Tabs, Timeline and CTA, and Entries' **Featured image** |
-| Block | each block's **Heading**, the CTA's **Card** and Timeline's **Card** |
+| Block | the **Heading** of the Section and of Brands, Carousel, Columns, Countdown, Entries, FAQs, Features, Form, Pricing, Tabs, Testimonials, Timeline and Table of contents, the CTA's **Card** and Timeline's **Card**; the **Heading** of Hero, Hero carousel, CTA and Content takes none |
 | List item | the **Item** of Entries, Features and Table of contents, Pricing's **Plan** and **Featured plan**, and Timeline's **Event** |
 | Menu link | the nav's **Link**, **Dropdown trigger** and **Dropdown header link** |
 
-A carousel's slides take no part, since its own motion moves them, and neither do logos, icons and avatars, nor the phone menu's links, which open with the menu. Give the parts to your own presets and to an import's the same way. An element takes an entrance or **List item**, not both: both move it on a transition, and the entrance's would replace the list's.
+A carousel's slides take no part, since its own motion moves them, and neither do logos, icons and avatars, nor the phone menu's links, which open with the menu. Give the parts to your own presets and to an import's the same way. Give an element an entrance or **List item**, not both: the two move the same properties, so on one element they get in each other's way.
 
 With every choice of the motion system on **Auto**, a part does nothing, so a preset you give one looks as before until the Brand picks.
 

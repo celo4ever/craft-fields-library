@@ -49,7 +49,7 @@ To find a setting without knowing its section, type its name in **Search propert
 - **Background**, **Border**, **Effects** and **Transform**: colours, images, borders, radius, outline, stroke, shadow, blur, the blur and saturation behind a glass background, an SVG drawing's fill and stroke, an animation's loop, scale, rotation, slant and movement.
 - **Visibility**: on which screen sizes the element shows, its opacity, whether it's invisible but keeps its space, or shows to screen readers only.
 - **Interactions**: the cursor and whether the pointer goes through the element; text selection and touch gestures under **More**.
-- **Motion**: the motion the element plays, when it plays and for how long; on a Section, **Color from the Section before**; on a carousel's viewport, **Cursor label**. [Motion](motion.md) explains them.
+- **Motion**: the motion the element plays, when it plays and for how long; its part in the Brand's motion system, **Enters as** and **Answers the pointer as**; on a Section, **Color from the Section before**; on a carousel's viewport, **Cursor label**. [Motion](motion.md) explains them.
 - **Advanced**: extra classes.
 - **Preview content**: the sample content of the preview.
 
