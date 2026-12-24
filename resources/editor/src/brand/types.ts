@@ -207,7 +207,7 @@ export interface BrandModel {
   motionSystem: Record<MotionChoice, string>;
   /**
    * The motion values the site set, over its rhythm's (PHP BrandMotionSystem::values()). The server sends an empty map as
-   * [], so the store writes a new object on every change.
+   * [], which the store holds as an object from the moment it receives it (store.ts received()).
    */
   motionValues: Partial<Record<MotionValue, number | string>>;
   /** The Figma file the Brand was last loaded from, or null. */
