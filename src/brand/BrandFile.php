@@ -56,7 +56,8 @@ final class BrandFile
     // Pre:  $current and $next are Brand models
     // Post: returns what loading $next over $current changes, a line per part that differs, in the Brand page's
     //       order: the colour groups (each named, with its CSS name, on/off and whose stops changed), the gradient, the
-    //       Background tones, the timing, the page transitions, the
+    //       Background tones, the timing, the page transitions, the motion system (each choice that changes, from →
+    //       to) and its values (how many change), the
     //       fonts, the text styles, the text marks (each named, with its CSS name), the motions (each named, with its CSS
     //       name), the spacing, the layout, the radius
     //       and the Figma file the Brand was loaded from (the file, and whether its foundations changed); [] when nothing
@@ -92,6 +93,17 @@ final class BrandFile
         }
         if (($current['pageTransition'] ?? false) !== ($next['pageTransition'] ?? false)) {
             $lines[] = 'Page transitions';
+        }
+        $was = BrandMotionSystem::readChoices($current['motionSystem'] ?? null);
+        foreach (BrandMotionSystem::readChoices($next['motionSystem'] ?? null) as $key => $option) {
+            if ($was[$key] !== $option) {
+                $lines[] = "Motion system: {$key} {$was[$key]} → {$option}";
+            }
+        }
+        $was = BrandMotionSystem::values($current);
+        $differ = count(array_filter(BrandMotionSystem::values($next), static fn (int|float|string $value, string $key): bool => $was[$key] !== $value, ARRAY_FILTER_USE_BOTH));
+        if ($differ > 0) {
+            $lines[] = "Motion values: {$differ} changed";
         }
         foreach (['fonts' => ['Fonts', 'family'], 'textStyles' => ['Text styles', 'name']] as $list => [$label, $nameKey]) {
             $was = array_column($current[$list], null, 'slug');

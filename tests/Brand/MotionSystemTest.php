@@ -1,0 +1,206 @@
+<?php
+
+use celo4ever\fieldslibrary\brand\BrandCss;
+use celo4ever\fieldslibrary\brand\BrandFile;
+use celo4ever\fieldslibrary\brand\BrandModel;
+use celo4ever\fieldslibrary\brand\BrandMotionSystem;
+use celo4ever\fieldslibrary\brand\BrandValidator;
+use celo4ever\fieldslibrary\tests\Brand\Support\BrandHarness;
+
+// The Brand's motion system (docs/specs/MOTION-SYSTEM.md): eight choices, auto until a site picks, the values their CSS
+// reads, and the CSS on the role classes. tests/fixtures/brand/motion-system-css.json is the CSS of every option, which
+// the Motion tab's twin (resources/editor/src/brand/motionSystem.ts) writes the same.
+
+// Pre:  $choices and $values are a motionSystem and a motionValues map
+// Post: returns the default Brand with them
+function fl_ms_model(array $choices = [], array $values = []): array
+{
+    $model = BrandModel::defaults();
+    $model['motionSystem'] = BrandMotionSystem::readChoices($choices);
+    $model['motionValues'] = BrandMotionSystem::readValues($values);
+
+    return $model;
+}
+
+// Pre:  $model is a model
+// Post: returns its motion system CSS as BrandCss::build() writes it
+function fl_ms_css(array $model): string
+{
+    return BrandMotionSystem::css($model, array_keys(BrandModel::activeColors($model)), array_column($model['fonts'], 'slug'));
+}
+
+// Pre:  $posted is what the post sets over this site's Brand
+// Post: returns the validate() result
+function fl_ms_validate(array $posted): array
+{
+    $h = BrandHarness::site();
+    $brand = json_decode(json_encode($h->brand->current(), JSON_THROW_ON_ERROR), true);
+
+    return (new BrandValidator($h->brand->current(), $h, static fn (): string => 'cccccccc-0000-4000-8000-000000000001'))->validate($posted + $brand);
+}
+
+// Pre:  none
+// Post: returns the fixture's cases: one per choice and option, then the mixed cases
+function fl_ms_cases(): array
+{
+    $cases = [];
+    foreach (BrandMotionSystem::CHOICES as $key => $options) {
+        foreach ($options as $option) {
+            $cases[] = ['name' => "{$key} {$option}", 'motionSystem' => [$key => $option], 'motionValues' => []];
+        }
+    }
+    $cases[] = ['name' => 'every choice auto', 'motionSystem' => [], 'motionValues' => []];
+    $cases[] = ['name' => 'a rhythm with every behaviour', 'motionSystem' => ['rhythm' => 'lively', 'navHover' => 'dot', 'titleEntrance' => 'chars', 'scrollIndicator' => 'bar', 'scrollPace' => 'inertia', 'listHover' => 'dim', 'scrollReveal' => 'zoom', 'viewTransition' => 'curtain'], 'motionValues' => []];
+    $cases[] = ['name' => 'set values and picks', 'motionSystem' => ['navHover' => 'invert', 'scrollIndicator' => 'percent'], 'motionValues' => ['navMs' => 250, 'dimOpacity' => 0.3, 'ink' => 'primary-700', 'paper' => 'ink-surface/40', 'rule' => 'nothing-drawn', 'percentFont' => 'principal', 'blockPadding' => '4px 10px']];
+
+    return $cases;
+}
+
+describe('the choices', function () {
+    it('starts every choice on auto, stores only the others, and reads an unknown option as auto', function () {
+        $model = fl_ms_model(['navHover' => 'dot', 'rhythm' => 'crisp']);
+
+        expect(BrandModel::defaults()['motionSystem'])->toBe(array_fill_keys(array_keys(BrandMotionSystem::CHOICES), 'auto'))
+            ->and(BrandModel::toConfig(BrandModel::defaults()))->not->toHaveKey('motionSystem')
+            ->and(BrandModel::toConfig($model)['motionSystem'])->toBe(['navHover' => 'dot', 'rhythm' => 'crisp'])
+            ->and(BrandModel::fromConfig(BrandModel::toConfig($model)))->toBe($model)
+            ->and(BrandMotionSystem::readChoices(['navHover' => 'wobble', 'rhythm' => 7])['navHover'])->toBe('auto')
+            // A Brand stored before the motion system reads every choice as auto.
+            ->and(BrandModel::fromConfig(BrandHarness::siteConfig())['motionSystem'])->toBe(BrandModel::defaults()['motionSystem']);
+    });
+
+    it('takes auto or one of a choice\'s options from a posted Brand, and refuses anything else at its path', function () {
+        $ok = fl_ms_validate(['motionSystem' => ['titleEntrance' => 'words', 'listHover' => 'auto']]);
+        $bad = fl_ms_validate(['motionSystem' => ['titleEntrance' => 'spin', 'bounce' => 'yes']]);
+
+        expect($ok['errors'])->toBe([])
+            ->and($ok['model']['motionSystem']['titleEntrance'])->toBe('words')
+            ->and($bad['model'])->toBeNull()
+            ->and(array_column($bad['errors'], 'path'))->toBe(['brand.motionSystem.titleEntrance', 'brand.motionSystem.bounce'])
+            ->and(fl_ms_validate(['motionSystem' => 'lively'])['errors'][0]['path'])->toBe('brand.motionSystem');
+    });
+
+    it('keeps the page transition switch in step with a chosen view transition, for an older reader of the Brand file', function () {
+        expect(fl_ms_validate(['motionSystem' => ['viewTransition' => 'slide'], 'pageTransition' => false])['model']['pageTransition'])->toBeTrue()
+            ->and(fl_ms_validate(['motionSystem' => ['viewTransition' => 'instant'], 'pageTransition' => true])['model']['pageTransition'])->toBeFalse()
+            ->and(fl_ms_validate(['pageTransition' => true])['model']['pageTransition'])->toBeTrue()
+            ->and(BrandMotionSystem::viewTransition(fl_ms_model()))->toBe('instant')
+            ->and(BrandMotionSystem::viewTransition(['pageTransition' => true] + fl_ms_model()))->toBe('fade')
+            ->and(BrandMotionSystem::viewTransition(fl_ms_model(['viewTransition' => 'curtain'])))->toBe('curtain');
+    });
+});
+
+describe('the values', function () {
+    it('gives each rhythm its row of the table, and every other value the preview\'s', function () {
+        foreach (BrandMotionSystem::RHYTHMS as $rhythm => $row) {
+            expect(BrandMotionSystem::values(fl_ms_model(['rhythm' => $rhythm])))->toBe($row + BrandMotionSystem::FIXED);
+        }
+        expect(BrandMotionSystem::RHYTHMS['soft'])->toMatchArray(['navMs' => 600, 'enterMs' => 600, 'leaveMs' => 300, 'frameMs' => 1500, 'charDelayMs' => 25, 'charOffset' => 0.4, 'frameScale' => 1.04, 'dimOpacity' => 0.5])
+            ->and(BrandMotionSystem::RHYTHMS['crisp'])->toMatchArray(['ease' => 'cubic-bezier(0.4, 0, 0.2, 1)', 'navMs' => 180, 'enterMs' => 240, 'leaveMs' => 140, 'frameMs' => 500, 'charDelayMs' => 10, 'dimOpacity' => 0.35]);
+    });
+
+    it('gives auto the site\'s timing, as it changes, with soft\'s distances', function () {
+        $model = fl_ms_model();
+        $slower = $model;
+        $slower['timing']['slow'] = 600;
+        $slower['timing']['stagger'] = 80;
+        $slower['timing']['easeOut'] = 'ease-out';
+
+        expect(array_intersect_key(BrandMotionSystem::values($model), array_flip(['ease', 'curtainEase', 'navMs', 'enterMs', 'leaveMs', 'frameMs', 'charDelayMs', 'wordDelayMs', 'charOffset', 'scrollShiftPx'])))
+            ->toBe(['ease' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'curtainEase' => 'cubic-bezier(0.65, 0, 0.35, 1)', 'navMs' => 120, 'enterMs' => 450, 'leaveMs' => 225, 'frameMs' => 900, 'charDelayMs' => 24, 'wordDelayMs' => 58, 'charOffset' => 0.4, 'scrollShiftPx' => 22])
+            ->and(array_intersect_key(BrandMotionSystem::values($slower), array_flip(['ease', 'enterMs', 'leaveMs', 'frameMs', 'charDelayMs'])))
+            ->toBe(['ease' => 'ease-out', 'enterMs' => 600, 'leaveMs' => 300, 'frameMs' => 1200, 'charDelayMs' => 32]);
+    });
+
+    it('lays a set value over the rhythm\'s and stores only one that differs from it', function () {
+        $model = fl_ms_model(['rhythm' => 'quiet'], ['navMs' => 500, 'enterMs' => 420, 'tint' => 'primary-600']);
+
+        expect(BrandMotionSystem::values($model))->toMatchArray(['navMs' => 500, 'enterMs' => 420, 'leaveMs' => 220, 'tint' => 'primary-600'])
+            ->and(BrandModel::toConfig($model)['motionValues'])->toBe(['navMs' => 500, 'tint' => 'primary-600'])
+            ->and(BrandModel::toConfig(fl_ms_model(['rhythm' => 'quiet'])))->not->toHaveKey('motionValues')
+            ->and(BrandMotionSystem::values(BrandModel::fromConfig(BrandModel::toConfig($model))))->toBe(BrandMotionSystem::values($model));
+    });
+
+    it('takes a value of its kind and range, and refuses another at its path', function () {
+        $ok = fl_ms_validate(['motionValues' => ['navMs' => 0, 'dimOpacity' => 0.25, 'lineThickness' => 1.5, 'ease' => 'cubic-bezier(0.2, 1.4, 0.4, 1)', 'blockPadding' => '0px 12px', 'ink' => 'ink-strong', 'paper' => 'white/80', 'percentFont' => 'mono']]);
+        $bad = fl_ms_validate(['motionValues' => [
+            'navMs' => 600.5, 'enterMs' => 6000, 'dimOpacity' => 1.2, 'charOffset' => 0.333, 'ease' => 'cubic-bezier(1.2, 0, 0, 1)',
+            'blockPadding' => '3px', 'ink' => 'ink-glow', 'paper' => 'neutral-500/100', 'percentFont' => 'comic', 'wobble' => 3,
+        ]]);
+
+        expect($ok['errors'])->toBe([])
+            ->and($ok['model']['motionValues'])->toMatchArray(['navMs' => 0, 'lineThickness' => 1.5, 'paper' => 'white/80'])
+            ->and($bad['model'])->toBeNull()
+            ->and(array_column($bad['errors'], 'path'))->toBe(array_map(static fn (string $k): string => "brand.motionValues.{$k}", ['navMs', 'enterMs', 'dimOpacity', 'charOffset', 'ease', 'blockPadding', 'ink', 'paper', 'percentFont', 'wobble']));
+    });
+
+    it('draws a colour pick as its ink token, Brand colour or keyword, mixed with transparent at its alpha', function () {
+        $colours = BrandMotionSystem::colours(fl_ms_model([], ['ink' => 'primary-700', 'paper' => 'ink-surface/40', 'rule' => 'nothing-drawn', 'surface' => 'black/5']), array_keys(BrandModel::activeColors(BrandModel::defaults())));
+
+        expect($colours)->toBe([
+            '--fl-sys-ink' => 'var(--fl-primary-700)',
+            '--fl-sys-paper' => 'color-mix(in srgb, var(--fl-ink-surface) 40%, transparent)',
+            '--fl-sys-surface' => 'color-mix(in srgb, var(--fl-black) 5%, transparent)',
+            '--fl-sys-tint' => 'var(--fl-ink-accent)',
+            '--fl-sys-rule' => 'color-mix(in srgb, var(--fl-ink-muted) 25%, transparent)',
+        ]);
+    });
+});
+
+describe('the CSS', function () {
+    it('writes nothing while every choice is auto, so a site that upgrades is unchanged', function () {
+        expect(fl_ms_css(fl_ms_model([], ['navMs' => 500])))->toBe('')
+            ->and(BrandCss::build(fl_ms_model([], ['navMs' => 500])))->toBe(BrandCss::build(BrandModel::defaults()))
+            ->and(BrandCss::build(BrandModel::defaults()))->not->toContain('--fl-sys-');
+    });
+
+    it('writes each option as the shared fixture holds it, which the Motion tab writes the same', function () {
+        $cases = array_map(static fn (array $case): array => $case + ['css' => fl_ms_css(fl_ms_model($case['motionSystem'], $case['motionValues']))], fl_ms_cases());
+        $json = json_encode(['cases' => $cases], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) . "\n";
+        $file = dirname(__DIR__) . '/fixtures/brand/motion-system-css.json';
+        if (getenv('FL_UPDATE_GOLDENS') === '1') {
+            file_put_contents($file, $json);
+        }
+
+        expect(is_file($file))->toBeTrue('tests/fixtures/brand/motion-system-css.json is missing: run with FL_UPDATE_GOLDENS=1')
+            ->and($json)->toBe((string) file_get_contents($file));
+    });
+
+    it('moves nothing under reduced motion: every transition, animation, hold and pace sits inside the no-preference query', function () {
+        foreach (fl_ms_cases() as $case) {
+            $css = fl_ms_css(fl_ms_model($case['motionSystem'], $case['motionValues']));
+            $still = explode('@media (prefers-reduced-motion: no-preference) {', $css)[0];
+            foreach (['transition', 'animation', '@keyframes', '@view-transition', '--fl-sys-pace:', 'opacity: 0;'] as $moving) {
+                expect(str_contains($still, $moving))->toBeFalse("{$case['name']}: {$moving} outside the motion query");
+            }
+        }
+    });
+
+    it('styles only the role classes, the indicator and the page change, and draws every value from its variable', function () {
+        foreach (fl_ms_cases() as $case) {
+            $css = fl_ms_css(fl_ms_model($case['motionSystem'], $case['motionValues']));
+            preg_match_all('/var\((--fl-sys-[a-z0-9-]+)\)/', $css, $used);
+            expect(array_diff(array_unique($used[1]), BrandMotionSystem::variables()))->toBe([], $case['name']);
+            preg_match_all('/\.(fl-[a-z0-9-]+)/', $css, $classes);
+            expect(array_values(array_diff(array_unique($classes[1]), ['fl-role-headline', 'fl-role-media', 'fl-role-block', 'fl-role-item', 'fl-role-nav-link', 'fl-sys-progress', 'fl-sys-progress-fill', 'fl-sys-sr', 'fl-sys-w', 'fl-sys-c'])))->toBe([], $case['name']);
+        }
+    });
+
+    it('ends the site\'s Brand CSS with it, and leaves the page transitions to it once it chooses the view transition', function () {
+        $chosen = ['pageTransition' => true] + fl_ms_model(['viewTransition' => 'slide']);
+        $auto = ['pageTransition' => true] + fl_ms_model(['navHover' => 'underline']);
+
+        expect(BrandCss::build($chosen))->toContain('fl-sys-in-up')->not->toContain(BrandCss::PAGE_TRANSITION)
+            ->and(BrandCss::build($auto))->toContain(BrandCss::PAGE_TRANSITION)->toContain('.fl-role-nav-link::after')
+            ->and(BrandCss::rootCss($chosen))->not->toContain('--fl-sys-');
+    });
+});
+
+it('says in a Brand file\'s changes which choice moves, and how many values', function () {
+    $next = fl_ms_model(['rhythm' => 'crisp', 'scrollPace' => 'smooth'], ['ink' => 'primary-700']);
+
+    expect(BrandFile::changes(fl_ms_model(), $next))->toContain('Motion system: rhythm auto → crisp')
+        ->toContain('Motion system: scrollPace auto → smooth')
+        ->toContain('Motion values: 13 changed')
+        ->and(BrandFile::changes($next, $next))->toBe([]);
+});

@@ -39,53 +39,37 @@ false), so an older reader of the file still gets a crossfade or none.
 
 ### 2.1 Names, units and validity
 
-| Key | Unit | Valid | CSS variable |
-|---|---|---|---|
-| `ease` | curve | a keyword or `cubic-bezier()` with x in 0–1 (`BrandTiming::valid()`) | `--fl-sys-ease` |
-| `curtainEase` | curve | as `ease` | `--fl-sys-curtain-ease` |
-| `enterMs` | ms | int 0–5000 | `--fl-sys-enter` |
-| `navMs` | ms | int 0–5000 | `--fl-sys-nav` |
-| `leaveMs` | ms | int 0–5000 | `--fl-sys-leave` |
-| `frameMs` | ms | int 0–5000 | `--fl-sys-frame` |
-| `charDelayMs` | ms | int 0–200 | `--fl-sys-char-delay` |
-| `charOffset` | em | 0–2, two decimals | `--fl-sys-char-offset` |
-| `frameScale` | factor | 1–1.5, two decimals | `--fl-sys-frame-scale` |
-| `dimOpacity` | factor | 0–1, two decimals | `--fl-sys-dim` |
-| `progressPx` | px | int 1–12 | `--fl-sys-progress` |
-| `slidePx` | px | int 0–40 | `--fl-sys-slide` |
-| `scrollShiftPx` | px | int 0–80 | `--fl-sys-shift` |
-| `lineThickness` | px | 0.5–8, one decimal | `--fl-sys-line` |
-| `centerLineThickness` | px | 0.5–8, one decimal | `--fl-sys-line-center` |
-| `lineOffset` | px | int 0–24 | `--fl-sys-line-offset` |
-| `dotSize` | px | int 2–16 | `--fl-sys-dot` |
-| `dotOffset` | px | int 0–24 | `--fl-sys-dot-offset` |
-| `blockPadding` | px pair | `<y>px <x>px`, ints 0–32 | `--fl-sys-block-padding` |
-| `invertMs` | ms | int 0–2000 | `--fl-sys-invert` |
-| `rollHeight` | em | 1–2, two decimals | `--fl-sys-roll-height` |
-| `hairlineOpacity` | factor | 0–1, two decimals | `--fl-sys-hairline-opacity` |
-| `railWidth` | px | int 1–12 | `--fl-sys-rail-width` |
-| `railHeight` | px | int 24–400 | `--fl-sys-rail-height` |
-| `railInset` | px | int 0–64 | `--fl-sys-rail-inset` |
-| `percentInset` | px | int 0–64 | `--fl-sys-percent-inset` |
-| `percentSize` | px | int 10–24 | `--fl-sys-percent-size` |
-| `paceSmooth` | factor | 0.02–1, three decimals | `--fl-sys-pace` (with `smooth`) |
-| `paceInertia` | factor | 0.02–1, three decimals | `--fl-sys-pace` (with `inertia`) |
-| `ink` | colour | a colour pick (below) | `--fl-sys-ink` |
-| `paper` | colour | a colour pick | `--fl-sys-paper` |
-| `surface` | colour | a colour pick | `--fl-sys-surface` |
-| `tint` | colour | a colour pick | `--fl-sys-tint` |
-| `rule` | colour | a colour pick | `--fl-sys-rule` |
+`BrandMotionSystem::VALUES` lists each value's kind, range and variable; the validator refuses a value outside it at
+`motionValues.<key>`. A **kind** says how it is written: `ms`, `px`, `em`, `vh` a number with that unit; `factor` and
+`int` a bare number; `curve` a CSS easing (`BrandTiming::valid()`: a keyword or a `cubic-bezier()` with x in 0–1);
+`pair` two whole px lengths (`3px 6px`); `colour` a colour pick; `font` `mono` or a Brand font.
+
+| Group | Values (default or source) |
+|---|---|
+| Rhythm (§2.2) | `ease`, `curtainEase`; `navMs`, `enterMs`, `leaveMs`, `frameMs` (0–5000); `charDelayMs` (0–200), `wordDelayMs` (0–400); `charOffset` (em, 0–2); `frameScale` (1–1.5); `dimOpacity` (0–1); `progressPx` (1–12), `slidePx` (0–40), `scrollShiftPx` (0–80) |
+| Navigation | `lineThickness` 2px, `centerLineThickness` 1.5px, `lineOffset` 2px, `dotSize` 4px, `dotOffset` 5px, `blockPadding` `3px 6px`, `invertMs` 160 |
+| Headline | `wordOffset` 0.32em, `riseOffset` 16px, `fadeOffset` 4px, `clipOffset` 10px |
+| Indicator | `hairlineOpacity` 0.5, `railWidth` 3px, `railHeight` 82px, `railInset` 10px, `percentInset` 12px, `percentSize` 12px, `percentPadding` `2px 5px`, `percentOpacity` 0.85, `percentFont` mono, `indicatorLayer` 60 (its z-index) |
+| Reveal | `scrubScale` 0.64, `scrubOpacity` 0.68, `scrubFrom` 4vh, `scrubTo` 76vh |
+| Pages | `viewOffset` 14px |
+| Scroll | `paceSmooth` 0.16, `paceInertia` 0.075 (the glide's step) |
+| Colours | `ink` `ink-strong`, `paper` `white`, `surface` `ink-surface`, `tint` `ink-accent`, `rule` `ink-muted/25` |
+
+Each is written as `--fl-sys-<name>` (`--fl-sys-nav`, `--fl-sys-dim`, `--fl-sys-line`…; the list is
+`BrandMotionSystem::variables()`, which no other Brand token may write, with `--fl-sys-pace` and the rules' own
+`--fl-sys-from` and `--fl-sys-i`).
 
 A **colour pick** is a colour the Brand draws (a stop such as `neutral-900`, a named colour, `white` or `black`) or an
-ink token (`ink-strong`, `ink`, …, `ink-surface`, `ink-surface-accent`, which follow the Background tone they sit on),
-with an optional `/<alpha>` of 1–99, as a Background tone's ink is written (`BrandGrounds::parse()`). It compiles to the
-colour's variable, in a `color-mix()` with transparent at its alpha.
+ink token (`ink-strong`, `ink`, …, `ink-surface`, `ink-surface-accent`), with an optional `/<alpha>` of 1–99, as a
+Background tone's ink is written. It compiles to the colour's variable, in a `color-mix()` with transparent at its
+alpha, and is set on the role classes themselves, so an ink token follows the Background tone each node sits on. A pick
+the Brand no longer draws falls back to its default.
 
 ### 2.2 What each rhythm gives
 
 The rhythm table is the prototype's, whole: its five fields that its preview never read (leave, letter delay, letter
 offset, image scale, dimming) are the source here. Progress, slide and shift, which the prototype computed, are its
-values at each rhythm's own quick preset.
+values at each rhythm's own quick preset; a word's step is its preview's 2.4 letters'.
 
 | Value | `soft` | `quiet` | `lively` | `crisp` | Auto |
 |---|---|---|---|---|---|
@@ -94,8 +78,9 @@ values at each rhythm's own quick preset.
 | `navMs` | 600 | 380 | 320 | 180 | Timing `fast` |
 | `enterMs` | 600 | 420 | 480 | 240 | Timing `slow` |
 | `leaveMs` | 300 | 220 | 200 | 140 | `round(slow / 2)` |
-| `frameMs` | 1500 | 900 | 850 | 500 | `slow × 2` |
+| `frameMs` | 1500 | 900 | 850 | 500 | `min(slow × 2, 5000)` |
 | `charDelayMs` | 25 | 16 | 20 | 10 | `round(stagger × 0.4)` |
+| `wordDelayMs` | 60 | 38 | 48 | 24 | `round(letter × 2.4)` |
 | `charOffset` | 0.4 | 0.2 | 0.45 | 0.25 | soft's |
 | `frameScale` | 1.04 | 1.02 | 1.05 | 1.02 | soft's |
 | `dimOpacity` | 0.5 | 0.42 | 0.48 | 0.35 | soft's |
@@ -103,18 +88,14 @@ values at each rhythm's own quick preset.
 | `slidePx` | 9 | 9 | 9 | 9 | 9 |
 | `scrollShiftPx` | 22 | 20 | 21 | 21 | soft's |
 
-Auto's proportions (leave half the entrance, a reveal twice it, a letter's delay two fifths of the list stagger) are the
-prototype's own across its four rhythms. With the library's Timing they give ease `cubic-bezier(0.22, 1, 0.36, 1)`,
-curtain `cubic-bezier(0.65, 0, 0.35, 1)`, nav 120, enter 450, leave 225, frame 900, letter delay 24.
+Auto's leave is about half the entrance and its reveal about twice it, as across the prototype's four rhythms; its
+letter step is two fifths of the list stagger (24ms at the library's 60, soft's 25). With the library's Timing Auto
+gives ease `cubic-bezier(0.22, 1, 0.36, 1)`, curtain `cubic-bezier(0.65, 0, 0.35, 1)`, nav 120, enter 450, leave 225,
+frame 900, letter 24, word 58, and it follows the Timing card as it changes.
 
-The other values do not follow the rhythm. Their defaults are the prototype preview's: line 2px, centred line 1.5px,
-line offset 2px, dot 4px at 5px, block padding `3px 6px`, invert 160ms, roll height 1.3em, hairline opacity 0.5, rail
-3×82px at 10px, percent at 12px in 12px type (§9), pace 0.16 and 0.075, ink `ink-strong`, paper `white`, surface `ink-surface`, tint
-`ink-accent`, rule `ink-muted/25`.
-
-`BrandMotionSystem::values($model)` returns every value effective for a model: the rhythm's (or Auto's), then the stored
-ones over it. Editing a value on the Motion tab stores it; the rhythm's readout then says «Custom». Picking a rhythm
-again clears the stored rhythm values (not the others).
+`BrandMotionSystem::values($model)` returns every value in force: the rhythm's (or Auto's) and `FIXED`, then the set
+ones over them. Editing a value on the Motion tab sets it; the rhythm's readout then says «Custom». Picking a rhythm
+again clears the set rhythm values (not the others).
 
 ## 3. Storage and files
 
@@ -149,174 +130,67 @@ paint and its LCP is measured (§10) — and drops `media` and `block`, so the f
 
 **The server's part** for a node with a role, when the Brand's choice needs it:
 - `headline` with `titleEntrance` `chars` or `words`: `fl.inline($html, c, node)` splits the text (§6); with any
-  entrance, outside the first block, `fl.attrs()` writes `data-fl-motion` (§5.2).
+  entrance, outside the first block, `fl.attrs()` writes `data-fl-motion` (§5).
 - `media` or `block` with `scrollReveal` other than `none`/Auto: `fl.attrs()` writes `data-fl-motion` (the When in view
   hook, HOOKS.md §19), so `motion.js` marks it `data-fl-in-view`; `scrub` writes no hook (a view timeline drives it).
-- `nav-link` with `navHover` `roll`: `fl.attrs()` writes `data-fl-roll`, for which `fx.js` builds its two text layers.
+- `nav-link` with `navHover` `roll`: `fl.attrs()` adds `fx-text-swap`, the marker for which `fx.js` already builds its
+  two text layers (HOOKS.md's text-swap); the system's CSS styles them, not the hover effect's classes.
 - A link to the current page takes `aria-current="page"` (the link fragment), for `dot`, `underline`, `centerline` and
   `invert`, which draw on `[aria-current]` as on `:hover`.
 
 ## 5. The CSS
 
-`BrandMotionSystem::css($model)` writes, after the motions in `_fl-brand.css` (`BrandCss::build()`):
-1. a `:root` rule with every `--fl-sys-*` of §2.1 but `--fl-sys-pace`;
-2. the rules of each chosen option below, and nothing for Auto, `none`, `instant` (pace) or a choice whose rules are
-   empty;
-3. all of it inside `@media (prefers-reduced-motion: no-preference)`, except the indicator's look (it does not move),
-   so reduced motion leaves every element in its final state with no transition, no delay and no hold.
+`BrandMotionSystem::css($model, $drawn, $fonts)` is written in the site's `_fl-brand.css` after the motions
+(`BrandCss::build()`; never in `rootCss()`, which styles pages that are no site page). It is empty while every choice is
+Auto. Otherwise:
+1. inside `@layer components`, so a preset's own utility on the same node (the utilities layer) wins over the site-wide
+   choice: a `:root` rule with every value's variable but the colours; a rule setting the colours on the role classes;
+   each chosen option's **still** rules (a look, which holds under reduced motion); then its **moving** rules
+   (transitions, animations, the holds before an entrance, the pace) inside `@media (prefers-reduced-motion:
+   no-preference)`;
+2. after the layer, the view transition's moving rules in their own such query (the page's, no node's).
 
-`resources/editor/src/brand/css.ts` `motionSystemCss(model)` writes the same text, byte for byte
-(`tests/fixtures/brand/motion-system-css.json`: every key × option, held by Pest and Vitest).
+A visitor who asks for reduced motion so gets every element in its final place with nothing moving, and native
+scrolling. The CSS of every option is `tests/fixtures/brand/motion-system-css.json`, which `MotionSystemTest` writes
+and the Motion tab's twin (`resources/editor/src/brand/motionSystem.ts`) matches byte for byte.
 
-### 5.1 Navigation hover (`.fl-role-nav-link`)
-```css
-/* underline | centerline */
-.fl-role-nav-link { position: relative; }
-.fl-role-nav-link::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: calc(var(--fl-sys-line-offset) * -1);
-  height: var(--fl-sys-line); /* centerline: var(--fl-sys-line-center) */
-  background: currentColor; transform: scaleX(0);
-  transform-origin: 0 50%; /* centerline: 50% 50% */
-  transition: transform var(--fl-sys-nav) var(--fl-sys-ease);
-}
-.fl-role-nav-link:hover::after, .fl-role-nav-link:focus-visible::after, .fl-role-nav-link[aria-current]::after { transform: scaleX(1); }
+| Choice | Option | Still | Moving |
+|---|---|---|---|
+| `navHover` | `underline`, `centerline` | an `::after` line (`--fl-sys-line` or `-line-center`, `--fl-sys-line-offset` below), `scaleX(0)` from the left or the centre, `scaleX(1)` on hover, focus and `aria-current` | its transform at `--fl-sys-nav` |
+| | `opacity` | the other links of the same `[data-fl-nav]` at `--fl-sys-dim` while one is hovered | opacity at `--fl-sys-nav` |
+| | `dot` | an `::after` dot (`--fl-sys-dot`, `--fl-sys-dot-offset` below, `tint`), `scale(0 → 1)` | its transform |
+| | `invert` | `--fl-sys-block-padding`; `ink` background and `paper` text on hover, focus and `aria-current` | both at `--fl-sys-invert`, linear |
+| | `roll` | the text-swap layers fx.js builds for `.fx-text-swap` (§4): the copy below, both rise on hover and focus | their transform |
+| `titleEntrance` | `chars`, `words` | the split (§6): letters and words inline blocks, a word never broken, the copy visually hidden | each letter (word) rises from `--fl-sys-char-offset` (`--fl-sys-word-offset`) and fades in at `--fl-sys-enter`, `--fl-sys-i` steps of `--fl-sys-char-delay` (`--fl-sys-word-delay`) |
+| | `rise`, `fade`, `clip` | — | the headline rises from `--fl-sys-rise` or `--fl-sys-fade` and fades in, or is uncovered from below (`clip-path`) from `--fl-sys-clip` on the curtain curve |
+| `scrollIndicator` | `hairline`, `bar` | a fixed line at the top, 1px (`ink` at `--fl-sys-hairline-opacity`) or `--fl-sys-progress` (`tint`), filled to `--fl-scroll-progress` | — |
+| | `rail` | a fixed rail on the right (`--fl-sys-rail-*`, `rule` track, `ink` fill), hidden below `md` | — |
+| | `percent` | a fixed label at the bottom right (`--fl-sys-percent-*`) | — |
+| `scrollPace` | `smooth`, `inertia` | — | `:root { --fl-sys-pace }`, which pace.js reads (§7.3); `scroll-behavior` is left as it is, since the runtime's anchor scroll is already smooth and a CSS one would fight the glide |
+| `listHover` | `dim` | the other items of the same list at `--fl-sys-dim` while one is hovered | opacity at `--fl-sys-nav` |
+| | `tint` | the hovered item on `surface` | its background |
+| | `slide` | the hovered item shifted `--fl-sys-slide` | its transform |
+| `scrollReveal` | `zoom` | — | pictures held at opacity 0 and `--fl-sys-frame-scale` until in view, then at `--fl-sys-frame` |
+| | `rise`, `fade` | — | pictures and blocks held at opacity 0 (risen `--fl-sys-shift`) until in view |
+| | `scrub` | — | pictures scale from `--fl-sys-scrub-scale` and fade from `--fl-sys-scrub-opacity` with a view timeline, `cover --fl-sys-scrub-from` to `cover --fl-sys-scrub-to`; without view timelines they show at rest |
+| `viewTransition` | `fade`, `slide`, `curtain` | — | `@view-transition { navigation: auto }`; the old page leaves at `--fl-sys-leave` (fading, or rising `--fl-sys-view-offset`) and the new one enters at `--fl-sys-enter`; the curtain uncovers the new page from below on the curtain curve |
 
-/* opacity: the other links of the same nav */
-.fl-role-nav-link { transition: opacity var(--fl-sys-nav) var(--fl-sys-ease); }
-[data-fl-nav]:has(.fl-role-nav-link:hover) .fl-role-nav-link:not(:hover) { opacity: var(--fl-sys-dim); }
-
-/* dot */
-.fl-role-nav-link { position: relative; }
-.fl-role-nav-link::after {
-  content: ""; position: absolute; left: 50%; bottom: calc(var(--fl-sys-dot-offset) * -1);
-  width: var(--fl-sys-dot); height: var(--fl-sys-dot); margin-left: calc(var(--fl-sys-dot) / -2);
-  border-radius: 50%; background: var(--fl-sys-tint); transform: scale(0);
-  transition: transform var(--fl-sys-nav) var(--fl-sys-ease);
-}
-.fl-role-nav-link:hover::after, .fl-role-nav-link:focus-visible::after, .fl-role-nav-link[aria-current]::after { transform: scale(1); }
-
-/* invert */
-.fl-role-nav-link { padding: var(--fl-sys-block-padding); transition: background-color var(--fl-sys-invert) linear, color var(--fl-sys-invert) linear; }
-.fl-role-nav-link:hover, .fl-role-nav-link:focus-visible, .fl-role-nav-link[aria-current] { background-color: var(--fl-sys-ink); color: var(--fl-sys-paper); }
-
-/* roll: fx.js's layers (data-fl-fx-layer="out" | "in") inside [data-fl-roll] */
-.fl-role-nav-link[data-fl-roll] { display: inline-flex; align-items: flex-start; height: var(--fl-sys-roll-height); line-height: var(--fl-sys-roll-height); overflow: hidden; }
-.fl-role-nav-link[data-fl-roll] > [data-fl-fx-layer] { display: block; height: var(--fl-sys-roll-height); transition: transform var(--fl-sys-nav) var(--fl-sys-ease); }
-.fl-role-nav-link[data-fl-roll]:hover > [data-fl-fx-layer], .fl-role-nav-link[data-fl-roll]:focus-visible > [data-fl-fx-layer] { transform: translateY(-100%); }
-```
-Only the chosen option's block is written. `invert`'s colours are the `ink` and `paper` picks; a dark header sets them.
-
-### 5.2 Headline entrance (`.fl-role-headline`)
-Each plays once, at first paint, as an animation (no class to wait for):
-```css
-@keyframes fl-sys-up { from { opacity: 0; transform: translateY(var(--fl-sys-from)); } }
-@keyframes fl-sys-clip { from { clip-path: inset(100% 0 0 0); transform: translateY(10px); } }
-
-/* chars */  .fl-role-headline .fl-sys-c { display: inline-block; --fl-sys-from: calc(var(--fl-sys-char-offset) * 1em);
-             animation: fl-sys-up var(--fl-sys-enter) var(--fl-sys-ease) both; animation-delay: calc(var(--fl-i) * var(--fl-sys-char-delay)); }
-/* words */  .fl-role-headline .fl-sys-w { display: inline-block; --fl-sys-from: 0.32em;
-             animation: fl-sys-up var(--fl-sys-enter) var(--fl-sys-ease) both; animation-delay: calc(var(--fl-i) * var(--fl-sys-char-delay) * 2.4); }
-/* rise */   .fl-role-headline { --fl-sys-from: 16px; animation: fl-sys-up var(--fl-sys-enter) var(--fl-sys-ease) both; }
-/* clip */   .fl-role-headline { animation: fl-sys-clip var(--fl-sys-enter) var(--fl-sys-curtain-ease) both; }
-/* fade */   .fl-role-headline { --fl-sys-from: 4px; animation: fl-sys-up var(--fl-sys-enter) var(--fl-sys-ease) both; }
-```
-`.fl-sys-w` words keep `white-space: nowrap` so a word never breaks inside.
-
-A headline outside the page's first block waits until it is seen, as a When in view motion does (HOOKS.md §19): the
-server writes `data-fl-motion` on it, and
-```css
-:root[data-fl-motion-ready] .fl-role-headline[data-fl-motion]:not([data-fl-in-view]),
-:root[data-fl-motion-ready] .fl-role-headline[data-fl-motion]:not([data-fl-in-view]) :is(.fl-sys-c, .fl-sys-w) { animation-play-state: paused; }
-```
-In the first block it carries no hook and plays at first paint.
-
-### 5.3 Scroll indicator
-Rendered with the site header (§7.1). Its look is written outside the reduced-motion query; only the fill's transition
-is inside it.
-```css
-.fl-sys-progress { position: fixed; z-index: 60; pointer-events: none; }
-/* bar | hairline */
-.fl-sys-progress { top: 0; left: 0; right: 0; height: var(--fl-sys-progress); /* hairline: 1px */ }
-.fl-sys-progress-fill { display: block; height: 100%; background: var(--fl-sys-tint); /* hairline: var(--fl-sys-ink); opacity: var(--fl-sys-hairline-opacity) */
-  transform-origin: 0 50%; transform: scaleX(var(--fl-scroll-progress, 0)); }
-/* rail */
-.fl-sys-progress { right: var(--fl-sys-rail-inset); top: 50%; width: var(--fl-sys-rail-width); height: var(--fl-sys-rail-height); transform: translateY(-50%); background: var(--fl-sys-rule); }
-.fl-sys-progress-fill { display: block; height: 100%; background: var(--fl-sys-ink); transform-origin: 50% 0; transform: scaleY(var(--fl-scroll-progress, 0)); }
-/* percent */
-.fl-sys-progress { right: var(--fl-sys-percent-inset); bottom: var(--fl-sys-percent-inset); padding: 2px 5px;
-  font: var(--fl-sys-percent-size)/1 ui-monospace, monospace; font-variant-numeric: tabular-nums;
-  background: var(--fl-sys-paper); color: var(--fl-sys-ink); border: 1px solid var(--fl-sys-rule); opacity: 0.85; }
-/* inside the motion query */
-.fl-sys-progress-fill { transition: transform 120ms var(--fl-sys-ease); }
-```
-The rail is hidden below `md`, as the prototype's text asks.
-
-### 5.4 Scroll speed
-`smooth` and `inertia` write, inside the motion query, `:root { --fl-sys-pace: var(--fl-sys-pace-<smooth|inertia>); }`
-with the value itself, which `pace.js` reads (§7.3); `instant` writes nothing. `scroll-behavior` is left as it is: the
-runtime's anchor scroll (`scroll.js`) is already smooth, and a CSS smooth scroll would fight the glide.
-
-### 5.5 List interaction (`.fl-role-item`)
-```css
-/* dim */   .fl-role-item { transition: opacity var(--fl-sys-nav) var(--fl-sys-ease); }
-            :where(*):has(> .fl-role-item:hover) > .fl-role-item:not(:hover) { opacity: var(--fl-sys-dim); }
-/* tint */  .fl-role-item { transition: background-color var(--fl-sys-nav) var(--fl-sys-ease); }
-            .fl-role-item:hover { background-color: var(--fl-sys-surface); }
-/* slide */ .fl-role-item { transition: transform var(--fl-sys-nav) var(--fl-sys-ease); }
-            .fl-role-item:hover { transform: translateX(var(--fl-sys-slide)); }
-/* none */  nothing
-```
-
-### 5.6 Reveal on scroll (`.fl-role-media`, `.fl-role-block`)
-Held only once the runtime is ready, so a page without it shows everything:
-```css
-/* zoom: pictures */
-:root[data-fl-motion-ready] .fl-role-media:not([data-fl-in-view]) { opacity: 0; transform: scale(var(--fl-sys-frame-scale)); }
-.fl-role-media { transition: opacity var(--fl-sys-frame) var(--fl-sys-ease), transform var(--fl-sys-frame) var(--fl-sys-ease); }
-/* rise: pictures and blocks */
-:root[data-fl-motion-ready] :is(.fl-role-media, .fl-role-block):not([data-fl-in-view]) { opacity: 0; transform: translateY(var(--fl-sys-shift)); }
-:is(.fl-role-media, .fl-role-block) { transition: opacity var(--fl-sys-frame) var(--fl-sys-ease), transform var(--fl-sys-frame) var(--fl-sys-ease); }
-/* fade: pictures and blocks */
-:root[data-fl-motion-ready] :is(.fl-role-media, .fl-role-block):not([data-fl-in-view]) { opacity: 0; }
-:is(.fl-role-media, .fl-role-block) { transition: opacity var(--fl-sys-frame) var(--fl-sys-ease); }
-/* scrub: pictures, with the scroll */
-@supports (animation-timeline: view()) {
-  .fl-role-media { animation: fl-sys-scrub linear both; animation-timeline: view(); animation-range: cover 4vh cover 76vh; }
-}
-@keyframes fl-sys-scrub { from { transform: scale(0.64); opacity: 0.68; } to { transform: scale(1); opacity: 1; } }
-/* none: nothing */
-```
-A browser without view timelines shows `scrub`'s pictures at rest. `zoom` holds only pictures; blocks enter only with
-`rise` and `fade`, as in the prototype.
-
-### 5.7 Transition between pages
-```css
-@view-transition { navigation: auto; }
-/* fade */    ::view-transition-old(root) { animation: var(--fl-sys-leave) var(--fl-sys-ease) both fl-sys-out; }
-              ::view-transition-new(root) { animation: var(--fl-sys-enter) var(--fl-sys-ease) both fl-sys-in; }
-/* slide */   ::view-transition-old(root) { animation: var(--fl-sys-leave) var(--fl-sys-ease) both fl-sys-out-up; }
-              ::view-transition-new(root) { animation: var(--fl-sys-enter) var(--fl-sys-ease) both fl-sys-in-up; }
-/* curtain */ ::view-transition-old(root) { animation: none; }
-              ::view-transition-new(root) { animation: var(--fl-sys-enter) var(--fl-sys-curtain-ease) both fl-sys-curtain; }
-@keyframes fl-sys-out { to { opacity: 0; } }
-@keyframes fl-sys-in { from { opacity: 0; } }
-@keyframes fl-sys-out-up { to { opacity: 0; transform: translateY(-20px); } }
-@keyframes fl-sys-in-up { from { opacity: 0; transform: translateY(calc(var(--fl-sys-shift) * 0.65)); } }
-@keyframes fl-sys-curtain { from { clip-path: inset(100% 0 0 0); } }
-```
-`instant` writes nothing. With `viewTransition` set, `BrandCss::PAGE_TRANSITION` is not written (one rule set, never
-two).
+The holds wait for `:root[data-fl-motion-ready]` and a node's `data-fl-motion` (HOOKS.md §19), so a page whose runtime
+never runs shows everything. A headline outside the page's first block waits until it is seen, its animation paused
+until `data-fl-in-view`; in the first block it carries no hook and plays at first paint. `none` (indicator, list,
+reveal), `instant` (pace, page change) and Auto write nothing. With `viewTransition` set, `BrandCss::PAGE_TRANSITION`
+is not written (one rule set, never two).
 
 ## 6. The split headline
 
 `FlHelper::inline($html, ?NodeClasses $c = null, ?string $node = null)`: when `$c->role($node)['entrance'] === 'headline'`
 and the Brand's `titleEntrance` is `chars` or `words`, the inline text is written twice:
 ```html
-<span class="fl-sys-split" aria-hidden="true"><span class="fl-sys-w"><span class="fl-sys-c" style="--fl-i:0">M</span>…</span> …</span><span class="fl-sys-sr">Move unhurried</span>
+<span class="fl-sys-split" aria-hidden="true"><span class="fl-sys-w"><span class="fl-sys-c" style="--fl-sys-i:0">M</span>…</span> …</span><span class="fl-sys-sr">Move unhurried</span>
 ```
 - Text nodes only are split; an element inside (a Brand mark's `<span>`, `<em>`, `<br>`) keeps its place, its own
   letters split inside it. The index runs across the whole headline, spaces not counted (the prototype's).
-- `words` writes the `.fl-sys-w` spans with `--fl-i` and no `.fl-sys-c`.
+- `words` writes the `.fl-sys-w` spans with `--fl-sys-i` and no `.fl-sys-c`.
 - `.fl-sys-sr` (plugin `resources/css/motion.css`) is the visually hidden copy assistive technology reads; the split is
   hidden from it, so the heading's accessible name is the phrase.
 - The heading fragment passes `c` and the node; `resources/editor/src/brand/split.ts` writes the same markup for the
@@ -352,9 +226,6 @@ reduced motion never has it. It re-reads it when that preference changes.
 `.fl-role-nav-link` whose link is `#<id>` or `<this page>#<id>`, it sets `aria-current="true"` on the link to the Section
 in view and removes it from the others.
 
-### 7.5 Roll
-`fx.js` builds its two text layers for `[data-fl-roll]` as for `.fx-text-swap` (the in layer `aria-hidden`).
-
 ## 8. The Motion tab
 
 `MotionTab.vue` leaves `SINGLE_TABS` and takes two columns, as the prototype's step.
@@ -385,7 +256,7 @@ lists the resolved choices and the five colour picks.
   follows the scroll again (the prototype's bar stopped); scroll — glide to 56% of the mock and back at 1450 / 1050 /
   680ms by pace; reveal — the picture held and released after 60ms; scrub — the showcase scrolled from 92% to 24% of the
   viewport; transition — a same-document view transition in the iframe to a «<site> · New view» view and back, with the
-  §5.7 rules.
+  rules of §5.
 - **Texts:** `GET api/brand/motion-sample` → `{name, host, links[4], headline}`: the site's name and host, the header's
   first four link labels and the Home's first headline (plain text), each with a fallback («Home», «Work», «Approach»,
   «Contact»).
@@ -401,7 +272,7 @@ lists the resolved choices and the five colour picks.
 | Word delay | letter delay × 2.4 | × 2.2 | × 2.4 |
 | Underline, dot offset | 2px, 5px | 4px, 8px | 2px, 5px |
 | Invert | 3px 6px, 160ms linear | 4px 8px, min(nav, 160) | 3px 6px, 160ms (both values) |
-| Roll | 1.3em, nav time | 1.25em, at least 260ms | 1.3em, nav time |
+| Roll | a 1.3em track, nav time | 1.25em, at least 260ms | the link's own height, nav time (the text-swap layers) |
 | List and reveal times | the full time | capped 380/280/260, 820/750 | the full time |
 | Scrub | 0.64 → 1, 0.68 → 1, 96% → 24% of the view | 0.68, 0.72, entry 0% – cover 48% | the preview's |
 | Hairline | opacity 0.5 | 0.35 | 0.5 |

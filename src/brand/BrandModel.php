@@ -22,6 +22,9 @@ use celo4ever\fieldslibrary\helpers\StableUid;
  *    marks [] (BrandMarks), motions [] (BrandMotions: the library's, then the site's own),
  *    timing {fast, base, slow, page, easeOut, easeInOut, stagger, staggerSpan} (the motion timing, BrandTiming),
  *    pageTransition (bool: the site's pages crossfade into each other where the browser offers it, BrandCss),
+ *    motionSystem {rhythm, navHover, titleEntrance, scrollIndicator, scrollPace, listHover, scrollReveal, viewTransition}
+ *      (each an option or 'auto', BrandMotionSystem), motionValues {<value>: number or string} (only the values a site
+ *      set, BrandMotionSystem::VALUES),
  *    source (the Figma file the Brand was last loaded from, FoundationsMerge: {fileKey, fileName, exportedAt,
  *      fingerprint, loadedAt, foundations (the FigmaFoundations section as loaded, without its source)}, or null)}.
  * Every list holds the library's names (BrandNames) and may hold more. Project Config stores each list keyed by slug,
@@ -121,6 +124,8 @@ final class BrandModel
             // Off until a site turns it on: the motion standard's §10 turns page transitions on only once a project
             // has measured its phone's first paint with them.
             'pageTransition' => false,
+            'motionSystem' => BrandMotionSystem::readChoices(null),
+            'motionValues' => [],
             'source' => null,
         ];
     }
@@ -215,6 +220,8 @@ final class BrandModel
             'motions' => BrandMotions::fromConfig($c['motions'] ?? null),
             'timing' => BrandTiming::read($c['timing'] ?? null),
             'pageTransition' => ($c['pageTransition'] ?? false) === true,
+            'motionSystem' => BrandMotionSystem::readChoices($c['motionSystem'] ?? null),
+            'motionValues' => BrandMotionSystem::readValues($c['motionValues'] ?? null),
             'source' => self::source($c['source'] ?? null),
         ];
 
@@ -246,7 +253,8 @@ final class BrandModel
     //       case and line-height unit unset), the gradient, the Background tones' inks that differ from their defaults
     //       (BrandGrounds::changed(), none on a site that never edited them), the layout, the marks keyed by uid
     //       (BrandMarks::toConfig()), the timing tokens that differ from their defaults (BrandTiming::changed()),
-    //       pageTransition only when it is on,
+    //       pageTransition only when it is on, the motion choices that are not auto and the motion values that differ
+    //       from the rhythm's (BrandMotionSystem::changedChoices(), changedValues()),
     //       and the source when the Brand was loaded from Figma (its foundations as FigmaFoundations::toConfig() writes
     //       them)
     public static function toConfig(array $model): array
@@ -277,6 +285,8 @@ final class BrandModel
             'layout' => $model['layout'],
             'marks' => BrandMarks::toConfig($model['marks'] ?? []),
             'timing' => BrandTiming::changed($model['timing'] ?? null),
+            'motionSystem' => BrandMotionSystem::changedChoices($model['motionSystem'] ?? null),
+            'motionValues' => BrandMotionSystem::changedValues($model),
         ] + (($model['pageTransition'] ?? false) === true ? ['pageTransition' => true] : []) + (($motions = BrandMotions::toConfig($model['motions'] ?? BrandMotions::library())) === [] ? [] : ['motions' => $motions]) + ($source === null ? [] : ['source' => array_filter(array_diff_key($source, ['foundations' => true]), static fn (mixed $v): bool => $v !== null) + [
             'foundations' => array_diff_key(FigmaFoundations::toConfig(['source' => ['fileKey' => $source['fileKey'], 'fileName' => $source['fileName'], 'exportedAt' => $source['exportedAt']]] + $source['foundations']), ['source' => true]),
         ]]));
