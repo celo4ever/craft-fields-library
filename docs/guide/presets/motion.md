@@ -100,9 +100,30 @@ The **Motion** setting also takes a hover value. In the Hover tab, under **Activ
 
 Give a hover motion to an element inside the one that has the entrance, as this example does. An element that has both runs its hover motion in place of its entrance, so when the pointer leaves, the entrance plays again.
 
+## A part in the Brand's motion system
+
+The Brand's [motion system](../brand/motion.md#the-site-s-motion-system) sets how the whole site moves: how the headline enters, how pictures and blocks appear as the visitor scrolls, how a list's cards and the header's links answer the pointer. It moves the elements a preset gives a part. Select the element and open **Motion**:
+
+- **Enters as**: **Headline**, **Picture** or **Block**. A headline plays the Brand's **Headline entrance**, and a picture or a block its **Reveal on scroll**.
+- **Answers the pointer as**: **List item** or **Menu link**. A list item answers as the Brand's **List interaction** says, and a menu link as its **Navigation hover**.
+
+The library's presets give their elements their parts:
+
+| Part | Elements |
+|---|---|
+| Headline | the **Title** of Hero and Hero carousel |
+| Picture | the **Image** of Hero, Content, Features, Entries, Tabs, Timeline and CTA, and Entries' **Featured image** |
+| Block | each block's **Heading**, the CTA's **Card** and Timeline's **Card** |
+| List item | the **Item** of Entries, Features and Table of contents, Pricing's **Plan** and **Featured plan**, and Timeline's **Event** |
+| Menu link | the nav's **Link**, **Dropdown trigger** and **Dropdown header link** |
+
+A carousel's slides take no part, since its own motion moves them, and neither do logos, icons and avatars, nor the phone menu's links, which open with the menu. Give the parts to your own presets and to an import's the same way. An element takes an entrance or **List item**, not both: both move it on a transition, and the entrance's would replace the list's.
+
+With every choice of the motion system on **Auto**, a part does nothing, so a preset you give one looks as before until the Brand picks.
+
 ## The first Section
 
-On the site, the page's first Section plays no motion that starts on its own or follows the scroll, only its hover motions, and it takes no [colour from the Section before](#color-from-the-section-before), since none is before it. The first Section is what a visitor sees as the page opens, and an element that fades or rises in is drawn late, so the page would look slower to its visitors and to search engines, which time how soon its largest element shows. So give entrances to the Sections further down, where they play as the visitor scrolls to them. The preset editor's preview still plays them, so you can see the motion you set.
+On the site, the page's first Section plays no motion that starts on its own or follows the scroll, only its hover motions and the Brand's **Headline entrance**, and it takes no [colour from the Section before](#color-from-the-section-before), since none is before it. The first Section is what a visitor sees as the page opens, and an element that fades or rises in is drawn late, so the page would look slower to its visitors and to search engines, which time how soon its largest element shows. So give entrances to the Sections further down, where they play as the visitor scrolls to them. The preset editor's preview still plays them, so you can see the motion you set. The headline is the exception: its entrance is the Brand's CSS alone, which plays from the first paint without waiting for any script.
 
 ## Scrolling strips
 
@@ -116,6 +137,6 @@ A strip has a pause control, and it stops under the pointer, with focus inside i
 
 ## Motion and accessibility
 
-A visitor whose system asks for reduced motion sees no motion at all. Elements that would have waited to play When in view show at once, so nothing stays hidden, a parallax picture stands still, a Section whose colours come from the Section before changes them at once, and no cursor label shows.
+A visitor whose system asks for reduced motion sees no motion at all. Elements that would have waited to play When in view show at once, so nothing stays hidden, a parallax picture stands still, a Section whose colours come from the Section before changes them at once, and no cursor label shows. The Brand's motion system shows every element in its final place, and the mouse wheel scrolls as the browser does.
 
 The library's loops stop within five seconds. **Repeats: Forever** keeps an element moving, and WCAG asks for a way to pause anything that moves for more than five seconds beside other content. So keep **Forever** for a hover look, which stops when the pointer leaves, or for a block with its own pause control.

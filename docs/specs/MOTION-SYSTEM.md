@@ -195,8 +195,9 @@ is not written (one rule set, never two).
 
 ## 6. The split headline
 
-`FlHelper::inline($html, ?NodeClasses $c = null, ?string $node = null)`: when `$c->role($node)['entrance'] === 'headline'`
-and the Brand's `titleEntrance` is `chars` or `words`, the inline text is written twice:
+`FlHelper::inlineIn($html, ?NodeClasses $c, ?string $node)` prints an inline text as `fl.inline()` does (whose signature
+stays, the public surface's), and when `$c->role($node)['entrance'] === 'headline'` and the Brand's `titleEntrance` is
+`chars` or `words`, writes it twice (`render\HeadlineSplit`):
 ```html
 <span class="fl-sys-split" aria-hidden="true"><span class="fl-sys-w"><span class="fl-sys-c" style="--fl-sys-i:0">M</span>…</span> …</span><span class="fl-sys-sr">Move unhurried</span>
 ```
@@ -205,8 +206,9 @@ and the Brand's `titleEntrance` is `chars` or `words`, the inline text is writte
 - `words` writes the `.fl-sys-w` spans with `--fl-sys-i` and no `.fl-sys-c`.
 - `.fl-sys-sr` (plugin `resources/css/motion.css`) is the visually hidden copy assistive technology reads; the split is
   hidden from it, so the heading's accessible name is the phrase.
-- The heading fragment passes `c` and the node; `resources/editor/src/brand/split.ts` writes the same markup for the
-  Motion tab's mock (`tests/fixtures/brand/headline-split.json`).
+- The heading fragment prints its title and subtitle through it, and so does an import's template from now on
+  (`PackageBuilder::print()`); `resources/editor/src/brand/split.ts` writes the same markup for the Motion tab's mock
+  (`tests/fixtures/brand/headline-split.json`).
 
 ## 7. The runtime
 
@@ -298,8 +300,8 @@ lists the resolved choices and the five colour picks.
 
 - Pest: `tests/Brand/MotionSystemTest.php` (values per rhythm and Auto, validation, storage only when set, the CSS of every
   key × option against the fixture, `pageTransition` kept in step), `tests/Render/MotionRolesTest.php` (role classes,
-  hooks, the split markup and its accessible copy, the first block keeping headline and dropping media and block,
-  `aria-current="page"`), `tests/Brand/BrandMotionReportTest.php` (the new keys).
+  hooks, the split markup and its accessible copy, the first block keeping headline and dropping media and block, the
+  indicator after the header, a menu link's `data-fl-current`), `tests/Brand/BrandMotionReportTest.php` (the new keys).
 - Vitest: the parity of `motionSystemCss()` and `split.ts` with the fixtures; the store actions; the Motion tab (chips,
   readouts, focus, Values).
 - Runtime: `tests/runtime/progress.test.js`, `pace.test.js`, `current-section.test.js`; `progress.js` in
