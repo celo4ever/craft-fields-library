@@ -16,6 +16,9 @@
 // - a Carousel at a Section's end, /fixture-carousel-sections: the shipped Standard as the last block of a default
 //   Section, another Section after it (S-carousel-controls);
 // - a Table of contents on its Bar preset in a Section on Sticky bar, over anchored Sections, /fixture-toc (S-toc);
+// - the Brand's motion system, /fixture-motion-system: a Hero first, then anchored Sections holding a Features block
+//   with pictures and long text down to a word for find in the page, two of which the menu links to
+//   (S-write-motion-system);
 // - motions, /fixture-motions: a Features block below the fold on a fixture preset whose title fades in on load and
 //   whose items rise as they scroll into view, 100 ms apart, an item's title wiggling on its hover; then one whose items
 //   and their titles change colour on the item's hover with the transition «Only what changes» (S-motion);
@@ -101,13 +104,16 @@ if ($company->getFieldValue('fl_logo')->status(null)->count() === 0) {
 // The phone menu needs items: S-site tabs past its last one to check that the keyboard leaving the menu closes it,
 // and an empty menu hid that, the focus leaving it at once. The Nav's placeholder shape, linking the fixture's own
 // pages: two links and a dropdown whose label is no link, which links-left's «Dropdowns on phones» (Expand) shows as
-// a sub-list toggle. Written only while the menu is empty, so a site that already has items keeps them.
+// a sub-list toggle. Then two top-level links to Sections of /fixture-motion-system, written as a site-wide header
+// writes them (S-write-motion-system): the Brand's menu-link part sits on the nav's own links, not a dropdown's, and
+// Links Left's bar holds no more at 800 px (S-site). Written only while the menu is empty, so a site that already has
+// items keeps them.
 $nav = GlobalSet::find()->handle('fl_global_nav')->one();
 if ($nav->getFieldValue('fl_nav')->status(null)->count() === 0) {
     $navLink = static fn (string $label, string $url): array => ['type' => 'fl_entry_normalLink', 'enabled' => true, 'fields' => [
         'fl_link' => ['type' => 'url', 'value' => $url, 'label' => $label],
     ]];
-    $nav->setFieldValue('fl_nav', ['sortOrder' => ['home', 'services', 'contact'], 'entries' => [
+    $nav->setFieldValue('fl_nav', ['sortOrder' => ['home', 'services', 'contact', 'motionFeatures', 'motionPricing'], 'entries' => [
         'home' => $navLink('Home', '/'),
         'services' => ['type' => 'fl_dropdown_link', 'enabled' => true, 'fields' => [
             'fl_dropdown_header' => ['fields' => ['fl_simpleLabel' => 'Services', 'fl_light_switch' => false]],
@@ -117,6 +123,8 @@ if ($nav->getFieldValue('fl_nav')->status(null)->count() === 0) {
             ]],
         ]],
         'contact' => $navLink('Contact', '/fixture-contact'),
+        'motionFeatures' => $navLink('Features', '/fixture-motion-system#features'),
+        'motionPricing' => $navLink('Pricing', '/fixture-motion-system#pricing'),
     ]]);
     if (!Craft::$app->getElements()->saveElement($nav)) {
         echo 'ERROR saving fl_global_nav: ' . json_encode($nav->getErrors()) . "\n";
@@ -567,6 +575,50 @@ if (!Craft::$app->getElements()->saveElement($tocPage)) {
     exit(1);
 }
 echo "fixtureToc entry saved.\n";
+
+// === /fixture-motion-system: the Brand's motion system (docs/specs/MOTION-SYSTEM.md, S-write-motion-system), on shipped
+// presets only, so the parts its nodes play are the ones the library ships. A Hero on Split first, whose title is the
+// headline and whose picture the first block never holds back; then three anchored Sections the menu links to: Features,
+// whose Features block on Illustrated cards gives its items, pictures and heading the list, picture and block parts,
+// and Pricing and Questions, long enough to scroll more than four of the suite's viewports, the last ending on a word no
+// other text of the page holds, for find in the page ===
+$systemPage = $fixturePage('fixtureMotionSystem', 'Fixture: Motion system', 'fixture-motion-system', '_fixture/library.twig', 'Motion system');
+$systemText = '<p>' . implode('</p><p>', array_fill(0, 8, 'A site-wide choice on the Brand page decides how this page moves: its headline, its menu, its pictures and how far it has been read.')) . '</p>';
+$systemItems = [];
+foreach (['Choose', 'Preview', 'Publish'] as $i => $name) {
+    $systemItems["item{$i}"] = ['type' => 'fl_feature', 'enabled' => true, 'fields' => [
+        'fl_simpleLabel' => $name, 'fl_simple_rich_text' => "<p>{$name} how the site moves, once, for every page.</p>", 'fl_image' => [$images[$i + 1]->id],
+    ]];
+}
+$systemSection = static fn (string $anchor, string $heading, string $text): array => ['type' => 'fl_section_module', 'enabled' => true, 'fields' => [
+    'fl_section_dropdown' => $sectionPreset,
+    'fl_anchor' => $anchor,
+    'fl_section_titles' => ['fields' => ['fl_title_field' => $inline($heading), 'fl_description_field' => ['fields' => ['fl_simple_rich_text' => $text]]]],
+]];
+$systemFeatures = $systemSection('features', 'Features', $systemText);
+$systemFeatures['fields']['fl_modules_engine'] = ['sortOrder' => ['module'], 'entries' => ['module' => ['type' => 'fl_features_module', 'enabled' => true, 'fields' => [
+    'fl_feature_style' => $presets->getByHandle('feature', 'illustrated-cards')->uid,
+    'fl_section_titles' => ['fields' => ['fl_title_field' => $inline('Three steps to a moving site')]],
+    'fl_features' => ['sortOrder' => array_keys($systemItems), 'entries' => $systemItems],
+]]]];
+$systemPage->setFieldValue('fl_sections_engine', ['sortOrder' => ['hero', 'features', 'pricing', 'faq'], 'entries' => [
+    'hero' => ['type' => 'fl_section_module', 'enabled' => true, 'fields' => [
+        'fl_section_dropdown' => $sectionPreset,
+        'fl_modules_engine' => ['sortOrder' => ['module'], 'entries' => ['module' => ['type' => 'fl_hero_module', 'enabled' => true, 'fields' => [
+            'fl_hero_dropdown' => $presets->getByHandle('hero', 'split')->uid,
+            'fl_titles' => ['fields' => ['fl_title_field' => $inline('Motion that follows the Brand')]],
+            'fl_image_video' => [$images[0]->id],
+        ]]]],
+    ]],
+    'features' => $systemFeatures,
+    'pricing' => $systemSection('pricing', 'Pricing', str_repeat($systemText, 2)),
+    'faq' => $systemSection('faq', 'Questions', str_repeat($systemText, 2) . '<p>The last answer ends on a word for find in the page: periwinkle.</p>'),
+]]);
+if (!Craft::$app->getElements()->saveElement($systemPage)) {
+    echo 'ERROR saving the fixtureMotionSystem entry: ' . json_encode($systemPage->getErrors()) . "\n";
+    exit(1);
+}
+echo "fixtureMotionSystem entry saved.\n";
 
 // === Popups (S-popup, docs/specs/POPUPS.md): /fixture-popup holds links to a Centered popup on the page and to the
 // site-wide one; one page per automatic trigger, each on a fixture preset made from a shipped one (After a delay of 3 s,
