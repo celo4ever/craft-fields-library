@@ -331,7 +331,7 @@ php craft fields-library/brand/motion
 
 It prints:
 
-- `timing`: each timing token from the Motion tab's Timing card, with its value, its CSS variable and whether your Brand sets it (`set`) or keeps the library's. The tokens are `fast`, `base`, `slow`, `page`, `ease-out`, `ease-in-out`, `stagger` and `stagger-span`.
+- `timing`: each timing token from **Timing** in the Motion tab's **Values**, with its value, its CSS variable and whether your Brand sets it (`set`) or keeps the library's. The tokens are `fast`, `base`, `slow`, `page`, `ease-out`, `ease-in-out`, `stagger` and `stagger-span`.
 - `staggerSteps`: the steps a preset's Stagger can take, in milliseconds.
 - `motions`: every motion of the Motion tab. Each one has:
   - its kind: `entrance`, `attention`, `loop`, `stepped`, `scroll` for the three parallax motions, or `own` for one you added;

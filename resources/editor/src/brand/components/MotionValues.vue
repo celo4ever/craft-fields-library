@@ -3,16 +3,19 @@ import { computed } from 'vue';
 import BrandFold from './BrandFold.vue';
 import TextField from './TextField.vue';
 import SelectMenu from '../../presets/ui/SelectMenu.vue';
-import { groundParts, groundValue } from '../model';
+import { TIMING_TOKENS, groundParts, groundValue } from '../model';
 import { VALUES, motionBase } from '../motionValues';
 import { VALUE_GROUPS, pickOptions, pickSwatch, valueLabel, type ValueGroup, type Zone } from '../motionTab';
 import { useBrandStore } from '../store';
 import type { BrandModel, MotionValue } from '../types';
 
 /**
- * The motion system's Values fold (docs/specs/MOTION-SYSTEM.md §2.1): every number, curve and colour its CSS draws
- * with, in §2.1's groups, each showing the value in force (the one set, else the rhythm's) and offering its group's
- * back while one is set. Hovering or focusing a group aims the stage's camera at the part its values show in.
+ * The motion system's Values fold (docs/specs/MOTION-SYSTEM.md §2.1): first the Brand's timing tokens (PHP BrandTiming),
+ * which a preset's transition or motion follows when it names one and the rhythm follows on Auto; then every number,
+ * curve and colour the system's CSS draws with, in §2.1's groups, each showing the value in force (the one set, else
+ * the rhythm's) and offering its group's back while one is set. A token at the library's value says so and follows the
+ * library when it improves; one the Brand set offers the library's back. Hovering or focusing a group aims the stage's
+ * camera at the part its values show in.
  */
 const emit = defineEmits<{ aim: [zone: Zone] }>();
 
@@ -21,10 +24,13 @@ const d = computed(() => brand.draft as BrandModel);
 const disabled = computed(() => !brand.editable);
 const base = computed(() => motionBase(d.value));
 const set = computed(() => d.value.motionValues ?? {});
-const errors = computed(() => brand.errors.filter((e) => e.path.startsWith('brand.motionValues.')).length);
+const timing = computed(() => TIMING_TOKENS.map((t) => ({ ...t, value: d.value.timing[t.token], own: d.value.timing[t.token] !== t.library })));
+const errors = computed(() => brand.errors.filter((e) => e.path.startsWith('brand.motionValues.') || e.path.startsWith('brand.timing.')).length);
 const summary = computed(() => {
-  const count = Object.keys(set.value).length;
-  return count === 0 ? 'Every number, curve and colour the motion system draws with' : `${count} ${count === 1 ? 'value' : 'values'} set`;
+  const values = Object.keys(set.value).length;
+  const tokens = timing.value.filter((t) => t.own).length;
+  const parts = [values > 0 ? `${values} ${values === 1 ? 'value' : 'values'} set` : '', tokens > 0 ? `${tokens} timing ${tokens === 1 ? 'token' : 'tokens'} changed` : ''].filter((p) => p !== '');
+  return parts.length === 0 ? 'The timing, and every number, curve and colour the motion system draws with' : parts.join(' · ');
 });
 const picks = computed(() => pickOptions(d.value));
 const fonts = computed(() => [{ value: 'mono', label: 'Monospace' }, ...d.value.fonts.map((f) => ({ value: f.slug, label: f.family || f.slug }))]);
@@ -81,6 +87,43 @@ function setAlpha(key: MotionValue, event: Event): void {
 <template>
   <BrandFold name="motion-values" title="Values" :summary="summary" :errors="errors">
     <div class="fl-motion-values" data-motion-values>
+      <section
+        class="fl-motion-values__group"
+        aria-labelledby="fl-motion-values-Timing"
+        data-motion-values-group="Timing"
+        data-timing
+        @mouseenter="emit('aim', 'overview')"
+        @focusin="emit('aim', 'overview')"
+      >
+        <div class="fl-motion-values__head">
+          <h4 id="fl-motion-values-Timing" class="fl-motion-values__title">Timing</h4>
+        </div>
+        <p class="fl-motion-values__note">
+          The durations and curves a preset's transition or motion follows when it names one of these, and the rhythm on Auto. A token left at the library's value follows the library's improvements.
+        </p>
+        <div class="fl-motion-values__fields">
+          <div v-for="row in timing" :key="row.token" class="fl-motion-values__field" :data-timing-token="row.token">
+            <TextField
+              :id="`fl-brand-timing-${row.token}`"
+              compact
+              :label="row.kind === 'ms' ? `${row.label} (ms)` : row.label"
+              :type="row.kind === 'ms' ? 'number' : 'text'"
+              :min="row.kind === 'ms' ? 0 : undefined"
+              :max="row.kind === 'ms' ? 5000 : undefined"
+              :step="row.kind === 'ms' ? 10 : undefined"
+              :model-value="row.value"
+              :disabled="disabled"
+              :help="`var(${row.variable})`"
+              :error="brand.errorFor(`timing.${row.token}`)"
+              @update:model-value="(v) => brand.setTiming(row.token, row.kind === 'ms' ? Number(v) : v)"
+            />
+            <span v-if="!row.own" class="fl-motion-values__library" data-timing-library>From the library</span>
+            <button v-else-if="!disabled" type="button" class="fl-motion-values__reset" data-action="timing-library" @click="brand.setTiming(row.token, row.library)">
+              Use the library's ({{ row.kind === 'ms' ? `${row.library} ms` : row.library }})
+            </button>
+          </div>
+        </div>
+      </section>
       <section
         v-for="group in VALUE_GROUPS"
         :key="group.name"
@@ -161,6 +204,19 @@ function setAlpha(key: MotionValue, event: Event): void {
 </template>
 
 <style scoped>
+.fl-motion-values__note {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--fl-ed-fg-muted);
+}
+
+.fl-motion-values__library {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.6875rem;
+  color: var(--fl-ed-fg-muted);
+}
+
 .fl-motion-values {
   display: grid;
   gap: 0.75rem;

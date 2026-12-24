@@ -1,6 +1,6 @@
 # Motion
 
-The Brand's **Motion** tab sets how your site moves. At its top, the [motion system](#the-site-s-motion-system) makes eight choices for the whole site, such as how the headline enters and how the header's links answer the pointer, and plays each on a mock of your site before you save. Below it, the Brand holds the timing and the motions a preset can give an element, as it holds the colours and text styles. Because every preset picks from the same set, a site moves in one way: a change to **Rise** here changes every card that rises. You can tune the library's motions and add your own, by hand or from the CSS a design tool exports.
+The Brand's **Motion** tab sets how your site moves. At its top, the [motion system](#the-site-s-motion-system) makes eight choices for the whole site, such as how the headline enters and how the header's links answer the pointer, and plays each on a mock of your site before you save. Its **Values** hold the site's timing too, and **Preset motions**, folded at the bottom of the tab, holds the motions a preset can give an element, as the Brand holds the colours and text styles. Because every preset picks from the same set, a site moves in one way: a change to **Rise** here changes every card that rises. You can tune the library's motions and add your own, by hand or from the CSS a design tool exports.
 
 ## The site's motion system
 
@@ -17,7 +17,7 @@ The tab's left column lists the eight choices, each a row of options with **Auto
 | **Reveal on scroll** | how pictures and blocks appear as the visitor scrolls to them | Subtle zoom, Soft rise, Opacity only, Scale on scroll, No animation |
 | **Transition between views** | how one page gives way to the next | Crossfade, Slide, Curtain, Instant |
 
-**Auto** keeps your site as it is. On the rhythm it follows the [Timing](#timing) card below. On every other choice it adds nothing: the header keeps its own hover, the headline and the blocks show at once, and the wheel scrolls as the browser does. **Transition between views** on Auto keeps the crossfade between pages a Brand turned on before this tab had the choice, and none for a Brand that didn't. So a site that updates the plugin moves as before until you pick.
+**Auto** keeps your site as it is. On the rhythm it follows your [Timing](#timing). On every other choice it adds nothing: the header keeps its own hover, the headline and the blocks show at once, and the wheel scrolls as the browser does. **Transition between views** on Auto keeps the crossfade between pages a Brand turned on before this tab had the choice, and none for a Brand that didn't. So a site that updates the plugin moves as before until you pick.
 
 The choices move the elements a preset gives a part, such as **Headline** or **Menu link**, as [Motion](../presets/motion.md#a-part-in-the-brand-s-motion-system) explains. The library's presets give theirs. Give your own presets and your imports theirs in the preset editor.
 
@@ -37,7 +37,7 @@ The Brand saves only the choices that aren't **Auto** and the values you changed
 
 ## Timing
 
-The **Timing** card, under the motion system's **Values**, holds the durations and curves your site moves at. A preset's transition, and a motion, can follow one of these tokens instead of a number of their own. Change a token here, and everything that follows it changes with it.
+**Timing**, the first group of the motion system's **Values**, holds the durations and curves your site moves at. A preset's transition, and a motion, can follow one of these tokens instead of a number of their own. Change a token here, and everything that follows it changes with it.
 
 - **Fast** is for what a person starts, such as a hover or a press. The library's value is 120 ms. A focus ring takes no timing: it appears at once.
 - **Base** is for a change of state, such as a tab becoming active or a panel opening. The library's value is 220 ms.
@@ -50,14 +50,14 @@ A duration is a whole number of milliseconds, from 0 to 5000. A curve is `linear
 
 ## The library's motions
 
-The Brand's **Motion** tab lists the library's twenty motions first: entrances such as **Fade in** and **Rise**, attention seekers such as **Wiggle** and **Shake**, loops such as **Pulse** and **Float**, **Typing**, which reveals a text a step at a time, and the three parallax motions, **Parallax 5%**, **Parallax 10%** and **Parallax 15%**, which a preset plays [with the scroll](../presets/motion.md#parallax). Each row shows the motion's name, a specimen and its timing. Click **Play** on a row to play its specimen.
+**Preset motions**, folded at the bottom of the **Motion** tab, lists the library's twenty motions first: entrances such as **Fade in** and **Rise**, attention seekers such as **Wiggle** and **Shake**, loops such as **Pulse** and **Float**, **Typing**, which reveals a text a step at a time, and the three parallax motions, **Parallax 5%**, **Parallax 10%** and **Parallax 15%**, which a preset plays [with the scroll](../presets/motion.md#parallax). Each row shows the motion's name, a specimen and its timing. Click **Play** on a row to play its specimen.
 
-The entrances follow the Brand's **Slow** duration and **Ease out** curve, and the attention seekers **Slow** and **Ease in and out**, so a change to the Timing card moves them all. **Pop** keeps a curve of its own that overshoots a little, which is what it is for. The loops keep their own durations, each ending within five seconds, and **Typing** keeps its own timing, 1.6 s in 24 steps. A parallax follows the scroll, not its timing: its **Slow** and **Linear** apply only if a preset plays it as the page loads or in view.
+The entrances follow the Brand's **Slow** duration and **Ease out** curve, and the attention seekers **Slow** and **Ease in and out**, so a change to **Timing** moves them all. **Pop** keeps a curve of its own that overshoots a little, which is what it is for. The loops keep their own durations, each ending within five seconds, and **Typing** keeps its own timing, 1.6 s in 24 steps. A parallax follows the scroll, not its timing: its **Slow** and **Linear** apply only if a preset plays it as the page loads or in view.
 
 You can change a library motion but not remove it, because a preset that names it would otherwise lose its motion. Each row has these fields:
 
 - **Name** is the name the preset editor shows. The motion's class, shown under it, never changes, so renaming a motion keeps every preset that uses it.
-- **Duration from** says where the duration comes from: the motion's own number, or one of the Brand's **Fast**, **Base** and **Slow** durations from the Timing card.
+- **Duration from** says where the duration comes from: the motion's own number, or one of the Brand's **Fast**, **Base** and **Slow** durations from **Timing**.
 - **Duration (ms)** is how long one run lasts. While the motion follows a Brand duration, this field shows the Brand's value and you can't type in it. Choose **Its own** in **Duration from** to set a number again.
 - **Easing** is how it speeds up and slows down, such as `ease-out` or `cubic-bezier(0.2, 0.8, 0.2, 1)`. **Brand ease out** and **Brand ease in and out** follow the Brand's curves.
 - **Repeats** is how many times it runs, from **Once** to **Forever**.
