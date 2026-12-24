@@ -4,7 +4,7 @@ import BrandFold from './BrandFold.vue';
 import TextField from './TextField.vue';
 import SelectMenu from '../../presets/ui/SelectMenu.vue';
 import { groundParts, groundValue } from '../model';
-import { VALUES, motionBase } from '../motionSystem';
+import { VALUES, motionBase } from '../motionValues';
 import { VALUE_GROUPS, pickOptions, pickSwatch, valueLabel, type ValueGroup, type Zone } from '../motionTab';
 import { useBrandStore } from '../store';
 import type { BrandModel, MotionValue } from '../types';

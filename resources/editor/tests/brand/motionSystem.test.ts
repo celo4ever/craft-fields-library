@@ -2,7 +2,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CHOICES, motionBase, motionChoices, motionSystemCss, motionValues, motionValueValid, RHYTHMS, FIXED, viewTransitionInForce } from '../../src/brand/motionSystem';
+import { motionSystemCss } from '../../src/brand/motionSystem';
+import { CHOICES, motionBase, motionChoices, motionValues, motionValueValid, RHYTHMS, FIXED, viewTransitionInForce } from '../../src/brand/motionValues';
 import type { BrandModel } from '../../src/brand/types';
 
 // The Motion tab writes the motion system's CSS as PHP brand\BrandMotionSystem::css() does, for every option

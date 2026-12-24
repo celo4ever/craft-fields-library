@@ -11,7 +11,7 @@ import type { BrandApi } from './api';
 import { fontFaces, fontLoads } from './css';
 import { measureFallbacks } from './fontMetrics';
 import { LIBRARY_MOTIONS } from './motions';
-import { AUTO, RHYTHMS, motionBase } from './motionSystem';
+import { AUTO, RHYTHMS, motionBase } from './motionValues';
 import { pendingUrls } from './liveFrame';
 import { BASE_STOP, LIBRARY_GROUPS, PRINCIPAL_FONT, RESERVED_COLORS, SECONDARY_FONT, fontOf, groundParts, groundValue, groupOf, groupSlug, slugify, uniqueSlug } from './model';
 import { STOP_NAMES, colorScale, normalizeHex } from './scale';
@@ -500,7 +500,7 @@ export const useBrandStore = defineStore('fl-brand', () => {
   }
 
   /**
-   * @pre init() ran; option is 'auto' or one of key's options (motionSystem.ts CHOICES).
+   * @pre init() ran; option is 'auto' or one of key's options (motionValues.ts CHOICES).
    * @post The choice holds option. A rhythm drops the rhythm values set over the one before (MOTION-SYSTEM.md §2.2);
    *       a view transition other than auto turns the page transition on, or off for instant, as the server saves it.
    */
@@ -517,7 +517,7 @@ export const useBrandStore = defineStore('fl-brand', () => {
   }
 
   /**
-   * @pre init() ran; value has key's kind (motionSystem.ts VALUES); the server refuses one out of range when the Brand
+   * @pre init() ran; value has key's kind (motionValues.ts VALUES); the server refuses one out of range when the Brand
    *       is saved.
    * @post motionValues holds value for key, or no longer holds key when value is what the rhythm gives (MOTION-SYSTEM.md
    *       §2: a value is stored only when it differs).

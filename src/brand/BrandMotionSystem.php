@@ -10,7 +10,8 @@ use celo4ever\fieldslibrary\controls\TokenSets;
  * (values() gives every value in force: the rhythm's, then the set ones over them). The CSS styles the role classes
  * presets give their nodes (fl-role-*), so the Brand says how a headline enters and the preset which node is the
  * headline. With every choice on auto the CSS is empty: a site that upgrades is unchanged until someone picks. Pure: no
- * Craft. resources/editor/src/brand/motionSystem.ts is its twin (tests/fixtures/brand/motion-system-css.json).
+ * Craft. resources/editor/src/brand/motionValues.ts (its choices and values) and motionSystem.ts (its CSS) are its twin
+ * (tests/fixtures/brand/motion-system-css.json).
  *
  * @internal
  */

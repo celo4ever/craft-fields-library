@@ -4,7 +4,8 @@
  * draft's motion system CSS plays on it as it would on the site. Pure: markup and CSS as text.
  */
 import { GROUND_INKS } from './model';
-import { AUTO, motionChoices, motionColours, motionSystemCss, viewTransitionInForce } from './motionSystem';
+import { motionColours, motionSystemCss } from './motionSystem';
+import { AUTO, motionChoices, viewTransitionInForce } from './motionValues';
 import { splitHeadline } from './split';
 import type { BrandModel, MotionSample } from './types';
 

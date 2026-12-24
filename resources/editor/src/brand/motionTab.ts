@@ -4,7 +4,7 @@
  * Values fold's groups of §2.1. Pure: the components and the stage read it.
  */
 import { GROUND_INKS, activeGroups, groundCss, groundParts, groupColors, groupOf } from './model';
-import { AUTO, RHYTHMS, VALUES, motionChoices, motionValues, viewTransitionInForce } from './motionSystem';
+import { AUTO, RHYTHMS, VALUES, motionChoices, motionValues, viewTransitionInForce } from './motionValues';
 import type { BrandModel, MotionChoice, MotionColour, MotionValue } from './types';
 
 /** A part of the mock the camera aims at (the prototype's focus zones). */

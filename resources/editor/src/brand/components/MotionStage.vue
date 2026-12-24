@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch 
 import { applyDraft } from '../liveFrame';
 import { createCamera, type Camera } from '../motionCamera';
 import { mockDocument, pageCss, paletteCss, sampleTexts, systemCss } from '../motionMock';
-import { motionValues } from '../motionSystem';
+import { motionValues } from '../motionValues';
 import { COLOUR_KEYS, VALUE_LABELS, ZONE_NAMES, formula, pickSwatch, type Zone } from '../motionTab';
 import { useBrandStore } from '../store';
 import type { BrandModel, MotionSample } from '../types';
