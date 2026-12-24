@@ -2,6 +2,7 @@
 
 namespace celo4ever\fieldslibrary\brand;
 
+use celo4ever\fieldslibrary\controls\TokenSets;
 use celo4ever\fieldslibrary\helpers\Slug;
 use celo4ever\fieldslibrary\presets\PresetManager;
 use celo4ever\fieldslibrary\presets\ValidationOutcome;
@@ -99,6 +100,12 @@ final class BrandValidator
         $model['motions'] = array_key_exists('motions', $input) ? $this->motions($input['motions']) : ($this->current['motions'] ?? BrandMotions::library());
         $model['timing'] = $this->timing($input['timing'] ?? null);
         $model['pageTransition'] = $this->bool($input['pageTransition'] ?? false, 'pageTransition');
+        $model['motionSystem'] = $this->motionSystem($input['motionSystem'] ?? null);
+        $model['motionValues'] = $this->motionValues($input['motionValues'] ?? null, $groups, $colors, array_column($fonts, 'slug'));
+        // A chosen view transition is the page transition an older reader of the Brand file sees.
+        if ($model['motionSystem']['viewTransition'] !== BrandMotionSystem::AUTO) {
+            $model['pageTransition'] = $model['motionSystem']['viewTransition'] !== 'instant';
+        }
         // The source stays last, as the model writes it.
         $model = array_diff_key($model, ['source' => true]) + ['source' => $model['source']];
         $this->cssNames($model);
@@ -122,6 +129,9 @@ final class BrandValidator
         }
         foreach (BrandTiming::variables() as $name) {
             $owners[$name] = 'timing';
+        }
+        foreach (BrandMotionSystem::variables() as $name) {
+            $owners[$name] = 'motionSystem';
         }
         // The colours go last: a stop's variable is its bare slug (a named colour's --fl-c-<slug>), so it is the one
         // renamed when it meets a font's, a text style's, a spacing's or a radius's.
@@ -418,6 +428,71 @@ final class BrandValidator
         }
 
         return BrandTiming::read($posted);
+    }
+
+    // Pre:  $value is the posted motion choices, or null when none are posted
+    // Post: returns every choice (BrandMotionSystem::CHOICES): one left out is 'auto'; a key that is no choice, or an
+    //       option that is not one of its choice's nor 'auto', is an E_INVALID at motionSystem.<key>
+    private function motionSystem(mixed $value): array
+    {
+        if ($value !== null && !is_array($value)) {
+            $this->error('motionSystem', PresetManager::E_INVALID_TYPE, 'The motion system must be an object.');
+        }
+        $posted = is_array($value) ? $value : [];
+        foreach ($posted as $key => $option) {
+            $options = BrandMotionSystem::CHOICES[$key] ?? null;
+            if ($options === null) {
+                $this->error("motionSystem.{$key}", PresetManager::E_INVALID, 'The motion system has no such choice.');
+            } elseif ($option !== BrandMotionSystem::AUTO && !in_array($option, $options, true)) {
+                $this->error("motionSystem.{$key}", PresetManager::E_INVALID, 'A choice is auto or one of: ' . implode(', ', $options) . '.');
+            }
+        }
+
+        return BrandMotionSystem::readChoices($posted);
+    }
+
+    // Pre:  $value is the posted motion values, or null when none are posted; $groups and $colors the validated colour
+    //       groups and colours, $fonts the validated font slugs
+    // Post: returns the values posted (BrandMotionSystem::readValues()); a key that is no value, a value not of its
+    //       kind's shape (validShape()), a colour pick of no colour the Brand has (an ink token, a stop of one of its
+    //       groups, a named colour, white or black) or a font pick of no font of the Brand's but mono is an E_INVALID at
+    //       motionValues.<key>
+    private function motionValues(mixed $value, array $groups, array $colors, array $fonts): array
+    {
+        if ($value !== null && !is_array($value)) {
+            $this->error('motionValues', PresetManager::E_INVALID_TYPE, 'The motion values must be an object.');
+        }
+        $posted = is_array($value) ? $value : [];
+        $colours = [...array_column($colors, 'slug'), 'white', 'black', ...TokenSets::INK, ...TokenSets::INK_SURFACES];
+        foreach (array_column($groups, 'slug') as $group) {
+            foreach (array_keys(ColorScale::STOPS) as $stop) {
+                $colours[] = "{$group}-{$stop}";
+            }
+        }
+        foreach ($posted as $key => $v) {
+            $spec = BrandMotionSystem::VALUES[$key] ?? null;
+            if ($spec === null) {
+                $this->error("motionValues.{$key}", PresetManager::E_INVALID, 'The motion system has no such value.');
+                continue;
+            }
+            [$kind, $min, $max] = $spec;
+            $known = match ($kind) {
+                'colour' => is_string($v) && in_array(explode('/', $v)[0], $colours, true),
+                'font' => $v === 'mono' || in_array($v, $fonts, true),
+                default => true,
+            };
+            if (!BrandMotionSystem::validShape((string) $key, $v) || !$known) {
+                $this->error("motionValues.{$key}", PresetManager::E_INVALID, match ($kind) {
+                    'curve' => 'A curve is linear, ease, ease-in, ease-out, ease-in-out or a cubic-bezier() whose x values lie from 0 to 1.',
+                    'pair' => "Two whole lengths of 0 to {$max} px, as “3px 6px”.",
+                    'colour' => 'A colour is one of the Brand\'s, an ink token, white or black, at an alpha of 1 to 99 % when below full.',
+                    'font' => 'A font is mono or one of the Brand\'s fonts.',
+                    default => "A number of {$min} to {$max}" . ($kind === 'factor' || $kind === 'int' ? '' : " {$kind}") . '.',
+                });
+            }
+        }
+
+        return BrandMotionSystem::readValues($posted);
     }
 
     // Pre:  $value is the posted motion list

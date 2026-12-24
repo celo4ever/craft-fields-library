@@ -11,7 +11,7 @@ use celo4ever\fieldslibrary\brand\BrandMotions;
 it('names the timing tokens by the standard\'s kebab names, never the Brand\'s stored keys', function () {
     $report = BrandMotionReport::of(BrandModel::defaults(), '1.10.0');
 
-    expect(array_keys($report))->toBe(['format', 'plugin', 'timing', 'staggerSteps', 'motions', 'pageTransitions', 'reducedMotion'])
+    expect(array_keys($report))->toBe(['format', 'plugin', 'timing', 'staggerSteps', 'motions', 'pageTransitions', 'system', 'systemValues', 'reducedMotion'])
         ->and($report['format'])->toBe('fields-library-brand-motion@1')
         ->and($report['plugin'])->toBe('1.10.0')
         ->and(array_keys($report['timing']))->toBe(['fast', 'base', 'slow', 'page', 'ease-out', 'ease-in-out', 'stagger', 'stagger-span'])
@@ -19,7 +19,7 @@ it('names the timing tokens by the standard\'s kebab names, never the Brand\'s s
         ->and($report['timing']['ease-out'])->toBe(['curve' => 'cubic-bezier(0.22, 1, 0.36, 1)', 'variable' => '--fl-ease-out', 'set' => false])
         ->and($report['timing']['stagger-span'])->toBe(['ms' => 400, 'variable' => '--fl-stagger-span', 'set' => false])
         ->and($report['staggerSteps'])->toBe([50, 60, 80, 100, 150, 200, 300])
-        ->and($report['reducedMotion'])->toBe(['transitions' => 'none', 'motions' => 'none', 'hoverAnimations' => 'none', 'loops' => 'paused', 'marquees' => 'paused', 'scenes' => 'paused', 'carousels' => 'stopped', 'anchorScroll' => 'jump', 'pageTransitions' => 'none']);
+        ->and($report['reducedMotion'])->toBe(['transitions' => 'none', 'motions' => 'none', 'hoverAnimations' => 'none', 'loops' => 'paused', 'marquees' => 'paused', 'scenes' => 'paused', 'carousels' => 'stopped', 'anchorScroll' => 'jump', 'pageTransitions' => 'none', 'motionSystem' => 'none', 'scrollPace' => 'native']);
 });
 
 it('says whether the Brand turns the page transitions on, and at which duration and curve', function () {

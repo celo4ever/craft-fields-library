@@ -42,8 +42,9 @@ final class BrandCss
     // Pre:  $model is a Brand model; $fontFile maps an asset uid to ['url' => string, 'filename' => string]
     //       or null when the asset is unknown (null: no uploaded font is resolved)
     // Post: returns the site build's input (_fl-brand.css): rootCss() with, after the text styles' media queries, the
-    //       text styles' utilities (TextStyles::utilities()), and last, when the Brand turns them on, the page
-    //       transitions (PAGE_TRANSITION), ending with a newline. Throws \InvalidArgumentException as rootCss() does
+    //       text styles' utilities (TextStyles::utilities()), the motion system's rules (BrandMotionSystem::css(),
+    //       none while every choice is auto), and last, when the Brand turns them on and the motion system leaves the
+    //       view transition on auto, the page transitions (PAGE_TRANSITION), ending with a newline. Throws \InvalidArgumentException as rootCss() does
     public static function build(array $model, ?\Closure $fontFile = null): string
     {
         return self::css($model, $fontFile, true);
@@ -94,8 +95,14 @@ final class BrandCss
         }
         $blocks[] = ['brand text marks: one class each, on the words an editor marks (docs/figma/TEXT-MARKS.md)', BrandMarks::css($model)];
         $blocks[] = ['brand motions: their keyframes and one class each, which a preset\'s Motion gives an element (docs/specs/MOTION.md)', BrandMotions::css($model, $utilities)];
-        // Only the site's own pages cross-fade: rootCss() styles pages that are no site page (the docs previews, Verify).
-        if ($utilities && ($model['pageTransition'] ?? false) === true) {
+        // The motion system styles the role classes presets give their nodes; only the site's own pages move with it,
+        // as only they cross-fade: rootCss() styles pages that are no site page (the docs previews, Verify).
+        if ($utilities) {
+            $blocks[] = ['brand motion system: how the nodes presets give a role move (docs/specs/MOTION-SYSTEM.md)', BrandMotionSystem::css($model, array_keys(BrandModel::activeColors($model)), array_column($model['fonts'], 'slug'))];
+        }
+        // A view transition the motion system chooses is its own: the page transitions are written only while it is auto.
+        $auto = BrandMotionSystem::readChoices($model['motionSystem'] ?? null)['viewTransition'] === BrandMotionSystem::AUTO;
+        if ($utilities && $auto && ($model['pageTransition'] ?? false) === true) {
             $blocks[] = ['page transitions: a crossfade between the site\'s pages where the browser offers it (docs/specs/MOTION.md)', self::PAGE_TRANSITION];
         }
         foreach ($blocks as [$comment, $css]) {

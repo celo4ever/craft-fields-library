@@ -160,6 +160,28 @@ export interface BrandTiming {
   staggerSpan: number;
 }
 
+/** A motion system choice (PHP BrandMotionSystem::CHOICES), each 'auto' or one of its options. */
+export type MotionChoice = 'rhythm' | 'navHover' | 'titleEntrance' | 'scrollIndicator' | 'scrollPace' | 'listHover' | 'scrollReveal' | 'viewTransition';
+
+/** A rhythm of the motion system (PHP BrandMotionSystem::RHYTHMS). */
+export type MotionRhythm = 'soft' | 'quiet' | 'lively' | 'crisp';
+
+/** A value each rhythm sets (PHP BrandMotionSystem::RHYTHMS' columns). */
+export type RhythmValue = 'ease' | 'curtainEase' | 'navMs' | 'enterMs' | 'leaveMs' | 'frameMs' | 'charDelayMs' | 'wordDelayMs' | 'charOffset' | 'frameScale' | 'dimOpacity' | 'progressPx' | 'slidePx' | 'scrollShiftPx';
+
+/** A colour the motion system draws with (PHP BrandMotionSystem::COLOURS). */
+export type MotionColour = 'ink' | 'paper' | 'surface' | 'tint' | 'rule';
+
+/** A value of the motion system (PHP BrandMotionSystem::VALUES). */
+export type MotionValue = RhythmValue | MotionColour
+  | 'lineThickness' | 'centerLineThickness' | 'lineOffset' | 'dotSize' | 'dotOffset' | 'blockPadding' | 'invertMs'
+  | 'wordOffset' | 'riseOffset' | 'fadeOffset' | 'clipOffset'
+  | 'hairlineOpacity' | 'railWidth' | 'railHeight' | 'railInset' | 'percentInset' | 'percentSize' | 'percentPadding' | 'percentOpacity' | 'percentFont' | 'indicatorLayer'
+  | 'scrubScale' | 'scrubOpacity' | 'scrubFrom' | 'scrubTo' | 'viewOffset' | 'paceSmooth' | 'paceInertia';
+
+/** How a motion value is written (PHP BrandMotionSystem::VALUES' kinds). */
+export type MotionValueKind = 'ms' | 'px' | 'em' | 'vh' | 'factor' | 'int' | 'curve' | 'pair' | 'colour' | 'font';
+
 export interface BrandModel {
   schema: 2;
   uid: string;
@@ -181,6 +203,13 @@ export interface BrandModel {
   timing: BrandTiming;
   /** Whether the site's pages crossfade into each other where the browser offers it (PHP BrandCss::PAGE_TRANSITION). */
   pageTransition: boolean;
+  /** The motion system's choices, each 'auto' or one of its options (docs/specs/MOTION-SYSTEM.md). */
+  motionSystem: Record<MotionChoice, string>;
+  /**
+   * The motion values the site set, over its rhythm's (PHP BrandMotionSystem::values()). The server sends an empty map as
+   * [], so the store writes a new object on every change.
+   */
+  motionValues: Partial<Record<MotionValue, number | string>>;
   /** The Figma file the Brand was last loaded from, or null. */
   source: BrandSource | null;
 }

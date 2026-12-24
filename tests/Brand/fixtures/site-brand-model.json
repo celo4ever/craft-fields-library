@@ -1205,5 +1205,16 @@
         "staggerSpan": 400
     },
     "pageTransition": false,
+    "motionSystem": {
+        "rhythm": "auto",
+        "navHover": "auto",
+        "titleEntrance": "auto",
+        "scrollIndicator": "auto",
+        "scrollPace": "auto",
+        "listHover": "auto",
+        "scrollReveal": "auto",
+        "viewTransition": "auto"
+    },
+    "motionValues": [],
     "source": null
 }

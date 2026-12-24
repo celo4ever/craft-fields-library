@@ -1207,6 +1207,17 @@
                 "staggerSpan": 400
             },
             "pageTransition": false,
+            "motionSystem": {
+                "rhythm": "auto",
+                "navHover": "auto",
+                "titleEntrance": "auto",
+                "scrollIndicator": "auto",
+                "scrollPace": "auto",
+                "listHover": "auto",
+                "scrollReveal": "auto",
+                "viewTransition": "auto"
+            },
+            "motionValues": [],
             "source": null
         },
         "vars": {
@@ -2561,6 +2572,17 @@
                 "staggerSpan": 400
             },
             "pageTransition": false,
+            "motionSystem": {
+                "rhythm": "auto",
+                "navHover": "auto",
+                "titleEntrance": "auto",
+                "scrollIndicator": "auto",
+                "scrollPace": "auto",
+                "listHover": "auto",
+                "scrollReveal": "auto",
+                "viewTransition": "auto"
+            },
+            "motionValues": [],
             "source": null
         },
         "vars": {
@@ -4210,6 +4232,17 @@
                 "staggerSpan": 400
             },
             "pageTransition": true,
+            "motionSystem": {
+                "rhythm": "auto",
+                "navHover": "auto",
+                "titleEntrance": "auto",
+                "scrollIndicator": "auto",
+                "scrollPace": "auto",
+                "listHover": "auto",
+                "scrollReveal": "auto",
+                "viewTransition": "auto"
+            },
+            "motionValues": [],
             "source": null
         },
         "vars": {
@@ -6168,6 +6201,17 @@
                 "staggerSpan": 400
             },
             "pageTransition": false,
+            "motionSystem": {
+                "rhythm": "auto",
+                "navHover": "auto",
+                "titleEntrance": "auto",
+                "scrollIndicator": "auto",
+                "scrollPace": "auto",
+                "listHover": "auto",
+                "scrollReveal": "auto",
+                "viewTransition": "auto"
+            },
+            "motionValues": [],
             "source": {
                 "fileKey": "8VW2gunA28l3ZGMtMl1Y9X",
                 "fileName": "Fields Library — Editor style guide",
