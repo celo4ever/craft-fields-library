@@ -153,7 +153,7 @@ final class BrandMotionSystem
             ],
             'opacity' => [
                 '[data-fl-nav]:has(.fl-role-nav-link:hover) .fl-role-nav-link:not(:hover) { opacity: var(--fl-sys-dim); }',
-                '.fl-role-nav-link { transition: opacity var(--fl-sys-nav) var(--fl-sys-ease); }',
+                '.fl-role-nav-link { transition: opacity var(--fl-sys-nav) var(--fl-sys-ease), color var(--fl-sys-nav) var(--fl-sys-ease); }',
             ],
             'dot' => [
                 ".fl-role-nav-link { position: relative; }\n.fl-role-nav-link::after { content: \"\"; position: absolute; left: 50%; bottom: calc(var(--fl-sys-dot-offset) * -1); width: var(--fl-sys-dot); height: var(--fl-sys-dot); margin-left: calc(var(--fl-sys-dot) / -2); border-radius: 50%; background: var(--fl-sys-tint); transform: scale(0); }\n.fl-role-nav-link:is(:hover, :focus-visible, [aria-current=\"page\"], [aria-current=\"true\"])::after { transform: scale(1); }",
@@ -229,15 +229,15 @@ final class BrandMotionSystem
         'scrollReveal' => [
             'zoom' => [
                 '',
-                ".fl-role-media { transition: opacity var(--fl-sys-frame) var(--fl-sys-ease), transform var(--fl-sys-frame) var(--fl-sys-ease); }\n:root[data-fl-motion-ready] .fl-role-media[data-fl-motion]:not([data-fl-in-view]) { opacity: 0; transform: scale(var(--fl-sys-frame-scale)); }",
+                ":root[data-fl-motion-ready] .fl-role-media[data-fl-motion]:not([data-fl-in-view]) { opacity: 0; }\n:root[data-fl-motion-ready] .fl-role-media[data-fl-motion][data-fl-in-view] { animation: fl-sys-zoom var(--fl-sys-frame) var(--fl-sys-ease) backwards; }\n@keyframes fl-sys-zoom { from { opacity: 0; transform: scale(var(--fl-sys-frame-scale)); } }",
             ],
             'rise' => [
                 '',
-                ":is(.fl-role-media, .fl-role-block) { transition: opacity var(--fl-sys-frame) var(--fl-sys-ease), transform var(--fl-sys-frame) var(--fl-sys-ease); }\n:root[data-fl-motion-ready] :is(.fl-role-media, .fl-role-block)[data-fl-motion]:not([data-fl-in-view]) { opacity: 0; transform: translateY(var(--fl-sys-shift)); }",
+                ":root[data-fl-motion-ready] :is(.fl-role-media, .fl-role-block)[data-fl-motion]:not([data-fl-in-view]) { opacity: 0; }\n:root[data-fl-motion-ready] :is(.fl-role-media, .fl-role-block)[data-fl-motion][data-fl-in-view] { animation: fl-sys-rise var(--fl-sys-frame) var(--fl-sys-ease) backwards; }\n@keyframes fl-sys-rise { from { opacity: 0; transform: translateY(var(--fl-sys-shift)); } }",
             ],
             'fade' => [
                 '',
-                ":is(.fl-role-media, .fl-role-block) { transition: opacity var(--fl-sys-frame) var(--fl-sys-ease); }\n:root[data-fl-motion-ready] :is(.fl-role-media, .fl-role-block)[data-fl-motion]:not([data-fl-in-view]) { opacity: 0; }",
+                ":root[data-fl-motion-ready] :is(.fl-role-media, .fl-role-block)[data-fl-motion]:not([data-fl-in-view]) { opacity: 0; }\n:root[data-fl-motion-ready] :is(.fl-role-media, .fl-role-block)[data-fl-motion][data-fl-in-view] { animation: fl-sys-fade var(--fl-sys-frame) var(--fl-sys-ease) backwards; }\n@keyframes fl-sys-fade { from { opacity: 0; } }",
             ],
             'scrub' => [
                 '',
@@ -416,12 +416,12 @@ final class BrandMotionSystem
     }
 
     // Pre:  $model is a model; $drawn the colour slugs the CSS draws; $fonts the Brand's font slugs
-    // Post: returns the system's CSS: '' when every choice is 'auto'; else, inside @layer components (so a preset's own
-    //       utility on the same node, in the utilities layer, wins over the site-wide choice), a :root rule with every
-    //       value's variable but the colours, a rule setting the colours on the role classes, each chosen option's still
-    //       rules, then its moving rules inside @media (prefers-reduced-motion: no-preference), in CHOICES' order; after
-    //       the layer, the view transition's moving rules in their own such query (the page's, no node's); without a
-    //       trailing newline
+    // Post: returns the system's CSS: '' when every choice is 'auto'; else, in no layer (so on a node a preset gives a
+    //       role, the site-wide choice wins over the preset's own utilities on the properties it styles: the role is the
+    //       opt-in), a :root rule with every value's variable but the colours, a rule setting the colours on the role
+    //       classes, each chosen option's still rules, then its moving rules inside @media (prefers-reduced-motion:
+    //       no-preference), in CHOICES' order; then the view transition's moving rules in their own such query (the
+    //       page's, no node's); without a trailing newline
     public static function css(array $model, array $drawn, array $fonts): string
     {
         $choices = self::changedChoices($model['motionSystem'] ?? null);
@@ -443,11 +443,10 @@ final class BrandMotionSystem
                 $moving[] = $m;
             }
         }
-        $layer = [":root {\n" . $line(self::declarations($model, $fonts)) . "\n}", self::COLOUR_HOSTS . " {\n" . $line(self::colours($model, $drawn)) . "\n}", ...$still];
+        $parts = [":root {\n" . $line(self::declarations($model, $fonts)) . "\n}", self::COLOUR_HOSTS . " {\n" . $line(self::colours($model, $drawn)) . "\n}", ...$still];
         if ($moving !== []) {
-            $layer[] = self::motionQuery($moving);
+            $parts[] = self::motionQuery($moving);
         }
-        $parts = ["@layer components {\n" . self::indent(implode("\n", $layer)) . "\n}"];
         if ($page !== []) {
             $parts[] = self::motionQuery($page);
         }

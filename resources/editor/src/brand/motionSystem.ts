@@ -20,7 +20,7 @@ const RULES: Readonly<Partial<Record<MotionChoice, Readonly<Record<string, reado
     ],
     opacity: [
       "[data-fl-nav]:has(.fl-role-nav-link:hover) .fl-role-nav-link:not(:hover) { opacity: var(--fl-sys-dim); }",
-      ".fl-role-nav-link { transition: opacity var(--fl-sys-nav) var(--fl-sys-ease); }",
+      ".fl-role-nav-link { transition: opacity var(--fl-sys-nav) var(--fl-sys-ease), color var(--fl-sys-nav) var(--fl-sys-ease); }",
     ],
     dot: [
       ".fl-role-nav-link { position: relative; }\n.fl-role-nav-link::after { content: \"\"; position: absolute; left: 50%; bottom: calc(var(--fl-sys-dot-offset) * -1); width: var(--fl-sys-dot); height: var(--fl-sys-dot); margin-left: calc(var(--fl-sys-dot) / -2); border-radius: 50%; background: var(--fl-sys-tint); transform: scale(0); }\n.fl-role-nav-link:is(:hover, :focus-visible, [aria-current=\"page\"], [aria-current=\"true\"])::after { transform: scale(1); }",
@@ -102,15 +102,15 @@ const RULES: Readonly<Partial<Record<MotionChoice, Readonly<Record<string, reado
   scrollReveal: {
     zoom: [
       "",
-      ".fl-role-media { transition: opacity var(--fl-sys-frame) var(--fl-sys-ease), transform var(--fl-sys-frame) var(--fl-sys-ease); }\n:root[data-fl-motion-ready] .fl-role-media[data-fl-motion]:not([data-fl-in-view]) { opacity: 0; transform: scale(var(--fl-sys-frame-scale)); }",
+      ":root[data-fl-motion-ready] .fl-role-media[data-fl-motion]:not([data-fl-in-view]) { opacity: 0; }\n:root[data-fl-motion-ready] .fl-role-media[data-fl-motion][data-fl-in-view] { animation: fl-sys-zoom var(--fl-sys-frame) var(--fl-sys-ease) backwards; }\n@keyframes fl-sys-zoom { from { opacity: 0; transform: scale(var(--fl-sys-frame-scale)); } }",
     ],
     rise: [
       "",
-      ":is(.fl-role-media, .fl-role-block) { transition: opacity var(--fl-sys-frame) var(--fl-sys-ease), transform var(--fl-sys-frame) var(--fl-sys-ease); }\n:root[data-fl-motion-ready] :is(.fl-role-media, .fl-role-block)[data-fl-motion]:not([data-fl-in-view]) { opacity: 0; transform: translateY(var(--fl-sys-shift)); }",
+      ":root[data-fl-motion-ready] :is(.fl-role-media, .fl-role-block)[data-fl-motion]:not([data-fl-in-view]) { opacity: 0; }\n:root[data-fl-motion-ready] :is(.fl-role-media, .fl-role-block)[data-fl-motion][data-fl-in-view] { animation: fl-sys-rise var(--fl-sys-frame) var(--fl-sys-ease) backwards; }\n@keyframes fl-sys-rise { from { opacity: 0; transform: translateY(var(--fl-sys-shift)); } }",
     ],
     fade: [
       "",
-      ":is(.fl-role-media, .fl-role-block) { transition: opacity var(--fl-sys-frame) var(--fl-sys-ease); }\n:root[data-fl-motion-ready] :is(.fl-role-media, .fl-role-block)[data-fl-motion]:not([data-fl-in-view]) { opacity: 0; }",
+      ":root[data-fl-motion-ready] :is(.fl-role-media, .fl-role-block)[data-fl-motion]:not([data-fl-in-view]) { opacity: 0; }\n:root[data-fl-motion-ready] :is(.fl-role-media, .fl-role-block)[data-fl-motion][data-fl-in-view] { animation: fl-sys-fade var(--fl-sys-frame) var(--fl-sys-ease) backwards; }\n@keyframes fl-sys-fade { from { opacity: 0; } }",
     ],
     scrub: [
       "",
@@ -213,9 +213,9 @@ function indent(css: string): string {
 /**
  * @pre none.
  * @post Returns the system's CSS, as PHP BrandMotionSystem::css() writes it into the site's _fl-brand.css: '' while
- *       every choice is auto; else, inside @layer components, the values' :root rule, the colours on the role classes,
- *       each chosen option's still rules and its moving ones under the no-preference query; after the layer the view
- *       transition's moving rules in their own such query.
+ *       every choice is auto; else, in no layer (a role's choice wins over its preset's own utilities), the values'
+ *       :root rule, the colours on the role classes, each chosen option's still rules and its moving ones under the
+ *       no-preference query; then the view transition's moving rules in their own such query.
  */
 export function motionSystemCss(model: BrandModel): string {
   const choices = Object.entries(motionChoices(model)).filter(([, option]) => option !== AUTO) as Array<[MotionChoice, string]>;
@@ -235,11 +235,10 @@ export function motionSystemCss(model: BrandModel): string {
       (key === 'viewTransition' ? page : moving).push(m);
     }
   }
-  const layer = [`:root {\n${line(motionDeclarations(model))}\n}`, `${COLOUR_HOSTS} {\n${line(motionColours(model))}\n}`, ...still];
+  const parts = [`:root {\n${line(motionDeclarations(model))}\n}`, `${COLOUR_HOSTS} {\n${line(motionColours(model))}\n}`, ...still];
   if (moving.length > 0) {
-    layer.push(motionQuery(moving));
+    parts.push(motionQuery(moving));
   }
-  const parts = [`@layer components {\n${indent(layer.join('\n'))}\n}`];
   if (page.length > 0) {
     parts.push(motionQuery(page));
   }
