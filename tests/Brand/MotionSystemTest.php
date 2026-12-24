@@ -216,3 +216,15 @@ it('says in a Brand file\'s changes which choice moves, and how many values', fu
         ->toContain('Motion values: 13 changed')
         ->and(BrandFile::changes($next, $next))->toBe([]);
 });
+
+it('keeps every rule a pointer\'s hover alone starts for a device that hovers, so a tap on a phone leaves no list dimmed', function () {
+    $model = BrandModel::defaults();
+    foreach ([['listHover', 'dim'], ['listHover', 'tint'], ['listHover', 'slide'], ['navHover', 'opacity']] as [$choice, $option]) {
+        $css = BrandMotionSystem::css(array_merge($model, ['motionSystem' => [$choice => $option]]), [], []);
+        $outside = (string) preg_replace('/@media \(hover: hover\) \{\n(?:  .*\n)+\}/', '', $css);
+
+        expect($css, "{$choice} {$option}")->toContain("@media (hover: hover) {\n  ")
+            ->and($outside, "{$choice} {$option}: no hover rule outside it")->not->toMatch('/:hover\b/');
+    }
+});
+

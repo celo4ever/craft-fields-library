@@ -249,10 +249,11 @@ export function paletteCss(model: BrandModel): string {
 /**
  * @pre css is motionSystemCss()'s.
  * @post Returns it with every :hover also matching DEMO_HOVER, so a demo hovers a link or a row by the same rules the
- *       pointer does; nothing else changes.
+ *       pointer does, and the rules kept for a device that hovers played on any, so the stage demos them on a tablet
+ *       too; nothing else changes.
  */
 export function demoCss(css: string): string {
-  return css.replace(/:hover\b/g, `:is(:hover, [${DEMO_HOVER}])`);
+  return css.replace(/:hover\b/g, `:is(:hover, [${DEMO_HOVER}])`).replaceAll('@media (hover: hover)', '@media all');
 }
 
 /**
