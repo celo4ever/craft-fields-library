@@ -12,6 +12,8 @@
 
 ### Changed
 - **Transition between views takes over from the Page transitions switch.** The Motion tab's last choice plays a crossfade, a slide or a curtain between the site's pages, or none. On **Auto** it keeps what your Brand had: a crossfade where you had turned **Page transitions** on, none where you hadn't.
+- **The Motion tab is the motion system.** Its eight choices sit beside a mock of your site. **Timing** is the first group of its **Values**, and the rhythm follows it on **Auto**. The motions a preset plays, the Brand's own motions and **Paste CSS** are folded under **Preset motions** at the end of the tab. Every token and motion keeps its value, so a preset that names one looks the same.
+- **On an element with a part, a Brand choice wins over its preset's own look.** Once the Brand picks an option other than **Auto**, it styles that element even where the preset gives it, for example, its own hover colour. To keep the preset's look on an element, leave its part empty ([A part in the Brand's motion system](docs/guide/presets/motion.md#a-part-in-the-brand-s-motion-system)).
 
 ## 1.15.0 - 2026-12-24
 
