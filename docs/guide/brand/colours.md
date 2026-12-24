@@ -4,7 +4,7 @@ Your site's colours are set once, in the Brand, and every preset uses them. So w
 
 ## The Brand page
 
-Go to **Fields Library › Brand**. The page has five tabs, **Colours**, **Typography**, **Spacing**, **Motion** and **Figma**. The first three have a live preview on the right that shows your changes before you save:
+Go to **Fields Library › Brand**. The page has five tabs, **Colours**, **Typography**, **Spacing**, **Motion** and **Figma**. The first three, and the Motion tab's motion system, have a live preview on the right that shows your changes before you save:
 
 - **Component preview**, at the top, shows any preset with the colours on the page. Choose it in **Preset**.
 - **Colour scales** and **Generated CSS**, below it, show what your colours become.
