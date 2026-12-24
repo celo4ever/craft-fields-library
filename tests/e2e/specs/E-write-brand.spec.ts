@@ -72,12 +72,14 @@ test('saves a colour, clears dirty only after the response, and writes the CSS w
   expect(brandCss()).not.toMatch(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}/);
 });
 
-test('saves a timing token from the Motion tab\'s Timing card and writes it to the CSS, which an «Only what changes» node reads', async ({ page }) => {
+test('saves a timing token from the Motion tab\'s Values and writes it to the CSS, which an «Only what changes» node reads', async ({ page }) => {
   await page.goto(PAGE);
   await expect(page.locator('[data-fl-brand]')).toBeVisible();
   original ??= (await boot(page)).brand;
 
   await page.getByRole('tab', { name: 'Motion' }).click();
+  // The timing tokens are the first group of the motion system's Values, folded until opened.
+  await page.locator('[data-fold="motion-values"] .fl-brand-fold__head').click();
   await page.locator('#fl-brand-timing-fast').fill('150');
   await expect(page.locator('[data-timing-token="fast"] [data-action="timing-library"]')).toBeVisible();
   const response = page.waitForResponse((r) => r.url().endsWith('/api/brand') && r.request().method() === 'POST');
@@ -86,6 +88,7 @@ test('saves a timing token from the Motion tab\'s Timing card and writes it to t
 
   await page.reload();
   await page.getByRole('tab', { name: 'Motion' }).click();
+  await page.locator('[data-fold="motion-values"] .fl-brand-fold__head').click();
   await expect(page.locator('#fl-brand-timing-fast')).toHaveValue('150');
   // The variable the transition «Only what changes» names at Brand fast (S-motion's /fixture-motions hover).
   await expect.poll(() => brandCss()).toContain('--fl-duration-fast: 150ms;');
