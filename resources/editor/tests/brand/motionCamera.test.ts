@@ -195,6 +195,30 @@ describe('the demos', () => {
     delete (document as { startViewTransition?: unknown }).startViewTransition;
   });
 
+  it('holds a scroll-linked animation still at its look while the view transition plays, then hands it back', async () => {
+    let finish = (): void => {};
+    const start = vi.fn((update: () => void) => {
+      update();
+      return { finished: new Promise<void>((resolve) => { finish = resolve; }) };
+    });
+    const picture = q('[data-mock-frame]');
+    picture.setAttribute('style', 'color: red');
+    Object.assign(document, {
+      startViewTransition: start,
+      getAnimations: () => [{ timeline: {}, effect: { target: picture } }, { timeline: document.timeline, effect: { target: q('[data-mock-view]') } }],
+    });
+    choose({ viewTransition: 'curtain', scrollReveal: 'scrub' });
+    camera.play('viewport');
+    expect([picture.style.animation, picture.style.color]).toEqual(['none', 'red']);
+    expect(q('[data-mock-view]').style.animation, 'a time-based animation is left alone').toBe('');
+    finish();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(picture.getAttribute('style')).toBe('color: red');
+    delete (document as { startViewTransition?: unknown }).startViewTransition;
+    delete (document as { getAnimations?: unknown }).getAnimations;
+  });
+
   it('leaves the mock as a visitor finds it when another demo starts', () => {
     camera.play('nav');
     camera.play('title');
