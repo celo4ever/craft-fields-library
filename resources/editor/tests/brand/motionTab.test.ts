@@ -126,7 +126,9 @@ describe('the mock', () => {
     const css = motionSystemCss(m);
     expect(systemCss(m)).toBe(demoCss(css));
     expect(demoCss(css)).not.toMatch(/:hover(?!, \[)/);
-    expect(demoCss(css).replaceAll(`:is(:hover, [${DEMO_HOVER}])`, ':hover')).toBe(css);
+    expect(css, 'the site keeps them for a device that hovers').toContain('@media (hover: hover) {');
+    expect(demoCss(css), 'the stage plays them on any').not.toContain('(hover: hover)');
+    expect(demoCss(css).replaceAll(`:is(:hover, [${DEMO_HOVER}])`, ':hover').replaceAll('@media all', '@media (hover: hover)')).toBe(css);
     expect(systemCss(model())).toBe('');
   });
 

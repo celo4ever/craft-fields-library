@@ -19,7 +19,7 @@ const RULES: Readonly<Partial<Record<MotionChoice, Readonly<Record<string, reado
       ".fl-role-nav-link::after { transition: transform var(--fl-sys-nav) var(--fl-sys-ease); }",
     ],
     opacity: [
-      "[data-fl-nav]:has(.fl-role-nav-link:hover) .fl-role-nav-link:not(:hover) { opacity: var(--fl-sys-dim); }",
+      "@media (hover: hover) {\n  [data-fl-nav]:has(.fl-role-nav-link:hover) .fl-role-nav-link:not(:hover) { opacity: var(--fl-sys-dim); }\n}",
       ".fl-role-nav-link { transition: opacity var(--fl-sys-nav) var(--fl-sys-ease), color var(--fl-sys-nav) var(--fl-sys-ease); }",
     ],
     dot: [
@@ -87,15 +87,15 @@ const RULES: Readonly<Partial<Record<MotionChoice, Readonly<Record<string, reado
   },
   listHover: {
     dim: [
-      ":has(> .fl-role-item:hover) > .fl-role-item:not(:hover) { opacity: var(--fl-sys-dim); }",
+      "@media (hover: hover) {\n  :has(> .fl-role-item:hover) > .fl-role-item:not(:hover) { opacity: var(--fl-sys-dim); }\n}",
       ".fl-role-item { transition: opacity var(--fl-sys-nav) var(--fl-sys-ease); }",
     ],
     tint: [
-      ".fl-role-item:hover { background-color: var(--fl-sys-surface); }",
+      "@media (hover: hover) {\n  .fl-role-item:hover { background-color: var(--fl-sys-surface); }\n}",
       ".fl-role-item { transition: background-color var(--fl-sys-nav) var(--fl-sys-ease); }",
     ],
     slide: [
-      ".fl-role-item:hover { transform: translateX(var(--fl-sys-slide)); }",
+      "@media (hover: hover) {\n  .fl-role-item:hover { transform: translateX(var(--fl-sys-slide)); }\n}",
       ".fl-role-item { transition: transform var(--fl-sys-nav) var(--fl-sys-ease); }",
     ],
   },

@@ -181,6 +181,7 @@ and the Motion tab's twin (`resources/editor/src/brand/motionSystem.ts`) matches
 | | `percent` | a fixed label at the bottom right (`--fl-sys-percent-*`) | — |
 | `scrollPace` | `smooth`, `inertia` | — | `:root { --fl-sys-pace }`, which pace.js reads (§7.3); `scroll-behavior` is left as it is, since the runtime's anchor scroll is already smooth and a CSS one would fight the glide |
 | `listHover` | `dim` | the other items of the same list at `--fl-sys-dim` while one is hovered | opacity at `--fl-sys-nav` |
+| | | Dimming (navHover `opacity`) and the three list looks sit in `@media (hover: hover)`, as the library's Another item hovered does: on a touch screen a tap leaves no list dimmed. The stage plays them on any device (`demoCss()`). | |
 | | `tint` | the hovered item on `surface` | its background |
 | | `slide` | the hovered item shifted `--fl-sys-slide` | its transform |
 | `scrollReveal` | `zoom` | — | pictures held at opacity 0 until in view, then an animation in from opacity 0 and `--fl-sys-frame-scale` at `--fl-sys-frame`, filled backwards only: an animation, not a transition, so the node keeps its own transitions, and once it ends the preset's look is back |
