@@ -338,7 +338,7 @@ It prints:
   - whether it is the library's as shipped (`library`), one you changed (`changed`) or your own (`own`);
   - its duration and its easing. Where one follows a timing token, `token` names it;
   - how many times it repeats, and how long it runs in all (`totalMs`, which is `null` for one that repeats forever).
-- `pageTransitions`: whether the **Page transitions** switch is on (`on`), and the duration and curve the crossfade runs at, the **Page** duration and the **Ease out** curve, each with its `token`.
+- `pageTransitions`: whether pages cross into each other (`on`): the motion system's **Transition between views** on Crossfade, Slide or Curtain, or on Auto for a Brand whose earlier **Page transitions** switch was on; and the duration and curve the crossfade runs at, the **Page** duration and the **Ease out** curve, each with its `token`.
 - `reducedMotion`: what each moving part does for a visitor who asks for reduced motion.
 
 The `format` line says which version of this output you have, `fields-library-brand-motion@1`. Later versions of the plugin may add keys, but they never rename or remove one, so a script should ignore keys it doesn't know.

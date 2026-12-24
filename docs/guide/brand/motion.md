@@ -17,7 +17,7 @@ The tab's left column lists the eight choices, each a row of options with **Auto
 | **Reveal on scroll** | how pictures and blocks appear as the visitor scrolls to them | Subtle zoom, Soft rise, Opacity only, Scale on scroll, No animation |
 | **Transition between views** | how one page gives way to the next | Crossfade, Slide, Curtain, Instant |
 
-**Auto** keeps your site as it is. On the rhythm it follows the [Timing](#timing) card below. On every other choice it adds nothing: the header keeps its own hover, the headline and the blocks show at once, and the wheel scrolls as the browser does. **Transition between views** on Auto follows the [Page transitions](#page-transitions) switch. So a site that updates the plugin moves as before until you pick.
+**Auto** keeps your site as it is. On the rhythm it follows the [Timing](#timing) card below. On every other choice it adds nothing: the header keeps its own hover, the headline and the blocks show at once, and the wheel scrolls as the browser does. **Transition between views** on Auto keeps the crossfade between pages a Brand turned on before this tab had the choice, and none for a Brand that didn't. So a site that updates the plugin moves as before until you pick.
 
 The choices move the elements a preset gives a part, such as **Headline** or **Menu link**, as [Motion](../presets/motion.md#a-part-in-the-brand-s-motion-system) explains. The library's presets give theirs. Give your own presets and your imports theirs in the preset editor.
 
@@ -26,7 +26,7 @@ The choices move the elements a preset gives a part, such as **Headline** or **M
 - **Navigation hover:** **Underline**, **Centred line**, **Active dot** and **Solid block** also mark the link to the page being viewed and, of the header's links to the page's Sections, the one to the Section in view. **Counter (roll)** rolls each link's text up into a copy of itself.
 - **Scroll indicator:** it sits with the header on every page, and screen readers skip it. The side rail shows from a tablet's width up.
 - **Scroll speed:** **Gentle smoothing** and **With inertia** glide the page for a turn of the mouse wheel only. Touch, the keyboard, a pinch, a box under the pointer that can still scroll and an open popup scroll as the browser does, and a jump to a Section or a word found in the page lands as without it. **Auto** never picks inertia.
-- **Transition between views:** the browsers that [crossfade](#page-transitions) play it; an older browser opens the page at once.
+- **Transition between views:** the page a visitor opens comes in over the one they leave, its header and footer included. The site stays a site of separate pages: nothing else changes, and nothing loads in the background. Chrome and Edge 126, Safari 18.2 and Firefox 162 play it, from the CSS the site builds; an older browser opens the page at once, and the preset editor's preview never plays it. Once it's on, open your pages on a phone and check they still appear quickly.
 - **Reduced motion:** a visitor who has asked their system to reduce motion sees every element in its final place, with nothing moving, and the page scrolls as the browser does.
 
 ### Values
@@ -42,21 +42,11 @@ The **Timing** card at the top of the **Motion** tab holds the durations and cur
 - **Fast** is for what a person starts, such as a hover or a press. The library's value is 120 ms. A focus ring takes no timing: it appears at once.
 - **Base** is for a change of state, such as a tab becoming active or a panel opening. The library's value is 220 ms.
 - **Slow** is for something that appears, such as an entrance. The library's value is 450 ms.
-- **Page** is for a change that spans the screen: a page transition, which [Page transitions](#page-transitions) turns on, and a Section taking over from the [colours of the Section before](../presets/motion.md#color-from-the-section-before). The library's value is 300 ms.
+- **Page** is for a change that spans the screen: the crossfade between pages that **Transition between views** keeps on Auto, and a Section taking over from the [colours of the Section before](../presets/motion.md#color-from-the-section-before). The library's value is 300 ms.
 - **Ease out** and **Ease in and out** are the two curves. **Ease out** starts quickly and settles into place, `cubic-bezier(0.22, 1, 0.36, 1)` in the library, for what appears or answers a person. **Ease in and out** speeds up and slows down evenly, `cubic-bezier(0.65, 0, 0.35, 1)`, for what moves from one place to another, such as a tab's underline.
 - **Stagger** is the delay between the items of a list, 60 ms in the library. **Stagger span** is the longest the whole list may take to start, 400 ms in the library: the items past it start together.
 
 A duration is a whole number of milliseconds, from 0 to 5000. A curve is `linear`, `ease`, `ease-in`, `ease-out`, `ease-in-out` or a `cubic-bezier()`. A token you change shows **Use the library's**, which takes it back to the library's value. The Brand saves only the tokens you change, so if the library improves a value, your site gets the new one for every token you left alone.
-
-## Page transitions
-
-Under the Timing card, **Page transitions** has one switch, **Crossfade between the site's pages**. With it on, the page a visitor opens fades in over the one they leave, at the **Page** duration and the **Ease out** curve, instead of appearing at once. The site stays a site of separate pages: nothing else changes, and nothing loads in the background.
-
-- **Browsers:** Chrome and Edge 126, Safari 18.2 and Firefox 162 crossfade. An older browser opens the page as before.
-- **Reduced motion:** a visitor who has asked their system to reduce motion gets no fade.
-- **Where it applies:** the site's own pages, from the CSS the site builds. The preset editor's preview never crossfades.
-
-The whole page fades, its header and footer included. The switch is off until you turn it on. Once the motion system's **Transition between views** is set, it takes over from the switch. With it on, open your pages on a phone and check they still appear quickly.
 
 ## The library's motions
 
