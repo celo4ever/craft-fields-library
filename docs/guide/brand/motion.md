@@ -4,7 +4,7 @@ The Brand's **Motion** tab sets how your site moves. At its top, the [motion sys
 
 ## The site's motion system
 
-The tab's left column lists the eight choices, each a row of options with **Auto** first, and beside its name what it resolves to. Point at a choice and the mock of your site on the right brings that piece into focus; choose an option and the mock plays it. **Overview** shows the whole mock again, and **Replay** plays the piece once more. The mock shows your site's name, its header's first links and its home page's headline, in the Brand's fonts and colours, and moves with the same CSS your site gets.
+The tab's left column lists the eight choices, each a row of options with **Auto** first. Beside its name, the choice reads the option in force: on **Auto**, **Your timing** for the rhythm and **As today** for the others, and **Custom** for a rhythm whose values you changed. Point at a choice and the mock of your site on the right brings that piece into focus; choose an option and the mock plays it. **Overview** shows the whole mock again, and **Replay** plays the piece once more. The mock shows your site's name, its header's first links and its home page's headline, in the Brand's fonts and colours, and moves with the same CSS your site gets.
 
 | Choice | What it moves | Options |
 |---|---|---|
@@ -37,7 +37,7 @@ The Brand saves only the choices that aren't **Auto** and the values you changed
 
 ## Timing
 
-The **Timing** card at the top of the **Motion** tab holds the durations and curves your site moves at. A preset's transition, and a motion, can follow one of these tokens instead of a number of their own. Change a token here, and everything that follows it changes with it.
+The **Timing** card, under the motion system's **Values**, holds the durations and curves your site moves at. A preset's transition, and a motion, can follow one of these tokens instead of a number of their own. Change a token here, and everything that follows it changes with it.
 
 - **Fast** is for what a person starts, such as a hover or a press. The library's value is 120 ms. A focus ring takes no timing: it appears at once.
 - **Base** is for a change of state, such as a tab becoming active or a panel opening. The library's value is 220 ms.
