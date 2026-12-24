@@ -38,6 +38,7 @@ const PART_ZONES: Readonly<Record<string, Zone>> = { nav: 'nav', hero: 'title', 
  */
 export function createCamera(doc: Document, win: Window & typeof globalThis, host: CameraHost): Camera {
   const timers: Array<ReturnType<typeof setTimeout>> = [];
+  let demoRun = 0;
   const reduced = win.matchMedia?.('(prefers-reduced-motion: reduce)') ?? null;
   let rendered: { texts: MotionSample; entrance: string; roll: boolean; indicator: string } | null = null;
   let observer: IntersectionObserver | null = null;
@@ -232,6 +233,7 @@ export function createCamera(doc: Document, win: Window & typeof globalThis, hos
    *       and the hero's picture released, the indicator following the scroll, the page's own view.
    */
   function clearDemos(): void {
+    demoRun += 1;
     while (timers.length > 0) {
       clearTimeout(timers.pop());
     }
@@ -403,60 +405,43 @@ export function createCamera(doc: Document, win: Window & typeof globalThis, hos
     const swap = (show: boolean): void => {
       view.hidden = !show;
     };
-    const change = (show: boolean): void => {
+    const change = (show: boolean, then: () => void = () => {}): void => {
       if (moving && start !== undefined) {
-        const release = holdScrollLinked();
-        const finished = start.call(doc, () => swap(show))?.finished;
-        if (finished !== undefined) {
-          finished.then(release, release);
-        } else {
-          release();
-        }
+        afterTransitions(() => {
+          start.call(doc, () => swap(show));
+          then();
+        });
       } else {
         swap(show);
+        then();
       }
     };
-    change(true);
-    later(Math.max(260, Number(values().enterMs) + 260), () => change(false));
+    change(true, () => later(Math.max(260, Number(values().enterMs) + 260), () => change(false)));
   }
 
   /**
    * @pre none.
-   * @post Every element a scroll-linked animation of the mock moves (Scale on scroll's) is held at its current look with
-   *       no animation; the returned function hands each back its own style attribute. Some Chromium builds crash the
-   *       page when a same-document view transition starts in a frame holding a scroll-driven animation (measured on
-   *       159.0.8154.6, Playwright's; not Chrome 159.0.8154.113, Brave 150, WebKit or a top-level page), and the look
-   *       held is the one the scroll gave, so the transition shows no jump.
+   * @post fn runs once every CSS transition running in the mock has ended, at once when none runs, unless another demo
+   *       starts first. Some Chromium builds crash the page when a same-document view transition starts in a frame while
+   *       CSS transitions run in it (measured on 159.0.8154.6, Playwright's, with the camera's focus still fading as the
+   *       demo begins; not on Chrome 159.0.8154.113, Brave 150 or WebKit), and the view changes once the camera has
+   *       settled.
    */
-  function holdScrollLinked(): () => void {
-    if (typeof doc.getAnimations !== 'function') {
-      return () => {};
+  function afterTransitions(fn: () => void): void {
+    const Transition = (win as { CSSTransition?: typeof CSSTransition }).CSSTransition;
+    const running = typeof doc.getAnimations === 'function' && Transition !== undefined
+      ? doc.getAnimations().filter((animation) => animation instanceof Transition && animation.playState === 'running')
+      : [];
+    if (running.length === 0) {
+      fn();
+      return;
     }
-    const targets = new Set<HTMLElement>();
-    for (const animation of doc.getAnimations()) {
-      const target = (animation.effect as KeyframeEffect | null)?.target;
-      if (animation.timeline !== null && animation.timeline !== doc.timeline && target instanceof win.HTMLElement) {
-        targets.add(target);
+    const run = demoRun;
+    void Promise.all(running.map((animation) => animation.finished.catch(() => undefined))).then(() => {
+      if (run === demoRun) {
+        fn();
       }
-    }
-    const held = [...targets].map((el) => {
-      const look = win.getComputedStyle(el);
-      return { el, kept: el.getAttribute('style'), transform: look.transform, opacity: look.opacity };
     });
-    for (const { el, transform, opacity } of held) {
-      el.style.animation = 'none';
-      el.style.transform = transform;
-      el.style.opacity = opacity;
-    }
-    return () => {
-      for (const { el, kept } of held) {
-        if (kept === null) {
-          el.removeAttribute('style');
-        } else {
-          el.setAttribute('style', kept);
-        }
-      }
-    };
   }
 
   function play(zone: Zone): void {
