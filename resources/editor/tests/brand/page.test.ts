@@ -625,7 +625,7 @@ describe('live component preview (PV9)', () => {
   });
 });
 
-describe('Motion tab (docs/specs/MOTION.md)', () => {
+describe('Motion tab (docs/specs/MOTION.md, MOTION-SYSTEM.md §8)', () => {
   /** The tab is a chunk of its own: opens it and waits until its rows render. */
   async function openMotion(el: HTMLElement): Promise<void> {
     await openTab(el, 'Motion');
@@ -719,28 +719,141 @@ describe('Motion tab (docs/specs/MOTION.md)', () => {
     expect((server.requests.at(-1)?.body?.brand as BrandModel | undefined)?.timing).toMatchObject({ base: 250, easeOut: 'cubic-bezier(0.22, 1, 0.36, 1)' });
   });
 
-  it('turns the page transitions on, off by default, and saves the switch', async () => {
+  /** The stage's mock, once its frame has loaded and the camera wrote it. */
+  async function mock(el: HTMLElement): Promise<Document> {
+    const frame = el.querySelector('[data-motion-frame]') as HTMLIFrameElement;
+    await vi.waitFor(() => expect(frame.contentDocument?.querySelector('[data-mock-stage]')).toBeTruthy());
+    return frame.contentDocument as Document;
+  }
+
+  /** The chip of that option in that group. */
+  const chip = (el: HTMLElement, group: string, option: string): HTMLButtonElement => el.querySelector(`[data-motion-group="${group}"] [data-motion-chip="${option}"]`) as HTMLButtonElement;
+  const readoutOf = (el: HTMLElement, group: string): string => el.querySelector(`[data-motion-group="${group}"] [data-motion-readout]`)?.textContent?.trim() ?? '';
+
+  it('offers each choice of the motion system as a radio group, Auto first, and saves the one picked', async () => {
     const { el, brand } = await page();
     await openMotion(el);
-    const control = el.querySelector('#fl-brand-page-transition') as HTMLButtonElement;
+    const groups = el.querySelectorAll('[data-motion-group]');
 
-    expect([brand.draft?.pageTransition, control.getAttribute('aria-checked')]).toEqual([false, 'false']);
-    control.click();
+    expect(el.querySelector('[data-motion-system] h2')?.textContent).toBe('Motion and interactions');
+    expect([...groups].map((g) => g.getAttribute('data-motion-group'))).toEqual(['rhythm', 'navHover', 'titleEntrance', 'scrollIndicator', 'scrollPace', 'listHover', 'scrollReveal', 'viewTransition']);
+    for (const group of groups) {
+      const radios = [...group.querySelectorAll('[role="radiogroup"] [role="radio"]')];
+      expect(radios[0]?.textContent?.trim()).toBe('Auto');
+      expect(radios.map((r) => r.getAttribute('aria-checked'))).toEqual(radios.map((_, i) => (i === 0 ? 'true' : 'false')));
+      expect(radios.every((r) => r.getAttribute('tabindex') !== '-1'), 'every chip a tab stop').toBe(true);
+      expect(group.querySelector('[role="radiogroup"]')?.getAttribute('aria-labelledby')).toBe(group.querySelector('.fl-motion-system__label')?.id);
+    }
+    expect([readoutOf(el, 'rhythm'), readoutOf(el, 'navHover')]).toEqual(['Auto: Your timing', 'Auto: As today']);
+
+    chip(el, 'viewTransition', 'fade').click();
     await flushPromises();
-    expect([brand.draft?.pageTransition, control.getAttribute('aria-checked')]).toEqual([true, 'true']);
+    expect([brand.draft?.motionSystem.viewTransition, brand.draft?.pageTransition]).toEqual(['fade', true]);
+    expect([chip(el, 'viewTransition', 'fade').getAttribute('aria-checked'), chip(el, 'viewTransition', 'auto').getAttribute('aria-checked')]).toEqual(['true', 'false']);
+    expect(readoutOf(el, 'viewTransition')).toBe('Crossfade');
+    chip(el, 'navHover', 'roll').click();
+    await flushPromises();
+    expect(readoutOf(el, 'navHover')).toBe('Counter (roll)');
+
     (el.querySelector('[data-action="save"]') as HTMLButtonElement).click();
     await flushPromises();
-    expect((server.requests.at(-1)?.body?.brand as BrandModel | undefined)?.pageTransition).toBe(true);
+    const saved = server.requests.at(-1)?.body?.brand as BrandModel | undefined;
+    expect([saved?.motionSystem.viewTransition, saved?.motionSystem.navHover, saved?.pageTransition]).toEqual(['fade', 'roll', true]);
   });
 
-  it('shows the motions read-only without a way to add, paste or remove one', async () => {
+  it('aims the camera at the part of the group hovered or focused, and holds the whole page while Overview is on', async () => {
+    const { el } = await page();
+    await openMotion(el);
+    const nav = el.querySelector('[data-motion-group="navHover"]') as HTMLElement;
+    const rows = el.querySelector('[data-motion-group="listHover"]') as HTMLElement;
+    const focus = (): string => el.querySelector('[data-motion-focus]')?.textContent?.trim() ?? '';
+    const overview = el.querySelector('[data-action="motion-overview"]') as HTMLButtonElement;
+    const doc = await mock(el);
+
+    expect(focus()).toBe('Overview');
+    nav.dispatchEvent(new MouseEvent('mouseenter'));
+    await flushPromises();
+    expect([focus(), nav.classList.contains('is-focused'), doc.body.dataset.focus]).toEqual(['Navigation hover', true, 'nav']);
+    rows.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    await flushPromises();
+    expect([focus(), nav.classList.contains('is-focused'), rows.classList.contains('is-focused'), doc.body.dataset.focus]).toEqual(['List interaction', false, true, 'rows']);
+
+    overview.click();
+    await flushPromises();
+    expect([overview.getAttribute('aria-pressed'), overview.textContent?.trim(), focus(), rows.classList.contains('is-focused'), doc.body.dataset.focus]).toEqual(['true', 'Back to focus', 'Overview', false, undefined]);
+    nav.dispatchEvent(new MouseEvent('mouseenter'));
+    await flushPromises();
+    expect(focus(), 'hovering leaves the whole page').toBe('Overview');
+
+    chip(el, 'titleEntrance', 'words').click();
+    await flushPromises();
+    expect([overview.getAttribute('aria-pressed'), focus(), doc.body.dataset.focus]).toEqual(['false', 'Headline entrance', 'title']);
+  });
+
+  it('draws the mock with the site\'s texts, the Brand and the draft\'s motion system, as the choices change', async () => {
+    const { el } = await page();
+    server.queue([200, { ok: true, data: { name: 'Vela', host: 'vela.example', links: ['Projects', 'Studio', 'Approach', 'Contact'], headline: 'Move unhurried' } }]);
+    await openMotion(el);
+    const doc = await mock(el);
+    await vi.waitFor(() => expect(doc.querySelector('[data-mock-home]')?.textContent).toBe('Vela'));
+
+    expect(server.requests.some((r) => r.method === 'GET' && r.url.includes('brand/motion-sample'))).toBe(true);
+    expect(el.querySelector('[data-motion-host]')?.textContent).toBe('vela.example');
+    expect([...doc.querySelectorAll('[data-mock-link]')].map((l) => l.textContent)).toEqual(['Projects', 'Studio', 'Approach', 'Contact']);
+    expect(doc.querySelector('[data-mock-headline]')?.textContent).toBe('Move unhurried');
+    expect(doc.getElementById('fl-brand-live')?.textContent, 'the Brand\'s values').toContain('--fl-ground-page-ink-strong');
+    expect(doc.getElementById('fl-mock-system')?.textContent, 'every choice on Auto writes nothing').toBe('');
+
+    chip(el, 'titleEntrance', 'chars').click();
+    chip(el, 'scrollIndicator', 'bar').click();
+    await flushPromises();
+    expect(doc.getElementById('fl-mock-system')?.textContent).toContain('animation: fl-sys-up');
+    expect(doc.querySelectorAll('[data-mock-headline] .fl-sys-c').length).toBe('Moveunhurried'.length);
+    expect(doc.querySelector('[data-fl-scroll-progress] .fl-sys-progress-fill')).not.toBeNull();
+    expect(el.querySelector('[data-motion-formula]')?.textContent).toContain('Headline: Letter by letter · Indicator: Bar');
+    expect([...el.querySelectorAll('[data-motion-swatch]')].map((s) => s.textContent?.trim())).toEqual(['Ink ink-strong', 'Paper white', 'Surface ink-surface', 'Tint ink-accent', 'Rule ink-muted/25']);
+  });
+
+  it('edits the values, which make the rhythm Custom, and gives a group\'s back', async () => {
+    const { el, brand } = await page();
+    await openMotion(el);
+    chip(el, 'rhythm', 'quiet').click();
+    await flushPromises();
+    expect(readoutOf(el, 'rhythm')).toBe('Quiet and minimal');
+    expect((el.querySelector('#fl-motion-value-navMs') as HTMLInputElement).value).toBe('380');
+
+    await type(el.querySelector('#fl-motion-value-navMs'), '250');
+    expect(brand.draft?.motionValues).toEqual({ navMs: 250 });
+    expect(readoutOf(el, 'rhythm')).toBe('Custom');
+    await type(el.querySelector('#fl-motion-value-lineThickness'), '3');
+    await type(el.querySelector('#fl-motion-value-tint'), 'ink-strong');
+    await type(el.querySelector('[data-motion-value="tint"] input[type="number"]'), '40');
+    expect(brand.draft?.motionValues).toEqual({ navMs: 250, lineThickness: 3, tint: 'ink-strong/40' });
+    expect(el.querySelector('[data-motion-swatch="tint"]')?.textContent?.trim()).toBe('Tint ink-strong/40');
+
+    (el.querySelector('[data-motion-values-group="Rhythm"] [data-action="motion-values-reset"]') as HTMLButtonElement).click();
+    await flushPromises();
+    expect(brand.draft?.motionValues).toEqual({ lineThickness: 3, tint: 'ink-strong/40' });
+    expect(readoutOf(el, 'rhythm')).toBe('Quiet and minimal');
+    expect(el.querySelector('[data-motion-values-group="Headline"] [data-action="motion-values-reset"]'), 'nothing set there').toBeNull();
+
+    await type(el.querySelector('#fl-motion-value-navMs'), '200');
+    chip(el, 'rhythm', 'crisp').click();
+    await flushPromises();
+    expect(brand.draft?.motionValues, 'picking a rhythm again clears its values, not the others').toEqual({ lineThickness: 3, tint: 'ink-strong/40' });
+  });
+
+  it('shows the motion system and the motions read-only, without a way to add, paste or remove one', async () => {
     const { el } = await page({ canEdit: false });
     await openMotion(el);
 
     expect(el.querySelectorAll('[data-motion-row]')).toHaveLength(20);
     expect(el.querySelector('[data-action="add-motion"]')).toBeNull();
     expect(el.querySelector('#fl-brand-motion-paste')).toBeNull();
-    expect((el.querySelector('#fl-brand-page-transition') as HTMLButtonElement).disabled).toBe(true);
+    expect([...el.querySelectorAll<HTMLButtonElement>('[data-motion-chip]')].every((c) => c.disabled)).toBe(true);
+    expect((el.querySelector('#fl-motion-value-navMs') as HTMLInputElement).disabled).toBe(true);
+    expect(el.querySelector('[data-action="motion-values-reset"]')).toBeNull();
+    expect((el.querySelector('[data-action="motion-replay"]') as HTMLButtonElement).disabled, 'the demos still play').toBe(false);
   });
 });
 

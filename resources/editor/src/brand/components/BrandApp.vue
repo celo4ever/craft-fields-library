@@ -19,9 +19,10 @@ import type { BrandBoot, BrandTab } from '../types';
 /**
  * The Brand page (E96–E110): a toolbar (read-only notice or unsaved-changes marker, the Brand file's Export and
  * Import, docs/specs/P4-BRAND.md §9, Save), save messages,
- * the Colours / Typography / Spacing tabs with the live preview of the active tab, the Motion tab, whose rows play
- * each motion (docs/specs/MOTION.md), and the Figma tab (the Brand's Figma file and a load of its export,
- * docs/specs/BRAND-TOKENS.md §5); neither has the preview beside it. Cmd/Ctrl+S saves; leaving
+ * the Colours / Typography / Spacing tabs with the live preview of the active tab, the Motion tab, whose own stage
+ * plays the motion system beside its choices (docs/specs/MOTION-SYSTEM.md §8) and whose rows play each motion
+ * (docs/specs/MOTION.md), and the Figma tab (the Brand's Figma file and a load of its export,
+ * docs/specs/BRAND-TOKENS.md §5); neither has the live preview beside it. Cmd/Ctrl+S saves; leaving
  * with unsaved changes asks first.
  */
 const props = withDefaults(defineProps<{ boot: BrandBoot; toastMs?: number }>(), { toastMs: 2000 });
@@ -34,8 +35,11 @@ const TABS: ReadonlyArray<{ id: BrandTab; label: string }> = [
   { id: 'figma', label: 'Figma' },
 ];
 
-/** The tabs with no live preview beside them: Motion plays each motion in its own row, Figma has nothing to draw. */
-const SINGLE_TABS: ReadonlyArray<BrandTab> = ['motion', 'figma'];
+/** The tabs in one column with no live preview beside them: Figma has nothing to draw. */
+const SINGLE_TABS: ReadonlyArray<BrandTab> = ['figma'];
+
+/** The tab that lays out two columns of its own across the page, its stage the preview (MotionTab.vue). */
+const STAGE_TAB: BrandTab = 'motion';
 
 /** The id of the style element holding the editor tokens on this page. */
 const THEME_STYLE_ID = 'fl-ed-theme';
@@ -164,7 +168,7 @@ onBeforeUnmount(() => {
       Loaded the Brand of “{{ brand.loadedFrom }}”. Build the site’s CSS (<code>npm run build</code>) to see it on the site.
     </p>
 
-    <div class="fl-brand__body" :class="{ 'fl-brand__body--single': SINGLE_TABS.includes(brand.tab) }">
+    <div class="fl-brand__body" :class="{ 'fl-brand__body--single': SINGLE_TABS.includes(brand.tab) || brand.tab === STAGE_TAB }">
       <section class="fl-brand__fields" aria-label="Brand settings">
         <div class="fl-brand__tabs" role="tablist" aria-label="Brand sections">
           <button
@@ -193,7 +197,7 @@ onBeforeUnmount(() => {
           <FigmaTab v-else />
         </div>
       </section>
-      <aside v-if="!SINGLE_TABS.includes(brand.tab)" class="fl-brand__preview" aria-label="Live preview">
+      <aside v-if="!SINGLE_TABS.includes(brand.tab) && brand.tab !== STAGE_TAB" class="fl-brand__preview" aria-label="Live preview">
         <h2 class="fl-brand__preview-title">Live preview</h2>
         <BrandPreview :tab="brand.tab" :presets="boot.previewPresets" :preview-url="boot.urls.preview" />
       </aside>
@@ -296,11 +300,12 @@ onBeforeUnmount(() => {
   }
 }
 
+/* Clipped, not hidden: a hidden overflow is a scroll container, which would hold the Motion tab's sticky stage still. */
 .fl-brand__fields {
   border: 1px solid var(--fl-ed-border);
   border-radius: var(--fl-ed-radius);
   background: var(--fl-ed-bg-subtle);
-  overflow: hidden;
+  overflow: clip;
 }
 
 .fl-brand__tabs {
