@@ -398,20 +398,65 @@ export function createCamera(doc: Document, win: Window & typeof globalThis, hos
     if (view === null) {
       return;
     }
-    const start = (doc as Document & { startViewTransition?: (update: () => void) => unknown }).startViewTransition;
+    const start = (doc as Document & { startViewTransition?: (update: () => void) => { finished?: Promise<unknown> } | undefined }).startViewTransition;
     const moving = typeof start === 'function' && viewTransitionInForce(host.model()) !== 'instant' && !still();
     const swap = (show: boolean): void => {
       view.hidden = !show;
     };
     const change = (show: boolean): void => {
       if (moving && start !== undefined) {
-        start.call(doc, () => swap(show));
+        const release = holdScrollLinked();
+        const finished = start.call(doc, () => swap(show))?.finished;
+        if (finished !== undefined) {
+          finished.then(release, release);
+        } else {
+          release();
+        }
       } else {
         swap(show);
       }
     };
     change(true);
     later(Math.max(260, Number(values().enterMs) + 260), () => change(false));
+  }
+
+  /**
+   * @pre none.
+   * @post Every element a scroll-linked animation of the mock moves (Scale on scroll's) is held at its current look with
+   *       no animation; the returned function hands each back its own style attribute. Some Chromium builds crash the
+   *       page when a same-document view transition starts in a frame holding a scroll-driven animation (measured on
+   *       159.0.8154.6, Playwright's; not Chrome 159.0.8154.113, Brave 150, WebKit or a top-level page), and the look
+   *       held is the one the scroll gave, so the transition shows no jump.
+   */
+  function holdScrollLinked(): () => void {
+    if (typeof doc.getAnimations !== 'function') {
+      return () => {};
+    }
+    const targets = new Set<HTMLElement>();
+    for (const animation of doc.getAnimations()) {
+      const target = (animation.effect as KeyframeEffect | null)?.target;
+      if (animation.timeline !== null && animation.timeline !== doc.timeline && target instanceof win.HTMLElement) {
+        targets.add(target);
+      }
+    }
+    const held = [...targets].map((el) => {
+      const look = win.getComputedStyle(el);
+      return { el, kept: el.getAttribute('style'), transform: look.transform, opacity: look.opacity };
+    });
+    for (const { el, transform, opacity } of held) {
+      el.style.animation = 'none';
+      el.style.transform = transform;
+      el.style.opacity = opacity;
+    }
+    return () => {
+      for (const { el, kept } of held) {
+        if (kept === null) {
+          el.removeAttribute('style');
+        } else {
+          el.setAttribute('style', kept);
+        }
+      }
+    };
   }
 
   function play(zone: Zone): void {
