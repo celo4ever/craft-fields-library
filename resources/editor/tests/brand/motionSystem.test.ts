@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { motionSystemCss } from '../../src/brand/motionSystem';
+import { motionColourUses, motionSystemCss } from '../../src/brand/motionSystem';
 import { CHOICES, motionBase, motionChoices, motionValues, motionValueValid, RHYTHMS, FIXED, viewTransitionInForce } from '../../src/brand/motionValues';
 import type { BrandModel } from '../../src/brand/types';
 
@@ -55,5 +55,16 @@ describe('the values', () => {
   it('reads an unknown option as auto, and auto\'s view transition from the page transition switch', () => {
     expect(motionChoices(model({ navHover: 'wobble' })).navHover).toBe('auto');
     expect([viewTransitionInForce(model()), viewTransitionInForce({ ...model(), pageTransition: true }), viewTransitionInForce(model({ viewTransition: 'curtain' }))]).toEqual(['instant', 'fade', 'curtain']);
+  });
+});
+
+describe('motionColourUses', () => {
+  it('names each colour a chosen option draws with, and the choices that do, from their rules', () => {
+    expect(motionColourUses(model({}, {}))).toEqual({});
+    expect(motionColourUses(model({ navHover: 'underline', listHover: 'dim' }, {}))).toEqual({});
+    expect(motionColourUses(model({ navHover: 'invert', scrollIndicator: 'rail' }, {}))).toEqual({ ink: ['navHover', 'scrollIndicator'], paper: ['navHover'], rule: ['scrollIndicator'] });
+    expect(motionColourUses(model({ navHover: 'dot', scrollIndicator: 'percent', listHover: 'tint' }, {}))).toEqual({
+      ink: ['scrollIndicator'], paper: ['scrollIndicator'], surface: ['listHover'], tint: ['navHover'], rule: ['scrollIndicator'],
+    });
   });
 });

@@ -4,10 +4,11 @@ import BrandFold from './BrandFold.vue';
 import TextField from './TextField.vue';
 import SelectMenu from '../../presets/ui/SelectMenu.vue';
 import { TIMING_TOKENS, groundParts, groundValue } from '../model';
+import { motionColourUses } from '../motionSystem';
 import { VALUES, motionBase } from '../motionValues';
-import { VALUE_GROUPS, pickOptions, pickSwatch, valueLabel, type ValueGroup, type Zone } from '../motionTab';
+import { CHOICE_GROUPS, VALUE_GROUPS, pickOptions, pickSwatch, valueLabel, type ValueGroup, type Zone } from '../motionTab';
 import { useBrandStore } from '../store';
-import type { BrandModel, MotionValue } from '../types';
+import type { BrandModel, MotionColour, MotionValue } from '../types';
 
 /**
  * The motion system's Values fold (docs/specs/MOTION-SYSTEM.md §2.1): first the Brand's timing tokens (PHP BrandTiming),
@@ -33,6 +34,23 @@ const summary = computed(() => {
   return parts.length === 0 ? 'The timing, and every number, curve and colour the motion system draws with' : parts.join(' · ');
 });
 const picks = computed(() => pickOptions(d.value));
+const colourUses = computed(() => motionColourUses(d.value));
+
+/**
+ * @pre group is one of VALUE_GROUPS.
+ * @post Returns the keys the group shows: for a group of colours, only those a chosen option draws with; else all.
+ */
+function shownKeys(group: ValueGroup): ReadonlyArray<MotionValue> {
+  return group.keys.every((key) => VALUES[key][0] === 'colour') ? group.keys.filter((key) => key in colourUses.value) : group.keys;
+}
+
+/**
+ * @pre key is a colour a chosen option draws with.
+ * @post Returns the names of the groups whose chosen options draw with it, as the tab lists them.
+ */
+function usedBy(key: MotionValue): string {
+  return (colourUses.value[key as MotionColour] ?? []).map((choice) => CHOICE_GROUPS.find((g) => g.key === choice)?.label ?? choice).join(', ');
+}
 const fonts = computed(() => [{ value: 'mono', label: 'Monospace' }, ...d.value.fonts.map((f) => ({ value: f.slug, label: f.family || f.slug }))]);
 
 /**
@@ -140,7 +158,10 @@ function setAlpha(key: MotionValue, event: Event): void {
           </button>
         </div>
         <div class="fl-motion-values__fields">
-          <template v-for="key in group.keys" :key="key">
+          <p v-if="shownKeys(group).length === 0" class="fl-motion-values__note" data-motion-colours-none>
+            None yet: a colour shows here once a choice draws with it, such as Solid block, Active dot, a scroll indicator or Soft tint.
+          </p>
+          <template v-for="key in shownKeys(group)" :key="key">
             <div v-if="VALUES[key][0] === 'colour'" class="fl-motion-values__field" :data-motion-value="key">
               <label class="fl-motion-values__label" :for="`fl-motion-value-${key}`">{{ valueLabel(key) }}</label>
               <div class="fl-motion-values__pick">
@@ -165,6 +186,7 @@ function setAlpha(key: MotionValue, event: Event): void {
                   @change="setAlpha(key, $event)"
                 />
               </div>
+              <p class="fl-motion-values__used" data-motion-colour-use>Used by {{ usedBy(key) }}</p>
               <p v-if="brand.errorFor(`motionValues.${key}`)" class="fl-motion-values__error">{{ brand.errorFor(`motionValues.${key}`) }}</p>
             </div>
             <div v-else-if="VALUES[key][0] === 'font'" class="fl-motion-values__field" :data-motion-value="key">
@@ -207,6 +229,12 @@ function setAlpha(key: MotionValue, event: Event): void {
 .fl-motion-values__note {
   margin: 0;
   font-size: 0.75rem;
+  color: var(--fl-ed-fg-muted);
+}
+
+.fl-motion-values__used {
+  margin: 0;
+  font-size: 0.6875rem;
   color: var(--fl-ed-fg-muted);
 }
 

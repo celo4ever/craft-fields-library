@@ -196,6 +196,24 @@ export function motionColours(model: BrandModel): Array<readonly [string, string
 
 /**
  * @pre none.
+ * @post Returns, for each colour a chosen option's rules draw with (they name its variable), the choices that do, in
+ *       COLOURS' and CHOICES' order; a colour no chosen option draws is absent, so the Values fold shows only those.
+ */
+export function motionColourUses(model: BrandModel): Partial<Record<MotionColour, MotionChoice[]>> {
+  const chosen = Object.entries(motionChoices(model)).filter(([, option]) => option !== AUTO) as Array<[MotionChoice, string]>;
+  const uses: Partial<Record<MotionColour, MotionChoice[]>> = {};
+  for (const colour of Object.keys(COLOURS) as MotionColour[]) {
+    const variable = `var(${VALUES[colour][4]})`;
+    const by = chosen.filter(([key, option]) => (RULES[key]?.[option] ?? []).some((rule) => rule.includes(variable))).map(([key]) => key);
+    if (by.length > 0) {
+      uses[colour] = by;
+    }
+  }
+  return uses;
+}
+
+/**
+ * @pre none.
  * @post Returns css inside @media (prefers-reduced-motion: no-preference), every line but an empty one indented.
  */
 function motionQuery(rules: ReadonlyArray<string>): string {

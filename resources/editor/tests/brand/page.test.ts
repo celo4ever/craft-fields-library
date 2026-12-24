@@ -750,6 +750,22 @@ describe('Motion tab (docs/specs/MOTION.md, MOTION-SYSTEM.md §8)', () => {
   const chip = (el: HTMLElement, group: string, option: string): HTMLButtonElement => el.querySelector(`[data-motion-group="${group}"] [data-motion-chip="${option}"]`) as HTMLButtonElement;
   const readoutOf = (el: HTMLElement, group: string): string => el.querySelector(`[data-motion-group="${group}"] [data-motion-readout]`)?.textContent?.trim() ?? '';
 
+  it('shows in Values only the colours a chosen option draws with, each with the choices that use it', async () => {
+    const { el } = await page();
+    await openMotion(el);
+    const colours = (): string[] => [...el.querySelectorAll('[data-motion-values-group="Colours"] [data-motion-value]')].map((f) => f.getAttribute('data-motion-value') ?? '');
+    expect(colours()).toEqual([]);
+    expect(el.querySelector('[data-motion-colours-none]')).not.toBeNull();
+
+    chip(el, 'navHover', 'invert').click();
+    chip(el, 'scrollIndicator', 'bar').click();
+    await flushPromises();
+    expect(colours()).toEqual(['ink', 'paper', 'tint']);
+    expect(el.querySelector('[data-motion-colours-none]')).toBeNull();
+    expect(el.querySelector('[data-motion-value="tint"] [data-motion-colour-use]')?.textContent).toBe('Used by Scroll indicator');
+    expect(el.querySelector('[data-motion-value="ink"] [data-motion-colour-use]')?.textContent).toBe('Used by Navigation hover');
+  });
+
   it('offers each choice of the motion system as a radio group, Auto first, and saves the one picked', async () => {
     const { el, brand } = await page();
     await openMotion(el);
@@ -846,6 +862,8 @@ describe('Motion tab (docs/specs/MOTION.md, MOTION-SYSTEM.md §8)', () => {
     expect(brand.draft?.motionValues).toEqual({ navMs: 250 });
     expect(readoutOf(el, 'rhythm')).toBe('Custom');
     await type(el.querySelector('#fl-motion-value-lineThickness'), '3');
+    chip(el, 'navHover', 'dot').click();
+    await flushPromises();
     await type(el.querySelector('#fl-motion-value-tint'), 'ink-strong');
     await type(el.querySelector('[data-motion-value="tint"] input[type="number"]'), '40');
     expect(brand.draft?.motionValues).toEqual({ navMs: 250, lineThickness: 3, tint: 'ink-strong/40' });

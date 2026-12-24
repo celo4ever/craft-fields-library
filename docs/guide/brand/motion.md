@@ -31,7 +31,7 @@ The choices move the elements a preset gives a part, such as **Headline** or **M
 
 ### Values
 
-Under the choices, **Values** holds every number and colour the system moves with: the rhythm's durations, delays and curves, the line's thickness, the dot's size, the indicator's place, and the five colours it draws with, each one of the Brand's. The rhythm sets them, and a value you change makes the rhythm read **Custom**. Choosing a rhythm again takes back its own values and keeps the others you changed.
+Under the choices, **Values** holds every number and colour the system moves with: the rhythm's durations, delays and curves, the line's thickness, the dot's size, the indicator's place, and the colours it draws with, each one of the Brand's. A colour shows once a choice draws with it, such as **Solid block**, **Active dot**, a scroll indicator or **Soft tint**, and says which choices use it. The rhythm sets them, and a value you change makes the rhythm read **Custom**. Choosing a rhythm again takes back its own values and keeps the others you changed.
 
 The Brand saves only the choices that aren't **Auto** and the values you changed. To see a change on the site, save, then build the site's CSS, as for [a motion](#paste-css-from-a-design-tool).
 
