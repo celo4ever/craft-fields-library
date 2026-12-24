@@ -2,7 +2,7 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
-## Unreleased
+## 1.16.0 - 2026-12-25
 
 ### Added
 - **The site's motion system, on the Brand's Motion tab.** Eight choices set how the whole site moves: its rhythm, how the header's links answer the pointer, how the headline enters, a scroll indicator, the scroll speed, how a list's cards answer the pointer, how pictures and blocks appear on scroll, and how one page gives way to the next. The tab plays each choice on a mock of your site, with your Brand's fonts, colours and headline, and the mock moves with the CSS your site gets. **Values** holds every number and colour it moves with. With every choice on **Auto**, the site moves as before ([Motion](docs/guide/brand/motion.md#the-site-s-motion-system)).

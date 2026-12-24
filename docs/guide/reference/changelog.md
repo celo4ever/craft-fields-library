@@ -2,6 +2,34 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
+## 1.16.0 — 2026-12-25
+
+The site's motion system: eight choices on the Brand's **Motion** tab set how the whole site moves, played on a mock of your site as you pick them.
+
+Nothing needs to run after updating: with every choice on **Auto**, your site moves as before. To use the motion system, run `presets/install`, which gives the library's presets their parts. A preset you edited keeps it as it was: give its elements their part in the editor. Then rebuild each import with `figma/plan` and `figma/build`, so its headline can enter letter by letter.
+
+- **The site's motion system.** The Brand's **Motion** tab offers eight choices:
+  - the rhythm;
+  - how the header's links answer the pointer;
+  - how the headline enters;
+  - a scroll indicator;
+  - the scroll speed;
+  - how a list's cards answer the pointer;
+  - how pictures and blocks appear as the page scrolls;
+  - how one page gives way to the next.
+
+  Each choice plays on a mock of your site, in your Brand's fonts and colours, with the CSS your site gets. **Values** holds every number and colour it moves with, the Brand's **Timing** first. See [Motion](../brand/motion.md#the-site-s-motion-system).
+- **A part for an element of a preset.** Under **Motion**, an element names its part:
+  - **Enters as:** **Headline**, **Picture** or **Block**;
+  - **Answers the pointer as:** **List item** or **Menu link**.
+
+  The part says which choices move the element. Once the Brand picks an option other than **Auto**, that choice styles the element, even over its preset's own look. Leave the part empty to keep the preset's look. See [A part in the Brand's motion system](../presets/motion.md#a-part-in-the-brand-s-motion-system).
+- **A headline can enter letter by letter or word by word,** in the page's first Section too, and a screen reader still reads it as one phrase. A template prints such a headline with [`fl.inlineIn()`](twig.md).
+- **Transition between views replaces the Page transitions switch.** It plays a crossfade, a slide or a curtain between your pages, or none. On **Auto** it keeps what you had: a crossfade if **Page transitions** was on.
+- **The Motion tab's earlier cards move to the end.** The motions a preset plays, the Brand's own and **Paste CSS** sit under **Preset motions**, folded at the end of the tab, and every one keeps its value.
+- **Three runtime hooks** for the scroll indicator and the menu's current link: `data-fl-scroll-progress`, `data-fl-scroll-percent` and `data-fl-current`. See [Front-end runtime hooks](runtime.md#the-brand-s-motion-system).
+- **A transition between pages comes in reliably in Chrome.** [`fl.brandFonts()`](twig.md#fl-brandfonts) prints the transition's switch first in your layout's `<head>`. Before, Chrome often opened the next page without the transition. This also fixes the earlier **Page transitions** crossfade.
+
 ## 1.15.0 — 2026-12-24
 
 New looks for a preset: a list's other items can dim around the one the visitor points at, an element inside a header can change once the page has scrolled, a glass surface can saturate what shows through it, what an opening panel holds can settle into place, and a background can repeat as a texture. A link from the phone menu to a Section closes the menu and stops below the bar.
