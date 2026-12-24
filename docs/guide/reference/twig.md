@@ -277,7 +277,7 @@ It returns `null` for an empty or unknown value, which is a link set to **Other*
 
 ### `fl.brandFonts()`
 
-The `fl.brandFonts` function prints the Brand's font tags: a stylesheet link for each font you host yourself, then the Google Fonts preconnects and the stylesheet request for the rest. Put it in your layout's `<head>`, and nowhere else, because a page loads its fonts once:
+The `fl.brandFonts` function prints the Brand's font tags: a stylesheet link for each font you host yourself, then the Google Fonts preconnects and the stylesheet request for the rest. While the Brand plays a transition between pages (**Transition between views** on the Motion tab), it prints that transition's switch first, as a short `<style>`: Chrome finds the switch on the page arriving only when it comes before the page's stylesheets, and otherwise often opens the page with no transition. Put it in your layout's `<head>`, before any stylesheet, and nowhere else, because a page loads its fonts once:
 
 ```twig
 <head>
@@ -291,6 +291,12 @@ For a Brand whose fonts are all from Google Fonts, such as this website's DM San
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;display=swap">
+```
+
+With a transition between pages on, it prints this first:
+
+```html
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
 ```
 
 ### `fl.favicon()`

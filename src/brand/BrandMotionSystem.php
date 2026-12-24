@@ -365,6 +365,20 @@ final class BrandMotionSystem
         return array_filter(self::readValues($model['motionValues'] ?? null), static fn (int|float|string $value, string $key): bool => $value !== $base[$key], ARRAY_FILTER_USE_BOTH);
     }
 
+    // The view transitions' opt-in, inline, which fl.brandFonts() prints first in a layout's <head> while one is in
+    // force. Chromium aborts the arriving page's transition («opt-in disabled») when its first style pass runs before the
+    // stylesheet holding the opt-in has come in behind the head's other links: measured on Chromium 159, Playwright's
+    // 159.0.8154.6 and Chrome 159.0.8154.113, 4/20 arrivals revealed with the opt-in only in the site's CSS, 40/40 with it
+    // inline first. The stylesheet keeps its own copy, for a layout that does not print the tags.
+    public const OPT_IN = '<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>';
+
+    // Pre:  $model is a model
+    // Post: returns OPT_IN while a view transition is in force (viewTransition() is not 'instant'), else ''
+    public static function optIn(array $model): string
+    {
+        return self::viewTransition($model) === 'instant' ? '' : self::OPT_IN;
+    }
+
     // Pre:  $model is a model
     // Post: returns the view transition in force: the chosen one, or for 'auto' the Brand's page transition, 'fade' when
     //       it is on and 'instant' when it is off (BrandCss::PAGE_TRANSITION, written then instead of this system's)

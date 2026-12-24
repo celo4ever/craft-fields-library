@@ -15,6 +15,9 @@
 - **The Motion tab is the motion system.** Its eight choices sit beside a mock of your site. **Timing** is the first group of its **Values**, and the rhythm follows it on **Auto**. The motions a preset plays, the Brand's own motions and **Paste CSS** are folded under **Preset motions** at the end of the tab. Every token and motion keeps its value, so a preset that names one looks the same.
 - **On an element with a part, a Brand choice wins over its preset's own look.** Once the Brand picks an option other than **Auto**, it styles that element even where the preset gives it, for example, its own hover colour. To keep the preset's look on an element, leave its part empty ([A part in the Brand's motion system](docs/guide/presets/motion.md#a-part-in-the-brand-s-motion-system)).
 
+### Fixed
+- **A transition between pages comes in reliably in Chrome.** `fl.brandFonts()` prints the transition's switch first in the `<head>`, as a short inline style. Before, Chrome often opened the next page without the transition and logged «Transition was aborted because of invalid state» when the site's stylesheet arrived after the page's first style pass. This also fixes the Brand's earlier **Page transitions** crossfade.
+
 ## 1.15.0 - 2026-12-24
 
 ### Added

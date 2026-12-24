@@ -232,11 +232,14 @@ final class FlHelper
     }
 
     // Pre:  none
-    // Post: returns the brand font tags of Brand v2 (BrandFonts::tags(), docs/specs/P4-BRAND.md §6): a stylesheet
-    //       link per 'link' font, then the Google Fonts preconnects and request; empty Markup when none load
+    // Post: returns the Brand's head tags: first, while a view transition is in force, its opt-in inline
+    //       (BrandMotionSystem::optIn()); then the font tags of Brand v2 (BrandFonts::tags(), docs/specs/P4-BRAND.md §6),
+    //       a stylesheet link per 'link' font, then the Google Fonts preconnects and request; empty Markup when none
     public function brandFonts(): Markup
     {
-        return new Markup(Brand::service()->fontTags(), 'UTF-8');
+        $brand = Brand::service();
+
+        return new Markup(implode("\n", array_filter([BrandMotionSystem::optIn($brand->current()), $brand->fontTags()])), 'UTF-8');
     }
 
     // Pre:  none
