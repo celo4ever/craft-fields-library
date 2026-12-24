@@ -67,7 +67,7 @@ describe('fl.svg', function () {
         $asset = new AssetView('/logo.svg', 'Logo', 361, 81, 'image', true, null, static fn (): string => '<?xml?><svg width="361" height="81" class="bi"><path d="M0"/></svg>');
         $out = (string) $vars['fl']->svg($vars['c'], 'image', $asset, ['class' => 'extra']);
 
-        expect($out)->toBe('<?xml?><svg width="361" height="81" class="bi w-full h-auto relative rounded-[var(--fl-radius-lg)] object-contain object-center extra" data-fl-node="image" data-fl-static="bi extra"><path d="M0"/></svg>')
+        expect($out)->toBe('<?xml?><svg width="361" height="81" class="bi w-full h-auto relative rounded-[var(--fl-radius-lg)] object-contain object-center fl-role-media extra" data-fl-node="image" data-fl-static="bi extra"><path d="M0"/></svg>')
             ->and((string) $vars['fl']->svg($vars['c'], 'image', null))->toBe('');
     });
 

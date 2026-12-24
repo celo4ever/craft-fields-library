@@ -1012,6 +1012,54 @@ return [
             ['value' => 'item', 'class' => 'fl-scene-on-item-hover'],
         ],
     ],
+    // Which part of the Brand's motion system the node plays (docs/specs/MOTION-SYSTEM.md §4): it enters as the page's
+    // headline, as a picture or as a block, and it answers the pointer as a list item or as a menu link. The preset
+    // says which node is which; the Brand's Motion tab says how each moves, site-wide, and its CSS styles these classes
+    // (BrandMotionSystem::css(), none while its choices are auto), so they are markers with no rule of their own
+    // otherwise (CssVerifier). fl.attrs writes the hooks a choice needs (HOOKS.md §19, fx.js's text-swap layers).
+    'entranceRole' => [
+        'label'       => 'Enters as',
+        'section'     => 'motion',
+        'widget'      => 'pills',
+        'responsive'  => false,
+        'ranges'      => false,
+        'states'      => [],
+        'appearance'  => false,
+        'universal'   => true,
+        'boxModel'    => null,
+        'match'       => '^fl-role-(?:headline|media|block)$',
+        'visibleWhen' => null,
+        'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
+        'custom'      => null,
+        'values'      => [
+            ['value' => 'headline', 'class' => 'fl-role-headline'],
+            ['value' => 'media', 'class' => 'fl-role-media'],
+            ['value' => 'block', 'class' => 'fl-role-block'],
+        ],
+    ],
+    'hoverRole' => [
+        'label'       => 'Answers the pointer as',
+        'section'     => 'motion',
+        'widget'      => 'pills',
+        'responsive'  => false,
+        'ranges'      => false,
+        'states'      => [],
+        'appearance'  => false,
+        'universal'   => true,
+        'boxModel'    => null,
+        'match'       => '^fl-role-(?:item|nav-link)$',
+        'visibleWhen' => null,
+        'aliases'     => [],
+        'animates'    => null,
+        'animatesIn'  => null,
+        'custom'      => null,
+        'values'      => [
+            ['value' => 'item', 'class' => 'fl-role-item'],
+            ['value' => 'nav-link', 'class' => 'fl-role-nav-link'],
+        ],
+    ],
     'motionDuration' => [
         'label'       => 'Duration',
         'section'     => 'motion',

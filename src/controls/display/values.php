@@ -167,6 +167,8 @@ return [
     'motionTrigger' => ['view' => ['label' => 'When in view'], 'scroll' => ['label' => 'With the scroll']],
     'handOff' => ['on' => ['label' => 'On']],
     'cursorLabel' => ['drag' => ['label' => 'Drag'], 'view' => ['label' => 'View']],
+    'entranceRole' => ['headline' => ['label' => 'Headline'], 'media' => ['label' => 'Picture'], 'block' => ['label' => 'Block']],
+    'hoverRole' => ['item' => ['label' => 'List item'], 'nav-link' => ['label' => 'Menu link']],
     'motionDuration' => ['150' => ['label' => '150 ms'], '300' => ['label' => '300 ms'], '500' => ['label' => '500 ms'], '700' => ['label' => '700 ms'], '1000' => ['label' => '1000 ms'], '1500' => ['label' => '1500 ms'], '2000' => ['label' => '2000 ms'], '3000' => ['label' => '3000 ms']],
     'motionDelay' => ['0' => ['label' => '0 ms'], '100' => ['label' => '100 ms'], '200' => ['label' => '200 ms'], '300' => ['label' => '300 ms'], '500' => ['label' => '500 ms'], '700' => ['label' => '700 ms'], '1000' => ['label' => '1000 ms'], '1500' => ['label' => '1500 ms']],
     'motionEase' => ['brand-out' => ['label' => 'Brand ease out'], 'brand-in-out' => ['label' => 'Brand ease in and out'], 'linear' => ['label' => 'Linear'], 'out' => ['label' => 'Ease out'], 'in-out' => ['label' => 'Ease in and out'], 'spring' => ['label' => 'Spring'], 'overshoot' => ['label' => 'Overshoot']],

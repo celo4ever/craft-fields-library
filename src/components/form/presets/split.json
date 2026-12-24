@@ -179,6 +179,11 @@
             },
             "form.submit": {
                 "ref": "427378fc-e682-4fdc-9d80-7f551f488c8e"
+            },
+            "heading": {
+                "style": {
+                    "entranceRole": "block"
+                }
             }
         },
         "toggles": {},

@@ -18,6 +18,7 @@ use celo4ever\fieldslibrary\tests\Presets\Support\Harness;
 
 require_once __DIR__ . '/Support/layout-contract.php';
 require_once __DIR__ . '/Support/surface-contract.php';
+require_once __DIR__ . '/Support/motion-roles.php';
 require_once __DIR__ . '/Support/type-scale.php';
 require_once __DIR__ . '/Support/ink.php';
 
@@ -147,7 +148,7 @@ function fl_tv_since(string $key, array $settings): array
 
     $settings = fl_ink_apply($component, fl_tv_shipped_variant($key), fl_ts_apply(fl_lc_apply($component, $handle, $settings)));
 
-    return fl_sc_apply($component, explode('/', FL_TV_RENAMED[$key] ?? $key)[1], $settings);
+    return fl_roles_apply($component, fl_tv_shipped_variant($key), fl_sc_apply($component, explode('/', FL_TV_RENAMED[$key] ?? $key)[1], $settings));
 }
 
 // The 7 button-style/link-style/nav presets the 2.5.0 fixtures still know by their old Ilumnia

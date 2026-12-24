@@ -27,7 +27,8 @@
                     "flexDirection": "column",
                     "alignItems": "center",
                     "gap": "xs",
-                    "visibility": "hidden"
+                    "visibility": "hidden",
+                    "entranceRole": "block"
                 }
             },
             "heading.chip": {
@@ -92,7 +93,8 @@
             },
             "item": {
                 "style": {
-                    "flexShrink": "shrink-0"
+                    "flexShrink": "shrink-0",
+                    "hoverRole": "item"
                 }
             },
             "link": {

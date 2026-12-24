@@ -80,7 +80,8 @@
                         "focus": "ink-accent"
                     },
                     "transitionDuration": "fast",
-                    "transitionEase": "brand-out"
+                    "transitionEase": "brand-out",
+                    "hoverRole": "nav-link"
                 }
             },
             "dropdownItem": {
@@ -132,7 +133,8 @@
                     },
                     "outlineColor": {
                         "focus": "ink-accent"
-                    }
+                    },
+                    "hoverRole": "nav-link"
                 }
             },
             "dropdownChevron": {
@@ -448,7 +450,8 @@
                     },
                     "outlineColor": {
                         "focus": "ink-accent"
-                    }
+                    },
+                    "hoverRole": "nav-link"
                 }
             }
         },

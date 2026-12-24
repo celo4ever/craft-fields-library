@@ -6,10 +6,12 @@ use Craft;
 use craft\elements\Asset;
 use celo4ever\fieldslibrary\BaseFields;
 use celo4ever\fieldslibrary\brand\Brand;
+use celo4ever\fieldslibrary\brand\BrandMotionSystem;
 use celo4ever\fieldslibrary\controls\Compiler;
 use celo4ever\fieldslibrary\forms\FormProvider;
 use celo4ever\fieldslibrary\presets\Preset;
 use celo4ever\fieldslibrary\render\Favicon;
+use celo4ever\fieldslibrary\render\HeadlineSplit;
 use celo4ever\fieldslibrary\render\HtmlAttributes;
 use celo4ever\fieldslibrary\render\views\BackgroundView;
 use celo4ever\fieldslibrary\render\NodeClasses;
@@ -285,6 +287,17 @@ final class FlHelper
         return new Markup($text, 'UTF-8');
     }
 
+    // Pre:  as inline(); $c and $id are the node the text is printed in, or null
+    // Post: returns inline($html), split for the Brand's Headline entrance (HeadlineSplit) when node $id enters as the
+    //       headline and that entrance is letter by letter or word by word (docs/specs/MOTION-SYSTEM.md §6)
+    public function inlineIn(mixed $html, ?NodeClasses $c, ?string $id): Markup
+    {
+        $text = (string) $this->inline($html);
+        $mode = $c !== null && $id !== null && $c->has($id) && $c->role($id)['entrance'] === 'headline' ? $this->engine()->motionChoices()['titleEntrance'] : null;
+
+        return in_array($mode, HeadlineSplit::MODES, true) ? new Markup(HeadlineSplit::split($text, $mode), 'UTF-8') : new Markup($text, 'UTF-8');
+    }
+
     // Pre:  none
     // Post: returns the header and footer every page shows, {nav, footer}: the global components the settings name in
     //       'globals' (BaseFields::siteGlobals(): the settings page, or config/fields-library.php), the library's by
@@ -352,6 +365,8 @@ final class FlHelper
         if ($without !== []) {
             $compiled = implode(' ', array_diff(self::tokens($compiled), $without));
         }
+        $role = $node ? $this->roleHooks($c, (string) $id) : ['motion' => false, 'class' => ''];
+        $compiled = HtmlAttributes::classes($compiled, $role['class']);
         $static = isset($attrs['class']) ? (string) $attrs['class'] : '';
         $class = HtmlAttributes::classes($compiled, $static);
         $style = HtmlAttributes::style($node ? $c->bgStyle($id) : '', isset($attrs['style']) ? (string) $attrs['style'] : '');
@@ -394,7 +409,7 @@ final class FlHelper
             $map['data-fl-before'] = $handOff['data-fl-before'];
         }
         // An element whose motion plays once it scrolls into view, which the runtime marks then (HOOKS.md §19).
-        if ($node && $c->playsInView((string) $id)) {
+        if ($node && ($c->playsInView((string) $id) || $role['motion'])) {
             $map['data-fl-motion'] = true;
         }
         // A scene that plays on hover, and the item whose hover plays it, which the runtime reads (HOOKS.md §20).
@@ -415,6 +430,29 @@ final class FlHelper
         }
 
         return $map;
+    }
+
+    // Pre:  $c has node $id
+    // Post: returns what node $id's motion system role needs as the Brand chooses (docs/specs/MOTION-SYSTEM.md §4):
+    //       {motion: it waits for the view as a When in view motion does (HOOKS.md §19): a picture the reveal holds
+    //       (zoom, rise, fade), a block it holds (rise, fade), a headline that enters outside the page's first block;
+    //       class: 'fx-text-swap' for a menu link the roll answers, the marker for which the runtime builds its two text
+    //       layers, else ''}
+    private function roleHooks(NodeClasses $c, string $id): array
+    {
+        $role = $c->role($id);
+        if ($role['entrance'] === null && $role['hover'] === null) {
+            return ['motion' => false, 'class' => ''];
+        }
+        $choices = $this->engine()->motionChoices();
+        $motion = match ($role['entrance']) {
+            'media' => in_array($choices['scrollReveal'], ['zoom', 'rise', 'fade'], true),
+            'block' => in_array($choices['scrollReveal'], ['rise', 'fade'], true),
+            'headline' => $choices['titleEntrance'] !== BrandMotionSystem::AUTO && !$this->engine()->atFirstPaint(),
+            default => false,
+        };
+
+        return ['motion' => $motion, 'class' => $role['hover'] === 'nav-link' && $choices['navHover'] === 'roll' ? 'fx-text-swap' : ''];
     }
 
     // Pre:  as attrs()

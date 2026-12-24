@@ -384,6 +384,11 @@
                 "label": "Cursor label",
                 "widget": "pills"
             },
+            "entranceRole": {
+                "help": "The part of the Brand's motion system it plays (Brand › Motion): the page's headline enters as the Headline entrance says, letter by letter, word by word or whole; a picture and a block appear on scroll as the Reveal on scroll says. Unset, or while the Brand leaves that choice on Auto, it moves only as its own Motion says. In the page's first block a picture and a block show at once, and the headline still enters; a visitor who asks for reduced motion sees it still.",
+                "label": "Enters as",
+                "widget": "pills"
+            },
             "fadeLeft": {
                 "custom": {
                     "kind": "length",
@@ -615,6 +620,11 @@
                 "help": "Effects beyond a property change. Hover colours, shadow and movement are set in the sections above.",
                 "label": "Animation",
                 "widget": "segmented"
+            },
+            "hoverRole": {
+                "help": "The part of the Brand's motion system it plays (Brand › Motion): a list item answers the pointer as the List interaction says (the others dim, it tints or it shifts), a menu link as the Navigation hover says (a line, a dot, a block, the other links dimming, or its text rolling up). Unset, or while the Brand leaves that choice on Auto, it answers only as its own hover says, which wins where both set the same property.",
+                "label": "Answers the pointer as",
+                "widget": "pills"
             },
             "imageHeight": {
                 "custom": {
@@ -3889,6 +3899,17 @@
                 },
                 "view": {
                     "label": "View"
+                }
+            },
+            "entranceRole": {
+                "block": {
+                    "label": "Block"
+                },
+                "headline": {
+                    "label": "Headline"
+                },
+                "media": {
+                    "label": "Picture"
                 }
             },
             "fadeLeft": {
@@ -7990,6 +8011,14 @@
                 },
                 "text-swap": {
                     "label": "Text swap"
+                }
+            },
+            "hoverRole": {
+                "item": {
+                    "label": "List item"
+                },
+                "nav-link": {
+                    "label": "Menu link"
                 }
             },
             "imageHeight": {
@@ -24764,6 +24793,37 @@
             "visibleWhen": null,
             "widget": "pills"
         },
+        "entranceRole": {
+            "aliases": {},
+            "animates": null,
+            "animatesIn": null,
+            "appearance": false,
+            "boxModel": null,
+            "custom": null,
+            "label": "Enters as",
+            "match": "^fl-role-(?:headline|media|block)$",
+            "ranges": false,
+            "responsive": false,
+            "section": "motion",
+            "states": [],
+            "universal": true,
+            "values": [
+                {
+                    "class": "fl-role-headline",
+                    "value": "headline"
+                },
+                {
+                    "class": "fl-role-media",
+                    "value": "media"
+                },
+                {
+                    "class": "fl-role-block",
+                    "value": "block"
+                }
+            ],
+            "visibleWhen": null,
+            "widget": "pills"
+        },
         "fadeLeft": {
             "aliases": {},
             "animates": null,
@@ -29739,6 +29799,33 @@
             ],
             "visibleWhen": null,
             "widget": "segmented"
+        },
+        "hoverRole": {
+            "aliases": {},
+            "animates": null,
+            "animatesIn": null,
+            "appearance": false,
+            "boxModel": null,
+            "custom": null,
+            "label": "Answers the pointer as",
+            "match": "^fl-role-(?:item|nav-link)$",
+            "ranges": false,
+            "responsive": false,
+            "section": "motion",
+            "states": [],
+            "universal": true,
+            "values": [
+                {
+                    "class": "fl-role-item",
+                    "value": "item"
+                },
+                {
+                    "class": "fl-role-nav-link",
+                    "value": "nav-link"
+                }
+            ],
+            "visibleWhen": null,
+            "widget": "pills"
         },
         "imageHeight": {
             "aliases": {},
@@ -46885,7 +46972,7 @@
             "widget": "pills"
         }
     },
-    "hash": "4d2a94f8085b4599f34f4048641a244b31aa3a19",
+    "hash": "bdbc0e6eeb34b5203e58055219b1ed02b4d34b92",
     "order": [
         "textStyle",
         "textSize",
@@ -47053,6 +47140,8 @@
         "handOff",
         "cursorLabel",
         "sceneTrigger",
+        "entranceRole",
+        "hoverRole",
         "motionDuration",
         "motionDelay",
         "motionEase",

@@ -8,8 +8,8 @@
   every breakpoint (c.visible() is false for a node the use left out), and every element takes its tag
   through c.tag() (P12): the block's or the preset's for a text that may take another, else the manifest's.
   Content comes from p[id]: the chip (text) and its icon (chipIcon, an asset), the title and the subtitle (inline
-  texts, which may hold marked words, printed through fl.inline() so a heading holds no <p>) and the description
-  (rich text). The chip renders with its text, its icon or both; the icon is decorative (empty alt: the chip's text
+  texts, which may hold marked words, printed through fl.inlineIn() so a heading holds no <p> and a headline splits for
+  the Brand's Headline entrance) and the description (rich text). The chip renders with its text, its icon or both; the icon is decorative (empty alt: the chip's text
   names it), drawn before the text, and never the page's first image (priority: false), so it cannot take a hero
   picture's fetch priority.
 
@@ -25,7 +25,7 @@
 {%- if c.visible(node) and ((h[part] ?? null) is not null or icon) %}
 <{{ c.tag(node) }} {{ fl.attrs(c, node) }}>
 {%- if icon %}{% include '_fl/_fragments/image.twig' with {c: c, fl: fl, meta: meta, id: id ~ '.chipIcon', asset: icon, alt: '', priority: false} only %}{% endif -%}
-{{ part in ['title', 'subtitle'] ? fl.inline(h[part]) : h[part] }}</{{ c.tag(node) }}>
+{{ part in ['title', 'subtitle'] ? fl.inlineIn(h[part], c, node) : h[part] }}</{{ c.tag(node) }}>
 {%- endif %}
 {%- endfor %}
 {%- endset -%}

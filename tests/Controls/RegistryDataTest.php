@@ -130,7 +130,7 @@ const FL_RDT_APPEARANCE = [
 // The groups that take no breakpoint: the text decoration, the hover animations and their timing, the transforms,
 // the underline bundle and a few fixed layout values. Every other group is responsive (the Figma
 // importer's versions need the layout, typography, paint and effect groups per breakpoint, PLAN I2, D6).
-const FL_RDT_FIXED = ['sceneTrigger', 'cursorLabel', 'motionTrigger', 'motionDuration', 'motionDelay', 'motionEase', 'motionIterations', 'motionStagger', 'handOff', 
+const FL_RDT_FIXED = ['sceneTrigger', 'cursorLabel', 'entranceRole', 'hoverRole', 'motionTrigger', 'motionDuration', 'motionDelay', 'motionEase', 'motionIterations', 'motionStagger', 'handOff', 
     'textDecoration', 'textDecorationThickness', 'textDecorationColor', 'centerX', 'containerType', 'bgRepeat',
     'hoverEffect', 'linkHoverEffect', 'transition', 'transitionDuration', 'transitionEase', 'transitionDelay', 'transitionBehavior', 'scale', 'rotate',
     'buttonWidth', 'contentAlign', 'underlineThickness', 'underlineColor', 'underlinePosition', 'underlineOpacity', 'cursor',
@@ -571,7 +571,7 @@ it('makes visibility the only range group, and gives every node its placement, o
     $groups = fl_rdt_sources()['groups'];
 
     expect(array_keys(array_filter($groups, fn (array $d) => $d['ranges'])))->toBe(FL_RDT_P8_GROUPS)
-        ->and(array_keys(array_filter($groups, fn (array $d) => $d['universal'])))->toBe(['listStyleType', 'listStylePosition', 'indent', 'verticalAlign', 'overflow', 'overflowX', 'overflowY', 'size', 'contain', 'containerType', 'position', 'insetAll', 'insetY', 'insetX', 'top', 'right', 'bottom', 'left', 'zIndex', 'isolation', 'borderCollapse', 'tableLayout', 'visibility', 'cssVisibility', 'willChange', 'animation', 'animationDuration', 'animationDirection', 'svgFill', 'svgStroke', 'svgStrokeWidth', 'motion', 'motionTrigger', 'motionDuration', 'motionDelay', 'motionEase', 'motionIterations', 'motionStagger', 'cursor', 'pointerEvents', 'userSelect', 'touchAction'])
+        ->and(array_keys(array_filter($groups, fn (array $d) => $d['universal'])))->toBe(['listStyleType', 'listStylePosition', 'indent', 'verticalAlign', 'overflow', 'overflowX', 'overflowY', 'size', 'contain', 'containerType', 'position', 'insetAll', 'insetY', 'insetX', 'top', 'right', 'bottom', 'left', 'zIndex', 'isolation', 'borderCollapse', 'tableLayout', 'visibility', 'cssVisibility', 'willChange', 'animation', 'animationDuration', 'animationDirection', 'svgFill', 'svgStroke', 'svgStrokeWidth', 'motion', 'motionTrigger', 'entranceRole', 'hoverRole', 'motionDuration', 'motionDelay', 'motionEase', 'motionIterations', 'motionStagger', 'cursor', 'pointerEvents', 'userSelect', 'touchAction'])
         ->and($groups['visibility']['values'])->toBe([['value' => 'visible', 'class' => ''], ['value' => 'hidden', 'class' => 'hidden!']])
         ->and([$groups['visibility']['section'], $groups['visibility']['widget'], $groups['visibility']['responsive'], $groups['visibility']['states']])->toBe(['visibility', 'visibility', true, []])
         ->and($groups['opacity']['section'])->toBe('visibility')

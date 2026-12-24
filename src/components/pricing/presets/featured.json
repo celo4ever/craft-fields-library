@@ -28,7 +28,8 @@
                     "containerDisplay": "flex",
                     "flexDirection": "column",
                     "alignItems": "center",
-                    "gap": "xs"
+                    "gap": "xs",
+                    "entranceRole": "block"
                 }
             },
             "heading.chip": {
@@ -114,7 +115,8 @@
                     "flexGrow": "fill",
                     "borderRadius": "lg",
                     "borderWidth": "thin",
-                    "borderColor": "neutral-200"
+                    "borderColor": "neutral-200",
+                    "hoverRole": "item"
                 }
             },
             "badge": {
@@ -257,7 +259,8 @@
                     "borderRadius": "lg",
                     "borderWidth": "medium",
                     "borderColor": "ink-accent",
-                    "boxShadow": "lg"
+                    "boxShadow": "lg",
+                    "hoverRole": "item"
                 }
             },
             "featuredBadge": {

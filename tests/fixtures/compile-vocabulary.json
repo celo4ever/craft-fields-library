@@ -3132,6 +3132,37 @@
                 "visibleWhen": null,
                 "widget": "pills"
             },
+            "entranceRole": {
+                "aliases": {},
+                "animates": null,
+                "animatesIn": null,
+                "appearance": false,
+                "boxModel": null,
+                "custom": null,
+                "label": "Enters as",
+                "match": "^fl-role-(?:headline|media|block)$",
+                "ranges": false,
+                "responsive": false,
+                "section": "motion",
+                "states": [],
+                "universal": true,
+                "values": [
+                    {
+                        "class": "fl-role-headline",
+                        "value": "headline"
+                    },
+                    {
+                        "class": "fl-role-media",
+                        "value": "media"
+                    },
+                    {
+                        "class": "fl-role-block",
+                        "value": "block"
+                    }
+                ],
+                "visibleWhen": null,
+                "widget": "pills"
+            },
             "fadeLeft": {
                 "aliases": {},
                 "animates": null,
@@ -8107,6 +8138,33 @@
                 ],
                 "visibleWhen": null,
                 "widget": "segmented"
+            },
+            "hoverRole": {
+                "aliases": {},
+                "animates": null,
+                "animatesIn": null,
+                "appearance": false,
+                "boxModel": null,
+                "custom": null,
+                "label": "Answers the pointer as",
+                "match": "^fl-role-(?:item|nav-link)$",
+                "ranges": false,
+                "responsive": false,
+                "section": "motion",
+                "states": [],
+                "universal": true,
+                "values": [
+                    {
+                        "class": "fl-role-item",
+                        "value": "item"
+                    },
+                    {
+                        "class": "fl-role-nav-link",
+                        "value": "nav-link"
+                    }
+                ],
+                "visibleWhen": null,
+                "widget": "pills"
             },
             "imageHeight": {
                 "aliases": {},
@@ -25253,7 +25311,7 @@
                 "widget": "pills"
             }
         },
-        "hash": "4d2a94f8085b4599f34f4048641a244b31aa3a19",
+        "hash": "bdbc0e6eeb34b5203e58055219b1ed02b4d34b92",
         "order": [
             "textStyle",
             "textSize",
@@ -25421,6 +25479,8 @@
             "handOff",
             "cursorLabel",
             "sceneTrigger",
+            "entranceRole",
+            "hoverRole",
             "motionDuration",
             "motionDelay",
             "motionEase",
@@ -67914,6 +67974,51 @@
                 }
             },
             "expected": "fl-scene-on-item-hover"
+        },
+        {
+            "name": "entranceRole=headline@base",
+            "node": {
+                "style": {
+                    "entranceRole": "headline"
+                }
+            },
+            "expected": "fl-role-headline"
+        },
+        {
+            "name": "entranceRole=media@base",
+            "node": {
+                "style": {
+                    "entranceRole": "media"
+                }
+            },
+            "expected": "fl-role-media"
+        },
+        {
+            "name": "entranceRole=block@base",
+            "node": {
+                "style": {
+                    "entranceRole": "block"
+                }
+            },
+            "expected": "fl-role-block"
+        },
+        {
+            "name": "hoverRole=item@base",
+            "node": {
+                "style": {
+                    "hoverRole": "item"
+                }
+            },
+            "expected": "fl-role-item"
+        },
+        {
+            "name": "hoverRole=nav-link@base",
+            "node": {
+                "style": {
+                    "hoverRole": "nav-link"
+                }
+            },
+            "expected": "fl-role-nav-link"
         },
         {
             "name": "motionDuration=150@base",

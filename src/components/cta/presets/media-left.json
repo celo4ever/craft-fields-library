@@ -33,7 +33,8 @@
                     "borderColor": "neutral-200",
                     "bgSize": "cover",
                     "bgPosition": "center",
-                    "bgRepeat": "no-repeat"
+                    "bgRepeat": "no-repeat",
+                    "entranceRole": "block"
                 }
             },
             "bgVideo": {
@@ -120,7 +121,8 @@
                     "position": "relative",
                     "borderRadius": "lg",
                     "objectFit": "contain",
-                    "objectPosition": "center"
+                    "objectPosition": "center",
+                    "entranceRole": "media"
                 }
             },
             "image.video": {

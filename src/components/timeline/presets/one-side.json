@@ -31,7 +31,8 @@
                     "containerDisplay": "flex",
                     "flexDirection": "column",
                     "alignItems": "center",
-                    "gap": "xs"
+                    "gap": "xs",
+                    "entranceRole": "block"
                 }
             },
             "heading.chip": {
@@ -110,7 +111,8 @@
                     "position": "relative",
                     "containerDisplay": "flex",
                     "flexDirection": "column",
-                    "gap": "xs"
+                    "gap": "xs",
+                    "hoverRole": "item"
                 }
             },
             "marker": {
@@ -139,7 +141,8 @@
                     "containerDisplay": "flex",
                     "flexDirection": "column",
                     "alignItems": "left",
-                    "gap": "sm"
+                    "gap": "sm",
+                    "entranceRole": "block"
                 }
             },
             "title": {
@@ -162,7 +165,8 @@
                     "aspectRatio": "video",
                     "position": "relative",
                     "borderRadius": "lg",
-                    "objectFit": "cover"
+                    "objectFit": "cover",
+                    "entranceRole": "media"
                 }
             },
             "media.video": {

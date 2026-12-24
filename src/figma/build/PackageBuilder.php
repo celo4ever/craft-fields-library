@@ -835,16 +835,18 @@ final class PackageBuilder
 
     // Pre:  $node is a text node with its prop's kind; $value the Twig expression of its value
     // Post: returns how the template prints it: rich text as its markup, inline in a heading and an inline text
-    //       (fl.inline: no paragraphs inside an h1–h6 or a p), plain text with its line breaks
+    //       (fl.inline: no paragraphs inside an h1–h6 or a p), plain text with its line breaks; plain and inline text
+    //       through fl.inlineIn with its node, which splits a node a preset makes the page's headline for the Brand's
+    //       Headline entrance (docs/specs/MOTION-SYSTEM.md §6) and prints any other as fl.inline does
     private static function print(array $node, string $value): string
     {
         $kind = $node['kind'] ?? null;
         if ($kind !== 'richText' && $kind !== 'inlineText') {
-            return "{$value}|nl2br";
+            return "fl.inlineIn({$value}|nl2br, c, '{$node['id']}')";
         }
 
         return match (true) {
-            $kind === 'inlineText' || in_array($node['tag'], self::HEADINGS, true) => "fl.inline({$value})",
+            $kind === 'inlineText' || in_array($node['tag'], self::HEADINGS, true) => "fl.inlineIn({$value}, c, '{$node['id']}')",
             ($node['lists'] ?? false) === true => "fl.richText({$value}, c, '{$node['id']}')",
             default => $value,
         };

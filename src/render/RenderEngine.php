@@ -3,6 +3,7 @@
 namespace celo4ever\fieldslibrary\render;
 
 use celo4ever\fieldslibrary\brand\Brand;
+use celo4ever\fieldslibrary\brand\BrandMotionSystem;
 use celo4ever\fieldslibrary\controls\Compiler;
 use celo4ever\fieldslibrary\forms\FormProvider;
 use celo4ever\fieldslibrary\manifest\ComponentDefinition;
@@ -740,6 +741,24 @@ final class RenderEngine
         return HandOff::attributes($this->bandBefore, $this->bandOwn, $model, array_column($this->compiler->registry()->breakpoints(), 'key'));
     }
 
+    // Pre:  none
+    // Post: returns the Brand's motion system choices (BrandMotionSystem::readChoices()), which a node with a role
+    //       follows (FlHelper::attrs(), inline())
+    public function motionChoices(): array
+    {
+        $model = $this->brandModel ??= ($this->brand ?? static fn (): array => Brand::service()->current())();
+
+        return BrandMotionSystem::readChoices($model['motionSystem'] ?? null);
+    }
+
+    // Pre:  none
+    // Post: returns whether the block being drawn is the page's first content block, whose first paint holds its LCP
+    //       element (nodeClasses()): a headline there enters at once, with no wait for the view
+    public function atFirstPaint(): bool
+    {
+        return $this->blocksDepth > 0 && $this->imagePlace === self::IMAGES_FIRST;
+    }
+
     // Pre:  $classes are a render of $definition's $variant
     // Post: returns the id of its root node, null when it has none
     private function rootOf(ComponentDefinition $definition, string $variant, NodeClasses $classes): ?string
@@ -806,12 +825,17 @@ final class RenderEngine
     // Post: returns them with every node's Motion (docs/specs/MOTION.md) kept only at the states a pointer or the runtime
     //       starts (hover, the item's, the component's, stuck…), its values at the breakpoints dropped, and its Plays
     //       with them: a motion that plays on load or in view would hold the page's first content, where the LCP
-    //       element sits, until it ends; and with no Color from the Section before, since no Section is before it
+    //       element sits, until it ends; with no Color from the Section before, since no Section is before it; and with
+    //       no motion system role of a picture or a block, which the reveal would hold (the headline keeps its own: its
+    //       entrance plays at first paint, docs/specs/MOTION-SYSTEM.md §4)
     private function withoutEntrances(array $settings): array
     {
         $breakpoints = array_column($this->compiler->registry()->breakpoints(), 'key');
         foreach ($settings['nodes'] ?? [] as $id => $node) {
             unset($settings['nodes'][$id]['style']['handOff']);
+            if (in_array($node['style']['entranceRole'] ?? null, ['media', 'block'], true)) {
+                unset($settings['nodes'][$id]['style']['entranceRole']);
+            }
             $motion = $node['style']['motion'] ?? null;
             if ($motion === null) {
                 continue;

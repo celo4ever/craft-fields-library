@@ -127,7 +127,8 @@
                     },
                     "fontWeight": "semibold",
                     "textColor": "ink",
-                    "textBalance": "balance"
+                    "textBalance": "balance",
+                    "entranceRole": "headline"
                 }
             },
             "heading.subtitle": {
@@ -177,7 +178,8 @@
                     "position": "relative",
                     "borderRadius": "lg",
                     "objectFit": "contain",
-                    "objectPosition": "center"
+                    "objectPosition": "center",
+                    "entranceRole": "media"
                 }
             },
             "image.video": {

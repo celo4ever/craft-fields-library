@@ -1829,7 +1829,7 @@ describe('fields by declaration (D11, J5)', function () use ($text) {
         $manifest = PackageBuilder::build($structure, $styles, $content, 'x')['component.php'];
 
         expect($template)->toContain("{% if c.visible('caption') and p.heading is not empty %}")
-            ->and($template)->toContain("{{ p.heading|nl2br }}</{{ c.tag('caption') }}>")
+            ->and($template)->toContain("{{ fl.inlineIn(p.heading|nl2br, c, 'caption') }}</{{ c.tag('caption') }}>")
             ->and($template)->toContain("{% if c.visible('smallPrint') and p.showNote and p.smallPrint is not empty %}")
             ->and($manifest)->toContain("'type' => 'custom'")->toContain("'source' => 'showNote'");
     });
@@ -3617,7 +3617,7 @@ describe('rich text (I4e)', function () use ($text) {
             ->and($content['props']['title']['placeholder'])->toBe(['html' => 'Some <strong>bold</strong> <a href="https://example.com/?a=1&amp;b=2"><em>italic</em></a> tail<br>Next line'])
             ->and($content['props']['body']['placeholder']['html'])->toStartWith('<p>Some <strong>bold</strong>')
             ->and(array_column($content['contentModel']['fields'], 'field'))->toBe(['fl_heading_tag', 'fl_inline_text', 'fl_simple_rich_text'])
-            ->and($twig)->toContain("{{ fl.inline(p.title) }}</{{ c.tag('title') }}>")
+            ->and($twig)->toContain("{{ fl.inlineIn(p.title, c, 'title') }}</{{ c.tag('title') }}>")
             ->and($twig)->toContain("<div {{ fl.attrs(c, 'body') }}>{{ p.body }}</div>");
     });
 });
@@ -3693,7 +3693,7 @@ describe('text marks (C18, docs/figma/TEXT-MARKS.md)', function () use ($text) {
 
         expect($content['props']['title'])->toMatchArray(['kind' => 'inlineText', 'placeholder' => ['html' => 'Less <span class="fl-mark-accent">possibility.</span>']])
             ->and(array_column($content['contentModel']['fields'], 'field', 'handle')[$content['props']['title']['handle']])->toBe('fl_inline_text')
-            ->and($twig)->toContain('{{ fl.inline(p.title) }}')
+            ->and($twig)->toContain("{{ fl.inlineIn(p.title, c, 'title') }}")
             ->and(count($missing))->toBe(1)
             ->and($missing[0]['message'])->toBe('C18 · F1: part of “Title” uses the text mark “Accent”, which the Brand\'s Figma foundations do not have: export the foundations again.')
             ->and(array_filter($declared['issues'], static fn (array $i): bool => $i['code'] === 'contract.text_mark'))->toBe([]);
@@ -3953,7 +3953,7 @@ describe('text boxes and widths (J8)', function () use ($text) {
 
         // Its lists are nodes of their own, which fl.richText() gives their classes (P15).
         expect($twig)->toContain("<div {{ fl.attrs(c, 'features') }}>{{ fl.richText(p.features, c, 'features') }}</div>")
-            ->and($twig)->toContain("{{ fl.inline(p.kicker) }}</{{ c.tag('kicker') }}>")
+            ->and($twig)->toContain("{{ fl.inlineIn(p.kicker, c, 'kicker') }}</{{ c.tag('kicker') }}>")
             ->and($twig)->not->toContain("fl.attrs(c, 'kicker', {class:")
             ->and($twig)->toContain("<{{ c.tag('plain') }} {{ fl.attrs(c, 'plain') }}>")
             ->and($html)->toMatch('#<div [^>]*data-fl-node="features"[^>]*><ul class="list-disc ps-\[1\.5em\]"[^>]*data-fl-node="features\.list"[^>]*><li>Editable</li><li>Fast</li></ul></div>#');

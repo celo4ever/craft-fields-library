@@ -15,6 +15,7 @@ use celo4ever\fieldslibrary\manifest\SettingsValidator;
 
 require_once dirname(__DIR__) . '/Manifest/support.php';
 require_once __DIR__ . '/Support/surface-contract.php';
+require_once __DIR__ . '/Support/motion-roles.php';
 
 // The 2.17.0 entry editor migration (m261123_002000_fl_entry_editor): its DB-free parts.
 
@@ -60,7 +61,7 @@ describe('upgrade', function () {
                 // transparent (2026-11-27): a shipped design change presets/install brings, which no upgrade makes.
                 $upgraded['nodes']['check']['style'] = ['textColor' => 'ink-accent-strong', 'bgColor' => 'ink-surface-accent'] + $upgraded['nodes']['check']['style'];
             }
-            $upgraded = fl_sc_apply($component, $handle, $upgraded);
+            $upgraded = fl_roles_apply($component, fl_eem_preset($component, $handle)->variant, fl_sc_apply($component, $handle, $upgraded));
             $upgraded = SettingsValidator::canonicalize(fl_mf_library()->get($component), fl_eem_preset($component, $handle)->variant, $upgraded, fl_mf_registry());
             $shipped = SettingsValidator::canonicalize(fl_mf_library()->get($component), fl_eem_preset($component, $handle)->variant, $shipped, fl_mf_registry());
             expect($without($upgraded))->toEqual($without($shipped), "{$component}/{$handle}");
