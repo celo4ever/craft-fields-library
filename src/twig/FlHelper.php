@@ -365,7 +365,7 @@ final class FlHelper
         if ($without !== []) {
             $compiled = implode(' ', array_diff(self::tokens($compiled), $without));
         }
-        $role = $node ? $this->roleHooks($c, (string) $id) : ['motion' => false, 'class' => ''];
+        $role = $node ? $this->roleHooks($c, (string) $id) : ['motion' => false, 'class' => '', 'current' => false];
         $compiled = HtmlAttributes::classes($compiled, $role['class']);
         $static = isset($attrs['class']) ? (string) $attrs['class'] : '';
         $class = HtmlAttributes::classes($compiled, $static);
@@ -412,6 +412,10 @@ final class FlHelper
         if ($node && ($c->playsInView((string) $id) || $role['motion'])) {
             $map['data-fl-motion'] = true;
         }
+        // A menu link the runtime marks aria-current for the Brand's navigation hover (HOOKS.md §27).
+        if ($role['current']) {
+            $map['data-fl-current'] = true;
+        }
         // A scene that plays on hover, and the item whose hover plays it, which the runtime reads (HOOKS.md §20).
         $trigger = $node ? $c->sceneTrigger((string) $id) : null;
         if ($trigger !== null) {
@@ -437,12 +441,13 @@ final class FlHelper
     //       {motion: it waits for the view as a When in view motion does (HOOKS.md §19): a picture the reveal holds
     //       (zoom, rise, fade), a block it holds (rise, fade), a headline that enters outside the page's first block;
     //       class: 'fx-text-swap' for a menu link the roll answers, the marker for which the runtime builds its two text
-    //       layers, else ''}
+    //       layers, else ''; current: whether the runtime marks it aria-current when it links to the page or the
+    //       Section in view (HOOKS.md §27), for a menu link a hover that draws the current link answers}
     private function roleHooks(NodeClasses $c, string $id): array
     {
         $role = $c->role($id);
         if ($role['entrance'] === null && $role['hover'] === null) {
-            return ['motion' => false, 'class' => ''];
+            return ['motion' => false, 'class' => '', 'current' => false];
         }
         $choices = $this->engine()->motionChoices();
         $motion = match ($role['entrance']) {
@@ -452,7 +457,13 @@ final class FlHelper
             default => false,
         };
 
-        return ['motion' => $motion, 'class' => $role['hover'] === 'nav-link' && $choices['navHover'] === 'roll' ? 'fx-text-swap' : ''];
+        $link = $role['hover'] === 'nav-link';
+
+        return [
+            'motion' => $motion,
+            'class' => $link && $choices['navHover'] === 'roll' ? 'fx-text-swap' : '',
+            'current' => $link && in_array($choices['navHover'], ['underline', 'centerline', 'dot', 'invert'], true),
+        ];
     }
 
     // Pre:  as attrs()

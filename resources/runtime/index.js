@@ -4,6 +4,7 @@ import { bindAnimations, initAnimations } from './animation.js';
 import { initCarousels } from './carousel.js';
 import { bindCountdowns, initCountdowns } from './countdown.js';
 import { bindCursor } from './cursor.js';
+import { bindCurrent, initCurrent } from './current-section.js';
 import { docOf } from './dom.js';
 import { bindFaqs } from './faqs.js';
 import { initHandOff } from './hand-off.js';
@@ -12,8 +13,10 @@ import { initInlineSubmits } from './inline-submit.js';
 import { bindMarquees, initMarquees } from './marquee.js';
 import { initMotion } from './motion.js';
 import { bindNav, initNav } from './nav.js';
+import { bindPace } from './pace.js';
 import { bindPopups, initPopups } from './popup.js';
 import { bindPricing, initPricing } from './pricing.js';
+import { bindProgress, initProgress } from './progress.js';
 import { bindSmoothScroll } from './scroll.js';
 import { initSizes } from './sizes.js';
 import { bindSticky, initSticky } from './sticky.js';
@@ -36,13 +39,15 @@ import { bindVideos, initVideos } from './video.js';
  * @pre root is a Document, or an Element or DocumentFragment owned by one, whose markup follows HOOKS.md.
  * @post The document's delegated handlers (nav dropdowns and toggles, FAQ accordion, tabs, pricing switches, marquee
  *       and countdown pause controls, video slots, text-swap, sticky elements' re-observing, tables of contents, popups,
- *       the cursor label, smooth scroll unless options.smoothScroll is false) are bound exactly once; under root,
+ *       the cursor label, the menu's current links, the scroll indicator, the wheel's pace, smooth scroll unless
+ *       options.smoothScroll is false) are bound exactly once; under root,
  *       scroll-behaviour navs are tracked, open dropdowns and toggles are synced, carousels are started and
  *       text-swap layers are built, each at most once, every tab group shows its active key with its ARIA
  *       wiring, every pricing switch shows with its pressed period's prices, every marquee moves only while its pause
  *       control shows unpressed, every video slot is set up, every
  *       inline submit is lined up with its field, every sticky element is marked while it sticks, every countdown
- *       counts down to its end, every table of contents marks the link to the section in view, every popup waits for
+ *       counts down to its end, every table of contents and every menu the Brand marks the link to the section in view
+ *       (a menu its link to the page itself), every scroll indicator shows the page's progress, every popup waits for
  *       its link, its address or its trigger, every element whose motion plays When in view waits for it, and every Section
  *       whose colours come from the Section before shows them until its top crosses the middle of the viewport, and
  *       every picture that covers a box taller than its sizes reckon has them raised to the width it is drawn at. Calling it
@@ -66,6 +71,9 @@ export function init(root = document, options = {}) {
   bindToc(doc);
   bindPopups(doc);
   bindCursor(doc);
+  bindCurrent(doc);
+  bindProgress(doc);
+  bindPace(doc);
   if (options.smoothScroll !== false) {
     bindSmoothScroll(doc);
   }
@@ -82,6 +90,8 @@ export function init(root = document, options = {}) {
   initSticky(root);
   initCountdowns(root);
   initToc(root);
+  initCurrent(root);
+  initProgress(root);
   initPopups(root);
   initMotion(root);
   initHandOff(root);

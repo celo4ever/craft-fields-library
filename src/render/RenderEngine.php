@@ -90,6 +90,9 @@ final class RenderEngine
     /** @var bool whether the page's LCP candidate has rendered: one image per request takes the priority */
     private bool $priorityGiven = false;
 
+    /** @var bool whether this request has drawn the scroll indicator, which follows its first header (withIndicator()) */
+    private bool $indicatorGiven = false;
+
     /** @var int the renderBlocks() calls now rendering, nested (a Section block renders its modules) */
     private int $blocksDepth = 0;
 
@@ -423,8 +426,8 @@ final class RenderEngine
     // Pre:  $component has a craft.global '<set>.<field>'
     // Post: returns the component rendered in site mode, its preset from that global field and its
     //       content source the global set, its images eager and never the page's LCP candidate
-    //       (imageLoading()); an unknown component or one without craft.global renders nothing (a comment
-    //       in devMode)
+    //       (imageLoading()), a header followed by the Brand's scroll indicator (withIndicator()); an unknown
+    //       component or one without craft.global renders nothing (a comment in devMode)
     public function renderGlobal(string $component, array $options = []): Markup
     {
         $definition = $this->library->get($component);
@@ -440,10 +443,27 @@ final class RenderEngine
         $place = $this->imagePlace;
         $this->imagePlace = self::IMAGES_GLOBAL;
         try {
-            return $this->renderPreset($component, $value, ['mode' => self::MODE_SITE, 'source' => $set] + $options);
+            return $this->withIndicator($this->renderPreset($component, $value, ['mode' => self::MODE_SITE, 'source' => $set] + $options));
         } finally {
             $this->imagePlace = $place;
         }
+    }
+
+    // Pre:  $html is a global component's render
+    // Post: returns $html, followed, when it is a header (it holds data-fl-nav, the hook the library's nav and an
+    //       imported header put on their root, HOOKS.md §1) and the Brand's Scroll indicator draws one, by the
+    //       indicator the runtime fills (docs/specs/MOTION-SYSTEM.md §7.1, HOOKS.md §25), hidden from assistive
+    //       technology; once per request
+    private function withIndicator(Markup $html): Markup
+    {
+        $kind = $this->motionChoices()['scrollIndicator'];
+        if ($this->indicatorGiven || !in_array($kind, ['hairline', 'bar', 'rail', 'percent'], true) || !str_contains((string) $html, 'data-fl-nav')) {
+            return $html;
+        }
+        $this->indicatorGiven = true;
+        $inner = $kind === 'percent' ? '<span class="fl-sys-progress-text" data-fl-scroll-percent>00%</span>' : '<span class="fl-sys-progress-fill"></span>';
+
+        return $this->markup($html . '<div class="fl-sys-progress" data-fl-scroll-progress aria-hidden="true">' . $inner . '</div>');
     }
 
     // Pre:  called once for each <img> the image fragment renders, in page order; $partlyHidden when its element

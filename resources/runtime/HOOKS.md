@@ -595,7 +595,8 @@ look, and its children's **Inside an ended countdown** look (`resources/runtime/
 ## 17. toc (a Table of contents block)
 
 A Table of contents lists the page's Sections that have an Anchor and marks the link to the one in view; the preset
-styles that mark: its link's **Current** look (`resources/runtime/toc.js`; plugin `docs/specs/TOC.md`).
+styles that mark: its link's **Current** look (`resources/runtime/toc.js`, which shares how it finds the current link,
+`current-section.js`, with the menu's links, §27; plugin `docs/specs/TOC.md`).
 
 - **Owner:** the Table of contents component (`src/components/toc/templates/default.twig`), its links from the
   `sections` resolver (`render\resolvers\SectionsResolver`).
@@ -849,3 +850,55 @@ draws the photo wider than its `sizes`.
   - A box of 0 (hidden on this breakpoint) and a `sizes` it cannot read are left alone. An `<img>` the page removes
     (the editor's preview, on each server render) is no longer watched.
 - Without the runtime, or without ResizeObserver, `sizes` stays the server's.
+
+## 25. progress (the Brand's scroll indicator)
+
+The Brand's **Scroll indicator** (plugin `docs/specs/MOTION-SYSTEM.md` §5, §7.1) draws how far the page has scrolled: a
+1px line or a bar under the header, a side rail, or a percentage. Its look is the Brand's (`_fl-brand.css`, the
+`fl-sys-progress` rules); the runtime gives it the measure (`resources/runtime/progress.js`).
+
+- **Owner:** `RenderEngine::renderGlobal()`, after the first global of the request that is a header (it holds
+  `data-fl-nav`, §1), while the Brand's Scroll indicator is 1px line, Bar, Side rail or Percentage. With it on Auto
+  or None, nothing is drawn.
+- **`data-fl-scroll-progress`** (valueless) on the indicator, `<div class="fl-sys-progress" aria-hidden="true">`,
+  holding `<span class="fl-sys-progress-fill">`, or for the percentage
+  **`data-fl-scroll-percent`** on `<span class="fl-sys-progress-text">00%</span>`.
+- **`--fl-scroll-progress`**, inline, on the indicator: the page's scroll over the height it can scroll, from `0.0000`
+  at its top to `1.0000` at its bottom (0 for a page that cannot scroll), written by the runtime as the page loads, and
+  on each scroll and resize, once per frame. It is a measure, like the header's height (§1), which no designer chooses.
+- **The percentage's text** is the same measure in whole percents of at least two digits, `00%` to `100%`.
+- Without the runtime the indicator stays at its start: an empty line, `00%`.
+
+## 26. pace (the Brand's scroll speed)
+
+The Brand's **Scroll speed** (plugin `docs/specs/MOTION-SYSTEM.md` §5, §7.3) is Native, Gentle smoothing or With
+inertia. For the last two the Brand writes **`--fl-sys-pace`** on the root, a share between 0 and 1 (its value
+`paceSmooth` or `paceInertia`), inside its `prefers-reduced-motion: no-preference` query, so a visitor who asks for reduced motion
+never has it. The runtime (`resources/runtime/pace.js`) reads it on the root as a glide starts, and needs no markup.
+
+- A turn of the mouse wheel is prevented and moves where the page heads by its delta (a line counted 16 px, a page the
+  viewport's height), within the page; each frame then scrolls the page that share of the way left, and lands once it is
+  less than 0.6 px away.
+- It takes only a vertical turn of a wheel where the pointer is fine (`(pointer: fine)`). Touch, keys, a pinch (Ctrl), a
+  sideways scroll (Shift), a wheel over an element that can still scroll that way, an open dialog and a locked page (the
+  root's overflow hidden, as an open popup leaves it, §18) stay the browser's.
+- A scroll it did not make (find in the page, a script), a pointer pressed (a link to a Section, the scrollbar), a key,
+  a touch or the visitor asking for reduced motion ends the glide where the page stands, so every jump to a Section
+  (§17, the smooth scroll) and the keyboard work as without it.
+- Without `--fl-sys-pace`, or without the runtime, the wheel is the browser's.
+
+## 27. current (a menu link the Brand marks as the current one)
+
+The Brand's **Navigation hover** (plugin `docs/specs/MOTION-SYSTEM.md` §5, §7.4) draws its underline, centred line,
+dot or solid block on a menu link while it is hovered, focused or current. The runtime marks which one is current
+(`resources/runtime/current-section.js`, which the table of contents shares, §17).
+
+- **Owner:** `fl.attrs()`, on an element whose preset gives it the part **Menu link** (`hoverRole` `nav-link`, the
+  class `fl-role-nav-link`), while the Brand's Navigation hover is Underline, Centred line, Active dot or Solid block.
+- **`data-fl-current`** (valueless) on that element.
+- **`aria-current="true"`** on the menu's link to the Section in view: of the links of one nav (`<nav>`) to a Section
+  of this page, written `#<id>` or as the page's address with it (`/#faq` on the Home, as a site-wide header writes
+  it), the link to the last Section whose top has reached the line below the header, as a table of contents' (§17); the
+  runtime removes it from the nav's other such links, and moves it on each scroll and resize, once per frame.
+- **`aria-current="page"`** on a link to this page itself (its origin and path, no fragment), set once as the page
+  loads; a link that already carries `aria-current` keeps it. A link to another page is left alone.
