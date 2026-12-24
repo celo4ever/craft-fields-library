@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { applyDraft } from '../liveFrame';
 import { createCamera, type Camera } from '../motionCamera';
+import { motionColourUses } from '../motionSystem';
 import { mockDocument, pageCss, paletteCss, sampleTexts, systemCss } from '../motionMock';
 import { motionValues } from '../motionValues';
 import { COLOUR_KEYS, VALUE_LABELS, ZONE_NAMES, formula, pickSwatch, type Zone } from '../motionTab';
@@ -12,7 +13,7 @@ import type { BrandModel, MotionSample } from '../types';
  * The Motion tab's stage (docs/specs/MOTION-SYSTEM.md §8): a miniature browser holding a mock of the site, drawn with
  * the draft's Brand and its motion system's CSS, which a camera spotlights part by part and plays each part's demo
  * on; the bar names the part in focus and offers the whole page and a replay, the strip below sums up the choices in
- * force and the five colours they draw with. The focus and the overview are the tab's (v-model).
+ * force and the colours they draw with. The focus and the overview are the tab's (v-model).
  */
 const props = defineProps<{ focus: Zone; locked: boolean }>();
 const emit = defineEmits<{ 'update:focus': [zone: Zone]; 'update:locked': [locked: boolean] }>();
@@ -28,7 +29,8 @@ const name = computed(() => (props.locked ? ZONE_NAMES.overview : ZONE_NAMES[pro
 const strip = computed(() => formula(d.value));
 const swatches = computed(() => {
   const values = motionValues(d.value);
-  return COLOUR_KEYS.map((key) => ({ key, label: VALUE_LABELS[key], pick: String(values[key]), swatch: pickSwatch(d.value, String(values[key])) }));
+  const drawn = motionColourUses(d.value);
+  return COLOUR_KEYS.filter((key) => key in drawn).map((key) => ({ key, label: VALUE_LABELS[key], pick: String(values[key]), swatch: pickSwatch(d.value, String(values[key])) }));
 });
 
 /** @post Returns the zone the camera shows: the overview while it is locked there, else the focus. */
@@ -147,7 +149,7 @@ defineExpose({ play });
     </div>
     <div class="fl-motion-stage__bottom">
       <p class="fl-motion-stage__formula" :title="strip" data-motion-formula>{{ strip }}</p>
-      <ul class="fl-motion-stage__swatches" aria-label="Colours">
+      <ul v-if="swatches.length > 0" class="fl-motion-stage__swatches" aria-label="Colours">
         <li v-for="item in swatches" :key="item.key" class="fl-motion-stage__swatch" :data-motion-swatch="item.key">
           <i :style="{ background: item.swatch ?? 'transparent' }" aria-hidden="true"></i>{{ item.label }} <b>{{ item.pick }}</b>
         </li>
@@ -316,8 +318,9 @@ defineExpose({ play });
 
 .fl-motion-stage__swatches {
   display: flex;
-  flex-shrink: 0;
+  flex: 0 1 auto;
   flex-wrap: wrap;
+  min-width: 0;
   justify-content: flex-end;
   gap: 0.375rem 0.875rem;
   margin: 0;
