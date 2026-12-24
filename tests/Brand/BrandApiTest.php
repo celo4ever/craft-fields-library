@@ -1,6 +1,7 @@
 <?php
 
 use celo4ever\fieldslibrary\brand\Brand;
+use celo4ever\fieldslibrary\brand\BrandMotionSystem;
 use celo4ever\fieldslibrary\brand\BrandModel;
 use celo4ever\fieldslibrary\brand\BrandNames;
 use celo4ever\fieldslibrary\controllers\BrandController;
@@ -98,6 +99,23 @@ describe('readers of Brand v2', function () {
         $fl = new FlHelper(static fn () => throw new LogicException('no engine'));
 
         expect((string) $fl->brandFonts())->toBe('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap">');
+    });
+
+    it('prints the view transitions\' opt-in inline before the font tags while one is in force, and nothing else for it', function () {
+        $fonts = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap">';
+        $tags = static function (array $brand): string {
+            $h = BrandHarness::site();
+            $h->set('fieldsLibrary.brand', array_merge(BrandHarness::siteConfig(), $brand), 'test');
+            Brand::swap($h->brand);
+
+            return (string) (new FlHelper(static fn () => throw new LogicException('no engine')))->brandFonts();
+        };
+
+        expect($tags(['motionSystem' => ['viewTransition' => 'slide']]))->toBe(BrandMotionSystem::OPT_IN . "\n" . $fonts)
+            ->and($tags(['motionSystem' => ['viewTransition' => 'instant'], 'pageTransition' => true]))->toBe($fonts)
+            ->and($tags(['pageTransition' => true]))->toBe(BrandMotionSystem::OPT_IN . "\n" . $fonts)
+            ->and($tags(['pageTransition' => false]))->toBe($fonts)
+            ->and(BrandMotionSystem::OPT_IN)->toContain('@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }');
     });
 
     it('feeds the editor bootstrap with the CSS vars and the fonts of the stored model', function () {
