@@ -176,6 +176,18 @@ describe('the CSS', function () {
         }
     });
 
+    it('writes in no layer, so a choice wins over a role node\'s own utilities, and reveals by an animation that leaves the node\'s transitions', function () {
+        foreach (fl_ms_cases() as $case) {
+            $css = fl_ms_css(fl_ms_model($case['motionSystem'], $case['motionValues']));
+            expect($css)->not->toContain('@layer', $case['name']);
+        }
+        foreach (['zoom', 'rise', 'fade'] as $option) {
+            $css = fl_ms_css(fl_ms_model(['scrollReveal' => $option]));
+            expect($css)->toContain("animation: fl-sys-{$option} var(--fl-sys-frame) var(--fl-sys-ease) backwards;")
+                ->and(preg_match('/\.fl-role-(media|block)[^{]*\{[^}]*transition/', $css))->toBe(0, $option);
+        }
+    });
+
     it('styles only the role classes, the indicator and the page change, and draws every value from its variable', function () {
         foreach (fl_ms_cases() as $case) {
             $css = fl_ms_css(fl_ms_model($case['motionSystem'], $case['motionValues']));

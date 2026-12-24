@@ -133,8 +133,9 @@ Neither is responsive or takes a state. `NodeClasses::role($node)` returns `{ent
 Not given one: a carousel's slides (Carousel, Hero carousel, Testimonials' cards), which enter sideways under the
 carousel's own motion; logos, icons and avatars, which are not pictures; the rich text's and the buttons' repeated
 nodes, which the manifest marks `item` but are not a list's items; the mobile menu's links, which its own motion opens.
-No shipped node takes both an entrance and the `item` role: both write `transition`, and the later rule (the reveal's)
-would replace the list's. A site's own presets and imports take roles in the preset editor, or a site migration.
+A site's own presets and imports take roles in the preset editor, or a site migration. On a node with a role, a choice
+other than Auto wins over the preset's own utilities on the properties it styles (§5): the role is the opt-in, and a
+preset that wants its own look on a node leaves its role empty.
 
 **The page's first block** (`RenderEngine::withoutEntrances()`) keeps `headline` — its entrance is CSS that plays at first
 paint and its LCP is measured (§10) — and drops `media` and `block`, so the first picture is never held back.
@@ -155,12 +156,12 @@ paint and its LCP is measured (§10) — and drops `media` and `block`, so the f
 `BrandMotionSystem::css($model, $drawn, $fonts)` is written in the site's `_fl-brand.css` after the motions
 (`BrandCss::build()`; never in `rootCss()`, which styles pages that are no site page). It is empty while every choice is
 Auto. Otherwise:
-1. inside `@layer components`, so a preset's own utility on the same node (the utilities layer) wins over the site-wide
-   choice: a `:root` rule with every value's variable but the colours; a rule setting the colours on the role classes;
+1. in no layer, so on a node a preset gives a role the site-wide choice wins over the preset's own utilities (the
+   utilities layer) on the properties it styles, as a Brand choice must show on the site: a `:root` rule with every value's variable but the colours; a rule setting the colours on the role classes;
    each chosen option's **still** rules (a look, which holds under reduced motion); then its **moving** rules
    (transitions, animations, the holds before an entrance, the pace) inside `@media (prefers-reduced-motion:
    no-preference)`;
-2. after the layer, the view transition's moving rules in their own such query (the page's, no node's).
+2. then the view transition's moving rules in their own such query (the page's, no node's).
 
 A visitor who asks for reduced motion so gets every element in its final place with nothing moving, and native
 scrolling. The CSS of every option is `tests/fixtures/brand/motion-system-css.json`, which `MotionSystemTest` writes
@@ -169,7 +170,7 @@ and the Motion tab's twin (`resources/editor/src/brand/motionSystem.ts`) matches
 | Choice | Option | Still | Moving |
 |---|---|---|---|
 | `navHover` | `underline`, `centerline` | an `::after` line (`--fl-sys-line` or `-line-center`, `--fl-sys-line-offset` below), `scaleX(0)` from the left or the centre, `scaleX(1)` on hover, focus and `aria-current` | its transform at `--fl-sys-nav` |
-| | `opacity` | the other links of the same `[data-fl-nav]` at `--fl-sys-dim` while one is hovered | opacity at `--fl-sys-nav` |
+| | `opacity` | the other links of the same `[data-fl-nav]` at `--fl-sys-dim` while one is hovered | opacity and color at `--fl-sys-nav` (color, so a preset's own hover colour still eases) |
 | | `dot` | an `::after` dot (`--fl-sys-dot`, `--fl-sys-dot-offset` below, `tint`), `scale(0 → 1)` | its transform |
 | | `invert` | `--fl-sys-block-padding`; `ink` background and `paper` text on hover, focus and `aria-current` | both at `--fl-sys-invert`, linear |
 | | `roll` | the text-swap layers fx.js builds for `.fx-text-swap` (§4): the copy below, both rise on hover and focus | their transform |
@@ -182,8 +183,8 @@ and the Motion tab's twin (`resources/editor/src/brand/motionSystem.ts`) matches
 | `listHover` | `dim` | the other items of the same list at `--fl-sys-dim` while one is hovered | opacity at `--fl-sys-nav` |
 | | `tint` | the hovered item on `surface` | its background |
 | | `slide` | the hovered item shifted `--fl-sys-slide` | its transform |
-| `scrollReveal` | `zoom` | — | pictures held at opacity 0 and `--fl-sys-frame-scale` until in view, then at `--fl-sys-frame` |
-| | `rise`, `fade` | — | pictures and blocks held at opacity 0 (risen `--fl-sys-shift`) until in view |
+| `scrollReveal` | `zoom` | — | pictures held at opacity 0 until in view, then an animation in from opacity 0 and `--fl-sys-frame-scale` at `--fl-sys-frame`, filled backwards only: an animation, not a transition, so the node keeps its own transitions, and once it ends the preset's look is back |
+| | `rise`, `fade` | — | pictures and blocks held at opacity 0 until in view, then the same animation from opacity 0 (risen `--fl-sys-shift`) |
 | | `scrub` | — | pictures scale from `--fl-sys-scrub-scale` and fade from `--fl-sys-scrub-opacity` with a view timeline, `cover --fl-sys-scrub-from` to `cover --fl-sys-scrub-to`; without view timelines they show at rest |
 | `viewTransition` | `fade`, `slide`, `curtain` | — | `@view-transition { navigation: auto }`; the old page leaves at `--fl-sys-leave` (fading, or rising `--fl-sys-view-offset`) and the new one enters at `--fl-sys-enter`; the curtain uncovers the new page from below on the curtain curve |
 
