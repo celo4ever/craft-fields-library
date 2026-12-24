@@ -195,26 +195,30 @@ describe('the demos', () => {
     delete (document as { startViewTransition?: unknown }).startViewTransition;
   });
 
-  it('holds a scroll-linked animation still at its look while the view transition plays, then hands it back', async () => {
-    let finish = (): void => {};
-    const start = vi.fn((update: () => void) => {
-      update();
-      return { finished: new Promise<void>((resolve) => { finish = resolve; }) };
-    });
-    const picture = q('[data-mock-frame]');
-    picture.setAttribute('style', 'color: red');
-    Object.assign(document, {
-      startViewTransition: start,
-      getAnimations: () => [{ timeline: {}, effect: { target: picture } }, { timeline: document.timeline, effect: { target: q('[data-mock-view]') } }],
-    });
-    choose({ viewTransition: 'curtain', scrollReveal: 'scrub' });
+  it('changes the view once the CSS transitions running in the mock have ended, and not at all if another demo starts', async () => {
+    class Transition { playState = 'running'; finished: Promise<void>; constructor(done: Promise<void>) { this.finished = done; } }
+    let end = (): void => {};
+    let fading = new Transition(new Promise<void>((resolve) => { end = resolve; }));
+    const start = vi.fn((update: () => void) => update());
+    Object.assign(window, { CSSTransition: Transition });
+    Object.assign(document, { startViewTransition: start, getAnimations: () => [fading, { playState: 'running', finished: new Promise(() => {}) }] });
+    choose({ viewTransition: 'curtain' });
+
     camera.play('viewport');
-    expect([picture.style.animation, picture.style.color]).toEqual(['none', 'red']);
-    expect(q('[data-mock-view]').style.animation, 'a time-based animation is left alone').toBe('');
-    finish();
-    await Promise.resolve();
-    await Promise.resolve();
-    expect(picture.getAttribute('style')).toBe('color: red');
+    expect([start.mock.calls.length, q('[data-mock-view]').hidden]).toEqual([0, true]);
+    end();
+    await vi.waitFor(() => expect(start).toHaveBeenCalledTimes(1));
+    expect(q('[data-mock-view]').hidden).toBe(false);
+
+    fading = new Transition(new Promise<void>((resolve) => { end = resolve; }));
+    camera.play('viewport');
+    camera.play('rows');
+    end();
+    for (let tick = 0; tick < 10; tick += 1) {
+      await Promise.resolve();
+    }
+    expect(start, 'a demo started meanwhile drops the pending view').toHaveBeenCalledTimes(1);
+    delete (window as { CSSTransition?: unknown }).CSSTransition;
     delete (document as { startViewTransition?: unknown }).startViewTransition;
     delete (document as { getAnimations?: unknown }).getAnimations;
   });
