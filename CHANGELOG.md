@@ -2,6 +2,11 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## 1.16.1 - 2026-12-25
+
+### Fixed
+- **In Safari 18, an image of a fixed height that contains its picture no longer widens a box sized by its content to the window.** Such an image, an icon beside a card's text for example, kept `sizes="100vw"` when a box around it took its width from its content. Safari 18 reads that as the image's natural width, so the box grew to the window's width and pushed the text beside it out of view. The image's `sizes` is now its height times its file's ratio, the widest it is drawn, and Safari 18 lays the box out as Chrome and later Safari versions already did.
+
 ## 1.16.0 - 2026-12-25
 
 ### Added

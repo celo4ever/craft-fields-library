@@ -41,7 +41,9 @@ use celo4ever\fieldslibrary\render\views\AssetView;
 // (an item of a row, an inline block), a state that changes a width, or anything else these rules do not read leaves
 // the ranges it applies to at 100vw, unless the image's own width is a fixed length, which no node around it changes.
 // On such a range an image that covers its box still takes its box's height times its file's ratio where that is
-// wider, its height read up its containing blocks with no box wider than the viewport, else the viewport's (unread()).
+// wider, its height read up its containing blocks with no box wider than the viewport, else the viewport's (unread());
+// an image that contains its picture in a height of its own takes that height times its file's ratio, the widest it
+// draws, and the natural width that keeps a box sized by its content as wide as the picture in Safari 18 (contained()).
 /** @internal */
 final class SlotWidths
 {
@@ -201,15 +203,20 @@ final class SlotWidths
 
     // Pre:  $styles are the styles of the image's nodes, the root first, the image last, on a range where its slot could
     //       not be read
-    // Post: returns its bound [w, vh] at $range: 100vw, the value every image had, and for an image that covers its box
-    //       at least that box's height (height(), else the viewport's) times its file's ratio (atLeast()); 100vw alone
-    //       where that cannot be bounded
+    // Post: returns its bound [w, vh] at $range: 100vw, the value every image had; for an image that covers its box at
+    //       least that box's height (height(), else the viewport's) times its file's ratio (atLeast()); for one that
+    //       contains its picture in a height of its own, that picture's width (contained()); 100vw alone where neither
+    //       can be bounded
     private function unread(array $styles, int $range, ?float $ratio): array
     {
         $bound = [new SlotLength(vw: 100), 0.0];
         try {
             $image = count($styles) - 1;
-            if ($this->one($styles[$image], 'objectFit', $range) !== 'object-cover') {
+            $fit = $this->one($styles[$image], 'objectFit', $range);
+            if ($fit === 'object-contain') {
+                return $this->contained($styles, $range, $ratio) ?? $bound;
+            }
+            if ($fit !== 'object-cover') {
                 return $bound;
             }
 
@@ -217,6 +224,25 @@ final class SlotWidths
         } catch (\UnexpectedValueException) {
             return $bound;
         }
+    }
+
+    // Pre:  $styles as unread()'s, the image's fit contain at $range; $ratio its file's width over its height
+    // Post: returns [its height × $ratio × every scale around it, 0.0] where its height is a length of its own in px or
+    //       rem, within its min and max heights: a contained picture is never drawn wider, whatever its box. As its
+    //       natural width it also keeps a box sized by its content as wide as the picture, as Chromium lays it out from
+    //       the height, where Safari 18 sizes that box by the natural width 100vw gives (the box grows to the window's
+    //       width). Null when its height or ratio is unknown
+    private function contained(array $styles, int $range, ?float $ratio): ?array
+    {
+        $style = $styles[count($styles) - 1];
+        $height = $this->length($this->dimension($style, self::HEIGHTS, $range), null);
+        $height = $height === null ? null : $this->clamped($style, $height, null, $range);
+        if ($ratio === null || $height === null || $height->vw != 0 || $height->vh != 0) {
+            return null;
+        }
+        $scale = array_product(array_map(fn (array $node): float => $this->scale($node), $styles));
+
+        return [$height->times($ratio * $scale), 0.0];
     }
 
     // Pre:  $styles as unread()'s; $i a node's index in them
