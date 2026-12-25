@@ -3,8 +3,7 @@
 // would have jumped, each frame covering that share of the way left. Everything else stays the browser's: touch, keys,
 // a pinch, a scrollable element under the pointer, an open dialog, a locked page, and the visitor who asks for reduced
 // motion, for whom the Brand writes no pace and the runtime checks it again.
-import { bindOnce, docState } from './dom.js';
-import { reducedMotion } from './scroll.js';
+import { bindOnce, docState, reducedMotion } from './dom.js';
 
 const PACE = '--fl-sys-pace';
 /** Under this distance from where it heads, in px, a glide lands there and stops. */
@@ -100,18 +99,12 @@ export function bindPace(doc) {
     if (win === null) {
       return;
     }
-    const glide = docState(doc, 'paceGlide', () => ({ pace: 0, current: 0, target: 0, written: Number.NaN, frame: 0 }));
+    const glide = glideOf(doc);
     const stop = () => {
       if (glide.frame !== 0) {
         win.cancelAnimationFrame(glide.frame);
         glide.frame = 0;
       }
-    };
-    const frame = () => {
-      glide.current = step(glide.current, glide.target, glide.pace);
-      glide.written = glide.current;
-      jump(win, glide.current);
-      glide.frame = glide.current === glide.target ? 0 : win.requestAnimationFrame(frame);
     };
     win.addEventListener(
       'wheel',
@@ -121,17 +114,8 @@ export function bindPace(doc) {
           return;
         }
         event.preventDefault();
-        if (glide.frame === 0) {
-          glide.pace = pace;
-          glide.current = win.scrollY;
-          glide.target = win.scrollY;
-          glide.written = win.scrollY;
-        }
         const delta = event.deltaY * (event.deltaMode === 1 ? LINE : event.deltaMode === 2 ? win.innerHeight : 1);
-        glide.target = Math.min(Math.max(0, doc.documentElement.scrollHeight - win.innerHeight), Math.max(0, glide.target + delta));
-        if (glide.frame === 0) {
-          glide.frame = win.requestAnimationFrame(frame);
-        }
+        steer(doc, win, pace, (target) => target + delta);
       },
       { passive: false },
     );
@@ -149,6 +133,65 @@ export function bindPace(doc) {
     }
     win.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change', stop);
   });
+}
+
+/**
+ * @pre doc is a document.
+ * @post Returns doc's glide, made at rest once: its pace, where the page stands and heads, the position it last wrote and
+ *       its frame (0 at rest).
+ * @param {Document} doc
+ * @returns {{ pace: number, current: number, target: number, written: number, frame: number }}
+ */
+function glideOf(doc) {
+  return docState(doc, 'paceGlide', () => ({ pace: 0, current: 0, target: 0, written: Number.NaN, frame: 0 }));
+}
+
+/**
+ * @pre win is doc's window; pace is between 0 and 1; to maps where the glide heads to where it heads next.
+ * @post The glide heads where to says, held within the page: a glide at rest starts from where the page stands, at pace;
+ *       each frame then scrolls the page a step there (step()) until it lands.
+ * @param {Document} doc
+ * @param {Window} win
+ * @param {number} pace
+ * @param {(target: number) => number} to
+ * @returns {void}
+ */
+function steer(doc, win, pace, to) {
+  const glide = glideOf(doc);
+  if (glide.frame === 0) {
+    glide.pace = pace;
+    glide.current = win.scrollY;
+    glide.target = win.scrollY;
+    glide.written = win.scrollY;
+  }
+  glide.target = Math.min(Math.max(0, doc.documentElement.scrollHeight - win.innerHeight), Math.max(0, to(glide.target)));
+  if (glide.frame === 0) {
+    const frame = () => {
+      glide.current = step(glide.current, glide.target, glide.pace);
+      glide.written = glide.current;
+      jump(win, glide.current);
+      glide.frame = glide.current === glide.target ? 0 : win.requestAnimationFrame(frame);
+    };
+    glide.frame = win.requestAnimationFrame(frame);
+  }
+}
+
+/**
+ * @pre doc is a document; top a scroll position in px.
+ * @post While the Brand's scroll pace is in force (paceOf()), the page glides to top as a wheel glides it (steer()), and
+ *       what ends a wheel's glide ends it (bindPace()); returns whether it does, false leaving the page as it stands.
+ * @param {Document} doc
+ * @param {number} top
+ * @returns {boolean}
+ */
+export function glideTo(doc, top) {
+  const win = doc.defaultView;
+  const pace = win === null ? null : paceOf(doc);
+  if (win === null || pace === null) {
+    return false;
+  }
+  steer(doc, win, glideOf(doc).frame === 0 ? pace : glideOf(doc).pace, () => top);
+  return true;
 }
 
 /**

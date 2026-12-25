@@ -110,7 +110,7 @@ describe('a table of contents follows the page (HOOKS.md §17)', () => {
 
     $$('[data-fl-toc-link]')[2].dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
 
-    expect(scrollTo).toHaveBeenCalledWith({ top: 2000 - 72, behavior: 'auto' });
+    expect(scrollTo).toHaveBeenCalledWith({ top: 2000 - 72, behavior: 'instant' });
   });
 });
 

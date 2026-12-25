@@ -440,6 +440,7 @@
         "viewOffset": 14,
         "paceSmooth": 0.16,
         "paceInertia": 0.075,
+        "linkGlide": 1,
         "ink": "ink-strong",
         "paper": "white",
         "surface": "ink-surface",

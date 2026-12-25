@@ -143,3 +143,13 @@ export function isRendered(el) {
 export function inlineStyle(el) {
   return /** @type {HTMLElement} */ (el).style;
 }
+
+/**
+ * @pre none.
+ * @post Returns whether the visitor asks for reduced motion.
+ * @param {Document} doc
+ * @returns {boolean}
+ */
+export function reducedMotion(doc) {
+  return doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+}

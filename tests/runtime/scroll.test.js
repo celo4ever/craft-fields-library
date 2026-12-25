@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { init } from '../../resources/runtime/index.js';
 import { fragmentTarget } from '../../resources/runtime/scroll.js';
 import { $, mount, reset } from './fixtures.js';
@@ -161,7 +161,7 @@ describe('an in-page link arrives as the browser\'s own jump does (launch bug R4
     window.matchMedia = /** @type {typeof window.matchMedia} */ (/** @type {unknown} */ (() => ({ matches: true })));
     click($('#link'));
     window.matchMedia = media;
-    expect(scroll).toHaveBeenCalledWith({ behavior: 'auto', block: 'start' });
+    expect(scroll).toHaveBeenCalledWith({ behavior: 'instant', block: 'start' });
   });
 
   it('gives the address the fragment and the target the focus, without scrolling again', () => {
@@ -174,7 +174,62 @@ describe('an in-page link arrives as the browser\'s own jump does (launch bug R4
     click($('#link'));
     expect(window.location.hash).toBe('#pricing');
     expect(section.getAttribute('tabindex')).toBe('-1');
-    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
     expect(document.activeElement).toBe(section);
+  });
+
+  it('focuses the target with no ring after a pointer\'s click, and as the browser does from the keyboard', () => {
+    mount('<a href="#pricing" id="link">Pricing</a><section id="pricing"></section>');
+    init();
+    spyScroll('pricing');
+    const focus = vi.spyOn($('#pricing'), 'focus');
+    click($('#link'));
+    $('#link').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 0 }));
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true, focusVisible: false }], [{ preventScroll: true }]]);
+  });
+});
+
+describe('an in-page link glides at the Brand\'s scroll pace, or jumps', () => {
+  afterEach(() => {
+    document.documentElement.removeAttribute('style');
+  });
+
+  it('jumps there at once while the Brand\'s link glide is off', () => {
+    document.documentElement.style.setProperty('--fl-sys-link-glide', '0');
+    document.documentElement.style.setProperty('--fl-sys-pace', '0.5');
+    mount('<a href="#pricing" id="link">Pricing</a><section id="pricing"></section>');
+    init();
+    const scroll = spyScroll('pricing');
+    click($('#link'));
+    expect(scroll).toHaveBeenCalledWith({ behavior: 'instant', block: 'start' });
+  });
+
+  it('glides to where the block start stops it, below the scroll padding and the target\'s margin, at the pace in force', () => {
+    document.documentElement.style.setProperty('--fl-sys-pace', '0.5');
+    document.documentElement.style.scrollPaddingTop = '80px';
+    mount('<a href="#pricing" id="link">Pricing</a><section id="pricing" style="scroll-margin-top: 20px"></section>');
+    init();
+    const section = $('#pricing');
+    const scroll = spyScroll('pricing');
+    section.getBoundingClientRect = () => /** @type {DOMRect} */ ({ top: 1200, height: 400, bottom: 1600, left: 0, right: 0, width: 0, x: 0, y: 1200 });
+    Object.defineProperty(document.documentElement, 'scrollHeight', { value: 5000, configurable: true });
+    Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
+    /** @type {number[]} */
+    const tops = [];
+    const scrollTo = window.scrollTo;
+    const frame = window.requestAnimationFrame;
+    window.scrollTo = /** @type {typeof window.scrollTo} */ ((/** @type {ScrollToOptions} */ to) => tops.push(Number(to.top)));
+    window.requestAnimationFrame = (callback) => {
+      queueMicrotask(() => callback(0));
+      return 1;
+    };
+    click($('#link'));
+    return new Promise((done) => setTimeout(done, 20)).then(() => {
+      window.scrollTo = scrollTo;
+      window.requestAnimationFrame = frame;
+      expect(scroll).not.toHaveBeenCalled();
+      expect(tops[0]).toBe(550);
+      expect(tops.at(-1)).toBe(1100);
+      expect(tops.every((top, i) => i === 0 || top > /** @type {number} */ (tops[i - 1]))).toBe(true);
+    });
   });
 });

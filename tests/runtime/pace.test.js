@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { init } from '../../resources/runtime/index.js';
-import { paceOf, step } from '../../resources/runtime/pace.js';
+import { glideTo, paceOf, step } from '../../resources/runtime/pace.js';
 import { $, mount, reset } from './fixtures.js';
 
 // The Brand's scroll speed (HOOKS.md §26, docs/specs/MOTION-SYSTEM.md §7.3): a mouse wheel glides the page at the pace the
@@ -225,5 +225,23 @@ describe('the pace the Brand gives the wheel (HOOKS.md §26)', () => {
       settle();
       expect(writes.length).toBe(before);
     }
+  });
+
+  it('glides to a top a link asks for as a wheel glides, within the page, until a press ends it; not without a pace', () => {
+    mount('<p>Page</p>');
+    init();
+    expect(glideTo(document, 1500)).toBe(true);
+    tick();
+    tick();
+    expect(writes.map((w) => w.top)).toEqual([750, 1125]);
+    window.dispatchEvent(new Event('pointerdown'));
+    expect(settle()).toBe(0);
+
+    expect(glideTo(document, 9000)).toBe(true);
+    settle();
+    expect(writes.at(-1)?.top).toBe(2000);
+
+    document.documentElement.style.removeProperty('--fl-sys-pace');
+    expect(glideTo(document, 0)).toBe(false);
   });
 });

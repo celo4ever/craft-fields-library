@@ -855,7 +855,7 @@ describe('Motion tab (docs/specs/MOTION.md, MOTION-SYSTEM.md §8)', () => {
     expect([...el.querySelectorAll('[data-motion-swatch]')].map((s) => s.textContent?.trim())).toEqual(['Ink ink-strong', 'Paper white', 'Rule ink-muted/25']);
   });
 
-  it('turns the browser\'s scrollbar back on beside the side rail with the Indicator group\'s switch', async () => {
+  it('turns the browser\'s scrollbar back on beside the side rail, and the links\' glide off, with their switches', async () => {
     const { el, brand } = await page();
     await openMotion(el);
     chip(el, 'scrollIndicator', 'rail').click();
@@ -868,6 +868,12 @@ describe('Motion tab (docs/specs/MOTION.md, MOTION-SYSTEM.md §8)', () => {
     await flushPromises();
     expect(brand.draft?.motionValues).toEqual({ railScrollbar: 0 });
     expect(control.getAttribute('aria-checked')).toBe('false');
+
+    const glide = el.querySelector('[data-motion-values-group="Scroll"] #fl-motion-value-linkGlide') as HTMLButtonElement;
+    expect([glide.getAttribute('aria-checked'), el.querySelector('#fl-motion-value-linkGlide-label')?.textContent]).toEqual(['true', 'Links to a Section glide']);
+    glide.click();
+    await flushPromises();
+    expect(brand.draft?.motionValues).toEqual({ railScrollbar: 0, linkGlide: 0 });
   });
 
   it('edits the values, which make the rhythm Custom, and gives a group\'s back', async () => {

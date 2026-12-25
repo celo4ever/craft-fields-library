@@ -70,7 +70,7 @@ final class BrandMotionSystem
         'percentInset' => 12, 'percentSize' => 12, 'percentPadding' => '2px 5px', 'percentOpacity' => 0.85, 'percentFont' => 'mono',
         'indicatorLayer' => 60,
         'scrubScale' => 0.64, 'scrubOpacity' => 0.68, 'scrubFrom' => 4, 'scrubTo' => 76,
-        'viewOffset' => 14, 'paceSmooth' => 0.16, 'paceInertia' => 0.075,
+        'viewOffset' => 14, 'paceSmooth' => 0.16, 'paceInertia' => 0.075, 'linkGlide' => 1,
         ...self::COLOURS,
     ];
 
@@ -122,6 +122,7 @@ final class BrandMotionSystem
         'viewOffset' => ['px', 0, 80, 0, '--fl-sys-view-offset'],
         'paceSmooth' => ['factor', 0.02, 1, 3, '--fl-sys-pace-smooth'],
         'paceInertia' => ['factor', 0.02, 1, 3, '--fl-sys-pace-inertia'],
+        'linkGlide' => ['switch', 0, 1, 0, '--fl-sys-link-glide'],
         'ink' => ['colour', 0, 0, 0, '--fl-sys-ink'],
         'paper' => ['colour', 0, 0, 0, '--fl-sys-paper'],
         'surface' => ['colour', 0, 0, 0, '--fl-sys-surface'],

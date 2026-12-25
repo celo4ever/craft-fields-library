@@ -1,5 +1,5 @@
 import { bindOnce, closestTo, docOf, docState, holds, inlineStyle, queryAll } from './dom.js';
-import { arrive, fragmentTarget, opensElsewhere, pageFragment, reducedMotion } from './scroll.js';
+import { arrive, fragmentTarget, opensElsewhere, pageFragment, topOf, travel } from './scroll.js';
 import { HEADER_OFFSET_EVENT } from './sticky.js';
 
 /** The desktop dropdown wrapper hook (HOOKS.md §1.2). */
@@ -491,8 +491,8 @@ function bindToggles(doc) {
  *       dialog: a popup opens over the target, which stays open behind it, so the focus can go back to the link when
  *       the popup closes. Otherwise every open, unpinned toggle target holding anchor is closed, its button no longer
  *       expanded. When one was, the click is not yet prevented, and fragment names an element, the click is prevented,
- *       and once the closing is over (settled()) the scroll padding is measured again and the page scrolls that element
- *       to the top, smoothly unless the visitor asks for reduced motion, then arrives there (arrive()). The browser's
+ *       and once the closing is over (settled()) the scroll padding is measured again and the page goes to that element
+ *       as any in-page link takes it (travel()), then arrives there (arrive()). The browser's
  *       jump and the smooth scroll would both run at once, below the open menu, which the padding still measures and
  *       the page still lays out.
  * @param {Document} doc
@@ -520,10 +520,11 @@ function followFromMenu(doc, event, anchor, fragment) {
     return;
   }
   event.preventDefault();
+  const pointer = event.detail > 0;
   void settled(closed).then(() => {
     registerStickyNavs(doc, queryAll(doc, NAV));
-    named.scrollIntoView({ behavior: reducedMotion(doc) ? 'auto' : 'smooth', block: 'start' });
-    arrive(doc, named, fragment);
+    travel(doc, () => topOf(doc, named), (behavior) => named.scrollIntoView({ behavior, block: 'start' }));
+    arrive(doc, named, fragment, pointer);
   });
 }
 

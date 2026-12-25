@@ -5,10 +5,14 @@
 ## Unreleased
 
 ### Added
+- **A link to a Section of the page glides there at the Brand's Scroll speed.** With Gentle smoothing or With inertia, the page glides as the mouse wheel does; with Native or Auto, the browser smooths it, as before. **Links to a Section glide**, in the Motion tab's Values › Scroll, lands it at once when turned off. The phone menu's links and a table of contents' go the same way.
 - **The Brand's side rail stands in for the browser's scrollbar.** From a tablet's width up, with the Scroll indicator on Side rail, the browser's scrollbar hides, and a click on the rail scrolls the page to that point while a drag scrolls along; the rail takes the pointer across at least 24 px however thin it is drawn. The wheel, the trackpad, the keyboard and touch scroll as before. **Hide the browser's scrollbar**, in the Motion tab's Values › Indicator, keeps the scrollbar when turned off.
 
 ### Changed
 - **Pictures and blocks that the Brand's Reveal on scroll brings into view together now appear one after another.** Each waits the Brand's Stagger after the one before it (60 ms in the library), and none waits longer than its Stagger span (400 ms), so the rest of a long row starts together. An element's own Stagger in its preset sets its step instead; Scale on scroll follows the scroll as before. The Brand page's stage shows it on the figures below the headline.
+
+### Fixed
+- **In Safari, a Section a link scrolls to no longer shows a focus ring after a click.** The focus still moves there, so the next Tab and a screen reader continue from it, without a ring after a click with a mouse, a pen or a finger; from the keyboard the browser still draws it. Under reduced motion the jump now lands at once even where the site's CSS smooths scrolling.
 
 ## 1.16.1 - 2026-12-25
 

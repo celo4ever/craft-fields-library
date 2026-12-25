@@ -1,10 +1,16 @@
-import { bindOnce, closestTo } from './dom.js';
+import { bindOnce, closestTo, reducedMotion } from './dom.js';
+import { glideTo } from './pace.js';
+
+export { reducedMotion };
+
+const LINK_GLIDE = '--fl-sys-link-glide';
 
 /**
  * @pre none.
  * @post Binds, once per document, a delegated click handler: a click on a link to a fragment of the page (pageFragment())
- *       that names an element of doc is prevented and scrolls that element to the top, smoothly unless the visitor asks
- *       for reduced motion, then arrives there (arrive()); `#`, an empty or unknown fragment is left to the browser (N12),
+ *       that names an element of doc is prevented and takes the page to that element (travel(), to where the browser's
+ *       block start stops it: topOf()), then arrives there (arrive()), with no focus ring after a pointer's click;
+ *       `#`, an empty or unknown fragment is left to the browser (N12),
  *       and so is a click that opens the link elsewhere (opensElsewhere()); a click another handler already prevented (a
  *       table of contents' link, a popup's) is left alone.
  * @param {Document} doc
@@ -20,8 +26,8 @@ export function bindSmoothScroll(doc) {
         return;
       }
       event.preventDefault();
-      target.scrollIntoView({ behavior: reducedMotion(doc) ? 'auto' : 'smooth', block: 'start' });
-      arrive(doc, target, fragment);
+      travel(doc, () => topOf(doc, target), (behavior) => target.scrollIntoView({ behavior, block: 'start' }));
+      arrive(doc, target, fragment, event.detail > 0);
     });
   });
 }
@@ -70,32 +76,71 @@ export function opensElsewhere(event, anchor) {
   return event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || (target !== '' && target !== '_self');
 }
 
+
 /**
- * @pre none.
- * @post Returns whether the visitor asks for reduced motion.
+ * @pre top returns where the page should stand; native(behavior) scrolls it there as the browser does.
+ * @post The page goes there for an in-page link: at once under reduced motion or with the Brand's link glide off
+ *       (--fl-sys-link-glide 0 on the root), gliding at the Brand's scroll pace while one is in force (glideTo()), else
+ *       in the browser's smooth scroll. A browser that refuses the instant behavior (a TypeError) takes it as auto.
  * @param {Document} doc
- * @returns {boolean}
+ * @param {() => number} top
+ * @param {(behavior: ScrollBehavior) => void} native
+ * @returns {void}
  */
-export function reducedMotion(doc) {
-  return doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+export function travel(doc, top, native) {
+  const win = doc.defaultView;
+  const off = win !== null && win.getComputedStyle(doc.documentElement).getPropertyValue(LINK_GLIDE).trim() === '0';
+  if (reducedMotion(doc) || off) {
+    try {
+      native('instant');
+    } catch {
+      native('auto');
+    }
+    return;
+  }
+  if (!glideTo(doc, top())) {
+    native('smooth');
+  }
 }
 
 /**
- * @pre target is the element href (a fragment) names, already scrolled to.
+ * @pre target is an element of doc.
+ * @post Returns the scroll position at which target stands where a scroll to its block start stops it: its top, less the
+ *       root's scroll padding (the header's height, nav.js) and its own scroll margin.
+ * @param {Document} doc
+ * @param {HTMLElement} target
+ * @returns {number}
+ */
+export function topOf(doc, target) {
+  const win = doc.defaultView;
+  if (win === null) {
+    return 0;
+  }
+  const padding = Number.parseFloat(win.getComputedStyle(doc.documentElement).scrollPaddingTop) || 0;
+  const margin = Number.parseFloat(win.getComputedStyle(target).scrollMarginTop) || 0;
+  return target.getBoundingClientRect().top + win.scrollY - padding - margin;
+}
+
+/**
+ * @pre target is the element href (a fragment) names, already scrolled to; pointer whether a pointer's click (a mouse,
+ *      a pen, a finger) followed the link rather than the keyboard.
  * @post What the browser's own jump does, which a prevented click loses: the address takes the fragment (a new history
  *       entry), and the target takes the focus without scrolling again, a target that takes none made focusable by
- *       script only (tabindex -1), so the next Tab continues from it.
+ *       script only (tabindex -1), so the next Tab and a screen reader continue from it. After a pointer's click the
+ *       focus draws no ring (focusVisible false), which WebKit would otherwise draw round the whole Section; from the
+ *       keyboard the browser draws it, where the visitor now is.
  * @param {Document} doc
  * @param {HTMLElement} target
  * @param {string} href
+ * @param {boolean} [pointer]
  * @returns {void}
  */
-export function arrive(doc, target, href) {
+export function arrive(doc, target, href, pointer = false) {
   doc.defaultView?.history.pushState(null, '', href);
   if (target.tabIndex < 0 && !target.hasAttribute('tabindex')) {
     target.setAttribute('tabindex', '-1');
   }
-  target.focus({ preventScroll: true });
+  target.focus(pointer ? { preventScroll: true, focusVisible: false } : { preventScroll: true });
 }
 
 /**
