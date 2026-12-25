@@ -114,11 +114,13 @@ describe('a slot\'s widths', function () {
 
     it('bounds an image that contains its picture in a height of its own by that height and its file\'s ratio, where its slot is unread', function () {
         // An icon in a box sized by its content: with 100vw, Safari 18 took the window's width as its natural width and
-        // widened that box to it; its picture is never drawn wider than 2.25rem × 1.5.
+        // widened that box to it; its picture is never drawn wider than 2.25rem × 1.5. A zoom around it leaves that natural
+        // width, which would widen the box in Safari 18 by the zoom.
         $column = ['imageWidth' => ['base' => 'full', 'lg' => 'auto']];
         $icon = ['imageWidth' => 'full', 'imageHeight' => '9'];
 
         expect(fl_sw_hero($column, $icon + ['objectFit' => 'contain']))->toBe('(min-width: 64rem) 3.375rem, calc(100vw - 48px)')
+            ->and(fl_sw_hero($column + ['scale' => ['hover' => '110']], $icon + ['objectFit' => 'contain']))->toBe('(min-width: 64rem) 3.375rem, calc(110vw - 52px)')
             ->and(fl_sw_hero($column, $icon + ['objectFit' => 'cover']))->toBe('(min-width: 64rem) 100vw, calc(100vw - 48px)')
             ->and(fl_sw_hero($column, ['imageWidth' => 'full', 'objectFit' => 'contain']))->toBe('(min-width: 64rem) 100vw, calc(100vw - 48px)');
     });
