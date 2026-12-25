@@ -2,6 +2,14 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
+## 1.16.1 — 2026-12-25
+
+In Safari 18, an icon or a logo of a fixed height beside a card's text no longer pushes that text out of the card.
+
+Nothing needs to run after updating.
+
+- **An image of a fixed height that contains its picture keeps its box's width in Safari 18.** When the box around such an image took its width from its content, the image's `sizes` was `100vw`, and Safari 18 widened the box to the window. The text beside it then moved out of view, and the row showed empty. The image's `sizes` is now its height times its file's ratio, the widest it is drawn. Safari 18 then lays the row out as Chrome and later Safari versions already did, and nothing changes in them. The image's **Image fit** is **Contain**, and its height is set in px or rem. See [`fl.imageSizes`](twig.md#fl-imagesizes-c-nodeid-asset-dims).
+
 ## 1.16.0 — 2026-12-25
 
 The site's motion system: eight choices on the Brand's **Motion** tab set how the whole site moves, played on a mock of your site as you pick them.

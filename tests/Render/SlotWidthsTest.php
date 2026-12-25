@@ -89,8 +89,9 @@ describe('a slot\'s widths', function () {
             'image' => ['imageWidth' => 'full', 'imageHeight' => '8', 'objectFit' => 'contain'],
         ];
 
+        // A full-width item leaves the slot unread: the contained logo is then bounded by its 2rem height alone.
         expect(fl_sw_sizes('brands', 'row', 'image', $styles))->toBe(['sizes' => 'calc(8rem - 32px)', 'widest' => 96.0, 'cover' => null])
-            ->and(fl_sw('brands', 'row', 'image', ['item' => ['imageWidth' => 'full'] + $styles['item']] + $styles))->toBe('100vw');
+            ->and(fl_sw('brands', 'row', 'image', ['item' => ['imageWidth' => 'full'] + $styles['item']] + $styles))->toBe('3rem');
     });
 
     it('reads no width from an inline node, since an inline box takes none: the image fills the block around it', function () {
@@ -109,6 +110,17 @@ describe('a slot\'s widths', function () {
         // From lg the column is an item of a row with no width or basis of its own: as wide as its content.
         expect(fl_sw_hero(['imageWidth' => ['base' => 'full', 'lg' => 'auto']], ['imageWidth' => 'full']))
             ->toBe('(min-width: 64rem) 100vw, calc(100vw - 48px)');
+    });
+
+    it('bounds an image that contains its picture in a height of its own by that height and its file\'s ratio, where its slot is unread', function () {
+        // An icon in a box sized by its content: with 100vw, Safari 18 took the window's width as its natural width and
+        // widened that box to it; its picture is never drawn wider than 2.25rem × 1.5.
+        $column = ['imageWidth' => ['base' => 'full', 'lg' => 'auto']];
+        $icon = ['imageWidth' => 'full', 'imageHeight' => '9'];
+
+        expect(fl_sw_hero($column, $icon + ['objectFit' => 'contain']))->toBe('(min-width: 64rem) 3.375rem, calc(100vw - 48px)')
+            ->and(fl_sw_hero($column, $icon + ['objectFit' => 'cover']))->toBe('(min-width: 64rem) 100vw, calc(100vw - 48px)')
+            ->and(fl_sw_hero($column, ['imageWidth' => 'full', 'objectFit' => 'contain']))->toBe('(min-width: 64rem) 100vw, calc(100vw - 48px)');
     });
 
     it('bounds a box its column does not stretch by that column and its max width, since it is sized to its content within them', function () {
