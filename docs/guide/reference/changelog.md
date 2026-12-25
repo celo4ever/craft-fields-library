@@ -6,9 +6,9 @@ This page lists what each version of Fields Library brings. [Backward compatibil
 
 The Brand's motion system decides how your links and buttons answer the pointer, and each choice keeps its values under its options.
 
-Nothing needs to run after updating. With **Navigation and link hover** and **Button hover** on **Auto**, your links and buttons look as before.
+Nothing needs to run after updating. With **Navigation and link hover** and **Button hover** on **Auto**, your links and buttons look as before. If your Brand already picks a **Navigation hover**, the links your Link styles dress follow it from this version too. To keep a style's own hover, give it a hover animation, or **None**.
 
-- **Navigation hover is now Navigation and link hover.** It moves every link a Link style dresses, as well as the header's links. Outside the header, **Dimming** dims the link the pointer is on, and **Underline** and **Centred line** draw their line in place of the style's own underline. See [Motion](../brand/motion.md#the-site-s-motion-system).
+- **Navigation hover is now Navigation and link hover.** It moves every link a Link style dresses, as well as the header's links. Outside the header, **Dimming** dims the link the pointer is on, and **Underline** and **Centred line** draw their line in place of the style's own underline while it shows; at rest the underline still marks the link. See [Motion](../brand/motion.md#the-site-s-motion-system).
 - **Button hover is new.** It moves every button a Button style dresses: **Lift**, **Fill**, **Invert**, **Counter (roll)** or **Arrow nudge**. Its values, how far a button lifts and how far its arrow moves, sit under it.
 - **The Brand decides, a style may keep its own.** A Button or Link style without a hover animation follows the Brand's choice, your imports' included. To keep a style's own hover, give it an animation in the preset editor, or the new **None** for no animation. See [Hover animations](../presets/hover.md#hover-animations).
 - **Each choice shows its values under its options,** only those the option you chose moves with, and the **Values** fold is gone. The shared curve and times, and the **Timing tokens**, sit under **Rhythm and base curve**. Change a value and the mock plays the choice again once you stop typing. See [Each choice's values](../brand/motion.md#each-choice-s-values).
