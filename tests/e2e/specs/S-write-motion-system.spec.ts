@@ -10,7 +10,10 @@ import { watchConsole } from '../console-errors';
 // on Auto nothing of the system is drawn; then six pick sets, which together hold every option of
 // the eight choices (read from tests/fixtures/brand/motion-system-css.json, which MotionSystemTest writes from the code),
 // each render and play: what moves is a transition or an animation the system started, at the rhythm's duration, and
-// ends in place. One set also follows the current menu link, the wheel's glide and its limits, and reduced motion.
+// ends in place. Each set also follows a link to a Section, at the pace's glide or in the browser's smooth scroll, and the
+// row of pictures its reveal brings in together, one after another; the rail stands in for the browser's scrollbar. One
+// set also follows the current menu link, the wheel's glide and its limits, the focus a link to a Section leaves, and
+// reduced motion. Then one Brand switches the rail's scrollbar and the link glide off and caps a long stagger.
 // WRITES: it saves the Brand to a file, then for each set loads the saved Brand with that set's choices and builds the
 // CSS, and at the end loads the saved Brand back and builds again, which rewrites Project Config and _fl-brand.css as
 // they were. Run it between `db.sh snapshot` and `restore`. Not serial, so one failing check leaves the others to run:
@@ -31,7 +34,7 @@ type Picks = Record<Choice, string>;
 const CASES: { name: string; motionSystem: Record<string, string>; css: string }[] = JSON.parse(
   readFileSync(new URL('../../fixtures/brand/motion-system-css.json', import.meta.url), 'utf8'),
 ).cases;
-const OPTIONS = new Map<Choice, string[]>(CHOICES.map((choice) => [choice, CASES.filter((c) => Object.keys(c.motionSystem).length === 1 && choice in c.motionSystem).map((c) => c.motionSystem[choice])]));
+const OPTIONS = new Map<Choice, string[]>(CHOICES.map((choice) => [choice, [...new Set(CASES.filter((c) => Object.keys(c.motionSystem).length === 1 && choice in c.motionSystem).map((c) => c.motionSystem[choice]))]]));
 /**
  * @pre css is a case's CSS, whose :root rule writes every value's variable.
  * @post Returns the value written for --fl-sys-<name>.
@@ -74,13 +77,17 @@ function ddev(args: string[], input?: string): string {
 }
 
 /**
- * @pre saved is the Brand file brand/save wrote; picks names an option of each choice.
- * @post The site's Brand is saved's with picks as its motion system and no set values, and its CSS is built.
+ * @pre saved is the Brand file brand/save wrote; picks names an option of each choice; set.values are motion values and
+ *      set.timing timing tokens the Brand takes.
+ * @post The site's Brand is saved's with picks as its motion system, set.values as its only set values (none without),
+ *       set.timing over its timing, and its CSS is built.
  */
-function load(saved: { brand: Record<string, unknown> }, picks: Partial<Picks>, name: string): void {
+function load(saved: { brand: Record<string, unknown> }, picks: Partial<Picks>, name: string, set: { values?: Record<string, number>; timing?: Record<string, number> } = {}): void {
   const file = structuredClone(saved);
   file.brand.motionSystem = picks;
-  delete file.brand.motionValues;
+  if (set.values) file.brand.motionValues = set.values;
+  else delete file.brand.motionValues;
+  if (set.timing) file.brand.timing = { ...(file.brand.timing as Record<string, unknown> | undefined), ...set.timing };
   ddev(['exec', 'bash', '-c', `cat > ${WORK}/${name}.json`], JSON.stringify(file));
   ddev(['craft', 'fields-library/brand/load', `${WORK}/${name}.json`]);
   ddev(['npm', 'run', 'build']);
@@ -256,6 +263,146 @@ async function wheel(page: Page, dy: number): Promise<{ samples: number[]; preve
   await page.mouse.wheel(0, dy);
   await page.waitForTimeout(2100);
   return page.evaluate(() => (window as unknown as { __flWheel: { samples: number[]; prevented: boolean } }).__flWheel);
+}
+
+interface Followed { start: number; atClick: number; samples: number[] }
+/**
+ * @pre page shows a page that can scroll to link's Section.
+ * @post Clicks link with the mouse and returns where the page stood before, where it stood once the click's handlers had
+ *       run (a listener on window, the last the click reaches), and its scroll each frame for the next 3 s.
+ */
+async function follow(page: Page, link: Locator): Promise<Followed> {
+  const start = await page.evaluate(() => scrollY);
+  await page.evaluate(() => {
+    const state = { atClick: Number.NaN, samples: [] as number[] };
+    Object.assign(window, { __flFollow: state });
+    addEventListener('click', () => {
+      state.atClick = scrollY;
+      const begun = performance.now();
+      const tick = (): void => {
+        state.samples.push(scrollY);
+        if (performance.now() - begun < 3000) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }, { once: true });
+  });
+  await link.click();
+  await page.waitForTimeout(3100);
+  const { atClick, samples } = await page.evaluate(() => (window as unknown as { __flFollow: { atClick: number; samples: number[] } }).__flFollow);
+  return { start, atClick, samples };
+}
+
+/**
+ * @pre followed is follow()'s for a link whose page lands at once.
+ * @post Passes when the page stood at its end as soon as the click's handlers had run, with no frame in between.
+ */
+function landsAtOnce({ start, atClick, samples }: Followed): void {
+  const end = samples.at(-1)!;
+  expect(end - start, 'the link took the page down').toBeGreaterThan(300);
+  expect(Math.abs(atClick - end), `at the Section once the click is handled: ${start} → ${atClick} → ${end}`).toBeLessThan(1);
+  expect(samples.every((y) => Math.abs(y - end) < 1), `no frame in between: ${samples.join(' ')}`).toBe(true);
+}
+
+/**
+ * @pre followed is follow()'s for a link whose page glides at pace (between 0 and 1).
+ * @post Passes when nothing moved before the next frame, the page went through at least four positions on its way, and in
+ *       its frames still more than 100 px away each covered pace of the way left (pace.js's step(): the median of the
+ *       first six within 0.03), which the browser's smooth scroll, easing in, does not draw.
+ */
+function glided({ start, atClick, samples }: Followed, pace: number): void {
+  const end = samples.at(-1)!;
+  expect(Math.abs(atClick - start), 'nothing moves before the next frame').toBeLessThan(1);
+  const way = [start, ...samples].filter((y, i, all) => i === 0 || y !== all[i - 1]);
+  expect(way.filter((y) => Math.abs(y - start) > 1 && Math.abs(end - y) > 1).length, `the page moved through several frames: ${samples.join(' ')}`).toBeGreaterThanOrEqual(4);
+  const shares: number[] = [];
+  for (let i = 0; i + 1 < way.length && shares.length < 6; i++) {
+    if (Math.abs(end - way[i]) > 100) shares.push((end - way[i + 1]) / (end - way[i]));
+  }
+  expect(shares.length, `six frames far from the end: ${way.join(' ')}`).toBe(6);
+  const median = [...shares].sort((a, b) => a - b)[3];
+  expect(Math.abs(median - (1 - pace)), `each frame leaves ${1 - pace} of the way: ${shares.map((s) => s.toFixed(3)).join(' ')}`).toBeLessThan(0.03);
+}
+
+/**
+ * @pre page shows PAGE; id names a Section a link took the page to.
+ * @post Passes once the Section stands still, just below the header's bar.
+ */
+async function belowTheBar(page: Page, id: string): Promise<void> {
+  const section = page.locator(`#${id}`);
+  let last = Number.NaN;
+  await expect.poll(async () => {
+    const top = (await section.boundingBox())!.y;
+    const still = Math.abs(top - last) < 0.5;
+    last = top;
+    return still;
+  }, { timeout: 8000, intervals: [150] }).toBe(true);
+  const header = await page.locator('[data-fl-nav]').first().boundingBox();
+  const bar = Math.max(0, header ? header.y + header.height : 0);
+  const top = (await section.boundingBox())!.y;
+  expect(top, 'not under the bar').toBeGreaterThanOrEqual(bar - 1);
+  expect(top - bar, 'just below it').toBeLessThan(90);
+}
+
+/**
+ * @pre The Features grid's first picture, which the Brand's reveal holds, came into view.
+ * @post Passes when the pictures of its row (those sharing its top: each card's picture comes first in it) came into
+ *       view with it and, in reading order, count on from one another among the parts that entered with them
+ *       (--fl-motion-index), each starting min(index × step, span) late, the step the Brand's --fl-stagger (or its own
+ *       --fl-motion-step), the span --fl-stagger-span; returns each one's index, delay and that expected delay in ms.
+ */
+async function staggered(page: Page): Promise<{ index: number; delay: number; expected: number; seen: boolean }[]> {
+  const pictures = page.locator('#features .fl-role-media');
+  await expect(pictures.first(), 'the row came into view').toHaveAttribute('data-fl-in-view', '');
+  const row = await pictures.evaluateAll((nodes) => {
+    const ms = (time: string): number => Number.parseFloat(time) * (time.trim().endsWith('ms') ? 1 : 1000);
+    const root = getComputedStyle(document.documentElement);
+    const top = nodes[0].getBoundingClientRect().top;
+    return nodes.filter((node) => Math.abs(node.getBoundingClientRect().top - top) < 1).map((node) => {
+      const own = getComputedStyle(node);
+      const index = Number((node as HTMLElement).style.getPropertyValue('--fl-motion-index'));
+      const step = ms(own.getPropertyValue('--fl-motion-step').trim() || root.getPropertyValue('--fl-stagger'));
+      return { index, delay: ms(own.animationDelay), expected: Math.min(index * step, ms(root.getPropertyValue('--fl-stagger-span'))), seen: node.hasAttribute('data-fl-in-view') };
+    });
+  });
+  expect(row.length, `a row of pictures: ${JSON.stringify(row)}`).toBeGreaterThan(1);
+  expect(row.every((picture) => picture.seen), `the row entered together: ${JSON.stringify(row)}`).toBe(true);
+  expect(row.map((picture) => picture.index - row[0].index), `the pictures count on from one another: ${JSON.stringify(row)}`).toEqual(row.map((_, i) => i));
+  for (const picture of row) expect(picture.delay, `each starts min(index × step, span) late: ${JSON.stringify(row)}`).toBeCloseTo(picture.expected, 0);
+  return row;
+}
+
+/**
+ * @pre page shows PAGE with the rail drawn; on says whether the Brand's railScrollbar is on.
+ * @post At 1280 px, on: the root hides its scrollbar, and a primary press on the rail scrolls the page at once to the
+ *       share of the rail's height under the pointer, the rail marked data-fl-dragging while held, a move following it.
+ *       Off: the page keeps its scrollbar, and the press scrolls nothing.
+ */
+async function railScrollbar(page: Page, rail: Locator, on: boolean): Promise<void> {
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  expect(await page.evaluate(() => CSS.supports('scrollbar-width', 'none')), 'the engine reads scrollbar-width').toBe(true);
+  expect(await style(page.locator('html'), 'scrollbar-width'), on ? 'the rail stands in for the scrollbar' : 'the page keeps its scrollbar').toBe(on ? 'none' : 'auto');
+  await scrollTo(page, 0);
+  const room = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+  const box = (await rail.boundingBox())!;
+  // The pointer stands on whole pixels, as WebKit drops a pointer's fraction: the page goes to that pixel's share.
+  const x = Math.round(box.x + box.width / 2);
+  const at = (share: number): number => Math.round(box.y + box.height * share);
+  await page.mouse.move(x, at(0.75));
+  await page.mouse.down();
+  if (!on) {
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => scrollY), 'the press goes through the rail').toBe(0);
+    await expect(rail).not.toHaveAttribute('data-fl-dragging');
+    await page.mouse.up();
+    return;
+  }
+  const off = (y: number) => async (): Promise<number> => Math.abs((await page.evaluate(() => scrollY)) - (room * (y - box.y)) / box.height);
+  await expect(rail).toHaveAttribute('data-fl-dragging', '');
+  await expect.poll(off(at(0.75)), { message: 'a press scrolls to three quarters of the page' }).toBeLessThan(2);
+  await page.mouse.move(x, at(0.25));
+  await expect.poll(off(at(0.25)), { message: 'the drag follows the pointer' }).toBeLessThan(2);
+  await page.mouse.up();
+  await expect(rail).not.toHaveAttribute('data-fl-dragging');
 }
 
 let saved: { brand: Record<string, unknown> };
@@ -474,6 +621,9 @@ for (const [index, picks] of SETS.entries()) {
           expect(await style(indicator, 'width')).toBe(variable(timing, 'rail-width'));
           expect(await style(indicator, 'height')).toBe(variable(timing, 'rail-height'));
           await expect.poll(async () => (await scale(fill))[1]).toBeCloseTo(1, 3);
+          await railScrollbar(page, indicator, true);
+          await page.setViewportSize({ width: 390, height: 1000 });
+          expect(await style(page.locator('html'), 'scrollbar-width'), 'a phone keeps its scrollbar').toBe('auto');
           await page.setViewportSize({ width: 767, height: 1000 });
           await expect(indicator, 'the rail is hidden below md').toBeHidden();
           break;
@@ -498,6 +648,19 @@ for (const [index, picks] of SETS.entries()) {
         const between = new Set(samples.filter((y) => y > 1 && y < 599));
         expect(between.size, `the page moved through several frames: ${samples.join(' ')}`).toBeGreaterThanOrEqual(4);
       }
+    });
+
+    test(`a link to a Section ${picks.scrollPace === 'instant' ? 'scrolls there in the browser\'s smooth scroll' : 'glides there at the pace'}, and lands below the bar`, async ({ page }) => {
+      await open(page);
+      const followed = await follow(page, navLink(page, 'Pricing'));
+      if (picks.scrollPace === 'instant') {
+        const end = followed.samples.at(-1)!;
+        expect(Math.abs(followed.atClick - followed.start), 'nothing moves before the next frame').toBeLessThan(1);
+        expect(new Set(followed.samples.filter((y) => Math.abs(y - followed.start) > 1 && Math.abs(end - y) > 1)).size, `the page moved through several frames: ${followed.samples.join(' ')}`).toBeGreaterThanOrEqual(4);
+      } else {
+        glided(followed, Number.parseFloat(variable(timing, `pace-${picks.scrollPace}`)));
+      }
+      await belowTheBar(page, 'pricing');
     });
 
     test(`listHover ${picks.listHover}: an item of a list answers the pointer as the choice draws it`, async ({ page }) => {
@@ -584,6 +747,8 @@ for (const [index, picks] of SETS.entries()) {
             await expect.poll(() => style(node, 'opacity'), { timeout: 10_000 }).toBe('1');
             await expect.poll(async () => inPlace(await style(node, 'transform'))).toBe(true);
           }
+          // The Features grid's first row of pictures came into view together: one after another.
+          await staggered(page);
           const reveals = (await played(page)).filter((p) => p.kind === 'animationstart' && p.name === `fl-sys-${picks.scrollReveal}`);
           for (const role of picks.scrollReveal === 'zoom' ? ['media'] : ['media', 'block']) {
             expect(ran(reveals.filter((p) => p.classes.includes(`fl-role-${role}`)), seconds(ms(timing, 'frame'))), `the ${role} revealed by fl-sys-${picks.scrollReveal} at the rhythm: ${JSON.stringify(reveals)}`).toBe(true);
@@ -659,23 +824,35 @@ for (const [index, picks] of SETS.entries()) {
         await expect.poll(current).toEqual(['Features']);
       });
 
+      // The focus a link to a Section leaves (scroll.js arrive(), nav.js's phone menu): the Section, so the next Tab and a
+      // screen reader go on from it; with no ring after a pointer's click, which WebKit would draw round the whole Section,
+      // and the ring after the keyboard's Enter, where the visitor now is.
+      test('a link to a Section focuses it: no ring after a mouse click, from the header or the phone menu, the ring after Enter', async ({ page }) => {
+        const ring = (node: Locator): Promise<boolean> => node.evaluate((el) => el.matches(':focus-visible'));
+        await open(page);
+        await navLink(page, 'Pricing').click();
+        await expect(page.locator('#pricing')).toBeFocused();
+        expect(await ring(page.locator('#pricing')), 'a mouse click draws no ring round the Section').toBe(false);
+        await navLink(page, 'Features').focus();
+        await page.keyboard.press('Enter');
+        await expect(page.locator('#features')).toBeFocused();
+        expect(await ring(page.locator('#features')), 'Enter draws the ring').toBe(true);
+
+        await open(page, 390);
+        const toggle = page.locator('[data-fl-nav] button[data-fl-toggle][aria-controls$="-menu"]').first();
+        await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        await page.locator(`#${await toggle.getAttribute('aria-controls')}`).getByRole('link', { name: 'Pricing', exact: true }).click();
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await expect(page.locator('#pricing')).toBeFocused();
+        expect(await ring(page.locator('#pricing')), 'a tap in the phone menu draws no ring round the Section').toBe(false);
+      });
+
       test.describe('with inertia, what the wheel does not drive stays the browser\'s', () => {
         test('a menu link to a Section lands it below the bar', async ({ page }) => {
           await open(page);
           await navLink(page, 'Pricing').click();
-          const section = page.locator('#pricing');
-          let last = Number.NaN;
-          await expect.poll(async () => {
-            const top = (await section.boundingBox())!.y;
-            const still = Math.abs(top - last) < 0.5;
-            last = top;
-            return still;
-          }, { timeout: 8000, intervals: [150] }).toBe(true);
-          const header = await page.locator('[data-fl-nav]').first().boundingBox();
-          const bar = Math.max(0, header ? header.y + header.height : 0);
-          const top = (await section.boundingBox())!.y;
-          expect(top, 'not under the bar').toBeGreaterThanOrEqual(bar - 1);
-          expect(top - bar, 'just below it').toBeLessThan(90);
+          await belowTheBar(page, 'pricing');
         });
 
         test('a key ends a glide, and End and PageDown scroll as they do without one', async ({ page }) => {
@@ -725,7 +902,7 @@ for (const [index, picks] of SETS.entries()) {
         });
       });
 
-      test('reduced motion: every element in its final place, nothing of the system moving, and the wheel the browser\'s', async ({ page }) => {
+      test('reduced motion: every element in its final place, nothing of the system moving, the wheel the browser\'s, and a link to a Section there at once', async ({ page }) => {
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await open(page);
         expect((await style(page.locator('html'), '--fl-sys-pace')).trim()).toBe('');
@@ -746,7 +923,40 @@ for (const [index, picks] of SETS.entries()) {
         const system = (p: Played): boolean => p.name.startsWith('fl-sys') || (p.pseudo === '::after' && p.classes.includes('fl-role-nav-link')) || (/fl-role-(media|block|headline)|fl-sys-/.test(p.classes) && ['opacity', 'transform', 'clip-path'].includes(p.name));
         expect((await played(page)).filter(system), 'nothing of the system played').toEqual([]);
         expect(await page.evaluate(() => document.getAnimations().filter((a) => (a as CSSAnimation).animationName?.startsWith('fl-sys')).length)).toBe(0);
+        await scrollTo(page, 0);
+        landsAtOnce(await follow(page, navLink(page, 'Pricing')));
+        await belowTheBar(page, 'pricing');
       });
     }
   });
 }
+
+// The Brand's two switches off, and a long stagger: set 3's picks, its rail with a pace in force, the rail's scrollbar
+// and the link glide switched off, and a stagger step of 300 ms under a span of 200 ms, which every picture after the
+// row's first index reaches.
+test.describe('values: railScrollbar 0, linkGlide 0, a 300 ms stagger capped at 200 ms', () => {
+  const picks: Picks = { ...SETS[2], scrollPace: 'smooth' };
+  test.beforeAll(() => {
+    load(saved, picks, 'values', { values: { railScrollbar: 0, linkGlide: 0 }, timing: { stagger: 300, staggerSpan: 200 } });
+  });
+
+  test('the rail draws the progress and leaves the scrollbar and the pointer to the page', async ({ page }) => {
+    await open(page);
+    await railScrollbar(page, page.locator('.fl-sys-progress'), false);
+  });
+
+  test('a link to a Section lands there at once, though a pace is in force', async ({ page }) => {
+    await open(page);
+    expect(Number.parseFloat(await style(page.locator('html'), '--fl-sys-pace')), 'a pace in force').toBeGreaterThan(0);
+    landsAtOnce(await follow(page, navLink(page, 'Pricing')));
+    await belowTheBar(page, 'pricing');
+  });
+
+  test('the row\'s last picture waits the 200 ms span, not its 300 ms steps', async ({ page }) => {
+    await open(page);
+    await page.locator('#features .fl-role-media').first().scrollIntoViewIfNeeded();
+    const last = (await staggered(page)).at(-1)!;
+    expect(last.index * 300, 'its steps go past the span').toBeGreaterThan(200);
+    expect(last.delay, 'the span holds it back').toBeCloseTo(200, 0);
+  });
+});
