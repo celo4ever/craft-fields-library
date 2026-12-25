@@ -163,8 +163,8 @@ describe('the demos', () => {
   it('releases the three figures with the hero\'s picture, one after another by their index', () => {
     choose({ scrollReveal: 'rise' });
     camera.play('frame');
-    const figures = Array.from(document.querySelectorAll<HTMLElement>('[data-part="stats"] > .fl-role-block'));
-    expect(figures.map((el) => [el.style.getPropertyValue('--fl-motion-index'), el.hasAttribute('data-fl-in-view')])).toEqual([['0', false], ['1', false], ['2', false]]);
+    const figures = Array.from(document.querySelectorAll<HTMLElement>('[data-mock-frame], [data-part="stats"] > .fl-role-block'));
+    expect(figures.map((el) => [el.style.getPropertyValue('--fl-motion-index'), el.hasAttribute('data-fl-in-view')])).toEqual([['0', false], ['1', false], ['2', false], ['3', false]]);
     vi.advanceTimersByTime(60);
     expect(figures.every((el) => el.hasAttribute('data-fl-in-view'))).toBe(true);
   });

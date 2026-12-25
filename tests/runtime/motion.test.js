@@ -111,23 +111,22 @@ describe('a motion played When in view (HOOKS.md §19)', () => {
     expect([index(one), index(two)]).toEqual(['0', '1']);
   });
 
-  it('counts the cards and pictures the Brand\'s reveal brings into view together, as staggered items', () => {
+  it('counts the pictures and blocks the Brand\'s reveal brings into view together across the page, one in each card', () => {
     mount(`
-      <div><article class="fl-role-block" data-fl-motion>Design</article><article class="fl-role-block" data-fl-motion>Import</article>
-        <article class="fl-role-block" data-fl-motion>Refine</article></div>
-      <figure><img class="fl-role-media" data-fl-motion alt=""></figure>
+      <ul><li><img class="fl-role-media" data-fl-motion alt=""></li><li><img class="fl-role-media" data-fl-motion alt=""></li>
+        <li><img class="fl-role-media" data-fl-motion alt=""></li></ul>
+      <div><article class="fl-role-block" data-fl-motion>Design</article><article class="fl-role-block" data-fl-motion>Import</article></div>
+      <ol><li class="fl-motion-stagger-1" data-fl-motion>One</li><li class="fl-motion-stagger-1" data-fl-motion>Two</li></ol>
       <p class="fl-role-item" data-fl-motion>Hover only</p>`);
     init();
-    const [design, imp, refine] = document.querySelectorAll('article');
-    const picture = $('img');
+    const parts = [...document.querySelectorAll('img, article')];
+    const listed = [...document.querySelectorAll('ol > li')];
     const item = $('p');
     const index = (/** @type {Element} */ el) => /** @type {HTMLElement} */ (el).style.getPropertyValue('--fl-motion-index');
 
-    observers.at(-1)?.([
-      { target: design, isIntersecting: true }, { target: imp, isIntersecting: true }, { target: refine, isIntersecting: true },
-      { target: picture, isIntersecting: true }, { target: item, isIntersecting: true },
-    ]);
-    expect([index(design), index(imp), index(refine), index(picture)]).toEqual(['0', '1', '2', '0']);
+    observers.at(-1)?.([...parts, ...listed, item].map((target) => ({ target, isIntersecting: true })));
+    expect(parts.map(index)).toEqual(['0', '1', '2', '3', '4']);
+    expect(listed.map(index)).toEqual(['0', '1']);
     expect(index(item)).toBe('');
   });
 });

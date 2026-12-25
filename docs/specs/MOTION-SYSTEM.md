@@ -144,8 +144,8 @@ paint and its LCP is measured (§10) — and drops `media` and `block`, so the f
 - `headline` with `titleEntrance` `chars` or `words`: `fl.inline($html, c, node)` splits the text (§6); with any
   entrance, outside the first block, `fl.attrs()` writes `data-fl-motion` (§5).
 - `media` or `block` with `scrollReveal` other than `none`/Auto: `fl.attrs()` writes `data-fl-motion` (the When in view
-  hook, HOOKS.md §19), so `motion.js` marks it `data-fl-in-view` and writes its index among the parts entering with it
-  (`--fl-motion-index`); `scrub` writes no hook (a view timeline drives it).
+  hook, HOOKS.md §19), so `motion.js` marks it `data-fl-in-view` and writes its index among the parts entering with it,
+  in the page's order (`--fl-motion-index`); `scrub` writes no hook (a view timeline drives it).
 - `nav-link` with `navHover` `roll`: `fl.attrs()` adds `fx-text-swap`, the marker for which `fx.js` already builds its
   two text layers (HOOKS.md's text-swap); the system's CSS styles them, not the hover effect's classes.
 - A menu link to the page being viewed takes `aria-current="page"` from the runtime (§7.4), for `dot`, `underline`,

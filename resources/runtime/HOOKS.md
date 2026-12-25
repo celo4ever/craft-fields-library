@@ -693,8 +693,9 @@ hook, nor does one played **With the scroll**, which the scroll drives in CSS al
 - **`--fl-motion-index`**, inline, on a staggered item as it comes into view: one its preset's Stagger gives a
   `fl-motion-stagger-*` class, or one that enters with the Brand's Reveal on scroll (`fl-role-media`, `fl-role-block`;
   plugin `docs/specs/MOTION-SYSTEM.md`), whose rules step by the item's Stagger, else the Brand's `--fl-stagger`. Its
-  value is its place among the items of its list the same observer report finds entering with it, from 0, so a list
-  scrolled to partway starts at its first visible item and the items past the Brand's stagger span start together
+  value is its place, from 0, among those the same observer report finds entering with it, in the page's order: for a
+  preset's Stagger, the items of its list; for the Brand's reveal, every such part, as a row of cards holds one
+  picture in each card. A list scrolled to partway starts at its first visible item and the items past the Brand's stagger span start together
   (`min(index × step, --fl-stagger-span)`). It is the one custom property the runtime writes for a motion; the
   stylesheet's place in the whole list (`:nth-child`) stays for a motion played on load and for a page without the
   runtime.

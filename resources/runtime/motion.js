@@ -2,16 +2,18 @@
 // held at its first keyframe (resources/css/motion.css) until it first scrolls into view, when it carries
 // data-fl-in-view and plays. The page carries data-fl-motion-ready once the runtime runs, so a page without it plays every
 // motion on load; one the stylesheet started before the runtime ran, out of view, is taken back to its first keyframe. A
-// staggered item (its preset's Stagger), or one that enters with the Brand's Reveal on scroll (its part Picture or
-// Block), takes its place among the items of its list that come into view with it (--fl-motion-index), so the first of
-// them starts at once wherever the list was scrolled to; the stylesheet's place in the whole list stays for a page
-// without the runtime. It writes nothing else.
+// staggered item (its preset's Stagger) takes its place among the items of its list that come into view with it
+// (--fl-motion-index), and one that enters with the Brand's Reveal on scroll (its part Picture or Block) among every
+// such part that comes into view with it, in the page's order, as a row of cards holds one picture in each card; so the
+// first of them starts at once wherever the page was scrolled to. The stylesheet's place in the whole list stays for a
+// page without the runtime. It writes nothing else.
 import { docOf, docState, queryAll } from './dom.js';
 
 const MOTION = '[data-fl-motion]';
 const IN_VIEW = 'data-fl-in-view';
 const READY = 'data-fl-motion-ready';
-const STAGGERED = '[class*="fl-motion-stagger-"], .fl-role-media, .fl-role-block';
+const LISTED = '[class*="fl-motion-stagger-"]';
+const STAGGERED = `${LISTED}, .fl-role-media, .fl-role-block`;
 const INDEX = '--fl-motion-index';
 
 /**
@@ -24,9 +26,10 @@ const INDEX = '--fl-motion-index';
 /**
  * @pre doc is a document.
  * @post Returns doc's motion state, created once with an observer that marks each element it sees enter the viewport
- *       (a sixth of it showing, above the viewport's lowest tenth) in view and stops watching it, a staggered one (its
- *       Stagger, or the Brand's reveal part) with its index among its list's items entering in the same report, and rewinds the CSS animations of one its first
- *       report finds out of view; null as the observer where the browser has no IntersectionObserver.
+ *       (a sixth of it showing, above the viewport's lowest tenth) in view and stops watching it, a staggered one with
+ *       its index among those entering in the same report (an item its Stagger staggers among its list's, a part of the
+ *       Brand's reveal among every such part), and rewinds the CSS animations of one its first report finds out of view;
+ *       null as the observer where the browser has no IntersectionObserver.
  * @param {Document} doc
  * @returns {MotionState}
  */
@@ -39,16 +42,17 @@ function stateOf(doc) {
     const reported = new WeakSet();
     if (win !== null && typeof win.IntersectionObserver === 'function') {
       observer = new win.IntersectionObserver((entries) => {
-        // The staggered items of each list that come into view together, counted in the order they were watched: the
-        // page's.
-        /** @type {Map<Element | null, number>} */
+        // The staggered items that come into view together, counted in the order they were watched: the page's. A
+        // preset's Stagger counts its list's items; the Brand's reveal counts its parts across the page, whose repeated
+        // ones sit one in each card.
+        /** @type {Map<Element | Document | null, number>} */
         const batch = new Map();
         for (const entry of entries) {
           const first = !reported.has(entry.target);
           reported.add(entry.target);
           if (entry.isIntersecting) {
             if (entry.target.matches(STAGGERED)) {
-              const list = entry.target.parentElement;
+              const list = entry.target.matches(LISTED) ? entry.target.parentElement : doc;
               const index = batch.get(list) ?? 0;
               batch.set(list, index + 1);
               /** @type {HTMLElement} */ (entry.target).style.setProperty(INDEX, String(index));
