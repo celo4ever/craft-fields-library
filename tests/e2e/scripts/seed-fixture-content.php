@@ -16,9 +16,9 @@
 // - a Carousel at a Section's end, /fixture-carousel-sections: the shipped Standard as the last block of a default
 //   Section, another Section after it (S-carousel-controls);
 // - a Table of contents on its Bar preset in a Section on Sticky bar, over anchored Sections, /fixture-toc (S-toc);
-// - the Brand's motion system, /fixture-motion-system: a Hero first, then anchored Sections holding a Features block
-//   with pictures and long text down to a word for find in the page, two of which the menu links to
-//   (S-write-motion-system);
+// - the Brand's motion system, /fixture-motion-system: a Hero first, with a link, then anchored Sections holding a
+//   Features block with pictures and long text down to a word for find in the page, two of which the menu links to, and
+//   last a CTA whose button shows its arrow (S-write-motion-system);
 // - motions, /fixture-motions: a Features block below the fold on a fixture preset whose title fades in on load and
 //   whose items rise as they scroll into view, 100 ms apart, an item's title wiggling on its hover; then one whose items
 //   and their titles change colour on the item's hover with the transition «Only what changes» (S-motion);
@@ -578,10 +578,13 @@ echo "fixtureToc entry saved.\n";
 
 // === /fixture-motion-system: the Brand's motion system (docs/specs/MOTION-SYSTEM.md, S-write-motion-system), on shipped
 // presets only, so the parts its nodes play are the ones the library ships. A Hero on Split first, whose title is the
-// headline and whose picture the first block never holds back; then three anchored Sections the menu links to: Features,
-// whose Features block on Illustrated cards gives its items, pictures and heading the list, picture and block parts,
-// and Pricing and Questions, long enough to scroll more than four of the suite's viewports, the last ending on a word no
-// other text of the page holds, for find in the page ===
+// headline and whose picture the first block never holds back, and whose one link its Link style dresses; then three
+// anchored Sections the menu links to: Features, whose Features block on Illustrated cards gives its items, pictures and
+// heading the list, picture and block parts, and Pricing and Questions, long enough to scroll more than four of the
+// suite's viewports, the last ending on a word no other text of the page holds, for find in the page; last a CTA on a
+// fixture copy of Text left whose button a fixture Button style dresses: the shipped Primary with its arrow shown, since
+// every shipped Button style hides its icon and the Brand's Arrow nudge moves that icon, and its label a light grey,
+// since Primary's white is the Brand's paper, which Fill and Invert turn a label to ===
 $systemPage = $fixturePage('fixtureMotionSystem', 'Fixture: Motion system', 'fixture-motion-system', '_fixture/library.twig', 'Motion system');
 $systemText = '<p>' . implode('</p><p>', array_fill(0, 8, 'A site-wide choice on the Brand page decides how this page moves: its headline, its menu, its pictures and how far it has been read.')) . '</p>';
 $systemItems = [];
@@ -596,23 +599,58 @@ $systemSection = static fn (string $anchor, string $heading, string $text): arra
     'fl_section_titles' => ['fields' => ['fl_title_field' => $inline($heading), 'fl_description_field' => ['fields' => ['fl_simple_rich_text' => $text]]]],
 ]];
 $systemFeatures = $systemSection('features', 'Features', $systemText);
+$systemPreset = static function (string $component, string $from, string $handle, string $name, callable $change) use ($presets): string {
+    $existing = $presets->getByHandle($component, $handle);
+    if ($existing !== null) {
+        return $existing->uid;
+    }
+    $base = $presets->getByHandle($component, $from);
+    $saved = $presets->save(new Preset('', $component, $base->variant, $handle, $name, 95, $change($base->settings)));
+    if (!$saved->ok) {
+        echo "ERROR saving the preset {$handle}: " . json_encode($saved->errors) . "\n";
+        exit(1);
+    }
+
+    return $saved->preset->uid;
+};
+$arrowButton = $systemPreset('button-style', 'primary', 'fixture-motion-arrow', 'Fixture: Motion arrow', static function (array $settings): array {
+    unset($settings['nodes']['icon']['style']['visibility']);
+    $settings['nodes']['button']['style']['textColor'] = 'neutral-200';
+
+    return $settings;
+});
+$systemCta = $systemPreset('cta', 'text-left', 'fixture-motion-cta', 'Fixture: Motion CTA', static function (array $settings) use ($arrowButton): array {
+    $settings['nodes']['button']['ref'] = $arrowButton;
+
+    return $settings;
+});
+$systemLink = static fn (string $label): array => ['sortOrder' => ['link'], 'entries' => ['link' => ['type' => 'fl_entry_normalLink', 'enabled' => true, 'fields' => [
+    'fl_link' => ['type' => 'url', 'value' => '/fixture-contact', 'label' => $label],
+]]]];
 $systemFeatures['fields']['fl_modules_engine'] = ['sortOrder' => ['module'], 'entries' => ['module' => ['type' => 'fl_features_module', 'enabled' => true, 'fields' => [
     'fl_feature_style' => $presets->getByHandle('feature', 'illustrated-cards')->uid,
     'fl_section_titles' => ['fields' => ['fl_title_field' => $inline('Three steps to a moving site')]],
     'fl_features' => ['sortOrder' => array_keys($systemItems), 'entries' => $systemItems],
 ]]]];
-$systemPage->setFieldValue('fl_sections_engine', ['sortOrder' => ['hero', 'features', 'pricing', 'faq'], 'entries' => [
+$systemPage->setFieldValue('fl_sections_engine', ['sortOrder' => ['hero', 'features', 'pricing', 'faq', 'cta'], 'entries' => [
     'hero' => ['type' => 'fl_section_module', 'enabled' => true, 'fields' => [
         'fl_section_dropdown' => $sectionPreset,
         'fl_modules_engine' => ['sortOrder' => ['module'], 'entries' => ['module' => ['type' => 'fl_hero_module', 'enabled' => true, 'fields' => [
             'fl_hero_dropdown' => $presets->getByHandle('hero', 'split')->uid,
-            'fl_titles' => ['fields' => ['fl_title_field' => $inline('Motion that follows the Brand')]],
+            'fl_titles' => ['fields' => ['fl_title_field' => $inline('Motion that follows the Brand'), 'fl_link_collection' => $systemLink('Read the guide')]],
             'fl_image_video' => [$images[0]->id],
         ]]]],
     ]],
     'features' => $systemFeatures,
     'pricing' => $systemSection('pricing', 'Pricing', str_repeat($systemText, 2)),
     'faq' => $systemSection('faq', 'Questions', str_repeat($systemText, 2) . '<p>The last answer ends on a word for find in the page: periwinkle.</p>'),
+    'cta' => ['type' => 'fl_section_module', 'enabled' => true, 'fields' => [
+        'fl_section_dropdown' => $sectionPreset,
+        'fl_modules_engine' => ['sortOrder' => ['module'], 'entries' => ['module' => ['type' => 'fl_cta_module', 'enabled' => true, 'fields' => [
+            'fl_cta_dropdown' => $systemCta,
+            'fl_cta_content' => ['fields' => ['fl_title_field' => $inline('Ready when you are'), 'fl_link_collection' => $systemLink('Get started')]],
+        ]]]],
+    ]],
 ]]);
 if (!Craft::$app->getElements()->saveElement($systemPage)) {
     echo 'ERROR saving the fixtureMotionSystem entry: ' . json_encode($systemPage->getErrors()) . "\n";

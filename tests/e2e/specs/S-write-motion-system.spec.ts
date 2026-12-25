@@ -4,19 +4,21 @@ import { expect, test, type Locator, type Page } from '../test';
 import { siteRoot } from '../site';
 import { watchConsole } from '../console-errors';
 
-// The Brand's motion system (docs/specs/MOTION-SYSTEM.md §5–§7, resources/runtime/HOOKS.md §19, §25–§27) on the fixture
-// site's /fixture-motion-system: a Hero first, then the Sections features, pricing and faq, which the header's menu links
-// to (as does its link to /fixture-contact, the page a link to the page being viewed is checked on). With every choice
-// on Auto nothing of the system is drawn; then six pick sets, which together hold every option of
-// the eight choices (read from tests/fixtures/brand/motion-system-css.json, which MotionSystemTest writes from the code),
+// The Brand's motion system (docs/specs/MOTION-SYSTEM.md §4–§7, resources/runtime/HOOKS.md §19, §25–§27) on the fixture
+// site's /fixture-motion-system: a Hero first, with a link its Link style dresses, then the Sections features, pricing and
+// faq, which the header's menu links to (as does its link to /fixture-contact, the page a link to the page being viewed is
+// checked on), and last a CTA whose button a Button style dresses, its arrow shown. With every choice on Auto nothing of
+// the system is drawn; then six pick sets, which together hold every option of
+// the nine choices (read from tests/fixtures/brand/motion-system-css.json, which MotionSystemTest writes from the code),
 // each render and play: what moves is a transition or an animation the system started, at the rhythm's duration, and
 // ends in place. Each set also follows a link to a Section, at the pace's glide or in the browser's smooth scroll, and the
 // row of pictures its reveal brings in together, one after another; the rail stands in for the browser's scrollbar. One
 // set also follows the current menu link, the wheel's glide and its limits, the focus a link to a Section leaves, and
-// reduced motion. Then one Brand switches the rail's scrollbar and the link glide off and caps a long stagger.
+// reduced motion. Then one Brand switches the rail's scrollbar and the link glide off and caps a long stagger, and last
+// the link's and the button's styles take a hover of their own, None, which the Brand's choices leave alone.
 // WRITES: it saves the Brand to a file, then for each set loads the saved Brand with that set's choices and builds the
 // CSS, and at the end loads the saved Brand back and builds again, which rewrites Project Config and _fl-brand.css as
-// they were. Run it between `db.sh snapshot` and `restore`. Not serial, so one failing check leaves the others to run:
+// they were; the last describe imports the two styles with None and then as they were. Run it between `db.sh snapshot` and `restore`. Not serial, so one failing check leaves the others to run:
 // a failure ends the worker, whose afterAll loads the saved Brand back, and the next one saves it and loads its set
 // again.
 test.describe.configure({ timeout: 180_000 });
@@ -26,7 +28,15 @@ const WORK = 'storage/fields-library/motion-system';
 const BRAND_CSS = 'src/css/_fl-brand.css';
 const PHRASE = 'Motion that follows the Brand';
 const WORD = 'periwinkle';
-const CHOICES = ['rhythm', 'navHover', 'titleEntrance', 'scrollIndicator', 'scrollPace', 'listHover', 'scrollReveal', 'viewTransition'] as const;
+const CHOICES = ['rhythm', 'navHover', 'buttonHover', 'titleEntrance', 'scrollIndicator', 'scrollPace', 'listHover', 'scrollReveal', 'viewTransition'] as const;
+// The Hero's link, on the shipped Link style the Hero Split's button node names, and the CTA's button, on the fixture's
+// copy of Primary with its arrow shown (seed-fixture-content.php).
+const LINK = 'Read the guide';
+const BUTTON = 'Get started';
+const LINK_STYLE: { uid: string; settings: { nodes: { link: { style: { textDecoration?: string } } } } } = JSON.parse(
+  readFileSync(new URL('../../../src/components/link-style/presets/primary.json', import.meta.url), 'utf8'),
+);
+const ARROW_STYLE = 'fixture-motion-arrow';
 type Choice = (typeof CHOICES)[number];
 type Picks = Record<Choice, string>;
 
@@ -57,12 +67,12 @@ const unclipped = (clip: string): boolean => clip === 'none' || /^inset\(0(px|%)
 const ran = (entries: Played[], duration: string): boolean => entries.some((p) => p.duration.split(', ').includes(duration));
 
 const SETS: Picks[] = [
-  { rhythm: 'soft', navHover: 'underline', titleEntrance: 'chars', scrollIndicator: 'hairline', scrollPace: 'inertia', listHover: 'dim', scrollReveal: 'zoom', viewTransition: 'fade' },
-  { rhythm: 'quiet', navHover: 'centerline', titleEntrance: 'words', scrollIndicator: 'bar', scrollPace: 'smooth', listHover: 'tint', scrollReveal: 'rise', viewTransition: 'slide' },
-  { rhythm: 'lively', navHover: 'dot', titleEntrance: 'rise', scrollIndicator: 'rail', scrollPace: 'instant', listHover: 'slide', scrollReveal: 'fade', viewTransition: 'curtain' },
-  { rhythm: 'crisp', navHover: 'invert', titleEntrance: 'clip', scrollIndicator: 'percent', scrollPace: 'inertia', listHover: 'none', scrollReveal: 'scrub', viewTransition: 'instant' },
-  { rhythm: 'soft', navHover: 'opacity', titleEntrance: 'fade', scrollIndicator: 'none', scrollPace: 'smooth', listHover: 'dim', scrollReveal: 'none', viewTransition: 'fade' },
-  { rhythm: 'quiet', navHover: 'roll', titleEntrance: 'chars', scrollIndicator: 'bar', scrollPace: 'instant', listHover: 'tint', scrollReveal: 'zoom', viewTransition: 'slide' },
+  { rhythm: 'soft', navHover: 'underline', buttonHover: 'lift', titleEntrance: 'chars', scrollIndicator: 'hairline', scrollPace: 'inertia', listHover: 'dim', scrollReveal: 'zoom', viewTransition: 'fade' },
+  { rhythm: 'quiet', navHover: 'centerline', buttonHover: 'fill', titleEntrance: 'words', scrollIndicator: 'bar', scrollPace: 'smooth', listHover: 'tint', scrollReveal: 'rise', viewTransition: 'slide' },
+  { rhythm: 'lively', navHover: 'dot', buttonHover: 'arrow', titleEntrance: 'rise', scrollIndicator: 'rail', scrollPace: 'instant', listHover: 'slide', scrollReveal: 'fade', viewTransition: 'curtain' },
+  { rhythm: 'crisp', navHover: 'invert', buttonHover: 'invert', titleEntrance: 'clip', scrollIndicator: 'percent', scrollPace: 'inertia', listHover: 'none', scrollReveal: 'scrub', viewTransition: 'instant' },
+  { rhythm: 'soft', navHover: 'opacity', buttonHover: 'lift', titleEntrance: 'fade', scrollIndicator: 'none', scrollPace: 'smooth', listHover: 'dim', scrollReveal: 'none', viewTransition: 'fade' },
+  { rhythm: 'quiet', navHover: 'roll', buttonHover: 'roll', titleEntrance: 'chars', scrollIndicator: 'bar', scrollPace: 'instant', listHover: 'tint', scrollReveal: 'zoom', viewTransition: 'slide' },
 ];
 // The menu links whose Brand rule draws the current one (§7.4).
 const DRAWS_CURRENT = ['underline', 'centerline', 'dot', 'invert'];
@@ -168,6 +178,11 @@ async function open(page: Page, width = 1600): Promise<void> {
   await page.goto(PAGE);
   await page.waitForFunction(() => document.documentElement.hasAttribute('data-fl-motion-ready'));
 }
+
+/** @post Returns the Hero's link, which its Link style dresses. */
+const heroLink = (page: Page): Locator => page.getByRole('link', { name: LINK, exact: true });
+/** @post Returns the CTA's button, which its Button style dresses. */
+const ctaButton = (page: Page): Locator => page.getByRole('link', { name: BUTTON, exact: true });
 
 /** @post Returns the header's desktop menu link labelled label. */
 function navLink(page: Page, label: string): Locator {
@@ -435,6 +450,9 @@ test.describe('every choice on Auto, the saved Brand', () => {
     await expect(page.locator('.fl-sys-progress')).toHaveCount(0);
     await expect(page.locator('[data-fl-current]')).toHaveCount(0);
     await expect(page.locator('.fl-sys-split')).toHaveCount(0);
+    // The parts a style gives are written on Auto too, as every part is: the class is there, its rule is not.
+    await expect(heroLink(page)).toHaveClass(/\bfl-role-link\b/);
+    await expect(ctaButton(page)).toHaveClass(/\bfl-role-button\b/);
     expect(ddev(['exec', 'cat', BRAND_CSS])).not.toContain('fl-role-');
   });
 });
@@ -553,6 +571,151 @@ for (const [index, picks] of SETS.entries()) {
         }
         default:
           throw new Error(`no check for navHover ${picks.navHover}`);
+      }
+    });
+
+    // A link outside the menu that a Link style dresses plays the menu's choice (§4): the Hero's.
+    test(`navHover ${picks.navHover}: a link a Link style dresses follows it too`, async ({ page }) => {
+      await open(page);
+      await rest(page);
+      const link = heroLink(page);
+      await expect(link).toHaveClass(/\bfl-role-link\b/);
+      await expect(link).not.toHaveClass(/\bfl-role-nav-link\b/);
+      switch (picks.navHover) {
+        case 'underline':
+        case 'centerline':
+        case 'dot': {
+          expect(await scale(link, '::after')).toEqual(picks.navHover === 'dot' ? [0, 0] : [0, 1]);
+          if (picks.navHover !== 'dot') {
+            // The style's own underline marks the link out of the text at rest, and gives way to the line under the pointer.
+            expect(await style(link, 'text-decoration-line'), 'its style\'s underline at rest').toBe(LINK_STYLE.settings.nodes.link.style.textDecoration === 'always' ? 'underline' : 'none');
+          }
+          await link.hover();
+          await expect.poll(() => scale(link, '::after')).toEqual([1, 1]);
+          if (picks.navHover !== 'dot') expect(await style(link, 'text-decoration-line'), 'the line in place of its underline').toBe('none');
+          expect(ran((await played(page)).filter((p) => p.pseudo === '::after' && p.name === 'transform' && p.label === LINK), seconds(navMs)), 'the line transitioned at the rhythm').toBe(true);
+          break;
+        }
+        case 'invert': {
+          // The block's padding is the menu's: a dressed link keeps its own box, in line with its text, and inverts.
+          const invertMs = ms(timing, 'invert');
+          const ink = await colour(link, '--fl-sys-ink', 'background-color');
+          const paper = await colour(link, '--fl-sys-paper', 'color');
+          const box = await style(link, 'padding');
+          expect(box, 'not the menu\'s block padding').not.toBe(variable(timing, 'block-padding'));
+          await link.hover();
+          await page.waitForTimeout(invertMs + 100);
+          expect(await style(link, 'background-color'), 'the ink block').toBe(ink);
+          expect(await style(link, 'color'), 'its text the paper').toBe(paper);
+          expect(await style(link, 'padding'), 'its box unchanged under the pointer').toBe(box);
+          expect(each(await played(page), [LINK], 'background-color', seconds(invertMs)), 'the block eased in at the rhythm').toEqual([]);
+          break;
+        }
+        case 'opacity': {
+          // Alone, outside a menu, the link dims itself.
+          await link.hover();
+          await expect.poll(async () => Number.parseFloat(await style(link, 'opacity'))).toBeCloseTo(Number.parseFloat(variable(timing, 'dim')), 2);
+          expect(each(await played(page), [LINK], 'opacity', seconds(navMs)), 'it dimmed at the rhythm').toEqual([]);
+          break;
+        }
+        case 'roll': {
+          await expect(link).toHaveClass(/\bfx-text-swap\b/);
+          const out = link.locator(':scope > [data-fl-fx-layer="out"]');
+          const into = link.locator(':scope > [data-fl-fx-layer="in"]');
+          await expect(out).toHaveText(LINK);
+          await expect(into).toHaveText(LINK);
+          await link.hover();
+          await expect.poll(async () => (await shift(into))[1]).toBeCloseTo(0, 1);
+          await expect.poll(async () => (await shift(out))[1]).toBeLessThan(0);
+          expect(ran((await played(page)).filter((p) => p.name === 'transform' && p.layer !== '' && p.label === LINK), seconds(navMs)), 'both layers rolled at the rhythm').toBe(true);
+          break;
+        }
+        default:
+          throw new Error(`no check for navHover ${picks.navHover}`);
+      }
+    });
+
+    // A button a Button style dresses plays the Brand's Button hover (§5): the CTA's, whose style shows its arrow.
+    test(`buttonHover ${picks.buttonHover}: a button a Button style dresses answers the pointer as the choice draws it, and plays`, async ({ page }) => {
+      await open(page);
+      await rest(page);
+      const button = ctaButton(page);
+      await expect(button).toHaveClass(/\bfl-role-button\b/);
+      await button.scrollIntoViewIfNeeded();
+      const ink = await colour(button, '--fl-sys-ink', 'background-color');
+      const paper = await colour(button, '--fl-sys-paper', 'color');
+      switch (picks.buttonHover) {
+        case 'lift': {
+          const lift = Number.parseFloat(variable(timing, 'lift'));
+          expect((await style(button, 'transition-property')).split(', '), 'its focus band shows at once').not.toContain('box-shadow');
+          expect((await shift(button))[1]).toBe(0);
+          await button.hover();
+          await expect.poll(async () => (await shift(button))[1]).toBeCloseTo(-lift, 1);
+          expect(each(await played(page), [BUTTON], 'transform', seconds(navMs)), 'it lifted at the rhythm').toEqual([]);
+          // The keyboard's focus lifts it as the pointer does (H-focus's focus with its ring, which WebKit's Tab skips links for).
+          await rest(page);
+          await expect.poll(async () => (await shift(button))[1]).toBe(0);
+          expect(await button.evaluate((el) => { (el as HTMLElement).focus({ focusVisible: true } as FocusOptions); return el.matches(':focus-visible'); }), 'focused with its ring').toBe(true);
+          await expect.poll(async () => (await shift(button))[1], { message: 'lifted on its focus ring' }).toBeCloseTo(-lift, 1);
+          break;
+        }
+        case 'fill': {
+          expect((await style(button, 'transition-property')).split(', '), 'its focus band shows at once').not.toContain('box-shadow');
+          expect(await scale(button, '::before')).toEqual([0, 1]);
+          await button.hover();
+          await expect.poll(() => scale(button, '::before')).toEqual([1, 1]);
+          expect(await style(button, 'background-color', '::before'), 'the fill is the ink').toBe(ink);
+          await expect.poll(() => style(button, 'color'), { message: 'the label turns to the paper' }).toBe(paper);
+          expect(ran((await played(page)).filter((p) => p.pseudo === '::before' && p.name === 'transform' && p.label === BUTTON), seconds(navMs)), 'the fill swept in at the rhythm').toBe(true);
+          break;
+        }
+        case 'invert': {
+          const invertMs = ms(timing, 'invert');
+          expect(await style(button, 'color'), 'the fixture\'s label is not the paper at rest').not.toBe(paper);
+          await button.hover();
+          await page.waitForTimeout(invertMs + 100);
+          expect(await style(button, 'background-color'), 'the ink').toBe(ink);
+          expect(await style(button, 'border-top-color'), 'its border the ink').toBe(ink);
+          expect(await style(button, 'color'), 'its label the paper').toBe(paper);
+          const runs = await played(page);
+          expect(each(runs, [BUTTON], 'background-color', seconds(invertMs)), 'the ink eased in at the rhythm').toEqual([]);
+          expect(each(runs, [BUTTON], 'color', seconds(invertMs)), 'the label eased at the rhythm').toEqual([]);
+          // Its press (the style's scale) keeps the hover's ease and time.
+          const properties = (await style(button, 'transition-property')).split(', ');
+          const durations = (await style(button, 'transition-duration')).split(', ');
+          const at = properties.indexOf('scale');
+          expect(at, 'the press transitions').toBeGreaterThanOrEqual(0);
+          expect(toMs(durations[at % durations.length]), 'at the rhythm\'s hover time').toBe(navMs);
+          break;
+        }
+        case 'roll': {
+          await expect(button).toHaveClass(/\bfx-text-swap\b/);
+          const out = button.locator(':scope > [data-fl-fx-layer="out"]');
+          const into = button.locator(':scope > [data-fl-fx-layer="in"]');
+          await expect(out).toHaveText(BUTTON);
+          await expect(into).toHaveText(BUTTON);
+          // The copy waits a layer's height below; as the pointer enters, fx.js sets the travel to the button's height,
+          // and the label rises that far.
+          expect((await shift(into))[1], 'the copy waits below').toBeCloseTo((await into.boundingBox())!.height, 0);
+          await button.hover();
+          const height = await button.evaluate((el) => (el as HTMLElement).offsetHeight);
+          await expect.poll(async () => (await style(button, '--fl-fx-travel')).trim(), { message: 'the travel is the button\'s height' }).toBe(`${height}px`);
+          await expect.poll(async () => (await shift(into))[1]).toBeCloseTo(0, 1);
+          await expect.poll(async () => (await shift(out))[1], { message: 'the label rises its travel' }).toBeCloseTo(-height, 0);
+          expect(ran((await played(page)).filter((p) => p.name === 'transform' && p.layer !== '' && p.label === BUTTON), seconds(navMs)), 'both layers rolled at the rhythm').toBe(true);
+          break;
+        }
+        case 'arrow': {
+          const arrow = button.locator('svg');
+          await expect(arrow, 'the style shows its arrow').toBeVisible();
+          expect((await shift(arrow))[0]).toBe(0);
+          await button.hover();
+          await expect.poll(async () => (await shift(arrow))[0]).toBeCloseTo(Number.parseFloat(variable(timing, 'arrow')), 1);
+          expect(ran((await played(page)).filter((p) => p.name === 'transform' && p.label === BUTTON && !p.classes.includes('fl-role-button')), seconds(navMs)), 'the arrow moved at the rhythm').toBe(true);
+          break;
+        }
+        default:
+          throw new Error(`no check for buttonHover ${picks.buttonHover}`);
       }
     });
 
@@ -917,10 +1080,16 @@ for (const [index, picks] of SETS.entries()) {
         await link.hover();
         await expect.poll(() => scale(link, '::after')).toEqual([1, 1]);
         expect(await style(link, 'transition-duration', '::after')).toBe('0s');
+        // A dressed link's line and a dressed button's lift are there at once.
+        await heroLink(page).hover();
+        await expect.poll(() => scale(heroLink(page), '::after')).toEqual([1, 1]);
+        const button = ctaButton(page);
+        await button.hover();
+        await expect.poll(async () => (await shift(button))[1]).toBeCloseTo(-Number.parseFloat(variable(timing, 'lift')), 1);
         await page.mouse.move(800, 600);
         const { prevented } = await wheel(page, 600);
         expect(prevented).toBe(false);
-        const system = (p: Played): boolean => p.name.startsWith('fl-sys') || (p.pseudo === '::after' && p.classes.includes('fl-role-nav-link')) || (/fl-role-(media|block|headline)|fl-sys-/.test(p.classes) && ['opacity', 'transform', 'clip-path'].includes(p.name));
+        const system = (p: Played): boolean => p.name.startsWith('fl-sys') || (p.pseudo === '::after' && /fl-role-(nav-)?link/.test(p.classes)) || (p.name === 'transform' && p.classes.includes('fl-role-button')) || (/fl-role-(media|block|headline)|fl-sys-/.test(p.classes) && ['opacity', 'transform', 'clip-path'].includes(p.name));
         expect((await played(page)).filter(system), 'nothing of the system played').toEqual([]);
         expect(await page.evaluate(() => document.getAnimations().filter((a) => (a as CSSAnimation).animationName?.startsWith('fl-sys')).length)).toBe(0);
         await scrollTo(page, 0);
@@ -958,5 +1127,55 @@ test.describe('values: railScrollbar 0, linkGlide 0, a 300 ms stagger capped at 
     const last = (await staggered(page)).at(-1)!;
     expect(last.index * 300, 'its steps go past the span').toBeGreaterThan(200);
     expect(last.delay, 'the span holds it back').toBeCloseTo(200, 0);
+  });
+});
+
+// A style with a hover of its own keeps it (§4): set 1's picks, which draw a line under a dressed link and lift a dressed
+// button, with the Hero's Link style and the CTA's Button style given None (`still`), imported over them and back after.
+test.describe('a style whose own hover is None: its link and its button play none of the Brand\'s', () => {
+  const picks = SETS[0];
+  const navMs = ms(rhythm(picks.rhythm), 'nav');
+  const originals: string[] = [];
+  test.beforeAll(() => {
+    load(saved, picks, 'still');
+    for (const [component, root, group] of [['link-style', 'link', 'linkHoverEffect'], ['button-style', 'button', 'hoverEffect']] as const) {
+      const all = `${WORK}/${component}.json`;
+      ddev(['craft', 'fields-library/presets/export', all, `--component=${component}`]);
+      const file = JSON.parse(ddev(['exec', 'cat', all]));
+      file.presets = file.presets.filter((preset: { uid: string; handle: string }) => (component === 'link-style' ? preset.uid === LINK_STYLE.uid : preset.handle === ARROW_STYLE));
+      expect(file.presets, `the ${component} the page shows`).toHaveLength(1);
+      const original = `${WORK}/${component}-original.json`;
+      ddev(['exec', 'bash', '-c', `cat > ${original}`], JSON.stringify(file));
+      originals.push(original);
+      file.presets[0].settings.nodes[root].style[group] = 'still';
+      const still = `${WORK}/${component}-still.json`;
+      ddev(['exec', 'bash', '-c', `cat > ${still}`], JSON.stringify(file));
+      ddev(['craft', 'fields-library/presets/import', still]);
+    }
+    ddev(['npm', 'run', 'build']);
+  });
+  test.afterAll(() => {
+    for (const original of originals) ddev(['craft', 'fields-library/presets/import', original]);
+    ddev(['npm', 'run', 'build']);
+  });
+
+  test('no part, the None marker, its own underline kept and nothing of the system playing', async ({ page }) => {
+    await page.addInitScript(record);
+    await open(page);
+    const link = heroLink(page);
+    const button = ctaButton(page);
+    for (const node of [link, button]) {
+      await expect(node).toHaveClass(/\bfx-still\b/);
+      await expect(node).not.toHaveClass(/\bfl-role-/);
+    }
+    await expect(navLink(page, 'Contact'), 'a menu link keeps its part, whatever style dresses it').toHaveClass(/\bfl-role-nav-link\b/);
+    const decoration = await style(link, 'text-decoration-line');
+    await link.hover();
+    await page.waitForTimeout(navMs + 100);
+    expect(await style(link, 'text-decoration-line'), 'its own underline stays under the pointer').toBe(decoration);
+    await button.hover();
+    await page.waitForTimeout(navMs + 100);
+    expect((await shift(button))[1], 'the button stays in place').toBe(0);
+    expect((await played(page)).filter((p) => p.classes.includes('fx-still') && (p.pseudo !== '' || p.name === 'transform')), 'no line drawn, no lift').toEqual([]);
   });
 });
