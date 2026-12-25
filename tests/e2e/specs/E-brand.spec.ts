@@ -196,3 +196,77 @@ test.describe('Brand v2 (read-only)', () => {
     expect(errors).toEqual([]);
   });
 });
+
+// The Motion tab's values, under the choice they belong to (docs/specs/MOTION-SYSTEM.md §8): a change replays that
+// choice's demo on the stage once its burst of changes is over, and a curve field's named curves check the one it holds.
+// Read-only as above: nothing is saved, and leaving the page drops the draft.
+test.describe('the Motion tab (read-only)', () => {
+  test.beforeEach(async ({ page }) => {
+    page.on('dialog', (dialog) => void dialog.accept());
+    await openBrand(page);
+    await page.getByRole('tab', { name: 'Motion' }).click();
+    await expect(page.locator('[data-motion-frame]')).toBeVisible();
+  });
+
+  test('a value under Button hover replays the button\'s demo once its burst of changes is over, and only that one', async ({ page }) => {
+    const before = await (await page.request.get(API_ROUTE, { headers: { Accept: 'application/json' } })).json();
+    const group = page.locator('[data-motion-group="buttonHover"]');
+    const button = page.frameLocator('[data-motion-frame]').locator('[data-mock-button]');
+    await expect(button).toHaveCount(1, { timeout: 15_000 });
+    await group.locator('[data-motion-chip="lift"]').click();
+    await expect(group.locator('[data-motion-chip="lift"]')).toHaveAttribute('aria-checked', 'true');
+    // The chip's own demo plays at once; it is over before the values change.
+    await expect(button).toHaveAttribute('data-fl-demo-hover', '');
+    await expect(button).not.toHaveAttribute('data-fl-demo-hover', { timeout: 5_000 });
+
+    // Each part a demo hovers from now on, and the field's last input, on the page's clock.
+    const field = group.locator('[data-motion-value="liftPx"] input');
+    await field.evaluate((input) => {
+      const seen = { input: 0, hovered: [] as { at: number; part: string }[] };
+      Object.assign(window, { __flDemo: seen });
+      input.addEventListener('input', () => { seen.input = performance.now(); });
+      const frame = document.querySelector<HTMLIFrameElement>('[data-motion-frame]')!;
+      new MutationObserver((records) => {
+        for (const record of records) {
+          const node = record.target as Element;
+          if (node.hasAttribute('data-fl-demo-hover')) seen.hovered.push({ at: performance.now(), part: node.hasAttribute('data-mock-button') ? 'button' : (node.getAttributeNames().find((name) => name.startsWith('data-mock')) ?? node.className) });
+        }
+      }).observe(frame.contentDocument!, { subtree: true, attributes: true, attributeFilter: ['data-fl-demo-hover'] });
+    });
+    await field.fill('');
+    await field.pressSequentially('10', { delay: 120 });
+    await expect(page.locator('[data-dirty]')).toHaveText('Unsaved changes');
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __flDemo: { hovered: unknown[] } }).__flDemo.hovered.length), { timeout: 5_000 }).toBeGreaterThan(0);
+    await page.waitForTimeout(1_000);
+    const seen = await page.evaluate(() => (window as unknown as { __flDemo: { input: number; hovered: { at: number; part: string }[] } }).__flDemo);
+    expect(seen.hovered.map((h) => h.part), 'the button\'s demo, once for the burst').toEqual(['button']);
+    // At least REPLAY_MS (350) after the last input, wherever the machine's load puts it later.
+    expect(seen.hovered[0].at - seen.input, 'it waits for the burst to end').toBeGreaterThanOrEqual(300);
+    expect(seen.hovered[0].at - seen.input).toBeLessThan(3_000);
+
+    await page.reload();
+    await expect(page.locator('[data-fl-brand]')).toBeVisible();
+    const after = await (await page.request.get(API_ROUTE, { headers: { Accept: 'application/json' } })).json();
+    expect(after.data.version, 'nothing saved').toBe(before.data.version);
+  });
+
+  test('a curve chip sets its curve and is the one checked; a curve typed by hand checks its chip, spaces aside', async ({ page }) => {
+    const ease = page.locator('[data-motion-group="rhythm"] [data-motion-value="ease"]');
+    const field = ease.locator('input');
+    const checked = (): Promise<string[]> => ease.locator('[data-curve]').evaluateAll((chips) => chips.filter((chip) => chip.getAttribute('aria-checked') === 'true').map((chip) => chip.getAttribute('data-curve') ?? ''));
+    // Each chip names its curve in its title, the value it sets.
+    const curve = async (name: string): Promise<string> => (await ease.locator(`[data-curve="${name}"]`).getAttribute('title')) ?? '';
+    expect(await curve('Overshoot')).toMatch(/^cubic-bezier\(/);
+
+    await ease.locator('[data-curve="Overshoot"]').click();
+    await expect(field).toHaveValue(await curve('Overshoot'));
+    await expect.poll(checked).toEqual(['Overshoot']);
+    await expect(page.locator('[data-dirty]')).toHaveText('Unsaved changes');
+
+    await field.fill((await curve('Expressive')).replace(/\s+/g, ''));
+    await expect.poll(checked, { message: 'typed without its spaces, the curve is still Expressive' }).toEqual(['Expressive']);
+
+    await field.fill('cubic-bezier(0.5, 0, 0.5, 1)');
+    await expect.poll(checked, { message: 'a curve no chip names checks none' }).toEqual([]);
+  });
+});
