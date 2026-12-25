@@ -102,10 +102,12 @@ Give a hover motion to an element inside the one that has the entrance, as this 
 
 ## A part in the Brand's motion system
 
-The Brand's [motion system](../brand/motion.md#the-site-s-motion-system) sets how the whole site moves: how the headline enters, how pictures and blocks appear as the visitor scrolls, how a list's cards and the header's links answer the pointer. It moves the elements a preset gives a part. Select the element and open **Motion**:
+The Brand's [motion system](../brand/motion.md#the-site-s-motion-system) sets how the whole site moves: how the headline enters, how pictures and blocks appear as the visitor scrolls, how a list's cards, the header's links and the site's buttons and links answer the pointer. It moves the elements a preset gives a part, and the buttons and links a style dresses. Select the element and open **Motion**:
 
 - **Enters as**: **Headline**, **Picture** or **Block**. A headline plays the Brand's **Headline entrance**, and a picture or a block its **Reveal on scroll**. Pictures and blocks that come into view together appear one after another, a step apart: the element's **Stagger**, else the Brand's.
-- **Answers the pointer as**: **List item** or **Menu link**. A list item answers as the Brand's **List interaction** says, and a menu link as its **Navigation hover**.
+- **Answers the pointer as**: **List item** or **Menu link**. A list item answers as the Brand's **List interaction** says, and a menu link as its **Navigation and link hover**.
+
+A button or a link a Button style or a Link style dresses needs no part: it answers as the Brand's **Button hover** or **Navigation and link hover** says, unless its style has a [hover animation](hover.md#hover-animations) of its own, or **None**. A part you give it wins: a link given **Menu link** answers as a menu link.
 
 Once the Brand picks an option other than **Auto**, that option wins on every element with the part, over the preset's own look on the same properties. A menu link on **Solid block** takes the Brand's background and text colour on hover, even if its preset gives it another hover colour. To keep the preset's own look on an element, leave its part empty. While the choice is **Auto**, the preset's look stays as it is.
 

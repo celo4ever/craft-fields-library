@@ -2,6 +2,17 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## 1.18.0 - 2026-12-25
+
+### Added
+- **Button hover, a new choice of the Brand's motion system.** It sets how every button a Button style dresses answers the pointer and the keyboard focus: **Lift**, **Fill**, **Invert**, **Counter (roll)** or **Arrow nudge**. A style with a hover animation of its own keeps it; on **Auto** buttons look as before ([Motion](docs/guide/brand/motion.md#the-site-s-motion-system)).
+- **Named curves.** A curve on the Motion tab, the rhythm's and the Timing tokens' included, offers **Ease out**, **Ease in-out**, **Expressive** and **Overshoot** above its field, which still takes a `cubic-bezier()` of your own.
+- **None, a hover animation.** A Button style's **Animation** and a Link style's **Link animation** take **None**, which keeps the style's buttons and links still on hover whatever the Brand chooses.
+
+### Changed
+- **Navigation hover is now Navigation and link hover, and moves every link a Link style dresses,** as well as the header's links. Outside the header, **Dimming** dims the link the pointer is on, and **Underline** and **Centred line** draw their line in place of the style's own underline. A Link style with a link animation of its own keeps it; on **Auto** links look as before. Links and buttons with this role carry the classes `fl-role-link` and `fl-role-button`.
+- **Each choice of the Motion tab shows its values under its options,** only those the option chosen moves with; the **Values** fold is gone. The curve and the hover and entrance times every choice shares, with the **Timing tokens** folded below them, sit under **Rhythm and base curve**. A value another chosen choice uses too says so, and changing a value plays the choice on the mock again once you stop typing.
+
 ## 1.17.0 - 2026-12-25
 
 ### Added

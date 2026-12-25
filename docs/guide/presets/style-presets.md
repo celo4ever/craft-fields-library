@@ -17,6 +17,8 @@ You'll find them under **Styles** in **Fields Library › Presets**. The buttons
 
 Change the **Primary** button style, and every Primary button on the site changes with it.
 
+How a style's buttons and links answer the pointer follows the Brand: its [**Button hover**](../brand/motion.md#the-site-s-motion-system) for a Button style, and its **Navigation and link hover** for a Link style, once the Brand picks one. A style with a [hover animation](hover.md#hover-animations) of its own, or **None**, keeps its own instead.
+
 The button styles come in two sizes. **Primary**, **Secondary** and **Ghost** are the regular size, for buttons in cards, forms and most blocks. **Solid**, **Solid Dark**, **Outline** and **Outline Dark** are the large size, for a hero or a banner. A style's size is its padding, so change the padding to make a style larger or smaller.
 
 ## Choose a button's style

@@ -231,6 +231,10 @@ Item `n` is 1-based over the whole list. In `two-columns`, the second column con
 ## 4. fx text-swap (button-style, link-style, and every node that references them)
 
 - **No template work.** The compiler already emits the marker class `fx-text-swap` for the hover effect `text-swap` (`effects.php`). That class is the hook.
+  `fl.attrs()` also writes it on a node whose motion role rolls (docs/specs/MOTION-SYSTEM.md §4): a menu link
+  (`fl-role-nav-link`) or a link a Link style dresses (`fl-role-link`) while the Brand's Navigation and link hover is
+  Counter (roll), a button a Button style dresses (`fl-role-button`) while its Button hover is; there the motion system's
+  CSS moves the layers, not the value's classes.
 - **At `init`:** the runtime wraps the element's content in an `out` layer and adds a copy of it, the `in` layer, which
   is `aria-hidden`: two `span[data-fl-fx-layer]`, structure with no look of their own.
 - **Swap:** the value's own classes place and move them: the element clips, the `in` layer sits below it, and on hover

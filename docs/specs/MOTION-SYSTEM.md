@@ -1,13 +1,13 @@
 # The motion system
 
-The Brand's **motion system** is eight site-wide choices — the rhythm, how the menu answers the pointer, how the headline
-enters, the scroll indicator, the scroll speed, how a list answers the pointer, how blocks appear on scroll and how one
+The Brand's **motion system** is nine site-wide choices — the rhythm, how the menu and the links answer the pointer, how
+the buttons do, how the headline enters, the scroll indicator, the scroll speed, how a list answers the pointer, how blocks appear on scroll and how one
 page gives way to the next — made on the Brand page's Motion tab, which shows each choice playing on a mock of the site
 before it is saved. What is chosen there is what the site does: the Brand writes the CSS, the presets declare which of
 their nodes play which part (a **role**), and the runtime adds what CSS cannot do alone.
 
 It translates a motion configurator's prototype (its step «Movimiento e interacciones»): its eight groups, their options,
-the rhythm table and the preview's camera. Where the prototype's preview and its exported CSS disagreed, the preview's
+the rhythm table and the preview's camera; the Button hover is the library's own ninth. Where the prototype's preview and its exported CSS disagreed, the preview's
 numbers are kept (§9).
 
 With every choice on **Auto**, the site is exactly what it was before: no role class has a rule and no runtime piece
@@ -15,12 +15,13 @@ starts. A site that upgrades changes only when someone picks.
 
 ## 1. The choices
 
-`motionSystem` in the Brand model: eight keys, each `auto` by default and stored only when it is something else.
+`motionSystem` in the Brand model: nine keys, each `auto` by default and stored only when it is something else.
 
 | Key | Options (id) | Auto |
 |---|---|---|
 | `rhythm` | `soft`, `quiet`, `lively`, `crisp` | the site's Timing tokens (§2.2) |
-| `navHover` | `underline`, `centerline`, `opacity`, `dot`, `invert`, `roll` | the nav preset's own hover: no rule |
+| `navHover` | `underline`, `centerline`, `opacity`, `dot`, `invert`, `roll` | the nav preset's and the Link styles' own hover: no rule |
+| `buttonHover` | `lift`, `fill`, `invert`, `roll`, `arrow` | the Button styles' own hover: no rule |
 | `titleEntrance` | `chars`, `words`, `rise`, `clip`, `fade` | no entrance |
 | `scrollIndicator` | `none`, `hairline`, `bar`, `rail`, `percent` | none |
 | `scrollPace` | `instant`, `smooth`, `inertia` | native (`instant`); Auto never picks inertia |
@@ -48,6 +49,7 @@ false), so an older reader of the file still gets a crossfade or none.
 |---|---|
 | Rhythm (§2.2) | `ease`, `curtainEase`; `navMs`, `enterMs`, `leaveMs`, `frameMs` (0–5000); `charDelayMs` (0–200), `wordDelayMs` (0–400); `charOffset` (em, 0–2); `frameScale` (1–1.5); `dimOpacity` (0–1); `progressPx` (1–12), `slidePx` (0–40), `scrollShiftPx` (0–80) |
 | Navigation | `lineThickness` 2px, `centerLineThickness` 1.5px, `lineOffset` 2px, `dotSize` 4px, `dotOffset` 5px, `blockPadding` `3px 6px`, `invertMs` 160 |
+| Buttons | `liftPx` 2px (0–12), `arrowPx` 4px (0–24) |
 | Headline | `wordOffset` 0.32em, `riseOffset` 16px, `fadeOffset` 4px, `clipOffset` 10px |
 | Indicator | `hairlineOpacity` 0.5, `railWidth` 3px, `railHeight` 82px, `railInset` 10px, `railScrollbar` 1 (a switch: 1 on, 0 off), `percentInset` 12px, `percentSize` 12px, `percentPadding` `2px 5px`, `percentOpacity` 0.85, `percentFont` mono, `indicatorLayer` 60 (its z-index) |
 | Reveal | `scrubScale` 0.64, `scrubOpacity` 0.68, `scrubFrom` 4vh, `scrubTo` 76vh |
@@ -105,7 +107,7 @@ again clears the set rhythm values (not the others).
   outside §2.1, each with its path (`motionSystem.navHover`, `motionValues.dimOpacity`).
 - `BrandFile` carries both whole; `changes()` reports «Motion system: <key> <from> → <to>» and «Motion values: <n>
   changed».
-- `BrandMotionReport` (`fields-library-brand-motion@1`) adds `system` (the eight effective choices) and `systemValues`
+- `BrandMotionReport` (`fields-library-brand-motion@1`) adds `system` (the nine effective choices) and `systemValues`
   (§2.1's keys); it removes nothing.
 
 ## 4. Roles
@@ -137,6 +139,20 @@ A site's own presets and imports take roles in the preset editor, or a site migr
 other than Auto wins over the preset's own utilities on the properties it styles (§5): the role is the opt-in, and a
 preset that wants its own look on a node leaves its role empty.
 
+**Links and buttons a style dresses** need no role of their own: `NodeClasses::role()` derives one. A node with no
+`hoverRole` that a Link style dresses plays `link` (`fl-role-link`), and one a Button style dresses `button`
+(`fl-role-button`): its effective style (`StyleRefs::effectiveRef()`, the Button style's default for a button that names
+none). A style preset drawn alone, in the CP's preview, plays none. The precedence:
+
+1. the node's own `hoverRole` (a menu link stays `nav-link`, whatever style dresses it);
+2. the style's own hover animation, `linkHoverEffect` or `hoverEffect` on its root (or on the node): an animation, or
+   **None** (`still` → `fx-still`, a marker with no rule; not `none`, the value P7 retired, which an import of an older
+   preset still rewrites to no transition), keeps the style's own and gives no role;
+3. the Brand: `navHover` for a link, `buttonHover` for a button; on Auto the class has no rule.
+
+The Figma importer writes no hover animation, so an import follows the Brand until its style is given one. No plugin
+migration: the role is read from the presets at render, so a site that upgrades changes only when its Brand picks.
+
 **The page's first block** (`RenderEngine::withoutEntrances()`) keeps `headline` — its entrance is CSS that plays at first
 paint and its LCP is measured (§10) — and drops `media` and `block`, so the first picture is never held back.
 
@@ -146,9 +162,10 @@ paint and its LCP is measured (§10) — and drops `media` and `block`, so the f
 - `media` or `block` with `scrollReveal` other than `none`/Auto: `fl.attrs()` writes `data-fl-motion` (the When in view
   hook, HOOKS.md §19), so `motion.js` marks it `data-fl-in-view` and writes its index among the parts entering with it,
   in the page's order (`--fl-motion-index`); `scrub` writes no hook (a view timeline drives it).
-- `nav-link` with `navHover` `roll`: `fl.attrs()` adds `fx-text-swap`, the marker for which `fx.js` already builds its
-  two text layers (HOOKS.md's text-swap); the system's CSS styles them, not the hover effect's classes.
-- A menu link to the page being viewed takes `aria-current="page"` from the runtime (§7.4), for `dot`, `underline`,
+- `nav-link` or `link` with `navHover` `roll`, and `button` with `buttonHover` `roll`: `fl.attrs()` adds `fx-text-swap`,
+  the marker for which `fx.js` already builds its two text layers (HOOKS.md's text-swap); the system's CSS styles them,
+  not the hover effect's classes. `link` and `button` also write their class.
+- A menu link (`nav-link` alone) to the page being viewed takes `aria-current="page"` from the runtime (§7.4), for `dot`, `underline`,
   `centerline` and `invert`, which draw on `[aria-current]` as on `:hover`. Not from the server: a site may cache its
   header once for every page, and a mark written into it would name the wrong page.
 
@@ -170,11 +187,18 @@ and the Motion tab's twin (`resources/editor/src/brand/motionSystem.ts`) matches
 
 | Choice | Option | Still | Moving |
 |---|---|---|---|
-| `navHover` | `underline`, `centerline` | an `::after` line (`--fl-sys-line` or `-line-center`, `--fl-sys-line-offset` below), `scaleX(0)` from the left or the centre, `scaleX(1)` on hover, focus and `aria-current` | its transform at `--fl-sys-nav` |
-| | `opacity` | the other links of the same `[data-fl-nav]` at `--fl-sys-dim` while one is hovered | opacity and color at `--fl-sys-nav` (color, so a preset's own hover colour still eases) |
+| `navHover` | | every rule on `:is(.fl-role-nav-link, .fl-role-link)`: the menu's links and the links a Link style dresses | |
+| | `underline`, `centerline` | an `::after` line (`--fl-sys-line` or `-line-center`, `--fl-sys-line-offset` below), `scaleX(0)` from the left or the centre, `scaleX(1)` on hover, focus and `aria-current`; the role's `text-decoration-line: none`, so a Link style's text underline gives way to the line | its transform at `--fl-sys-nav` |
+| | `opacity` | the other links of the same `[data-fl-nav]` at `--fl-sys-dim` while one is hovered; a link outside a menu dims itself | opacity and color at `--fl-sys-nav` (color, so a preset's own hover colour still eases) |
 | | `dot` | an `::after` dot (`--fl-sys-dot`, `--fl-sys-dot-offset` below, `tint`), `scale(0 → 1)` | its transform |
 | | `invert` | `--fl-sys-block-padding`; `ink` background and `paper` text on hover, focus and `aria-current` | both at `--fl-sys-invert`, linear |
-| | `roll` | the text-swap layers fx.js builds for `.fx-text-swap` (§4): the copy below, both rise on hover and focus | their transform |
+| | `roll` | the text-swap layers fx.js builds for `.fx-text-swap` (§4): the copy below, both rise the link's own height (`--fl-fx-travel`, fx.js) on hover and focus, the layers keeping the link's gap to its icon | their transform |
+| `buttonHover` | | every rule on `.fl-role-button`, a button a Button style dresses; its transition at `--fl-sys-nav` on `--fl-sys-ease` | |
+| | `lift` | `translateY(-var(--fl-sys-lift))` on hover and focus | its transform |
+| | `fill` | an `::before` in `ink` behind the label (`isolation: isolate`, `overflow: hidden`), `scaleX(0 → 1)` from the left, the label in `paper` | its transform, the label's color |
+| | `invert` | `ink` background and border, `paper` text on hover and focus | the three at `--fl-sys-invert`, linear |
+| | `roll` | as the links' roll, the in layer centred over the button's padding | their transform |
+| | `arrow` | its `svg` (the style's icon) at `translateX(var(--fl-sys-arrow))` | its transform |
 | `titleEntrance` | `chars`, `words` | the split (§6): letters and words inline blocks, a word never broken, the copy visually hidden | each letter (word) rises from `--fl-sys-char-offset` (`--fl-sys-word-offset`) and fades in at `--fl-sys-enter`, `--fl-sys-i` steps of `--fl-sys-char-delay` (`--fl-sys-word-delay`) |
 | | `rise`, `fade`, `clip` | — | the headline rises from `--fl-sys-rise` or `--fl-sys-fade` and fades in, or is uncovered from below (`clip-path`) from `--fl-sys-clip` on the curtain curve |
 | `scrollIndicator` | `hairline`, `bar` | a fixed line at the top, 1px (`ink` at `--fl-sys-hairline-opacity`) or `--fl-sys-progress` (`tint`), filled to `--fl-scroll-progress` | — |
@@ -258,29 +282,41 @@ fragment) takes `aria-current="page"` once, at start; one that already carries `
 `MotionTab.vue` leaves `SINGLE_TABS` and takes two columns, as the prototype's step.
 
 **Left, `MotionSystem.vue`:** an eyebrow «Motion», the title «Motion and interactions», the lead «Choosing each
-behaviour brings the camera to that exact piece and plays a live demo.»; then eight groups, each a label, a readout
+behaviour brings the camera to that exact piece and plays a live demo.»; then nine groups, each a label, a readout
 («Auto: <resolved>» or the option's label) and a `role="radiogroup"` of `role="radio"` chips, «Auto» first, every chip a
 tab stop, `aria-checked` in step. Hovering or focusing a group highlights it (surface background, 2px ink bar on its
 left) and aims the camera; clicking a chip sets it, aims and plays the zone's demo (the rhythm replays the headline once
-and aims at the overview). Under them a **Values** fold: first the Brand's Timing tokens (which the rhythm follows on
-Auto), then §2.1's groups, the colour picks as Brand colour menus, each shown only while a chosen option's rules name
-its variable (`motionColourUses()`), with the choices that do. Last, folded, **Preset motions**: the library's motions,
-the Brand's own and Paste CSS.
+and aims at the overview).
+
+**Each group's values** sit under its chips (`MotionFields.vue`): those the chosen option draws with, the variables its
+rules name (`optionValues()` in `motionSystem.ts`, so a new rule brings its field with it), and its switches
+(`railScrollbar` with the rail; `linkGlide` with every pace, Auto included). The rhythm, ease and the hover and entrance
+times, which every option shares (`SHARED_VALUES`), show under the Rhythm alone, with the Brand's **Timing tokens**
+folded below them (which the rhythm follows on Auto). A value another chosen group's block shows too says «Also used by
+<group>»; a value the validator refused stays shown in its group's block whatever option is chosen. Each block offers its
+values back («Use the defaults», the Rhythm's «Use the rhythm's»). A change plays the group's demo once its burst of
+changes is over, 350ms after the last (`REPLAY_MS`), so typing a number does not restart it on every key. A curve field
+(`ease`, `curtainEase`, the tokens `easeOut` and `easeInOut`) has four named curves over it (`CURVE_PRESETS`), a
+radio group checked while the value is one of them, spaces aside: Ease out `cubic-bezier(0.22, 1, 0.36, 1)`, Ease in-out
+`cubic-bezier(0.65, 0, 0.35, 1)`, Expressive `cubic-bezier(0.16, 1, 0.3, 1)`, Overshoot `cubic-bezier(0.34, 1.56, 0.64,
+1)`. Last, folded, **Preset motions**: the library's motions, the Brand's own and Paste CSS.
 
 **Right, `MotionStage.vue`:** the prototype's stage: a dotted studio background, a bar with «Focus» and the zone's name,
 «Overview» (`aria-pressed`; «Back to focus») and «Replay»; a miniature browser (chrome with the site's host, viewport
 `min(560px, 100vh − 196px)`, at least 360px) in an iframe holding the mock: a sticky nav (the site's name and its
 header's first four link labels, the first current), the headline (the Home's first, or the site's name), a picture,
-the ratio bar, three figures, a showcase picture, three rows, three cards, a quote and a footer. The iframe gets the
+the hero's actions (a button with its arrow, `fl-role-button`, and a link, `fl-role-link`, each with its text-swap
+layers while its hover rolls), the ratio bar, three figures, a showcase picture, three rows, three cards, a quote and a footer. The iframe gets the
 draft's `motionSystemCss()` and the Brand's fonts and colours (`liveFrame.ts`), and its nodes carry the role classes and
 hooks the site's would. Overlays: the indicator, the viewfinder (four 9px corners, 1.5px, 0.55 opacity). A bottom strip
 lists the resolved choices and the colour picks a chosen option draws with (`motionColourUses()`), wrapping.
 
-- **The camera** (`zone`: overview, nav, title, progress, scroll, rows, frame, viewport): parts not in focus go to
+- **The camera** (`zone`: overview, nav, button, title, progress, scroll, rows, frame, viewport): parts not in focus go to
   opacity 0.22 over 320ms; the viewfinder moves to the part (6px around it) over 420ms; the viewport scrolls to it. No
   zoom (the prototype's camera never zoomed).
 - **Demos** (timings the prototype's): headline — the split replayed (remove, reflow, replay after 30ms); nav — the
-  second link hovered, then the third, `step = clamp(navMs + 260, 380, 720)`, cleared at `2·step + 120`; rows — rows 1,
+  second link hovered, then the third, then the hero's link, `step = clamp(navMs + 260, 380, 720)`, cleared at
+  `3·step + 120`; button — the hero's button for a step; rows — rows 1,
   2, 3 at `step = clamp(navMs + 280, 420, 780)`; progress — the fill sweeps 1250ms (0.02 → 1 at 75% → 0.68) and then
   follows the scroll again (the prototype's bar stopped); scroll — glide to 56% of the mock and back at 1450 / 1050 /
   680ms by pace; reveal — the picture and the three figures held and released after 60ms, the figures with their index 0–2; scrub — the showcase scrolled from 92% to 24% of the
@@ -314,9 +350,11 @@ lists the resolved choices and the colour picks a chosen option draws with (`mot
 - Pest: `tests/Brand/MotionSystemTest.php` (values per rhythm and Auto, validation, storage only when set, the CSS of every
   key × option against the fixture, `pageTransition` kept in step), `tests/Render/MotionRolesTest.php` (role classes,
   hooks, the split markup and its accessible copy, the first block keeping headline and dropping media and block, the
-  indicator after the header, a menu link's `data-fl-current`), `tests/Brand/BrandMotionReportTest.php` (the new keys).
+  indicator after the header, a menu link's `data-fl-current`, the link and button roles a style gives and what overrides
+  them), `tests/Brand/BrandMotionReportTest.php` (the new keys).
 - Vitest: the parity of `motionSystemCss()` and `split.ts` with the fixtures; the store actions; the Motion tab (chips,
-  readouts, focus, Values).
+  readouts, focus, the values under each choice, every value reachable from some block, the replay after a burst, the
+  curve chips; the mock's button and link).
 - Runtime: `tests/runtime/progress.test.js`, `pace.test.js`, `current-section.test.js`; `progress.js` in
   `NoRuntimeLooksTest`'s MECHANISMS.
 - Browser: `S-motion-system` — every option of a fixture Brand renders and plays in Chromium and WebKit; reduced motion
@@ -330,8 +368,9 @@ lists the resolved choices and the colour picks a chosen option draws with (`mot
 |---|---|
 | Ritmo y curva base | Rhythm and base curve |
 | Pausado y suave (esta web) · Silencioso y mínimo · Vivo y rítmico · Mecánico y seco | Unhurried and soft · Quiet and minimal · Lively and rhythmic · Mechanical and dry |
-| Hover en navegación | Navigation hover |
+| Hover en navegación | Navigation and link hover |
 | Subrayado · Línea centrada · Tenuidad · Punto activo · Bloque seco · Contador (roll) | Underline · Centred line · Dimming · Active dot · Solid block · Counter (roll) |
+| (the library's own) | Button hover: Lift · Fill · Invert · Counter (roll) · Arrow nudge |
 | Entrada de titular | Headline entrance |
 | Letra a letra · Por palabras · Bloque limpio · Máscara / cortina · Fundido seco | Letter by letter · Word by word · Clean block · Mask / curtain · Plain fade |
 | Indicador de scroll | Scroll indicator |
