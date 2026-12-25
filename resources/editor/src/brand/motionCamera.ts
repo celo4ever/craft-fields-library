@@ -33,7 +33,8 @@ export interface Camera {
 const PART_ZONES: Readonly<Record<string, Zone>> = { nav: 'nav', hero: 'title', progress: 'progress', rows: 'rows', showcase: 'frame' };
 
 /** The items motion.js counts among those of their list entering together (HOOKS.md §19), and the property it writes. */
-const STAGGERED = '[class*="fl-motion-stagger-"], .fl-role-media, .fl-role-block';
+const LISTED = '[class*="fl-motion-stagger-"]';
+const STAGGERED = `${LISTED}, .fl-role-media, .fl-role-block`;
 const INDEX = '--fl-motion-index';
 
 /**
@@ -386,15 +387,15 @@ export function createCamera(doc: Document, win: Window & typeof globalThis, hos
     if (picture === null || option === 'none' || option === 'auto') {
       return;
     }
-    // The hero's picture and the three figures below it enter together: the figures one after another, as motion.js
-    // counts the items of a list that come into view in one report.
+    // The hero's picture and the three figures below it enter together, one after another in the page's order, as
+    // motion.js counts the Brand's reveal parts that come into view in one report.
     const figures = qa('[data-part="stats"] > .fl-role-block');
     [picture, ...figures].forEach((el) => {
       el.style.transition = 'none';
       el.setAttribute('data-fl-motion', '');
       el.removeAttribute('data-fl-in-view');
     });
-    figures.forEach((el, i) => el.style.setProperty(INDEX, String(i)));
+    [picture, ...figures].forEach((el, i) => el.style.setProperty(INDEX, String(i)));
     reflow(picture);
     [picture, ...figures].forEach((el) => {
       el.style.transition = '';
@@ -491,12 +492,13 @@ export function createCamera(doc: Document, win: Window & typeof globalThis, hos
     }
     observer = new win.IntersectionObserver(
       (entries, seen) => {
-        // A staggered item's place among those of its list entering in the same report, as motion.js writes it.
-        const batch = new Map<Element | null, number>();
+        // A staggered item's place among those entering in the same report, as motion.js writes it: a preset's Stagger
+        // among its list's items, a part of the Brand's reveal among every such part.
+        const batch = new Map<Element | Document | null, number>();
         for (const entry of entries) {
           if (entry.isIntersecting) {
             if (entry.target.matches(STAGGERED)) {
-              const list = entry.target.parentElement;
+              const list = entry.target.matches(LISTED) ? entry.target.parentElement : doc;
               const index = batch.get(list) ?? 0;
               batch.set(list, index + 1);
               (entry.target as HTMLElement).style.setProperty(INDEX, String(index));
