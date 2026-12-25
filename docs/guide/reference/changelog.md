@@ -2,6 +2,18 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
+## 1.17.0 — 2026-12-25
+
+The Brand's motion system, refined: cards appear one after another, the side rail stands in for the browser's scrollbar, and a link to a Section glides at your scroll speed.
+
+Nothing needs to run after updating.
+
+- **Pictures and blocks that come into view together appear one after another,** in the page's order, such as the pictures of a row of cards. Each waits the Brand's **Stagger** after the one before it, and none waits longer than the **Stagger span**. An element's own **Stagger** in its preset sets its step instead. See [Motion](../brand/motion.md#the-site-s-motion-system).
+- **The side rail stands in for the browser's scrollbar.** From a tablet's width up, with the **Scroll indicator** on **Side rail**, the browser's scrollbar hides. A click on the rail scrolls the page to that point, and a drag scrolls along. The rail answers the pointer across at least 24 px, however thin it is drawn. To keep the scrollbar, turn off **Hide the browser's scrollbar** in **Values** › **Indicator**. While the rail is dragged it carries the runtime hook `data-fl-dragging`. See [Front-end runtime hooks](runtime.md#the-brand-s-motion-system).
+- **A link to a Section glides there at your scroll speed.** With **Gentle smoothing** or **With inertia**, the page glides as the mouse wheel does. With **Native** or **Auto**, the browser smooths it, as before. To land at once instead, turn off **Links to a Section glide** in **Values** › **Scroll**. The phone menu's links and a table of contents' work the same way.
+- **In Safari, a Section a link takes you to no longer shows a focus ring after a click.** The focus still moves there, so the next Tab and a screen reader continue from it. From the keyboard, the ring still shows where you are.
+- **In Safari, a menu link's rolling text no longer slides by itself as the page loads.** The runtime now waits for your stylesheets before it starts. See [Start the runtime](runtime.md#start-the-runtime).
+
 ## 1.16.1 — 2026-12-25
 
 In Safari 18, an icon or a logo of a fixed height beside a card's text no longer pushes that text out of the card.
