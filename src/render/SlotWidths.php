@@ -214,7 +214,7 @@ final class SlotWidths
             $image = count($styles) - 1;
             $fit = $this->one($styles[$image], 'objectFit', $range);
             if ($fit === 'object-contain') {
-                return $this->contained($styles, $range, $ratio) ?? $bound;
+                return $this->contained($styles[$image], $range, $ratio) ?? $bound;
             }
             if ($fit !== 'object-cover') {
                 return $bound;
@@ -226,23 +226,21 @@ final class SlotWidths
         }
     }
 
-    // Pre:  $styles as unread()'s, the image's fit contain at $range; $ratio its file's width over its height
-    // Post: returns [its height × $ratio × every scale around it, 0.0] where its height is a length of its own in px or
-    //       rem, within its min and max heights: a contained picture is never drawn wider, whatever its box. As its
-    //       natural width it also keeps a box sized by its content as wide as the picture, as Chromium lays it out from
-    //       the height, where Safari 18 sizes that box by the natural width 100vw gives (the box grows to the window's
-    //       width). Null when its height or ratio is unknown
-    private function contained(array $styles, int $range, ?float $ratio): ?array
+    // Pre:  $style is the image's style, its fit contain at $range; $ratio its file's width over its height
+    // Post: returns [its height × $ratio, 0.0] where its height is a length of its own in px or rem, within its min and
+    //       max heights: a contained picture is never drawn wider, whatever its box. As its natural width it also keeps
+    //       a box sized by its content as wide as the picture, as Chromium lays it out from the height, where Safari 18
+    //       sizes that box by the natural width 100vw gives (the box grows to the window's width). No scale widens it:
+    //       a hover zoom would then widen that box in Safari 18 too. Null when its height or ratio is unknown
+    private function contained(array $style, int $range, ?float $ratio): ?array
     {
-        $style = $styles[count($styles) - 1];
         $height = $this->length($this->dimension($style, self::HEIGHTS, $range), null);
         $height = $height === null ? null : $this->clamped($style, $height, null, $range);
         if ($ratio === null || $height === null || $height->vw != 0 || $height->vh != 0) {
             return null;
         }
-        $scale = array_product(array_map(fn (array $node): float => $this->scale($node), $styles));
 
-        return [$height->times($ratio * $scale), 0.0];
+        return [$height->times($ratio), 0.0];
     }
 
     // Pre:  $styles as unread()'s; $i a node's index in them

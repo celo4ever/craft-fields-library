@@ -8,7 +8,7 @@ In Safari 18, an icon or a logo of a fixed height beside a card's text no longer
 
 Nothing needs to run after updating.
 
-- **An image of a fixed height that contains its picture keeps its box's width in Safari 18.** When the box around such an image took its width from its content, the image's `sizes` was `100vw`, and Safari 18 widened the box to the window. The text beside it then moved out of view, and the row showed empty. The image's `sizes` is now its height times its file's ratio, the widest it is drawn. Safari 18 then lays the row out as Chrome and later Safari versions already did, and nothing changes in them. The image's **Image fit** is **Contain**, and its height is set in px or rem. See [`fl.imageSizes`](twig.md#fl-imagesizes-c-nodeid-asset-dims).
+- **An image of a fixed height that contains its picture keeps its box's width in Safari 18.** When the box around such an image took its width from its content, the image's `sizes` was `100vw`, and Safari 18 widened the box to the window. The text beside it then moved out of view, and the row showed empty. The image's `sizes` is now its height times its file's ratio, the widest it is drawn. Safari 18 then lays the row out as Chrome and later Safari versions already did. Their layout doesn't change, and every browser may now load a smaller file for such an image, as wide as its picture is drawn rather than as wide as the window. The image's **Image fit** is **Contain**, and its height is set in px or rem. See [`fl.imageSizes`](twig.md#fl-imagesizes-c-nodeid-asset-dims).
 
 ## 1.16.0 — 2026-12-25
 
