@@ -2,6 +2,11 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Changed
+- **Pictures and blocks that the Brand's Reveal on scroll brings into view together now appear one after another.** Each waits the Brand's Stagger after the one before it (60 ms in the library), and none waits longer than its Stagger span (400 ms), so the rest of a long row starts together. An element's own Stagger in its preset sets its step instead; Scale on scroll follows the scroll as before. The Brand page's stage shows it on the figures below the headline.
+
 ## 1.16.1 - 2026-12-25
 
 ### Fixed

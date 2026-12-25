@@ -229,15 +229,15 @@ final class BrandMotionSystem
         'scrollReveal' => [
             'zoom' => [
                 '',
-                ":root[data-fl-motion-ready] .fl-role-media[data-fl-motion]:not([data-fl-in-view]) { opacity: 0; }\n:root[data-fl-motion-ready] .fl-role-media[data-fl-motion][data-fl-in-view] { animation: fl-sys-zoom var(--fl-sys-frame) var(--fl-sys-ease) backwards; }\n@keyframes fl-sys-zoom { from { opacity: 0; transform: scale(var(--fl-sys-frame-scale)); } }",
+                ":root[data-fl-motion-ready] .fl-role-media[data-fl-motion]:not([data-fl-in-view]) { opacity: 0; }\n:root[data-fl-motion-ready] .fl-role-media[data-fl-motion][data-fl-in-view] { animation: fl-sys-zoom var(--fl-sys-frame) var(--fl-sys-ease) backwards; animation-delay: min(var(--fl-motion-index, 0) * var(--fl-motion-step, var(--fl-stagger)), var(--fl-stagger-span)); }\n@keyframes fl-sys-zoom { from { opacity: 0; transform: scale(var(--fl-sys-frame-scale)); } }",
             ],
             'rise' => [
                 '',
-                ":root[data-fl-motion-ready] :is(.fl-role-media, .fl-role-block)[data-fl-motion]:not([data-fl-in-view]) { opacity: 0; }\n:root[data-fl-motion-ready] :is(.fl-role-media, .fl-role-block)[data-fl-motion][data-fl-in-view] { animation: fl-sys-rise var(--fl-sys-frame) var(--fl-sys-ease) backwards; }\n@keyframes fl-sys-rise { from { opacity: 0; transform: translateY(var(--fl-sys-shift)); } }",
+                ":root[data-fl-motion-ready] :is(.fl-role-media, .fl-role-block)[data-fl-motion]:not([data-fl-in-view]) { opacity: 0; }\n:root[data-fl-motion-ready] :is(.fl-role-media, .fl-role-block)[data-fl-motion][data-fl-in-view] { animation: fl-sys-rise var(--fl-sys-frame) var(--fl-sys-ease) backwards; animation-delay: min(var(--fl-motion-index, 0) * var(--fl-motion-step, var(--fl-stagger)), var(--fl-stagger-span)); }\n@keyframes fl-sys-rise { from { opacity: 0; transform: translateY(var(--fl-sys-shift)); } }",
             ],
             'fade' => [
                 '',
-                ":root[data-fl-motion-ready] :is(.fl-role-media, .fl-role-block)[data-fl-motion]:not([data-fl-in-view]) { opacity: 0; }\n:root[data-fl-motion-ready] :is(.fl-role-media, .fl-role-block)[data-fl-motion][data-fl-in-view] { animation: fl-sys-fade var(--fl-sys-frame) var(--fl-sys-ease) backwards; }\n@keyframes fl-sys-fade { from { opacity: 0; } }",
+                ":root[data-fl-motion-ready] :is(.fl-role-media, .fl-role-block)[data-fl-motion]:not([data-fl-in-view]) { opacity: 0; }\n:root[data-fl-motion-ready] :is(.fl-role-media, .fl-role-block)[data-fl-motion][data-fl-in-view] { animation: fl-sys-fade var(--fl-sys-frame) var(--fl-sys-ease) backwards; animation-delay: min(var(--fl-motion-index, 0) * var(--fl-motion-step, var(--fl-stagger)), var(--fl-stagger-span)); }\n@keyframes fl-sys-fade { from { opacity: 0; } }",
             ],
             'scrub' => [
                 '',

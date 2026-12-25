@@ -2,15 +2,16 @@
 // held at its first keyframe (resources/css/motion.css) until it first scrolls into view, when it carries
 // data-fl-in-view and plays. The page carries data-fl-motion-ready once the runtime runs, so a page without it plays every
 // motion on load; one the stylesheet started before the runtime ran, out of view, is taken back to its first keyframe. A
-// staggered item (its preset's Stagger) takes its place among the items of its list that come into view with it
-// (--fl-motion-index), so the first of them starts at once wherever the list was scrolled to; the stylesheet's place in
-// the whole list stays for a page without the runtime. It writes nothing else.
+// staggered item (its preset's Stagger), or one that enters with the Brand's Reveal on scroll (its part Picture or
+// Block), takes its place among the items of its list that come into view with it (--fl-motion-index), so the first of
+// them starts at once wherever the list was scrolled to; the stylesheet's place in the whole list stays for a page
+// without the runtime. It writes nothing else.
 import { docOf, docState, queryAll } from './dom.js';
 
 const MOTION = '[data-fl-motion]';
 const IN_VIEW = 'data-fl-in-view';
 const READY = 'data-fl-motion-ready';
-const STAGGERED = '[class*="fl-motion-stagger-"]';
+const STAGGERED = '[class*="fl-motion-stagger-"], .fl-role-media, .fl-role-block';
 const INDEX = '--fl-motion-index';
 
 /**
@@ -23,8 +24,8 @@ const INDEX = '--fl-motion-index';
 /**
  * @pre doc is a document.
  * @post Returns doc's motion state, created once with an observer that marks each element it sees enter the viewport
- *       (a sixth of it showing, above the viewport's lowest tenth) in view and stops watching it, a staggered one with
- *       its index among its list's items entering in the same report, and rewinds the CSS animations of one its first
+ *       (a sixth of it showing, above the viewport's lowest tenth) in view and stops watching it, a staggered one (its
+ *       Stagger, or the Brand's reveal part) with its index among its list's items entering in the same report, and rewinds the CSS animations of one its first
  *       report finds out of view; null as the observer where the browser has no IntersectionObserver.
  * @param {Document} doc
  * @returns {MotionState}
