@@ -2,6 +2,18 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
+## 1.18.0 — 2026-12-25
+
+The Brand's motion system decides how your links and buttons answer the pointer, and each choice keeps its values under its options.
+
+Nothing needs to run after updating. With **Navigation and link hover** and **Button hover** on **Auto**, your links and buttons look as before.
+
+- **Navigation hover is now Navigation and link hover.** It moves every link a Link style dresses, as well as the header's links. Outside the header, **Dimming** dims the link the pointer is on, and **Underline** and **Centred line** draw their line in place of the style's own underline. See [Motion](../brand/motion.md#the-site-s-motion-system).
+- **Button hover is new.** It moves every button a Button style dresses: **Lift**, **Fill**, **Invert**, **Counter (roll)** or **Arrow nudge**. Its values, how far a button lifts and how far its arrow moves, sit under it.
+- **The Brand decides, a style may keep its own.** A Button or Link style without a hover animation follows the Brand's choice, your imports' included. To keep a style's own hover, give it an animation in the preset editor, or the new **None** for no animation. See [Hover animations](../presets/hover.md#hover-animations).
+- **Each choice shows its values under its options,** only those the option you chose moves with, and the **Values** fold is gone. The shared curve and times, and the **Timing tokens**, sit under **Rhythm and base curve**. Change a value and the mock plays the choice again once you stop typing. See [Each choice's values](../brand/motion.md#each-choice-s-values).
+- **Four named curves** sit above every curve field: **Ease out**, **Ease in-out**, **Expressive** and **Overshoot**. You can still type a `cubic-bezier()` of your own.
+
 ## 1.17.0 — 2026-12-25
 
 The Brand's motion system, refined: cards appear one after another, the side rail stands in for the browser's scrollbar, and a link to a Section glides at your scroll speed.
