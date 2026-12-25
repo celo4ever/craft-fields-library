@@ -50,6 +50,7 @@ function fl_ms_cases(): array
         }
     }
     $cases[] = ['name' => 'every choice auto', 'motionSystem' => [], 'motionValues' => []];
+    $cases[] = ['name' => 'the side rail beside the browser\'s scrollbar', 'motionSystem' => ['scrollIndicator' => 'rail'], 'motionValues' => ['railScrollbar' => 0]];
     $cases[] = ['name' => 'a rhythm with every behaviour', 'motionSystem' => ['rhythm' => 'lively', 'navHover' => 'dot', 'titleEntrance' => 'chars', 'scrollIndicator' => 'bar', 'scrollPace' => 'inertia', 'listHover' => 'dim', 'scrollReveal' => 'zoom', 'viewTransition' => 'curtain'], 'motionValues' => []];
     $cases[] = ['name' => 'set values and picks', 'motionSystem' => ['navHover' => 'invert', 'scrollIndicator' => 'percent'], 'motionValues' => ['navMs' => 250, 'dimOpacity' => 0.3, 'ink' => 'primary-700', 'paper' => 'ink-surface/40', 'rule' => 'nothing-drawn', 'percentFont' => 'principal', 'blockPadding' => '4px 10px']];
 
@@ -122,16 +123,17 @@ describe('the values', function () {
     });
 
     it('takes a value of its kind and range, and refuses another at its path', function () {
-        $ok = fl_ms_validate(['motionValues' => ['navMs' => 0, 'dimOpacity' => 0.25, 'lineThickness' => 1.5, 'ease' => 'cubic-bezier(0.2, 1.4, 0.4, 1)', 'blockPadding' => '0px 12px', 'ink' => 'ink-strong', 'paper' => 'white/80', 'percentFont' => 'mono']]);
+        $ok = fl_ms_validate(['motionValues' => ['navMs' => 0, 'dimOpacity' => 0.25, 'lineThickness' => 1.5, 'ease' => 'cubic-bezier(0.2, 1.4, 0.4, 1)', 'blockPadding' => '0px 12px', 'ink' => 'ink-strong', 'paper' => 'white/80', 'percentFont' => 'mono', 'railScrollbar' => 0]]);
         $bad = fl_ms_validate(['motionValues' => [
             'navMs' => 600.5, 'enterMs' => 6000, 'dimOpacity' => 1.2, 'charOffset' => 0.333, 'ease' => 'cubic-bezier(1.2, 0, 0, 1)',
-            'blockPadding' => '3px', 'ink' => 'ink-glow', 'paper' => 'neutral-500/100', 'percentFont' => 'comic', 'wobble' => 3,
+            'blockPadding' => '3px', 'ink' => 'ink-glow', 'paper' => 'neutral-500/100', 'percentFont' => 'comic', 'railScrollbar' => true, 'wobble' => 3,
         ]]);
 
         expect($ok['errors'])->toBe([])
-            ->and($ok['model']['motionValues'])->toMatchArray(['navMs' => 0, 'lineThickness' => 1.5, 'paper' => 'white/80'])
+            ->and($ok['model']['motionValues'])->toMatchArray(['navMs' => 0, 'lineThickness' => 1.5, 'paper' => 'white/80', 'railScrollbar' => 0])
             ->and($bad['model'])->toBeNull()
-            ->and(array_column($bad['errors'], 'path'))->toBe(array_map(static fn (string $k): string => "brand.motionValues.{$k}", ['navMs', 'enterMs', 'dimOpacity', 'charOffset', 'ease', 'blockPadding', 'ink', 'paper', 'percentFont', 'wobble']));
+            ->and(array_column($bad['errors'], 'path'))->toBe(array_map(static fn (string $k): string => "brand.motionValues.{$k}", ['navMs', 'enterMs', 'dimOpacity', 'charOffset', 'ease', 'blockPadding', 'ink', 'paper', 'percentFont', 'railScrollbar', 'wobble']))
+            ->and(array_column($bad['errors'], 'message', 'path')['brand.motionValues.railScrollbar'] ?? null)->toBe('A switch is 1, on, or 0, off.');
     });
 
     it('draws a colour pick as its ink token, Brand colour or keyword, mixed with transparent at its alpha', function () {
@@ -239,4 +241,29 @@ it('steps the elements a reveal brings into view together by their Stagger, else
     }
 
     expect(BrandMotionSystem::css(array_merge($model, ['motionSystem' => ['scrollReveal' => 'scrub']]), [], []))->not->toContain('animation-delay');
+});
+
+it('hides the browser\'s scrollbar where the side rail stands in for it, and only while its switch is on', function () {
+    $model = BrandModel::defaults();
+    $with = static fn (string $indicator, array $values = []): string => BrandMotionSystem::css(array_merge($model, ['motionSystem' => ['scrollIndicator' => $indicator], 'motionValues' => $values]), [], []);
+
+    expect($with('rail'))->toContain(BrandMotionSystem::RAIL_SCROLLBAR)
+        ->and(BrandMotionSystem::RAIL_SCROLLBAR)->toContain(':root:has(.fl-sys-progress) { scrollbar-width: none; }')
+        ->toContain('inset-inline: min(0px, (var(--fl-sys-rail-width) - 24px) / 2)')
+        ->toStartWith('@media (width >= 48rem) {')
+        ->and($with('rail', ['railScrollbar' => 0]))->not->toContain('scrollbar-width')->not->toContain('pointer-events: auto');
+    foreach (['hairline', 'bar', 'percent'] as $indicator) {
+        expect($with($indicator), $indicator)->not->toContain('scrollbar-width');
+    }
+});
+
+it('takes a switch as 0 or 1 alone, and writes it to its variable as a bare number', function () {
+    expect(BrandMotionSystem::validShape('railScrollbar', 0))->toBeTrue()
+        ->and(BrandMotionSystem::validShape('railScrollbar', 1))->toBeTrue();
+    foreach ([2, -1, true, '1', 0.5] as $bad) {
+        expect(BrandMotionSystem::validShape('railScrollbar', $bad), var_export($bad, true))->toBeFalse();
+    }
+    expect(BrandMotionSystem::readValues(['railScrollbar' => true]))->toBe([])
+        ->and(BrandMotionSystem::declarations(BrandModel::defaults(), []))->toMatchArray(['--fl-sys-rail-scrollbar' => '1'])
+        ->and(BrandMotionSystem::declarations(array_merge(BrandModel::defaults(), ['motionValues' => ['railScrollbar' => 0]]), []))->toMatchArray(['--fl-sys-rail-scrollbar' => '0']);
 });

@@ -487,6 +487,7 @@ final class BrandValidator
                     'pair' => "Two whole lengths of 0 to {$max} px, as “3px 6px”.",
                     'colour' => 'A colour is one of the Brand\'s, an ink token, white or black, at an alpha of 1 to 99 % when below full.',
                     'font' => 'A font is mono or one of the Brand\'s fonts.',
+                    'switch' => 'A switch is 1, on, or 0, off.',
                     default => "A number of {$min} to {$max}" . ($kind === 'factor' || $kind === 'int' ? '' : " {$kind}") . '.',
                 });
             }

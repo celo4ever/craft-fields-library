@@ -36,7 +36,7 @@ export const COLOURS: Readonly<Record<MotionColour, string>> = { ink: 'ink-stron
 export const FIXED: Readonly<Record<Exclude<MotionValue, RhythmValue>, number | string>> = {
   lineThickness: 2, centerLineThickness: 1.5, lineOffset: 2, dotSize: 4, dotOffset: 5, blockPadding: '3px 6px',
   invertMs: 160, wordOffset: 0.32, riseOffset: 16, fadeOffset: 4, clipOffset: 10, hairlineOpacity: 0.5,
-  railWidth: 3, railHeight: 82, railInset: 10, percentInset: 12, percentSize: 12, percentPadding: '2px 5px',
+  railWidth: 3, railHeight: 82, railInset: 10, railScrollbar: 1, percentInset: 12, percentSize: 12, percentPadding: '2px 5px',
   percentOpacity: 0.85, percentFont: 'mono', indicatorLayer: 60, scrubScale: 0.64, scrubOpacity: 0.68, scrubFrom: 4,
   scrubTo: 76, viewOffset: 14, paceSmooth: 0.16, paceInertia: 0.075,
   ...COLOURS,
@@ -73,6 +73,7 @@ export const VALUES: Readonly<Record<MotionValue, readonly [MotionValueKind, num
   railWidth: ['px', 1, 12, 0, '--fl-sys-rail-width'],
   railHeight: ['px', 24, 400, 0, '--fl-sys-rail-height'],
   railInset: ['px', 0, 64, 0, '--fl-sys-rail-inset'],
+  railScrollbar: ['switch', 0, 1, 0, '--fl-sys-rail-scrollbar'],
   percentInset: ['px', 0, 64, 0, '--fl-sys-percent-inset'],
   percentSize: ['px', 10, 24, 0, '--fl-sys-percent-size'],
   percentPadding: ['pair', 0, 32, 0, '--fl-sys-percent-padding'],
@@ -117,7 +118,8 @@ export function motionChoices(model: BrandModel): Record<MotionChoice, string> {
  * @pre key is a motion value.
  * @post Returns whether value has its kind's shape and range (PHP BrandMotionSystem::validShape()): a number of the kind
  *       within [min, max] at no more decimals than the kind's (whole when they are 0), a curve timingValid() accepts, a pair
- *       two whole lengths of 0–max px, a colour pick a kebab slug at an optional /alpha of 1–99, a font pick a kebab slug.
+ *       two whole lengths of 0–max px, a colour pick a kebab slug at an optional /alpha of 1–99, a font pick a kebab slug,
+ *       a switch 0 or 1.
  */
 export function motionValueValid(key: MotionValue, value: unknown): boolean {
   const [kind, min, max, decimals] = VALUES[key];

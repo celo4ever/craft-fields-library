@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import BrandFold from './BrandFold.vue';
+import SwitchField from './SwitchField.vue';
 import TextField from './TextField.vue';
 import SelectMenu from '../../presets/ui/SelectMenu.vue';
 import { TIMING_TOKENS, groundParts, groundValue } from '../model';
@@ -199,6 +200,16 @@ function setAlpha(key: MotionValue, event: Event): void {
                 :disabled="disabled"
                 :invalid="brand.errorFor(`motionValues.${key}`) !== null"
                 @update:model-value="(font) => font !== null && brand.setMotionValue(key, font)"
+              />
+              <p v-if="brand.errorFor(`motionValues.${key}`)" class="fl-motion-values__error">{{ brand.errorFor(`motionValues.${key}`) }}</p>
+            </div>
+            <div v-else-if="VALUES[key][0] === 'switch'" class="fl-motion-values__field" :data-motion-value="key">
+              <SwitchField
+                :id="`fl-motion-value-${key}`"
+                :label="valueLabel(key)"
+                :model-value="shown(key) === 1"
+                :disabled="disabled"
+                @update:model-value="(on) => brand.setMotionValue(key, on ? 1 : 0)"
               />
               <p v-if="brand.errorFor(`motionValues.${key}`)" class="fl-motion-values__error">{{ brand.errorFor(`motionValues.${key}`) }}</p>
             </div>

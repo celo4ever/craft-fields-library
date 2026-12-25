@@ -186,11 +186,11 @@ export type MotionColour = 'ink' | 'paper' | 'surface' | 'tint' | 'rule';
 export type MotionValue = RhythmValue | MotionColour
   | 'lineThickness' | 'centerLineThickness' | 'lineOffset' | 'dotSize' | 'dotOffset' | 'blockPadding' | 'invertMs'
   | 'wordOffset' | 'riseOffset' | 'fadeOffset' | 'clipOffset'
-  | 'hairlineOpacity' | 'railWidth' | 'railHeight' | 'railInset' | 'percentInset' | 'percentSize' | 'percentPadding' | 'percentOpacity' | 'percentFont' | 'indicatorLayer'
+  | 'hairlineOpacity' | 'railWidth' | 'railHeight' | 'railInset' | 'railScrollbar' | 'percentInset' | 'percentSize' | 'percentPadding' | 'percentOpacity' | 'percentFont' | 'indicatorLayer'
   | 'scrubScale' | 'scrubOpacity' | 'scrubFrom' | 'scrubTo' | 'viewOffset' | 'paceSmooth' | 'paceInertia';
 
 /** How a motion value is written (PHP BrandMotionSystem::VALUES' kinds). */
-export type MotionValueKind = 'ms' | 'px' | 'em' | 'vh' | 'factor' | 'int' | 'curve' | 'pair' | 'colour' | 'font';
+export type MotionValueKind = 'ms' | 'px' | 'em' | 'vh' | 'factor' | 'int' | 'curve' | 'pair' | 'colour' | 'font' | 'switch';
 
 export interface BrandModel {
   schema: 2;

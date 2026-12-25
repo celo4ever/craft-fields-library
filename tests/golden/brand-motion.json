@@ -426,6 +426,7 @@
         "railWidth": 3,
         "railHeight": 82,
         "railInset": 10,
+        "railScrollbar": 1,
         "percentInset": 12,
         "percentSize": 12,
         "percentPadding": "2px 5px",

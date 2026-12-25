@@ -66,7 +66,7 @@ final class BrandMotionSystem
         'lineThickness' => 2, 'centerLineThickness' => 1.5, 'lineOffset' => 2, 'dotSize' => 4, 'dotOffset' => 5,
         'blockPadding' => '3px 6px', 'invertMs' => 160,
         'wordOffset' => 0.32, 'riseOffset' => 16, 'fadeOffset' => 4, 'clipOffset' => 10,
-        'hairlineOpacity' => 0.5, 'railWidth' => 3, 'railHeight' => 82, 'railInset' => 10,
+        'hairlineOpacity' => 0.5, 'railWidth' => 3, 'railHeight' => 82, 'railInset' => 10, 'railScrollbar' => 1,
         'percentInset' => 12, 'percentSize' => 12, 'percentPadding' => '2px 5px', 'percentOpacity' => 0.85, 'percentFont' => 'mono',
         'indicatorLayer' => 60,
         'scrubScale' => 0.64, 'scrubOpacity' => 0.68, 'scrubFrom' => 4, 'scrubTo' => 76,
@@ -76,7 +76,8 @@ final class BrandMotionSystem
 
     // Every value: [kind, min, max, decimals, CSS variable]. A kind says what a value is and how it is written: ms, px,
     // em and vh a number with that unit, factor and int a bare number, curve a CSS easing, pair two whole px lengths,
-    // colour a colour pick and font a font pick.
+    // colour a colour pick and font a font pick; a switch is 1 on or 0 off, a bare number, which may also choose the rules
+    // css() writes.
     public const VALUES = [
         'ease' => ['curve', 0, 0, 0, '--fl-sys-ease'],
         'curtainEase' => ['curve', 0, 0, 0, '--fl-sys-curtain-ease'],
@@ -107,6 +108,7 @@ final class BrandMotionSystem
         'railWidth' => ['px', 1, 12, 0, '--fl-sys-rail-width'],
         'railHeight' => ['px', 24, 400, 0, '--fl-sys-rail-height'],
         'railInset' => ['px', 0, 64, 0, '--fl-sys-rail-inset'],
+        'railScrollbar' => ['switch', 0, 1, 0, '--fl-sys-rail-scrollbar'],
         'percentInset' => ['px', 0, 64, 0, '--fl-sys-percent-inset'],
         'percentSize' => ['px', 10, 24, 0, '--fl-sys-percent-size'],
         'percentPadding' => ['pair', 0, 32, 0, '--fl-sys-percent-padding'],
@@ -126,6 +128,12 @@ final class BrandMotionSystem
         'tint' => ['colour', 0, 0, 0, '--fl-sys-tint'],
         'rule' => ['colour', 0, 0, 0, '--fl-sys-rule'],
     ];
+
+    // The side rail standing in for the browser's scrollbar, while railScrollbar is on: where the rail shows (48rem up, a
+    // page with a header) the page's own scrollbar hides, and the rail answers a pointer (progress.js: a press scrolls to
+    // its share, a drag follows) across a hit area at least 24px wide, WCAG 2.2's target size, whatever its width. A page
+    // with no rail keeps its scrollbar (:has()); the -webkit- rule is for a Safari without scrollbar-width.
+    public const RAIL_SCROLLBAR = "@media (width >= 48rem) {\n  :root:has(.fl-sys-progress) { scrollbar-width: none; }\n  :root:has(.fl-sys-progress)::-webkit-scrollbar { display: none; }\n  .fl-sys-progress { pointer-events: auto; cursor: grab; touch-action: none; }\n  .fl-sys-progress::before { content: \"\"; position: absolute; inset-block: 0; inset-inline: min(0px, (var(--fl-sys-rail-width) - 24px) / 2); }\n  .fl-sys-progress[data-fl-dragging] { cursor: grabbing; }\n}";
 
     // The variable pace.js reads (resources/runtime/HOOKS.md §26): the chosen pace's value, only with motion.
     public const PACE_VARIABLE = '--fl-sys-pace';
@@ -306,7 +314,7 @@ final class BrandMotionSystem
     // Post: returns whether $value has its kind's shape and range: a number of the kind's unit within [min, max] at no
     //       more decimals than the kind's (ms, px, vh and int whole when the decimals are 0), a curve BrandTiming::valid()
     //       accepts, a pair two whole lengths of 0–max px, a colour pick a kebab slug at an optional /alpha of 1–99, a font
-    //       pick 'mono' or a kebab slug
+    //       pick 'mono' or a kebab slug, a switch 0 or 1 (an int in its range)
     public static function validShape(string $key, mixed $value): bool
     {
         [$kind, $min, $max, $decimals] = self::VALUES[$key];
@@ -433,7 +441,8 @@ final class BrandMotionSystem
     // Post: returns the system's CSS: '' when every choice is 'auto'; else, in no layer (so on a node a preset gives a
     //       role, the site-wide choice wins over the preset's own utilities on the properties it styles: the role is the
     //       opt-in), a :root rule with every value's variable but the colours, a rule setting the colours on the role
-    //       classes, each chosen option's still rules, then its moving rules inside @media (prefers-reduced-motion:
+    //       classes, each chosen option's still rules (the side rail's followed by RAIL_SCROLLBAR while railScrollbar is
+    //       on), then its moving rules inside @media (prefers-reduced-motion:
     //       no-preference), in CHOICES' order; then the view transition's moving rules in their own such query (the
     //       page's, no node's); without a trailing newline
     public static function css(array $model, array $drawn, array $fonts): string
@@ -450,6 +459,9 @@ final class BrandMotionSystem
             [$s, $m] = self::RULES[$key][$option] ?? ['', ''];
             if ($s !== '') {
                 $still[] = $s;
+            }
+            if ($key === 'scrollIndicator' && $option === 'rail' && self::values($model)['railScrollbar'] === 1) {
+                $still[] = self::RAIL_SCROLLBAR;
             }
             if ($m !== '' && $key === 'viewTransition') {
                 $page[] = $m;

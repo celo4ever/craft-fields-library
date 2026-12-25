@@ -49,7 +49,7 @@ false), so an older reader of the file still gets a crossfade or none.
 | Rhythm (§2.2) | `ease`, `curtainEase`; `navMs`, `enterMs`, `leaveMs`, `frameMs` (0–5000); `charDelayMs` (0–200), `wordDelayMs` (0–400); `charOffset` (em, 0–2); `frameScale` (1–1.5); `dimOpacity` (0–1); `progressPx` (1–12), `slidePx` (0–40), `scrollShiftPx` (0–80) |
 | Navigation | `lineThickness` 2px, `centerLineThickness` 1.5px, `lineOffset` 2px, `dotSize` 4px, `dotOffset` 5px, `blockPadding` `3px 6px`, `invertMs` 160 |
 | Headline | `wordOffset` 0.32em, `riseOffset` 16px, `fadeOffset` 4px, `clipOffset` 10px |
-| Indicator | `hairlineOpacity` 0.5, `railWidth` 3px, `railHeight` 82px, `railInset` 10px, `percentInset` 12px, `percentSize` 12px, `percentPadding` `2px 5px`, `percentOpacity` 0.85, `percentFont` mono, `indicatorLayer` 60 (its z-index) |
+| Indicator | `hairlineOpacity` 0.5, `railWidth` 3px, `railHeight` 82px, `railInset` 10px, `railScrollbar` 1 (a switch: 1 on, 0 off), `percentInset` 12px, `percentSize` 12px, `percentPadding` `2px 5px`, `percentOpacity` 0.85, `percentFont` mono, `indicatorLayer` 60 (its z-index) |
 | Reveal | `scrubScale` 0.64, `scrubOpacity` 0.68, `scrubFrom` 4vh, `scrubTo` 76vh |
 | Pages | `viewOffset` 14px |
 | Scroll | `paceSmooth` 0.16, `paceInertia` 0.075 (the glide's step) |
@@ -178,7 +178,7 @@ and the Motion tab's twin (`resources/editor/src/brand/motionSystem.ts`) matches
 | `titleEntrance` | `chars`, `words` | the split (§6): letters and words inline blocks, a word never broken, the copy visually hidden | each letter (word) rises from `--fl-sys-char-offset` (`--fl-sys-word-offset`) and fades in at `--fl-sys-enter`, `--fl-sys-i` steps of `--fl-sys-char-delay` (`--fl-sys-word-delay`) |
 | | `rise`, `fade`, `clip` | — | the headline rises from `--fl-sys-rise` or `--fl-sys-fade` and fades in, or is uncovered from below (`clip-path`) from `--fl-sys-clip` on the curtain curve |
 | `scrollIndicator` | `hairline`, `bar` | a fixed line at the top, 1px (`ink` at `--fl-sys-hairline-opacity`) or `--fl-sys-progress` (`tint`), filled to `--fl-scroll-progress` | — |
-| | `rail` | a fixed rail on the right (`--fl-sys-rail-*`, `rule` track, `ink` fill), hidden below `md` | — |
+| | `rail` | a fixed rail on the right (`--fl-sys-rail-*`, `rule` track, `ink` fill), hidden below `md`; while `railScrollbar` is on, `RAIL_SCROLLBAR` from `md` up: the root's scrollbar hidden where a rail is on the page (`:root:has(.fl-sys-progress)`, `scrollbar-width: none` and `::-webkit-scrollbar` for a Safari without it), and the rail taking the pointer (`grab`, `touch-action: none`) across a hit area at least 24px wide, WCAG 2.2's target size | — |
 | | `percent` | a fixed label at the bottom right (`--fl-sys-percent-*`) | — |
 | `scrollPace` | `smooth`, `inertia` | — | `:root { --fl-sys-pace }`, which pace.js reads (§7.3); `scroll-behavior` is left as it is, since the runtime's anchor scroll is already smooth and a CSS one would fight the glide |
 | `listHover` | `dim` | the other items of the same list at `--fl-sys-dim` while one is hovered | opacity at `--fl-sys-nav` |
@@ -226,7 +226,11 @@ as the library's nav and an imported header do), when `scrollIndicator` is `hair
 ### 7.2 `progress.js` (HOOKS.md §25)
 For each `[data-fl-scroll-progress]`: on scroll and resize (passive, one write per frame) it sets
 `--fl-scroll-progress` (0–1, the page's scroll over its scrollable height) on the element, and the percent text
-(`00%`–`100%`, two digits). It is a measurement (`NoRuntimeLooksTest` MECHANISMS).
+(`00%`–`100%`, two digits). It is a measurement (`NoRuntimeLooksTest` MECHANISMS). A primary press on an indicator
+scrolls the page at once (`pace.js`'s `jump()`) to the share of its height under the pointer, the inverse of the
+measure, and a drag follows while the pointer is captured, `data-fl-dragging` on it meanwhile: the single-pointer
+alternative WCAG 2.2 asks of a drag. Only the rail standing in for the scrollbar takes the pointer (§5); every other
+indicator lets it through.
 
 ### 7.3 `pace.js` (HOOKS.md §26)
 It reads `--fl-sys-pace` on `<html>`: the Brand writes it, inside the motion query, only for `smooth` (the value
