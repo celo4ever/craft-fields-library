@@ -144,7 +144,8 @@ paint and its LCP is measured (§10) — and drops `media` and `block`, so the f
 - `headline` with `titleEntrance` `chars` or `words`: `fl.inline($html, c, node)` splits the text (§6); with any
   entrance, outside the first block, `fl.attrs()` writes `data-fl-motion` (§5).
 - `media` or `block` with `scrollReveal` other than `none`/Auto: `fl.attrs()` writes `data-fl-motion` (the When in view
-  hook, HOOKS.md §19), so `motion.js` marks it `data-fl-in-view`; `scrub` writes no hook (a view timeline drives it).
+  hook, HOOKS.md §19), so `motion.js` marks it `data-fl-in-view` and writes its index among the parts entering with it
+  (`--fl-motion-index`); `scrub` writes no hook (a view timeline drives it).
 - `nav-link` with `navHover` `roll`: `fl.attrs()` adds `fx-text-swap`, the marker for which `fx.js` already builds its
   two text layers (HOOKS.md's text-swap); the system's CSS styles them, not the hover effect's classes.
 - A menu link to the page being viewed takes `aria-current="page"` from the runtime (§7.4), for `dot`, `underline`,
@@ -184,8 +185,8 @@ and the Motion tab's twin (`resources/editor/src/brand/motionSystem.ts`) matches
 | | | Dimming (navHover `opacity`) and the three list looks sit in `@media (hover: hover)`, as the library's Another item hovered does: on a touch screen a tap leaves no list dimmed. The stage plays them on any device (`demoCss()`). | |
 | | `tint` | the hovered item on `surface` | its background |
 | | `slide` | the hovered item shifted `--fl-sys-slide` | its transform |
-| `scrollReveal` | `zoom` | — | pictures held at opacity 0 until in view, then an animation in from opacity 0 and `--fl-sys-frame-scale` at `--fl-sys-frame`, filled backwards only: an animation, not a transition, so the node keeps its own transitions, and once it ends the preset's look is back |
-| | `rise`, `fade` | — | pictures and blocks held at opacity 0 until in view, then the same animation from opacity 0 (risen `--fl-sys-shift`) |
+| `scrollReveal` | `zoom` | — | pictures held at opacity 0 until in view, then an animation in from opacity 0 and `--fl-sys-frame-scale` at `--fl-sys-frame`, filled backwards only: an animation, not a transition, so the node keeps its own transitions, and once it ends the preset's look is back; delayed `min(--fl-motion-index × step, --fl-stagger-span)`, the step the node's Stagger (`--fl-motion-step`) else the Brand's `--fl-stagger`, so the nodes one report brings into view under one parent enter one after another (HOOKS.md §19) |
+| | `rise`, `fade` | — | pictures and blocks held at opacity 0 until in view, then the same animation from opacity 0 (risen `--fl-sys-shift`), with the same delay |
 | | `scrub` | — | pictures scale from `--fl-sys-scrub-scale` and fade from `--fl-sys-scrub-opacity` with a view timeline, `cover --fl-sys-scrub-from` to `cover --fl-sys-scrub-to`; without view timelines they show at rest |
 | `viewTransition` | `fade`, `slide`, `curtain` | — | `@view-transition { navigation: auto }`, also inline first in the head (`BrandMotionSystem::optIn()`, printed by `fl.brandFonts()`: Chromium aborts the arriving page's transition when the stylesheet holding the opt-in comes after its first style pass); the old page leaves at `--fl-sys-leave` (fading, or rising `--fl-sys-view-offset`) and the new one enters at `--fl-sys-enter`; the curtain uncovers the new page from below on the curtain curve |
 
@@ -274,7 +275,7 @@ lists the resolved choices and the colour picks a chosen option draws with (`mot
   second link hovered, then the third, `step = clamp(navMs + 260, 380, 720)`, cleared at `2·step + 120`; rows — rows 1,
   2, 3 at `step = clamp(navMs + 280, 420, 780)`; progress — the fill sweeps 1250ms (0.02 → 1 at 75% → 0.68) and then
   follows the scroll again (the prototype's bar stopped); scroll — glide to 56% of the mock and back at 1450 / 1050 /
-  680ms by pace; reveal — the picture held and released after 60ms; scrub — the showcase scrolled from 92% to 24% of the
+  680ms by pace; reveal — the picture and the three figures held and released after 60ms, the figures with their index 0–2; scrub — the showcase scrolled from 92% to 24% of the
   viewport; transition — a same-document view transition in the iframe to a «<site> · New view» view and back, with the
   rules of §5.
 - **Texts:** `GET api/brand/motion-sample` → `{name, host, links[4], headline}`: the site's name and host, the header's

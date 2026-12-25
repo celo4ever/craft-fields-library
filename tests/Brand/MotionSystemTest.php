@@ -228,3 +228,15 @@ it('keeps every rule a pointer\'s hover alone starts for a device that hovers, s
     }
 });
 
+
+it('steps the elements a reveal brings into view together by their Stagger, else the Brand\'s, within the stagger span; scrub plays with the scroll', function () {
+    $model = BrandModel::defaults();
+    $delay = 'animation-delay: min(var(--fl-motion-index, 0) * var(--fl-motion-step, var(--fl-stagger)), var(--fl-stagger-span));';
+    foreach (['zoom', 'rise', 'fade'] as $option) {
+        $css = BrandMotionSystem::css(array_merge($model, ['motionSystem' => ['scrollReveal' => $option]]), [], []);
+
+        expect($css, $option)->toMatch('/\[data-fl-in-view\] \{ animation: fl-sys-' . $option . ' [^}]*; ' . preg_quote($delay, '/') . ' \}/');
+    }
+
+    expect(BrandMotionSystem::css(array_merge($model, ['motionSystem' => ['scrollReveal' => 'scrub']]), [], []))->not->toContain('animation-delay');
+});

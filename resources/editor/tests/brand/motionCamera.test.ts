@@ -160,6 +160,15 @@ describe('the demos', () => {
     expect(picture.hasAttribute('data-fl-motion')).toBe(false);
   });
 
+  it('releases the three figures with the hero\'s picture, one after another by their index', () => {
+    choose({ scrollReveal: 'rise' });
+    camera.play('frame');
+    const figures = Array.from(document.querySelectorAll<HTMLElement>('[data-part="stats"] > .fl-role-block'));
+    expect(figures.map((el) => [el.style.getPropertyValue('--fl-motion-index'), el.hasAttribute('data-fl-in-view')])).toEqual([['0', false], ['1', false], ['2', false]]);
+    vi.advanceTimersByTime(60);
+    expect(figures.every((el) => el.hasAttribute('data-fl-in-view'))).toBe(true);
+  });
+
   it('counts the percentage up and back down, 175ms a step, then follows the scroll again', () => {
     choose({ scrollIndicator: 'percent' });
     camera.render(TEXTS);

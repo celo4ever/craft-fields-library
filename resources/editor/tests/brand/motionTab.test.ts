@@ -111,7 +111,8 @@ describe('the mock', () => {
     expect(headline?.hasAttribute('data-fl-motion')).toBe(false);
     expect(doc.querySelector('[data-mock-frame]')?.matches('.fl-role-media:not([data-fl-motion])')).toBe(true);
     expect(doc.querySelectorAll('.fl-role-media[data-fl-motion]')).toHaveLength(1);
-    expect(doc.querySelectorAll('.fl-role-block[data-fl-motion]')).toHaveLength(2);
+    expect(doc.querySelectorAll('.fl-role-block[data-fl-motion]')).toHaveLength(5);
+    expect(doc.querySelectorAll('[data-part="stats"] > .fl-role-block[data-fl-motion]')).toHaveLength(3);
     expect(doc.querySelectorAll('.fl-role-item')).toHaveLength(6);
     expect(doc.querySelectorAll('[data-fl-nav] .fl-role-nav-link')).toHaveLength(4);
     expect(doc.querySelector('[data-fl-nav] [aria-current="page"]')?.textContent).toBe('A');

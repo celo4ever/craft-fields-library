@@ -95,7 +95,7 @@ body[data-focus="nav"] [data-part]:not([data-part="nav"]),
 body[data-focus="progress"] [data-part]:not([data-part="progress"]):not([data-part="nav"]),
 body[data-focus="title"] [data-part]:not([data-part="hero"]),
 body[data-focus="title"] :is(.m-frame-box, .m-copy),
-body[data-focus="frame"] [data-part]:not([data-part="hero"]):not([data-part="showcase"]),
+body[data-focus="frame"] [data-part]:not([data-part="hero"]):not([data-part="stats"]):not([data-part="showcase"]),
 body[data-focus="frame"][data-reveal="scrub"] [data-part="hero"],
 body[data-focus="frame"]:not([data-reveal="scrub"]) [data-part="showcase"],
 body[data-focus="frame"] .m-hero__text,
@@ -215,7 +215,7 @@ export function mockBody(texts: MotionSample, entrance: string, roll: boolean, i
 <header class="m-nav" data-part="nav" data-fl-nav><a class="m-mark" href="#" data-mock-home>${name}</a><nav class="m-links" aria-label="Main" data-mock-links>${linksHtml(texts.links, 0, roll)}</nav></header>
 <section class="m-hero" data-part="hero"><div class="m-hero__text"><h1 class="m-title fl-role-headline" data-mock-headline>${headlineHtml(texts.headline, entrance)}</h1><div class="m-copy"><span class="m-line" style="width:92%"></span><span class="m-line" style="width:62%"></span></div></div><div class="m-frame-box"><div class="m-frame fl-role-media" data-mock-frame>${ARCH}</div></div></section>
 <div class="m-meter" data-part="meter" aria-hidden="true"><div class="m-meter__bar"><span></span></div><span class="m-mono">Image 65% · Text 35%</span></div>
-<div class="m-stats" data-part="stats">${COPY.stats.map(([n, l]) => `<div class="m-stat"><strong>${n}</strong><span>${l}</span></div>`).join('')}</div>
+<div class="m-stats" data-part="stats">${COPY.stats.map(([n, l]) => `<div class="m-stat fl-role-block" data-fl-motion><strong>${n}</strong><span>${l}</span></div>`).join('')}</div>
 <section class="m-showcase" data-part="showcase"><div class="m-showcase__media"><div class="m-story fl-role-media" data-fl-motion data-mock-story>${ARCH}</div></div><div class="m-showcase__text fl-role-block" data-fl-motion><span class="m-kicker">${COPY.kicker}</span><h2 class="m-story-title">${COPY.storyTitle}</h2><p class="m-story-copy">${COPY.storyText}</p></div></section>
 <div class="m-head" data-part="rows"><span>Index</span><span class="m-hint">Hover</span></div>
 <div class="m-rows" data-part="rows" data-mock-rows>${COPY.rows.map(([a, b, c]) => `<div class="m-row fl-role-item"><span>${a}</span><strong>${b}</strong><span class="m-room">${c}</span></div>`).join('')}</div>

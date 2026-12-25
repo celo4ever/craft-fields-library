@@ -32,6 +32,10 @@ export interface Camera {
 /** The part of the mock a click on it aims at. */
 const PART_ZONES: Readonly<Record<string, Zone>> = { nav: 'nav', hero: 'title', progress: 'progress', rows: 'rows', showcase: 'frame' };
 
+/** The items motion.js counts among those of their list entering together (HOOKS.md §19), and the property it writes. */
+const STAGGERED = '[class*="fl-motion-stagger-"], .fl-role-media, .fl-role-block';
+const INDEX = '--fl-motion-index';
+
 /**
  * @pre doc is the mock's document (mockDocument() loaded), win its window.
  * @post Returns the camera over it: its body written on the first render(), its listeners on.
@@ -360,8 +364,9 @@ export function createCamera(doc: Document, win: Window & typeof globalThis, hos
   /**
    * @pre none.
    * @post With scrub, the showcase's picture is scrolled from 92% to 24% of the viewport (a jump, then a glide 120ms
-   *       later, at the gentle step while the pace is native so the scale is seen); else the hero's picture is held
-   *       out of view with its hook and released 60ms later, from the top of the mock.
+   *       later, at the gentle step while the pace is native so the scale is seen); else the hero's picture and the
+   *       three figures are held out of view with their hook and released 60ms later, from the top of the mock, the
+   *       figures with their index 0–2.
    */
   function reveal(): void {
     const option = choices().scrollReveal;
@@ -381,12 +386,20 @@ export function createCamera(doc: Document, win: Window & typeof globalThis, hos
     if (picture === null || option === 'none' || option === 'auto') {
       return;
     }
-    picture.style.transition = 'none';
-    picture.setAttribute('data-fl-motion', '');
-    picture.removeAttribute('data-fl-in-view');
+    // The hero's picture and the three figures below it enter together: the figures one after another, as motion.js
+    // counts the items of a list that come into view in one report.
+    const figures = qa('[data-part="stats"] > .fl-role-block');
+    [picture, ...figures].forEach((el) => {
+      el.style.transition = 'none';
+      el.setAttribute('data-fl-motion', '');
+      el.removeAttribute('data-fl-in-view');
+    });
+    figures.forEach((el, i) => el.style.setProperty(INDEX, String(i)));
     reflow(picture);
-    picture.style.transition = '';
-    later(60, () => picture.setAttribute('data-fl-in-view', ''));
+    [picture, ...figures].forEach((el) => {
+      el.style.transition = '';
+    });
+    later(60, () => [picture, ...figures].forEach((el) => el.setAttribute('data-fl-in-view', '')));
   }
 
   /**
@@ -466,7 +479,8 @@ export function createCamera(doc: Document, win: Window & typeof globalThis, hos
   /**
    * @pre none.
    * @post Each node with a When in view hook is marked data-fl-in-view once it is seen, as motion.js marks it (10% off
-   *       the viewport's bottom, 15% of it showing); every one at once without IntersectionObserver.
+   *       the viewport's bottom, 15% of it showing), a staggered one with its index among its list's items entering in
+   *       the same report; every one at once without IntersectionObserver.
    */
   function observe(): void {
     observer?.disconnect();
@@ -477,8 +491,16 @@ export function createCamera(doc: Document, win: Window & typeof globalThis, hos
     }
     observer = new win.IntersectionObserver(
       (entries, seen) => {
+        // A staggered item's place among those of its list entering in the same report, as motion.js writes it.
+        const batch = new Map<Element | null, number>();
         for (const entry of entries) {
           if (entry.isIntersecting) {
+            if (entry.target.matches(STAGGERED)) {
+              const list = entry.target.parentElement;
+              const index = batch.get(list) ?? 0;
+              batch.set(list, index + 1);
+              (entry.target as HTMLElement).style.setProperty(INDEX, String(index));
+            }
             entry.target.setAttribute('data-fl-in-view', '');
             seen.unobserve(entry.target);
           }
