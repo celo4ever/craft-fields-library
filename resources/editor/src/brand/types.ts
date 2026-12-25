@@ -171,7 +171,7 @@ export interface MotionSample {
 }
 
 /** A motion system choice (PHP BrandMotionSystem::CHOICES), each 'auto' or one of its options. */
-export type MotionChoice = 'rhythm' | 'navHover' | 'titleEntrance' | 'scrollIndicator' | 'scrollPace' | 'listHover' | 'scrollReveal' | 'viewTransition';
+export type MotionChoice = 'rhythm' | 'navHover' | 'buttonHover' | 'titleEntrance' | 'scrollIndicator' | 'scrollPace' | 'listHover' | 'scrollReveal' | 'viewTransition';
 
 /** A rhythm of the motion system (PHP BrandMotionSystem::RHYTHMS). */
 export type MotionRhythm = 'soft' | 'quiet' | 'lively' | 'crisp';
@@ -184,7 +184,7 @@ export type MotionColour = 'ink' | 'paper' | 'surface' | 'tint' | 'rule';
 
 /** A value of the motion system (PHP BrandMotionSystem::VALUES). */
 export type MotionValue = RhythmValue | MotionColour
-  | 'lineThickness' | 'centerLineThickness' | 'lineOffset' | 'dotSize' | 'dotOffset' | 'blockPadding' | 'invertMs'
+  | 'lineThickness' | 'centerLineThickness' | 'lineOffset' | 'dotSize' | 'dotOffset' | 'blockPadding' | 'invertMs' | 'liftPx' | 'arrowPx'
   | 'wordOffset' | 'riseOffset' | 'fadeOffset' | 'clipOffset'
   | 'hairlineOpacity' | 'railWidth' | 'railHeight' | 'railInset' | 'railScrollbar' | 'percentInset' | 'percentSize' | 'percentPadding' | 'percentOpacity' | 'percentFont' | 'indicatorLayer'
   | 'scrubScale' | 'scrubOpacity' | 'scrubFrom' | 'scrubTo' | 'viewOffset' | 'paceSmooth' | 'paceInertia' | 'linkGlide';

@@ -13,6 +13,7 @@ export const AUTO = 'auto';
 export const CHOICES = {
   rhythm: ['soft', 'quiet', 'lively', 'crisp'],
   navHover: ['underline', 'centerline', 'opacity', 'dot', 'invert', 'roll'],
+  buttonHover: ['lift', 'fill', 'invert', 'roll', 'arrow'],
   titleEntrance: ['chars', 'words', 'rise', 'clip', 'fade'],
   scrollIndicator: ['none', 'hairline', 'bar', 'rail', 'percent'],
   scrollPace: ['instant', 'smooth', 'inertia'],
@@ -35,7 +36,7 @@ export const COLOURS: Readonly<Record<MotionColour, string>> = { ink: 'ink-stron
 /** The values no rhythm sets (PHP BrandMotionSystem::FIXED). */
 export const FIXED: Readonly<Record<Exclude<MotionValue, RhythmValue>, number | string>> = {
   lineThickness: 2, centerLineThickness: 1.5, lineOffset: 2, dotSize: 4, dotOffset: 5, blockPadding: '3px 6px',
-  invertMs: 160, wordOffset: 0.32, riseOffset: 16, fadeOffset: 4, clipOffset: 10, hairlineOpacity: 0.5,
+  invertMs: 160, liftPx: 2, arrowPx: 4, wordOffset: 0.32, riseOffset: 16, fadeOffset: 4, clipOffset: 10, hairlineOpacity: 0.5,
   railWidth: 3, railHeight: 82, railInset: 10, railScrollbar: 1, percentInset: 12, percentSize: 12, percentPadding: '2px 5px',
   percentOpacity: 0.85, percentFont: 'mono', indicatorLayer: 60, scrubScale: 0.64, scrubOpacity: 0.68, scrubFrom: 4,
   scrubTo: 76, viewOffset: 14, paceSmooth: 0.16, paceInertia: 0.075, linkGlide: 1,
@@ -65,6 +66,8 @@ export const VALUES: Readonly<Record<MotionValue, readonly [MotionValueKind, num
   dotOffset: ['px', 0, 24, 0, '--fl-sys-dot-offset'],
   blockPadding: ['pair', 0, 32, 0, '--fl-sys-block-padding'],
   invertMs: ['ms', 0, 2000, 0, '--fl-sys-invert'],
+  liftPx: ['px', 0, 12, 0, '--fl-sys-lift'],
+  arrowPx: ['px', 0, 24, 0, '--fl-sys-arrow'],
   wordOffset: ['em', 0, 2, 2, '--fl-sys-word-offset'],
   riseOffset: ['px', 0, 80, 0, '--fl-sys-rise'],
   fadeOffset: ['px', 0, 80, 0, '--fl-sys-fade'],

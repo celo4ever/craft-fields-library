@@ -719,17 +719,18 @@ describe('Motion tab (docs/specs/MOTION.md, MOTION-SYSTEM.md §8)', () => {
     expect((server.requests.at(-1)?.body?.brand as BrandModel | undefined)?.timing).toMatchObject({ base: 250, easeOut: 'cubic-bezier(0.22, 1, 0.36, 1)' });
   });
 
-  it('opens Values or Preset motions by itself when the save refuses a timing token or a motion inside it', async () => {
+  it('opens the Timing tokens or Preset motions by itself when the save refuses a timing token or a motion inside it', async () => {
     const { el } = await page();
     await openMotion(el);
     const head = (name: string): string | null | undefined => el.querySelector(`[data-fold="${name}"] .fl-brand-fold__head`)?.getAttribute('aria-expanded');
-    expect([head('motion-values'), head('preset-motions')]).toEqual(['false', 'false']);
+    expect([head('timing-tokens'), head('preset-motions')]).toEqual(['false', 'false']);
+    expect(el.querySelector('[data-motion-group="rhythm"] [data-fold="timing-tokens"]'), 'in the Rhythm\'s block').not.toBeNull();
 
     await type(el.querySelector('#fl-brand-timing-base'), '250');
     server.queue([400, { ok: false, errors: [{ path: 'brand.timing.base', code: 'invalid_value', message: 'A duration is 0–5000 ms.' }] }]);
     (el.querySelector('[data-action="save"]') as HTMLButtonElement).click();
     await flushPromises();
-    expect([head('motion-values'), head('preset-motions')]).toEqual(['true', 'false']);
+    expect([head('timing-tokens'), head('preset-motions')]).toEqual(['true', 'false']);
 
     await type(el.querySelector('#fl-brand-timing-base'), '260');
     server.queue([400, { ok: false, errors: [{ path: 'brand.motions.0.name', code: 'invalid_value', message: 'Name the motion.' }] }]);
@@ -750,20 +751,63 @@ describe('Motion tab (docs/specs/MOTION.md, MOTION-SYSTEM.md §8)', () => {
   const chip = (el: HTMLElement, group: string, option: string): HTMLButtonElement => el.querySelector(`[data-motion-group="${group}"] [data-motion-chip="${option}"]`) as HTMLButtonElement;
   const readoutOf = (el: HTMLElement, group: string): string => el.querySelector(`[data-motion-group="${group}"] [data-motion-readout]`)?.textContent?.trim() ?? '';
 
-  it('shows in Values only the colours a chosen option draws with, each with the choices that use it', async () => {
+  it('shows under each choice the values its option draws with, and names the other groups a shared one changes', async () => {
     const { el } = await page();
     await openMotion(el);
-    const colours = (): string[] => [...el.querySelectorAll('[data-motion-values-group="Colours"] [data-motion-value]')].map((f) => f.getAttribute('data-motion-value') ?? '');
-    expect(colours()).toEqual([]);
-    expect(el.querySelector('[data-motion-colours-none]')).not.toBeNull();
+    const fields = (group: string): string[] => [...el.querySelectorAll(`[data-motion-group="${group}"] [data-motion-value]`)].map((f) => f.getAttribute('data-motion-value') ?? '');
+    expect(fields('rhythm'), 'the shared timing').toEqual(['ease', 'navMs', 'enterMs']);
+    expect(fields('navHover'), 'Auto draws nothing of its own').toEqual([]);
+    expect(el.querySelector('[data-motion-values]'), 'no Values fold').toBeNull();
 
     chip(el, 'navHover', 'invert').click();
-    chip(el, 'scrollIndicator', 'bar').click();
     await flushPromises();
-    expect(colours()).toEqual(['ink', 'paper', 'tint']);
-    expect(el.querySelector('[data-motion-colours-none]')).toBeNull();
-    expect(el.querySelector('[data-motion-value="tint"] [data-motion-colour-use]')?.textContent).toBe('Used by Scroll indicator');
-    expect(el.querySelector('[data-motion-value="ink"] [data-motion-colour-use]')?.textContent).toBe('Used by Navigation hover');
+    expect(fields('navHover')).toEqual(['blockPadding', 'invertMs', 'ink', 'paper']);
+    expect(el.querySelector('[data-motion-group="navHover"] [data-motion-value="ink"] [data-motion-shared]'), 'shared with no chosen group').toBeNull();
+    chip(el, 'buttonHover', 'fill').click();
+    await flushPromises();
+    expect(fields('buttonHover')).toEqual(['ink', 'paper']);
+    expect(el.querySelector('[data-motion-group="buttonHover"] [data-motion-value="ink"] [data-motion-shared]')?.textContent).toBe('Also used by Navigation and link hover');
+    expect(el.querySelector('[data-motion-group="navHover"] [data-motion-value="paper"] [data-motion-shared]')?.textContent).toBe('Also used by Button hover');
+    chip(el, 'navHover', 'dot').click();
+    await flushPromises();
+    expect(fields('navHover')).toEqual(['dotSize', 'dotOffset', 'tint']);
+  });
+
+  it('offers four named curves over a curve field, the one in force checked, and plays the block\'s demo once a burst of changes is over', async () => {
+    const { el, brand } = await page();
+    await openMotion(el);
+    const curves = (key: string): string[] => [...el.querySelectorAll(`[data-motion-value="${key}"] [data-curve]`)].map((c) => `${c.getAttribute('data-curve')}:${c.getAttribute('aria-checked')}`);
+    chip(el, 'rhythm', 'lively').click();
+    await flushPromises();
+    expect(curves('ease')).toEqual(['Ease out:false', 'Ease in-out:false', 'Expressive:true', 'Overshoot:false']);
+
+    (el.querySelector('[data-motion-value="ease"] [data-curve="Overshoot"]') as HTMLButtonElement).click();
+    await flushPromises();
+    expect(brand.draft?.motionValues).toEqual({ ease: 'cubic-bezier(0.34, 1.56, 0.64, 1)' });
+    expect(curves('ease')[3]).toBe('Overshoot:true');
+    expect((el.querySelector('#fl-motion-value-ease') as HTMLInputElement).value).toBe('cubic-bezier(0.34, 1.56, 0.64, 1)');
+    expect([...el.querySelectorAll('[data-timing-token="easeOut"] [data-curve]')].map((c) => c.getAttribute('data-curve')), 'a timing token\'s curve too').toHaveLength(4);
+
+    const doc = await mock(el);
+    const demoHovered = (): number => doc.querySelectorAll('[data-fl-demo-hover]').length;
+    chip(el, 'navHover', 'underline').click();
+    await flushPromises();
+    await vi.waitFor(() => expect(demoHovered(), 'the chip\'s demo is over').toBe(0), { timeout: 3000 });
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      await type(el.querySelector('#fl-motion-value-lineThickness'), '3');
+      vi.advanceTimersByTime(300);
+      await type(el.querySelector('#fl-motion-value-lineThickness'), '4');
+      vi.advanceTimersByTime(349);
+      await flushPromises();
+      expect(demoHovered(), 'each change restarts the wait').toBe(0);
+      vi.advanceTimersByTime(1);
+      await flushPromises();
+      expect(demoHovered(), 'then the links\' demo plays').toBe(1);
+      expect(brand.draft?.motionValues).toMatchObject({ lineThickness: 4 });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('offers each choice of the motion system as a radio group, Auto first, and saves the one picked', async () => {
@@ -772,13 +816,13 @@ describe('Motion tab (docs/specs/MOTION.md, MOTION-SYSTEM.md §8)', () => {
     const groups = el.querySelectorAll('[data-motion-group]');
 
     expect(el.querySelector('[data-motion-system] h2')?.textContent).toBe('Motion and interactions');
-    expect([...groups].map((g) => g.getAttribute('data-motion-group'))).toEqual(['rhythm', 'navHover', 'titleEntrance', 'scrollIndicator', 'scrollPace', 'listHover', 'scrollReveal', 'viewTransition']);
+    expect([...groups].map((g) => g.getAttribute('data-motion-group'))).toEqual(['rhythm', 'navHover', 'buttonHover', 'titleEntrance', 'scrollIndicator', 'scrollPace', 'listHover', 'scrollReveal', 'viewTransition']);
     for (const group of groups) {
-      const radios = [...group.querySelectorAll('[role="radiogroup"] [role="radio"]')];
+      const radios = [...group.querySelectorAll('.fl-motion-system__chips[role="radiogroup"] [role="radio"]')];
       expect(radios[0]?.textContent?.trim()).toBe('Auto');
       expect(radios.map((r) => r.getAttribute('aria-checked'))).toEqual(radios.map((_, i) => (i === 0 ? 'true' : 'false')));
       expect(radios.every((r) => r.getAttribute('tabindex') !== '-1'), 'every chip a tab stop').toBe(true);
-      expect(group.querySelector('[role="radiogroup"]')?.getAttribute('aria-labelledby')).toBe(group.querySelector('.fl-motion-system__label')?.id);
+      expect(group.querySelector('.fl-motion-system__chips')?.getAttribute('aria-labelledby')).toBe(group.querySelector('.fl-motion-system__label')?.id);
     }
     expect([readoutOf(el, 'rhythm'), readoutOf(el, 'navHover')]).toEqual(['Auto: Your timing', 'Auto: As today']);
 
@@ -809,7 +853,7 @@ describe('Motion tab (docs/specs/MOTION.md, MOTION-SYSTEM.md §8)', () => {
     expect(focus()).toBe('Overview');
     nav.dispatchEvent(new MouseEvent('mouseenter'));
     await flushPromises();
-    expect([focus(), nav.classList.contains('is-focused'), doc.body.dataset.focus]).toEqual(['Navigation hover', true, 'nav']);
+    expect([focus(), nav.classList.contains('is-focused'), doc.body.dataset.focus]).toEqual(['Navigation and link hover', true, 'nav']);
     rows.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
     await flushPromises();
     expect([focus(), nav.classList.contains('is-focused'), rows.classList.contains('is-focused'), doc.body.dataset.focus]).toEqual(['List interaction', false, true, 'rows']);
@@ -869,7 +913,8 @@ describe('Motion tab (docs/specs/MOTION.md, MOTION-SYSTEM.md §8)', () => {
     expect(brand.draft?.motionValues).toEqual({ railScrollbar: 0 });
     expect(control.getAttribute('aria-checked')).toBe('false');
 
-    const glide = el.querySelector('[data-motion-values-group="Scroll"] #fl-motion-value-linkGlide') as HTMLButtonElement;
+    expect(el.querySelector('[data-motion-group="scrollIndicator"] #fl-motion-value-railScrollbar'), 'in the indicator\'s block').toBe(control);
+    const glide = el.querySelector('[data-motion-group="scrollPace"] #fl-motion-value-linkGlide') as HTMLButtonElement;
     expect([glide.getAttribute('aria-checked'), el.querySelector('#fl-motion-value-linkGlide-label')?.textContent]).toEqual(['true', 'Links to a Section glide']);
     glide.click();
     await flushPromises();
@@ -887,6 +932,8 @@ describe('Motion tab (docs/specs/MOTION.md, MOTION-SYSTEM.md §8)', () => {
     await type(el.querySelector('#fl-motion-value-navMs'), '250');
     expect(brand.draft?.motionValues).toEqual({ navMs: 250 });
     expect(readoutOf(el, 'rhythm')).toBe('Custom');
+    chip(el, 'navHover', 'underline').click();
+    await flushPromises();
     await type(el.querySelector('#fl-motion-value-lineThickness'), '3');
     chip(el, 'navHover', 'dot').click();
     await flushPromises();
@@ -894,12 +941,13 @@ describe('Motion tab (docs/specs/MOTION.md, MOTION-SYSTEM.md §8)', () => {
     await type(el.querySelector('[data-motion-value="tint"] input[type="number"]'), '40');
     expect(brand.draft?.motionValues).toEqual({ navMs: 250, lineThickness: 3, tint: 'ink-strong/40' });
     expect(el.querySelector('[data-motion-swatch="tint"]')?.textContent?.trim()).toBe('Tint ink-strong/40');
+    expect(el.querySelector('#fl-motion-value-lineThickness'), 'a value the option in force does not draw with leaves its block').toBeNull();
 
-    (el.querySelector('[data-motion-values-group="Rhythm"] [data-action="motion-values-reset"]') as HTMLButtonElement).click();
+    (el.querySelector('[data-motion-group="rhythm"] [data-action="motion-values-reset"]') as HTMLButtonElement).click();
     await flushPromises();
     expect(brand.draft?.motionValues).toEqual({ lineThickness: 3, tint: 'ink-strong/40' });
     expect(readoutOf(el, 'rhythm')).toBe('Quiet and minimal');
-    expect(el.querySelector('[data-motion-values-group="Headline"] [data-action="motion-values-reset"]'), 'nothing set there').toBeNull();
+    expect(el.querySelector('[data-motion-group="titleEntrance"] [data-action="motion-values-reset"]'), 'nothing set there').toBeNull();
 
     await type(el.querySelector('#fl-motion-value-navMs'), '200');
     chip(el, 'rhythm', 'crisp').click();

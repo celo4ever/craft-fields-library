@@ -37,6 +37,10 @@ use celo4ever\fieldslibrary\render\views\BackgroundView;
 /** @internal */
 final class NodeClasses
 {
+    // The part a node a Link or Button style dresses plays in the Brand's motion system, and the group of that style
+    // whose own hover animation overrides it.
+    private const DRESSED = ['link-style' => ['link', 'linkHoverEffect'], 'button-style' => ['button', 'hoverEffect']];
+
     // The visibility group of every node (P8) and its value that hides the node.
     private const VISIBILITY = 'visibility';
     private const HIDDEN = 'hidden';
@@ -250,8 +254,9 @@ final class NodeClasses
 
     // Pre:  none
     // Post: returns the parts of the Brand's motion system node $id plays (its Enters as and Answers the pointer as,
-    //       docs/specs/MOTION-SYSTEM.md §4): {entrance: 'headline', 'media', 'block' or null, hover: 'item', 'nav-link' or
-    //       null}
+    //       docs/specs/MOTION-SYSTEM.md §4): {entrance: 'headline', 'media', 'block' or null, hover: 'item', 'nav-link',
+    //       'link', 'button' or null}. The hover is the node's own; without one, a node a Link or Button style dresses
+    //       plays 'link' or 'button' (dressedAs()), so the Brand's link and button hovers reach every such node
     public function role(string $id): array
     {
         $style = $this->settings['nodes'][$id]['style'] ?? [];
@@ -260,8 +265,42 @@ final class NodeClasses
 
         return [
             'entrance' => in_array($entrance, ['headline', 'media', 'block'], true) ? $entrance : null,
-            'hover' => in_array($hover, ['item', 'nav-link'], true) ? $hover : null,
+            'hover' => in_array($hover, ['item', 'nav-link'], true) ? $hover : $this->dressedAs($id),
         ];
+    }
+
+    // Pre:  none
+    // Post: returns 'link' or 'button' when a Link or Button style dresses node $id (its effective ref) and neither
+    //       the style's root nor the node sets a hover animation of its own: an animation, or None, overrides the
+    //       Brand's choice (docs/specs/MOTION-SYSTEM.md §4); else null. A style preset's own root, drawn alone only in
+    //       the CP's preview, plays none
+    private function dressedAs(string $id): ?string
+    {
+        $node = $this->definition->node($this->variant, $id);
+        if ($node === null) {
+            return null;
+        }
+        $allowed = is_array($node['styleRef']) ? $node['styleRef'] : [];
+        $settings = $this->settings['nodes'][$id] ?? [];
+        $settings = is_array($settings) ? $settings : [];
+        $uid = $allowed === [] ? null : $this->refs->effectiveRef($node, $settings);
+        if ($uid === null) {
+            return null;
+        }
+        $component = $this->refs->component($uid, $allowed);
+        $style = $this->refs->node($uid, $allowed) ?? [];
+        if ($component === null || !isset(self::DRESSED[$component])) {
+            return null;
+        }
+        [$role, $group] = self::DRESSED[$component];
+        foreach ([$style, $settings] as $holder) {
+            $own = is_array($holder['style'] ?? null) ? ($holder['style'][$group] ?? null) : null;
+            if ($own !== null && $own !== '') {
+                return null;
+            }
+        }
+
+        return $role;
     }
 
     // Pre:  none

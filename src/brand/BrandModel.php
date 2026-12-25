@@ -22,7 +22,7 @@ use celo4ever\fieldslibrary\helpers\StableUid;
  *    marks [] (BrandMarks), motions [] (BrandMotions: the library's, then the site's own),
  *    timing {fast, base, slow, page, easeOut, easeInOut, stagger, staggerSpan} (the motion timing, BrandTiming),
  *    pageTransition (bool: the site's pages crossfade into each other where the browser offers it, BrandCss),
- *    motionSystem {rhythm, navHover, titleEntrance, scrollIndicator, scrollPace, listHover, scrollReveal, viewTransition}
+ *    motionSystem {rhythm, navHover, buttonHover, titleEntrance, scrollIndicator, scrollPace, listHover, scrollReveal, viewTransition}
  *      (each an option or 'auto', BrandMotionSystem), motionValues {<value>: number or string} (only the values a site
  *      set, BrandMotionSystem::VALUES),
  *    source (the Figma file the Brand was last loaded from, FoundationsMerge: {fileKey, fileName, exportedAt,

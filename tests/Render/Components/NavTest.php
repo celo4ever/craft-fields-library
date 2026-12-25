@@ -104,7 +104,8 @@ describe('nav in preview mode', function () {
             ->and($x->query('//div[@id="fl-nav-p1-sub-3"][@data-fl-node="mobileDropdownList"][not(@data-fl-open)]/a[@data-fl-node="mobileDropdownLink"]')->length)->toBe(3)
             ->and($node('mobileDropdownList'))->toContain('flex', 'flex-col', 'not-data-fl-open:hidden')
             ->and($x->query('//div[@id="fl-nav-p1-menu"]/a[@data-fl-node="mobileCta"]')->length)->toBe(1)
-            ->and($x->query('//*[@data-fl-static!=""]')->length)->toBe(0)
+            // The template passes no static token: the only ones are the motion role's, which fl.attrs() adds (FlHelper::roleHooks()).
+            ->and(array_diff(array_merge(...array_map(static fn (DOMElement $el): array => fl_rc_nav_tokens($el->getAttribute('data-fl-static')), [...$x->query('//*[@data-fl-static]')])), ['fl-role-link', 'fl-role-button', 'fx-text-swap']))->toBe([])
             ->and($html)->not->toContain('data-fl-pinned')
             ->and($html)->not->toContain('onclick')
             ->and($html)->not->toContain('<script')

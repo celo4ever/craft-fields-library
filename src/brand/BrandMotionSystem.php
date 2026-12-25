@@ -5,7 +5,7 @@ namespace celo4ever\fieldslibrary\brand;
 use celo4ever\fieldslibrary\controls\TokenSets;
 
 /**
- * The Brand's motion system (docs/specs/MOTION-SYSTEM.md): eight site-wide choices, each 'auto' until a site picks, and
+ * The Brand's motion system (docs/specs/MOTION-SYSTEM.md): nine site-wide choices, each 'auto' until a site picks, and
  * the values their CSS reads. A model's `motionSystem` holds every choice; its `motionValues` only the values a site set
  * (values() gives every value in force: the rhythm's, then the set ones over them). The CSS styles the role classes
  * presets give their nodes (fl-role-*), so the Brand says how a headline enters and the preset which node is the
@@ -21,6 +21,7 @@ final class BrandMotionSystem
     public const CHOICES = [
         'rhythm' => ['soft', 'quiet', 'lively', 'crisp'],
         'navHover' => ['underline', 'centerline', 'opacity', 'dot', 'invert', 'roll'],
+        'buttonHover' => ['lift', 'fill', 'invert', 'roll', 'arrow'],
         'titleEntrance' => ['chars', 'words', 'rise', 'clip', 'fade'],
         'scrollIndicator' => ['none', 'hairline', 'bar', 'rail', 'percent'],
         'scrollPace' => ['instant', 'smooth', 'inertia'],
@@ -64,7 +65,7 @@ final class BrandMotionSystem
     // The values no rhythm sets: the configurator's preview's numbers, the font of the percentage, and the colours.
     public const FIXED = [
         'lineThickness' => 2, 'centerLineThickness' => 1.5, 'lineOffset' => 2, 'dotSize' => 4, 'dotOffset' => 5,
-        'blockPadding' => '3px 6px', 'invertMs' => 160,
+        'blockPadding' => '3px 6px', 'invertMs' => 160, 'liftPx' => 2, 'arrowPx' => 4,
         'wordOffset' => 0.32, 'riseOffset' => 16, 'fadeOffset' => 4, 'clipOffset' => 10,
         'hairlineOpacity' => 0.5, 'railWidth' => 3, 'railHeight' => 82, 'railInset' => 10, 'railScrollbar' => 1,
         'percentInset' => 12, 'percentSize' => 12, 'percentPadding' => '2px 5px', 'percentOpacity' => 0.85, 'percentFont' => 'mono',
@@ -100,6 +101,8 @@ final class BrandMotionSystem
         'dotOffset' => ['px', 0, 24, 0, '--fl-sys-dot-offset'],
         'blockPadding' => ['pair', 0, 32, 0, '--fl-sys-block-padding'],
         'invertMs' => ['ms', 0, 2000, 0, '--fl-sys-invert'],
+        'liftPx' => ['px', 0, 12, 0, '--fl-sys-lift'],
+        'arrowPx' => ['px', 0, 24, 0, '--fl-sys-arrow'],
         'wordOffset' => ['em', 0, 2, 2, '--fl-sys-word-offset'],
         'riseOffset' => ['px', 0, 80, 0, '--fl-sys-rise'],
         'fadeOffset' => ['px', 0, 80, 0, '--fl-sys-fade'],
@@ -143,9 +146,10 @@ final class BrandMotionSystem
     // index (FlHelper::inline()).
     public const LOCAL_VARIABLES = ['--fl-sys-from', '--fl-sys-i'];
 
-    // The role classes presets give their nodes (the entranceRole and hoverRole groups), on which the colours are set so
-    // an ink token follows the Background tone each sits on.
-    private const COLOUR_HOSTS = ':where(.fl-role-headline, .fl-role-media, .fl-role-block, .fl-role-item, .fl-role-nav-link, .fl-sys-progress)';
+    // The role classes presets give their nodes (the entranceRole and hoverRole groups, and the link and button a Link or
+    // Button style dresses, NodeClasses::role()), on which the colours are set so an ink token follows the Background
+    // tone each sits on.
+    private const COLOUR_HOSTS = ':where(.fl-role-headline, .fl-role-media, .fl-role-block, .fl-role-item, .fl-role-nav-link, .fl-role-link, .fl-role-button, .fl-sys-progress)';
 
     // Each option's rules: [still, moving]. The still rules are a look and hold under reduced motion; the moving ones
     // (transitions, animations, the holds before an entrance, the pace) are written only without it, so a visitor who
@@ -153,28 +157,50 @@ final class BrandMotionSystem
     private const RULES = [
         'navHover' => [
             'underline' => [
-                ".fl-role-nav-link { position: relative; }\n.fl-role-nav-link::after { content: \"\"; position: absolute; left: 0; right: 0; bottom: calc(var(--fl-sys-line-offset) * -1); height: var(--fl-sys-line); background: currentColor; transform: scaleX(0); transform-origin: 0 50%; }\n.fl-role-nav-link:is(:hover, :focus-visible, [aria-current=\"page\"], [aria-current=\"true\"])::after { transform: scaleX(1); }",
-                '.fl-role-nav-link::after { transition: transform var(--fl-sys-nav) var(--fl-sys-ease); }',
+                ":is(.fl-role-nav-link, .fl-role-link) { position: relative; }\n.fl-role-link { text-decoration-line: none; }\n:is(.fl-role-nav-link, .fl-role-link)::after { content: \"\"; position: absolute; left: 0; right: 0; bottom: calc(var(--fl-sys-line-offset) * -1); height: var(--fl-sys-line); background: currentColor; transform: scaleX(0); transform-origin: 0 50%; }\n:is(.fl-role-nav-link, .fl-role-link):is(:hover, :focus-visible, [aria-current=\"page\"], [aria-current=\"true\"])::after { transform: scaleX(1); }",
+                ":is(.fl-role-nav-link, .fl-role-link)::after { transition: transform var(--fl-sys-nav) var(--fl-sys-ease); }",
             ],
             'centerline' => [
-                ".fl-role-nav-link { position: relative; }\n.fl-role-nav-link::after { content: \"\"; position: absolute; left: 0; right: 0; bottom: calc(var(--fl-sys-line-offset) * -1); height: var(--fl-sys-line-center); background: currentColor; transform: scaleX(0); transform-origin: 50% 50%; }\n.fl-role-nav-link:is(:hover, :focus-visible, [aria-current=\"page\"], [aria-current=\"true\"])::after { transform: scaleX(1); }",
-                '.fl-role-nav-link::after { transition: transform var(--fl-sys-nav) var(--fl-sys-ease); }',
+                ":is(.fl-role-nav-link, .fl-role-link) { position: relative; }\n.fl-role-link { text-decoration-line: none; }\n:is(.fl-role-nav-link, .fl-role-link)::after { content: \"\"; position: absolute; left: 0; right: 0; bottom: calc(var(--fl-sys-line-offset) * -1); height: var(--fl-sys-line-center); background: currentColor; transform: scaleX(0); transform-origin: 50% 50%; }\n:is(.fl-role-nav-link, .fl-role-link):is(:hover, :focus-visible, [aria-current=\"page\"], [aria-current=\"true\"])::after { transform: scaleX(1); }",
+                ":is(.fl-role-nav-link, .fl-role-link)::after { transition: transform var(--fl-sys-nav) var(--fl-sys-ease); }",
             ],
             'opacity' => [
-                "@media (hover: hover) {\n  [data-fl-nav]:has(.fl-role-nav-link:hover) .fl-role-nav-link:not(:hover) { opacity: var(--fl-sys-dim); }\n}",
-                '.fl-role-nav-link { transition: opacity var(--fl-sys-nav) var(--fl-sys-ease), color var(--fl-sys-nav) var(--fl-sys-ease); }',
+                "@media (hover: hover) {\n  [data-fl-nav]:has(.fl-role-nav-link:hover) .fl-role-nav-link:not(:hover) { opacity: var(--fl-sys-dim); }\n  .fl-role-link:hover { opacity: var(--fl-sys-dim); }\n}",
+                ":is(.fl-role-nav-link, .fl-role-link) { transition: opacity var(--fl-sys-nav) var(--fl-sys-ease), color var(--fl-sys-nav) var(--fl-sys-ease); }",
             ],
             'dot' => [
-                ".fl-role-nav-link { position: relative; }\n.fl-role-nav-link::after { content: \"\"; position: absolute; left: 50%; bottom: calc(var(--fl-sys-dot-offset) * -1); width: var(--fl-sys-dot); height: var(--fl-sys-dot); margin-left: calc(var(--fl-sys-dot) / -2); border-radius: 50%; background: var(--fl-sys-tint); transform: scale(0); }\n.fl-role-nav-link:is(:hover, :focus-visible, [aria-current=\"page\"], [aria-current=\"true\"])::after { transform: scale(1); }",
-                '.fl-role-nav-link::after { transition: transform var(--fl-sys-nav) var(--fl-sys-ease); }',
+                ":is(.fl-role-nav-link, .fl-role-link) { position: relative; }\n:is(.fl-role-nav-link, .fl-role-link)::after { content: \"\"; position: absolute; left: 50%; bottom: calc(var(--fl-sys-dot-offset) * -1); width: var(--fl-sys-dot); height: var(--fl-sys-dot); margin-left: calc(var(--fl-sys-dot) / -2); border-radius: 50%; background: var(--fl-sys-tint); transform: scale(0); }\n:is(.fl-role-nav-link, .fl-role-link):is(:hover, :focus-visible, [aria-current=\"page\"], [aria-current=\"true\"])::after { transform: scale(1); }",
+                ":is(.fl-role-nav-link, .fl-role-link)::after { transition: transform var(--fl-sys-nav) var(--fl-sys-ease); }",
             ],
             'invert' => [
-                ".fl-role-nav-link { padding: var(--fl-sys-block-padding); }\n.fl-role-nav-link:is(:hover, :focus-visible, [aria-current=\"page\"], [aria-current=\"true\"]) { background-color: var(--fl-sys-ink); color: var(--fl-sys-paper); }",
-                '.fl-role-nav-link { transition: background-color var(--fl-sys-invert) linear, color var(--fl-sys-invert) linear; }',
+                ":is(.fl-role-nav-link, .fl-role-link) { padding: var(--fl-sys-block-padding); }\n:is(.fl-role-nav-link, .fl-role-link):is(:hover, :focus-visible, [aria-current=\"page\"], [aria-current=\"true\"]) { background-color: var(--fl-sys-ink); color: var(--fl-sys-paper); }",
+                ":is(.fl-role-nav-link, .fl-role-link) { transition: background-color var(--fl-sys-invert) linear, color var(--fl-sys-invert) linear; }",
             ],
             'roll' => [
-                ".fl-role-nav-link.fx-text-swap { position: relative; display: inline-flex; overflow: hidden; }\n.fl-role-nav-link.fx-text-swap > [data-fl-fx-layer] { display: inline-flex; align-items: center; }\n.fl-role-nav-link.fx-text-swap > [data-fl-fx-layer=\"in\"] { position: absolute; inset: 0; transform: translateY(100%); }\n.fl-role-nav-link.fx-text-swap:is(:hover, :focus-visible) > [data-fl-fx-layer=\"out\"] { transform: translateY(-100%); }\n.fl-role-nav-link.fx-text-swap:is(:hover, :focus-visible) > [data-fl-fx-layer=\"in\"] { transform: translateY(0); }",
-                '.fl-role-nav-link.fx-text-swap > [data-fl-fx-layer] { transition: transform var(--fl-sys-nav) var(--fl-sys-ease); }',
+                ":is(.fl-role-nav-link, .fl-role-link).fx-text-swap { position: relative; display: inline-flex; overflow: hidden; }\n:is(.fl-role-nav-link, .fl-role-link).fx-text-swap > [data-fl-fx-layer] { display: inline-flex; align-items: center; gap: inherit; }\n:is(.fl-role-nav-link, .fl-role-link).fx-text-swap > [data-fl-fx-layer=\"in\"] { position: absolute; inset: 0; transform: translateY(100%); }\n:is(.fl-role-nav-link, .fl-role-link).fx-text-swap:is(:hover, :focus-visible) > [data-fl-fx-layer=\"out\"] { transform: translateY(calc(var(--fl-fx-travel, 100%) * -1)); }\n:is(.fl-role-nav-link, .fl-role-link).fx-text-swap:is(:hover, :focus-visible) > [data-fl-fx-layer=\"in\"] { transform: translateY(0); }",
+                ":is(.fl-role-nav-link, .fl-role-link).fx-text-swap > [data-fl-fx-layer] { transition: transform var(--fl-sys-nav) var(--fl-sys-ease); }",
+            ],
+        ],
+        'buttonHover' => [
+            'lift' => [
+                ".fl-role-button:is(:hover, :focus-visible) { transform: translateY(calc(var(--fl-sys-lift) * -1)); }",
+                ".fl-role-button { transition-property: transform, translate, scale, color, background-color, border-color, box-shadow; transition-duration: var(--fl-sys-nav); transition-timing-function: var(--fl-sys-ease); }",
+            ],
+            'fill' => [
+                ".fl-role-button { position: relative; isolation: isolate; overflow: hidden; }\n.fl-role-button::before { content: \"\"; position: absolute; inset: 0; z-index: -1; background: var(--fl-sys-ink); transform: scaleX(0); transform-origin: 0 50%; }\n.fl-role-button:is(:hover, :focus-visible) { color: var(--fl-sys-paper); }\n.fl-role-button:is(:hover, :focus-visible)::before { transform: scaleX(1); }",
+                ".fl-role-button { transition-property: transform, translate, scale, color, background-color, border-color, box-shadow; transition-duration: var(--fl-sys-nav); transition-timing-function: var(--fl-sys-ease); }\n.fl-role-button::before { transition: transform var(--fl-sys-nav) var(--fl-sys-ease); }",
+            ],
+            'invert' => [
+                ".fl-role-button:is(:hover, :focus-visible) { background-color: var(--fl-sys-ink); border-color: var(--fl-sys-ink); color: var(--fl-sys-paper); }",
+                ".fl-role-button { transition-property: color, background-color, border-color; transition-duration: var(--fl-sys-invert); transition-timing-function: linear; }",
+            ],
+            'roll' => [
+                ".fl-role-button.fx-text-swap { position: relative; overflow: hidden; }\n.fl-role-button.fx-text-swap > [data-fl-fx-layer] { display: inline-flex; align-items: center; justify-content: center; gap: inherit; }\n.fl-role-button.fx-text-swap > [data-fl-fx-layer=\"in\"] { position: absolute; inset: 0; transform: translateY(100%); }\n.fl-role-button.fx-text-swap:is(:hover, :focus-visible) > [data-fl-fx-layer=\"out\"] { transform: translateY(calc(var(--fl-fx-travel, 100%) * -1)); }\n.fl-role-button.fx-text-swap:is(:hover, :focus-visible) > [data-fl-fx-layer=\"in\"] { transform: translateY(0); }",
+                ".fl-role-button.fx-text-swap > [data-fl-fx-layer] { transition: transform var(--fl-sys-nav) var(--fl-sys-ease); }",
+            ],
+            'arrow' => [
+                ".fl-role-button:is(:hover, :focus-visible) svg { transform: translateX(var(--fl-sys-arrow)); }",
+                ".fl-role-button svg { transition: transform var(--fl-sys-nav) var(--fl-sys-ease); }",
             ],
         ],
         'titleEntrance' => [

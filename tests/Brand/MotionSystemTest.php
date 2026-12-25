@@ -53,6 +53,8 @@ function fl_ms_cases(): array
     $cases[] = ['name' => 'every choice auto, the link glide off', 'motionSystem' => [], 'motionValues' => ['linkGlide' => 0]];
     $cases[] = ['name' => 'the side rail beside the browser\'s scrollbar', 'motionSystem' => ['scrollIndicator' => 'rail'], 'motionValues' => ['railScrollbar' => 0]];
     $cases[] = ['name' => 'a rhythm with every behaviour', 'motionSystem' => ['rhythm' => 'lively', 'navHover' => 'dot', 'titleEntrance' => 'chars', 'scrollIndicator' => 'bar', 'scrollPace' => 'inertia', 'listHover' => 'dim', 'scrollReveal' => 'zoom', 'viewTransition' => 'curtain'], 'motionValues' => []];
+    $cases[] = ['name' => 'links and buttons both roll', 'motionSystem' => ['navHover' => 'roll', 'buttonHover' => 'roll'], 'motionValues' => []];
+    $cases[] = ['name' => 'a button lift and an arrow nudge set', 'motionSystem' => ['buttonHover' => 'lift'], 'motionValues' => ['liftPx' => 3, 'arrowPx' => 6]];
     $cases[] = ['name' => 'set values and picks', 'motionSystem' => ['navHover' => 'invert', 'scrollIndicator' => 'percent'], 'motionValues' => ['navMs' => 250, 'dimOpacity' => 0.3, 'ink' => 'primary-700', 'paper' => 'ink-surface/40', 'rule' => 'nothing-drawn', 'percentFont' => 'principal', 'blockPadding' => '4px 10px']];
 
     return $cases;
@@ -197,7 +199,7 @@ describe('the CSS', function () {
             preg_match_all('/var\((--fl-sys-[a-z0-9-]+)\)/', $css, $used);
             expect(array_diff(array_unique($used[1]), BrandMotionSystem::variables()))->toBe([], $case['name']);
             preg_match_all('/\.(fl-[a-z0-9-]+)/', $css, $classes);
-            expect(array_values(array_diff(array_unique($classes[1]), ['fl-role-headline', 'fl-role-media', 'fl-role-block', 'fl-role-item', 'fl-role-nav-link', 'fl-sys-progress', 'fl-sys-progress-fill', 'fl-sys-sr', 'fl-sys-w', 'fl-sys-c'])))->toBe([], $case['name']);
+            expect(array_values(array_diff(array_unique($classes[1]), ['fl-role-headline', 'fl-role-media', 'fl-role-block', 'fl-role-item', 'fl-role-nav-link', 'fl-role-link', 'fl-role-button', 'fl-sys-progress', 'fl-sys-progress-fill', 'fl-sys-sr', 'fl-sys-w', 'fl-sys-c'])))->toBe([], $case['name']);
         }
     });
 
@@ -206,7 +208,7 @@ describe('the CSS', function () {
         $auto = ['pageTransition' => true] + fl_ms_model(['navHover' => 'underline']);
 
         expect(BrandCss::build($chosen))->toContain('fl-sys-in-up')->not->toContain(BrandCss::PAGE_TRANSITION)
-            ->and(BrandCss::build($auto))->toContain(BrandCss::PAGE_TRANSITION)->toContain('.fl-role-nav-link::after')
+            ->and(BrandCss::build($auto))->toContain(BrandCss::PAGE_TRANSITION)->toContain(':is(.fl-role-nav-link, .fl-role-link)::after')
             ->and(BrandCss::rootCss($chosen))->not->toContain('--fl-sys-');
     });
 });

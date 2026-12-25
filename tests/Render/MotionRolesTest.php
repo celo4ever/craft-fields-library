@@ -3,6 +3,7 @@
 use celo4ever\fieldslibrary\brand\BrandModel;
 use celo4ever\fieldslibrary\brand\BrandMotionSystem;
 use celo4ever\fieldslibrary\presets\ShippedPresets;
+use celo4ever\fieldslibrary\presets\SettingsUpgrades;
 use celo4ever\fieldslibrary\render\HeadlineSplit;
 use celo4ever\fieldslibrary\tests\Render\Support\RenderHarness;
 use celo4ever\fieldslibrary\tests\Render\Support\ShippedPresetSource;
@@ -14,10 +15,14 @@ require_once dirname(__DIR__) . '/Presets/Support/motion-roles.php';
 // it moves. A node with a role takes its class; the hooks a choice needs are written as the Brand chooses: the split
 // headline, the wait for the view of a held picture, block or headline outside the page's first block, and the
 // text-swap marker of a menu link that rolls. The first block drops the picture and block roles, and keeps the headline's.
+// A link or button a Link or Button style dresses plays the Brand's link or button hover unless the style, or the node,
+// sets a hover animation of its own, None included.
 
-// Pre:  $styles maps a Hero node to the style set over the default Hero preset's; $choices is a motionSystem map
+// Pre:  $styles maps a Hero node to the style set over the default Hero preset's; $choices is a motionSystem map;
+//       $edits maps a component to the style set over its default preset's first node, and $ref is the uid the Hero's
+//       button names as its style ('' for none)
 // Post: returns the page of two Hero blocks on that preset, rendered with a Brand of those choices, as a DOMXPath
-function fl_mr_page(array $styles, array $choices): DOMXPath
+function fl_mr_page(array $styles, array $choices, array $edits = [], string $ref = ''): DOMXPath
 {
     $shipped = ShippedPresetSource::shipped();
     $hero = $shipped->defaultFor('hero');
@@ -25,8 +30,20 @@ function fl_mr_page(array $styles, array $choices): DOMXPath
     foreach ($styles as $node => $style) {
         $settings['nodes'][$node]['style'] = $style + ($settings['nodes'][$node]['style'] ?? []);
     }
-    $preset = $hero->with(['settings' => $settings]);
-    $presets = new ShippedPresetSource([...array_filter($shipped->all(), static fn ($p): bool => $p->uid !== $hero->uid), $preset]);
+    if ($ref !== '') {
+        $settings['nodes']['button']['ref'] = $ref;
+    }
+    $replaced = [$hero->with(['settings' => $settings])];
+    foreach ($edits as $component => $style) {
+        $default = $shipped->defaultFor($component);
+        $edited = $default->settings;
+        $first = (string) array_key_first($edited['nodes'] ?? [$component => []]);
+        $edited['nodes'][$first]['style'] = $style + ($edited['nodes'][$first]['style'] ?? []);
+        $replaced[] = $default->with(['settings' => $edited]);
+    }
+    $uids = array_map(static fn ($p): string => $p->uid, $replaced);
+    $preset = $replaced[0];
+    $presets = new ShippedPresetSource([...array_filter($shipped->all(), static fn ($p): bool => !in_array($p->uid, $uids, true)), ...$replaced]);
     $brand = BrandModel::defaults();
     $brand['motionSystem'] = BrandMotionSystem::readChoices($choices);
     $block = static fn (): object => fl_rd_hero_block(fields: ['fl_hero_dropdown' => $preset->uid]);
@@ -108,6 +125,67 @@ describe('pictures, blocks and menu links', function () {
 
         expect(fl_mr_classes($roll))->toContain('fx-text-swap')
             ->and(fl_mr_classes($dot))->not->toContain('fx-text-swap');
+    });
+});
+
+describe('links and buttons a style dresses', function () {
+    // Pre:  $style is 'button-style' or 'link-style', the style the Hero's button names (its default preset); the rest as
+    //       fl_mr_page()
+    // Post: returns the class tokens of the second Hero's button
+    $button = static function (string $style, array $choices, array $edits = [], array $styles = []): array {
+        $ref = ShippedPresetSource::shipped()->defaultFor($style)->uid;
+
+        return fl_mr_classes(fl_mr_page($styles, $choices, $edits, $ref)->query('//a')->item(1));
+    };
+
+    it('gives a button a Button style dresses the button role, which rolls only while the Brand\'s Button hover does', function () use ($button) {
+        expect($button('button-style', []))->toContain('fl-role-button')->not->toContain('fx-text-swap')
+            ->and($button('button-style', ['buttonHover' => 'roll']))->toContain('fl-role-button')->toContain('fx-text-swap')
+            ->and($button('button-style', ['buttonHover' => 'lift', 'navHover' => 'roll']))->not->toContain('fx-text-swap');
+    });
+
+    it('gives a button a Link style dresses the link role, which rolls with the Brand\'s link hover', function () use ($button) {
+        expect($button('link-style', ['navHover' => 'roll']))->toContain('fl-role-link')->toContain('fx-text-swap')->not->toContain('fl-role-button')
+            ->and($button('link-style', ['buttonHover' => 'roll']))->toContain('fl-role-link')->not->toContain('fx-text-swap');
+    });
+
+    it('leaves the Brand out where the style sets an animation of its own, or None', function () use ($button) {
+        foreach (['fill-slide', 'still'] as $own) {
+            expect($button('button-style', ['buttonHover' => 'roll'], ['button-style' => ['hoverEffect' => $own]]), $own)->not->toContain('fl-role-button')->not->toContain('fx-text-swap');
+        }
+        foreach (['underline-slide', 'still'] as $own) {
+            expect($button('link-style', ['navHover' => 'roll'], ['link-style' => ['linkHoverEffect' => $own]]), $own)->not->toContain('fl-role-link')->not->toContain('fx-text-swap');
+        }
+    });
+
+    it('writes the role\'s classes with the static tokens of a preview, so the editor\'s rebuild of the class keeps them', function () {
+        $shipped = ShippedPresetSource::shipped();
+        $hero = $shipped->defaultFor('hero');
+        $settings = $hero->settings;
+        $settings['nodes']['button']['ref'] = $shipped->defaultFor('button-style')->uid;
+        $preset = $hero->with(['settings' => $settings]);
+        $brand = BrandModel::defaults();
+        $brand['motionSystem'] = BrandMotionSystem::readChoices(['buttonHover' => 'roll']);
+        $h = RenderHarness::make(['presets' => new ShippedPresetSource([...array_filter($shipped->all(), static fn ($p): bool => $p->uid !== $hero->uid), $preset]), 'brand' => static fn (): array => $brand]);
+        $button = fl_rd_dom((string) $h->engine->renderPreset('hero', $preset, ['mode' => 'preview']))->query('//a[@data-fl-node="button"]')->item(0);
+        $compiled = $h->engine->context('hero', $preset, ['mode' => 'preview'])['vars']['c']->get('button');
+
+        expect(explode(' ', $button->getAttribute('data-fl-static')))->toContain('fl-role-button')->toContain('fx-text-swap')
+            ->and(fl_mr_classes($button))->toEqualCanonicalizing(array_values(array_unique([...explode(' ', $compiled), ...explode(' ', trim($button->getAttribute('data-fl-static')))])));
+    });
+
+    it('keeps None through the upgrades an import of a preset file applies, which still rewrite P7\'s retired none', function () {
+        foreach (['button-style' => ['button', 'hoverEffect'], 'link-style' => ['link', 'linkHoverEffect']] as $component => [$node, $group]) {
+            $settings = ShippedPresetSource::shipped()->defaultFor($component)->settings;
+            $settings['nodes'][$node]['style'][$group] = 'still';
+            $upgraded = SettingsUpgrades::apply($component, 'default', $settings)['settings'];
+
+            expect($upgraded['nodes'][$node]['style'][$group] ?? null)->toBe('still', $component);
+        }
+    });
+
+    it('keeps a node\'s own role over the one its style gives', function () use ($button) {
+        expect($button('button-style', ['navHover' => 'roll'], [], ['button' => ['hoverRole' => 'nav-link']]))->toContain('fl-role-nav-link')->not->toContain('fl-role-button');
     });
 });
 

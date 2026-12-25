@@ -1208,6 +1208,7 @@
     "motionSystem": {
         "rhythm": "auto",
         "navHover": "auto",
+        "buttonHover": "auto",
         "titleEntrance": "auto",
         "scrollIndicator": "auto",
         "scrollPace": "auto",
