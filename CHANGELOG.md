@@ -2,7 +2,7 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
-## Unreleased
+## 1.17.0 - 2026-12-25
 
 ### Added
 - **A link to a Section of the page glides there at the Brand's Scroll speed.** With Gentle smoothing or With inertia, the page glides as the mouse wheel does; with Native or Auto, the browser smooths it, as before. **Links to a Section glide**, in the Motion tab's Values › Scroll, lands it at once when turned off. The phone menu's links and a table of contents' go the same way.
