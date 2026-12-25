@@ -712,6 +712,22 @@ describe('the phone menu after an in-page link (launch bug R3)', () => {
     expect(scroll).toHaveBeenCalledWith({ behavior: 'instant', block: 'start' });
   });
 
+  it('focuses the Section with no ring after a pointer\'s click, and as the browser does from the keyboard', async () => {
+    mount(navHtml({ menuOpen: true }) + '<section id="pricing"></section>');
+    init();
+    $('.menu').insertAdjacentHTML('beforeend', '<a href="#pricing" class="anchor">Pricing</a>');
+    vi.spyOn($('#pricing'), 'scrollIntoView').mockImplementation(() => {});
+    const focus = vi.spyOn($('#pricing'), 'focus');
+
+    mouseClick($('.anchor'));
+    await tick();
+    mouseClick($('[data-fl-toggle="fl-nav-7-menu"]'));
+    keyActivate($('.anchor'));
+    await tick();
+
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true, focusVisible: false }], [{ preventScroll: true }]]);
+  });
+
   it('leaves a link to another page, or to this one with another query, to the browser, the menu open', () => {
     history.replaceState(null, '', '/');
     mount(navHtml({ menuOpen: true }) + '<section id="pricing"></section>');
