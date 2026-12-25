@@ -5,7 +5,7 @@ import { initCarousels } from './carousel.js';
 import { bindCountdowns, initCountdowns } from './countdown.js';
 import { bindCursor } from './cursor.js';
 import { bindCurrent, initCurrent } from './current-section.js';
-import { docOf } from './dom.js';
+import { docOf, queryAll } from './dom.js';
 import { bindFaqs } from './faqs.js';
 import { initHandOff } from './hand-off.js';
 import { bindTextSwap, initTextSwaps } from './fx.js';
@@ -35,9 +35,51 @@ import { bindVideos, initVideos } from './video.js';
  *           true), but for one followed from the open phone menu, which the nav still scrolls once the menu has closed.
  */
 
+// A stylesheet the page links, which the browser applies once it has loaded.
+const SHEET = 'link[rel~="stylesheet"][href]:not([rel~="alternate"]):not([href=""])';
+
+/**
+ * @pre doc is a document.
+ * @post Returns null when doc's stylesheets have all settled: the document has loaded, or none of its stylesheet links
+ *       for this medium (an empty media is every medium) is enabled and still without its sheet. Otherwise returns a
+ *       promise kept once each such link has loaded or failed, or the window has loaded, whichever comes first, so a
+ *       stylesheet that failed before this call never holds the page.
+ * @param {Document} doc
+ * @returns {Promise<void> | null}
+ */
+function sheetsSettled(doc) {
+  const win = doc.defaultView;
+  if (win === null || doc.readyState === 'complete') {
+    return null;
+  }
+  const pending = /** @type {HTMLLinkElement[]} */ (queryAll(doc, SHEET)).filter(
+    (link) => !link.disabled && link.sheet === null && (link.media === '' || win.matchMedia?.(link.media).matches !== false),
+  );
+  if (pending.length === 0) {
+    return null;
+  }
+  return new Promise((done) => {
+    let left = pending.length;
+    const one = () => {
+      left -= 1;
+      if (left === 0) {
+        done();
+      }
+    };
+    for (const link of pending) {
+      link.addEventListener('load', one, { once: true });
+      link.addEventListener('error', one, { once: true });
+    }
+    win.addEventListener('load', () => done(), { once: true });
+  });
+}
+
 /**
  * @pre root is a Document, or an Element or DocumentFragment owned by one, whose markup follows HOOKS.md.
- * @post The document's delegated handlers (nav dropdowns and toggles, FAQ accordion, tabs, pricing switches, marquee
+ * @post Once the page's stylesheets have settled (sheetsSettled()), at once when they have, as they nearly always have:
+ *       a module may run before a stylesheet linked after it applies (WebKit), and a layer built or a box measured then
+ *       takes its first style without it, so its transitions would play from that unstyled start once the sheet
+ *       applies. Then the document's delegated handlers (nav dropdowns and toggles, FAQ accordion, tabs, pricing switches, marquee
  *       and countdown pause controls, video slots, text-swap, sticky elements' re-observing, tables of contents, popups,
  *       the cursor label, the menu's current links, the scroll indicator, the wheel's pace, smooth scroll unless
  *       options.smoothScroll is false) are bound exactly once; under root,
@@ -57,6 +99,22 @@ import { bindVideos, initVideos } from './video.js';
  * @returns {void}
  */
 export function init(root = document, options = {}) {
+  const settled = sheetsSettled(docOf(root));
+  if (settled === null) {
+    start(root, options);
+  } else {
+    void settled.then(() => start(root, options));
+  }
+}
+
+/**
+ * @pre as init()'s, the page's stylesheets settled.
+ * @post As init()'s, at once.
+ * @param {import('./dom.js').Root} root
+ * @param {InitOptions} options
+ * @returns {void}
+ */
+function start(root, options) {
   const doc = docOf(root);
   bindNav(doc);
   bindFaqs(doc);

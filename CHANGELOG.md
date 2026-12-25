@@ -12,6 +12,7 @@
 - **Pictures and blocks that the Brand's Reveal on scroll brings into view together now appear one after another,** in the page's order, such as the pictures of a row of cards. Each waits the Brand's Stagger after the one before it (60 ms in the library), and none waits longer than its Stagger span (400 ms), so the rest of a long row starts together. An element's own Stagger in its preset sets its step instead; Scale on scroll follows the scroll as before. The Brand page's stage shows it on the figures below the headline.
 
 ### Fixed
+- **In Safari, a menu link's rolling text no longer slides by itself as the page loads,** and no other transition plays from an unstyled start. Safari sometimes ran the site's script before its stylesheet applied; the runtime now waits for the page's stylesheets before it starts, which takes nothing from the first paint.
 - **In Safari, a Section a link scrolls to no longer shows a focus ring after a click.** The focus still moves there, so the next Tab and a screen reader continue from it, without a ring after a click with a mouse, a pen or a finger; from the keyboard the browser still draws it. Under reduced motion the jump now lands at once even where the site's CSS smooths scrolling.
 
 ## 1.16.1 - 2026-12-25
