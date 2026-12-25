@@ -2,7 +2,7 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
-## 1.18.0 - 2026-12-25
+## 1.18.0 - 2026-12-26
 
 ### Added
 - **Button hover, a new choice of the Brand's motion system.** It sets how every button a Button style dresses answers the pointer and the keyboard focus: **Lift**, **Fill**, **Invert**, **Counter (roll)** or **Arrow nudge**. A style with a hover animation of its own keeps it; on **Auto** buttons look as before ([Motion](docs/guide/brand/motion.md#the-site-s-motion-system)).
