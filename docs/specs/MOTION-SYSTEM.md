@@ -188,15 +188,15 @@ and the Motion tab's twin (`resources/editor/src/brand/motionSystem.ts`) matches
 | Choice | Option | Still | Moving |
 |---|---|---|---|
 | `navHover` | | every rule on `:is(.fl-role-nav-link, .fl-role-link)`: the menu's links and the links a Link style dresses | |
-| | `underline`, `centerline` | an `::after` line (`--fl-sys-line` or `-line-center`, `--fl-sys-line-offset` below), `scaleX(0)` from the left or the centre, `scaleX(1)` on hover, focus and `aria-current`; the role's `text-decoration-line: none`, so a Link style's text underline gives way to the line | its transform at `--fl-sys-nav` |
+| | `underline`, `centerline` | an `::after` line (`--fl-sys-line` or `-line-center`, `--fl-sys-line-offset` below), `scaleX(0)` from the left or the centre, `scaleX(1)` on hover, focus and `aria-current`; the link role's `text-decoration-line: none` on those same states only, so a Link style's text underline gives way to the line while it shows and still marks the link at rest (WCAG 1.4.1) | its transform at `--fl-sys-nav` |
 | | `opacity` | the other links of the same `[data-fl-nav]` at `--fl-sys-dim` while one is hovered; a link outside a menu dims itself | opacity and color at `--fl-sys-nav` (color, so a preset's own hover colour still eases) |
 | | `dot` | an `::after` dot (`--fl-sys-dot`, `--fl-sys-dot-offset` below, `tint`), `scale(0 → 1)` | its transform |
-| | `invert` | `--fl-sys-block-padding`; `ink` background and `paper` text on hover, focus and `aria-current` | both at `--fl-sys-invert`, linear |
+| | `invert` | `--fl-sys-block-padding` on a menu link (`.fl-role-nav-link`) alone, so a link elsewhere keeps its place and the block draws around its text; `ink` background and `paper` text on hover, focus and `aria-current` | both at `--fl-sys-invert`, linear |
 | | `roll` | the text-swap layers fx.js builds for `.fx-text-swap` (§4): the copy below, both rise the link's own height (`--fl-fx-travel`, fx.js) on hover and focus, the layers keeping the link's gap to its icon | their transform |
-| `buttonHover` | | every rule on `.fl-role-button`, a button a Button style dresses; its transition at `--fl-sys-nav` on `--fl-sys-ease` | |
+| `buttonHover` | | every rule on `.fl-role-button`, a button a Button style dresses; its transition at `--fl-sys-nav` on `--fl-sys-ease`, over transform, translate, scale and the colours: never box-shadow, so a style's focus band shows at once | |
 | | `lift` | `translateY(-var(--fl-sys-lift))` on hover and focus | its transform |
 | | `fill` | an `::before` in `ink` behind the label (`isolation: isolate`, `overflow: hidden`), `scaleX(0 → 1)` from the left, the label in `paper` | its transform, the label's color |
-| | `invert` | `ink` background and border, `paper` text on hover and focus | the three at `--fl-sys-invert`, linear |
+| | `invert` | `ink` background and border, `paper` text on hover and focus | the three colours at `--fl-sys-invert`, linear; transform, translate and scale at `--fl-sys-nav` on `--fl-sys-ease`, so a style's press keeps its ease |
 | | `roll` | as the links' roll, the in layer centred over the button's padding | their transform |
 | | `arrow` | its `svg` (the style's icon) at `translateX(var(--fl-sys-arrow))` | its transform |
 | `titleEntrance` | `chars`, `words` | the split (§6): letters and words inline blocks, a word never broken, the copy visually hidden | each letter (word) rises from `--fl-sys-char-offset` (`--fl-sys-word-offset`) and fades in at `--fl-sys-enter`, `--fl-sys-i` steps of `--fl-sys-char-delay` (`--fl-sys-word-delay`) |

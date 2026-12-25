@@ -157,11 +157,11 @@ final class BrandMotionSystem
     private const RULES = [
         'navHover' => [
             'underline' => [
-                ":is(.fl-role-nav-link, .fl-role-link) { position: relative; }\n.fl-role-link { text-decoration-line: none; }\n:is(.fl-role-nav-link, .fl-role-link)::after { content: \"\"; position: absolute; left: 0; right: 0; bottom: calc(var(--fl-sys-line-offset) * -1); height: var(--fl-sys-line); background: currentColor; transform: scaleX(0); transform-origin: 0 50%; }\n:is(.fl-role-nav-link, .fl-role-link):is(:hover, :focus-visible, [aria-current=\"page\"], [aria-current=\"true\"])::after { transform: scaleX(1); }",
+                ":is(.fl-role-nav-link, .fl-role-link) { position: relative; }\n.fl-role-link:is(:hover, :focus-visible, [aria-current=\"page\"], [aria-current=\"true\"]) { text-decoration-line: none; }\n:is(.fl-role-nav-link, .fl-role-link)::after { content: \"\"; position: absolute; left: 0; right: 0; bottom: calc(var(--fl-sys-line-offset) * -1); height: var(--fl-sys-line); background: currentColor; transform: scaleX(0); transform-origin: 0 50%; }\n:is(.fl-role-nav-link, .fl-role-link):is(:hover, :focus-visible, [aria-current=\"page\"], [aria-current=\"true\"])::after { transform: scaleX(1); }",
                 ":is(.fl-role-nav-link, .fl-role-link)::after { transition: transform var(--fl-sys-nav) var(--fl-sys-ease); }",
             ],
             'centerline' => [
-                ":is(.fl-role-nav-link, .fl-role-link) { position: relative; }\n.fl-role-link { text-decoration-line: none; }\n:is(.fl-role-nav-link, .fl-role-link)::after { content: \"\"; position: absolute; left: 0; right: 0; bottom: calc(var(--fl-sys-line-offset) * -1); height: var(--fl-sys-line-center); background: currentColor; transform: scaleX(0); transform-origin: 50% 50%; }\n:is(.fl-role-nav-link, .fl-role-link):is(:hover, :focus-visible, [aria-current=\"page\"], [aria-current=\"true\"])::after { transform: scaleX(1); }",
+                ":is(.fl-role-nav-link, .fl-role-link) { position: relative; }\n.fl-role-link:is(:hover, :focus-visible, [aria-current=\"page\"], [aria-current=\"true\"]) { text-decoration-line: none; }\n:is(.fl-role-nav-link, .fl-role-link)::after { content: \"\"; position: absolute; left: 0; right: 0; bottom: calc(var(--fl-sys-line-offset) * -1); height: var(--fl-sys-line-center); background: currentColor; transform: scaleX(0); transform-origin: 50% 50%; }\n:is(.fl-role-nav-link, .fl-role-link):is(:hover, :focus-visible, [aria-current=\"page\"], [aria-current=\"true\"])::after { transform: scaleX(1); }",
                 ":is(.fl-role-nav-link, .fl-role-link)::after { transition: transform var(--fl-sys-nav) var(--fl-sys-ease); }",
             ],
             'opacity' => [
@@ -173,7 +173,7 @@ final class BrandMotionSystem
                 ":is(.fl-role-nav-link, .fl-role-link)::after { transition: transform var(--fl-sys-nav) var(--fl-sys-ease); }",
             ],
             'invert' => [
-                ":is(.fl-role-nav-link, .fl-role-link) { padding: var(--fl-sys-block-padding); }\n:is(.fl-role-nav-link, .fl-role-link):is(:hover, :focus-visible, [aria-current=\"page\"], [aria-current=\"true\"]) { background-color: var(--fl-sys-ink); color: var(--fl-sys-paper); }",
+                ".fl-role-nav-link { padding: var(--fl-sys-block-padding); }\n:is(.fl-role-nav-link, .fl-role-link):is(:hover, :focus-visible, [aria-current=\"page\"], [aria-current=\"true\"]) { background-color: var(--fl-sys-ink); color: var(--fl-sys-paper); }",
                 ":is(.fl-role-nav-link, .fl-role-link) { transition: background-color var(--fl-sys-invert) linear, color var(--fl-sys-invert) linear; }",
             ],
             'roll' => [
@@ -184,15 +184,15 @@ final class BrandMotionSystem
         'buttonHover' => [
             'lift' => [
                 ".fl-role-button:is(:hover, :focus-visible) { transform: translateY(calc(var(--fl-sys-lift) * -1)); }",
-                ".fl-role-button { transition-property: transform, translate, scale, color, background-color, border-color, box-shadow; transition-duration: var(--fl-sys-nav); transition-timing-function: var(--fl-sys-ease); }",
+                ".fl-role-button { transition-property: transform, translate, scale, color, background-color, border-color; transition-duration: var(--fl-sys-nav); transition-timing-function: var(--fl-sys-ease); }",
             ],
             'fill' => [
                 ".fl-role-button { position: relative; isolation: isolate; overflow: hidden; }\n.fl-role-button::before { content: \"\"; position: absolute; inset: 0; z-index: -1; background: var(--fl-sys-ink); transform: scaleX(0); transform-origin: 0 50%; }\n.fl-role-button:is(:hover, :focus-visible) { color: var(--fl-sys-paper); }\n.fl-role-button:is(:hover, :focus-visible)::before { transform: scaleX(1); }",
-                ".fl-role-button { transition-property: transform, translate, scale, color, background-color, border-color, box-shadow; transition-duration: var(--fl-sys-nav); transition-timing-function: var(--fl-sys-ease); }\n.fl-role-button::before { transition: transform var(--fl-sys-nav) var(--fl-sys-ease); }",
+                ".fl-role-button { transition-property: transform, translate, scale, color, background-color, border-color; transition-duration: var(--fl-sys-nav); transition-timing-function: var(--fl-sys-ease); }\n.fl-role-button::before { transition: transform var(--fl-sys-nav) var(--fl-sys-ease); }",
             ],
             'invert' => [
                 ".fl-role-button:is(:hover, :focus-visible) { background-color: var(--fl-sys-ink); border-color: var(--fl-sys-ink); color: var(--fl-sys-paper); }",
-                ".fl-role-button { transition-property: color, background-color, border-color; transition-duration: var(--fl-sys-invert); transition-timing-function: linear; }",
+                ".fl-role-button { transition-property: color, background-color, border-color, transform, translate, scale; transition-duration: var(--fl-sys-invert), var(--fl-sys-invert), var(--fl-sys-invert), var(--fl-sys-nav), var(--fl-sys-nav), var(--fl-sys-nav); transition-timing-function: linear, linear, linear, var(--fl-sys-ease), var(--fl-sys-ease), var(--fl-sys-ease); }",
             ],
             'roll' => [
                 ".fl-role-button.fx-text-swap { position: relative; overflow: hidden; }\n.fl-role-button.fx-text-swap > [data-fl-fx-layer] { display: inline-flex; align-items: center; justify-content: center; gap: inherit; }\n.fl-role-button.fx-text-swap > [data-fl-fx-layer=\"in\"] { position: absolute; inset: 0; transform: translateY(100%); }\n.fl-role-button.fx-text-swap:is(:hover, :focus-visible) > [data-fl-fx-layer=\"out\"] { transform: translateY(calc(var(--fl-fx-travel, 100%) * -1)); }\n.fl-role-button.fx-text-swap:is(:hover, :focus-visible) > [data-fl-fx-layer=\"in\"] { transform: translateY(0); }",

@@ -260,6 +260,27 @@ it('hides the browser\'s scrollbar where the side rail stands in for it, and onl
     }
 });
 
+it('leaves a dressed link\'s underline, place and a button\'s focus band and press as its style draws them, but while the Brand\'s hover shows', function () {
+    $model = BrandModel::defaults();
+    $css = static fn (string $choice, string $option): string => BrandMotionSystem::css(array_merge($model, ['motionSystem' => [$choice => $option]]), [], []);
+    $rules = static fn (string $text): array => array_map('trim', preg_split('/(?<=\})\s*/', $text, -1, PREG_SPLIT_NO_EMPTY));
+
+    foreach (['underline', 'centerline'] as $line) {
+        $none = array_values(array_filter($rules($css('navHover', $line)), static fn (string $rule): bool => str_contains($rule, 'text-decoration-line: none')));
+        expect($none, $line)->toHaveCount(1)
+            ->and($none[0], $line)->toStartWith('.fl-role-link:is(:hover, :focus-visible, [aria-current="page"], [aria-current="true"])');
+    }
+    expect($css('navHover', 'invert'))->toContain(".fl-role-nav-link { padding: var(--fl-sys-block-padding); }")
+        ->not->toContain('.fl-role-link) { padding');
+    foreach (['lift', 'fill', 'invert'] as $option) {
+        preg_match_all('/transition-property: ([^;]+);/', $css('buttonHover', $option), $lists);
+        expect($lists[1], $option)->not->toBe([]);
+        foreach ($lists[1] as $list) {
+            expect(array_map('trim', explode(',', $list)), $option)->toContain('transform', 'translate', 'scale')->not->toContain('box-shadow');
+        }
+    }
+});
+
 it('takes a switch as 0 or 1 alone, and writes it to its variable as a bare number', function () {
     expect(BrandMotionSystem::validShape('railScrollbar', 0))->toBeTrue()
         ->and(BrandMotionSystem::validShape('railScrollbar', 1))->toBeTrue();
