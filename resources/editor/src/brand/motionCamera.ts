@@ -367,7 +367,7 @@ export function createCamera(doc: Document, win: Window & typeof globalThis, hos
    * @post With scrub, the showcase's picture is scrolled from 92% to 24% of the viewport (a jump, then a glide 120ms
    *       later, at the gentle step while the pace is native so the scale is seen); else the hero's picture and the
    *       three figures are held out of view with their hook and released 60ms later, from the top of the mock, the
-   *       figures with their index 0–2.
+   *       picture with its index 0 and the figures 1–3, in the page's order.
    */
   function reveal(): void {
     const option = choices().scrollReveal;

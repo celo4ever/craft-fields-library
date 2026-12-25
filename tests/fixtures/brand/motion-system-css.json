@@ -295,6 +295,14 @@
             "css": ""
         },
         {
+            "name": "every choice auto, the link glide off",
+            "motionSystem": [],
+            "motionValues": {
+                "linkGlide": 0
+            },
+            "css": ":root {\n  --fl-sys-link-glide: 0;\n}"
+        },
+        {
             "name": "the side rail beside the browser's scrollbar",
             "motionSystem": {
                 "scrollIndicator": "rail"

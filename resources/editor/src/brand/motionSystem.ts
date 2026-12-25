@@ -239,15 +239,15 @@ function indent(css: string): string {
 
 /**
  * @pre none.
- * @post Returns the system's CSS, as PHP BrandMotionSystem::css() writes it into the site's _fl-brand.css: '' while
- *       every choice is auto; else, in no layer (a role's choice wins over its preset's own utilities), the values'
+ * @post Returns the system's CSS, as PHP BrandMotionSystem::css() writes it into the site's _fl-brand.css: while every
+ *       choice is auto, '' or, with the link glide off, only the :root rule turning it off; else, in no layer (a role's choice wins over its preset's own utilities), the values'
  *       :root rule, the colours on the role classes, each chosen option's still rules (the side rail's followed by
  *       RAIL_SCROLLBAR while railScrollbar is on) and its moving ones under the no-preference query; then the view transition's moving rules in their own such query.
  */
 export function motionSystemCss(model: BrandModel): string {
   const choices = Object.entries(motionChoices(model)).filter(([, option]) => option !== AUTO) as Array<[MotionChoice, string]>;
   if (choices.length === 0) {
-    return '';
+    return motionValues(model).linkGlide === 0 ? `:root {\n  ${VALUES.linkGlide[4]}: 0;\n}` : '';
   }
   const line = (declarations: ReadonlyArray<readonly [string, string]>): string => declarations.map(([name, value]) => `  ${name}: ${value};`).join('\n');
   const still: string[] = [];

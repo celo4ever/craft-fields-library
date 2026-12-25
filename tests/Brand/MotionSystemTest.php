@@ -50,6 +50,7 @@ function fl_ms_cases(): array
         }
     }
     $cases[] = ['name' => 'every choice auto', 'motionSystem' => [], 'motionValues' => []];
+    $cases[] = ['name' => 'every choice auto, the link glide off', 'motionSystem' => [], 'motionValues' => ['linkGlide' => 0]];
     $cases[] = ['name' => 'the side rail beside the browser\'s scrollbar', 'motionSystem' => ['scrollIndicator' => 'rail'], 'motionValues' => ['railScrollbar' => 0]];
     $cases[] = ['name' => 'a rhythm with every behaviour', 'motionSystem' => ['rhythm' => 'lively', 'navHover' => 'dot', 'titleEntrance' => 'chars', 'scrollIndicator' => 'bar', 'scrollPace' => 'inertia', 'listHover' => 'dim', 'scrollReveal' => 'zoom', 'viewTransition' => 'curtain'], 'motionValues' => []];
     $cases[] = ['name' => 'set values and picks', 'motionSystem' => ['navHover' => 'invert', 'scrollIndicator' => 'percent'], 'motionValues' => ['navMs' => 250, 'dimOpacity' => 0.3, 'ink' => 'primary-700', 'paper' => 'ink-surface/40', 'rule' => 'nothing-drawn', 'percentFont' => 'principal', 'blockPadding' => '4px 10px']];
@@ -275,4 +276,11 @@ it('writes the link glide on the root for the runtime, on unless turned off', fu
         ->and(BrandMotionSystem::declarations(array_merge($model, ['motionValues' => ['linkGlide' => 0]]), []))->toMatchArray(['--fl-sys-link-glide' => '0'])
         ->and(BrandMotionSystem::css(array_merge($model, ['motionSystem' => ['scrollPace' => 'smooth'], 'motionValues' => ['linkGlide' => 0]]), [], []))->toContain("  --fl-sys-link-glide: 0;\n")
         ->and(BrandMotionSystem::validShape('linkGlide', 2))->toBeFalse();
+});
+
+it('turns the link glide off with every choice on auto, writing that one variable and nothing else', function () {
+    $off = array_merge(BrandModel::defaults(), ['motionValues' => ['linkGlide' => 0]]);
+
+    expect(BrandMotionSystem::css($off, [], []))->toBe(":root {\n  --fl-sys-link-glide: 0;\n}")
+        ->and(BrandMotionSystem::css(BrandModel::defaults(), [], []))->toBe('');
 });
