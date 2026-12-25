@@ -302,6 +302,14 @@ if (document.readyState === 'loading') {
 }
 ```
 
+**It starts once the page's stylesheets apply.** A `<script type="module">` may run before a stylesheet linked after
+it has applied: craft-vite prints an entry's script before its CSS, and WebKit then sometimes runs the module first. A
+text-swap layer built then, or a box measured, takes its first style without the stylesheet, and its transitions play
+from that unstyled start once the sheet arrives (a menu link's roll sliding by itself). So `init()` first looks for a
+`<link rel="stylesheet">` for this medium, enabled, whose sheet has not applied yet; with one, it starts once each such
+link has loaded or failed, or the window has loaded, whichever comes first. With none, as on nearly every load, it
+starts at once, in the same call.
+
 `init(root, options)` is idempotent. Call it again with the new root after inserting fl markup, so that carousels, text-swap, scroll navs, tab groups, marquees, inline submits and sticky elements are set up; the delegated handlers already cover the new markup.
 
 **Preview frame:**
