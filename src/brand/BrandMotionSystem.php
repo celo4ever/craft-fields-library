@@ -439,7 +439,8 @@ final class BrandMotionSystem
     }
 
     // Pre:  $model is a model; $drawn the colour slugs the CSS draws; $fonts the Brand's font slugs
-    // Post: returns the system's CSS: '' when every choice is 'auto'; else, in no layer (so on a node a preset gives a
+    // Post: returns the system's CSS: when every choice is 'auto', '' or, with the link glide off, only the :root rule
+    //       turning it off (the runtime reads it, and a link to a Section then lands at once); else, in no layer (so on a node a preset gives a
     //       role, the site-wide choice wins over the preset's own utilities on the properties it styles: the role is the
     //       opt-in), a :root rule with every value's variable but the colours, a rule setting the colours on the role
     //       classes, each chosen option's still rules (the side rail's followed by RAIL_SCROLLBAR while railScrollbar is
@@ -450,7 +451,7 @@ final class BrandMotionSystem
     {
         $choices = self::changedChoices($model['motionSystem'] ?? null);
         if ($choices === []) {
-            return '';
+            return self::values($model)['linkGlide'] === 0 ? ":root {\n  " . self::VALUES['linkGlide'][4] . ": 0;\n}" : '';
         }
         $line = static fn (array $declarations): string => implode("\n", array_map(static fn (string $name, string $value): string => "  {$name}: {$value};", array_keys($declarations), $declarations));
         $still = [];
