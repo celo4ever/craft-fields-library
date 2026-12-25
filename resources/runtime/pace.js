@@ -160,7 +160,7 @@ export function bindPace(doc) {
  * @param {number} top
  * @returns {void}
  */
-function jump(win, top) {
+export function jump(win, top) {
   try {
     win.scrollTo({ top, behavior: 'instant' });
   } catch {

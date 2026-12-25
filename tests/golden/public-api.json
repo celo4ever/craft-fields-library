@@ -2068,6 +2068,7 @@
             "data-fl-cursor-text",
             "data-fl-cursor-text-drag",
             "data-fl-cursor-text-view",
+            "data-fl-dragging",
             "data-fl-dropdown",
             "data-fl-dropdown-panel",
             "data-fl-dropdown-toggle",

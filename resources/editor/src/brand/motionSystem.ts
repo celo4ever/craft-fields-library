@@ -136,6 +136,15 @@ const RULES: Readonly<Partial<Record<MotionChoice, Readonly<Record<string, reado
 /** The role classes the colours are set on, so an ink token follows the Background tone each node sits on. */
 const COLOUR_HOSTS = ':where(.fl-role-headline, .fl-role-media, .fl-role-block, .fl-role-item, .fl-role-nav-link, .fl-sys-progress)';
 
+/** The side rail standing in for the browser's scrollbar, while railScrollbar is on (PHP BrandMotionSystem::RAIL_SCROLLBAR). */
+export const RAIL_SCROLLBAR = `@media (width >= 48rem) {
+  :root:has(.fl-sys-progress) { scrollbar-width: none; }
+  :root:has(.fl-sys-progress)::-webkit-scrollbar { display: none; }
+  .fl-sys-progress { pointer-events: auto; cursor: grab; touch-action: none; }
+  .fl-sys-progress::before { content: ""; position: absolute; inset-block: 0; inset-inline: min(0px, (var(--fl-sys-rail-width) - 24px) / 2); }
+  .fl-sys-progress[data-fl-dragging] { cursor: grabbing; }
+}`;
+
 /** The ink tokens a colour pick may name (PHP TokenSets::INK, INK_SURFACES). */
 const INKS: ReadonlyArray<string> = ['ink-strong', 'ink', 'ink-body', 'ink-soft', 'ink-muted', 'ink-accent', 'ink-accent-strong', 'ink-surface', 'ink-surface-accent'];
 
@@ -232,8 +241,8 @@ function indent(css: string): string {
  * @pre none.
  * @post Returns the system's CSS, as PHP BrandMotionSystem::css() writes it into the site's _fl-brand.css: '' while
  *       every choice is auto; else, in no layer (a role's choice wins over its preset's own utilities), the values'
- *       :root rule, the colours on the role classes, each chosen option's still rules and its moving ones under the
- *       no-preference query; then the view transition's moving rules in their own such query.
+ *       :root rule, the colours on the role classes, each chosen option's still rules (the side rail's followed by
+ *       RAIL_SCROLLBAR while railScrollbar is on) and its moving ones under the no-preference query; then the view transition's moving rules in their own such query.
  */
 export function motionSystemCss(model: BrandModel): string {
   const choices = Object.entries(motionChoices(model)).filter(([, option]) => option !== AUTO) as Array<[MotionChoice, string]>;
@@ -248,6 +257,9 @@ export function motionSystemCss(model: BrandModel): string {
     const [s, m] = RULES[key]?.[option] ?? ['', ''];
     if (s !== '') {
       still.push(s);
+    }
+    if (key === 'scrollIndicator' && option === 'rail' && motionValues(model).railScrollbar === 1) {
+      still.push(RAIL_SCROLLBAR);
     }
     if (m !== '') {
       (key === 'viewTransition' ? page : moving).push(m);

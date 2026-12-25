@@ -1,11 +1,13 @@
 // The scroll indicator (HOOKS.md §25, docs/specs/MOTION-SYSTEM.md §7.2): the indicator the Brand's Scroll indicator
 // draws after the header follows how far the page has scrolled. The runtime gives it that measure and the percentage's
-// text; how it draws it is the Brand's.
+// text, and scrolls the page from a press on it where the Brand lets it take the pointer; how it draws it is the Brand's.
 import { bindOnce, docOf, docState, queryAll } from './dom.js';
+import { jump } from './pace.js';
 
 const INDICATOR = '[data-fl-scroll-progress]';
 const PERCENT = '[data-fl-scroll-percent]';
 const PROGRESS = '--fl-scroll-progress';
+const DRAGGING = 'data-fl-dragging';
 
 /**
  * @pre doc is a document.
@@ -18,6 +20,19 @@ export function scrollProgress(doc) {
   const win = doc.defaultView;
   const room = doc.documentElement.scrollHeight - (win?.innerHeight ?? 0);
   return win === null || room <= 0 ? 0 : Math.min(1, Math.max(0, win.scrollY / room));
+}
+
+/**
+ * @pre doc is a document; share is between 0 and 1.
+ * @post Returns the scroll position at which the page's progress is share, the inverse of scrollProgress(): share of the
+ *       height it can scroll, 0 for a page that cannot.
+ * @param {Document} doc
+ * @param {number} share
+ * @returns {number}
+ */
+export function scrollAt(doc, share) {
+  const win = doc.defaultView;
+  return Math.max(0, doc.documentElement.scrollHeight - (win?.innerHeight ?? 0)) * share;
 }
 
 /**
@@ -67,7 +82,8 @@ export function bindProgress(doc) {
 
 /**
  * @pre root is a Document, or an Element or DocumentFragment owned by one.
- * @post Every indicator under root is tracked, and every tracked indicator shows the page's progress.
+ * @post Every indicator under root is tracked, a press on it bound once (bindDrag()), and every tracked indicator shows
+ *       the page's progress.
  * @param {import('./dom.js').Root} root
  * @returns {void}
  */
@@ -75,9 +91,51 @@ export function initProgress(root) {
   const doc = docOf(root);
   const indicators = indicatorsOf(doc);
   for (const indicator of queryAll(root, INDICATOR)) {
-    indicators.add(/** @type {HTMLElement} */ (indicator));
+    if (!indicators.has(/** @type {HTMLElement} */ (indicator))) {
+      indicators.add(/** @type {HTMLElement} */ (indicator));
+      bindDrag(/** @type {HTMLElement} */ (indicator));
+    }
   }
   paint(doc);
+}
+
+/**
+ * @pre indicator is an indicator, not yet bound.
+ * @post A primary press on it scrolls the page at once to the share of its height under the pointer, and while the press
+ *       lasts (the pointer captured) each move follows it, the indicator marked data-fl-dragging until the press ends.
+ *       It fires only where the Brand's CSS lets the indicator take the pointer: the side rail standing in for the
+ *       browser's scrollbar (BrandMotionSystem::RAIL_SCROLLBAR); every other indicator lets the pointer through.
+ * @param {HTMLElement} indicator
+ * @returns {void}
+ */
+function bindDrag(indicator) {
+  const doc = indicator.ownerDocument;
+  const win = doc.defaultView;
+  /** @param {PointerEvent} event */
+  const follow = (event) => {
+    const box = indicator.getBoundingClientRect();
+    const share = box.height > 0 ? Math.min(1, Math.max(0, (event.clientY - box.top) / box.height)) : 0;
+    if (win !== null) {
+      jump(win, scrollAt(doc, share));
+    }
+  };
+  indicator.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
+    indicator.setPointerCapture?.(event.pointerId);
+    indicator.setAttribute(DRAGGING, '');
+    follow(event);
+  });
+  indicator.addEventListener('pointermove', (event) => {
+    if (indicator.hasAttribute(DRAGGING)) {
+      follow(event);
+    }
+  });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    indicator.addEventListener(type, () => indicator.removeAttribute(DRAGGING));
+  }
 }
 
 /**

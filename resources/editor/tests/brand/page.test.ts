@@ -855,6 +855,21 @@ describe('Motion tab (docs/specs/MOTION.md, MOTION-SYSTEM.md §8)', () => {
     expect([...el.querySelectorAll('[data-motion-swatch]')].map((s) => s.textContent?.trim())).toEqual(['Ink ink-strong', 'Paper white', 'Rule ink-muted/25']);
   });
 
+  it('turns the browser\'s scrollbar back on beside the side rail with the Indicator group\'s switch', async () => {
+    const { el, brand } = await page();
+    await openMotion(el);
+    chip(el, 'scrollIndicator', 'rail').click();
+    await flushPromises();
+    const control = el.querySelector('#fl-motion-value-railScrollbar') as HTMLButtonElement;
+    expect([control.getAttribute('role'), control.getAttribute('aria-checked')]).toEqual(['switch', 'true']);
+    expect(el.querySelector('#fl-motion-value-railScrollbar-label')?.textContent).toBe("Hide the browser's scrollbar");
+
+    control.click();
+    await flushPromises();
+    expect(brand.draft?.motionValues).toEqual({ railScrollbar: 0 });
+    expect(control.getAttribute('aria-checked')).toBe('false');
+  });
+
   it('edits the values, which make the rhythm Custom, and gives a group\'s back', async () => {
     const { el, brand } = await page();
     await openMotion(el);

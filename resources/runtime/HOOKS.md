@@ -869,6 +869,10 @@ The Brand's **Scroll indicator** (plugin `docs/specs/MOTION-SYSTEM.md` §5, §7.
   at its top to `1.0000` at its bottom (0 for a page that cannot scroll), written by the runtime as the page loads, and
   on each scroll and resize, once per frame. It is a measure, like the header's height (§1), which no designer chooses.
 - **The percentage's text** is the same measure in whole percents of at least two digits, `00%` to `100%`.
+- **A press on the indicator** scrolls the page at once to the share of its height under the pointer (a primary
+  button), and a drag follows it, with **`data-fl-dragging`** on the indicator until the press ends. Only the side rail
+  standing in for the browser's scrollbar takes the pointer (its Brand rules, `BrandMotionSystem::RAIL_SCROLLBAR`);
+  every other indicator lets it through, so the runtime binds every one alike.
 - Without the runtime the indicator stays at its start: an empty line, `00%`.
 
 ## 26. pace (the Brand's scroll speed)

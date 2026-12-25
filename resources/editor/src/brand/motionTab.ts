@@ -102,7 +102,7 @@ export const VALUE_GROUPS: ReadonlyArray<ValueGroup> = [
   { name: 'Rhythm', zone: 'overview', keys: RHYTHM_VALUES },
   { name: 'Navigation', zone: 'nav', keys: ['lineThickness', 'centerLineThickness', 'lineOffset', 'dotSize', 'dotOffset', 'blockPadding', 'invertMs'] },
   { name: 'Headline', zone: 'title', keys: ['wordOffset', 'riseOffset', 'fadeOffset', 'clipOffset'] },
-  { name: 'Indicator', zone: 'progress', keys: ['hairlineOpacity', 'railWidth', 'railHeight', 'railInset', 'percentInset', 'percentSize', 'percentPadding', 'percentOpacity', 'percentFont', 'indicatorLayer'] },
+  { name: 'Indicator', zone: 'progress', keys: ['hairlineOpacity', 'railWidth', 'railHeight', 'railInset', 'railScrollbar', 'percentInset', 'percentSize', 'percentPadding', 'percentOpacity', 'percentFont', 'indicatorLayer'] },
   { name: 'Reveal', zone: 'frame', keys: ['scrubScale', 'scrubOpacity', 'scrubFrom', 'scrubTo'] },
   { name: 'Pages', zone: 'viewport', keys: ['viewOffset'] },
   { name: 'Scroll', zone: 'scroll', keys: ['paceSmooth', 'paceInertia'] },
@@ -140,6 +140,7 @@ export const VALUE_LABELS: Readonly<Record<MotionValue, string>> = {
   railWidth: 'Rail width',
   railHeight: 'Rail height',
   railInset: 'Rail inset',
+  railScrollbar: "Hide the browser's scrollbar",
   percentInset: 'Percentage inset',
   percentSize: 'Percentage size',
   percentPadding: 'Percentage padding',
@@ -174,10 +175,14 @@ export function valueLabel(key: MotionValue): string {
 
 /**
  * @pre key is a motion value; value one of its values.
- * @post Returns the value as a field shows it beside its unit: '600 ms', '0.16', '3px 6px', 'ink-strong'.
+ * @post Returns the value as a field shows it beside its unit: '600 ms', '0.16', '3px 6px', 'ink-strong'; a switch 'on'
+ *       or 'off'.
  */
 export function valueText(key: MotionValue, value: number | string): string {
   const kind = VALUES[key][0];
+  if (kind === 'switch') {
+    return value === 1 ? 'on' : 'off';
+  }
   return ['ms', 'px', 'em', 'vh'].includes(kind) ? `${value} ${kind}` : String(value);
 }
 
