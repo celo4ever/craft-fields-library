@@ -617,12 +617,12 @@
                 "widget": "toggle"
             },
             "hoverEffect": {
-                "help": "Effects beyond a property change. Hover colours, shadow and movement are set in the sections above.",
+                "help": "Effects beyond a property change. Hover colours, shadow and movement are set in the sections above. Unset, the button plays the Brand's Button hover (Brand › Motion) once the Brand picks one; an animation here, or None for no animation, keeps this style's own instead.",
                 "label": "Animation",
                 "widget": "segmented"
             },
             "hoverRole": {
-                "help": "The part of the Brand's motion system it plays (Brand › Motion): a list item answers the pointer as the List interaction says (the others dim, it tints or it shifts), a menu link as the Navigation hover says (a line, a dot, a block, the other links dimming, or its text rolling up). Unset, or while the Brand leaves that choice on Auto, it answers only as its own hover says, which wins where both set the same property.",
+                "help": "The part of the Brand's motion system it plays (Brand › Motion): a list item answers the pointer as the List interaction says (the others dim, it tints or it shifts), a menu link as the Navigation and link hover says (a line, a dot, a block, the other links dimming, or its text rolling up). Unset, or while the Brand leaves that choice on Auto, it answers only as its own hover says, which wins where both set the same property. A link or a button a Link or Button style dresses needs no role here: it plays the Brand's Navigation and link hover or Button hover unless its style sets a hover animation of its own.",
                 "label": "Answers the pointer as",
                 "widget": "pills"
             },
@@ -740,7 +740,7 @@
                 "widget": "segmented"
             },
             "linkHoverEffect": {
-                "help": "Underline slide and rise use the animated underline settings.",
+                "help": "Underline slide and rise use the animated underline settings. Unset, the link plays the Brand's Navigation and link hover (Brand › Motion) once the Brand picks one; an animation here, or None for no animation, keeps this style's own instead.",
                 "label": "Link animation",
                 "widget": "segmented"
             },
@@ -8009,6 +8009,9 @@
                 "icon-slide": {
                     "label": "Icon slide"
                 },
+                "still": {
+                    "label": "None"
+                },
                 "text-swap": {
                     "label": "Text swap"
                 }
@@ -10263,6 +10266,9 @@
             "linkHoverEffect": {
                 "icon-slide": {
                     "label": "Icon slide"
+                },
+                "still": {
+                    "label": "None"
                 },
                 "text-swap": {
                     "label": "Text swap"
@@ -29795,6 +29801,10 @@
                 {
                     "class": "fx-text-swap relative overflow-hidden [&>[data-fl-fx-layer]]:inline-flex [&>[data-fl-fx-layer]]:items-center [&>[data-fl-fx-layer]]:justify-center [&>[data-fl-fx-layer]]:gap-[var(--fl-fx-gap,calc(var(--spacing)*2))] motion-safe:[&>[data-fl-fx-layer]]:transition-transform motion-safe:[&>[data-fl-fx-layer]]:duration-[var(--fl-fx-duration,350ms)] [&>[data-fl-fx-layer]]:ease-[var(--fl-fx-ease,cubic-bezier(0.65,0,0.35,1))] [&>[data-fl-fx-layer=in]]:absolute [&>[data-fl-fx-layer=in]]:inset-0 [&>[data-fl-fx-layer=in]]:translate-y-full hover:[&>[data-fl-fx-layer=in]]:translate-y-0 focus-visible:[&>[data-fl-fx-layer=in]]:translate-y-0 hover:[&>[data-fl-fx-layer=out]]:-translate-y-(--fl-fx-travel) focus-visible:[&>[data-fl-fx-layer=out]]:-translate-y-(--fl-fx-travel)",
                     "value": "text-swap"
+                },
+                {
+                    "class": "fx-still",
+                    "value": "still"
                 }
             ],
             "visibleWhen": null,
@@ -32571,6 +32581,10 @@
                 {
                     "class": "fx-text-swap relative overflow-hidden [&>[data-fl-fx-layer]]:inline-flex [&>[data-fl-fx-layer]]:items-center [&>[data-fl-fx-layer]]:justify-center [&>[data-fl-fx-layer]]:gap-[var(--fl-fx-gap,calc(var(--spacing)*2))] motion-safe:[&>[data-fl-fx-layer]]:transition-transform motion-safe:[&>[data-fl-fx-layer]]:duration-[var(--fl-fx-duration,350ms)] [&>[data-fl-fx-layer]]:ease-[var(--fl-fx-ease,cubic-bezier(0.65,0,0.35,1))] [&>[data-fl-fx-layer=in]]:absolute [&>[data-fl-fx-layer=in]]:inset-0 [&>[data-fl-fx-layer=in]]:translate-y-full hover:[&>[data-fl-fx-layer=in]]:translate-y-0 focus-visible:[&>[data-fl-fx-layer=in]]:translate-y-0 hover:[&>[data-fl-fx-layer=out]]:-translate-y-(--fl-fx-travel) focus-visible:[&>[data-fl-fx-layer=out]]:-translate-y-(--fl-fx-travel)",
                     "value": "text-swap"
+                },
+                {
+                    "class": "fx-still",
+                    "value": "still"
                 }
             ],
             "visibleWhen": null,
@@ -46972,7 +46986,7 @@
             "widget": "pills"
         }
     },
-    "hash": "bdbc0e6eeb34b5203e58055219b1ed02b4d34b92",
+    "hash": "062f0297911ebb4ed8b7f8e157b506abf23bc573",
     "order": [
         "textStyle",
         "textSize",

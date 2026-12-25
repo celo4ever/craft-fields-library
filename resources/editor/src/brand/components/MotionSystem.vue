@@ -1,22 +1,54 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onBeforeUnmount } from 'vue';
+import BrandFold from './BrandFold.vue';
+import MotionFields from './MotionFields.vue';
+import MotionTiming from './MotionTiming.vue';
+import { TIMING_TOKENS } from '../model';
 import { AUTO, motionChoices } from '../motionValues';
 import { CHOICE_GROUPS, readout, type ChoiceGroup, type Zone } from '../motionTab';
 import { useBrandStore } from '../store';
 import type { BrandModel } from '../types';
 
 /**
- * The Motion tab's motion system (docs/specs/MOTION-SYSTEM.md §8): the eight groups, each a label, its readout and a
- * radio group of chips, «Auto» first. Hovering or focusing a group aims the stage's camera at its part (aim); a chip
- * sets its option and plays that part's demo (play), the rhythm the headline's from the whole page.
+ * The Motion tab's motion system (docs/specs/MOTION-SYSTEM.md §8): the nine groups, each a label, its readout, a radio
+ * group of chips, «Auto» first, and under them the values its chosen option draws with (MotionFields); the Rhythm's
+ * block holds the Brand's timing tokens too, folded. Hovering or focusing a group aims the stage's camera at its part
+ * (aim); a chip sets its option and plays that part's demo (play), the rhythm the headline's from the whole page; a
+ * value plays it once its burst of changes is over (REPLAY_MS), so typing a number does not restart it on every key.
  */
 const props = defineProps<{ focused: Zone | null }>();
 const emit = defineEmits<{ aim: [zone: Zone]; play: [zone: Zone] }>();
+
+/** How long a value waits after its last change before its group's demo plays. */
+const REPLAY_MS = 350;
 
 const brand = useBrandStore();
 const d = computed(() => brand.draft as BrandModel);
 const disabled = computed(() => !brand.editable);
 const choices = computed(() => motionChoices(d.value));
+const tokensChanged = computed(() => TIMING_TOKENS.filter((t) => d.value.timing[t.token] !== t.library).length);
+const tokenErrors = computed(() => brand.errors.filter((e) => e.path.startsWith('brand.timing.')).length);
+let replay: ReturnType<typeof setTimeout> | null = null;
+
+/**
+ * @pre zone is the zone of the group whose value changed.
+ * @post The zone's demo plays REPLAY_MS after the last of a burst of changes; a change before then restarts the wait.
+ */
+function changed(zone: Zone): void {
+  if (replay !== null) {
+    clearTimeout(replay);
+  }
+  replay = setTimeout(() => {
+    replay = null;
+    emit('play', zone);
+  }, REPLAY_MS);
+}
+
+onBeforeUnmount(() => {
+  if (replay !== null) {
+    clearTimeout(replay);
+  }
+});
 
 /**
  * @pre group is one of CHOICE_GROUPS.
@@ -72,6 +104,16 @@ function pick(group: ChoiceGroup, option: string): void {
           {{ chip.label }}
         </button>
       </div>
+      <MotionFields :choice="group.key" @changed="changed(group.zone)" />
+      <BrandFold
+        v-if="group.key === 'rhythm'"
+        name="timing-tokens"
+        title="Timing tokens"
+        :summary="tokensChanged > 0 ? `${tokensChanged} changed` : 'The durations and curves presets name'"
+        :errors="tokenErrors"
+      >
+        <MotionTiming @changed="changed(group.zone)" />
+      </BrandFold>
     </div>
   </section>
 </template>

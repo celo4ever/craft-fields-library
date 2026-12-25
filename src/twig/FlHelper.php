@@ -42,8 +42,8 @@ use Twig\Markup;
 //
 // Preview-mode hooks (P4-CONTRACTS §4.2), on every element of a node and never on the site:
 // - data-fl-node: the node id;
-// - data-fl-static: the static tokens the template passed, so the editor can rebuild the class as these
-//   plus freshly compiled tokens (PV2);
+// - data-fl-static: the static tokens the template passed, after the node's motion role classes (roleHooks()), so
+//   the editor can rebuild the class as these plus freshly compiled tokens (PV2);
 // - data-fl-component and data-fl-preset: on the elements of the variant's top-level nodes, so hooks of a
 //   nested render (testimonials → card) are scoped to their own component (PV4);
 // - data-fl-server: when the class cannot be rebuilt that way, because the template reads the node's
@@ -369,8 +369,9 @@ final class FlHelper
             $compiled = implode(' ', array_diff(self::tokens($compiled), $without));
         }
         $role = $node ? $this->roleHooks($c, (string) $id) : ['motion' => false, 'class' => '', 'current' => false];
-        $compiled = HtmlAttributes::classes($compiled, $role['class']);
-        $static = isset($attrs['class']) ? (string) $attrs['class'] : '';
+        // The role's classes come from the Brand and the node's style, not from the node's own settings, so the editor
+        // keeps them as it keeps a template's: with the static tokens it rebuilds the class from (PV2).
+        $static = HtmlAttributes::classes($role['class'], isset($attrs['class']) ? (string) $attrs['class'] : '');
         $class = HtmlAttributes::classes($compiled, $static);
         $style = HtmlAttributes::style($node ? $c->bgStyle($id) : '', isset($attrs['style']) ? (string) $attrs['style'] : '');
         // A Section whose colours come from the Section before: the band it starts from, which the renderer carries
@@ -443,9 +444,10 @@ final class FlHelper
     // Post: returns what node $id's motion system role needs as the Brand chooses (docs/specs/MOTION-SYSTEM.md §4):
     //       {motion: it waits for the view as a When in view motion does (HOOKS.md §19): a picture the reveal holds
     //       (zoom, rise, fade), a block it holds (rise, fade), a headline that enters outside the page's first block;
-    //       class: 'fx-text-swap' for a menu link the roll answers, the marker for which the runtime builds its two text
-    //       layers, else ''; current: whether the runtime marks it aria-current when it links to the page or the
-    //       Section in view (HOOKS.md §27), for a menu link a hover that draws the current link answers}
+    //       class: the marker of a link or button a style dresses (fl-role-link, fl-role-button: no stored value
+    //       compiles it), and 'fx-text-swap' for a menu link, link or button the roll answers, the marker for which the
+    //       runtime builds its two text layers; current: whether the runtime marks it aria-current when it links to the
+    //       page or the Section in view (HOOKS.md §27), for a menu link a hover that draws the current link answers}
     private function roleHooks(NodeClasses $c, string $id): array
     {
         $role = $c->role($id);
@@ -460,12 +462,18 @@ final class FlHelper
             default => false,
         };
 
-        $link = $role['hover'] === 'nav-link';
+        $menu = $role['hover'] === 'nav-link';
+        $dressed = in_array($role['hover'], ['link', 'button'], true);
+        $roll = match ($role['hover']) {
+            'nav-link', 'link' => $choices['navHover'] === 'roll',
+            'button' => $choices['buttonHover'] === 'roll',
+            default => false,
+        };
 
         return [
             'motion' => $motion,
-            'class' => $link && $choices['navHover'] === 'roll' ? 'fx-text-swap' : '',
-            'current' => $link && in_array($choices['navHover'], ['underline', 'centerline', 'dot', 'invert'], true),
+            'class' => trim(($dressed ? 'fl-role-' . $role['hover'] : '') . ($roll ? ' fx-text-swap' : '')),
+            'current' => $menu && in_array($choices['navHover'], ['underline', 'centerline', 'dot', 'invert'], true),
         ];
     }
 

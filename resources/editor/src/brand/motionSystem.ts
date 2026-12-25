@@ -11,28 +11,50 @@ import type { BrandModel, MotionChoice, MotionColour, MotionValue, MotionValueKi
 const RULES: Readonly<Partial<Record<MotionChoice, Readonly<Record<string, readonly [string, string]>>>>> = {
   navHover: {
     underline: [
-      ".fl-role-nav-link { position: relative; }\n.fl-role-nav-link::after { content: \"\"; position: absolute; left: 0; right: 0; bottom: calc(var(--fl-sys-line-offset) * -1); height: var(--fl-sys-line); background: currentColor; transform: scaleX(0); transform-origin: 0 50%; }\n.fl-role-nav-link:is(:hover, :focus-visible, [aria-current=\"page\"], [aria-current=\"true\"])::after { transform: scaleX(1); }",
-      ".fl-role-nav-link::after { transition: transform var(--fl-sys-nav) var(--fl-sys-ease); }",
+      ":is(.fl-role-nav-link, .fl-role-link) { position: relative; }\n.fl-role-link { text-decoration-line: none; }\n:is(.fl-role-nav-link, .fl-role-link)::after { content: \"\"; position: absolute; left: 0; right: 0; bottom: calc(var(--fl-sys-line-offset) * -1); height: var(--fl-sys-line); background: currentColor; transform: scaleX(0); transform-origin: 0 50%; }\n:is(.fl-role-nav-link, .fl-role-link):is(:hover, :focus-visible, [aria-current=\"page\"], [aria-current=\"true\"])::after { transform: scaleX(1); }",
+      ":is(.fl-role-nav-link, .fl-role-link)::after { transition: transform var(--fl-sys-nav) var(--fl-sys-ease); }",
     ],
     centerline: [
-      ".fl-role-nav-link { position: relative; }\n.fl-role-nav-link::after { content: \"\"; position: absolute; left: 0; right: 0; bottom: calc(var(--fl-sys-line-offset) * -1); height: var(--fl-sys-line-center); background: currentColor; transform: scaleX(0); transform-origin: 50% 50%; }\n.fl-role-nav-link:is(:hover, :focus-visible, [aria-current=\"page\"], [aria-current=\"true\"])::after { transform: scaleX(1); }",
-      ".fl-role-nav-link::after { transition: transform var(--fl-sys-nav) var(--fl-sys-ease); }",
+      ":is(.fl-role-nav-link, .fl-role-link) { position: relative; }\n.fl-role-link { text-decoration-line: none; }\n:is(.fl-role-nav-link, .fl-role-link)::after { content: \"\"; position: absolute; left: 0; right: 0; bottom: calc(var(--fl-sys-line-offset) * -1); height: var(--fl-sys-line-center); background: currentColor; transform: scaleX(0); transform-origin: 50% 50%; }\n:is(.fl-role-nav-link, .fl-role-link):is(:hover, :focus-visible, [aria-current=\"page\"], [aria-current=\"true\"])::after { transform: scaleX(1); }",
+      ":is(.fl-role-nav-link, .fl-role-link)::after { transition: transform var(--fl-sys-nav) var(--fl-sys-ease); }",
     ],
     opacity: [
-      "@media (hover: hover) {\n  [data-fl-nav]:has(.fl-role-nav-link:hover) .fl-role-nav-link:not(:hover) { opacity: var(--fl-sys-dim); }\n}",
-      ".fl-role-nav-link { transition: opacity var(--fl-sys-nav) var(--fl-sys-ease), color var(--fl-sys-nav) var(--fl-sys-ease); }",
+      "@media (hover: hover) {\n  [data-fl-nav]:has(.fl-role-nav-link:hover) .fl-role-nav-link:not(:hover) { opacity: var(--fl-sys-dim); }\n  .fl-role-link:hover { opacity: var(--fl-sys-dim); }\n}",
+      ":is(.fl-role-nav-link, .fl-role-link) { transition: opacity var(--fl-sys-nav) var(--fl-sys-ease), color var(--fl-sys-nav) var(--fl-sys-ease); }",
     ],
     dot: [
-      ".fl-role-nav-link { position: relative; }\n.fl-role-nav-link::after { content: \"\"; position: absolute; left: 50%; bottom: calc(var(--fl-sys-dot-offset) * -1); width: var(--fl-sys-dot); height: var(--fl-sys-dot); margin-left: calc(var(--fl-sys-dot) / -2); border-radius: 50%; background: var(--fl-sys-tint); transform: scale(0); }\n.fl-role-nav-link:is(:hover, :focus-visible, [aria-current=\"page\"], [aria-current=\"true\"])::after { transform: scale(1); }",
-      ".fl-role-nav-link::after { transition: transform var(--fl-sys-nav) var(--fl-sys-ease); }",
+      ":is(.fl-role-nav-link, .fl-role-link) { position: relative; }\n:is(.fl-role-nav-link, .fl-role-link)::after { content: \"\"; position: absolute; left: 50%; bottom: calc(var(--fl-sys-dot-offset) * -1); width: var(--fl-sys-dot); height: var(--fl-sys-dot); margin-left: calc(var(--fl-sys-dot) / -2); border-radius: 50%; background: var(--fl-sys-tint); transform: scale(0); }\n:is(.fl-role-nav-link, .fl-role-link):is(:hover, :focus-visible, [aria-current=\"page\"], [aria-current=\"true\"])::after { transform: scale(1); }",
+      ":is(.fl-role-nav-link, .fl-role-link)::after { transition: transform var(--fl-sys-nav) var(--fl-sys-ease); }",
     ],
     invert: [
-      ".fl-role-nav-link { padding: var(--fl-sys-block-padding); }\n.fl-role-nav-link:is(:hover, :focus-visible, [aria-current=\"page\"], [aria-current=\"true\"]) { background-color: var(--fl-sys-ink); color: var(--fl-sys-paper); }",
-      ".fl-role-nav-link { transition: background-color var(--fl-sys-invert) linear, color var(--fl-sys-invert) linear; }",
+      ":is(.fl-role-nav-link, .fl-role-link) { padding: var(--fl-sys-block-padding); }\n:is(.fl-role-nav-link, .fl-role-link):is(:hover, :focus-visible, [aria-current=\"page\"], [aria-current=\"true\"]) { background-color: var(--fl-sys-ink); color: var(--fl-sys-paper); }",
+      ":is(.fl-role-nav-link, .fl-role-link) { transition: background-color var(--fl-sys-invert) linear, color var(--fl-sys-invert) linear; }",
     ],
     roll: [
-      ".fl-role-nav-link.fx-text-swap { position: relative; display: inline-flex; overflow: hidden; }\n.fl-role-nav-link.fx-text-swap > [data-fl-fx-layer] { display: inline-flex; align-items: center; }\n.fl-role-nav-link.fx-text-swap > [data-fl-fx-layer=\"in\"] { position: absolute; inset: 0; transform: translateY(100%); }\n.fl-role-nav-link.fx-text-swap:is(:hover, :focus-visible) > [data-fl-fx-layer=\"out\"] { transform: translateY(-100%); }\n.fl-role-nav-link.fx-text-swap:is(:hover, :focus-visible) > [data-fl-fx-layer=\"in\"] { transform: translateY(0); }",
-      ".fl-role-nav-link.fx-text-swap > [data-fl-fx-layer] { transition: transform var(--fl-sys-nav) var(--fl-sys-ease); }",
+      ":is(.fl-role-nav-link, .fl-role-link).fx-text-swap { position: relative; display: inline-flex; overflow: hidden; }\n:is(.fl-role-nav-link, .fl-role-link).fx-text-swap > [data-fl-fx-layer] { display: inline-flex; align-items: center; gap: inherit; }\n:is(.fl-role-nav-link, .fl-role-link).fx-text-swap > [data-fl-fx-layer=\"in\"] { position: absolute; inset: 0; transform: translateY(100%); }\n:is(.fl-role-nav-link, .fl-role-link).fx-text-swap:is(:hover, :focus-visible) > [data-fl-fx-layer=\"out\"] { transform: translateY(calc(var(--fl-fx-travel, 100%) * -1)); }\n:is(.fl-role-nav-link, .fl-role-link).fx-text-swap:is(:hover, :focus-visible) > [data-fl-fx-layer=\"in\"] { transform: translateY(0); }",
+      ":is(.fl-role-nav-link, .fl-role-link).fx-text-swap > [data-fl-fx-layer] { transition: transform var(--fl-sys-nav) var(--fl-sys-ease); }",
+    ],
+  },
+  buttonHover: {
+    lift: [
+      ".fl-role-button:is(:hover, :focus-visible) { transform: translateY(calc(var(--fl-sys-lift) * -1)); }",
+      ".fl-role-button { transition-property: transform, translate, scale, color, background-color, border-color, box-shadow; transition-duration: var(--fl-sys-nav); transition-timing-function: var(--fl-sys-ease); }",
+    ],
+    fill: [
+      ".fl-role-button { position: relative; isolation: isolate; overflow: hidden; }\n.fl-role-button::before { content: \"\"; position: absolute; inset: 0; z-index: -1; background: var(--fl-sys-ink); transform: scaleX(0); transform-origin: 0 50%; }\n.fl-role-button:is(:hover, :focus-visible) { color: var(--fl-sys-paper); }\n.fl-role-button:is(:hover, :focus-visible)::before { transform: scaleX(1); }",
+      ".fl-role-button { transition-property: transform, translate, scale, color, background-color, border-color, box-shadow; transition-duration: var(--fl-sys-nav); transition-timing-function: var(--fl-sys-ease); }\n.fl-role-button::before { transition: transform var(--fl-sys-nav) var(--fl-sys-ease); }",
+    ],
+    invert: [
+      ".fl-role-button:is(:hover, :focus-visible) { background-color: var(--fl-sys-ink); border-color: var(--fl-sys-ink); color: var(--fl-sys-paper); }",
+      ".fl-role-button { transition-property: color, background-color, border-color; transition-duration: var(--fl-sys-invert); transition-timing-function: linear; }",
+    ],
+    roll: [
+      ".fl-role-button.fx-text-swap { position: relative; overflow: hidden; }\n.fl-role-button.fx-text-swap > [data-fl-fx-layer] { display: inline-flex; align-items: center; justify-content: center; gap: inherit; }\n.fl-role-button.fx-text-swap > [data-fl-fx-layer=\"in\"] { position: absolute; inset: 0; transform: translateY(100%); }\n.fl-role-button.fx-text-swap:is(:hover, :focus-visible) > [data-fl-fx-layer=\"out\"] { transform: translateY(calc(var(--fl-fx-travel, 100%) * -1)); }\n.fl-role-button.fx-text-swap:is(:hover, :focus-visible) > [data-fl-fx-layer=\"in\"] { transform: translateY(0); }",
+      ".fl-role-button.fx-text-swap > [data-fl-fx-layer] { transition: transform var(--fl-sys-nav) var(--fl-sys-ease); }",
+    ],
+    arrow: [
+      ".fl-role-button:is(:hover, :focus-visible) svg { transform: translateX(var(--fl-sys-arrow)); }",
+      ".fl-role-button svg { transition: transform var(--fl-sys-nav) var(--fl-sys-ease); }",
     ],
   },
   titleEntrance: {
@@ -134,7 +156,7 @@ const RULES: Readonly<Partial<Record<MotionChoice, Readonly<Record<string, reado
 };
 
 /** The role classes the colours are set on, so an ink token follows the Background tone each node sits on. */
-const COLOUR_HOSTS = ':where(.fl-role-headline, .fl-role-media, .fl-role-block, .fl-role-item, .fl-role-nav-link, .fl-sys-progress)';
+const COLOUR_HOSTS = ':where(.fl-role-headline, .fl-role-media, .fl-role-block, .fl-role-item, .fl-role-nav-link, .fl-role-link, .fl-role-button, .fl-sys-progress)';
 
 /** The side rail standing in for the browser's scrollbar, while railScrollbar is on (PHP BrandMotionSystem::RAIL_SCROLLBAR). */
 export const RAIL_SCROLLBAR = `@media (width >= 48rem) {
@@ -204,16 +226,25 @@ export function motionColours(model: BrandModel): Array<readonly [string, string
 }
 
 /**
+ * @pre option is one of key's options.
+ * @post Returns the values option's rules read (they name the value's variable; the side rail's RAIL_SCROLLBAR
+ *       counts as its), in VALUES' order: what that option draws with, which its block of the Motion tab shows.
+ */
+export function optionValues(key: MotionChoice, option: string): MotionValue[] {
+  const rules = [...(RULES[key]?.[option] ?? []), key === 'scrollIndicator' && option === 'rail' ? RAIL_SCROLLBAR : ''].join('\n');
+  return (Object.keys(VALUES) as MotionValue[]).filter((value) => rules.includes(`var(${VALUES[value][4]})`));
+}
+
+/**
  * @pre none.
- * @post Returns, for each colour a chosen option's rules draw with (they name its variable), the choices that do, in
- *       COLOURS' and CHOICES' order; a colour no chosen option draws is absent, so the Values fold shows only those.
+ * @post Returns, for each colour a chosen option draws with (optionValues()), the choices that do, in COLOURS' and
+ *       CHOICES' order; a colour no chosen option draws is absent, so the stage's strip shows only those.
  */
 export function motionColourUses(model: BrandModel): Partial<Record<MotionColour, MotionChoice[]>> {
   const chosen = Object.entries(motionChoices(model)).filter(([, option]) => option !== AUTO) as Array<[MotionChoice, string]>;
   const uses: Partial<Record<MotionColour, MotionChoice[]>> = {};
   for (const colour of Object.keys(COLOURS) as MotionColour[]) {
-    const variable = `var(${VALUES[colour][4]})`;
-    const by = chosen.filter(([key, option]) => (RULES[key]?.[option] ?? []).some((rule) => rule.includes(variable))).map(([key]) => key);
+    const by = chosen.filter(([key, option]) => optionValues(key, option).includes(colour)).map(([key]) => key);
     if (by.length > 0) {
       uses[colour] = by;
     }

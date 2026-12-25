@@ -388,6 +388,7 @@
     "system": {
         "rhythm": "auto",
         "navHover": "auto",
+        "buttonHover": "auto",
         "titleEntrance": "auto",
         "scrollIndicator": "auto",
         "scrollPace": "auto",
@@ -418,6 +419,8 @@
         "dotOffset": 5,
         "blockPadding": "3px 6px",
         "invertMs": 160,
+        "liftPx": 2,
+        "arrowPx": 4,
         "wordOffset": 0.32,
         "riseOffset": 16,
         "fadeOffset": 4,

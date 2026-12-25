@@ -5,7 +5,6 @@ import BrandFold from './BrandFold.vue';
 import MotionRow from './MotionRow.vue';
 import MotionStage from './MotionStage.vue';
 import MotionSystem from './MotionSystem.vue';
-import MotionValues from './MotionValues.vue';
 import { LIBRARY_MOTIONS, motionsFromCss } from '../motions';
 import type { Zone } from '../motionTab';
 import { useBrandStore } from '../store';
@@ -13,7 +12,7 @@ import type { BrandModel } from '../types';
 
 /**
  * The Motion tab, in two columns as the prototype's step (docs/specs/MOTION-SYSTEM.md §8). On the left the motion
- * system's choices (MotionSystem) and values (MotionValues, which hold the timing tokens too), then, folded, the motions
+ * system's choices (MotionSystem, each with its values, the Rhythm's with the timing tokens), then, folded, the motions
  * a preset's Motion plays on any element (docs/specs/MOTION.md): the library's first, edited but never removed, so a
  * preset that names one always draws; then the Brand's own, added by hand or from CSS pasted from a design tool
  * (Claude Design's @keyframes, with the duration, easing and repeats of an animation that names them). On the right,
@@ -85,7 +84,6 @@ function addPasted(): void {
   <div class="fl-motion-tab">
     <div class="fl-motion-tab__panel">
       <MotionSystem :focused="locked ? null : focus" @aim="aim" @play="play" />
-      <MotionValues @aim="aim" />
 
       <BrandFold name="preset-motions" title="Preset motions" :summary="motionsSummary" :errors="motionErrors">
         <BrandCard title="Motions" heading-id="fl-brand-motions-title">

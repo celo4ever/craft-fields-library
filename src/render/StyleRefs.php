@@ -42,6 +42,14 @@ final class StyleRefs
     }
 
     // Pre:  as options()
+    // Post: returns the referenced preset's component handle, or null when $uid resolves to no preset of an allowed
+    //       component
+    public function component(string $uid, array $allowed): ?string
+    {
+        return $this->entry($uid, $allowed)['component'] ?? null;
+    }
+
+    // Pre:  as options()
     // Post: returns the default value of every option the referenced preset's component declares (name => value),
     //       [] when $uid resolves to no preset of an allowed component
     public function optionDefaults(string $uid, array $allowed): array

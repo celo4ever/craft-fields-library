@@ -100,7 +100,7 @@ describe('the camera', () => {
 });
 
 describe('the demos', () => {
-  it('hovers the second link, then the third, a step of the menu\'s time plus 260ms each', () => {
+  it('hovers the second link, then the third, then the hero\'s link, a step of the hover\'s time plus 260ms each', () => {
     choose({ rhythm: 'crisp' });
     camera.play('nav');
     expect(hovered()).toEqual(['Studio']);
@@ -108,8 +108,10 @@ describe('the demos', () => {
     expect(hovered()).toEqual(['Studio']);
     vi.advanceTimersByTime(1);
     expect(hovered()).toEqual(['Approach']);
+    vi.advanceTimersByTime(440);
+    expect(hovered()).toEqual(['See the work']);
     vi.advanceTimersByTime(440 + 120 - 1);
-    expect(hovered()).toEqual(['Approach']);
+    expect(hovered()).toEqual(['See the work']);
     vi.advanceTimersByTime(1);
     expect(hovered()).toEqual([]);
 
@@ -117,6 +119,29 @@ describe('the demos', () => {
     camera.play('nav');
     vi.advanceTimersByTime(719);
     expect(hovered(), 'at most 720ms a step').toEqual(['Studio']);
+  });
+
+  it('hovers the hero\'s button for a step, and frames it', () => {
+    choose({ rhythm: 'crisp' });
+    camera.aim('button', false);
+    expect(document.body.dataset.focus).toBe('button');
+    expect(q('[data-mock-focus]').hasAttribute('data-visible')).toBe(true);
+    camera.play('button');
+    expect(document.querySelectorAll(`[${DEMO_HOVER}]`)).toEqual(document.querySelectorAll('[data-mock-button]'));
+    vi.advanceTimersByTime(440 + 120);
+    expect(hovered()).toEqual([]);
+  });
+
+  it('builds the hero\'s button and link rolling with their hovers, apart', () => {
+    choose({ buttonHover: 'roll' });
+    camera.render(TEXTS);
+    expect(q('[data-mock-button]').classList.contains('fx-text-swap')).toBe(true);
+    expect(q('[data-mock-button] [data-fl-fx-layer="in"]').getAttribute('aria-hidden')).toBe('true');
+    expect(q('[data-mock-cta]').classList.contains('fx-text-swap')).toBe(false);
+    choose({ buttonHover: 'lift', navHover: 'roll' });
+    camera.render(TEXTS);
+    expect(q('[data-mock-button]').classList.contains('fx-text-swap')).toBe(false);
+    expect(q('[data-mock-cta]').querySelectorAll('[data-fl-fx-layer]')).toHaveLength(2);
   });
 
   it('hovers the rows in turn, a step of the menu\'s time plus 280ms each, and clears them a step and 120ms on', () => {

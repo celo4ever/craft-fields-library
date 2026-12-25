@@ -4,7 +4,7 @@
  * progress, the glide of the scroll pace, the When in view marks), driven here so the stage needs no runtime module.
  * The prototype's step 05 is the reference for every timing (vibe_tool.js applyCamera(), the play*Demo() functions).
  */
-import { DEMO_HOVER, headlineHtml, indicatorHtml, linksHtml, mockBody } from './motionMock';
+import { DEMO_HOVER, actionsHtml, headlineHtml, indicatorHtml, linksHtml, mockBody } from './motionMock';
 import { motionChoices, motionValues, viewTransitionInForce } from './motionValues';
 import type { Zone } from './motionTab';
 import type { BrandModel, MotionSample } from './types';
@@ -45,7 +45,7 @@ export function createCamera(doc: Document, win: Window & typeof globalThis, hos
   const timers: Array<ReturnType<typeof setTimeout>> = [];
   let demoRun = 0;
   const reduced = win.matchMedia?.('(prefers-reduced-motion: reduce)') ?? null;
-  let rendered: { texts: MotionSample; entrance: string; roll: boolean; indicator: string } | null = null;
+  let rendered: { texts: MotionSample; entrance: string; roll: boolean; buttonRoll: boolean; indicator: string } | null = null;
   let observer: IntersectionObserver | null = null;
   let target = 0;
   let current = 0;
@@ -177,12 +177,15 @@ export function createCamera(doc: Document, win: Window & typeof globalThis, hos
   /**
    * @pre none.
    * @post Returns the node the viewfinder frames for the zone, or null for one it does not frame (overview, scroll,
-   *       viewport, progress): the nav, the headline, the rows, and for the reveal the hero's picture or, while it
-   *       scrubs, the showcase.
+   *       viewport, progress): the nav, the hero's button, the headline, the rows, and for the reveal the hero's
+   *       picture or, while it scrubs, the showcase.
    */
   function framed(zone: Zone): HTMLElement | null {
     if (zone === 'nav') {
       return q('[data-part="nav"]');
+    }
+    if (zone === 'button') {
+      return q('[data-mock-button]');
     }
     if (zone === 'title') {
       return q('[data-mock-headline]');
@@ -279,21 +282,37 @@ export function createCamera(doc: Document, win: Window & typeof globalThis, hos
 
   /**
    * @pre none.
-   * @post The second link is hovered, then the third, a step of the menu's time plus 260ms (380–720) each; cleared
-   *       a step and 120ms after the third.
+   * @post The nodes there are are hovered in turn, the first at once, a step of the hover's time plus 260ms (380–720)
+   *       each; cleared a step and 120ms after the last.
+   */
+  function hoverInTurn(nodes: ReadonlyArray<HTMLElement | null | undefined>): void {
+    const shown = nodes.filter((el): el is HTMLElement => el !== null && el !== undefined);
+    const step = Math.max(380, Math.min(720, Number(values().navMs) + 260));
+    shown[0]?.setAttribute(DEMO_HOVER, '');
+    shown.slice(1).forEach((el, i) => {
+      later(step * (i + 1), () => {
+        shown[i]?.removeAttribute(DEMO_HOVER);
+        el.setAttribute(DEMO_HOVER, '');
+      });
+    });
+    later(step * shown.length + 120, () => shown.at(-1)?.removeAttribute(DEMO_HOVER));
+  }
+
+  /**
+   * @pre none.
+   * @post The menu's second link is hovered, then its third, then the hero's link a Link style dresses (hoverInTurn()).
    */
   function nav(): void {
     const links = qa('[data-mock-link]');
-    if (links.length < 3) {
-      return;
-    }
-    const step = Math.max(380, Math.min(720, Number(values().navMs) + 260));
-    links[1]?.setAttribute(DEMO_HOVER, '');
-    later(step, () => {
-      links[1]?.removeAttribute(DEMO_HOVER);
-      links[2]?.setAttribute(DEMO_HOVER, '');
-    });
-    later(step * 2 + 120, () => links[2]?.removeAttribute(DEMO_HOVER));
+    hoverInTurn([links[1], links[2], q('[data-mock-cta]')]);
+  }
+
+  /**
+   * @pre none.
+   * @post The hero's button is hovered for a step (hoverInTurn()).
+   */
+  function button(): void {
+    hoverInTurn([q('[data-mock-button]')]);
   }
 
   /**
@@ -464,6 +483,8 @@ export function createCamera(doc: Document, win: Window & typeof globalThis, hos
       headline();
     } else if (zone === 'nav') {
       nav();
+    } else if (zone === 'button') {
+      button();
     } else if (zone === 'rows') {
       rows();
     } else if (zone === 'progress') {
@@ -514,11 +535,12 @@ export function createCamera(doc: Document, win: Window & typeof globalThis, hos
   }
 
   function render(texts: MotionSample): void {
-    const { titleEntrance: entrance, navHover, scrollIndicator: indicator } = choices();
+    const { titleEntrance: entrance, navHover, buttonHover, scrollIndicator: indicator } = choices();
     const roll = navHover === 'roll';
+    const buttonRoll = buttonHover === 'roll';
     const body = doc.body;
     if (rendered === null) {
-      body.innerHTML = mockBody(texts, entrance, roll, indicator);
+      body.innerHTML = mockBody(texts, entrance, roll, indicator, buttonRoll);
       observe();
     } else {
       if (rendered.texts.headline !== texts.headline || rendered.entrance !== entrance) {
@@ -532,6 +554,12 @@ export function createCamera(doc: Document, win: Window & typeof globalThis, hos
         const at = qa('[data-mock-link]').findIndex((l) => l.getAttribute('aria-current') === 'page');
         if (menu !== null) {
           menu.innerHTML = linksHtml(texts.links, Math.max(0, at), roll);
+        }
+      }
+      if (rendered.roll !== roll || rendered.buttonRoll !== buttonRoll) {
+        const actions = q('[data-mock-actions]');
+        if (actions !== null) {
+          actions.innerHTML = actionsHtml(roll, buttonRoll);
         }
       }
       if (rendered.indicator !== indicator) {
@@ -550,7 +578,7 @@ export function createCamera(doc: Document, win: Window & typeof globalThis, hos
         }
       }
     }
-    rendered = { texts, entrance, roll, indicator };
+    rendered = { texts, entrance, roll, buttonRoll, indicator };
     body.dataset.reveal = choices().scrollReveal;
     progress();
   }

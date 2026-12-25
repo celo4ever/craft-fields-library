@@ -1,19 +1,22 @@
 /**
- * What the Brand page's Motion tab shows of the motion system (docs/specs/MOTION-SYSTEM.md §8, §11): the eight groups
- * with the prototype's labels in English, the part of the mock each one aims the camera at, their readouts, and the
- * Values fold's groups of §2.1. Pure: the components and the stage read it.
+ * What the Brand page's Motion tab shows of the motion system (docs/specs/MOTION-SYSTEM.md §8, §11): the nine groups
+ * with the prototype's labels in English, the part of the mock each one aims the camera at, their readouts, the values
+ * each group's block shows under its chips, and the curves a curve field offers. Pure: the components and the stage
+ * read it.
  */
 import { GROUND_INKS, activeGroups, groundCss, groundParts, groupColors, groupOf } from './model';
-import { AUTO, RHYTHMS, VALUES, motionChoices, motionValues, viewTransitionInForce } from './motionValues';
+import { optionValues } from './motionSystem';
+import { AUTO, CHOICES, RHYTHMS, VALUES, motionChoices, motionValues, viewTransitionInForce } from './motionValues';
 import type { BrandModel, MotionChoice, MotionColour, MotionValue } from './types';
 
 /** A part of the mock the camera aims at (the prototype's focus zones). */
-export type Zone = 'overview' | 'nav' | 'title' | 'progress' | 'scroll' | 'rows' | 'frame' | 'viewport';
+export type Zone = 'overview' | 'nav' | 'button' | 'title' | 'progress' | 'scroll' | 'rows' | 'frame' | 'viewport';
 
 /** The name the stage's «Focus» readout gives each zone: its group's label, «Overview» for the whole page. */
 export const ZONE_NAMES: Readonly<Record<Zone, string>> = {
   overview: 'Overview',
-  nav: 'Navigation hover',
+  nav: 'Navigation and link hover',
+  button: 'Button hover',
   title: 'Headline entrance',
   progress: 'Scroll indicator',
   scroll: 'Scroll speed',
@@ -30,10 +33,11 @@ export interface ChoiceGroup {
   readonly options: Readonly<Record<string, string>>;
 }
 
-/** The eight groups (§11), in the prototype's order. */
+/** The nine groups (§11): the prototype's eight in its order, the Button hover after the links'. */
 export const CHOICE_GROUPS: ReadonlyArray<ChoiceGroup> = [
   { key: 'rhythm', label: 'Rhythm and base curve', zone: 'overview', options: { soft: 'Unhurried and soft', quiet: 'Quiet and minimal', lively: 'Lively and rhythmic', crisp: 'Mechanical and dry' } },
-  { key: 'navHover', label: 'Navigation hover', zone: 'nav', options: { underline: 'Underline', centerline: 'Centred line', opacity: 'Dimming', dot: 'Active dot', invert: 'Solid block', roll: 'Counter (roll)' } },
+  { key: 'navHover', label: 'Navigation and link hover', zone: 'nav', options: { underline: 'Underline', centerline: 'Centred line', opacity: 'Dimming', dot: 'Active dot', invert: 'Solid block', roll: 'Counter (roll)' } },
+  { key: 'buttonHover', label: 'Button hover', zone: 'button', options: { lift: 'Lift', fill: 'Fill', invert: 'Invert', roll: 'Counter (roll)', arrow: 'Arrow nudge' } },
   { key: 'titleEntrance', label: 'Headline entrance', zone: 'title', options: { chars: 'Letter by letter', words: 'Word by word', rise: 'Clean block', clip: 'Mask / curtain', fade: 'Plain fade' } },
   { key: 'scrollIndicator', label: 'Scroll indicator', zone: 'progress', options: { none: 'None', hairline: '1px line', bar: 'Bar', rail: 'Side rail', percent: 'Percentage' } },
   { key: 'scrollPace', label: 'Scroll speed', zone: 'scroll', options: { instant: 'Native', smooth: 'Gentle smoothing', inertia: 'With inertia' } },
@@ -71,7 +75,7 @@ export function readout(model: BrandModel, group: ChoiceGroup): string {
 
 /** Each group's name in the stage's bottom strip, the prototype's short ones. */
 const SHORT: Readonly<Record<MotionChoice, string>> = {
-  rhythm: 'Rhythm', navHover: 'Nav', titleEntrance: 'Headline', scrollIndicator: 'Indicator', scrollPace: 'Scroll', listHover: 'Lists', scrollReveal: 'Reveal', viewTransition: 'Views',
+  rhythm: 'Rhythm', navHover: 'Links', buttonHover: 'Buttons', titleEntrance: 'Headline', scrollIndicator: 'Indicator', scrollPace: 'Scroll', listHover: 'Lists', scrollReveal: 'Reveal', viewTransition: 'Views',
 };
 
 /**
@@ -90,30 +94,78 @@ export function formula(model: BrandModel): string {
   return [...parts, `Entrance ${motionValues(model).enterMs}ms`].join(' · ');
 }
 
-/** A group of the Values fold (§2.1): its name, the zone its values show in, and its values. */
-export interface ValueGroup {
-  readonly name: string;
-  readonly zone: Zone;
-  readonly keys: ReadonlyArray<MotionValue>;
+/** The rhythm's timing every hover and entrance shares, which the Rhythm block shows whatever is chosen (§8). */
+export const SHARED_VALUES: ReadonlyArray<MotionValue> = ['ease', 'navMs', 'enterMs'];
+
+/** The values a block shows beside the ones its option's rules read: a switch that picks rules, not a variable they read. */
+const SWITCHES: Readonly<Partial<Record<MotionChoice, Readonly<Record<string, ReadonlyArray<MotionValue>>>>>> = {
+  scrollIndicator: { rail: ['railScrollbar'] },
+  scrollPace: { [AUTO]: ['linkGlide'], instant: ['linkGlide'], smooth: ['linkGlide'], inertia: ['linkGlide'] },
+};
+
+/**
+ * @pre option is AUTO or one of key's options.
+ * @post Returns the values the block of key shows with option chosen, in VALUES' order (§8): the Rhythm's the shared
+ *       timing; another's the values option draws with (optionValues(), none for Auto) but the shared timing, and its
+ *       switches.
+ */
+export function optionBlock(key: MotionChoice, option: string): MotionValue[] {
+  if (key === 'rhythm') {
+    return [...SHARED_VALUES];
+  }
+  const read = option === AUTO ? [] : optionValues(key, option).filter((value) => !SHARED_VALUES.includes(value));
+  const switches = SWITCHES[key]?.[option] ?? [];
+  return (Object.keys(VALUES) as MotionValue[]).filter((value) => read.includes(value) || switches.includes(value));
 }
 
-/** The Values fold's groups, §2.1's. */
-export const VALUE_GROUPS: ReadonlyArray<ValueGroup> = [
-  { name: 'Rhythm', zone: 'overview', keys: RHYTHM_VALUES },
-  { name: 'Navigation', zone: 'nav', keys: ['lineThickness', 'centerLineThickness', 'lineOffset', 'dotSize', 'dotOffset', 'blockPadding', 'invertMs'] },
-  { name: 'Headline', zone: 'title', keys: ['wordOffset', 'riseOffset', 'fadeOffset', 'clipOffset'] },
-  { name: 'Indicator', zone: 'progress', keys: ['hairlineOpacity', 'railWidth', 'railHeight', 'railInset', 'railScrollbar', 'percentInset', 'percentSize', 'percentPadding', 'percentOpacity', 'percentFont', 'indicatorLayer'] },
-  { name: 'Reveal', zone: 'frame', keys: ['scrubScale', 'scrubOpacity', 'scrubFrom', 'scrubTo'] },
-  { name: 'Pages', zone: 'viewport', keys: ['viewOffset'] },
-  { name: 'Scroll', zone: 'scroll', keys: ['paceSmooth', 'paceInertia', 'linkGlide'] },
-  { name: 'Colours', zone: 'overview', keys: ['ink', 'paper', 'surface', 'tint', 'rule'] },
+/**
+ * @pre none.
+ * @post Returns the values key's block shows for the model's choice (optionBlock()).
+ */
+export function blockValues(model: BrandModel, key: MotionChoice): MotionValue[] {
+  return optionBlock(key, motionChoices(model)[key]);
+}
+
+/**
+ * @pre none.
+ * @post Returns every value key's block shows for some choice of it, Auto included, in VALUES' order: where an error on
+ *       one of them shows, whichever option is chosen.
+ */
+export function homeValues(key: MotionChoice): MotionValue[] {
+  const all = [AUTO, ...CHOICES[key]].flatMap((option) => optionBlock(key, option));
+  return (Object.keys(VALUES) as MotionValue[]).filter((value) => all.includes(value));
+}
+
+/**
+ * @pre key's block shows value.
+ * @post Returns the labels of the other groups whose block shows value for their choice, in CHOICE_GROUPS' order: a
+ *       value they share, which changes for them too.
+ */
+export function alsoUsedBy(model: BrandModel, key: MotionChoice, value: MotionValue): string[] {
+  return CHOICE_GROUPS.filter((group) => group.key !== key && blockValues(model, group.key).includes(value)).map((group) => group.label);
+}
+
+/** The curves a curve field offers by name (§8): the library's ease out and in-out, an expressive ease out, an overshoot. */
+export const CURVE_PRESETS: ReadonlyArray<{ readonly label: string; readonly curve: string }> = [
+  { label: 'Ease out', curve: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+  { label: 'Ease in-out', curve: 'cubic-bezier(0.65, 0, 0.35, 1)' },
+  { label: 'Expressive', curve: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+  { label: 'Overshoot', curve: 'cubic-bezier(0.34, 1.56, 0.64, 1)' },
 ];
+
+/**
+ * @pre none.
+ * @post Returns whether value is curve, spaces aside: 'cubic-bezier(0.22,1,0.36,1)' is the first preset.
+ */
+export function sameCurve(value: unknown, curve: string): boolean {
+  return typeof value === 'string' && value.replace(/\s+/g, '') === curve.replace(/\s+/g, '');
+}
 
 /** Each value's field label; its unit, from its kind, follows it. */
 export const VALUE_LABELS: Readonly<Record<MotionValue, string>> = {
   ease: 'Curve',
   curtainEase: 'Curtain curve',
-  navMs: 'Menu and lists',
+  navMs: 'Hover',
   enterMs: 'Entrance',
   leaveMs: 'Leave',
   frameMs: 'Reveal',
@@ -132,6 +184,8 @@ export const VALUE_LABELS: Readonly<Record<MotionValue, string>> = {
   dotOffset: 'Dot offset',
   blockPadding: 'Block padding',
   invertMs: 'Block change',
+  liftPx: 'Lift',
+  arrowPx: 'Arrow nudge',
   wordOffset: 'Word rise',
   riseOffset: 'Block rise',
   fadeOffset: 'Fade rise',

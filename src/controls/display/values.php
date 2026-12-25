@@ -442,12 +442,14 @@ return [
         'fill-slide' => ['label' => 'Fill slide'],
         'icon-slide' => ['label' => 'Icon slide'],
         'text-swap' => ['label' => 'Text swap'],
+        'still' => ['label' => 'None'],
     ],
     'linkHoverEffect' => [
         'underline-slide' => ['label' => 'Underline slide'],
         'underline-rise' => ['label' => 'Underline rise'],
         'icon-slide' => ['label' => 'Icon slide'],
         'text-swap' => ['label' => 'Text swap'],
+        'still' => ['label' => 'None'],
     ],
     'containerType' => [
         'normal' => ['label' => 'No'],

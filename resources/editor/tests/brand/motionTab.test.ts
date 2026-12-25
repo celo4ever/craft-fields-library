@@ -3,10 +3,10 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { DEMO_HOVER, FALLBACK_LINKS, PAGE_TRANSITION, demoCss, headlineHtml, indicatorHtml, linksHtml, mockBody, mockDocument, pageCss, paletteCss, sampleTexts, systemCss } from '../../src/brand/motionMock';
+import { DEMO_HOVER, FALLBACK_LINKS, PAGE_TRANSITION, actionsHtml, demoCss, headlineHtml, indicatorHtml, linksHtml, mockBody, mockDocument, pageCss, paletteCss, sampleTexts, systemCss } from '../../src/brand/motionMock';
 import { motionSystemCss } from '../../src/brand/motionSystem';
-import { CHOICES, COLOURS, RHYTHMS } from '../../src/brand/motionValues';
-import { CHOICE_GROUPS, RHYTHM_VALUES, VALUE_GROUPS, VALUE_LABELS, ZONE_NAMES, formula, pickOptions, pickSwatch, readout, rhythmEdited, valueLabel } from '../../src/brand/motionTab';
+import { AUTO, CHOICES, COLOURS, RHYTHMS, VALUES } from '../../src/brand/motionValues';
+import { CHOICE_GROUPS, CURVE_PRESETS, RHYTHM_VALUES, SHARED_VALUES, VALUE_LABELS, ZONE_NAMES, alsoUsedBy, blockValues, formula, homeValues, optionBlock, pickOptions, pickSwatch, readout, rhythmEdited, sameCurve, valueLabel } from '../../src/brand/motionTab';
 import { splitHeadline } from '../../src/brand/split';
 import type { BrandModel } from '../../src/brand/types';
 
@@ -21,13 +21,13 @@ function model(motionSystem: Record<string, string> = {}, values: Record<string,
 }
 
 describe('the groups', () => {
-  it('lists the eight choices in the prototype\'s order, each option of each with its label', () => {
+  it('lists the nine choices, the prototype\'s eight in its order and the Button hover after the links\', each option of each with its label', () => {
     expect(CHOICE_GROUPS.map((g) => g.key)).toEqual(Object.keys(CHOICES));
     for (const group of CHOICE_GROUPS) {
       expect(Object.keys(group.options)).toEqual([...CHOICES[group.key]]);
     }
     expect(CHOICE_GROUPS.map((g) => g.label)).toEqual([
-      'Rhythm and base curve', 'Navigation hover', 'Headline entrance', 'Scroll indicator', 'Scroll speed', 'List interaction', 'Reveal on scroll', 'Transition between views',
+      'Rhythm and base curve', 'Navigation and link hover', 'Button hover', 'Headline entrance', 'Scroll indicator', 'Scroll speed', 'List interaction', 'Reveal on scroll', 'Transition between views',
     ]);
     expect(CHOICE_GROUPS.map((g) => ZONE_NAMES[g.zone])).toEqual(['Overview', ...CHOICE_GROUPS.slice(1).map((g) => g.label)]);
   });
@@ -42,17 +42,59 @@ describe('the groups', () => {
     expect(readout(model({ rhythm: 'quiet' }, { lineThickness: 3 }), rhythm)).toBe('Quiet and minimal');
   });
 
-  it('groups every value once, as §2.1, each with a label and its unit', () => {
-    const keys = VALUE_GROUPS.flatMap((g) => g.keys);
-    expect(new Set(keys).size).toBe(keys.length);
-    expect(new Set(keys)).toEqual(new Set(Object.keys(VALUE_LABELS)));
+  it('labels every value, each with its unit', () => {
+    expect(new Set(Object.keys(VALUE_LABELS))).toEqual(new Set(Object.keys(VALUES)));
     expect(RHYTHM_VALUES).toEqual(Object.keys(RHYTHMS.soft));
     expect([valueLabel('enterMs'), valueLabel('charOffset'), valueLabel('scrubFrom'), valueLabel('dimOpacity'), valueLabel('ease')]).toEqual(['Entrance (ms)', 'Letter rise (em)', 'Starts at (vh)', 'Dimming', 'Curve']);
   });
 
   it('sums the choices in force in the bottom strip, the view transition\'s Auto as the page transition gives it', () => {
-    expect(formula(model())).toBe(`Rhythm: Your timing · Nav: As today · Headline: As today · Indicator: As today · Scroll: As today · Lists: As today · Reveal: As today · Views: Instant · Entrance ${model().timing.slow}ms`);
-    expect(formula(model({ rhythm: 'soft', navHover: 'dot' }, { enterMs: 700 }, true))).toBe('Rhythm: Custom · Nav: Active dot · Headline: As today · Indicator: As today · Scroll: As today · Lists: As today · Reveal: As today · Views: Crossfade · Entrance 700ms');
+    expect(formula(model())).toBe(`Rhythm: Your timing · Links: As today · Buttons: As today · Headline: As today · Indicator: As today · Scroll: As today · Lists: As today · Reveal: As today · Views: Instant · Entrance ${model().timing.slow}ms`);
+    expect(formula(model({ rhythm: 'soft', navHover: 'dot', buttonHover: 'fill' }, { enterMs: 700 }, true))).toBe('Rhythm: Custom · Links: Active dot · Buttons: Fill · Headline: As today · Indicator: As today · Scroll: As today · Lists: As today · Reveal: As today · Views: Crossfade · Entrance 700ms');
+  });
+});
+
+describe('the values in each block', () => {
+  it('shows under each option the values its rules draw with, the shared timing under the Rhythm alone', () => {
+    expect(optionBlock('rhythm', AUTO)).toEqual(['ease', 'navMs', 'enterMs']);
+    expect(optionBlock('navHover', AUTO), 'Auto draws nothing of its own').toEqual([]);
+    expect(optionBlock('navHover', 'underline')).toEqual(['lineThickness', 'lineOffset']);
+    expect(optionBlock('navHover', 'centerline')).toEqual(['centerLineThickness', 'lineOffset']);
+    expect(optionBlock('navHover', 'opacity')).toEqual(['dimOpacity']);
+    expect(optionBlock('navHover', 'dot')).toEqual(['dotSize', 'dotOffset', 'tint']);
+    expect(optionBlock('navHover', 'invert')).toEqual(['blockPadding', 'invertMs', 'ink', 'paper']);
+    expect(optionBlock('buttonHover', 'lift')).toEqual(['liftPx']);
+    expect(optionBlock('buttonHover', 'fill')).toEqual(['ink', 'paper']);
+    expect(optionBlock('buttonHover', 'invert')).toEqual(['invertMs', 'ink', 'paper']);
+    expect(optionBlock('buttonHover', 'arrow')).toEqual(['arrowPx']);
+    expect(optionBlock('scrollIndicator', 'rail')).toContain('railScrollbar');
+    expect(optionBlock('scrollPace', AUTO), 'the link glide works on Auto too').toEqual(['linkGlide']);
+    for (const key of Object.keys(CHOICES) as Array<keyof typeof CHOICES>) {
+      for (const option of [AUTO, ...CHOICES[key]].filter(() => key !== 'rhythm')) {
+        expect(optionBlock(key, option).filter((v) => SHARED_VALUES.includes(v)), `${key} ${option}`).toEqual([]);
+      }
+    }
+  });
+
+  it('reaches every value from some block, so none is left without a field', () => {
+    const reached = new Set((Object.keys(CHOICES) as Array<keyof typeof CHOICES>).flatMap((key) => homeValues(key)));
+    expect([...Object.keys(VALUES)].filter((v) => !reached.has(v as keyof typeof VALUES))).toEqual([]);
+  });
+
+  it('follows the choice in force, and names the other chosen groups a shared value changes too', () => {
+    const m = model({ navHover: 'invert', buttonHover: 'fill' });
+    expect(blockValues(m, 'navHover')).toEqual(['blockPadding', 'invertMs', 'ink', 'paper']);
+    expect(alsoUsedBy(m, 'navHover', 'ink')).toEqual(['Button hover']);
+    expect(alsoUsedBy(m, 'buttonHover', 'paper')).toEqual(['Navigation and link hover']);
+    expect(alsoUsedBy(m, 'navHover', 'blockPadding')).toEqual([]);
+    expect(alsoUsedBy(model({ navHover: 'invert' }), 'navHover', 'ink'), 'a group on Auto shares nothing').toEqual([]);
+  });
+
+  it('offers four named curves, one checked when the value is it whatever its spaces', () => {
+    expect(CURVE_PRESETS.map((p) => p.label)).toEqual(['Ease out', 'Ease in-out', 'Expressive', 'Overshoot']);
+    expect(sameCurve('cubic-bezier(0.22,1,0.36,1)', CURVE_PRESETS[0]!.curve)).toBe(true);
+    expect(sameCurve('cubic-bezier(0.22, 1, 0.36, 0.9)', CURVE_PRESETS[0]!.curve)).toBe(false);
+    expect(sameCurve(250, CURVE_PRESETS[0]!.curve)).toBe(false);
   });
 });
 
@@ -95,6 +137,9 @@ describe('the mock', () => {
 
   it('writes the menu\'s links with the nav role, the current one first, and the text-swap layers for roll', () => {
     expect(linksHtml(['Home', 'Work'], 0, false)).toBe('<a class="m-link fl-role-nav-link" href="#" data-mock-link aria-current="page">Home</a><a class="m-link fl-role-nav-link" href="#" data-mock-link>Work</a>');
+    const actions = new DOMParser().parseFromString(`<body>${actionsHtml(true, false)}</body>`, 'text/html');
+    expect(actions.querySelector('.fl-role-link.fx-text-swap > [data-fl-fx-layer="in"][aria-hidden="true"]')?.textContent).toBe('See the work');
+    expect(actions.querySelector('.fl-role-button')?.matches(':not(.fx-text-swap)')).toBe(true);
     expect(linksHtml(['A<'], 0, true)).toBe('<a class="m-link fl-role-nav-link fx-text-swap" href="#" data-mock-link aria-current="page"><span data-fl-fx-layer="out">A&lt;</span><span data-fl-fx-layer="in" aria-hidden="true">A&lt;</span></a>');
   });
 
@@ -105,7 +150,7 @@ describe('the mock', () => {
   });
 
   it('marks its nodes with the roles and hooks the site\'s would: the first block\'s headline and picture without a hook', () => {
-    const doc = new DOMParser().parseFromString(`<body>${mockBody({ name: 'Vela', host: 'v', links: ['A', 'B', 'C', 'D'], headline: 'Move' }, 'chars', false, 'rail')}</body>`, 'text/html');
+    const doc = new DOMParser().parseFromString(`<body>${mockBody({ name: 'Vela', host: 'v', links: ['A', 'B', 'C', 'D'], headline: 'Move' }, 'chars', false, 'rail', false)}</body>`, 'text/html');
     const headline = doc.querySelector('[data-mock-headline]');
     expect(headline?.classList.contains('fl-role-headline')).toBe(true);
     expect(headline?.hasAttribute('data-fl-motion')).toBe(false);
@@ -116,6 +161,8 @@ describe('the mock', () => {
     expect(doc.querySelectorAll('.fl-role-item')).toHaveLength(6);
     expect(doc.querySelectorAll('[data-fl-nav] .fl-role-nav-link')).toHaveLength(4);
     expect(doc.querySelector('[data-fl-nav] [aria-current="page"]')?.textContent).toBe('A');
+    expect(doc.querySelectorAll('[data-part="actions"] > .fl-role-button svg'), 'a button with its icon').toHaveLength(1);
+    expect(doc.querySelectorAll('[data-part="actions"] > .fl-role-link:not(.fx-text-swap)')).toHaveLength(1);
     expect(doc.querySelector('[data-part="progress"] .fl-sys-progress-fill')).not.toBeNull();
     expect(doc.querySelectorAll('[data-mock-focus] i')).toHaveLength(4);
     expect(doc.querySelector('[data-mock-view]')?.textContent).toBe('Vela · New view');

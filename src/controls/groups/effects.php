@@ -134,6 +134,11 @@ $signed = static fn (string $utility, array $steps): array => array_map(
 );
 
 return [
+    // A button's and a link's own hover animation. Unset, a node a Button or Link style dresses plays the Brand's Button
+    // hover or Navigation and link hover (NodeClasses::role(), docs/specs/MOTION-SYSTEM.md §4); an animation, or None,
+    // keeps the style's own. None is 'still', never 'none': 'none' is the value P7 retired, which an import of an older
+    // preset still rewrites to no transition (HoverModelUpgrade::REPLACED). Its fx-still is a marker with no rule
+    // (CssVerifier::MARKERS).
     'hoverEffect' => [
         'label'       => 'Animation',
         'section'     => 'hover-effect',
@@ -154,6 +159,7 @@ return [
             ['value' => 'fill-slide', 'class' => $hoverBundles['fill-slide']],
             ['value' => 'icon-slide', 'class' => $hoverBundles['icon-slide']],
             ['value' => 'text-swap',  'class' => $hoverBundles['text-swap']],
+            ['value' => 'still',      'class' => 'fx-still'],
         ],
     ],
     'linkHoverEffect' => [
@@ -177,6 +183,7 @@ return [
             ['value' => 'underline-rise',  'class' => $hoverBundles['underline-rise']],
             ['value' => 'icon-slide',      'class' => $hoverBundles['icon-slide']],
             ['value' => 'text-swap',       'class' => $hoverBundles['text-swap']],
+            ['value' => 'still',           'class' => 'fx-still'],
         ],
     ],
     'fxFill' => $part('Fill colour', 'colorDots', '--fl-fx-fill', [

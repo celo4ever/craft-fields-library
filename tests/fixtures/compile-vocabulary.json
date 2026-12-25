@@ -8134,6 +8134,10 @@
                     {
                         "class": "fx-text-swap relative overflow-hidden [&>[data-fl-fx-layer]]:inline-flex [&>[data-fl-fx-layer]]:items-center [&>[data-fl-fx-layer]]:justify-center [&>[data-fl-fx-layer]]:gap-[var(--fl-fx-gap,calc(var(--spacing)*2))] motion-safe:[&>[data-fl-fx-layer]]:transition-transform motion-safe:[&>[data-fl-fx-layer]]:duration-[var(--fl-fx-duration,350ms)] [&>[data-fl-fx-layer]]:ease-[var(--fl-fx-ease,cubic-bezier(0.65,0,0.35,1))] [&>[data-fl-fx-layer=in]]:absolute [&>[data-fl-fx-layer=in]]:inset-0 [&>[data-fl-fx-layer=in]]:translate-y-full hover:[&>[data-fl-fx-layer=in]]:translate-y-0 focus-visible:[&>[data-fl-fx-layer=in]]:translate-y-0 hover:[&>[data-fl-fx-layer=out]]:-translate-y-(--fl-fx-travel) focus-visible:[&>[data-fl-fx-layer=out]]:-translate-y-(--fl-fx-travel)",
                         "value": "text-swap"
+                    },
+                    {
+                        "class": "fx-still",
+                        "value": "still"
                     }
                 ],
                 "visibleWhen": null,
@@ -10910,6 +10914,10 @@
                     {
                         "class": "fx-text-swap relative overflow-hidden [&>[data-fl-fx-layer]]:inline-flex [&>[data-fl-fx-layer]]:items-center [&>[data-fl-fx-layer]]:justify-center [&>[data-fl-fx-layer]]:gap-[var(--fl-fx-gap,calc(var(--spacing)*2))] motion-safe:[&>[data-fl-fx-layer]]:transition-transform motion-safe:[&>[data-fl-fx-layer]]:duration-[var(--fl-fx-duration,350ms)] [&>[data-fl-fx-layer]]:ease-[var(--fl-fx-ease,cubic-bezier(0.65,0,0.35,1))] [&>[data-fl-fx-layer=in]]:absolute [&>[data-fl-fx-layer=in]]:inset-0 [&>[data-fl-fx-layer=in]]:translate-y-full hover:[&>[data-fl-fx-layer=in]]:translate-y-0 focus-visible:[&>[data-fl-fx-layer=in]]:translate-y-0 hover:[&>[data-fl-fx-layer=out]]:-translate-y-(--fl-fx-travel) focus-visible:[&>[data-fl-fx-layer=out]]:-translate-y-(--fl-fx-travel)",
                         "value": "text-swap"
+                    },
+                    {
+                        "class": "fx-still",
+                        "value": "still"
                     }
                 ],
                 "visibleWhen": null,
@@ -25311,7 +25319,7 @@
                 "widget": "pills"
             }
         },
-        "hash": "bdbc0e6eeb34b5203e58055219b1ed02b4d34b92",
+        "hash": "062f0297911ebb4ed8b7f8e157b506abf23bc573",
         "order": [
             "textStyle",
             "textSize",
@@ -64061,6 +64069,15 @@
             "expected": "fx-text-swap relative overflow-hidden [&>[data-fl-fx-layer]]:inline-flex [&>[data-fl-fx-layer]]:items-center [&>[data-fl-fx-layer]]:justify-center [&>[data-fl-fx-layer]]:gap-[var(--fl-fx-gap,calc(var(--spacing)*2))] motion-safe:[&>[data-fl-fx-layer]]:transition-transform motion-safe:[&>[data-fl-fx-layer]]:duration-[var(--fl-fx-duration,350ms)] [&>[data-fl-fx-layer]]:ease-[var(--fl-fx-ease,cubic-bezier(0.65,0,0.35,1))] [&>[data-fl-fx-layer=in]]:absolute [&>[data-fl-fx-layer=in]]:inset-0 [&>[data-fl-fx-layer=in]]:translate-y-full hover:[&>[data-fl-fx-layer=in]]:translate-y-0 focus-visible:[&>[data-fl-fx-layer=in]]:translate-y-0 hover:[&>[data-fl-fx-layer=out]]:-translate-y-(--fl-fx-travel) focus-visible:[&>[data-fl-fx-layer=out]]:-translate-y-(--fl-fx-travel)"
         },
         {
+            "name": "hoverEffect=still@base",
+            "node": {
+                "style": {
+                    "hoverEffect": "still"
+                }
+            },
+            "expected": "fx-still"
+        },
+        {
             "name": "linkHoverEffect=underline-slide@base",
             "node": {
                 "style": {
@@ -64095,6 +64112,15 @@
                 }
             },
             "expected": "fx-text-swap relative overflow-hidden [&>[data-fl-fx-layer]]:inline-flex [&>[data-fl-fx-layer]]:items-center [&>[data-fl-fx-layer]]:justify-center [&>[data-fl-fx-layer]]:gap-[var(--fl-fx-gap,calc(var(--spacing)*2))] motion-safe:[&>[data-fl-fx-layer]]:transition-transform motion-safe:[&>[data-fl-fx-layer]]:duration-[var(--fl-fx-duration,350ms)] [&>[data-fl-fx-layer]]:ease-[var(--fl-fx-ease,cubic-bezier(0.65,0,0.35,1))] [&>[data-fl-fx-layer=in]]:absolute [&>[data-fl-fx-layer=in]]:inset-0 [&>[data-fl-fx-layer=in]]:translate-y-full hover:[&>[data-fl-fx-layer=in]]:translate-y-0 focus-visible:[&>[data-fl-fx-layer=in]]:translate-y-0 hover:[&>[data-fl-fx-layer=out]]:-translate-y-(--fl-fx-travel) focus-visible:[&>[data-fl-fx-layer=out]]:-translate-y-(--fl-fx-travel)"
+        },
+        {
+            "name": "linkHoverEffect=still@base",
+            "node": {
+                "style": {
+                    "linkHoverEffect": "still"
+                }
+            },
+            "expected": "fx-still"
         },
         {
             "name": "fxFill=white@base",
