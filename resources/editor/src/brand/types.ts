@@ -187,7 +187,7 @@ export type MotionValue = RhythmValue | MotionColour
   | 'lineThickness' | 'centerLineThickness' | 'lineOffset' | 'dotSize' | 'dotOffset' | 'blockPadding' | 'invertMs'
   | 'wordOffset' | 'riseOffset' | 'fadeOffset' | 'clipOffset'
   | 'hairlineOpacity' | 'railWidth' | 'railHeight' | 'railInset' | 'railScrollbar' | 'percentInset' | 'percentSize' | 'percentPadding' | 'percentOpacity' | 'percentFont' | 'indicatorLayer'
-  | 'scrubScale' | 'scrubOpacity' | 'scrubFrom' | 'scrubTo' | 'viewOffset' | 'paceSmooth' | 'paceInertia';
+  | 'scrubScale' | 'scrubOpacity' | 'scrubFrom' | 'scrubTo' | 'viewOffset' | 'paceSmooth' | 'paceInertia' | 'linkGlide';
 
 /** How a motion value is written (PHP BrandMotionSystem::VALUES' kinds). */
 export type MotionValueKind = 'ms' | 'px' | 'em' | 'vh' | 'factor' | 'int' | 'curve' | 'pair' | 'colour' | 'font' | 'switch';

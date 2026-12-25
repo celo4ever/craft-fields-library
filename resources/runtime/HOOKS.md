@@ -244,8 +244,8 @@ Item `n` is 1-based over the whole list. In `two-columns`, the second column con
 - **No template work.** It covers every link to an anchor of the page, including fl link fragments: written as one
   (`<a href="#…">`), or as the page's own address with one (`/#…` on the Home). Origin, path and query all count, as for
   the browser, which loads any other address.
-- **Matching fragment:** a click on a fragment that names an element id (raw or percent-decoded) is prevented and scrolls that element to `block: 'start'`, smoothly unless the visitor asks for reduced motion. A Section's anchor is its id (`fl_anchor`), and the start sits below a sticky nav (§1.1), as for the browser's own jump to `/#anchor`.
-- **Arriving** as the browser's own jump does, which the prevented click loses: the address takes the fragment (`history.pushState`, a new history entry), and the target takes the focus without scrolling again (`tabindex="-1"` added on a target that takes no focus), so the next Tab continues from it. A table of contents' link (§17) arrives the same way.
+- **Matching fragment:** a click on a fragment that names an element id (raw or percent-decoded) is prevented and takes the page to where `block: 'start'` stops that element (`travel()`): at once when the visitor asks for reduced motion or the Brand's `--fl-sys-link-glide` is `0` (Values › Scroll, «Links to a Section glide»), gliding at the Brand's scroll pace while one is in force (§26), else in the browser's smooth scroll. The phone menu's links (§1) and a table of contents' (§17) go the same way. A Section's anchor is its id (`fl_anchor`), and the start sits below a sticky nav (§1.1), as for the browser's own jump to `/#anchor`.
+- **Arriving** as the browser's own jump does, which the prevented click loses: the address takes the fragment (`history.pushState`, a new history entry), and the target takes the focus without scrolling again (`tabindex="-1"` added on a target that takes no focus), so the next Tab and a screen reader continue from it. After a pointer's click (a mouse, a pen, a finger: the click's `detail` above 0) the focus draws no ring (`focusVisible: false`), which WebKit would otherwise draw round the whole Section; from the keyboard the browser draws it, where the visitor now is. A table of contents' link (§17) arrives the same way.
 - **Anything else** (`#`, an empty or unknown fragment) is left to the browser and never throws (N12).
 - **A click that opens the link in another tab or window** is left to the browser when the link is written as an
   address (`/#…`): a button other than the main one, Alt, Ctrl, Meta or Shift held, or a `target` other than `_self`.
@@ -891,6 +891,8 @@ never has it. The runtime (`resources/runtime/pace.js`) reads it on the root as 
 - A scroll it did not make (find in the page, a script), a pointer pressed (a link to a Section, the scrollbar), a key,
   a touch or the visitor asking for reduced motion ends the glide where the page stands, so every jump to a Section
   (§17, the smooth scroll) and the keyboard work as without it.
+- A link to a Section of the page (§5) glides there the same way (`glideTo()`), to where `block: 'start'` stops it,
+  unless the Brand's `--fl-sys-link-glide` is `0`, which lands it at once.
 - Without `--fl-sys-pace`, or without the runtime, the wheel is the browser's.
 
 ## 27. current (a menu link the Brand marks as the current one)

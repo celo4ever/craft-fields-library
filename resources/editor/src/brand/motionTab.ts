@@ -105,7 +105,7 @@ export const VALUE_GROUPS: ReadonlyArray<ValueGroup> = [
   { name: 'Indicator', zone: 'progress', keys: ['hairlineOpacity', 'railWidth', 'railHeight', 'railInset', 'railScrollbar', 'percentInset', 'percentSize', 'percentPadding', 'percentOpacity', 'percentFont', 'indicatorLayer'] },
   { name: 'Reveal', zone: 'frame', keys: ['scrubScale', 'scrubOpacity', 'scrubFrom', 'scrubTo'] },
   { name: 'Pages', zone: 'viewport', keys: ['viewOffset'] },
-  { name: 'Scroll', zone: 'scroll', keys: ['paceSmooth', 'paceInertia'] },
+  { name: 'Scroll', zone: 'scroll', keys: ['paceSmooth', 'paceInertia', 'linkGlide'] },
   { name: 'Colours', zone: 'overview', keys: ['ink', 'paper', 'surface', 'tint', 'rule'] },
 ];
 
@@ -154,6 +154,7 @@ export const VALUE_LABELS: Readonly<Record<MotionValue, string>> = {
   viewOffset: 'Slide offset',
   paceSmooth: 'Gentle smoothing step',
   paceInertia: 'Inertia step',
+  linkGlide: 'Links to a Section glide',
   ink: 'Ink',
   paper: 'Paper',
   surface: 'Surface',

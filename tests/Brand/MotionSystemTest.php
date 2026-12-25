@@ -267,3 +267,12 @@ it('takes a switch as 0 or 1 alone, and writes it to its variable as a bare numb
         ->and(BrandMotionSystem::declarations(BrandModel::defaults(), []))->toMatchArray(['--fl-sys-rail-scrollbar' => '1'])
         ->and(BrandMotionSystem::declarations(array_merge(BrandModel::defaults(), ['motionValues' => ['railScrollbar' => 0]]), []))->toMatchArray(['--fl-sys-rail-scrollbar' => '0']);
 });
+
+it('writes the link glide on the root for the runtime, on unless turned off', function () {
+    $model = BrandModel::defaults();
+
+    expect(BrandMotionSystem::declarations($model, []))->toMatchArray(['--fl-sys-link-glide' => '1'])
+        ->and(BrandMotionSystem::declarations(array_merge($model, ['motionValues' => ['linkGlide' => 0]]), []))->toMatchArray(['--fl-sys-link-glide' => '0'])
+        ->and(BrandMotionSystem::css(array_merge($model, ['motionSystem' => ['scrollPace' => 'smooth'], 'motionValues' => ['linkGlide' => 0]]), [], []))->toContain("  --fl-sys-link-glide: 0;\n")
+        ->and(BrandMotionSystem::validShape('linkGlide', 2))->toBeFalse();
+});

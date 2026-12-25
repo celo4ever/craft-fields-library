@@ -52,7 +52,7 @@ false), so an older reader of the file still gets a crossfade or none.
 | Indicator | `hairlineOpacity` 0.5, `railWidth` 3px, `railHeight` 82px, `railInset` 10px, `railScrollbar` 1 (a switch: 1 on, 0 off), `percentInset` 12px, `percentSize` 12px, `percentPadding` `2px 5px`, `percentOpacity` 0.85, `percentFont` mono, `indicatorLayer` 60 (its z-index) |
 | Reveal | `scrubScale` 0.64, `scrubOpacity` 0.68, `scrubFrom` 4vh, `scrubTo` 76vh |
 | Pages | `viewOffset` 14px |
-| Scroll | `paceSmooth` 0.16, `paceInertia` 0.075 (the glide's step) |
+| Scroll | `paceSmooth` 0.16, `paceInertia` 0.075 (the glide's step), `linkGlide` 1 (a switch: a link to a Section glides there; 0 lands it at once) |
 | Colours | `ink` `ink-strong`, `paper` `white`, `surface` `ink-surface`, `tint` `ink-accent`, `rule` `ink-muted/25` |
 
 Each is written as `--fl-sys-<name>` (`--fl-sys-nav`, `--fl-sys-dim`, `--fl-sys-line`…; the list is
@@ -240,7 +240,11 @@ reduced motion never has it. It re-reads it when that preference changes.
 - Only a wheel with a fine pointer (`(pointer: fine)`), never touch, keys or a pinch (`ctrlKey`), and never when the
   wheel's target or an ancestor can still scroll that way, a dialog is open or the page is scroll-locked.
 - Off under `prefers-reduced-motion: reduce`, watched live.
-- Any scroll it did not make (an anchor, find-in-page, the keyboard, a script) ends the glide and re-reads the position.
+- Any scroll it did not make (find-in-page, the keyboard, a script) ends the glide and re-reads the position.
+- A link to a Section (HOOKS.md §5, the phone menu's and a table of contents' too) glides to where `block: 'start'`
+  stops it (`glideTo()`) while a pace is in force; with `--fl-sys-link-glide: 0`, or under reduced motion, it lands at
+  once; with no pace, it takes the browser's smooth scroll. A Brand with every choice on Auto writes no variable, and
+  its links glide as the browser does.
 
 ### 7.4 The menu's current page and Section
 `toc.js`'s current-Section observer moves to `resources/runtime/current-section.js`, which both use. `fl.attrs()` marks

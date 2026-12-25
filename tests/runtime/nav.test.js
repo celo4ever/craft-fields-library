@@ -709,7 +709,7 @@ describe('the phone menu after an in-page link (launch bug R3)', () => {
     await tick();
     window.matchMedia = media;
 
-    expect(scroll).toHaveBeenCalledWith({ behavior: 'auto', block: 'start' });
+    expect(scroll).toHaveBeenCalledWith({ behavior: 'instant', block: 'start' });
   });
 
   it('leaves a link to another page, or to this one with another query, to the browser, the menu open', () => {

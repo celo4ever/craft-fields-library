@@ -4,7 +4,7 @@
 // Which link is current is current-section.js's, which the menu's links share.
 import { currentLink, headerLine, markCurrent } from './current-section.js';
 import { bindOnce, closestTo, docOf, docState, queryAll } from './dom.js';
-import { arrive, fragmentTarget, reducedMotion } from './scroll.js';
+import { arrive, fragmentTarget, travel } from './scroll.js';
 
 const TOC = '[data-fl-toc]';
 const LINK = '[data-fl-toc-link]';
@@ -55,8 +55,9 @@ export function bindToc(doc) {
           return;
         }
         event.preventDefault();
-        win.scrollTo({ top: target.getBoundingClientRect().top + win.scrollY - line(doc, toc), behavior: reducedMotion(doc) ? 'auto' : 'smooth' });
-        arrive(doc, target, link.getAttribute('href') ?? '');
+        const top = target.getBoundingClientRect().top + win.scrollY - line(doc, toc);
+        travel(doc, () => top, (behavior) => win.scrollTo({ top, behavior }));
+        arrive(doc, target, link.getAttribute('href') ?? '', /** @type {MouseEvent} */ (event).detail > 0);
       },
       true,
     );
