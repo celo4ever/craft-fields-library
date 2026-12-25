@@ -2,7 +2,7 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
-## 1.18.0 — 2026-12-25
+## 1.18.0 — 2026-12-26
 
 The Brand's motion system decides how your links and buttons answer the pointer, and each choice keeps its values under its options.
 
