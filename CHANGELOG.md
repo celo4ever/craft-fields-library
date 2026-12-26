@@ -2,6 +2,12 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## 1.18.1 - 2026-12-26
+
+### Fixed
+- **A button no longer flickers when the pointer comes slowly from below.** With a **Button hover** picked, a Button style's own hover move (its Move X or Move Y on hover) gives way to the Brand's, so the button and its icon move only as the Brand chooses, and a lifted button keeps the hover of the pointer it rose from ([Motion](docs/guide/brand/motion.md#the-site-s-motion-system)).
+- **Counter (roll) rolls a button's whole label on a keyboard focus,** not only under the pointer, and in the Motion tab's mock, where the first label stayed half in view.
+
 ## 1.18.0 - 2026-12-26
 
 ### Added

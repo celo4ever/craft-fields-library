@@ -2,6 +2,13 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
+## 1.18.1 — 2026-12-26
+
+Two fixes to the Brand's **Button hover**. Nothing needs to run after updating.
+
+- **No more flicker.** With a Button hover picked, a Button style's own **Move X** or **Move Y** on hover gives way to the Brand's, so a button stays under a pointer coming slowly from below, and its icon moves only as the Brand chooses. See [Motion](../brand/motion.md#the-site-s-motion-system).
+- **Counter (roll) rolls the whole label** on a keyboard focus and on the Motion tab's mock, where the first label stayed half in view.
+
 ## 1.18.0 — 2026-12-26
 
 The Brand's motion system decides how your links and buttons answer the pointer, and each choice keeps its values under its options.
