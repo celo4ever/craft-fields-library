@@ -2,6 +2,14 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
+## 1.19.0 — 2026-12-26
+
+The Brand's side rail can round its ends, and the Motion tab shows it. Nothing needs to run after updating, and your rail looks as before until you set its radius.
+
+- **Rail radius.** Under **Scroll indicator**, **Side rail** gains **Rail radius**: half the **Rail width** rounds the rail's ends fully, its fill's too. See [Motion](../brand/motion.md#the-site-s-motion-system).
+- **The preview shows the rail.** The Motion tab's preview draws the side rail as your site does on a desktop.
+- **The chosen option stays legible** when the pointer is over it.
+
 ## 1.18.1 — 2026-12-26
 
 Two fixes to the Brand's **Button hover** and its **Counter (roll)**. Nothing needs to run after updating.

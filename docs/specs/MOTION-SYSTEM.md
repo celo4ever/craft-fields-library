@@ -51,7 +51,7 @@ false), so an older reader of the file still gets a crossfade or none.
 | Navigation | `lineThickness` 2px, `centerLineThickness` 1.5px, `lineOffset` 2px, `dotSize` 4px, `dotOffset` 5px, `blockPadding` `3px 6px`, `invertMs` 160 |
 | Buttons | `liftPx` 2px (0–12), `arrowPx` 4px (0–24) |
 | Headline | `wordOffset` 0.32em, `riseOffset` 16px, `fadeOffset` 4px, `clipOffset` 10px |
-| Indicator | `hairlineOpacity` 0.5, `railWidth` 3px, `railHeight` 82px, `railInset` 10px, `railScrollbar` 1 (a switch: 1 on, 0 off), `percentInset` 12px, `percentSize` 12px, `percentPadding` `2px 5px`, `percentOpacity` 0.85, `percentFont` mono, `indicatorLayer` 60 (its z-index) |
+| Indicator | `hairlineOpacity` 0.5, `railWidth` 3px, `railHeight` 82px, `railInset` 10px, `railRadius` 0px (0–12), `railScrollbar` 1 (a switch: 1 on, 0 off), `percentInset` 12px, `percentSize` 12px, `percentPadding` `2px 5px`, `percentOpacity` 0.85, `percentFont` mono, `indicatorLayer` 60 (its z-index) |
 | Reveal | `scrubScale` 0.64, `scrubOpacity` 0.68, `scrubFrom` 4vh, `scrubTo` 76vh |
 | Pages | `viewOffset` 14px |
 | Scroll | `paceSmooth` 0.16, `paceInertia` 0.075 (the glide's step), `linkGlide` 1 (a switch: a link to a Section glides there; 0 lands it at once) |
@@ -204,11 +204,11 @@ and the Motion tab's twin (`resources/editor/src/brand/motionSystem.ts`) matches
 | `titleEntrance` | `chars`, `words` | the split (§6): letters and words inline blocks, a word never broken, the copy visually hidden | each letter (word) rises from `--fl-sys-char-offset` (`--fl-sys-word-offset`) and fades in at `--fl-sys-enter`, `--fl-sys-i` steps of `--fl-sys-char-delay` (`--fl-sys-word-delay`) |
 | | `rise`, `fade`, `clip` | — | the headline rises from `--fl-sys-rise` or `--fl-sys-fade` and fades in, or is uncovered from below (`clip-path`) from `--fl-sys-clip` on the curtain curve |
 | `scrollIndicator` | `hairline`, `bar` | a fixed line at the top, 1px (`ink` at `--fl-sys-hairline-opacity`) or `--fl-sys-progress` (`tint`), filled to `--fl-scroll-progress` | — |
-| | `rail` | a fixed rail on the right (`--fl-sys-rail-*`, `rule` track, `ink` fill), hidden below `md`; while `railScrollbar` is on, `RAIL_SCROLLBAR` from `md` up: the root's scrollbar hidden where a rail is on the page (`:root:has(.fl-sys-progress)`, `scrollbar-width: none` and `::-webkit-scrollbar` for a Safari without it), and the rail taking the pointer (`grab`, `touch-action: none`) across a hit area at least 24px wide, WCAG 2.2's target size | — |
+| | `rail` | a fixed rail on the right (`--fl-sys-rail-*`, `rule` track, `ink` fill), hidden below `md`; its track rounded by `--fl-sys-rail-radius`, and its fill by the same radius over a vertical one divided by the progress (`max(var(--fl-scroll-progress, 0), 0.01)`), since the fill grows by `scaleY` and its corners must reach the screen as the track's; no `overflow` on the rail, which would clip `RAIL_SCROLLBAR`'s hit area; while `railScrollbar` is on, `RAIL_SCROLLBAR` from `md` up: the root's scrollbar hidden where a rail is on the page (`:root:has(.fl-sys-progress)`, `scrollbar-width: none` and `::-webkit-scrollbar` for a Safari without it), and the rail taking the pointer (`grab`, `touch-action: none`) across a hit area at least 24px wide, WCAG 2.2's target size | — |
 | | `percent` | a fixed label at the bottom right (`--fl-sys-percent-*`) | — |
 | `scrollPace` | `smooth`, `inertia` | — | `:root { --fl-sys-pace }`, which pace.js reads (§7.3); `scroll-behavior` is left as it is, since the runtime's anchor scroll is already smooth and a CSS one would fight the glide |
 | `listHover` | `dim` | the other items of the same list at `--fl-sys-dim` while one is hovered | opacity at `--fl-sys-nav` |
-| | | Dimming (navHover `opacity`) and the three list looks sit in `@media (hover: hover)`, as the library's Another item hovered does: on a touch screen a tap leaves no list dimmed. The stage plays them on any device (`demoCss()`). | |
+| | | Dimming (navHover `opacity`) and the three list looks sit in `@media (hover: hover)`, as the library's Another item hovered does: on a touch screen a tap leaves no list dimmed. The stage plays them on any device (`demoCss()`), and reads the rail's width queries as at a desktop's width (`(width < 48rem)` → `not all`, `(width >= 48rem)` → `all`): its frame is at most 620px wide, and it shows the desktop site. | |
 | | `tint` | the hovered item on `surface` | its background |
 | | `slide` | the hovered item shifted `--fl-sys-slide` | its transform |
 | `scrollReveal` | `zoom` | — | pictures held at opacity 0 until in view, then an animation in from opacity 0 and `--fl-sys-frame-scale` at `--fl-sys-frame`, filled backwards only: an animation, not a transition, so the node keeps its own transitions, and once it ends the preset's look is back; delayed `min(--fl-motion-index × step, --fl-stagger-span)`, the step the node's Stagger (`--fl-motion-step`) else the Brand's `--fl-stagger`, so the nodes one report brings into view under one parent enter one after another (HOOKS.md §19) |
@@ -286,7 +286,7 @@ fragment) takes `aria-current="page"` once, at start; one that already carries `
 **Left, `MotionSystem.vue`:** an eyebrow «Motion», the title «Motion and interactions», the lead «Choosing each
 behaviour brings the camera to that exact piece and plays a live demo.»; then nine groups, each a label, a readout
 («Auto: <resolved>» or the option's label) and a `role="radiogroup"` of `role="radio"` chips, «Auto» first, every chip a
-tab stop, `aria-checked` in step. Hovering or focusing a group highlights it (surface background, 2px ink bar on its
+tab stop, `aria-checked` in step; a hovered chip takes the surface background unless it is the checked one, which keeps its ink. Hovering or focusing a group highlights it (surface background, 2px ink bar on its
 left) and aims the camera; clicking a chip sets it, aims and plays the zone's demo (the rhythm replays the headline once
 and aims at the overview).
 
