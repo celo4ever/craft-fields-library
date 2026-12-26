@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '../test';
 import { siteRoot } from '../site';
 import { watchConsole } from '../console-errors';
+import { corners } from '../corners';
 
 // The Brand's motion system (docs/specs/MOTION-SYSTEM.md §4–§7, resources/runtime/HOOKS.md §19, §25–§27) on the fixture
 // site's /fixture-motion-system: a Hero first, with a link its Link style dresses, then the Sections features, pricing and
@@ -14,7 +15,8 @@ import { watchConsole } from '../console-errors';
 // ends in place. Each set also follows a link to a Section, at the pace's glide or in the browser's smooth scroll, and the
 // row of pictures its reveal brings in together, one after another; the rail stands in for the browser's scrollbar; a
 // pointer coming slowly up to the button from below enters it once, its style's own rise giving way to the Brand's
-// choice, and under roll a keyboard focus rolls the button's whole label. One
+// choice, and under roll a keyboard focus rolls the button's whole label. The rail's set rounds it: its track and fill
+// draw Rail radius at every corner, and a press at the edge of its 24 px still takes it. One
 // set also follows the current menu link, the wheel's glide and its limits, the focus a link to a Section leaves, and
 // reduced motion. Then one Brand switches the rail's scrollbar and the link glide off and caps a long stagger, and last
 // the link's and the button's styles take a hover of their own, None, which the Brand's choices leave alone.
@@ -76,6 +78,8 @@ const SETS: Picks[] = [
   { rhythm: 'soft', navHover: 'opacity', buttonHover: 'lift', titleEntrance: 'fade', scrollIndicator: 'none', scrollPace: 'smooth', listHover: 'dim', scrollReveal: 'none', viewTransition: 'fade' },
   { rhythm: 'quiet', navHover: 'roll', buttonHover: 'roll', titleEntrance: 'chars', scrollIndicator: 'bar', scrollPace: 'instant', listHover: 'tint', scrollReveal: 'zoom', viewTransition: 'slide' },
 ];
+// The values the rail's set rounds it by: half its width, its ends fully round.
+const RAIL = { railWidth: 6, railRadius: 3 };
 // The menu links whose Brand rule draws the current one (§7.4).
 const DRAWS_CURRENT = ['underline', 'centerline', 'dot', 'invert'];
 
@@ -440,9 +444,10 @@ async function staggered(page: Page): Promise<{ index: number; delay: number; ex
 
 /**
  * @pre page shows PAGE with the rail drawn; on says whether the Brand's railScrollbar is on.
- * @post At 1280 px, on: the root hides its scrollbar, and a primary press on the rail scrolls the page at once to the
- *       share of the rail's height under the pointer, the rail marked data-fl-dragging while held, a move following it.
- *       Off: the page keeps its scrollbar, and the press scrolls nothing.
+ * @post At 1280 px, on: the root hides its scrollbar, and a primary press 1 px inside the edge of the rail's 24 px
+ *       area scrolls the page at once to the share of the rail's height under the pointer, the rail marked
+ *       data-fl-dragging while held, a move following it. Off: the page keeps its scrollbar, and a press at the rail's
+ *       centre scrolls nothing.
  */
 async function railScrollbar(page: Page, rail: Locator, on: boolean): Promise<void> {
   await page.setViewportSize({ width: 1280, height: 1000 });
@@ -451,8 +456,10 @@ async function railScrollbar(page: Page, rail: Locator, on: boolean): Promise<vo
   await scrollTo(page, 0);
   const room = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
   const box = (await rail.boundingBox())!;
-  // The pointer stands on whole pixels, as WebKit drops a pointer's fraction: the page goes to that pixel's share.
-  const x = Math.round(box.x + box.width / 2);
+  // The pointer stands on whole pixels, as WebKit drops a pointer's fraction: the page goes to that pixel's share. On,
+  // it presses 1 px inside the edge of the 24 px the rail takes the pointer across, so a rail rounded by clipping would
+  // miss it; off, at the rail's centre, where nothing may take it.
+  const x = Math.round(box.x + box.width / 2 - (on ? 11 : 0));
   const at = (share: number): number => Math.round(box.y + box.height * share);
   await page.mouse.move(x, at(0.75));
   await page.mouse.down();
@@ -515,7 +522,7 @@ for (const [index, picks] of SETS.entries()) {
   test.describe(`pick set ${index + 1}: ${CHOICES.map((choice) => picks[choice]).join(', ')}`, () => {
     let css = '';
     test.beforeAll(() => {
-      load(saved, picks, `set-${index + 1}`);
+      load(saved, picks, `set-${index + 1}`, picks.scrollIndicator === 'rail' ? { values: RAIL } : {});
       css = ddev(['exec', 'cat', BRAND_CSS]);
     });
     test.beforeEach(async ({ page }) => {
@@ -868,9 +875,19 @@ for (const [index, picks] of SETS.entries()) {
           await expect.poll(async () => (await scale(fill))[0]).toBeCloseTo(1, 3);
           break;
         case 'rail':
-          expect(await style(indicator, 'width')).toBe(variable(timing, 'rail-width'));
+          expect(await style(indicator, 'width'), 'the set\'s Rail width').toBe(`${RAIL.railWidth}px`);
           expect(await style(indicator, 'height')).toBe(variable(timing, 'rail-height'));
           await expect.poll(async () => (await scale(fill))[1]).toBeCloseTo(1, 3);
+          {
+            const room = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+            await scrollTo(page, Math.round(room / 2));
+            await expect.poll(async () => Number(await measure()), { message: 'the page stands half way' }).toBeLessThan(0.7);
+            expect(Number(await measure())).toBeGreaterThan(0.3);
+            const round = Array.from({ length: 4 }, () => [RAIL.railRadius, RAIL.railRadius]);
+            const drawn = async (target: Locator): Promise<number[][]> => (await target.evaluate(corners)).map((corner) => corner.map((r) => Math.round(r * 100) / 100));
+            await expect.poll(() => drawn(fill), { message: 'the fill mid-scroll, its scale undone in its corners' }).toEqual(round);
+            expect(await drawn(indicator), 'the track').toEqual(round);
+          }
           await railScrollbar(page, indicator, true);
           await page.setViewportSize({ width: 390, height: 1000 });
           expect(await style(page.locator('html'), 'scrollbar-width'), 'a phone keeps its scrollbar').toBe('auto');

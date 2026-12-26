@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, test, type Page } from '../test';
-import { checkContrast } from '../a11y';
+import { expect, test, type Locator, type Page } from '../test';
+import { audit, checkContrast, report } from '../a11y';
+import { corners } from '../corners';
 import { pick } from '../select-menu';
 
 // Brand v2 (docs/specs/P4-BRAND.md), read-only checks: nothing here saves. The page and API are reached through
@@ -33,6 +34,21 @@ async function reachable(page: Page, route: string, action: string): Promise<str
 async function openBrand(page: Page): Promise<void> {
   await page.goto(await reachable(page, PAGE_ROUTE, PAGE_ACTION));
   await expect(page.locator('[data-fl-brand]')).toBeVisible();
+}
+
+/**
+ * @pre a and b are computed colours, rgb() or rgba(), b opaque.
+ * @post Returns their WCAG contrast ratio, a over b.
+ */
+function contrast(a: string, b: string): number {
+  const channels = (colour: string): number[] => (colour.match(/[\d.]+/g) ?? []).map(Number);
+  expect(channels(b)[3] ?? 1, `${b} is opaque`).toBe(1);
+  const luminance = (colour: string): number => {
+    const [r, g, bl] = channels(colour).slice(0, 3).map((c) => (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (high + 0.05) / (low + 0.05);
 }
 
 test.describe('Brand v2 (read-only)', () => {
@@ -279,6 +295,97 @@ test.describe('the Motion tab (read-only)', () => {
     const [roll] = await page.evaluate(() => (window as unknown as { __flRoll: { travel: string; height: number; inside: number }[] }).__flRoll);
     expect(roll.travel, 'the demo measured the travel: the button\'s height').toBe(`${roll.height}px`);
     expect(roll.inside, 'none of the first label is left in the button').toBeCloseTo(0, 0);
+  });
+
+  test('Side rail shows on the stage, Rail radius rounding the track and the fill mid-scroll and while the demo sweeps', async ({ page }) => {
+    const before = await (await page.request.get(API_ROUTE, { headers: { Accept: 'application/json' } })).json();
+    const group = page.locator('[data-motion-group="scrollIndicator"]');
+    const chip = group.locator('[data-motion-chip="rail"]');
+    const value = (key: string): Locator => group.locator(`[data-motion-value="${key}"] input`);
+    const stage = page.frameLocator('[data-motion-frame]');
+    const rail = stage.locator('.fl-sys-progress');
+    const fill = rail.locator('.fl-sys-progress-fill');
+    const width = (): Promise<string> => rail.evaluate((node) => getComputedStyle(node).width);
+    const sweeps = (): Promise<number> => rail.evaluate((node) => node.getAnimations().length);
+    const RADIUS = 3;
+    const round = Array.from({ length: 4 }, () => [RADIUS, RADIUS]);
+    const drawn = async (target: Locator): Promise<number[][]> => (await target.evaluate(corners)).map((corner) => corner.map((r) => Math.round(r * 100) / 100));
+    await expect(stage.locator('[data-mock-button]')).toHaveCount(1, { timeout: 15_000 });
+
+    await chip.click();
+    await expect(chip).toHaveAttribute('aria-checked', 'true');
+    // The stage is narrower than 48rem, below which the site hides the rail: it draws the rail as a desktop does.
+    await expect(rail, 'the stage shows the rail').toBeVisible();
+    expect(await width(), 'as wide as Rail width says').toBe(`${await value('railWidth').inputValue()}px`);
+    await expect.poll(sweeps, { message: 'the chip\'s sweep ends' }).toBe(0);
+    await value('railWidth').fill(String(2 * RADIUS));
+    await value('railRadius').fill(String(RADIUS));
+    await expect.poll(width).toBe(`${2 * RADIUS}px`);
+    // The values replay the sweep once their burst is over: it starts, then ends.
+    await expect.poll(sweeps, { message: 'the values replay the sweep' }).toBeGreaterThan(0);
+    await expect.poll(sweeps).toBe(0);
+
+    await rail.evaluate((node) => {
+      const mock = node.ownerDocument.scrollingElement!;
+      mock.scrollTop = (mock.scrollHeight - mock.clientHeight) / 2;
+    });
+    const progress = (): Promise<number> => rail.evaluate((node) => Number(node.style.getPropertyValue('--fl-scroll-progress')));
+    await expect.poll(progress, { message: 'the mock scrolled to half its room' }).toBeGreaterThan(0.3);
+    expect(await progress()).toBeLessThan(0.7);
+    expect(await drawn(rail), 'the track mid-scroll').toEqual(round);
+    expect(await drawn(fill), 'the fill mid-scroll').toEqual(round);
+
+    // The demo sweeps the scroll's progress itself: caught as it starts and paused, it is read every 25 ms of its
+    // 1250, on whatever curve the rhythm gives it. Its corners are the track's wherever the fill is taller than its two
+    // rounded ends (a scale of 2 × Rail radius / the rail's height on), as no shorter fill can carry them.
+    const caught = rail.evaluate((node) => new Promise<void>((resolve, reject) => {
+      const start = performance.now();
+      const look = (): void => {
+        const [sweep] = node.getAnimations();
+        if (sweep !== undefined) {
+          sweep.pause();
+          resolve();
+        } else if (performance.now() - start > 5_000) reject(new Error('no sweep started'));
+        else requestAnimationFrame(look);
+      };
+      look();
+    }));
+    await chip.click();
+    await caught;
+    const height = await rail.evaluate((node) => (node as HTMLElement).offsetHeight);
+    const scales = new Set<number>();
+    const unlike: string[] = [];
+    for (let at = 0; at < 1250; at += 25) {
+      await rail.evaluate((node, time) => { node.getAnimations()[0].currentTime = time; }, at);
+      const scale = await fill.evaluate((node) => new DOMMatrixReadOnly(getComputedStyle(node).transform).d);
+      scales.add(Math.round(scale * 1000) / 1000);
+      if (scale * height < 2 * RADIUS + 0.01) continue;
+      const seen = await drawn(fill);
+      if (JSON.stringify(seen) !== JSON.stringify(round)) unlike.push(`${at} ms, scale ${scale}: ${JSON.stringify(seen)}`);
+    }
+    // Corners alone hold under a sweep that jumps from one keyframe to the next: the values it passes through tell it.
+    expect(scales.size, `the sweep passes through its values, not only its keyframes': ${[...scales].join(', ')}`).toBeGreaterThan(3);
+    expect(unlike, 'the fill\'s corners as it sweeps').toEqual([]);
+    expect(await drawn(rail), 'the track as it sweeps').toEqual(round);
+    await rail.evaluate((node) => node.getAnimations()[0].finish());
+
+    await page.reload();
+    await expect(page.locator('[data-fl-brand]')).toBeVisible();
+    const after = await (await page.request.get(API_ROUTE, { headers: { Accept: 'application/json' } })).json();
+    expect(after.data.version, 'nothing saved').toBe(before.data.version);
+  });
+
+  test('the checked chip keeps its label legible under the pointer', async ({ page }) => {
+    const chip = page.locator('[data-motion-group="scrollIndicator"] [data-motion-chip="rail"]');
+    await chip.click();
+    await expect(chip).toHaveAttribute('aria-checked', 'true');
+    await chip.hover();
+    expect(await chip.evaluate((node) => node.matches(':hover')), 'the pointer is on it').toBe(true);
+    await chip.evaluate((node) => Promise.all(node.getAnimations().map((animation) => animation.finished)));
+    const [ink, ground] = await chip.evaluate((node) => [getComputedStyle(node).color, getComputedStyle(node).backgroundColor]);
+    expect(contrast(ink, ground), `${ink} on ${ground}`).toBeGreaterThanOrEqual(4.5);
+    const findings = await audit(page, 'brand/motion/chip-checked-hover', { include: ['[data-motion-group="scrollIndicator"] [data-motion-chip="rail"]'] });
+    expect(findings, report(findings)).toEqual([]);
   });
 
   test('a curve chip sets its curve and is the one checked; a curve typed by hand checks its chip, spaces aside', async ({ page }) => {
