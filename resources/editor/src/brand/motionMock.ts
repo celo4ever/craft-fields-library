@@ -84,9 +84,12 @@ ${GROUND_INKS.map(({ ink }) => `    --fl-${ink}: var(--fl-ground-page-${ink});`)
 
 /**
  * The camera, unlayered so it wins over every look: parts out of focus at 0.22 (the prototype's spotlight, on wrappers
- * only, so it never meets a role's own opacity), and the viewfinder's four corners.
+ * only, so it never meets a role's own opacity), and the viewfinder's four corners. The scroll's progress is a
+ * registered number, so the progress demo animates it (motionCamera's sweep) and the fill's scale and its
+ * scale-corrected corners both follow it, as on the site.
  */
-const CAMERA_CSS = `.m-view[hidden] { display: none; }
+const CAMERA_CSS = `@property --fl-scroll-progress { syntax: '<number>'; inherits: true; initial-value: 0; }
+.m-view[hidden] { display: none; }
 [data-part] { cursor: pointer; }
 .m-focus { position: absolute; top: 0; left: 0; z-index: 12; width: 0; height: 0; opacity: 0; pointer-events: none; }
 .m-focus[data-visible] { opacity: 1; }

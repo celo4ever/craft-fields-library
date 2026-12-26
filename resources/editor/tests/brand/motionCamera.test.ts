@@ -209,6 +209,25 @@ describe('the demos', () => {
     expect(figures.every((el) => el.hasAttribute('data-fl-in-view'))).toBe(true);
   });
 
+  it('sweeps the indicator\'s progress, not the fill\'s transform, so the rail\'s corners follow its scale', () => {
+    const animate = vi.fn(() => ({ cancel: vi.fn() }));
+    Object.assign(HTMLElement.prototype, { animate });
+    try {
+      choose({ scrollIndicator: 'rail' });
+      camera.render(TEXTS);
+      camera.play('progress');
+      expect(animate).toHaveBeenCalledTimes(1);
+      expect(animate.mock.contexts[0]).toBe(q('.fl-sys-progress'));
+      expect((animate.mock.calls[0] as unknown[])[0]).toEqual([
+        { '--fl-scroll-progress': '0.04', offset: 0 },
+        { '--fl-scroll-progress': '1', offset: 0.75 },
+        { '--fl-scroll-progress': '0.68', offset: 1 },
+      ]);
+    } finally {
+      delete (HTMLElement.prototype as { animate?: unknown }).animate;
+    }
+  });
+
   it('counts the percentage up and back down, 175ms a step, then follows the scroll again', () => {
     choose({ scrollIndicator: 'percent' });
     camera.render(TEXTS);
