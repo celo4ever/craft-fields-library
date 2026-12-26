@@ -77,6 +77,21 @@ describe('fx text-swap (N15)', () => {
     expect(el.style.getPropertyValue('--fl-fx-travel')).toBe('60px');
   });
 
+  it('measures it as the focus enters too, so a keyboard rolls the whole label, ignoring a focus moving inside', () => {
+    mount(BUTTON);
+    init();
+    const el = $('#btn');
+    const { out } = layers(el);
+    let height = 44;
+    Object.defineProperty(el, 'offsetHeight', { configurable: true, get: () => height });
+
+    el.dispatchEvent(new FocusEvent('focusin', { bubbles: true, relatedTarget: $('#outside') }));
+    expect(el.style.getPropertyValue('--fl-fx-travel')).toBe('44px');
+    height = 52;
+    out.dispatchEvent(new FocusEvent('focusin', { bubbles: true, relatedTarget: el }));
+    expect(el.style.getPropertyValue('--fl-fx-travel')).toBe('44px');
+  });
+
   it('leaves an empty element and elements without the marker untouched', () => {
     mount('<a class="fx-text-swap" id="empty"></a><a class="btn" id="plain">Plain</a>');
     init();

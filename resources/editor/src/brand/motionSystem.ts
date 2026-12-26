@@ -37,7 +37,7 @@ const RULES: Readonly<Partial<Record<MotionChoice, Readonly<Record<string, reado
   },
   buttonHover: {
     lift: [
-      ".fl-role-button:is(:hover, :focus-visible) { transform: translateY(calc(var(--fl-sys-lift) * -1)); }",
+      ".fl-role-button { position: relative; }\n.fl-role-button:is(:hover, :focus-visible) { transform: translateY(calc(var(--fl-sys-lift) * -1)); }\n.fl-role-button:hover::after { content: \"\"; position: absolute; inset: 100% 0 auto; height: var(--fl-sys-lift); }",
       ".fl-role-button { transition-property: transform, translate, scale, color, background-color, border-color; transition-duration: var(--fl-sys-nav); transition-timing-function: var(--fl-sys-ease); }",
     ],
     fill: [
@@ -158,6 +158,9 @@ const RULES: Readonly<Partial<Record<MotionChoice, Readonly<Record<string, reado
 /** The role classes the colours are set on, so an ink token follows the Background tone each node sits on. */
 const COLOUR_HOSTS = ':where(.fl-role-headline, .fl-role-media, .fl-role-block, .fl-role-item, .fl-role-nav-link, .fl-role-link, .fl-role-button, .fl-sys-progress)';
 
+/** A dressed button's own hover move giving way to the Brand's Button hover (PHP BrandMotionSystem::BUTTON_OWN_MOVE). */
+export const BUTTON_OWN_MOVE = '.fl-role-button:is(:hover, :focus-visible), .fl-role-button:is(:hover, :focus-visible) svg { translate: none; }';
+
 /** The side rail standing in for the browser's scrollbar, while railScrollbar is on (PHP BrandMotionSystem::RAIL_SCROLLBAR). */
 export const RAIL_SCROLLBAR = `@media (width >= 48rem) {
   :root:has(.fl-sys-progress) { scrollbar-width: none; }
@@ -272,8 +275,8 @@ function indent(css: string): string {
  * @pre none.
  * @post Returns the system's CSS, as PHP BrandMotionSystem::css() writes it into the site's _fl-brand.css: while every
  *       choice is auto, '' or, with the link glide off, only the :root rule turning it off; else, in no layer (a role's choice wins over its preset's own utilities), the values'
- *       :root rule, the colours on the role classes, each chosen option's still rules (the side rail's followed by
- *       RAIL_SCROLLBAR while railScrollbar is on) and its moving ones under the no-preference query; then the view transition's moving rules in their own such query.
+ *       :root rule, the colours on the role classes, each chosen option's still rules (a Button hover's followed by
+ *       BUTTON_OWN_MOVE, the side rail's by RAIL_SCROLLBAR while railScrollbar is on) and its moving ones under the no-preference query; then the view transition's moving rules in their own such query.
  */
 export function motionSystemCss(model: BrandModel): string {
   const choices = Object.entries(motionChoices(model)).filter(([, option]) => option !== AUTO) as Array<[MotionChoice, string]>;
@@ -288,6 +291,9 @@ export function motionSystemCss(model: BrandModel): string {
     const [s, m] = RULES[key]?.[option] ?? ['', ''];
     if (s !== '') {
       still.push(s);
+    }
+    if (key === 'buttonHover') {
+      still.push(BUTTON_OWN_MOVE);
     }
     if (key === 'scrollIndicator' && option === 'rail' && motionValues(model).railScrollbar === 1) {
       still.push(RAIL_SCROLLBAR);
