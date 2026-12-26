@@ -100,7 +100,7 @@ When a form's submit ends its last row, as in a one-line newsletter, the forms a
 
 ## Hover text swap
 
-No markup of your own is needed. The hover animation **Text swap** compiles to the class `fx-text-swap` and the classes that slide its layers. The runtime wraps that element's content in those two layers and measures how far they travel, the element's height, as the pointer enters. The Brand's **Counter (roll)**, under **Navigation and link hover** or **Button hover**, gives the links or buttons it moves the same class, and the Brand's CSS slides their layers.
+No markup of your own is needed. The hover animation **Text swap** compiles to the class `fx-text-swap` and the classes that slide its layers. The runtime wraps that element's content in those two layers and measures how far they travel, the element's height, as the pointer or the keyboard focus enters. The Brand's **Counter (roll)**, under **Navigation and link hover** or **Button hover**, gives the links or buttons it moves the same class, and the Brand's CSS slides their layers.
 
 ## Sticky elements
 
