@@ -349,8 +349,9 @@ export function createCamera(doc: Document, win: Window & typeof globalThis, hos
 
   /**
    * @pre none.
-   * @post The indicator sweeps for 1250ms: a line or a bar 0.02 → 1 at 75% → 0.68 of its width, the rail 0.04 → 1 →
-   *       0.68 of its height, on the rhythm's curve; the percentage counts 08% to 100% and back to 62%, 175ms a step;
+   * @post The indicator sweeps for 1250ms: its --fl-scroll-progress (a registered number, mockDocument()) a line or a
+   *       bar 0.02 → 1 at 75% → 0.68, the rail 0.04 → 1 → 0.68, on the rhythm's curve, so the fill scales and its
+   *       corners follow as the scroll draws them; the percentage counts 08% to 100% and back to 62%, 175ms a step;
    *       then it follows the scroll again.
    */
   function sweep(): void {
@@ -361,14 +362,14 @@ export function createCamera(doc: Document, win: Window & typeof globalThis, hos
       return;
     }
     sweeping = true;
-    if (fill !== null && typeof fill.animate === 'function' && !still()) {
-      const axis = indicator === 'rail' ? 'scaleY' : 'scaleX';
+    const bar = fill?.closest<HTMLElement>('[data-fl-scroll-progress]') ?? null;
+    if (bar !== null && typeof bar.animate === 'function' && !still()) {
       const from = indicator === 'rail' ? 0.04 : 0.02;
-      sweepAnimation = fill.animate(
+      sweepAnimation = bar.animate(
         [
-          { transform: `${axis}(${from})`, offset: 0 },
-          { transform: `${axis}(1)`, offset: 0.75 },
-          { transform: `${axis}(0.68)`, offset: 1 },
+          { '--fl-scroll-progress': String(from), offset: 0 },
+          { '--fl-scroll-progress': '1', offset: 0.75 },
+          { '--fl-scroll-progress': '0.68', offset: 1 },
         ],
         { duration: 1250, easing: String(values().ease) },
       );

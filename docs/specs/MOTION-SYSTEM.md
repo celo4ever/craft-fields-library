@@ -319,7 +319,8 @@ lists the resolved choices and the colour picks a chosen option draws with (`mot
 - **Demos** (timings the prototype's): headline — the split replayed (remove, reflow, replay after 30ms); nav — the
   second link hovered, then the third, then the hero's link, `step = clamp(navMs + 260, 380, 720)`, cleared at
   `3·step + 120`; button — the hero's button for a step; rows — rows 1,
-  2, 3 at `step = clamp(navMs + 280, 420, 780)`; progress — the fill sweeps 1250ms (0.02 → 1 at 75% → 0.68) and then
+  2, 3 at `step = clamp(navMs + 280, 420, 780)`; progress — the indicator's `--fl-scroll-progress` sweeps 1250ms (0.02 → 1 at 75% → 0.68, the rail from 0.04), a
+  number the mock registers (`@property`) so the fill's scale and the rail's scale-corrected corners follow it, and then
   follows the scroll again (the prototype's bar stopped); scroll — glide to 56% of the mock and back at 1450 / 1050 /
   680ms by pace; reveal — the picture and the three figures held and released after 60ms, the figures with their index 0–2; scrub — the showcase scrolled from 92% to 24% of the
   viewport; transition — a same-document view transition in the iframe to a «<site> · New view» view and back, with the
