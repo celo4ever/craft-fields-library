@@ -198,7 +198,8 @@ test.describe('Brand v2 (read-only)', () => {
 });
 
 // The Motion tab's values, under the choice they belong to (docs/specs/MOTION-SYSTEM.md §8): a change replays that
-// choice's demo on the stage once its burst of changes is over, and a curve field's named curves check the one it holds.
+// choice's demo on the stage once its burst of changes is over, Counter's demo rolls the mock button's whole label, and a
+// curve field's named curves check the one it holds.
 // Read-only as above: nothing is saved, and leaving the page drops the draft.
 test.describe('the Motion tab (read-only)', () => {
   test.beforeEach(async ({ page }) => {
@@ -248,6 +249,36 @@ test.describe('the Motion tab (read-only)', () => {
     await expect(page.locator('[data-fl-brand]')).toBeVisible();
     const after = await (await page.request.get(API_ROUTE, { headers: { Accept: 'application/json' } })).json();
     expect(after.data.version, 'nothing saved').toBe(before.data.version);
+  });
+
+  test('Counter under Button hover rolls the mock button\'s whole label in its demo, as the site does', async ({ page }) => {
+    const group = page.locator('[data-motion-group="buttonHover"]');
+    await expect(page.frameLocator('[data-motion-frame]').locator('[data-mock-button]')).toHaveCount(1, { timeout: 15_000 });
+    // The demo hovers by attribute, so no pointer enters the button: each time it does, its label is read once its roll ends.
+    await page.evaluate(() => {
+      const doc = document.querySelector<HTMLIFrameElement>('[data-motion-frame]')!.contentDocument!;
+      const seen: { travel: string; height: number; inside: number }[] = [];
+      Object.assign(window, { __flRoll: seen });
+      new MutationObserver((records) => {
+        for (const record of records) {
+          const node = record.target as HTMLElement;
+          const out = node.querySelector<HTMLElement>(':scope > [data-fl-fx-layer="out"]');
+          if (!node.hasAttribute('data-mock-button') || !node.hasAttribute('data-fl-demo-hover') || out === null) continue;
+          void doc.defaultView!.getComputedStyle(out).transform;
+          void Promise.allSettled(out.getAnimations().map((animation) => animation.finished)).then(() => {
+            const box = node.getBoundingClientRect();
+            const label = out.getBoundingClientRect();
+            seen.push({ travel: node.style.getPropertyValue('--fl-fx-travel'), height: node.offsetHeight, inside: Math.max(0, Math.min(label.bottom, box.bottom) - Math.max(label.top, box.top)) });
+          });
+        }
+      }).observe(doc, { subtree: true, attributes: true, attributeFilter: ['data-fl-demo-hover'] });
+    });
+    await group.locator('[data-motion-chip="roll"]').click();
+    await expect(group.locator('[data-motion-chip="roll"]')).toHaveAttribute('aria-checked', 'true');
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __flRoll: unknown[] }).__flRoll.length), { message: 'the chip\'s demo rolled the button' }).toBeGreaterThan(0);
+    const [roll] = await page.evaluate(() => (window as unknown as { __flRoll: { travel: string; height: number; inside: number }[] }).__flRoll);
+    expect(roll.travel, 'the demo measured the travel: the button\'s height').toBe(`${roll.height}px`);
+    expect(roll.inside, 'none of the first label is left in the button').toBeCloseTo(0, 0);
   });
 
   test('a curve chip sets its curve and is the one checked; a curve typed by hand checks its chip, spaces aside', async ({ page }) => {

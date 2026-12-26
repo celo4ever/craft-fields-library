@@ -583,8 +583,10 @@ echo "fixtureToc entry saved.\n";
 // heading the list, picture and block parts, and Pricing and Questions, long enough to scroll more than four of the
 // suite's viewports, the last ending on a word no other text of the page holds, for find in the page; last a CTA on a
 // fixture copy of Text left whose button a fixture Button style dresses: the shipped Primary with its arrow shown, since
-// every shipped Button style hides its icon and the Brand's Arrow nudge moves that icon, and its label a light grey,
-// since Primary's white is the Brand's paper, which Fill and Invert turn a label to ===
+// every shipped Button style hides its icon and the Brand's Arrow nudge moves that icon, its label a light grey,
+// since Primary's white is the Brand's paper, which Fill and Invert turn a label to, and a hover and focus move of its
+// own, the Home's 1px rise, which a Button hover takes the place of (a pointer coming slowly from below would otherwise
+// lose and regain the button as it rose) ===
 $systemPage = $fixturePage('fixtureMotionSystem', 'Fixture: Motion system', 'fixture-motion-system', '_fixture/library.twig', 'Motion system');
 $systemText = '<p>' . implode('</p><p>', array_fill(0, 8, 'A site-wide choice on the Brand page decides how this page moves: its headline, its menu, its pictures and how far it has been read.')) . '</p>';
 $systemItems = [];
@@ -616,6 +618,7 @@ $systemPreset = static function (string $component, string $from, string $handle
 $arrowButton = $systemPreset('button-style', 'primary', 'fixture-motion-arrow', 'Fixture: Motion arrow', static function (array $settings): array {
     unset($settings['nodes']['icon']['style']['visibility']);
     $settings['nodes']['button']['style']['textColor'] = 'neutral-200';
+    $settings['nodes']['button']['style']['translateY'] = ['hover' => '-1px', 'focus' => '-1px'];
 
     return $settings;
 });
