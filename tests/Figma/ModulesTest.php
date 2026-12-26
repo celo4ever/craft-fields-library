@@ -2951,6 +2951,52 @@ describe('a menu on phones (C16)', function () use ($text) {
             ->and($slowerStyle['transitionDuration'])->toBe('200');
     });
 
+    // The panel's «Links» as a phone menu draws it: a column, each link a row, its set declared «CMS: link». $links,
+    // $link and $button are props on «Links», on each of its links and on the panel's button, in every variant.
+    $column = static function (array $links, array $link, array $button = []) use ($nav): array {
+        $snapshot = $nav();
+        $snapshot['componentSets']['s:link']['description'] = 'CMS: link';
+        foreach ($snapshot['variants'] as $k => $variant) {
+            $panel = array_key_last($variant['tree']['children']);
+            $list = array_replace($variant['tree']['children'][$panel]['children'][0], ['layoutMode' => 'VERTICAL'], $links);
+            $list['children'] = array_map(static fn (array $child): array => array_replace($child, $link), $list['children']);
+            $snapshot['variants'][$k]['tree']['children'][$panel]['children'][0] = $list;
+            $snapshot['variants'][$k]['tree']['children'][$panel]['children'][1] = array_replace($variant['tree']['children'][$panel]['children'][1], $button);
+        }
+
+        return $snapshot;
+    };
+
+    it('warns when a link stacked in the panel takes less than its row: not Fill width, or its column gapped', function () use ($column, $interpreter) {
+        $rows = static fn (array $snapshot): array => array_values(array_filter($interpreter()->interpret($snapshot, 'nav', 'Nav')['issues'], static fn (array $i): bool => $i['code'] === 'interpret.menu.row'));
+        $fill = ['layoutSizingHorizontal' => 'FILL'];
+
+        $hugged = $rows($column(['itemSpacing' => 20, 'layoutSizingHorizontal' => 'HUG'], ['layoutSizingHorizontal' => 'HUG']));
+        expect(array_column($hugged, 'message'))->toBe(['C16: in the menu panel, “Text link” and “Links” are only as wide as their content, and “Links” spaces its links by 20 px: a tap beside a link\'s text or between two rows opens nothing.'])
+            ->and($hugged[0]['severity'])->toBe('warning')
+            ->and($hugged[0]['data'])->toMatchArray(['rule' => 'C16', 'step' => 'S11'])
+            ->and($hugged[0]['data']['figmaIds'])->toHaveCount(2);
+
+        $gapped = $rows($column(['itemSpacing' => 20] + $fill, $fill));
+        expect(array_column($gapped, 'message'))->toBe(['C16: in the menu panel, “Links” spaces its links by 20 px: a tap beside a link\'s text or between two rows opens nothing.']);
+
+        expect($rows($column(['itemSpacing' => 0] + $fill, $fill + ['paddingTop' => 10, 'paddingBottom' => 10])), 'each link fills its row, padded where the gap was')->toBe([])
+            ->and($rows($column(['itemSpacing' => 0, 'layoutSizingHorizontal' => 'HUG'], $fill)), 'a link filling a list that hugs is as narrow')->toHaveCount(1)
+            ->and($rows($column(['layoutMode' => 'HORIZONTAL', 'itemSpacing' => 24, 'layoutSizingHorizontal' => 'HUG'], ['layoutSizingHorizontal' => 'HUG'])), 'links side by side in a row are no menu rows')->toBe([]);
+    });
+
+    it('takes a link\'s Fixed height as its row\'s minimum height, while a button keeps its style\'s bounds', function () use ($column, $interpreter) {
+        $row = ['layoutSizingHorizontal' => 'FILL', 'layoutSizingVertical' => 'FIXED', 'absoluteBoundingBox' => ['x' => 0, 'y' => 0, 'width' => 375, 'height' => 44]];
+        $structure = $interpreter()->interpret($column(['itemSpacing' => 0, 'layoutSizingHorizontal' => 'FILL'], $row, ['layoutSizingVertical' => 'FIXED']), 'nav', 'Nav');
+        $nodes = fl_fg_translator(fl_fg_buttons('Text link|Style=Plain', 'Button|Style=Primary'))->translate($structure)['nodes'];
+        $heights = array_filter(array_map(static fn (array $node): mixed => $node['style']['minHeight'] ?? null, $nodes));
+        $kinds = array_column(array_map(static fn (array $node): array => ['id' => $node['id'], 'cms' => $node['instance']['cms'] ?? null], $structure['nodes']), 'cms', 'id');
+
+        expect(array_values($heights))->toBe(['44px'])
+            ->and($kinds[array_key_first($heights)])->toBe('link')
+            ->and(array_column(array_filter($structure['issues'], static fn (array $i): bool => $i['code'] === 'interpret.menu.row'), 'code'))->toBe([]);
+    });
+
     it('is the error contract.menu when the options are not Closed then Open, or the toggle is no icon', function () use ($nav, $interpreter) {
         $order = $interpreter()->interpret($nav(['Open', 'Closed']), 'nav', 'Nav');
         $shape = $interpreter()->interpret($nav(['Closed', 'Open'], 'c:shape'), 'nav', 'Nav');

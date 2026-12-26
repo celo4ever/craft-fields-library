@@ -6,6 +6,10 @@
 
 ### Added
 - **Rail radius**, a new value of the Brand's **Side rail**, rounds the rail's ends and its fill's: 0, the default, keeps them square as before, and half the Rail width rounds them fully ([Motion](docs/guide/brand/motion.md#the-site-s-motion-system)).
+- **The Figma import warns when a phone menu's link takes only its text** (`interpret.menu.row`): a link narrower than its row, or a gap between two links, leaves a tap beside the text or between two rows with nothing to open. The fix is in Figma: each link Fill width at a Fixed height of its row, the gap 0 ([Preparing a design](docs/guide/figma/preparing.md), step 11).
+
+### Changed
+- **A link's Fixed height in Figma comes in as its minimum height,** the row it takes in a phone menu; before, a link's height was always its style's.
 
 ### Fixed
 - **The Motion tab's chosen option stays legible under the pointer**; it turned white on a light background.
