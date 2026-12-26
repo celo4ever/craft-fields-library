@@ -4,11 +4,12 @@ This page lists what each version of Fields Library brings. [Backward compatibil
 
 ## 1.19.0 — 2026-12-26
 
-The Brand's side rail can round its ends, and the Motion tab shows it. Nothing needs to run after updating, and your rail looks as before until you set its radius.
+The Brand's side rail can round its ends, the Motion tab shows it, and the Figma import checks that a phone menu's links take their whole row. Nothing needs to run after updating, and your rail looks as before until you set its radius.
 
 - **Rail radius.** Under **Scroll indicator**, **Side rail** gains **Rail radius**: half the **Rail width** rounds the rail's ends fully, its fill's too. See [Motion](../brand/motion.md#the-site-s-motion-system).
 - **The preview shows the rail.** The Motion tab's preview draws the side rail as your site does on a desktop.
 - **The chosen option stays legible** when the pointer is over it.
+- **Phone menus with whole rows.** The Figma import warns when a link in a phone menu is only as wide as its text, or the menu leaves gaps between links, so a tap beside the text opens nothing. Give each link its whole row in Figma: Fill width, a Fixed height such as 44 px, and no gap between links ([Preparing a design](../figma/preparing.md), step 11). A link's Fixed height now comes in as its minimum height.
 
 ## 1.18.1 — 2026-12-26
 

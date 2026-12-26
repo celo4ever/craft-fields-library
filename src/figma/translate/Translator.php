@@ -6,6 +6,7 @@ use celo4ever\fieldslibrary\brand\TextTokens;
 use celo4ever\fieldslibrary\controls\Registry;
 use celo4ever\fieldslibrary\figma\interpret\Versions;
 use celo4ever\fieldslibrary\figma\toolkit\Box;
+use celo4ever\fieldslibrary\figma\toolkit\CmsDeclaration;
 use celo4ever\fieldslibrary\figma\toolkit\Issues;
 use celo4ever\fieldslibrary\figma\toolkit\Numbers;
 
@@ -1310,7 +1311,8 @@ final class Translator
     //       (length()), but a maximum width bound to the foundations' content width, which is the Brand's
     //       (maxWidth section, figma.content_width: a root it caps is centred too, as the page centres it, while a
     //       child is centred by its parent's alignment, as in Figma); its minimum height when the height is not
-    //       fixed (a fixed one is already the minimum). A button's bounds are its style preset's
+    //       fixed (a fixed one is already the minimum). A button's bounds are its style preset's, but for a link's
+    //       Fixed height, its row's, which is its minHeight (sizing.row)
     private function bounds(array $node, string $bp, \Closure $set): void
     {
         $size = $node['size'][$bp];
@@ -1319,6 +1321,12 @@ final class Translator
             $set('aspectRatio', $ratio['value'], $ratio['exact'] ? 'sizing.aspect.exact' : 'sizing.aspect', $size['aspect'], $ratio['measure'], 0.0);
         }
         if ($node['role'] === 'button') {
+            // A link's Fixed height is the row it takes (a phone menu's, C16): its minimum, so a label that wraps
+            // grows the row. Its style, an inline flex row on the set's cross alignment, keeps the label placed.
+            if (($node['instance']['cms'] ?? null) === CmsDeclaration::LINK && $size['v']['sizing'] === 'fixed' && $size['v']['px'] > 0) {
+                $this->length('minHeight', $size['v']['px'], $node['id'], 'sizing.row', $set);
+            }
+
             return;
         }
         foreach (['minWidth', 'maxWidth', 'maxHeight'] as $group) {

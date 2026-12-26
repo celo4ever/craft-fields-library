@@ -299,6 +299,11 @@
         "fix": "Change only the panel and the icon in the `Open` variant.",
         "warning": null
     },
+    "interpret.menu.row": {
+        "what": "A link in the phone menu is only as wide as its text, or the menu leaves a gap between two links. A tap beside the text or between two rows opens nothing.",
+        "fix": "Set `Links` and each link to Fill width, set the gap between links to 0, and give each link a Fixed height, its row's (44 px for a 24 px line).",
+        "warning": null
+    },
     "interpret.menu.transition": {
         "what": "The menu icon's prototype opens and closes the menu with different animations. The panel fades both ways with the opening's.",
         "fix": "Give both prototype changes the same animation.",

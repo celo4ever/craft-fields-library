@@ -313,6 +313,7 @@ These come from the same check as the errors above, but the import goes on. The 
 | `interpret.tabs.trigger` | An instance changes variant in some tabs, but not only in its own tab's, so it isn't a trigger. | Give each trigger its selected look in its own tab only. |
 | `interpret.menu.look` | The menu's `Open` variant changes the bar besides the panel and the icon. The site renders the bar as it is closed. | Change only the panel and the icon in the `Open` variant. |
 | `interpret.scroll.look` | The header's `Scrolled` variant changes a layer inside it, such as a link's colour. The site changes the header itself once the page scrolls, and those layers stay as at the top. | Change only the header itself in the `Scrolled` variant: its fill or its shadow. |
+| `interpret.menu.row` | A link in the phone menu is only as wide as its text, or the menu leaves a gap between two links. A tap beside the text or between two rows opens nothing. | Set `Links` and each link to Fill width, set the gap between links to 0, and give each link a Fixed height, its row's (44 px for a 24 px line). |
 | `interpret.menu.transition` | The menu icon's prototype opens and closes the menu with different animations. The panel fades both ways with the opening's. | Give both prototype changes the same animation. |
 
 ### Fields

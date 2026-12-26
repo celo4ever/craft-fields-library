@@ -76,6 +76,21 @@
             "severity": "info"
         },
         {
+            "code": "interpret.menu.row",
+            "data": {
+                "figmaIds": [
+                    "490:377",
+                    "490:376"
+                ],
+                "fix": "Set “Text link” and “Links” to Fill width. Make the gap between links 0 and give each link a Fixed height, its row's (its line plus the gap, such as 44 px for a 24 px line), so every row takes the tap across the panel.",
+                "rule": "C16",
+                "step": "S11"
+            },
+            "message": "C16: in the menu panel, “Text link” and “Links” are only as wide as their content, and “Links” spaces its links by 20 px: a tap beside a link's text or between two rows opens nothing.",
+            "node": "menuPanel",
+            "severity": "warning"
+        },
+        {
             "code": "interpret.heading.none",
             "data": {},
             "message": "No text declares a heading (C7: a mark in its layer name, “Title #h2”): every text is a paragraph. Its tag can still be chosen in the editor.",

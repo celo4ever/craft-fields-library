@@ -157,6 +157,7 @@ final class Interpreter
         }
         $nodes = Lists::collapse($nodes, $issues);
         $nodes = Menu::mirror($nodes, $issues);
+        Menu::rows($nodes, $issues);
         $this->unmappedButtons($nodes, $snapshot, $nodeOverrides, $issues);
         $nodes = self::videoSlots($nodes, $issues);
         $nodes = self::linkBoxes($nodes, $issues);

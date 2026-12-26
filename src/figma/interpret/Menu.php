@@ -201,6 +201,79 @@ final class Menu
         return $nodes;
     }
 
+    // Pre:  $nodes are the structure's nodes by id, lists collapsed, the panel marked (mark())
+    // Post: records interpret.menu.row (C16 · S11), a warning, when a link stacked in a column of the panel takes
+    //       less than its row in a version: it, or a layer between it and the panel, is not Fill width, so only its
+    //       content takes a tap; or a column holding two links or more spaces them by a gap, a band between two rows
+    //       that takes none. A link in a row of the panel (a row of icons) is no menu row. The import keeps the
+    //       design as it is: the fix is the design's, each link filling the row at the row's Fixed height
+    public static function rows(array $nodes, Issues $issues): void
+    {
+        $panel = null;
+        foreach ($nodes as $id => $node) {
+            if (($node['menu']['panel'] ?? false) === true) {
+                $panel = (string) $id;
+            }
+        }
+        if ($panel === null) {
+            return;
+        }
+        $isLink = static fn (array $node): bool => $node['role'] === 'button' && ($node['instance']['cms'] ?? null) === CmsDeclaration::LINK;
+        $column = static fn (string $id, string $version): bool => ($nodes[$id]['layout'][$version]['direction'] ?? null) === 'column';
+        $parents = [];
+        $stack = [$panel];
+        while ($stack !== []) {
+            $id = array_pop($stack);
+            foreach ($nodes[$id]['children'] as $child) {
+                $parents[(string) $child] = $id;
+                $stack[] = (string) $child;
+            }
+        }
+        [$narrow, $gaps] = [[], []];
+        foreach (array_keys($parents) as $id) {
+            $node = $nodes[$id];
+            foreach (array_keys($node['size'] ?? []) as $version) {
+                if ($isLink($node) && $column($parents[$id], (string) $version)) {
+                    for ($layer = $id; $layer !== $panel; $layer = $parents[$layer]) {
+                        $size = $nodes[$layer]['size'][$version] ?? null;
+                        if ($size !== null && $column($parents[$layer], (string) $version) && $size['h']['sizing'] !== 'fill' && $size['alignSelf'] !== 'stretch') {
+                            $narrow[$layer] ??= (string) $version;
+                        }
+                    }
+                }
+                $links = 0;
+                foreach ($node['children'] as $child) {
+                    $links += $isLink($nodes[$child]) ? count($nodes[$child]['list']['items'] ?? [true]) : 0;
+                }
+                $gap = (float) ($node['layout'][$version]['gap'] ?? 0);
+                if ($links >= 2 && $column($id, (string) $version) && $gap > 0) {
+                    $gaps[$id] ??= [$gap, (string) $version];
+                }
+            }
+        }
+        if ($narrow === [] && $gaps === []) {
+            return;
+        }
+        $name = static fn (string $id): string => '“' . $nodes[$id]['label'] . '”';
+        $names = static function (array $ids) use ($name): string {
+            $all = array_map(static fn (int|string $id): string => $name((string) $id), array_keys($ids));
+
+            return count($all) === 1 ? $all[0] : implode(', ', array_slice($all, 0, -1)) . ' and ' . $all[count($all) - 1];
+        };
+        $found = $narrow === [] ? [] : [$names($narrow) . (count($narrow) > 1 ? ' are only as wide as their content' : ' is only as wide as its content')];
+        foreach ($gaps as $id => [$gap]) {
+            $found[] = $name((string) $id) . " spaces its links by {$gap} px";
+        }
+        $fix = ($narrow === [] ? '' : 'Set ' . $names($narrow) . ' to Fill width. ') . 'Make the gap between links 0 and give each link a Fixed height, its row\'s (its line plus the gap, such as 44 px for a 24 px line), so every row takes the tap across the panel.';
+        $issues->add('interpret.menu.row', Issues::WARNING, $panel, 'C16: in the menu panel, ' . implode(', and ', $found) . ": a tap beside a link's text or between two rows opens nothing.", [
+            'rule' => 'C16', 'step' => 'S11', 'fix' => $fix,
+            'figmaIds' => array_values(array_unique([
+                ...array_map(static fn (string $version, int|string $id): string => (string) $nodes[$id]['figmaId'][$version], $narrow, array_keys($narrow)),
+                ...array_map(static fn (array $gap, int|string $id): string => (string) $nodes[$id]['figmaId'][$gap[1]], $gaps, array_keys($gaps)),
+            ])),
+        ]);
+    }
+
     // Pre:  $node is a REST node; $destinations holds variant ids as keys
     // Post: returns its first prototype action that changes the set to one of $destinations on a click or a
     //       press, or null
