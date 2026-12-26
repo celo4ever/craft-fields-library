@@ -299,6 +299,25 @@ it('lets a Button hover take the place of a dressed button\'s own hover move, an
     }
 });
 
+it('rounds the side rail\'s ends by Rail radius, its fill corrected for its scale, clipping no hit area', function () {
+    $model = BrandModel::defaults();
+    $rail = static fn (array $values): string => BrandMotionSystem::css(array_merge($model, ['motionSystem' => ['scrollIndicator' => 'rail'], 'motionValues' => BrandMotionSystem::readValues($values)]), [], []);
+
+    expect(BrandMotionSystem::values($model)['railRadius'])->toBe(0)
+        ->and($rail([]))->toContain('--fl-sys-rail-radius: 0px;')
+        ->and($rail(['railRadius' => 3]))->toContain('--fl-sys-rail-radius: 3px;')
+        ->and(BrandMotionSystem::readValues(['railRadius' => 12]))->toBe(['railRadius' => 12])
+        ->and(BrandMotionSystem::readValues(['railRadius' => 13]), 'out of its range: refused')->toBe([])
+        ->and(BrandMotionSystem::readValues(['railRadius' => -1]))->toBe([]);
+    $css = $rail(['railRadius' => 3]);
+    expect($css)->toMatch('/\.fl-sys-progress \{[^}]*border-radius: var\(--fl-sys-rail-radius\);/')
+        ->toContain('.fl-sys-progress-fill { display: block; height: 100%; border-radius: var(--fl-sys-rail-radius) / calc(var(--fl-sys-rail-radius) / max(var(--fl-scroll-progress, 0), 0.01));')
+        ->not->toMatch('/\.fl-sys-progress \{[^}]*overflow/');
+    foreach (['hairline', 'bar', 'percent'] as $option) {
+        expect(BrandMotionSystem::css(array_merge($model, ['motionSystem' => ['scrollIndicator' => $option]]), [], []), $option)->not->toContain('var(--fl-sys-rail-radius)');
+    }
+});
+
 it('takes a switch as 0 or 1 alone, and writes it to its variable as a bare number', function () {
     expect(BrandMotionSystem::validShape('railScrollbar', 0))->toBeTrue()
         ->and(BrandMotionSystem::validShape('railScrollbar', 1))->toBeTrue();

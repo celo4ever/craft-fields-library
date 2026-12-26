@@ -429,6 +429,7 @@
         "railWidth": 3,
         "railHeight": 82,
         "railInset": 10,
+        "railRadius": 0,
         "railScrollbar": 1,
         "percentInset": 12,
         "percentSize": 12,

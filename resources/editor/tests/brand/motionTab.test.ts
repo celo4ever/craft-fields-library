@@ -67,7 +67,7 @@ describe('the values in each block', () => {
     expect(optionBlock('buttonHover', 'fill')).toEqual(['ink', 'paper']);
     expect(optionBlock('buttonHover', 'invert')).toEqual(['invertMs', 'ink', 'paper']);
     expect(optionBlock('buttonHover', 'arrow')).toEqual(['arrowPx']);
-    expect(optionBlock('scrollIndicator', 'rail')).toContain('railScrollbar');
+    expect(optionBlock('scrollIndicator', 'rail')).toEqual(['railWidth', 'railHeight', 'railInset', 'railRadius', 'railScrollbar', 'indicatorLayer', 'ink', 'rule']);
     expect(optionBlock('scrollPace', AUTO), 'the link glide works on Auto too').toEqual(['linkGlide']);
     for (const key of Object.keys(CHOICES) as Array<keyof typeof CHOICES>) {
       for (const option of [AUTO, ...CHOICES[key]].filter(() => key !== 'rhythm')) {
@@ -178,6 +178,16 @@ describe('the mock', () => {
     expect(demoCss(css), 'the stage plays them on any').not.toContain('(hover: hover)');
     expect(demoCss(css).replaceAll(`:is(:hover, [${DEMO_HOVER}])`, ':hover').replaceAll('@media all', '@media (hover: hover)')).toBe(css);
     expect(systemCss(model())).toBe('');
+  });
+
+  it('draws the side rail as the site does at a desktop\'s width, since the stage is narrower than 48rem', () => {
+    const css = motionSystemCss(model({ scrollIndicator: 'rail', navHover: 'opacity' }));
+    expect(css, 'the site hides the rail on a phone').toContain('@media (width < 48rem) { .fl-sys-progress { display: none; } }');
+    expect(css).toContain('@media (width >= 48rem) {');
+    const demo = demoCss(css);
+    expect(demo).toContain('@media not all { .fl-sys-progress { display: none; } }');
+    expect(demo).not.toMatch(/48rem/);
+    expect(demo.replaceAll('@media not all', '@media (width < 48rem)').replaceAll(`:is(:hover, [${DEMO_HOVER}])`, ':hover').replace('@media all {\n  :root:has(.fl-sys-progress)', '@media (width >= 48rem) {\n  :root:has(.fl-sys-progress)').replaceAll('@media all', '@media (hover: hover)'), 'nothing else changes').toBe(css);
   });
 
   it('draws with the five colours the system draws with, and crossfades views as the site does on Auto', () => {

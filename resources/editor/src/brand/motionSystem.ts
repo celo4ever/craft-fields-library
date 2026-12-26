@@ -89,7 +89,7 @@ const RULES: Readonly<Partial<Record<MotionChoice, Readonly<Record<string, reado
       "",
     ],
     rail: [
-      ".fl-sys-progress { position: fixed; z-index: var(--fl-sys-layer); top: 50%; right: var(--fl-sys-rail-inset); width: var(--fl-sys-rail-width); height: var(--fl-sys-rail-height); background: var(--fl-sys-rule); transform: translateY(-50%); pointer-events: none; }\n.fl-sys-progress-fill { display: block; height: 100%; background: var(--fl-sys-ink); transform-origin: 50% 0; transform: scaleY(var(--fl-scroll-progress, 0)); }\n@media (width < 48rem) { .fl-sys-progress { display: none; } }",
+      ".fl-sys-progress { position: fixed; z-index: var(--fl-sys-layer); top: 50%; right: var(--fl-sys-rail-inset); width: var(--fl-sys-rail-width); height: var(--fl-sys-rail-height); border-radius: var(--fl-sys-rail-radius); background: var(--fl-sys-rule); transform: translateY(-50%); pointer-events: none; }\n.fl-sys-progress-fill { display: block; height: 100%; border-radius: var(--fl-sys-rail-radius) / calc(var(--fl-sys-rail-radius) / max(var(--fl-scroll-progress, 0), 0.01)); background: var(--fl-sys-ink); transform-origin: 50% 0; transform: scaleY(var(--fl-scroll-progress, 0)); }\n@media (width < 48rem) { .fl-sys-progress { display: none; } }",
       "",
     ],
     percent: [

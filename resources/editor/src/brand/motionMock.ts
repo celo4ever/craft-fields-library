@@ -276,10 +276,15 @@ export function paletteCss(model: BrandModel): string {
  * @pre css is motionSystemCss()'s.
  * @post Returns it with every :hover also matching DEMO_HOVER, so a demo hovers a link or a row by the same rules the
  *       pointer does, and the rules kept for a device that hovers played on any, so the stage demos them on a tablet
- *       too; nothing else changes.
+ *       too; the side rail's width queries read as at a desktop's width, since the stage shows the desktop site in a
+ *       frame narrower than 48rem; nothing else changes.
  */
 export function demoCss(css: string): string {
-  return css.replace(/:hover\b/g, `:is(:hover, [${DEMO_HOVER}])`).replaceAll('@media (hover: hover)', '@media all');
+  return css
+    .replace(/:hover\b/g, `:is(:hover, [${DEMO_HOVER}])`)
+    .replaceAll('@media (hover: hover)', '@media all')
+    .replaceAll('@media (width < 48rem)', '@media not all')
+    .replaceAll('@media (width >= 48rem)', '@media all');
 }
 
 /**
