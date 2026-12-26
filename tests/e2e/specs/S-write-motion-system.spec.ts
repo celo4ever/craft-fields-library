@@ -12,7 +12,9 @@ import { watchConsole } from '../console-errors';
 // the nine choices (read from tests/fixtures/brand/motion-system-css.json, which MotionSystemTest writes from the code),
 // each render and play: what moves is a transition or an animation the system started, at the rhythm's duration, and
 // ends in place. Each set also follows a link to a Section, at the pace's glide or in the browser's smooth scroll, and the
-// row of pictures its reveal brings in together, one after another; the rail stands in for the browser's scrollbar. One
+// row of pictures its reveal brings in together, one after another; the rail stands in for the browser's scrollbar; a
+// pointer coming slowly up to the button from below enters it once, its style's own rise giving way to the Brand's
+// choice, and under roll a keyboard focus rolls the button's whole label. One
 // set also follows the current menu link, the wheel's glide and its limits, the focus a link to a Section leaves, and
 // reduced motion. Then one Brand switches the rail's scrollbar and the link glide off and caps a long stagger, and last
 // the link's and the button's styles take a hover of their own, None, which the Brand's choices leave alone.
@@ -246,6 +248,56 @@ const each = (entries: Played[], names: string[], property: string, duration: st
 async function rest(page: Page): Promise<void> {
   await page.mouse.move(2, 2);
 }
+
+type Box = { x: number; y: number; width: number; height: number };
+
+/**
+ * @pre element is attached and shown.
+ * @post element stands in the viewport's middle, its box no longer moving (a set's reveal may still bring its block in);
+ *       returns that box.
+ */
+async function settle(element: Locator): Promise<Box> {
+  await element.evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  let last = '';
+  await expect.poll(async () => {
+    const now = JSON.stringify(await element.boundingBox());
+    const still = now === last;
+    last = now;
+    return still;
+  }, { intervals: [150] }).toBe(true);
+  return (await element.boundingBox())!;
+}
+
+/**
+ * @pre page shows button settled at box, the pointer away from it.
+ * @post The pointer has come at the button's middle from 12px below its bottom edge to 8px inside, 0.25px every 25ms (a
+ *       slow hand); returns how many times the button gained the pointer (mouseenter) on the way.
+ */
+async function approach(page: Page, button: Locator, box: Box): Promise<number> {
+  await button.evaluate((node) => {
+    const seen = { enters: 0 };
+    Object.assign(window, { __flEnters: seen });
+    node.addEventListener('mouseenter', () => { seen.enters += 1; });
+  });
+  const x = box.x + box.width / 2;
+  const bottom = box.y + box.height;
+  for (let step = 0; step <= 80; step += 1) {
+    await page.mouse.move(x, bottom + 12 - step * 0.25);
+    await page.waitForTimeout(25);
+  }
+  return page.evaluate(() => (window as unknown as { __flEnters: { enters: number } }).__flEnters.enters);
+}
+
+/**
+ * @pre button rolls its label (fx-text-swap, its out layer a child).
+ * @post Returns how many px of the out layer's height lie inside the button's box.
+ */
+const inside = (button: Locator): Promise<number> =>
+  button.evaluate((node) => {
+    const box = node.getBoundingClientRect();
+    const out = node.querySelector(':scope > [data-fl-fx-layer="out"]')!.getBoundingClientRect();
+    return Math.max(0, Math.min(out.bottom, box.bottom) - Math.max(out.top, box.top));
+  });
 
 /**
  * @pre page shows a page tall enough to scroll.
@@ -719,6 +771,41 @@ for (const [index, picks] of SETS.entries()) {
       }
     });
 
+    // The style's own hover move (the seed's 1px rise, as the Home's styles have) gives way to the Brand's choice, so a
+    // pointer at the bottom edge is not lost as the button rises and regained as it drops back.
+    test(`buttonHover ${picks.buttonHover}: a pointer coming slowly from below enters the button once`, async ({ page }) => {
+      await open(page);
+      await rest(page);
+      const button = ctaButton(page);
+      const box = await settle(button);
+      expect(await approach(page, button, box), 'entered once, never lost and regained on the way').toBe(1);
+      await page.waitForTimeout(navMs + 100);
+      expect(await button.evaluate((node) => node.matches(':hover')), 'still under the pointer').toBe(true);
+      expect(await style(button, 'translate'), 'no move of the style\'s own').toBe('none');
+    });
+
+    if (picks.buttonHover === 'roll') {
+      test('buttonHover roll: a keyboard focus rolls the button\'s whole label, as the pointer does', async ({ page, browserName }) => {
+        await open(page);
+        const button = ctaButton(page);
+        await settle(button);
+        await expect(button).toHaveClass(/\bfx-text-swap\b/);
+        expect(await style(button, '--fl-fx-travel'), 'no pointer has measured it').toBe('');
+        // Tabbed into from a button put just before it; WebKit, as Safari, tabs to a link only with Option.
+        await button.evaluate((node) => {
+          const before = document.createElement('button');
+          before.textContent = 'Before';
+          node.before(before);
+          before.focus();
+        });
+        await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+        expect(await button.evaluate((node) => document.activeElement === node && node.matches(':focus-visible')), 'focused by the keyboard, with its ring').toBe(true);
+        const height = await button.evaluate((node) => (node as HTMLElement).offsetHeight);
+        expect((await style(button, '--fl-fx-travel')).trim(), 'the focus measured the travel: the button\'s height').toBe(`${height}px`);
+        await expect.poll(() => inside(button), { message: 'none of the first label is left in the button' }).toBeCloseTo(0, 0);
+      });
+    }
+
     test(`titleEntrance ${picks.titleEntrance}: the headline enters at first paint, named by its whole phrase, and ends in place`, async ({ page }) => {
       await open(page);
       const heading = page.getByRole('heading', { level: 1 });
@@ -1176,6 +1263,7 @@ test.describe('a style whose own hover is None: its link and its button play non
     await button.hover();
     await page.waitForTimeout(navMs + 100);
     expect((await shift(button))[1], 'the button stays in place').toBe(0);
+    expect(await style(button, 'translate'), 'but for its own 1px rise').toBe('0px -1px');
     expect((await played(page)).filter((p) => p.classes.includes('fx-still') && (p.pseudo !== '' || p.name === 'transform')), 'no line drawn, no lift').toEqual([]);
   });
 });
