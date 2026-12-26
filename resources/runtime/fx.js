@@ -19,20 +19,23 @@ export function initTextSwaps(root) {
 
 /**
  * @pre none.
- * @post Binds, once per document, a delegated mouseover listener that measures how far a text swap's layers travel
- *       as the pointer enters it: the element's height, read on entry rather than at init, so one first laid out
- *       inside a hidden container (the closed mobile menu) travels its real height. The slide itself is its classes'.
+ * @post Binds, once per document, delegated mouseover and focusin listeners that measure how far a text swap's layers
+ *       travel as the pointer or the focus enters it, the element's height: read on entry rather than at init, so one
+ *       first laid out inside a hidden container (the closed mobile menu) travels its real height, and on focus too,
+ *       so a keyboard rolls a padded button's whole label. The slide itself is its classes'.
  * @param {Document} doc
  * @returns {void}
  */
 export function bindTextSwap(doc) {
   bindOnce(doc, 'fx.textSwap', () => {
-    doc.addEventListener('mouseover', (event) => {
-      const el = closestTo(event.target, TEXT_SWAP);
-      if (el !== null && !holds(el, event.relatedTarget)) {
-        /** @type {HTMLElement} */ (el).style.setProperty(TRAVEL, `${/** @type {HTMLElement} */ (el).offsetHeight}px`);
-      }
-    });
+    for (const type of ['mouseover', 'focusin']) {
+      doc.addEventListener(type, (event) => {
+        const el = closestTo(event.target, TEXT_SWAP);
+        if (el !== null && !holds(el, /** @type {MouseEvent | FocusEvent} */ (event).relatedTarget)) {
+          /** @type {HTMLElement} */ (el).style.setProperty(TRAVEL, `${/** @type {HTMLElement} */ (el).offsetHeight}px`);
+        }
+      });
+    }
   });
 }
 

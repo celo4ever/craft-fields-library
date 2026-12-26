@@ -36,6 +36,8 @@ const PART_ZONES: Readonly<Record<string, Zone>> = { nav: 'nav', hero: 'title', 
 const LISTED = '[class*="fl-motion-stagger-"]';
 const STAGGERED = `${LISTED}, .fl-role-media, .fl-role-block`;
 const INDEX = '--fl-motion-index';
+/** How far a rolling node's layers travel: the runtime's fx.js TRAVEL, which the mock, running no runtime, sets itself. */
+const TRAVEL = '--fl-fx-travel';
 
 /**
  * @pre doc is the mock's document (mockDocument() loaded), win its window.
@@ -66,6 +68,16 @@ export function createCamera(doc: Document, win: Window & typeof globalThis, hos
   };
   const reflow = (el: HTMLElement): void => {
     void el.offsetWidth;
+  };
+  // A padded button's label must rise its whole height, as fx.js measures it on the site as a pointer or a focus enters.
+  const measure = (el: HTMLElement): void => {
+    el.style.setProperty(TRAVEL, `${el.offsetHeight}px`);
+  };
+  const onEnter = (event: Event): void => {
+    const el = event.target instanceof Element ? event.target.closest<HTMLElement>('.fx-text-swap') : null;
+    if (el !== null) {
+      measure(el);
+    }
   };
 
   /**
@@ -287,6 +299,8 @@ export function createCamera(doc: Document, win: Window & typeof globalThis, hos
    */
   function hoverInTurn(nodes: ReadonlyArray<HTMLElement | null | undefined>): void {
     const shown = nodes.filter((el): el is HTMLElement => el !== null && el !== undefined);
+    // A demo hovers by attribute, so no pointer enters to measure a rolling node.
+    shown.filter((el) => el.classList.contains('fx-text-swap')).forEach(measure);
     const step = Math.max(380, Math.min(720, Number(values().navMs) + 260));
     shown[0]?.setAttribute(DEMO_HOVER, '');
     shown.slice(1).forEach((el, i) => {
@@ -645,6 +659,8 @@ export function createCamera(doc: Document, win: Window & typeof globalThis, hos
   win.addEventListener('wheel', onWheel, { passive: false });
   win.addEventListener('resize', onResize);
   doc.addEventListener('click', onClick);
+  doc.addEventListener('mouseover', onEnter);
+  doc.addEventListener('focusin', onEnter);
 
   return {
     render,
@@ -661,6 +677,8 @@ export function createCamera(doc: Document, win: Window & typeof globalThis, hos
       win.removeEventListener('wheel', onWheel);
       win.removeEventListener('resize', onResize);
       doc.removeEventListener('click', onClick);
+      doc.removeEventListener('mouseover', onEnter);
+      doc.removeEventListener('focusin', onEnter);
     },
   };
 }

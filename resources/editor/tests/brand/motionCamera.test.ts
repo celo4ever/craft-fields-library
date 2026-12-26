@@ -144,6 +144,21 @@ describe('the demos', () => {
     expect(q('[data-mock-cta]').querySelectorAll('[data-fl-fx-layer]')).toHaveLength(2);
   });
 
+  it('rolls a padded button its whole height, as the site does: measured before a demo hovers it, and on a focus', () => {
+    choose({ buttonHover: 'roll' });
+    camera.render(TEXTS);
+    const button = q('[data-mock-button]');
+    let height = 31;
+    Object.defineProperty(button, 'offsetHeight', { configurable: true, get: () => height });
+    expect(button.style.getPropertyValue('--fl-fx-travel')).toBe('');
+    camera.play('button');
+    expect(button.hasAttribute(DEMO_HOVER)).toBe(true);
+    expect(button.style.getPropertyValue('--fl-fx-travel')).toBe('31px');
+    height = 35;
+    button.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    expect(button.style.getPropertyValue('--fl-fx-travel')).toBe('35px');
+  });
+
   it('hovers the rows in turn, a step of the menu\'s time plus 280ms each, and clears them a step and 120ms on', () => {
     choose({ rhythm: 'crisp' });
     camera.play('rows');

@@ -281,6 +281,24 @@ it('leaves a dressed link\'s underline, place and a button\'s focus band and pre
     }
 });
 
+it('lets a Button hover take the place of a dressed button\'s own hover move, and holds a lifted button under the pointer', function () {
+    $model = BrandModel::defaults();
+    $css = static fn (array $choices): string => BrandMotionSystem::css(array_merge($model, ['motionSystem' => $choices]), [], []);
+
+    expect(BrandMotionSystem::BUTTON_OWN_MOVE)->toContain('translate: none')->not->toContain('transform')
+        ->and($css(['navHover' => 'roll']))->not->toContain(BrandMotionSystem::BUTTON_OWN_MOVE);
+    foreach (BrandMotionSystem::CHOICES['buttonHover'] as $option) {
+        $text = $css(['buttonHover' => $option]);
+        expect(substr_count($text, BrandMotionSystem::BUTTON_OWN_MOVE), $option)->toBe(1)
+            ->and(strpos($text, BrandMotionSystem::BUTTON_OWN_MOVE), $option)->toBeLessThan(strpos($text, '@media (prefers-reduced-motion: no-preference)'));
+    }
+    $hold = '.fl-role-button:hover::after { content: ""; position: absolute; inset: 100% 0 auto; height: var(--fl-sys-lift); }';
+    expect($css(['buttonHover' => 'lift']))->toContain($hold)->toContain('.fl-role-button { position: relative; }')->not->toContain(':focus-visible)::after');
+    foreach (['fill', 'invert', 'roll', 'arrow'] as $option) {
+        expect($css(['buttonHover' => $option]), $option)->not->toContain('.fl-role-button:hover::after');
+    }
+});
+
 it('takes a switch as 0 or 1 alone, and writes it to its variable as a bare number', function () {
     expect(BrandMotionSystem::validShape('railScrollbar', 0))->toBeTrue()
         ->and(BrandMotionSystem::validShape('railScrollbar', 1))->toBeTrue();
