@@ -2,6 +2,15 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## 1.19.0 - 2026-12-26
+
+### Added
+- **Rail radius**, a new value of the Brand's **Side rail**, rounds the rail's ends and its fill's: 0, the default, keeps them square as before, and half the Rail width rounds them fully ([Motion](docs/guide/brand/motion.md#the-site-s-motion-system)).
+
+### Fixed
+- **The Motion tab's chosen option stays legible under the pointer**; it turned white on a light background.
+- **The Motion tab's preview shows the side rail.** Its frame is narrower than a tablet, where the site hides the rail, so it never showed; the preview now draws the rail as the site does on a desktop.
+
 ## 1.18.1 - 2026-12-26
 
 ### Fixed
