@@ -264,7 +264,7 @@ final class Menu
         foreach ($gaps as $id => [$gap]) {
             $found[] = $name((string) $id) . " spaces its links by {$gap} px";
         }
-        $fix = ($narrow === [] ? '' : 'Set ' . $names($narrow) . ' to Fill width. ') . 'Make the gap between links 0 and give each link a Fixed height, its row\'s (its line plus the gap, such as 44 px for a 24 px line), so every row takes the tap across the panel.';
+        $fix = ($narrow === [] ? '' : 'Set ' . $names($narrow) . ' to Fill width. ') . 'Make the gap between links 0 and give each link a Fixed height, its line plus the gap (44 px for a 24 px line and a 20 px gap), so every row takes the tap across the panel.';
         $issues->add('interpret.menu.row', Issues::WARNING, $panel, 'C16: in the menu panel, ' . implode(', and ', $found) . ": a tap beside a link's text or between two rows opens nothing.", [
             'rule' => 'C16', 'step' => 'S11', 'fix' => $fix,
             'figmaIds' => array_values(array_unique([

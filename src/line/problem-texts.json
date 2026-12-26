@@ -301,7 +301,7 @@
     },
     "interpret.menu.row": {
         "what": "A link in the phone menu is only as wide as its text, or the menu leaves a gap between two links. A tap beside the text or between two rows opens nothing.",
-        "fix": "Set `Links` and each link to Fill width, set the gap between links to 0, and give each link a Fixed height, its row's (44 px for a 24 px line).",
+        "fix": "Set the layers the message names, such as `Links` and each link, to Fill width, set the gap between links to 0, and give each link a Fixed height, its line plus the gap (44 px for a 24 px line and a 20 px gap).",
         "warning": null
     },
     "interpret.menu.transition": {

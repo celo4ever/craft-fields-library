@@ -55,7 +55,7 @@
                     "342:712",
                     "342:716"
                 ],
-                "fix": "Set “CTA”, “Text link” and “Links” to Fill width. Make the gap between links 0 and give each link a Fixed height, its row's (its line plus the gap, such as 44 px for a 24 px line), so every row takes the tap across the panel.",
+                "fix": "Set “CTA”, “Text link” and “Links” to Fill width. Make the gap between links 0 and give each link a Fixed height, its line plus the gap (44 px for a 24 px line and a 20 px gap), so every row takes the tap across the panel.",
                 "rule": "C16",
                 "step": "S11"
             },
