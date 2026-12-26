@@ -239,8 +239,8 @@ Item `n` is 1-based over the whole list. In `two-columns`, the second column con
   is `aria-hidden`: two `span[data-fl-fx-layer]`, structure with no look of their own.
 - **Swap:** the value's own classes place and move them: the element clips, the `in` layer sits below it, and on hover
   the `out` layer slides up as far as the element is tall while the `in` layer slides in (350 ms, its curve). The
-  runtime measures that height as the pointer enters and sets it as `--fl-fx-travel` on the element, the one inline
-  value it writes there (N15).
+  runtime measures that height as the pointer or the focus enters, so a keyboard rolls a padded
+  button's whole label too, and sets it as `--fl-fx-travel` on the element, the one inline value it writes there (N15).
 - **Ownership:** templates never emit `data-fl-fx-layer`.
 
 ## 5. Smooth scroll (global)

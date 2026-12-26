@@ -151,7 +151,8 @@ none). A style preset drawn alone, in the CP's preview, plays none. The preceden
 3. the Brand: `navHover` for a link, `buttonHover` for a button; on Auto the class has no rule.
 
 The Figma importer writes no hover animation, so an import follows the Brand until its style is given one. No plugin
-migration: the role is read from the presets at render, so a site that upgrades changes only when its Brand picks.
+migration: the role is read from the presets at render, so a site that upgrades changes only when its Brand picks, or
+already picks a `navHover`: that choice moves its Link styles' links from 1.18.0 on.
 
 **The page's first block** (`RenderEngine::withoutEntrances()`) keeps `headline` — its entrance is CSS that plays at first
 paint and its LCP is measured (§10) — and drops `media` and `block`, so the first picture is never held back.
@@ -194,7 +195,8 @@ and the Motion tab's twin (`resources/editor/src/brand/motionSystem.ts`) matches
 | | `invert` | `--fl-sys-block-padding` on a menu link (`.fl-role-nav-link`) alone, so a link elsewhere keeps its place and the block draws around its text; `ink` background and `paper` text on hover, focus and `aria-current` | both at `--fl-sys-invert`, linear |
 | | `roll` | the text-swap layers fx.js builds for `.fx-text-swap` (§4): the copy below, both rise the link's own height (`--fl-fx-travel`, fx.js) on hover and focus, the layers keeping the link's gap to its icon | their transform |
 | `buttonHover` | | every rule on `.fl-role-button`, a button a Button style dresses; its transition at `--fl-sys-nav` on `--fl-sys-ease`, over transform, translate, scale and the colours: never box-shadow, so a style's focus band shows at once | |
-| | `lift` | `translateY(-var(--fl-sys-lift))` on hover and focus | its transform |
+| | every option | `BUTTON_OWN_MOVE`: `translate: none` on the button and its `svg` on hover and focus, so a style's own hover move (its Move X or Y on hover, which Tailwind writes as `translate`) gives way to the Brand's, which moves by `transform`; the button then stays under a pointer that comes slowly from below | |
+| | `lift` | `translateY(-var(--fl-sys-lift))` on hover and focus; while hovered, a `::after` `--fl-sys-lift` tall below the button (`position: relative`), so the pointer the button rises from still holds it | its transform |
 | | `fill` | an `::before` in `ink` behind the label (`isolation: isolate`, `overflow: hidden`), `scaleX(0 → 1)` from the left, the label in `paper` | its transform, the label's color |
 | | `invert` | `ink` background and border, `paper` text on hover and focus | the three colours at `--fl-sys-invert`, linear; transform, translate and scale at `--fl-sys-nav` on `--fl-sys-ease`, so a style's press keeps its ease |
 | | `roll` | as the links' roll, the in layer centred over the button's padding | their transform |
@@ -321,7 +323,8 @@ lists the resolved choices and the colour picks a chosen option draws with (`mot
   follows the scroll again (the prototype's bar stopped); scroll — glide to 56% of the mock and back at 1450 / 1050 /
   680ms by pace; reveal — the picture and the three figures held and released after 60ms, the figures with their index 0–2; scrub — the showcase scrolled from 92% to 24% of the
   viewport; transition — a same-document view transition in the iframe to a «<site> · New view» view and back, with the
-  rules of §5.
+  rules of §5. The mock runs no runtime, so the camera sets a rolling node's travel (`--fl-fx-travel`, its height) as
+  fx.js does on the site: when a pointer or a focus enters it, and before a demo hovers it by `DEMO_HOVER`.
 - **Texts:** `GET api/brand/motion-sample` → `{name, host, links[4], headline}`: the site's name and host, the header's
   first four link labels and the Home's first headline (plain text), each with a fallback («Home», «Work», «Approach»,
   «Contact»).
