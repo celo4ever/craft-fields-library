@@ -220,7 +220,7 @@ function pick(group: ChoiceGroup, option: string): void {
   transition: border-color 160ms cubic-bezier(0.25, 0.46, 0.45, 0.94), background-color 160ms cubic-bezier(0.25, 0.46, 0.45, 0.94), color 160ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
-.fl-motion-system__chip:hover:not(:disabled) {
+.fl-motion-system__chip:hover:not(:disabled):not([aria-checked='true']) {
   border-color: var(--fl-ed-fg);
   background: var(--fl-ed-bg-subtle);
 }

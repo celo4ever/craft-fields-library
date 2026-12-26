@@ -194,6 +194,7 @@ export const VALUE_LABELS: Readonly<Record<MotionValue, string>> = {
   railWidth: 'Rail width',
   railHeight: 'Rail height',
   railInset: 'Rail inset',
+  railRadius: 'Rail radius',
   railScrollbar: "Hide the browser's scrollbar",
   percentInset: 'Percentage inset',
   percentSize: 'Percentage size',

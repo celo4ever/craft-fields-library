@@ -67,7 +67,7 @@ final class BrandMotionSystem
         'lineThickness' => 2, 'centerLineThickness' => 1.5, 'lineOffset' => 2, 'dotSize' => 4, 'dotOffset' => 5,
         'blockPadding' => '3px 6px', 'invertMs' => 160, 'liftPx' => 2, 'arrowPx' => 4,
         'wordOffset' => 0.32, 'riseOffset' => 16, 'fadeOffset' => 4, 'clipOffset' => 10,
-        'hairlineOpacity' => 0.5, 'railWidth' => 3, 'railHeight' => 82, 'railInset' => 10, 'railScrollbar' => 1,
+        'hairlineOpacity' => 0.5, 'railWidth' => 3, 'railHeight' => 82, 'railInset' => 10, 'railRadius' => 0, 'railScrollbar' => 1,
         'percentInset' => 12, 'percentSize' => 12, 'percentPadding' => '2px 5px', 'percentOpacity' => 0.85, 'percentFont' => 'mono',
         'indicatorLayer' => 60,
         'scrubScale' => 0.64, 'scrubOpacity' => 0.68, 'scrubFrom' => 4, 'scrubTo' => 76,
@@ -111,6 +111,7 @@ final class BrandMotionSystem
         'railWidth' => ['px', 1, 12, 0, '--fl-sys-rail-width'],
         'railHeight' => ['px', 24, 400, 0, '--fl-sys-rail-height'],
         'railInset' => ['px', 0, 64, 0, '--fl-sys-rail-inset'],
+        'railRadius' => ['px', 0, 12, 0, '--fl-sys-rail-radius'],
         'railScrollbar' => ['switch', 0, 1, 0, '--fl-sys-rail-scrollbar'],
         'percentInset' => ['px', 0, 64, 0, '--fl-sys-percent-inset'],
         'percentSize' => ['px', 10, 24, 0, '--fl-sys-percent-size'],
@@ -239,8 +240,11 @@ final class BrandMotionSystem
                 ".fl-sys-progress { position: fixed; z-index: var(--fl-sys-layer); top: 0; left: 0; right: 0; height: var(--fl-sys-progress); pointer-events: none; }\n.fl-sys-progress-fill { display: block; height: 100%; background: var(--fl-sys-tint); transform-origin: 0 50%; transform: scaleX(var(--fl-scroll-progress, 0)); }",
                 '',
             ],
+            // The rail's ends round by Rail radius. The fill grows by scaleY, so its vertical radius is divided by the progress
+            // before the scale and reaches the screen equal to the track's. The rail clips nothing (no overflow), so
+            // RAIL_SCROLLBAR's wider ::before still takes the pointer.
             'rail' => [
-                ".fl-sys-progress { position: fixed; z-index: var(--fl-sys-layer); top: 50%; right: var(--fl-sys-rail-inset); width: var(--fl-sys-rail-width); height: var(--fl-sys-rail-height); background: var(--fl-sys-rule); transform: translateY(-50%); pointer-events: none; }\n.fl-sys-progress-fill { display: block; height: 100%; background: var(--fl-sys-ink); transform-origin: 50% 0; transform: scaleY(var(--fl-scroll-progress, 0)); }\n@media (width < 48rem) { .fl-sys-progress { display: none; } }",
+                ".fl-sys-progress { position: fixed; z-index: var(--fl-sys-layer); top: 50%; right: var(--fl-sys-rail-inset); width: var(--fl-sys-rail-width); height: var(--fl-sys-rail-height); border-radius: var(--fl-sys-rail-radius); background: var(--fl-sys-rule); transform: translateY(-50%); pointer-events: none; }\n.fl-sys-progress-fill { display: block; height: 100%; border-radius: var(--fl-sys-rail-radius) / calc(var(--fl-sys-rail-radius) / max(var(--fl-scroll-progress, 0), 0.01)); background: var(--fl-sys-ink); transform-origin: 50% 0; transform: scaleY(var(--fl-scroll-progress, 0)); }\n@media (width < 48rem) { .fl-sys-progress { display: none; } }",
                 '',
             ],
             'percent' => [
