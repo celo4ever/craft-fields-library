@@ -12,7 +12,7 @@ import { computed, ref, useId } from 'vue';
 import AddProblemForm from '../line/AddProblemForm.vue';
 import ProblemItem from '../line/ProblemItem.vue';
 import StationBadge from '../line/StationBadge.vue';
-import { okRefusal, verdictText } from '../line/board';
+import { isUnresolved, okRefusal, verdictText } from '../line/board';
 import { keepingFocus } from '../line/focus';
 import type { LineProblemInput, ProblemTarget } from '../line/types';
 import { useBootStore } from '../store/boot';
@@ -116,7 +116,7 @@ function close(problemId: number, status: 'resolved' | 'dismissed'): void {
  */
 function goTo(target: string | null): void {
   editor.select(target);
-  const first = line.problemsOf(target).find((problem) => problem.breakpoint !== null && elementOf(problem.cmsNode) === target);
+  const first = line.problemsOf(target).find((problem) => isUnresolved(problem) && problem.breakpoint !== null && elementOf(problem.cmsNode) === target);
   if (first?.breakpoint) {
     view.setBreakpoint(first.breakpoint);
   }

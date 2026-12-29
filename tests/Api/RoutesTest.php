@@ -169,4 +169,51 @@ describe('the import line\'s endpoints (ASSEMBLY-LINE §7)', function () {
             ->and($source)->toContain('$line->sync($fileKey, static fn (): FigmaSource => RestFigmaSource::forSync(), $userId)')
             ->and(substr_count($source, 'PresetsCpController::nodeOfSegment($node)'))->toBe(8);
     });
+
+    it('guards actionLineSync with a per-file mutex (409) and rate-limit cooldown (429)', function () {
+        require_once dirname(__DIR__, 2) . '/vendor/yiisoft/yii2/Yii.php';
+        $mutex = new class () extends \yii\mutex\Mutex {
+            public bool $busy = false;
+
+            protected function acquireLock($name, $timeout = 0): bool
+            {
+                return !$this->busy;
+            }
+
+            protected function releaseLock($name): bool
+            {
+                return true;
+            }
+        };
+        $cache = new \yii\caching\ArrayCache();
+        $clock = 1000.0;
+        $calls = 0;
+        $work = static function () use (&$calls): array {
+            $calls++;
+
+            return ['status' => 200, 'body' => ['ok' => true, 'data' => []]];
+        };
+
+        $mutex->busy = true;
+        $contended = ApiController::lineSyncLocked('File1', $mutex, $cache, $work, static fn (): float => $clock);
+        expect($contended['status'])->toBe(409)
+            ->and($contended['body']['errors'][0]['code'])->toBe('busy')
+            ->and($calls)->toBe(0);
+
+        $mutex->busy = false;
+        $first = ApiController::lineSyncLocked('File1', $mutex, $cache, $work, static fn (): float => $clock);
+        expect($first['status'])->toBe(200)
+            ->and($calls)->toBe(1);
+
+        $clock += 5.0;
+        $limited = ApiController::lineSyncLocked('File1', $mutex, $cache, $work, static fn (): float => $clock);
+        expect($limited['status'])->toBe(429)
+            ->and($limited['body']['errors'][0]['code'])->toBe(ApiController::E_RATE_LIMITED)
+            ->and($calls)->toBe(1);
+
+        $clock += ApiController::LINE_SYNC_COOLDOWN;
+        $after = ApiController::lineSyncLocked('File1', $mutex, $cache, $work, static fn (): float => $clock);
+        expect($after['status'])->toBe(200)
+            ->and($calls)->toBe(2);
+    });
 });

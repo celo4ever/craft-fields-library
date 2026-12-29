@@ -26,6 +26,8 @@ use celo4ever\fieldslibrary\render\editor\EditorBootstrap;
 use celo4ever\fieldslibrary\services\Presets;
 use celo4ever\fieldslibrary\services\Reviews;
 use celo4ever\fieldslibrary\templates\PageContext;
+use yii\caching\CacheInterface;
+use yii\mutex\Mutex;
 use yii\web\Response;
 use celo4ever\fieldslibrary\licence\DesignAccess;
 
@@ -59,6 +61,11 @@ class ApiController extends Controller
     //       UrlManager::EVENT_REGISTER_CP_URL_RULES; literal segments come before '<uid>' patterns
     // The lock every write of the site's imports holds (ImportRemovalApi).
     private const IMPORTS_LOCK = 'fields-library:imports';
+
+    // Minimum interval in seconds between manual CP syncs of the same Figma file (within Figma Tier 1 rate limits).
+    public const LINE_SYNC_COOLDOWN = 15;
+
+    public const E_RATE_LIMITED = 'rate_limited';
 
     public static function cpUrlRules(): array
     {
@@ -405,13 +412,58 @@ class ApiController extends Controller
 
     // Pre:  POST; $fileKey comes from the route; allowed while read-only
     // Post: responds with the sync of Figma file $fileKey and its board after it (LineApi::sync()), through the REST
-    //       API and FIGMA_TOKEN; 503 'figma_unavailable' without a token, 502 'figma_refused' when Figma refuses
-    //       the file, 503 'line_unavailable' without the line's tables
+    //       API and FIGMA_TOKEN, guarded by a per-file mutex (409 'busy') and rate-limit cooldown (429 'rate_limited');
+    //       503 'figma_unavailable' without a token, 502 'figma_refused' when Figma refuses the file, 503
+    //       'line_unavailable' without the line's tables
     public function actionLineSync(string $fileKey): Response
     {
         $userId = $this->userId();
+        $result = self::lineSyncLocked(
+            $fileKey,
+            Craft::$app->getMutex(),
+            Craft::$app->getCache(),
+            fn (): array => $this->lineEnvelope(static fn (LineApi $line): Outcome => $line->sync($fileKey, static fn (): FigmaSource => RestFigmaSource::forSync(), $userId)),
+        );
+        if ($result['status'] === 429) {
+            $this->response->getHeaders()->set('Retry-After', (string) self::LINE_SYNC_COOLDOWN);
+        }
 
-        return $this->respondLine(static fn (LineApi $line): Outcome => $line->sync($fileKey, static fn (): FigmaSource => RestFigmaSource::forSync(), $userId));
+        return $this->envelope($result);
+    }
+
+    // Pre:  $fileKey is a Figma file key; $work returns ['status', 'body'] of the sync; $now() returns microtime
+    // Post: runs $work holding the file's sync mutex (0 s wait: 409 'busy' when another sync holds it) and subject
+    //       to a per-file cooldown in $cache (429 'rate_limited' within LINE_SYNC_COOLDOWN seconds of the last
+    //       sync attempt)
+    public static function lineSyncLocked(string $fileKey, Mutex $mutex, ?CacheInterface $cache, \Closure $work, ?\Closure $now = null): array
+    {
+        $lock = "fields-library:figma-sync:{$fileKey}";
+        if (!$mutex->acquire($lock)) {
+            return ApiEnvelope::error(409, StructureApi::E_BUSY, 'A sync of this Figma file is already running: try again in a moment.', 'fileKey');
+        }
+        try {
+            $clock = $now ?? static fn (): float => microtime(true);
+            $rateKey = "{$lock}:api-at";
+            if ($cache !== null) {
+                $last = $cache->get($rateKey);
+                if (is_int($last) || is_float($last)) {
+                    $wait = (float) $last + self::LINE_SYNC_COOLDOWN - $clock();
+                    if ($wait > 0) {
+                        $seconds = max(1, (int) ceil($wait));
+
+                        return ApiEnvelope::error(429, self::E_RATE_LIMITED, "This Figma file was just synced: wait {$seconds} s and try again.", 'fileKey');
+                    }
+                }
+            }
+            $result = $work();
+            if ($cache !== null && !in_array($result['status'], [404, 503], true)) {
+                $cache->set($rateKey, $clock(), self::LINE_SYNC_COOLDOWN + 5);
+            }
+
+            return $result;
+        } finally {
+            $mutex->release($lock);
+        }
     }
 
     // Pre:  POST; $fileKey comes from the route; allowed while read-only (the line's own state); an admin's
@@ -639,17 +691,22 @@ class ApiController extends Controller
     }
 
     // Pre:  $action maps the line API to an Outcome
+    // Post: returns ApiEnvelope::fromOutcome() of it, or a 500 serverError() array when an uncaught error escapes
+    private function lineEnvelope(\Closure $action): array
+    {
+        try {
+            return ApiEnvelope::fromOutcome($action(LineApi::craft()));
+        } catch (\Throwable $e) {
+            return self::serverError($e);
+        }
+    }
+
+    // Pre:  $action maps the line API to an Outcome
     // Post: responds with ApiEnvelope::fromOutcome() of it; an uncaught error is logged and answered with a 500
     //       envelope (the message is included only in devMode)
     private function respondLine(\Closure $action): Response
     {
-        try {
-            $result = ApiEnvelope::fromOutcome($action(LineApi::craft()));
-        } catch (\Throwable $e) {
-            $result = self::serverError($e);
-        }
-
-        return $this->envelope($result);
+        return $this->envelope($this->lineEnvelope($action));
     }
 
     // Pre:  $action maps the line API, the decoded body ([] when empty) and the CP user's id to an Outcome

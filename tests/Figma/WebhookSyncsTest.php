@@ -304,4 +304,34 @@ describe('the webhook receiver\'s syncs', function () {
             ->and(fl_wr_chain(0, false, null, true))->toBe($left)
             ->and(fl_wr_chain(0, true, null, false))->toBe(['marked' => false] + $left);
     });
+
+    it('queues incoming webhook syncs onto Craft\'s queue outside PHP-FPM and coalesces queued bursts', function () {
+        $cache = new ArrayCache();
+        $queued = [];
+        $logs = [];
+        $push = static function (WebhookRetry $job) use (&$queued): void {
+            $queued[] = [$job->fileKey, $job->event, $job->arrived, $job->attempt];
+        };
+        $log = static function (string $line) use (&$logs): void {
+            $logs[] = $line;
+        };
+
+        $first = WebhookRetry::enqueue('File1', 'FILE_UPDATE', 100.0, $cache, $push, $log);
+        $second = WebhookRetry::enqueue('File1', 'DEV_MODE_STATUS_UPDATE', 105.0, $cache, $push, $log);
+
+        expect($first)->toBeTrue()
+            ->and($second)->toBeFalse()
+            ->and($queued)->toBe([['File1', 'FILE_UPDATE', 100.0, 0]])
+            ->and($cache->get('fields-library:figma-sync:File1:pending'))->toBe(105.0)
+            ->and($logs)->toBe([
+                'Figma webhook FILE_UPDATE on File1: sync queued.',
+                'Figma webhook DEV_MODE_STATUS_UPDATE on File1: a sync job is queued already, and it syncs this event too.',
+            ]);
+
+        $controller = (string) file_get_contents(dirname(__DIR__, 2) . '/src/controllers/WebhooksController.php');
+        expect($controller)->toContain('WebhookRetry::enqueue($fileKey, $event, $arrived);')
+            ->and($controller)->not->toContain('sendAndClose')
+            ->and($controller)->not->toContain('set_time_limit')
+            ->and($controller)->not->toContain('WebhookRetry::sync(');
+    });
 });

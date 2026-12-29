@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { conflictOf, createApiClient, inUseOf, nodeSegment } from '../../src/api/client';
-import { buildUrl, type FetchLike } from '../../src/api/http';
+import { buildUrl, send, type FetchLike } from '../../src/api/http';
 import type { Preset } from '../../src/types/preset';
 import { shipped } from '../core/support';
 
@@ -10,6 +10,7 @@ interface Seen {
   readonly method: string;
   readonly headers: Record<string, string>;
   readonly body: unknown;
+  readonly signal?: AbortSignal | null;
 }
 
 /**
@@ -24,6 +25,7 @@ function fakeFetch(respond: (req: Seen) => [number, string], seen: Seen[] = []):
       method: init?.method ?? 'GET',
       headers,
       body: typeof init?.body === 'string' ? (JSON.parse(init.body) as unknown) : undefined,
+      ...(init?.signal !== undefined ? { signal: init.signal } : {}),
     };
     seen.push(req);
     const [status, text] = respond(req);
@@ -231,5 +233,51 @@ describe('the import line\'s endpoints', () => {
     const api = createApiClient({ urls: { api: '/index.php?p=admin/fields-library/api', preview: '/index.php?p=admin/fields-library/preview' }, csrfToken: null, fetch });
     await api.lineItem({ fileKey: 'K1', nodeId: '1:2', handle: 'h' });
     expect(seen[0]?.url).toBe('/index.php?p=admin%2Ffields-library%2Fapi%2Fline%2Fitems%2FK1%2F1-2&component=h');
+  });
+});
+
+describe('live CSRF token, Craft JSON errors and AbortSignal', () => {
+  afterEach(() => {
+    delete (globalThis as { Craft?: unknown }).Craft;
+  });
+
+  it('reads window.Craft.csrfTokenValue dynamically on each POST', async () => {
+    const { fetch, seen } = fakeFetch(() => json(200, { ok: true, data: preset }));
+    const api = createApiClient({ urls, csrfToken: 'boot-token', fetch });
+    await api.updatePreset(preset.uid, { name: 'One' }, preset.version);
+    (globalThis as { Craft?: unknown }).Craft = { csrfTokenValue: 'refreshed-token' };
+    await api.updatePreset(preset.uid, { name: 'Two' }, preset.version);
+
+    expect(seen.map((req) => req.headers['X-CSRF-Token'])).toEqual(['boot-token', 'refreshed-token']);
+  });
+
+  it('extracts message/error from Craft 400/401/403 non-envelope JSON responses', async () => {
+    const api400 = createApiClient({ urls, csrfToken: 'tok', fetch: fakeFetch(() => json(400, { message: 'Unable to verify your data submission.' })).fetch });
+    expect(await api400.brand()).toEqual({ ok: false, status: 400, errors: [{ path: '', code: 'http_400', message: 'Unable to verify your data submission.' }], warnings: [] });
+
+    const api401 = createApiClient({ urls, csrfToken: 'tok', fetch: fakeFetch(() => json(401, { error: 'Your session has expired.' })).fetch });
+    expect(await api401.brand()).toEqual({ ok: false, status: 401, errors: [{ path: '', code: 'unauthorized', message: 'Your session has expired.' }], warnings: [] });
+
+    const api403 = createApiClient({ urls, csrfToken: 'tok', fetch: fakeFetch(() => json(403, { message: 'User is not permitted to perform this action.' })).fetch });
+    expect(await api403.brand()).toEqual({ ok: false, status: 403, errors: [{ path: '', code: 'forbidden', message: 'User is not permitted to perform this action.' }], warnings: [] });
+  });
+
+  it('supports AbortSignal and resolves to network_error without rejecting when aborted', async () => {
+    const preAborted = new AbortController();
+    preAborted.abort();
+    const { fetch: skippedFetch, seen: skippedSeen } = fakeFetch(() => json(200, { ok: true, data: {} }));
+    const skippedResult = await send({ method: 'GET', url: `${urls.api}/brand`, csrfToken: null, signal: preAborted.signal, fetch: skippedFetch });
+    expect(skippedSeen).toHaveLength(0);
+    expect(skippedResult).toMatchObject({ ok: false, status: 0, errors: [{ code: 'network_error' }] });
+
+    const controller = new AbortController();
+    const { fetch: signalFetch, seen: signalSeen } = fakeFetch((req) => {
+      expect(req.signal).toBe(controller.signal);
+      controller.abort();
+      throw new DOMException('The operation was aborted.', 'AbortError');
+    });
+    const abortedResult = await send({ method: 'GET', url: `${urls.api}/brand`, csrfToken: null, signal: controller.signal, fetch: signalFetch });
+    expect(signalSeen).toHaveLength(1);
+    expect(abortedResult).toMatchObject({ ok: false, status: 0, errors: [{ code: 'network_error' }] });
   });
 });

@@ -45,10 +45,10 @@ import type {
 } from '../line/types';
 import type { ContentPlace, StructureApplied, StructureCreated, StructureDocument } from '../types/structure';
 
-/** How the client is built: the bootstrap URLs and CSRF token, and an optional fetch. */
+/** How the client is built: the bootstrap URLs and CSRF token (string or dynamic getter), and an optional fetch. */
 export interface ApiClientOptions {
   readonly urls: Pick<BootUrls, 'api' | 'preview'>;
-  readonly csrfToken: string | null;
+  readonly csrfToken: string | null | (() => string | null);
   readonly fetch?: FetchLike;
 }
 
@@ -162,7 +162,13 @@ function versionField(expectedVersion: string | null | undefined): { expectedVer
  */
 export function createApiClient(options: ApiClientOptions): ApiClient {
   const doFetch: FetchLike = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
-  const csrfToken = options.csrfToken;
+  const csrfToken = (): string | null => {
+    const live = (globalThis as { Craft?: { csrfTokenValue?: unknown } }).Craft?.csrfTokenValue;
+    if (typeof live === 'string' && live !== '') {
+      return live;
+    }
+    return typeof options.csrfToken === 'function' ? options.csrfToken() : options.csrfToken;
+  };
   const api = (path: string, query?: Query): string => buildUrl(options.urls.api, path, query);
   const get = <T, E = unknown>(url: string): Promise<Result<T, E>> => send<T, E>({ method: 'GET', url, csrfToken, fetch: doFetch });
   const post = <T, E = unknown>(url: string, body: unknown): Promise<Result<T, E>> =>

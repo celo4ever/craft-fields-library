@@ -5155,6 +5155,7 @@ describe('icons (C15) and switched-off layers (C3)', function () use ($text) {
     it('makes an SVG an inline drawing in its element\'s box and colour, and tells no SVG', function () use ($svg) {
         expect(\celo4ever\fieldslibrary\figma\build\Icons::normalize($svg))->toBe('<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 8L6 12L14 4" stroke="currentColor" stroke-width="1.5"/></svg>')
             ->and(\celo4ever\fieldslibrary\figma\build\Icons::normalize('<svg width="24px" height="10" class="x"><rect fill="red"/></svg>'))->toBe('<svg viewBox="0 0 24 10"><rect fill="currentColor"/></svg>')
+            ->and(\celo4ever\fieldslibrary\figma\build\Icons::normalize("<svg viewBox='0 0 10 10' viewBox=\"0 0 10 10\"><rect fill='#123456'  stroke='rgb(0,0,0)'/></svg>"))->toBe('<svg viewBox="0 0 10 10"><rect fill="currentColor" stroke="currentColor"/></svg>')
             ->and(\celo4ever\fieldslibrary\figma\build\Icons::normalize('<div></div>'))->toBeNull();
     });
 

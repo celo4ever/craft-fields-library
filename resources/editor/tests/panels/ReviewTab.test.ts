@@ -264,6 +264,33 @@ describe('the Review tab', () => {
     expect(view.breakpoint).toBe(first?.breakpoint ?? 'base');
   });
 
+  it('ignores closed problems when goTo() picks the target breakpoint', async () => {
+    const custom: LineView = {
+      ...VIEW,
+      problems: [
+        { ...VIEW.problems[0]!, id: 101, cmsNode: 'heading.subtitle', status: 'resolved', breakpoint: 'sm' },
+        { ...VIEW.problems[0]!, id: 102, cmsNode: 'heading.subtitle', status: 'open', breakpoint: null },
+        { ...VIEW.problems[0]!, id: 103, cmsNode: 'heading.description', status: 'dismissed', breakpoint: 'sm' },
+        { ...VIEW.problems[0]!, id: 104, cmsNode: 'heading.description', status: 'open', breakpoint: 'xl' },
+      ],
+      counts: { open: 2, sent: 0, resolved: 1, dismissed: 1 },
+    };
+    const { view, editor } = await stores('heading.title', LINE, fakeServer(), {}, custom);
+    view.setPanelMode('review');
+    view.setBreakpoint('md');
+    const panel = await mountPanel();
+
+    await panel.find('[data-fl-review-others] [data-element="heading.subtitle"]').trigger('click');
+    await nextTick();
+    expect(editor.selection).toBe('heading.subtitle');
+    expect(view.breakpoint).toBe('md');
+
+    await panel.find('[data-fl-review-others] [data-element="heading.description"]').trigger('click');
+    await nextTick();
+    expect(editor.selection).toBe('heading.description');
+    expect(view.breakpoint).toBe('xl');
+  });
+
   it('refuses Ok, saying why, while the import has problems to fix', async () => {
     const { view } = await stores('heading.title');
     view.setPanelMode('review');

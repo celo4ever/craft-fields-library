@@ -11,7 +11,7 @@ import type { ListingNotice } from '../presets/state';
 import { targetPlace } from './board';
 import { FOCUS_STOPS } from '../../../figma/fidelity.js';
 import { measureImport, type Unwalked } from './measure';
-import type { LineAddress, LineCheck, LineDelivery, LineProblemInput, LineView, LineWrite, ProblemTarget, Verdict } from './types';
+import type { LineAddress, LineCheck, LineDelivery, LineProblem, LineProblemInput, LineView, LineWrite, ProblemTarget, Verdict } from './types';
 
 /** The reactive review state and its actions. */
 export interface ReviewState {
@@ -95,8 +95,12 @@ export function createReview(view: LineView, api: ApiClient, say: (notice: Listi
    */
   async function write<R>(work: () => Promise<Result<LineWrite<R>, unknown>>, done: (result: R) => string, failed: string): Promise<R | null> {
     state.busy = true;
-    const result = await work();
-    state.busy = false;
+    let result: Result<LineWrite<R>, unknown>;
+    try {
+      result = await work();
+    } finally {
+      state.busy = false;
+    }
     if (result.ok) {
       state.view = result.data.view;
       say(result.warnings.length === 0 ? { kind: 'success', text: done(result.data.result) } : { kind: 'warning', text: done(result.data.result), messages: result.warnings });
@@ -116,6 +120,9 @@ export function createReview(view: LineView, api: ApiClient, say: (notice: Listi
     problemErrors: [],
 
     async verdict(verdict: Verdict, note: string | null): Promise<boolean> {
+      if (state.busy) {
+        return false;
+      }
       const done = await write(
         () => api.lineVerdict(address(), verdict, note, state.view.ref.buildHash),
         () => (verdict === 'ok' ? 'Ok: this import is approved.' : 'Needs changes: this import is at Review.'),
@@ -125,32 +132,44 @@ export function createReview(view: LineView, api: ApiClient, say: (notice: Listi
     },
 
     async check(host: Document): Promise<boolean> {
-      state.busy = true;
-      const spec = await api.lineMeasure(address());
-      if (!spec.ok) {
-        state.busy = false;
-        say({ kind: 'error', text: 'The import could not be checked.', messages: spec.errors });
+      if (state.busy) {
         return false;
       }
+      state.busy = true;
       let measured: Awaited<ReturnType<typeof measureImport>>;
       try {
-        measured = await measureImport(spec.data, host, (width) => {
-          state.measuring = width;
-        });
-      } catch (error) {
-        state.busy = false;
-        say({ kind: 'error', text: error instanceof Error ? error.message : 'The import could not be measured.' });
-        return false;
+        const spec = await api.lineMeasure(address());
+        if (!spec.ok) {
+          say({ kind: 'error', text: 'The import could not be checked.', messages: spec.errors });
+          return false;
+        }
+        try {
+          measured = await measureImport(spec.data, host, (width) => {
+            state.measuring = width;
+          });
+        } catch (error) {
+          say({ kind: 'error', text: error instanceof Error ? error.message : 'The import could not be measured.' });
+          return false;
+        } finally {
+          state.measuring = null;
+        }
       } finally {
-        state.measuring = null;
+        state.busy = false;
       }
       return (await write(() => api.lineCheck(address(), measured.report), (check) => checkText(check, measured.unwalked), 'The check was not recorded.')) !== null;
     },
 
     async addProblem(input: LineProblemInput): Promise<boolean> {
+      if (state.busy) {
+        return false;
+      }
       state.busy = true;
-      const result = await api.lineAddProblem(address(), input);
-      state.busy = false;
+      let result: Result<LineWrite<LineProblem>>;
+      try {
+        result = await api.lineAddProblem(address(), input);
+      } finally {
+        state.busy = false;
+      }
       if (result.ok) {
         state.problemErrors = [];
         state.view = result.data.view;
@@ -163,17 +182,30 @@ export function createReview(view: LineView, api: ApiClient, say: (notice: Listi
     },
 
     async move(id: number, target: ProblemTarget): Promise<boolean> {
+      if (state.busy) {
+        return false;
+      }
       return (await write(() => api.lineMoveProblem(address(), id, target), (problem) => `Problem #${problem.id} moved: it is fixed in ${targetPlace(problem.target)}.`, `Problem #${id} was not moved.`)) !== null;
     },
 
     async close(id: number, status: 'resolved' | 'dismissed'): Promise<boolean> {
+      if (state.busy) {
+        return false;
+      }
       return (await write(() => api.lineCloseProblem(address(), id, status), (problem) => `Problem #${problem.id} ${problem.status}.`, `Problem #${id} was not ${status}.`)) !== null;
     },
 
     async deliver(channel: string, resend = false): Promise<LineDelivery | null> {
+      if (state.busy) {
+        return null;
+      }
       state.busy = true;
-      const result = await api.lineDeliver(address(), channel, resend);
-      state.busy = false;
+      let result: Result<LineWrite<LineDelivery>>;
+      try {
+        result = await api.lineDeliver(address(), channel, resend);
+      } finally {
+        state.busy = false;
+      }
       if (result.ok) {
         state.view = result.data.view;
         return result.data.result;
