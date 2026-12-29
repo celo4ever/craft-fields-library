@@ -45,6 +45,25 @@ class PageLinksController extends Controller
         return $hasPermission ? null : ApiEnvelope::error(403, PresetManager::E_FORBIDDEN, 'You need the “Link pages to templates” permission.');
     }
 
+    // Pre:  none
+    // Post: returns null when the user may create entries in the section, else ['status', 'body']: 403 'forbidden';
+    //       pure, so the section gate is testable
+    public static function sectionGate(bool $canCreateEntries, string $sectionName = ''): ?array
+    {
+        return $canCreateEntries ? null : self::sectionForbidden($sectionName);
+    }
+
+    // Pre:  none
+    // Post: returns the 403 'forbidden' envelope for a section the user may not create entries in
+    private static function sectionForbidden(string $sectionName = ''): array
+    {
+        $message = $sectionName !== ''
+            ? "You need permission to create entries in “{$sectionName}”."
+            : 'You need permission to create entries in that section.';
+
+        return ApiEnvelope::error(403, PresetManager::E_FORBIDDEN, $message);
+    }
+
     // Pre:  Craft's checks (login, CP access, CSRF) ran in parent::beforeAction()
     // Post: an action runs only on a CP POST that gate() lets through; else the response holds the envelope
     public function beforeAction($action): bool
@@ -65,7 +84,8 @@ class PageLinksController extends Controller
     }
 
     // Pre:  $uid comes from the route; the body may hold 'section' (a section id)
-    // Post: answers the new page's {id, cpEditUrl} (PageLinks::newPage()), or why not; 404 for an unknown template
+    // Post: answers the new page's {id, cpEditUrl} (PageLinks::newPage()), or why not; 404 for an unknown template, 403
+    //       when the user lacks createEntries:<sectionUid> for the section
     public function actionNewPage(string $uid): Response
     {
         $template = BaseFields::templatesService()->getManager()->byUid($uid);
@@ -73,9 +93,27 @@ class PageLinksController extends Controller
             return $this->envelope(ApiEnvelope::error(404, PresetManager::E_NOT_FOUND, "No template {$uid}.", 'uid'));
         }
         $sections = PageLinks::pageSections();
-        $section = (int) ($this->request->getBodyParam('section') ?? (count($sections) === 1 ? $sections[0]['id'] : 0));
+        $requested = $this->request->getBodyParam('section');
+        if ($requested !== null && $requested !== '') {
+            $sectionId = (int) $requested;
+            $sectionModel = Craft::$app->getEntries()->getSectionById($sectionId);
+            if ($sectionModel !== null && in_array($sectionId, array_column($sections, 'id'), true)) {
+                $gate = self::sectionGate(Craft::$app->getUser()->checkPermission("createEntries:{$sectionModel->uid}"), (string) $sectionModel->name);
+                if ($gate !== null) {
+                    return $this->envelope($gate);
+                }
+            }
+        } else {
+            $creatable = PageLinks::creatablePageSections();
+            if ($sections !== [] && $creatable === []) {
+                $only = count($sections) === 1 ? Craft::$app->getEntries()->getSectionById($sections[0]['id']) : null;
 
-        return $this->answer(PageLinks::newPage($template, $section));
+                return $this->envelope(self::sectionForbidden($only !== null ? (string) $only->name : ''));
+            }
+            $sectionId = count($creatable) === 1 ? $creatable[0]['id'] : 0;
+        }
+
+        return $this->answer(PageLinks::newPage($template, $sectionId));
     }
 
     // Pre:  $id comes from the route; the body holds 'template' (a template's uid)

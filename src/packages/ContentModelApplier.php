@@ -287,7 +287,9 @@ final class ContentModelApplier
         };
         $set = isset($model['globalSet']) ? self::setByUid($model['globalSet']['uid']) : null;
         if ($set !== null) {
-            Craft::$app->getGlobals()->deleteSet($set);
+            if (!$this->deleteGlobalSet($set)) {
+                return $refused("the global set {$set->handle}");
+            }
             ($this->log)("deleted the global set {$set->handle}");
         }
         $entryType = isset($model['entryType']) ? $entries->getEntryTypeByUid($model['entryType']['uid']) : null;
@@ -550,6 +552,21 @@ final class ContentModelApplier
         ($this->log)("saved the entry type {$spec['handle']}");
 
         return $entryType;
+    }
+
+    // Pre:  $set is an installed GlobalSet
+    // Post: deletes $set via Craft's Globals service; returns false when a double returns false or Craft throws (Craft 5
+    //       declares deleteSet(): void and throws on Project Config refusal)
+    private function deleteGlobalSet(GlobalSet $set): bool
+    {
+        try {
+            /** @var callable $delete */
+            $delete = [Craft::$app->getGlobals(), 'deleteSet'];
+
+            return $delete($set) !== false;
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     // Pre:  none
