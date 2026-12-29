@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { applyDraft } from '../liveFrame';
+import { fontVariantsVersion } from '../css';
 import { createCamera, type Camera } from '../motionCamera';
 import { motionColourUses } from '../motionSystem';
 import { mockDocument, pageCss, paletteCss, sampleTexts, systemCss } from '../motionMock';
@@ -109,7 +110,7 @@ function replay(): void {
   camera.value?.play(props.locked ? 'overview' : props.focus);
 }
 
-watch(() => [brand.draft, brand.pendingFiles, texts.value], update, { deep: true });
+watch(() => [brand.draft, brand.pendingFiles, texts.value, fontVariantsVersion.value], update, { deep: true });
 watch(
   () => [props.focus, props.locked],
   () => camera.value?.aim(shown(), false),
