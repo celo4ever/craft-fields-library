@@ -1,4 +1,4 @@
-import { bindOnce, closestTo, docOf, docState, holds, queryAll } from './dom.js';
+import { bindOnce, closestTo, docOf, docState, holds, queryAll, reducedMotion, setPaused } from './dom.js';
 
 const ROOT = '[data-fl-marquee]';
 const CONTROL = '[data-fl-marquee-control]';
@@ -65,7 +65,7 @@ export function bindMarquees(doc) {
       if (control === null) {
         return;
       }
-      press(control, control.getAttribute('aria-pressed') !== 'true');
+      setPaused(control, control.getAttribute('aria-pressed') !== 'true');
       const marquee = control.closest(ROOT);
       if (marquee !== null) {
         update(marquee);
@@ -84,14 +84,14 @@ export function bindMarquees(doc) {
  */
 export function initMarquees(root) {
   const doc = docOf(root);
-  const reduce = reducesMotion(doc);
+  const reduce = reducedMotion(doc);
   const { started } = heldState(doc);
   for (const marquee of queryAll(root, ROOT)) {
     const control = /** @type {HTMLElement | null} */ (marquee.querySelector(CONTROL));
     if (control !== null && control.hidden) {
       control.hidden = false;
       if (reduce) {
-        press(control, true);
+        setPaused(control, true);
       }
     }
     for (const track of queryAll(marquee, TRACK)) {
@@ -114,7 +114,7 @@ export function initMarquees(root) {
 function hideCopies(track) {
   const items = [...track.children];
   const half = items.length / 2;
-  if (half >= 1 && Number.isInteger(half) && items.slice(0, half).every((item, i) => item.isEqualNode(items[i + half]))) {
+  if (half >= 1 && half % 1 === 0 && items.slice(0, half).every((item, i) => item.isEqualNode(items[i + half]))) {
     for (const copy of items.slice(half)) {
       copy.setAttribute('aria-hidden', 'true');
     }
@@ -137,29 +137,6 @@ function heldState(doc) {
 }
 
 /**
- * @pre none.
- * @post Returns whether doc's reader asks for reduced motion.
- * @param {Document} doc
- * @returns {boolean}
- */
-function reducesMotion(doc) {
-  return doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-}
-
-/**
- * @pre control is a marquee's pause control.
- * @post Its aria-pressed is value, and it carries data-fl-paused while pressed: the mark a preset's Paused looks style
- *       (its icons' Inside a paused control).
- * @param {Element} control
- * @param {boolean} value
- * @returns {void}
- */
-function press(control, value) {
-  control.setAttribute('aria-pressed', String(value));
-  control.toggleAttribute('data-fl-paused', value);
-}
-
-/**
  * @pre marquee is a [data-fl-marquee] element.
  * @post Its data-fl-marquee is 'playing' once the runtime started it, unless the reader pressed its pause control, a
  *       mouse is over it, focus is inside it on anything but that control, or, with the control left out, the reader
@@ -173,7 +150,7 @@ function update(marquee) {
   const control = marquee.querySelector(CONTROL);
   const doc = docOf(marquee);
   const held = heldState(doc);
-  const stopped = control === null ? reducesMotion(doc) : control.getAttribute('aria-pressed') === 'true';
+  const stopped = control === null ? reducedMotion(doc) : control.getAttribute('aria-pressed') === 'true';
   const moves = held.started.has(marquee) && !stopped && !held.pointer.has(marquee) && !held.focus.has(marquee);
   marquee.setAttribute('data-fl-marquee', moves ? 'playing' : 'paused');
 }

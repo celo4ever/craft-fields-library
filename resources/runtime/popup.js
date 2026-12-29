@@ -2,7 +2,7 @@
 // link to its id, by the page's address, or by the trigger its preset names, as often as its preset allows. While open,
 // the dialog and its panel carry data-fl-open, which their Closed and Appearing looks read. A pinned popup (the editor's
 // preview) is left alone. It writes nothing else but its storage key, fl-popup:<id>.
-import { bindOnce, closestTo, docOf, docState, queryAll } from './dom.js';
+import { bindOnce, closestTo, docOf, docState, elementOf, queryAll } from './dom.js';
 import { fragmentTarget } from './scroll.js';
 
 const POPUP = 'dialog[data-fl-popup]';
@@ -18,8 +18,7 @@ const FALLBACK = { delay: 5, depth: 50, days: 7 };
  * @property {WeakSet<HTMLDialogElement>} tracked The popups set up, each once.
  * @property {Set<HTMLDialogElement>} atDepth The popups waiting for their scroll depth.
  * @property {Set<HTMLDialogElement>} onExit The popups waiting for the pointer to leave the page.
- * @property {Map<HTMLDialogElement, number>} timers Pending delay timers keyed by popup, cancelled if disconnected.
- * @property {Map<HTMLDialogElement, () => void>} onLoad Pending load listeners for scroll-depth popups, removed if disconnected.
+ * @property {Map<HTMLDialogElement, ReturnType<typeof setTimeout>>} timers Pending delay timer IDs keyed by popup.
  * @property {WeakMap<HTMLDialogElement, Element | null>} openers What had focus when each popup opened.
  * @property {EventTarget | null} down Where the last pointer press began, so a press inside a panel released on its
  *           layer (a text selection) does not close it.
@@ -37,42 +36,29 @@ function stateOf(doc) {
     atDepth: new Set(),
     onExit: new Set(),
     timers: new Map(),
-    onLoad: new Map(),
     openers: new WeakMap(),
     down: null,
   }));
 }
 
 /**
- * @pre doc is a document; state is its popup state.
- * @post Any disconnected popup is removed from atDepth and onExit, and any pending delay timer or load listener for it
- *       is cancelled and cleared.
- * @param {Document} doc
+ * @pre state is a document's popup state.
+ * @post Any disconnected popup is removed from atDepth and onExit, and any pending delay timer is cancelled.
  * @param {PopupState} state
  * @returns {void}
  */
-function prune(doc, state) {
-  const win = doc.defaultView;
-  for (const dialog of [...state.atDepth]) {
-    if (!dialog.isConnected) {
-      state.atDepth.delete(dialog);
+function prune(state) {
+  for (const set of [state.atDepth, state.onExit]) {
+    for (const dialog of set) {
+      if (!dialog.isConnected) {
+        set.delete(dialog);
+      }
     }
   }
-  for (const dialog of [...state.onExit]) {
+  for (const [dialog, timer] of state.timers) {
     if (!dialog.isConnected) {
-      state.onExit.delete(dialog);
-    }
-  }
-  for (const [dialog, timer] of [...state.timers]) {
-    if (!dialog.isConnected) {
-      win?.clearTimeout(timer);
       state.timers.delete(dialog);
-    }
-  }
-  for (const [dialog, listener] of [...state.onLoad]) {
-    if (!dialog.isConnected) {
-      win?.removeEventListener('load', listener);
-      state.onLoad.delete(dialog);
+      clearTimeout(timer);
     }
   }
 }
@@ -84,7 +70,7 @@ function prune(doc, state) {
  * @returns {HTMLDialogElement | null}
  */
 function driven(el) {
-  return el !== null && el.matches(POPUP) && !el.hasAttribute('data-fl-pinned') ? /** @type {HTMLDialogElement} */ (el) : null;
+  return el?.matches(POPUP) && !el.hasAttribute('data-fl-pinned') ? /** @type {HTMLDialogElement} */ (el) : null;
 }
 
 /**
@@ -96,11 +82,7 @@ function driven(el) {
  */
 function mark(dialog, open) {
   for (const el of [dialog, ...dialog.children]) {
-    if (open) {
-      el.setAttribute(OPEN, '');
-    } else {
-      el.removeAttribute(OPEN);
-    }
+    el.toggleAttribute(OPEN, open);
   }
 }
 
@@ -117,11 +99,8 @@ function mark(dialog, open) {
  * @returns {boolean}
  */
 function open(doc, dialog, opener = null) {
-  if (dialog.open) {
-    return true;
-  }
-  if (!dialog.isConnected) {
-    return false;
+  if (dialog.open || !dialog.isConnected) {
+    return dialog.open;
   }
   opener ??= doc.activeElement;
   for (const other of queryAll(doc, `${POPUP}[open]`)) {
@@ -244,8 +223,18 @@ function trigger(doc, dialog) {
  * @returns {boolean}
  */
 function previewing(doc) {
-  const search = doc.defaultView?.location.search ?? '';
-  return /[?&]x-craft-(live-)?preview=/.test(search);
+  return /[?&]x-craft-(live-)?preview=/.test(doc.defaultView?.location.search ?? '');
+}
+
+/**
+ * @pre win is doc's window.
+ * @post Returns how many px doc can scroll beyond win's height.
+ * @param {Document} doc
+ * @param {Window} win
+ * @returns {number}
+ */
+function roomOf(doc, win) {
+  return doc.documentElement.scrollHeight - win.innerHeight;
 }
 
 /**
@@ -277,29 +266,25 @@ export function bindPopups(doc) {
     doc.addEventListener('pointerdown', (event) => {
       state.down = event.target;
     }, true);
-    doc.addEventListener('pointercancel', () => {
-      state.down = null;
-    }, true);
     doc.addEventListener('click', (event) => {
-      prune(doc, state);
       const down = state.down;
       state.down = null;
       const link = closestTo(event.target, 'a[href^="#"]');
       const named = link === null ? null : fragmentTarget(doc, link.getAttribute('href') ?? '');
       const target = driven(named);
-      if (link !== null && target !== null) {
+      if (target !== null) {
         event.preventDefault();
         open(doc, target, link);
         return;
       }
       // A link from an open popup to the page closes it, before the page's smooth scroll runs.
-      const holder = link === null || named === null ? null : driven(link.closest(POPUP));
+      const holder = named === null ? null : driven(link?.closest(POPUP) ?? null);
       if (holder !== null && holder.open && !holder.contains(named)) {
         close(holder);
         return;
       }
       const button = closestTo(event.target, CLOSE);
-      const dialog = driven(button?.closest(POPUP) ?? null) ?? driven(event.target instanceof Element ? event.target : null);
+      const dialog = driven(button?.closest(POPUP) ?? elementOf(event.target));
       if (dialog !== null && (button !== null || (event.target === dialog && down === dialog))) {
         close(dialog);
       }
@@ -311,32 +296,37 @@ export function bindPopups(doc) {
       }
     });
     let queued = false;
-    win?.addEventListener('scroll', () => {
-      prune(doc, state);
-      if (queued || state.atDepth.size === 0) {
+    /**
+     * @param {Window} view
+     * @param {boolean} onlyShort
+     */
+    const checkDepth = (view, onlyShort) => {
+      const room = roomOf(doc, view);
+      if (onlyShort && room > 0) {
         return;
       }
-      queued = true;
-      win.requestAnimationFrame(() => {
-        queued = false;
-        const room = doc.documentElement.scrollHeight - win.innerHeight;
-        const depth = room > 0 ? (win.scrollY / room) * 100 : 100;
-        for (const dialog of [...state.atDepth]) {
-          if (!dialog.isConnected) {
-            state.atDepth.delete(dialog);
-            continue;
-          }
-          if (depth >= count(dialog.getAttribute('data-fl-popup-depth'), FALLBACK.depth)) {
-            state.atDepth.delete(dialog);
-            trigger(doc, dialog);
-          }
+      const depth = room > 0 ? (view.scrollY / room) * 100 : 100;
+      for (const dialog of state.atDepth) {
+        if (!dialog.isConnected || depth >= count(dialog.getAttribute('data-fl-popup-depth'), FALLBACK.depth)) {
+          state.atDepth.delete(dialog);
+          trigger(doc, dialog);
         }
-      });
+      }
+    };
+    win?.addEventListener('scroll', () => {
+      prune(state);
+      if (!queued && state.atDepth.size > 0) {
+        queued = true;
+        win.requestAnimationFrame(() => {
+          queued = false;
+          checkDepth(win, false);
+        });
+      }
     }, { passive: true });
+    win?.addEventListener('load', () => checkDepth(win, true));
     doc.addEventListener('mouseout', (event) => {
       if (event.relatedTarget === null && event.clientY <= 0) {
-        prune(doc, state);
-        for (const dialog of [...state.onExit]) {
+        for (const dialog of state.onExit) {
           state.onExit.delete(dialog);
           trigger(doc, dialog);
         }
@@ -373,31 +363,15 @@ function bindPopup(doc, dialog) {
   const opens = dialog.getAttribute('data-fl-popup-opens');
   const win = doc.defaultView;
   if (opens === 'delay') {
-    if (win !== null) {
-      const timer = win.setTimeout(() => {
-        state.timers.delete(dialog);
-        if (dialog.isConnected) {
-          trigger(doc, dialog);
-        }
-      }, count(dialog.getAttribute('data-fl-popup-delay'), FALLBACK.delay) * 1000);
-      state.timers.set(dialog, timer);
-    }
+    state.timers.set(dialog, setTimeout(() => {
+      state.timers.delete(dialog);
+      trigger(doc, dialog);
+    }, count(dialog.getAttribute('data-fl-popup-delay'), FALLBACK.delay) * 1000));
   } else if (opens === 'scroll') {
-    state.atDepth.add(dialog);
-    // A page too short to scroll shows all of itself already, so its depth is reached once it has loaded.
-    const short = () => {
-      state.onLoad.delete(dialog);
-      const view = doc.defaultView;
-      if (view !== null && dialog.isConnected && state.atDepth.has(dialog) && doc.documentElement.scrollHeight - view.innerHeight <= 0) {
-        state.atDepth.delete(dialog);
-        trigger(doc, dialog);
-      }
-    };
-    if (doc.readyState === 'complete') {
-      short();
-    } else if (win !== null) {
-      state.onLoad.set(dialog, short);
-      win.addEventListener('load', short, { once: true });
+    if (doc.readyState === 'complete' && win !== null && roomOf(doc, win) <= 0) {
+      trigger(doc, dialog);
+    } else {
+      state.atDepth.add(dialog);
     }
   } else if (opens === 'exit') {
     state.onExit.add(dialog);
@@ -414,7 +388,7 @@ function bindPopup(doc, dialog) {
 export function initPopups(root) {
   const doc = docOf(root);
   const state = stateOf(doc);
-  prune(doc, state);
+  prune(state);
   for (const el of queryAll(root, POPUP)) {
     const dialog = driven(el);
     if (dialog !== null && !state.tracked.has(dialog)) {

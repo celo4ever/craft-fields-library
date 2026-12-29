@@ -1,4 +1,4 @@
-import { bindOnce, closestTo, docOf, docState, queryAll } from './dom.js';
+import { bindOnce, closestTo, docOf, docState, queryAll, reducedMotion, setPaused } from './dom.js';
 
 const PLAY = '[data-fl-video-play]';
 const PAUSE = '[data-fl-video-pause]';
@@ -97,7 +97,7 @@ function stateOf(doc) {
  * @returns {Element[]}
  */
 function controlsOf(doc, id) {
-  return id === '' ? [] : Array.from(doc.querySelectorAll('[aria-controls]')).filter((element) => element.getAttribute('aria-controls') === id);
+  return id === '' ? [] : queryAll(doc, '[aria-controls]').filter((element) => element.getAttribute('aria-controls') === id);
 }
 
 /**
@@ -116,18 +116,21 @@ function controlsOf(doc, id) {
  */
 export function initVideos(root) {
   const doc = docOf(root);
-  const reduce = doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const reduce = reducedMotion(doc);
   for (const video of queryAll(root, '[data-fl-video]')) {
+    const kind = video.getAttribute('data-fl-video');
     const controls = controlsOf(doc, video.id);
-    if (video.getAttribute('data-fl-video') === 'embed') {
+    if (kind === 'embed') {
       if (video.querySelector('iframe') === null) {
-        for (const control of controls.filter((control) => control.matches(PLAY))) {
-          /** @type {HTMLElement} */ (control).hidden = false;
+        for (const control of controls) {
+          if (control.matches(PLAY)) {
+            /** @type {HTMLElement} */ (control).hidden = false;
+          }
         }
       }
       continue;
     }
-    if (video.getAttribute('data-fl-video') === 'player') {
+    if (kind === 'player') {
       if (controls.some((control) => control.matches(PLAY) && !(/** @type {HTMLElement} */ (control)).hidden)) {
         video.removeAttribute('controls');
         if (!video.hasAttribute('tabindex')) {
@@ -136,15 +139,7 @@ export function initVideos(root) {
         }
       }
       if (video.hasAttribute(SOURCES) || video.hasAttribute('data-fl-video-poster')) {
-        const state = stateOf(doc);
-        if (!state.seen.has(video)) {
-          state.seen.add(video);
-          if (state.observer !== null) {
-            state.observer.observe(video);
-          } else {
-            ready(doc, /** @type {HTMLVideoElement} */ (video));
-          }
-        }
+        watchVideo(doc, video, () => ready(doc, /** @type {HTMLVideoElement} */ (video)));
       }
       continue;
     }
@@ -152,19 +147,31 @@ export function initVideos(root) {
     for (const pause of pauses) {
       /** @type {HTMLElement} */ (pause).hidden = false;
     }
-    const state = stateOf(doc);
-    if (state.seen.has(video)) {
-      continue;
-    }
-    state.seen.add(video);
-    if (reduce) {
+    if (reduce && !stateOf(doc).seen.has(video)) {
       pressed(pauses, true);
     }
-    if (state.observer !== null) {
-      state.observer.observe(video);
-    } else {
-      near(doc, /** @type {HTMLVideoElement} */ (video), true);
-    }
+    watchVideo(doc, video, () => near(doc, /** @type {HTMLVideoElement} */ (video), true));
+  }
+}
+
+/**
+ * @pre video is a loop or player of doc.
+ * @post Watches video once via doc's observer, or runs fallback immediately without one.
+ * @param {Document} doc
+ * @param {Element} video
+ * @param {() => void} fallback
+ * @returns {void}
+ */
+function watchVideo(doc, video, fallback) {
+  const state = stateOf(doc);
+  if (state.seen.has(video)) {
+    return;
+  }
+  state.seen.add(video);
+  if (state.observer !== null) {
+    state.observer.observe(video);
+  } else {
+    fallback();
   }
 }
 
@@ -196,7 +203,7 @@ function near(doc, video, isNear) {
     if (video.hasAttribute(SOURCES)) {
       void pickSource(doc, video).then((src) => setSource(video, src));
     } else {
-      video.setAttribute('src', video.getAttribute('data-fl-video-src') ?? '');
+      setSource(video, video.getAttribute('data-fl-video-src'));
     }
   }
 }
@@ -310,7 +317,7 @@ async function choose(doc, video) {
   const need = needed(doc, video, sources[0].width / sources[0].height);
   const narrowest = (/** @type {RegExp} */ codec) => {
     const of = sources.filter((source) => codec.test(source.type)).sort((a, b) => a.width - b.width);
-    return of.find((source) => source.width >= need) ?? of[of.length - 1] ?? null;
+    return of.find((source) => source.width >= need) ?? of.at(-1) ?? null;
   };
   const av1 = narrowest(AV1);
   const h264 = narrowest(H264);
@@ -376,7 +383,7 @@ function needed(doc, video, ratio) {
   const win = doc.defaultView;
   const rect = video.getBoundingClientRect();
   const cover = win?.getComputedStyle(video).objectFit === 'cover';
-  const drawn = !cover ? rect.width : (ratio > 0 ? Math.max(rect.width, rect.height * ratio) : Number.POSITIVE_INFINITY);
+  const drawn = !cover ? rect.width : (ratio > 0 ? Math.max(rect.width, rect.height * ratio) : Infinity);
   return drawn * Math.min(win?.devicePixelRatio || 1, MAX_DENSITY);
 }
 
@@ -402,11 +409,11 @@ function setPoster(doc, video, still) {
   }
   const candidates = list.split(/,\s+/).map((entry) => {
     const [url, size = ''] = entry.trim().split(/\s+/);
-    return { url, width: size.endsWith('w') ? Number.parseInt(size, 10) : Number.POSITIVE_INFINITY };
+    return { url, width: size.endsWith('w') ? Number.parseInt(size, 10) : Infinity };
   }).sort((a, b) => a.width - b.width);
   const win = doc.defaultView;
   const need = needed(doc, video, Number.parseFloat(video.getAttribute('data-fl-video-ratio') ?? ''));
-  const chosen = candidates.find((candidate) => candidate.width >= need) ?? candidates[candidates.length - 1];
+  const chosen = candidates.find((candidate) => candidate.width >= need) ?? candidates.at(-1);
   if (current === null) {
     video.setAttribute('poster', chosen.url);
     return;
@@ -437,7 +444,7 @@ function startPlayer(doc, control) {
   }
   /** @type {HTMLElement} */ (control).hidden = true;
   if (slot.hasAttribute('data-fl-video-layer') && slot.parentElement !== null) {
-    for (const child of Array.from(slot.parentElement.children)) {
+    for (const child of slot.parentElement.children) {
       if (child !== slot) {
         /** @type {HTMLElement} */ (child).hidden = true;
       }
@@ -520,7 +527,7 @@ function togglePause(doc, control) {
 function slotOf(doc, control) {
   const id = control.getAttribute('aria-controls');
   const slot = id ? doc.getElementById(id) : null;
-  return slot !== null && slot.hasAttribute('data-fl-video') ? slot : null;
+  return slot?.hasAttribute('data-fl-video') ? slot : null;
 }
 
 /**
@@ -546,7 +553,6 @@ function videoOf(doc, control) {
  */
 function pressed(controls, value) {
   for (const control of controls) {
-    control.setAttribute('aria-pressed', String(value));
-    control.toggleAttribute('data-fl-paused', value);
+    setPaused(control, value);
   }
 }

@@ -2,7 +2,7 @@
 // data-fl-countdown-end, an ISO time, writing each [data-fl-countdown-unit] number every second, and marks itself
 // data-fl-ended at zero, which its Ended look and its children's Inside an ended countdown look style. Its pause control
 // ([data-fl-countdown-control], WCAG 2.2.2) stops and resumes it. It writes nothing else.
-import { bindOnce, closestTo, docOf, docState, isRendered, queryAll } from './dom.js';
+import { bindOnce, closestTo, docOf, docState, isRendered, queryAll, setPaused } from './dom.js';
 
 const ROOT = '[data-fl-countdown]';
 const END = 'data-fl-countdown-end';
@@ -43,8 +43,7 @@ export function bindCountdowns(doc) {
         return;
       }
       const pressed = control.getAttribute('aria-pressed') !== 'true';
-      control.setAttribute('aria-pressed', String(pressed));
-      control.toggleAttribute('data-fl-paused', pressed);
+      setPaused(control, pressed);
       if (pressed) {
         stop(clock);
       } else {
@@ -100,11 +99,12 @@ function tick(doc, block, clock) {
   const ms = clock.end - Date.now();
   const left = Math.max(0, Math.floor(ms / 1000));
   const days = block.querySelector(`[${UNIT}="days"]`);
+  const pad = (/** @type {number} */ n) => String(n).padStart(2, '0');
   const parts = {
     days: String(Math.floor(left / 86400)),
-    hours: String(days !== null && isRendered(days) ? Math.floor((left % 86400) / 3600) : Math.floor(left / 3600)).padStart(2, '0'),
-    minutes: String(Math.floor((left % 3600) / 60)).padStart(2, '0'),
-    seconds: String(left % 60).padStart(2, '0'),
+    hours: pad(days !== null && isRendered(days) ? Math.floor((left % 86400) / 3600) : Math.floor(left / 3600)),
+    minutes: pad(Math.floor((left % 3600) / 60)),
+    seconds: pad(left % 60),
   };
   for (const unit of queryAll(block, `[${UNIT}]`)) {
     const value = parts[/** @type {keyof typeof parts} */ (unit.getAttribute(UNIT))];

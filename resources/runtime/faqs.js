@@ -1,4 +1,4 @@
-import { bindOnce, closestTo, docOf, queryAll } from './dom.js';
+import { bindOnce, closestTo } from './dom.js';
 
 const TOGGLE = '[data-fl-faq-toggle]';
 /** The mark of an open answer panel (HOOKS.md §2). */
@@ -19,25 +19,6 @@ export function bindFaqs(doc) {
       }
     });
   });
-}
-
-/**
- * @pre root is a Document, or an Element or DocumentFragment owned by one.
- * @post Every FAQ panel under root whose toggle is closed carries inert so closed content is unreachable by focus, and
- *       any open panel has inert removed.
- * @param {import('./dom.js').Root} root
- * @returns {void}
- */
-export function initFaqs(root) {
-  const doc = docOf(root);
-  for (const button of queryAll(root, TOGGLE)) {
-    const id = button.getAttribute('aria-controls');
-    const panel = id ? doc.getElementById(id) : null;
-    if (panel !== null) {
-      const open = button.getAttribute('aria-expanded') === 'true';
-      panel.toggleAttribute('inert', !open);
-    }
-  }
 }
 
 /**

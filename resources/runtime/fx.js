@@ -61,7 +61,7 @@ function buildLayers(el) {
   if (hasLayers(el)) {
     return;
   }
-  const content = Array.from(el.childNodes).filter(
+  const content = [...el.childNodes].filter(
     (node) => !(node.nodeType === 1 && /** @type {Element} */ (node).classList.contains('fl-tag')),
   );
   if (content.length === 0) {
@@ -75,7 +75,6 @@ function buildLayers(el) {
   el.appendChild(out);
 
   const inner = /** @type {HTMLElement} */ (out.cloneNode(true));
-  inner.removeAttribute('id');
   for (const dup of inner.querySelectorAll('[id]')) {
     dup.removeAttribute('id');
   }

@@ -38,32 +38,29 @@ function stateOf(doc) {
 export function bindSticky(doc) {
   bindOnce(doc, 'sticky', () => {
     const win = doc.defaultView;
+    if (win === null) {
+      return;
+    }
     const again = () => {
       for (const el of [...stateOf(doc).observers.keys()]) {
         watch(doc, el);
       }
     };
     let queued = false;
-    const onResize = () => {
-      if (queued || win === null) {
-        return;
+    win.addEventListener('resize', () => {
+      if (!queued) {
+        queued = true;
+        win.requestAnimationFrame(() => {
+          queued = false;
+          again();
+        });
       }
-      queued = true;
-      win.requestAnimationFrame(() => {
-        queued = false;
-        again();
-      });
-    };
-    win?.addEventListener('resize', onResize, { passive: true });
-    win?.addEventListener(
-      'scroll',
-      () => {
-        for (const el of stateOf(doc).cut.keys()) {
-          mark(doc, el);
-        }
-      },
-      { passive: true },
-    );
+    }, { passive: true });
+    win.addEventListener('scroll', () => {
+      for (const el of stateOf(doc).cut.keys()) {
+        mark(doc, el);
+      }
+    }, { passive: true });
     doc.addEventListener(HEADER_OFFSET_EVENT, again);
   });
 }
@@ -132,7 +129,7 @@ function watch(doc, el) {
   const cut = `${-(Math.ceil(edge === 'top' ? top : bottom) + 1)}px`;
   const observer = new Observer(
     (entries) => {
-      const entry = entries[entries.length - 1];
+      const entry = entries.at(-1);
       if (entry === undefined) {
         return;
       }

@@ -54,7 +54,7 @@ export function initInlineSubmits(root) {
       continue;
     }
     const button = hook.querySelector(BUTTON);
-    const watched = [...[...row.children].filter((child) => child !== hook), ...(button === null ? [] : [button])];
+    const watched = [...row.children].filter((child) => child !== hook).concat(button ?? []);
     state.rows.set(row, { hook, watched });
     watched.forEach((el) => state.observer.observe(el));
     place(row, hook);
@@ -90,13 +90,13 @@ function schedule(state, view) {
  * @returns {void}
  */
 function placeAll(state) {
-  for (const [row, { hook, watched }] of [...state.rows]) {
+  for (const [row, { hook, watched }] of state.rows) {
     if (!row.isConnected) {
       state.rows.delete(row);
       watched.forEach((el) => state.observer.unobserve(el));
-      continue;
+    } else {
+      place(row, hook);
     }
-    place(row, hook);
   }
 }
 

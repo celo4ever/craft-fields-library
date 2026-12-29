@@ -22,14 +22,33 @@ export function bindSmoothScroll(doc) {
       const anchor = event.defaultPrevented ? null : closestTo(event.target, 'a[href]');
       const fragment = anchor === null || opensElsewhere(event, anchor) ? null : pageFragment(doc, anchor);
       const target = fragment === null ? null : fragmentTarget(doc, fragment);
-      if (fragment === null || target === null) {
+      if (target === null) {
         return;
       }
       event.preventDefault();
       travel(doc, () => topOf(doc, target), (behavior) => target.scrollIntoView({ behavior, block: 'start' }));
-      arrive(doc, target, fragment, event.detail > 0);
+      arrive(doc, target, /** @type {string} */ (fragment), event.detail > 0);
     });
   });
+}
+
+/**
+ * @pre none.
+ * @post Returns href parsed relative to doc.baseURI when its origin and pathname (and search if matchSearch) match
+ *       doc.URL, else null. Never throws.
+ * @param {Document} doc
+ * @param {string} href
+ * @param {boolean} [matchSearch]
+ * @returns {URL | null}
+ */
+export function samePageUrl(doc, href, matchSearch = false) {
+  try {
+    const link = new URL(href, doc.baseURI);
+    const page = new URL(doc.URL);
+    return link.origin === page.origin && link.pathname === page.pathname && (!matchSearch || link.search === page.search) ? link : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -47,16 +66,8 @@ export function pageFragment(doc, anchor) {
   if (href.startsWith('#')) {
     return href;
   }
-  let link;
-  let page;
-  try {
-    link = new URL(href, doc.baseURI);
-    page = new URL(doc.URL);
-  } catch {
-    return null;
-  }
-  const same = link.origin === page.origin && link.pathname === page.pathname && link.search === page.search;
-  return same && link.hash !== '' ? link.hash : null;
+  const hash = samePageUrl(doc, href, true)?.hash ?? '';
+  return hash === '' ? null : hash;
 }
 
 /**

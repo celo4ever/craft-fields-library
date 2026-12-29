@@ -53,9 +53,7 @@ export function initPricing(root) {
  */
 export function shownPeriod(block) {
   const buttons = own(block, PERIOD);
-  const pressed = buttons.find((button) => button.getAttribute('aria-pressed') === 'true') ?? buttons[0];
-
-  return pressed?.getAttribute('data-fl-pricing-period') ?? null;
+  return (buttons.find((button) => button.getAttribute('aria-pressed') === 'true') ?? buttons[0])?.getAttribute('data-fl-pricing-period') ?? null;
 }
 
 /**

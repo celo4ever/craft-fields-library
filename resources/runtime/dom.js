@@ -14,10 +14,7 @@ const STATE_KEY = Symbol.for('fields-library.runtime.state');
  * @returns {Document}
  */
 export function docOf(root) {
-  if (root.nodeType === 9) {
-    return /** @type {Document} */ (root);
-  }
-  return /** @type {Document} */ (root.ownerDocument);
+  return /** @type {Document} */ (root.nodeType === 9 ? root : root.ownerDocument);
 }
 
 /**
@@ -31,11 +28,7 @@ export function docOf(root) {
  */
 export function docState(doc, name, create) {
   const holder = /** @type {Record<symbol, Map<string, unknown> | undefined>} */ (/** @type {unknown} */ (doc));
-  let all = holder[STATE_KEY];
-  if (all === undefined) {
-    all = new Map();
-    holder[STATE_KEY] = all;
-  }
+  const all = holder[STATE_KEY] ??= new Map();
   if (!all.has(name)) {
     all.set(name, create());
   }
@@ -97,8 +90,7 @@ export function elementOf(target) {
  * @returns {Element | null}
  */
 export function closestTo(target, selector) {
-  const el = elementOf(target);
-  return el === null ? null : el.closest(selector);
+  return elementOf(target)?.closest(selector) ?? null;
 }
 
 /**
@@ -109,8 +101,7 @@ export function closestTo(target, selector) {
  * @returns {boolean}
  */
 export function holds(container, related) {
-  const el = elementOf(related);
-  return el !== null && container.contains(el);
+  return container.contains(elementOf(related));
 }
 
 /**
@@ -120,7 +111,7 @@ export function holds(container, related) {
  * @returns {string[]}
  */
 export function tokens(value) {
-  return (value ?? '').split(/\s+/).filter((token) => token !== '');
+  return (value ?? '').split(/\s+/).filter(Boolean);
 }
 
 /**
@@ -131,7 +122,7 @@ export function tokens(value) {
  * @returns {boolean}
  */
 export function isRendered(el) {
-  return typeof el.checkVisibility !== 'function' || el.checkVisibility();
+  return el.checkVisibility?.() !== false;
 }
 
 /**
@@ -152,4 +143,16 @@ export function inlineStyle(el) {
  */
 export function reducedMotion(doc) {
   return doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+}
+
+/**
+ * @pre control is a pause control element.
+ * @post Sets control's aria-pressed to String(paused) and toggles data-fl-paused to paused.
+ * @param {Element} control
+ * @param {boolean} paused
+ * @returns {void}
+ */
+export function setPaused(control, paused) {
+  control.setAttribute('aria-pressed', String(paused));
+  control.toggleAttribute('data-fl-paused', paused);
 }

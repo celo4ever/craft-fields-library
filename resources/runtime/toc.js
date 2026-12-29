@@ -32,14 +32,13 @@ export function bindToc(doc) {
   bindOnce(doc, 'toc', () => {
     const win = doc.defaultView;
     let queued = false;
-    const update = () => {
-      queued = false;
-      markAll(doc);
-    };
     const schedule = () => {
       if (!queued && win !== null) {
         queued = true;
-        win.requestAnimationFrame(update);
+        win.requestAnimationFrame(() => {
+          queued = false;
+          markAll(doc);
+        });
       }
     };
     win?.addEventListener('scroll', schedule, { passive: true });
@@ -109,7 +108,7 @@ function markAll(doc) {
 function line(doc, toc) {
   const holder = toc.closest('[data-fl-sticky]');
   const sticks = holder !== null && doc.defaultView?.getComputedStyle(holder).position === 'sticky';
-  return headerLine(doc) + (sticks && holder !== null ? holder.getBoundingClientRect().height : 0);
+  return headerLine(doc) + (sticks ? holder.getBoundingClientRect().height : 0);
 }
 
 /**

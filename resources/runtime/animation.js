@@ -1,4 +1,4 @@
-import { bindOnce, closestTo, docOf, docState, elementOf, holds, queryAll } from './dom.js';
+import { bindOnce, closestTo, docOf, docState, elementOf, holds, queryAll, reducedMotion, setPaused } from './dom.js';
 
 const HOST = '[data-fl-animation]';
 const CONTROL = '[data-fl-animation-control]';
@@ -16,11 +16,11 @@ export function bindAnimations(doc) {
   bindOnce(doc, 'animations', () => {
     doc.addEventListener('click', (event) => {
       const control = closestTo(event.target, CONTROL);
-      const host = control === null ? null : hostOf(control);
+      const host = control?.parentElement?.querySelector(`:scope > ${HOST}`) ?? null;
       if (control === null || host === null) {
         return;
       }
-      press(control, control.getAttribute('aria-pressed') !== 'true');
+      setPaused(control, control.getAttribute('aria-pressed') !== 'true');
       update(host, control);
     });
     for (const [type, entering] of /** @type {const} */ ([['pointerover', true], ['pointerout', false], ['focusin', true], ['focusout', false]])) {
@@ -76,7 +76,7 @@ function engage(doc, by, event, entering) {
  */
 export function initAnimations(root) {
   const doc = docOf(root);
-  const reduce = doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const reduce = reducedMotion(doc);
   const hover = hovers(doc);
   for (const host of queryAll(root, HOST)) {
     attach(host);
@@ -88,7 +88,7 @@ export function initAnimations(root) {
     if (control !== null && control.hidden) {
       control.hidden = false;
       if (reduce) {
-        press(control, true);
+        setPaused(control, true);
       }
     }
     update(host, control, reduce);
@@ -107,33 +107,10 @@ function attach(host) {
     return;
   }
   const template = host.querySelector(':scope > template[shadowrootmode]');
-  if (template instanceof HTMLTemplateElement) {
-    host.attachShadow({ mode: 'open' }).append(template.content.cloneNode(true));
+  if (template !== null && 'content' in template) {
+    host.attachShadow({ mode: 'open' }).append(/** @type {HTMLTemplateElement} */ (template).content.cloneNode(true));
     template.remove();
   }
-}
-
-/**
- * @pre control is an animation's pause control.
- * @post Returns the capsule it pauses: the [data-fl-animation] beside it in the slot's box; null when there is none.
- * @param {Element} control
- * @returns {Element | null}
- */
-function hostOf(control) {
-  return control.parentElement?.querySelector(`:scope > ${HOST}`) ?? null;
-}
-
-/**
- * @pre control is an animation's pause control.
- * @post Its aria-pressed is value, and it carries data-fl-paused while pressed: the mark a preset's Paused looks style
- *       (its icons' Inside a paused control).
- * @param {Element} control
- * @param {boolean} value
- * @returns {void}
- */
-function press(control, value) {
-  control.setAttribute('aria-pressed', String(value));
-  control.toggleAttribute('data-fl-paused', value);
 }
 
 /**
@@ -159,10 +136,7 @@ function update(host, control, reduce = false) {
  * @returns {boolean}
  */
 function hovers(doc) {
-  const media = doc.defaultView?.matchMedia;
-  return media !== undefined
-    && media.call(doc.defaultView, '(hover: hover)').matches
-    && !media.call(doc.defaultView, '(prefers-reduced-motion: reduce)').matches;
+  return doc.defaultView?.matchMedia?.('(hover: hover)').matches === true && !reducedMotion(doc);
 }
 
 /**

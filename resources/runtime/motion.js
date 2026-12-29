@@ -78,10 +78,7 @@ function stateOf(doc) {
  * @returns {void}
  */
 function rewind(el) {
-  if (typeof el.getAnimations !== 'function') {
-    return;
-  }
-  for (const animation of el.getAnimations({ subtree: true })) {
+  for (const animation of el.getAnimations?.({ subtree: true }) ?? []) {
     animation.currentTime = 0;
   }
 }

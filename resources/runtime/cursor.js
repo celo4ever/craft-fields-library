@@ -7,7 +7,7 @@
 // with and the stylesheet follows the pointer with (resources/css/motion.css). Only where the device hovers with a fine
 // pointer and the visitor has not asked for reduced motion, in a browser with the translate property; never for a touch or
 // a pen. It never touches the system cursor.
-import { bindOnce, closestTo, docState } from './dom.js';
+import { bindOnce, closestTo, docState, reducedMotion } from './dom.js';
 
 const HOOK = '[data-fl-cursor]';
 const LAYER = '[data-fl-cursor-layer]:not([data-fl-pinned])';
@@ -16,7 +16,6 @@ const OPEN = 'data-fl-open';
 const CURSOR_X = '--fl-cursor-x';
 const CURSOR_Y = '--fl-cursor-y';
 const FINE = '(hover: hover) and (pointer: fine)';
-const REDUCED = '(prefers-reduced-motion: reduce)';
 const NAME = /^[a-z]+$/;
 
 // A text, a form field or a control says what it is itself; the label stays away from it inside the hook. The hook
@@ -87,9 +86,9 @@ function update(doc, state) {
     state.fromPoint = false;
     state.target = state.target === null ? null : doc.elementFromPoint(state.x, state.y);
   }
-  const allowed = win.matchMedia(FINE).matches && !win.matchMedia(REDUCED).matches;
+  const allowed = win.matchMedia(FINE).matches && !reducedMotion(doc);
   const name = allowed ? labelAt(state.target) : null;
-  const text = name === null ? null : label.getAttribute(`data-fl-cursor-text-${name}`) ?? null;
+  const text = name === null ? null : label.getAttribute(`data-fl-cursor-text-${name}`);
   if (text === null) {
     close(layer, label);
     return;
@@ -168,7 +167,7 @@ export function bindCursor(doc) {
         schedule(doc, state);
       }
     }, { passive: true, capture: true });
-    for (const query of [FINE, REDUCED]) {
+    for (const query of [FINE, '(prefers-reduced-motion: reduce)']) {
       win.matchMedia(query).addEventListener('change', () => schedule(doc, state));
     }
   });
