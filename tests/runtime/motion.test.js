@@ -84,6 +84,19 @@ describe('a motion played When in view (HOOKS.md §19)', () => {
     expect(belowMotion.currentTime).toBe(120);
   });
 
+  it('rewinds animations on split char/word descendants (getAnimations({ subtree: true })) for titleEntrance', () => {
+    mount('<h2 data-fl-motion><span class="fl-sys-w"><span class="fl-sys-c">Hi</span></span></h2>');
+    init();
+    const heading = $('[data-fl-motion]');
+    const charAnim = { currentTime: 320 };
+    const getAnimations = vi.fn(() => [charAnim]);
+    Object.assign(heading, { getAnimations });
+
+    observers.at(-1)?.([{ target: heading, isIntersecting: false }]);
+    expect(getAnimations).toHaveBeenCalledWith({ subtree: true });
+    expect(charAnim.currentTime).toBe(0);
+  });
+
   it('counts a staggered item from the first of its list to come into view with it, and leaves an unstaggered one unindexed', () => {
     mount(`
       <ul><li class="fl-motion-stagger-brand" data-fl-motion>1</li><li class="fl-motion-stagger-brand" data-fl-motion>2</li>

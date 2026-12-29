@@ -124,7 +124,7 @@ describe('init waits for the page\'s stylesheets (WebKit may run the module befo
 
   it('starts at once when no stylesheet for this medium is still loading, or the document has loaded', () => {
     sheetLink({ media: 'print' });
-    sheetLink({ sheet: /** @type {CSSStyleSheet} */ ({}) });
+    sheetLink({ sheet: /** @type {CSSStyleSheet} */ ({ cssRules: [] }) });
     sheetLink({ href: '' });
     runtime.init();
     expect(ready()).toBe(true);

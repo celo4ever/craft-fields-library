@@ -1,8 +1,24 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { init } from '../../resources/runtime/index.js';
 import { HEADER_OFFSET_EVENT } from '../../resources/runtime/sticky.js';
 import { $$, mount, reset } from './fixtures.js';
+
+/** @type {FrameRequestCallback[]} */
+let frames = [];
+
+/**
+ * @pre none.
+ * @post Runs the frames requested so far, in order, and forgets them.
+ * @returns {void}
+ */
+function flush() {
+  const due = frames;
+  frames = [];
+  for (const run of due) {
+    run(0);
+  }
+}
 
 /**
  * @typedef {object} Watch
@@ -54,10 +70,20 @@ function report(el, at) {
   );
 }
 
+beforeEach(() => {
+  frames = [];
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation((run) => {
+    frames.push(run);
+    return frames.length;
+  });
+});
+
 afterEach(() => {
+  flush();
   reset();
   watches = [];
   scrollTo(0);
+  vi.restoreAllMocks();
 });
 
 /**
@@ -127,7 +153,24 @@ describe('a sticky element is marked while it sticks (HOOKS.md §15)', () => {
     expect(el.hasAttribute('data-fl-stuck')).toBe(false);
     /** @type {HTMLElement} */ (el).style.position = 'sticky';
     window.dispatchEvent(new Event('resize'));
+    flush();
     expect(watches).toHaveLength(1);
+  });
+
+  it('debounces resize with requestAnimationFrame so multiple resizes re-observe once per frame', () => {
+    mount('<div data-fl-sticky style="position: sticky; top: 24px"></div>');
+    init();
+    expect(watches).toHaveLength(1);
+
+    window.dispatchEvent(new Event('resize'));
+    window.dispatchEvent(new Event('resize'));
+    window.dispatchEvent(new Event('resize'));
+    expect(frames).toHaveLength(1);
+    expect(watches).toHaveLength(1);
+
+    flush();
+    expect(watches).toHaveLength(2);
+    expect(watches.filter((w) => w.live)).toHaveLength(1);
   });
 
   it('observes again at the new line when the header\'s offset changes, and once per element however often init runs', () => {

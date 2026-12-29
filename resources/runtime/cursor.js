@@ -78,14 +78,19 @@ function update(doc, state) {
   const win = doc.defaultView;
   const layer = doc.querySelector(LAYER);
   const label = layer?.querySelector(LABEL) ?? null;
+  if (layer === null || label === null || win === null) {
+    state.fromPoint = false;
+    close(layer, label);
+    return;
+  }
   if (state.fromPoint) {
     state.fromPoint = false;
     state.target = state.target === null ? null : doc.elementFromPoint(state.x, state.y);
   }
-  const allowed = win !== null && win.matchMedia(FINE).matches && !win.matchMedia(REDUCED).matches;
+  const allowed = win.matchMedia(FINE).matches && !win.matchMedia(REDUCED).matches;
   const name = allowed ? labelAt(state.target) : null;
-  const text = name === null ? null : label?.getAttribute(`data-fl-cursor-text-${name}`) ?? null;
-  if (layer === null || label === null || text === null || win === null) {
+  const text = name === null ? null : label.getAttribute(`data-fl-cursor-text-${name}`) ?? null;
+  if (text === null) {
     close(layer, label);
     return;
   }
@@ -128,21 +133,22 @@ function schedule(doc, state) {
 
 /**
  * @pre doc is a document.
- * @post In a browser with the translate property, a mouse moving over doc shows, moves and hides the page's cursor layer,
- *       at most once a frame; a touch or a pen, the pointer leaving the page, and a change to reduced motion or to the
- *       pointer close it; a scroll reads what then lies under a still pointer. Without it nothing is bound. Bound once
- *       per document.
+ * @post In a browser with the translate property and an unpinned cursor layer in doc, a mouse moving over doc shows,
+ *       moves and hides the page's cursor layer, at most once a frame; a touch or a pen, the pointer leaving the page,
+ *       and a change to reduced motion or to the pointer close it; a scroll reads what then lies under a still pointer.
+ *       Without the translate property or without a cursor layer in doc, nothing is bound. Bound once per document once
+ *       a layer is present.
  * @param {Document} doc
  * @returns {void}
  */
 export function bindCursor(doc) {
+  const win = doc.defaultView;
+  if (win === null || win.CSS?.supports('translate', '0px') !== true || doc.querySelector(LAYER) === null) {
+    return;
+  }
   bindOnce(doc, 'cursor', () => {
-    const win = doc.defaultView;
     // A browser without the translate property could not move the layer; every browser with it has a media query
     // list's addEventListener.
-    if (win === null || win.CSS?.supports('translate', '0px') !== true) {
-      return;
-    }
     const state = stateOf(doc);
     doc.addEventListener('pointermove', (event) => {
       state.x = event.clientX;

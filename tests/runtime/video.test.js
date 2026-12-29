@@ -613,3 +613,30 @@ describe('an id the runtime does not choose', () => {
     expect(video.hasAttribute('controls')).toBe(false);
   });
 });
+
+describe('shared document state across runtime copies', () => {
+  it('shares choices and nearby state via docState when another copy of the runtime initializes', async () => {
+    mount(videoHtml('1', 'loop', { sources: true }));
+    const video = /** @type {HTMLVideoElement} */ ($('video'));
+    video.getBoundingClientRect = () => /** @type {DOMRect} */ ({ width: 400, height: 225, top: 0, left: 0, right: 400, bottom: 225, x: 0, y: 0, toJSON() {} });
+    video.style.objectFit = 'contain';
+    Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: 2 });
+    video.canPlayType = () => 'probably';
+    const decodingInfo = vi.fn(async () => ({ supported: true, smooth: true, powerEfficient: true }));
+    Object.defineProperty(window.navigator, 'mediaCapabilities', { configurable: true, value: { decodingInfo } });
+    const { play } = stubMedia(video, true);
+
+    init(document);
+    const specifier = '../../resources/runtime/index.js?copy';
+    const copy = /** @type {typeof import('../../resources/runtime/index.js')} */ (await import(specifier));
+    copy.init(document);
+
+    scroll(video, true);
+    scroll(video, false);
+    // Toggle pause via control (handled by the shared document click listener) after leaving viewport.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(video.getAttribute('src')).toBe('/uploads/clip.av1-960.mp4');
+    expect(play).not.toHaveBeenCalled();
+    expect(decodingInfo).toHaveBeenCalledTimes(1);
+  });
+});

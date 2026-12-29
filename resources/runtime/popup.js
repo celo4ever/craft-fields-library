@@ -15,9 +15,11 @@ const FALLBACK = { delay: 5, depth: 50, days: 7 };
 
 /**
  * @typedef {object} PopupState
- * @property {Set<HTMLDialogElement>} tracked The popups set up, each once.
+ * @property {WeakSet<HTMLDialogElement>} tracked The popups set up, each once.
  * @property {Set<HTMLDialogElement>} atDepth The popups waiting for their scroll depth.
  * @property {Set<HTMLDialogElement>} onExit The popups waiting for the pointer to leave the page.
+ * @property {Map<HTMLDialogElement, number>} timers Pending delay timers keyed by popup, cancelled if disconnected.
+ * @property {Map<HTMLDialogElement, () => void>} onLoad Pending load listeners for scroll-depth popups, removed if disconnected.
  * @property {WeakMap<HTMLDialogElement, Element | null>} openers What had focus when each popup opened.
  * @property {EventTarget | null} down Where the last pointer press began, so a press inside a panel released on its
  *           layer (a text selection) does not close it.
@@ -30,7 +32,49 @@ const FALLBACK = { delay: 5, depth: 50, days: 7 };
  * @returns {PopupState}
  */
 function stateOf(doc) {
-  return docState(doc, 'popups', () => ({ tracked: new Set(), atDepth: new Set(), onExit: new Set(), openers: new WeakMap(), down: null }));
+  return docState(doc, 'popups', () => ({
+    tracked: new WeakSet(),
+    atDepth: new Set(),
+    onExit: new Set(),
+    timers: new Map(),
+    onLoad: new Map(),
+    openers: new WeakMap(),
+    down: null,
+  }));
+}
+
+/**
+ * @pre doc is a document; state is its popup state.
+ * @post Any disconnected popup is removed from atDepth and onExit, and any pending delay timer or load listener for it
+ *       is cancelled and cleared.
+ * @param {Document} doc
+ * @param {PopupState} state
+ * @returns {void}
+ */
+function prune(doc, state) {
+  const win = doc.defaultView;
+  for (const dialog of [...state.atDepth]) {
+    if (!dialog.isConnected) {
+      state.atDepth.delete(dialog);
+    }
+  }
+  for (const dialog of [...state.onExit]) {
+    if (!dialog.isConnected) {
+      state.onExit.delete(dialog);
+    }
+  }
+  for (const [dialog, timer] of [...state.timers]) {
+    if (!dialog.isConnected) {
+      win?.clearTimeout(timer);
+      state.timers.delete(dialog);
+    }
+  }
+  for (const [dialog, listener] of [...state.onLoad]) {
+    if (!dialog.isConnected) {
+      win?.removeEventListener('load', listener);
+      state.onLoad.delete(dialog);
+    }
+  }
 }
 
 /**
@@ -184,7 +228,7 @@ function remember(doc, dialog) {
  * @returns {void}
  */
 function trigger(doc, dialog) {
-  if (queryAll(doc, `${POPUP}[open]`).length > 0 || !allowed(doc, dialog)) {
+  if (!dialog.isConnected || queryAll(doc, `${POPUP}[open]`).length > 0 || !allowed(doc, dialog)) {
     return;
   }
   if (open(doc, dialog)) {
@@ -233,7 +277,13 @@ export function bindPopups(doc) {
     doc.addEventListener('pointerdown', (event) => {
       state.down = event.target;
     }, true);
+    doc.addEventListener('pointercancel', () => {
+      state.down = null;
+    }, true);
     doc.addEventListener('click', (event) => {
+      prune(doc, state);
+      const down = state.down;
+      state.down = null;
       const link = closestTo(event.target, 'a[href^="#"]');
       const named = link === null ? null : fragmentTarget(doc, link.getAttribute('href') ?? '');
       const target = driven(named);
@@ -250,7 +300,7 @@ export function bindPopups(doc) {
       }
       const button = closestTo(event.target, CLOSE);
       const dialog = driven(button?.closest(POPUP) ?? null) ?? driven(event.target instanceof Element ? event.target : null);
-      if (dialog !== null && (button !== null || (event.target === dialog && state.down === dialog))) {
+      if (dialog !== null && (button !== null || (event.target === dialog && down === dialog))) {
         close(dialog);
       }
     });
@@ -262,6 +312,7 @@ export function bindPopups(doc) {
     });
     let queued = false;
     win?.addEventListener('scroll', () => {
+      prune(doc, state);
       if (queued || state.atDepth.size === 0) {
         return;
       }
@@ -270,7 +321,11 @@ export function bindPopups(doc) {
         queued = false;
         const room = doc.documentElement.scrollHeight - win.innerHeight;
         const depth = room > 0 ? (win.scrollY / room) * 100 : 100;
-        for (const dialog of state.atDepth) {
+        for (const dialog of [...state.atDepth]) {
+          if (!dialog.isConnected) {
+            state.atDepth.delete(dialog);
+            continue;
+          }
           if (depth >= count(dialog.getAttribute('data-fl-popup-depth'), FALLBACK.depth)) {
             state.atDepth.delete(dialog);
             trigger(doc, dialog);
@@ -280,7 +335,8 @@ export function bindPopups(doc) {
     }, { passive: true });
     doc.addEventListener('mouseout', (event) => {
       if (event.relatedTarget === null && event.clientY <= 0) {
-        for (const dialog of state.onExit) {
+        prune(doc, state);
+        for (const dialog of [...state.onExit]) {
           state.onExit.delete(dialog);
           trigger(doc, dialog);
         }
@@ -315,22 +371,33 @@ function bindPopup(doc, dialog) {
     return;
   }
   const opens = dialog.getAttribute('data-fl-popup-opens');
+  const win = doc.defaultView;
   if (opens === 'delay') {
-    doc.defaultView?.setTimeout(() => trigger(doc, dialog), count(dialog.getAttribute('data-fl-popup-delay'), FALLBACK.delay) * 1000);
+    if (win !== null) {
+      const timer = win.setTimeout(() => {
+        state.timers.delete(dialog);
+        if (dialog.isConnected) {
+          trigger(doc, dialog);
+        }
+      }, count(dialog.getAttribute('data-fl-popup-delay'), FALLBACK.delay) * 1000);
+      state.timers.set(dialog, timer);
+    }
   } else if (opens === 'scroll') {
     state.atDepth.add(dialog);
     // A page too short to scroll shows all of itself already, so its depth is reached once it has loaded.
     const short = () => {
-      const win = doc.defaultView;
-      if (win !== null && state.atDepth.has(dialog) && doc.documentElement.scrollHeight - win.innerHeight <= 0) {
+      state.onLoad.delete(dialog);
+      const view = doc.defaultView;
+      if (view !== null && dialog.isConnected && state.atDepth.has(dialog) && doc.documentElement.scrollHeight - view.innerHeight <= 0) {
         state.atDepth.delete(dialog);
         trigger(doc, dialog);
       }
     };
     if (doc.readyState === 'complete') {
       short();
-    } else {
-      doc.defaultView?.addEventListener('load', short, { once: true });
+    } else if (win !== null) {
+      state.onLoad.set(dialog, short);
+      win.addEventListener('load', short, { once: true });
     }
   } else if (opens === 'exit') {
     state.onExit.add(dialog);
@@ -339,14 +406,15 @@ function bindPopup(doc, dialog) {
 
 /**
  * @pre root is a Document, or an Element or DocumentFragment owned by one.
- * @post Every driven popup under root is set up once (bindPopup()), and opens when it is set up while the page's
- *       address names it.
+ * @post Disconnected popups are pruned; every driven popup under root is set up once (bindPopup()), and opens when it is
+ *       set up while the page's address names it.
  * @param {import('./dom.js').Root} root
  * @returns {void}
  */
 export function initPopups(root) {
   const doc = docOf(root);
   const state = stateOf(doc);
+  prune(doc, state);
   for (const el of queryAll(root, POPUP)) {
     const dialog = driven(el);
     if (dialog !== null && !state.tracked.has(dialog)) {

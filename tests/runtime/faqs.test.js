@@ -25,6 +25,7 @@ function expectExpanded({ button, panel }) {
   expect(button.getAttribute('aria-expanded')).toBe('true');
   expect(panel.getAttribute('aria-hidden')).toBe('false');
   expect(panel.hasAttribute('data-fl-open')).toBe(true);
+  expect(panel.hasAttribute('inert')).toBe(false);
   expect(panel.className).toBe('panel');
   expect(panel.getAttribute('style')).toBeNull();
 }
@@ -39,6 +40,7 @@ function expectCollapsed({ button, panel }) {
   expect(button.getAttribute('aria-expanded')).toBe('false');
   expect(panel.getAttribute('aria-hidden')).toBe('true');
   expect(panel.hasAttribute('data-fl-open')).toBe(false);
+  expect(panel.hasAttribute('inert')).toBe(true);
   expect(panel.className).toBe('panel');
 }
 
@@ -121,5 +123,11 @@ describe('faqs accordion', () => {
     const button = $('[data-fl-faq-toggle]');
     expect(() => mouseClick(button)).not.toThrow();
     expect(button.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('leaves pre-opened panels (preview answersOpen) without inert', () => {
+    mount(faqsHtml('40', 1).replace('aria-expanded="false"', 'aria-expanded="true"').replace('aria-hidden="true" class="panel"', 'aria-hidden="false" data-fl-open inert class="panel"'));
+    init();
+    expectExpanded(item('40', 1));
   });
 });

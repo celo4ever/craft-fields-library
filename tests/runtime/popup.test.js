@@ -266,6 +266,33 @@ describe('a popup opens only where it shows (launch bug R1)', () => {
 
     expect(() => vi.advanceTimersByTime(3000)).not.toThrow();
   });
+
+  it('prunes disconnected popups and cancels pending delay timers and load listeners', () => {
+    vi.useFakeTimers();
+    const clearTimeoutSpy = vi.spyOn(window, 'clearTimeout');
+    const removeLoadSpy = vi.spyOn(window, 'removeEventListener');
+    Object.defineProperty(document, 'readyState', { value: 'loading', configurable: true });
+    mount(popupHtml({ id: 'delayed', opens: 'delay', delay: '3' }) + popupHtml({ id: 'scrolled', opens: 'scroll', depth: '50' }) + popupHtml({ id: 'exited', opens: 'exit' }));
+    init();
+    const delayed = /** @type {HTMLDialogElement} */ ($('#delayed'));
+    const scrolled = /** @type {HTMLDialogElement} */ ($('#scrolled'));
+    const exited = /** @type {HTMLDialogElement} */ ($('#exited'));
+    delayed.remove();
+    scrolled.remove();
+    exited.remove();
+
+    init();
+    expect(clearTimeoutSpy).toHaveBeenCalled();
+    expect(removeLoadSpy.mock.calls.some(([type]) => type === 'load')).toBe(true);
+
+    // Reattaching after pruning will not fire stale triggers.
+    document.body.append(delayed, scrolled, exited);
+    vi.advanceTimersByTime(5000);
+    window.dispatchEvent(new Event('load'));
+    document.dispatchEvent(new MouseEvent('mouseout', { clientY: 0, relatedTarget: null }));
+    expect([delayed.open, scrolled.open, exited.open]).toEqual([false, false, false]);
+    Reflect.deleteProperty(document, 'readyState');
+  });
 });
 
 describe('a link inside an open popup to the page (launch bug R3)', () => {

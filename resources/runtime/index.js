@@ -6,7 +6,7 @@ import { bindCountdowns, initCountdowns } from './countdown.js';
 import { bindCursor } from './cursor.js';
 import { bindCurrent, initCurrent } from './current-section.js';
 import { docOf, queryAll } from './dom.js';
-import { bindFaqs } from './faqs.js';
+import { bindFaqs, initFaqs } from './faqs.js';
 import { initHandOff } from './hand-off.js';
 import { bindTextSwap, initTextSwaps } from './fx.js';
 import { initInlineSubmits } from './inline-submit.js';
@@ -136,6 +136,7 @@ function start(root, options) {
     bindSmoothScroll(doc);
   }
   initNav(root);
+  initFaqs(root);
   initCarousels(root, options.EmblaCarousel ? { EmblaCarousel: options.EmblaCarousel, Autoplay: options.Autoplay } : undefined);
   initTabs(root);
   initPricing(root);

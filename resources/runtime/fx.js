@@ -52,8 +52,8 @@ function hasLayers(el) {
 /**
  * @pre el wears the fx-text-swap marker class.
  * @post el's content (except CP .fl-tag annotation chrome) sits in an out layer, followed by a copy of it, hidden from
- *       assistive technology, the in layer; their looks are the text-swap value's classes on el. A second call, or an
- *       element with no content, changes nothing.
+ *       assistive technology with duplicate id attributes removed, the in layer; their looks are the text-swap value's
+ *       classes on el. A second call, or an element with no content, changes nothing.
  * @param {Element} el
  * @returns {void}
  */
@@ -75,6 +75,10 @@ function buildLayers(el) {
   el.appendChild(out);
 
   const inner = /** @type {HTMLElement} */ (out.cloneNode(true));
+  inner.removeAttribute('id');
+  for (const dup of inner.querySelectorAll('[id]')) {
+    dup.removeAttribute('id');
+  }
   inner.setAttribute(LAYER, 'in');
   inner.setAttribute('aria-hidden', 'true');
   el.appendChild(inner);
