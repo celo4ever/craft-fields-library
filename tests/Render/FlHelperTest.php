@@ -7,6 +7,8 @@ use celo4ever\fieldslibrary\render\views\AssetView;
 use celo4ever\fieldslibrary\tests\Render\Support\ArrayAssetSource;
 use celo4ever\fieldslibrary\tests\Render\Support\RenderHarness;
 
+require_once __DIR__ . '/support.php';
+
 // The 'fl' helper (P3-CONTRACTS §2.4): attrs(), cls(), svg().
 
 // Pre:  none
@@ -74,6 +76,20 @@ describe('fl.svg', function () {
     it('adds a class attribute to an SVG without one', function () {
         expect(HtmlAttributes::onSvg('<svg viewBox="0 0 1 1"/>', ['class' => 'h-6']))->toBe('<svg viewBox="0 0 1 1" class="h-6"/>');
     });
+
+    it('sanitizes raw SVG strings via Craft Html::svg() and drops scripts, event handlers and non-SVG strings', function () {
+        [$fl, $c] = fl_rd_section('site');
+        $dirty = '<svg viewBox="0 0 16 16" onload="alert(1)"><script>alert(1)</script><path d="M0" onclick="alert(2)"/></svg>';
+        $out = (string) $fl->svg($c, 'content', $dirty);
+
+        expect($out)->toContain('<svg')
+            ->and($out)->toContain('<path d="M0"')
+            ->and($out)->not->toContain('<script')
+            ->and($out)->not->toContain('onload')
+            ->and($out)->not->toContain('onclick')
+            ->and((string) $fl->svg($c, 'content', 'not an svg <script>alert(1)</script>'))->toBe('')
+            ->and((string) $fl->svg($c, 'content', '@app/nonexistent.svg'))->toBe('');
+    });
 });
 
 describe('fl.link', function () {
@@ -86,16 +102,16 @@ describe('fl.link', function () {
 });
 
 describe('fl.inline', function () {
-    it('joins the paragraphs of a rich text with line breaks, for a heading, and leaves other blocks as they are', function () {
+    it('joins the paragraphs of a rich text Markup with line breaks, for a heading, and leaves other block Markup as it is', function () {
         $fl = RenderHarness::make()->engine->helper();
 
-        expect((string) $fl->inline("<p>Web for <strong>growing</strong></p>\n<p class=\"x\">teams</p>"))->toBe('Web for <strong>growing</strong><br>teams')
-            ->and((string) $fl->inline('<ul><li>a</li></ul>'))->toBe('<ul><li>a</li></ul>')
-            ->and((string) $fl->inline('<p>a</p><blockquote>b</blockquote>'))->toBe('<p>a</p><blockquote>b</blockquote>')
+        expect((string) $fl->inline(new Twig\Markup("<p>Web for <strong>growing</strong></p>\n<p class=\"x\">teams</p>", 'UTF-8')))->toBe('Web for <strong>growing</strong><br>teams')
+            ->and((string) $fl->inline(new Twig\Markup('<ul><li>a</li></ul>', 'UTF-8')))->toBe('<ul><li>a</li></ul>')
+            ->and((string) $fl->inline(new Twig\Markup('<p>a</p><blockquote>b</blockquote>', 'UTF-8')))->toBe('<p>a</p><blockquote>b</blockquote>')
             ->and((string) $fl->inline(null))->toBe('');
     });
 
-    it('keeps a title the renderer resolves as HTML through Craft\'s method call, and prints a plain string as HTML, as its guide warns (#203)', function () {
+    it('keeps a title the renderer resolves as HTML through Craft\'s method call, and escapes plain strings that are not Markup', function () {
         $fl = RenderHarness::make()->engine->helper();
         // craft\helpers\Template::attribute() turns an argument of exactly Twig\Markup into its string; a subclass passes.
         $asCraftPasses = static fn (mixed $value): mixed => is_object($value) && get_class($value) === Twig\Markup::class ? (string) $value : $value;
@@ -103,7 +119,9 @@ describe('fl.inline', function () {
 
         expect($title)->toBeInstanceOf(TrustedHtml::class)
             ->and((string) $fl->inline($asCraftPasses($title)))->toBe('Web for <strong>growing</strong>')
-            ->and((string) $fl->inline('Fish <b>&amp;</b> chips'))->toBe('Fish <b>&amp;</b> chips');
+            ->and((string) $fl->inline('Fish <b>&amp;</b> chips'))->toBe('Fish &lt;b&gt;&amp;amp;&lt;/b&gt; chips')
+            ->and((string) $fl->inline('<script>alert(1)</script>'))->toBe('&lt;script&gt;alert(1)&lt;/script&gt;')
+            ->and((string) $fl->inlineIn('<img src=x onerror=alert(1)>', null, null))->toBe('&lt;img src=x onerror=alert(1)&gt;');
     });
 });
 

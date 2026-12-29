@@ -217,13 +217,36 @@ class TemplatesController extends Controller
             'csrfToken' => $this->request->getCsrfToken(),
             'templates' => $list ? array_map(static fn (Template $t): array => $t->toArray(), BaseFields::templatesService()->all()) : [],
             'template' => $template?->toArray(),
-            // New page from template (PAGE-TEMPLATES.md §4.6): offered to the people who link pages, in the sections of pages.
-            'pages' => ['canLink' => Craft::$app->getUser()->checkPermission(TemplateField::PERMISSION), 'sections' => $list ? [] : PageLinks::pageSections()],
-            // The pages that follow the template, which its slot changes reach (PAGE-TEMPLATES.md §4.6, B2).
-            'linked' => $template === null ? [] : array_map(static fn (Entry $page): array => ['title' => (string) $page->title, 'cpEditUrl' => $page->getCpEditUrl()], PageLinks::linkedPages($template->uid, 50)),
+            // New page from template (PAGE-TEMPLATES.md §4.6): offered to the people who link pages, in the sections of pages
+            // where they may create entries.
+            'pages' => ['canLink' => Craft::$app->getUser()->checkPermission(TemplateField::PERMISSION), 'sections' => $list ? [] : PageLinks::creatablePageSections()],
+            // The pages that follow the template, which its slot changes reach (PAGE-TEMPLATES.md §4.6, B2), filtered to
+            // those the current user may view (SECURITY-PATTERNS §12).
+            'linked' => $template === null ? [] : self::viewableLinked(PageLinks::linkedPages($template->uid, 50)),
             'linkedTotal' => $template === null ? 0 : PageLinks::linkedCount($template->uid),
             'components' => self::components(BaseFields::componentsService()->getLibrary()->all(), static fn (string $handle): ?Preset => $presets->defaultFor($handle)),
         ];
+    }
+
+    // Pre:  $pages are Entry objects; $canView(entry) returns whether the current user may view it (defaults to
+    //       Elements::canView() for the current user when signed in)
+    // Post: returns [{title, cpEditUrl}] for the pages the user may view, omitting any they may not
+    public static function viewableLinked(array $pages, ?\Closure $canView = null): array
+    {
+        if ($canView === null) {
+            $user = Craft::$app->getUser()->getIdentity();
+            $canView = $user === null
+                ? static fn (): bool => false
+                : static fn (Entry $page): bool => Craft::$app->getElements()->canView($page, $user);
+        }
+        $linked = [];
+        foreach ($pages as $page) {
+            if ($canView($page)) {
+                $linked[] = ['title' => (string) $page->title, 'cpEditUrl' => $page->getCpEditUrl()];
+            }
+        }
+
+        return $linked;
     }
 
     // Pre:  none

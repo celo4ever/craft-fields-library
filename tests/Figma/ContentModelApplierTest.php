@@ -101,3 +101,151 @@ describe('a list\'s «New» button', function () {
             ->and(ContentModelApplier::createButtonLabel('Help · '))->toBe('New item');
     });
 });
+
+describe('Globals::deleteSet() return check in ContentModelApplier::remove()', function () {
+    it('returns false and stops before deleting the preset field when Globals::deleteSet() refuses', function () {
+        $global = [
+            'component' => 'test-nav',
+            'presetField' => ['uid' => '11111111-1111-4111-8111-111111111111', 'handle' => 'fl_test_nav_dropdown'],
+            'globalSet' => ['uid' => '22222222-2222-4222-8222-222222222222', 'handle' => 'fl_test_nav'],
+            'engine' => 'modules',
+            'lists' => [],
+        ];
+        $calls = fl_cma_craft([
+            ['globalSet', $global['globalSet']['uid'], $global['globalSet']['handle']],
+            ['field', $global['presetField']['uid'], $global['presetField']['handle']],
+        ]);
+        $innerGlobals = Craft::$app->getGlobals();
+        $refusingGlobals = new class ($innerGlobals) {
+            public function __construct(private readonly object $inner)
+            {
+            }
+
+            public function getAllSets(): array
+            {
+                return $this->inner->getAllSets();
+            }
+
+            public function deleteSet(object $set): bool
+            {
+                return false;
+            }
+        };
+        $innerApp = Craft::$app;
+        Craft::$app = new class ($innerApp, $refusingGlobals) {
+            public function __construct(private readonly object $inner, private readonly object $globals)
+            {
+            }
+
+            public function getFields(): object
+            {
+                return $this->inner->getFields();
+            }
+
+            public function getEntries(): object
+            {
+                return $this->inner->getEntries();
+            }
+
+            public function getGlobals(): object
+            {
+                return $this->globals;
+            }
+        };
+        $log = [];
+        $applier = new ContentModelApplier(static function (string $line) use (&$log): void {
+            $log[] = $line;
+        });
+
+        expect($applier->remove($global))->toBeFalse()
+            ->and($log)->toBe(['ERROR: Craft refused to delete the global set fl_test_nav.'])
+            ->and($calls->getArrayCopy())->toBe([]);
+    });
+
+    it('returns false and stops before deleting the preset field when Globals::deleteSet() throws', function () {
+        $global = [
+            'component' => 'test-nav',
+            'presetField' => ['uid' => '11111111-1111-4111-8111-111111111111', 'handle' => 'fl_test_nav_dropdown'],
+            'globalSet' => ['uid' => '22222222-2222-4222-8222-222222222222', 'handle' => 'fl_test_nav'],
+            'engine' => 'modules',
+            'lists' => [],
+        ];
+        $calls = fl_cma_craft([
+            ['globalSet', $global['globalSet']['uid'], $global['globalSet']['handle']],
+            ['field', $global['presetField']['uid'], $global['presetField']['handle']],
+        ]);
+        $innerGlobals = Craft::$app->getGlobals();
+        $throwingGlobals = new class ($innerGlobals) {
+            public function __construct(private readonly object $inner)
+            {
+            }
+
+            public function getAllSets(): array
+            {
+                return $this->inner->getAllSets();
+            }
+
+            public function deleteSet(object $set): void
+            {
+                throw new \RuntimeException('Project Config is read-only');
+            }
+        };
+        $innerApp = Craft::$app;
+        Craft::$app = new class ($innerApp, $throwingGlobals) {
+            public function __construct(private readonly object $inner, private readonly object $globals)
+            {
+            }
+
+            public function getFields(): object
+            {
+                return $this->inner->getFields();
+            }
+
+            public function getEntries(): object
+            {
+                return $this->inner->getEntries();
+            }
+
+            public function getGlobals(): object
+            {
+                return $this->globals;
+            }
+        };
+        $log = [];
+        $applier = new ContentModelApplier(static function (string $line) use (&$log): void {
+            $log[] = $line;
+        });
+
+        expect($applier->remove($global))->toBeFalse()
+            ->and($log)->toBe(['ERROR: Craft refused to delete the global set fl_test_nav.'])
+            ->and($calls->getArrayCopy())->toBe([]);
+    });
+
+    it('deletes the preset field after Globals::deleteSet() succeeds', function () {
+        $global = [
+            'component' => 'test-nav',
+            'presetField' => ['uid' => '11111111-1111-4111-8111-111111111111', 'handle' => 'fl_test_nav_dropdown'],
+            'globalSet' => ['uid' => '22222222-2222-4222-8222-222222222222', 'handle' => 'fl_test_nav'],
+            'engine' => 'modules',
+            'lists' => [],
+        ];
+        $calls = fl_cma_craft([
+            ['globalSet', $global['globalSet']['uid'], $global['globalSet']['handle']],
+            ['field', $global['presetField']['uid'], $global['presetField']['handle']],
+        ]);
+        $log = [];
+        $applier = new ContentModelApplier(static function (string $line) use (&$log): void {
+            $log[] = $line;
+        });
+
+        expect($applier->remove($global))->toBeTrue()
+            ->and($calls->getArrayCopy())->toBe([
+                'deleteSet fl_test_nav',
+                'deleteField fl_test_nav_dropdown',
+            ])
+            ->and($log)->toBe([
+                'deleted the global set fl_test_nav',
+                'deleted the field fl_test_nav_dropdown',
+            ]);
+    });
+});

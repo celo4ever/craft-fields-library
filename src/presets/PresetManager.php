@@ -96,6 +96,14 @@ final class PresetManager
 
     public const W_BUNDLES_EXPANDED = 'bundles_expanded';
 
+    public const W_DIVIDERS_ADDED = 'dividers_added';
+
+    public const W_ANIMATION_SLOTS_ADDED = 'animation_slots_added';
+
+    public const W_MARQUEE_LOOPS_UPGRADED = 'marquee_loops_upgraded';
+
+    public const W_CARD_LINK_ADDED = 'card_link_added';
+
     // The import warning of each SettingsUpgrades upgrade: [path, code, message].
     private const UPGRADE_WARNINGS = [
         SettingsUpgrades::HOVER_MODEL => ['settings.nodes', self::W_HOVER_MODEL_UPGRADED, 'Exported before plugin schema 2.2.0: its hover animations became the hover values of their properties and a transition.'],
@@ -117,6 +125,10 @@ final class PresetManager
         SettingsUpgrades::FREE_TOKENS => ['settings.nodes', self::W_FREE_TOKENS_LIFTED, 'Exported before plugin schema 2.19.0: the classes its elements held in their Advanced box that a control now gives are those controls\' values.'],
         SettingsUpgrades::TEMPLATE_LOOKS => ['settings.nodes', self::W_TEMPLATE_LOOKS_ADDED, 'Exported before plugin schema 2.19.0: the looks its component drew itself are its values now, on nodes of their own.'],
         SettingsUpgrades::RUNNING_TEXT => ['settings.nodes', self::W_RUNNING_TEXT_ADDED, 'Exported before plugin schema 2.20.0: its texts that took their type or ink from the site\'s body take the Brand\'s running-text style and an ink of their own, so they look the same.'],
+        SettingsUpgrades::DIVIDERS => ['settings.nodes', self::W_DIVIDERS_ADDED, 'Exported before plugin schema 2.21.0: its top and bottom dividers were added hidden with their starting values, so it looks as it did.'],
+        SettingsUpgrades::ANIMATION_SLOTS => ['settings.nodes', self::W_ANIMATION_SLOTS_ADDED, 'Exported before plugin schema 2.24.0: its image animation slots and pause controls were added and their boxes placed, so an animation draws in them as in a new preset.'],
+        SettingsUpgrades::MARQUEE_LOOPS => ['settings.nodes', self::W_MARQUEE_LOOPS_UPGRADED, 'Exported before plugin schema 2.25.0: its retired marquee animations became marquee-x or marquee-y loops with their duration and direction.'],
+        SettingsUpgrades::CARD_LINK => ['settings.nodes', self::W_CARD_LINK_ADDED, 'Exported before plugin schema 2.28.0: its card links were added hidden with their starting look and their cards placed, so it looks as it did.'],
         SettingsUpgrades::BRAND_TOKENS => ['settings.nodes', self::W_BRAND_TOKENS_UPGRADED, 'Exported before plugin schema 2.16.0: its Figma colours and text styles now name the Brand\'s tokens, and a text keeps only the sizes, line heights and letter spacings its text style does not give, so it looks the same.'],
     ];
 

@@ -257,6 +257,21 @@ final class PageLinks
         return $sections;
     }
 
+    // Pre:  Craft is bootstrapped; $canCreate(Section) returns whether the current user may create entries in it
+    //       (defaults to Craft's createEntries:<sectionUid> permission)
+    // Post: returns the pageSections() the user may create entries in, as [{id, name}]
+    public static function creatablePageSections(?\Closure $canCreate = null): array
+    {
+        $canCreate ??= static fn (Section $section): bool => Craft::$app->getUser()->checkPermission("createEntries:{$section->uid}");
+        $entries = Craft::$app->getEntries();
+
+        return array_values(array_filter(self::pageSections(), static function (array $item) use ($entries, $canCreate): bool {
+            $section = $entries->getSectionById($item['id']);
+
+            return $section !== null && (bool) $canCreate($section);
+        }));
+    }
+
     // Pre:  Craft is bootstrapped; $page is a canonical page
     // Post: returns the stored templates whose slots the page's Sections and blocks fit (LinkCheck::fits()), as
     //       [{uid, name}]: the ones Link offers it
@@ -293,9 +308,12 @@ final class PageLinks
 
         return LinkLock::during(static function () use ($template, $section, $pageType, $plan): Outcome {
             $elements = Craft::$app->getElements();
+            $siteSettings = $section->getSiteSettings();
+            $primarySiteId = (int) Craft::$app->getSites()->getPrimarySite()->id;
+            $siteId = isset($siteSettings[$primarySiteId]) ? $primarySiteId : (int) (array_key_first($siteSettings) ?? $primarySiteId);
             $transaction = Craft::$app->getDb()->beginTransaction();
             try {
-                $page = new Entry(['sectionId' => $section->id, 'typeId' => $pageType->id, 'title' => $template->name, 'enabled' => false]);
+                $page = new Entry(['sectionId' => $section->id, 'typeId' => $pageType->id, 'siteId' => $siteId, 'title' => $template->name, 'enabled' => false]);
                 $page->setFieldValue(TemplateField::HANDLE, $template->uid);
                 self::save($elements, $page);
                 foreach ($plan['sections'] as $i => $slot) {
@@ -576,10 +594,33 @@ final class PageLinks
         $pages = self::linkedPages($new->uid);
         $drafted = array_filter($pages, static fn (Entry $page): bool => self::draftsOf($page) !== []);
         if ($drafted !== []) {
-            return Craft::t('fields-library', 'Pages that follow this template have drafts: save or discard the drafts of {pages} first.', ['pages' => implode(', ', array_map(static fn (Entry $page): string => (string) $page->title, $drafted))]);
+            return Craft::t('fields-library', 'Pages that follow this template have drafts: save or discard the drafts of {pages} first.', ['pages' => self::draftPageNames($drafted)]);
         }
 
         return self::contentRefusal($old, $pages, TemplateDiff::of($old, $new)['removed']);
+    }
+
+    // Pre:  $pages are Entry instances with drafts; $canView(Entry) returns whether the current user may view a page
+    //       (defaults to Elements::canView() for signed-in users, and true only in console when no user is signed in)
+    // Post: returns the comma-separated page names for the refusal message, naming viewable pages and counting any the
+    //       user may not view without leaking their titles
+    public static function draftPageNames(array $pages, ?\Closure $canView = null): string
+    {
+        $canView ??= self::pageViewCheck();
+        $names = [];
+        $hidden = 0;
+        foreach ($pages as $page) {
+            if ($canView($page)) {
+                $names[] = (string) $page->title;
+            } else {
+                $hidden++;
+            }
+        }
+        if ($hidden > 0) {
+            $names[] = $hidden === 1 ? '1 page you can’t view' : "{$hidden} pages you can’t view";
+        }
+
+        return implode(', ', $names);
     }
 
     // Pre:  Craft is bootstrapped; $page follows a template
@@ -620,19 +661,47 @@ final class PageLinks
     }
 
     // Pre:  $pages follow $old; $removed are the ids of $old's slots whose blocks go
-    // Post: returns why those blocks cannot go (content in them, by page and slot), or null
+    // Post: returns why those blocks cannot go (content in them, by page and slot), or null; a page the current user
+    //       may not view still refuses without naming its title
     private static function contentRefusal(Template $old, array $pages, array $removed): ?string
     {
+        $held = self::contentPlaces($old, $pages, $removed, self::slotBlocks(...), self::hasContent(...));
+
+        return $held === [] ? null : Craft::t('fields-library', 'Pages hold content in the Sections or blocks this change removes: {places}. Remove that content, or detach those pages, first.', ['places' => implode(', ', $held)]);
+    }
+
+    // Pre:  $pages follow $old; $removed are removed slot ids; $slotBlocks(Entry) returns slot id => block,
+    //       $hasContent(block) whether it holds content, and $canView(Entry) whether the user may view the page
+    // Post: returns the list of formatted refusal places, hiding the title of any page the user may not view
+    public static function contentPlaces(Template $old, array $pages, array $removed, \Closure $slotBlocks, \Closure $hasContent, ?\Closure $canView = null): array
+    {
+        $canView ??= self::pageViewCheck();
         $held = [];
         foreach ($pages as $page) {
-            foreach (self::slotBlocks($page) as $slot => $block) {
-                if (in_array($slot, $removed, true) && self::hasContent($block)) {
-                    $held[] = sprintf('%s (%s)', $page->title, self::slotName($old, $slot));
+            $title = $canView($page) ? (string) $page->title : 'A page you can’t view';
+            foreach ($slotBlocks($page) as $slot => $block) {
+                if (in_array($slot, $removed, true) && $hasContent($block)) {
+                    $held[] = sprintf('%s (%s)', $title, self::slotName($old, $slot));
                 }
             }
         }
 
-        return $held === [] ? null : Craft::t('fields-library', 'Pages hold content in the Sections or blocks this change removes: {places}. Remove that content, or detach those pages, first.', ['places' => implode(', ', $held)]);
+        return $held;
+    }
+
+    // Pre:  none
+    // Post: returns a closure telling whether the current user may view a page (console deploys see all titles; CP/web
+    //       requests check Elements::canView() for the signed-in user)
+    private static function pageViewCheck(): \Closure
+    {
+        $user = Craft::$app->getUser()->getIdentity();
+        if ($user === null) {
+            $console = Craft::$app->getRequest()->getIsConsoleRequest();
+
+            return static fn (): bool => $console;
+        }
+
+        return static fn (Entry $page): bool => Craft::$app->getElements()->canView($page, $user);
     }
 
     // Pre:  $template holds slot $slot

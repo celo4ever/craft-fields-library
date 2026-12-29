@@ -4,6 +4,7 @@ namespace celo4ever\fieldslibrary\twig;
 
 use Craft;
 use craft\elements\Asset;
+use craft\helpers\Html;
 use celo4ever\fieldslibrary\BaseFields;
 use celo4ever\fieldslibrary\brand\Brand;
 use celo4ever\fieldslibrary\brand\BrandMotionSystem;
@@ -115,15 +116,38 @@ final class FlHelper
     // Pre:  $asset is an SVG AssetView, or an <svg> drawing's markup such as a social network's icon (null renders
     //       nothing)
     // Post: returns the inline SVG with the attributes attrs() would give its node, the class merged into the SVG's own
-    //       (fix K5); '' when the markup is unavailable
+    //       (fix K5); raw strings that are not AssetView or Markup are sanitized via Html::svg(); '' when the markup is
+    //       unavailable
     public function svg(?NodeClasses $c, ?string $id, AssetView|\Stringable|string|null $asset, array $attrs = []): Markup
     {
-        $svg = $asset instanceof AssetView ? $asset->svgMarkup() : (string) $asset;
+        $svg = match (true) {
+            $asset instanceof AssetView => $asset->svgMarkup(),
+            $asset instanceof Markup => (string) $asset,
+            $asset === null => '',
+            default => self::sanitizeRawSvg((string) $asset),
+        };
         if ($svg === '') {
             return new Markup('', 'UTF-8');
         }
 
         return new Markup(HtmlAttributes::onSvg($svg, $this->attributeMap($c, $id, $attrs)), 'UTF-8');
+    }
+
+    // Pre:  none
+    // Post: returns sanitized SVG markup for a raw <svg> string via Craft's Html::svg(), or '' when it is not an <svg>
+    //       markup string (so Html::svg() never resolves it as a file path) or Craft's sanitizer rejects/throws on it
+    private static function sanitizeRawSvg(string $raw): string
+    {
+        if ($raw === '' || stripos($raw, '<svg') === false) {
+            return '';
+        }
+        try {
+            $sanitized = Html::svg($raw, true, false);
+        } catch (\Throwable) {
+            return '';
+        }
+
+        return stripos($sanitized, '<svg') === false ? '' : $sanitized;
     }
 
     // Pre:  none
@@ -276,18 +300,24 @@ final class FlHelper
         return trim((string) preg_replace('/\s+/u', ' ', $text));
     }
 
-    // Pre:  $html is rich text (CKEditor field data, Markup or a string of HTML), or null
+    // Pre:  $html is rich text (CKEditor field data or other Markup), plain text, or null
     // Post: returns it as inline Markup for an element that holds only phrasing content (a heading): when it
-    //       is only paragraphs, their contents joined by <br>; any other rich text (a list, a quote) as it is;
-    //       empty Markup for null or blank text
+    //       is Markup holding only paragraphs, their contents joined by <br>; any other Markup (a list, a quote)
+    //       as it is; any non-Markup string escaped so plain text cannot inject HTML; empty Markup for null or
+    //       blank text
     public function inline(mixed $html): Markup
     {
-        $text = is_string($html) || $html instanceof \Stringable ? trim((string) $html) : '';
+        if (!$html instanceof Markup) {
+            $plain = is_string($html) || $html instanceof \Stringable ? trim((string) $html) : '';
+
+            return new Markup(HtmlAttributes::escape($plain), 'UTF-8');
+        }
+        $text = trim((string) $html);
         if (preg_match('#^(?:<p(?:\s[^>]*)?>.*?</p>\s*)+$#s', $text) === 1 && preg_match('#<(?!/?(?:p|a|strong|b|em|i|u|s|span|br|code|sub|sup|mark|small)\b)#i', $text) !== 1) {
             $text = (string) preg_replace(['#^<p(?:\s[^>]*)?>#', '#</p>$#', '#</p>\s*<p(?:\s[^>]*)?>#'], ['', '', '<br>'], $text);
         }
 
-        return new Markup($text, 'UTF-8');
+        return new TrustedHtml($text, 'UTF-8');
     }
 
     // Pre:  as inline(); $c and $id are the node the text is printed in, or null

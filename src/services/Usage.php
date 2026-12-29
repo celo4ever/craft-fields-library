@@ -776,6 +776,10 @@ final class Usage implements UsageSource
             $pending = array_values(array_diff(array_filter(array_column($loaded, 'ownerId')), array_keys($elements)));
         }
         $places = [];
+        $user = Craft::$app->getUser()->getIdentity();
+        $canView = $user === null
+            ? (Craft::$app->getRequest()->getIsConsoleRequest() ? static fn (): bool => true : static fn (): bool => false)
+            : static fn (object $element): bool => $element instanceof \craft\base\ElementInterface && Craft::$app->getElements()->canView($element, $user);
         foreach ($ids as $id) {
             $class = self::classify($id, $elements);
             if ($class === null || $class['type'] === self::TYPE_REVISION || isset($places[$class['rootId']])) {
@@ -785,18 +789,45 @@ final class Usage implements UsageSource
             /** @var class-string<\craft\base\ElementInterface> $type */
             $type = $root['type'];
             $element = class_exists($type) ? $type::find()->id($class['rootId'])->drafts(null)->provisionalDrafts(null)->status(null)->site('*')->one() : null;
-            $places[$class['rootId']] = [
-                'elementId' => $class['rootId'],
-                'kind' => $class['type'],
-                'title' => $element !== null && (string) $element->title !== '' ? (string) $element->title : "#{$class['rootId']}",
-                'cpUrl' => $element?->getCpEditUrl(),
-            ];
+            $places[$class['rootId']] = self::holderPlace($element, $class['rootId'], $class['type'], $canView);
             if (count($places) >= $limit) {
                 break;
             }
         }
 
         return array_values($places);
+    }
+
+    // Pre:  $element is the loaded root element (or null); $rootId is its element id; $kind is entry|draft|global;
+    //       $canView(element) returns whether the current user may view it
+    // Post: returns {elementId, kind, title, cpUrl} for contentHolders(): when the user may not view $element (or it
+    //       did not load), returns null elementId/cpUrl and a generic title so the guard still blocks without leaking
+    //       the hidden element's id, title or CP URL (SECURITY-PATTERNS §12)
+    public static function holderPlace(?object $element, int $rootId, string $kind, ?\Closure $canView = null): array
+    {
+        if ($canView === null) {
+            $user = Craft::$app->getUser()->getIdentity();
+            $canView = $user === null
+                ? (Craft::$app->getRequest()->getIsConsoleRequest() ? static fn (): bool => true : static fn (): bool => false)
+                : static fn (object $el): bool => $el instanceof \craft\base\ElementInterface && Craft::$app->getElements()->canView($el, $user);
+        }
+        if ($element === null || !$canView($element)) {
+            return [
+                'elementId' => null,
+                'kind' => $kind,
+                'title' => 'A place you can’t view',
+                'cpUrl' => null,
+            ];
+        }
+        $title = (string) ($element->title ?? '');
+        $cpUrl = method_exists($element, 'getCpEditUrl') ? $element->getCpEditUrl() : null;
+
+        return [
+            'elementId' => $rootId,
+            'kind' => $kind,
+            'title' => $title !== '' ? $title : "#{$rootId}",
+            'cpUrl' => $cpUrl,
+        ];
     }
 
     // Pre:  Craft is bootstrapped; $uids are layout element uids (UUIDs)
