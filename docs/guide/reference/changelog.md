@@ -2,6 +2,18 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
+## 1.20.0 — 2026-12-29
+
+Security, accessibility, Brand contrast and font loading, front-end scroll and motion, and Figma sync reliability fixes across the plugin, plus updated Figma skills. Nothing needs to run after updating.
+
+- **Updated Figma Claude skills.** `figma-prepare` and `figma-import` incorporate lessons from a client site import (styling placed forms in presets, linking text logos home, baseline-aligned rows, card-foot buttons, pinned scroll tabs, responsive tablet button sizes and flattened transparent renders for band diffs); run `skills/install` to update untouched copies in your project.
+- **Stricter permissions and output sanitising.** Creating a page from Page links now requires Craft's `createEntries` permission for the target section, and Templates, Usage and Page links only expose element titles and Control Panel links that the current user can view. `fl.inline()` and `fl.inlineIn()` now escape plain strings, `fl.svg()` sanitises raw SVG markup, Figma downloads allow only HTTPS Figma and S3 hosts with redirects disabled and a size cap, `Icons::normalize()` returns re-serialised XML, and Brand `@font-face` rules validate `url()` values.
+- **Readable motion looks on dark grounds.** **Navigation and link hover: Invert**, **Button hover: Fill** and **Invert**, and **Scroll indicator: Percentage** stay legible on dark grounds, and the Motion tab's preview includes a dark band ([Motion](../brand/motion.md#the-site-s-motion-system)).
+- **Brand fonts, page transitions and safer saves.** Google Fonts requests omit unsupported weights and include the `ital` axis when italic styles or marks are configured; returning **Transition between views** to **Auto** clears any stale page transition flag; saving a Brand writes atomically with version checks; and Brand editor audits, contrast requests, font measurement cleanup and Motion preview checks are fixed.
+- **Smoother front-end scrolling, accessibility and listener cleanup.** The smooth-scroll wheel listener attaches only when `--fl-sys-pace` is active, normalises for 120 Hz displays and avoids double inertia on trackpads. Cursor listeners bind only when a cursor layer is present, split-headline animations rewind descendant animations, cloned text-swap layers drop duplicate IDs, closed FAQ panels receive `inert`, `#anchor` links respect modifier keys and middle-clicks, popups prune disconnected nodes and cancel pending timers, sticky elements debounce `resize` with `requestAnimationFrame`, and video tracking stays scoped per document.
+- **Faster Figma sync and resilient Control Panel actions.** Import catalog hashes are cached by file modification time and size, webhook syncs run on Craft's queue outside PHP-FPM, line syncs use a per-file lock and cooldown, Review and Preset actions guard `aria-disabled` buttons against double clicks and wrap async work in `try/finally`, and the Control Panel API client reads the CSRF token dynamically with `AbortSignal` and structured error handling.
+- **Safer preset upgrades, Content Move and package removal.** Preset upgrade warnings cover every `SettingsUpgrades` key, Content Move runs in a database transaction, and package removal checks global-set deletion failures before removing files.
+
 ## 1.19.0 — 2026-12-26
 
 The Brand's side rail can round its ends, the Motion tab shows it, and the Figma import checks that a phone menu's links take their whole row. Nothing needs to run after updating, and your rail looks as before until you set its radius.
