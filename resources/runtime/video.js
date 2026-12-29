@@ -147,7 +147,10 @@ export function initVideos(root) {
     for (const pause of pauses) {
       /** @type {HTMLElement} */ (pause).hidden = false;
     }
-    if (reduce && !stateOf(doc).seen.has(video)) {
+    if (stateOf(doc).seen.has(video)) {
+      continue;
+    }
+    if (reduce) {
       pressed(pauses, true);
     }
     watchVideo(doc, video, () => near(doc, /** @type {HTMLVideoElement} */ (video), true));
