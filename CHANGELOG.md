@@ -2,10 +2,23 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
-## Unreleased
+## 1.20.0 - 2026-12-29
 
 ### Changed
 - **The `figma-prepare` and `figma-import` skills learn from a client site's import.** They style a form placed in an import part by part in its stored preset; link a logo of text alone home through a «Brand» frame; declare a price row aligned to its baseline at the nearest alignment, measured; keep a button at a card's foot and a header's links row hugging its links; draw a pinned band whose tabs follow the scroll, and a small set of cards with looks of their own; expect a Mobile's buttons at their Tablet size from 768 px; note that Figma's Ease out does not reach the Brand's curve yet; and flatten a transparent render on white before a band diff. `skills/install` brings them to the copies a project never changed.
+
+### Security
+- **Page links and element visibility permissions:** creating a page from Page links now requires Craft's `createEntries:<sectionUid>` permission for the target section, and the Templates, Usage and Page links views only expose element titles and Control Panel links that the current user can view.
+- **Twig inline and SVG escaping:** `fl.inline()` and `fl.inlineIn()` now escape plain strings that are not already marked as `Markup`, and `fl.svg()` sanitises raw SVG markup through Craft's `Html::svg()`.
+- **Figma downloads, SVG icons and Brand `@font-face` URLs:** Figma asset downloads allow only HTTPS Figma and S3 hosts with redirects disabled and a byte cap, `Icons::normalize()` returns re-serialised DOM XML, and `BrandCss` validates `url()` values in generated `@font-face` rules.
+
+### Fixed
+- **Dark-ground motion contrast:** **Navigation and link hover: Invert**, **Button hover: Fill** and **Invert**, and **Scroll indicator: Percentage** now maintain readable contrast on dark grounds, and the Motion tab's preview includes a dark band ([Motion](docs/guide/brand/motion.md#the-site-s-motion-system)).
+- **Brand fonts and page transitions:** `BrandFonts` no longer requests unsupported weights from Google Fonts (preventing HTTP 400 errors on single-weight families such as Instrument Serif) and includes the `ital` axis when italic styles or marks are configured; returning **Transition between views** to **Auto** clears any stale `pageTransition` flag.
+- **Brand editor reliability and atomic saves:** saving a Brand now writes files atomically with optimistic version checks (`expectedVersion`), removes a duplicate CSS export pass, cleans up temporary font-measurement `<style>` elements, aborts stale contrast requests, caches `BrandMotions::library()`, and fixes body-size, colour and spacing audit checks as well as cross-window element checks in the Motion tab preview.
+- **Front-end scroll, motion, accessibility and listener cleanup:** smooth-scroll wheel listeners attach only when `--fl-sys-pace` is active, normalise for high-refresh displays (120 Hz) and avoid double inertia on trackpads; the cursor runtime binds pointer and scroll listeners only when a cursor layer is present; split-headline animations rewind descendant animations cleanly; cloned text-swap layers strip duplicate `id` attributes; closed FAQ panels receive `inert`; `#anchor` links respect modifier keys and middle-clicks; popups prune disconnected nodes and cancel pending timers; sticky elements debounce `resize` with `requestAnimationFrame`; and video tracking state stays scoped per document.
+- **Preset upgrade warnings, Content Move and Package removal:** `PresetManager::UPGRADE_WARNINGS` covers all `SettingsUpgrades` keys (`dividers`, `animation_slots`, `marquee_loops`, `card_link`), `ContentMove::run()` runs inside a database transaction, and `ContentModelApplier::remove()` checks `Globals::deleteSet()` failures before removing package files.
+- **Figma sync performance, webhooks and Control Panel UI:** `ImportCatalog::buildOf()` caches catalog hashes by file modification time and size across requests; Figma webhook syncs now run on Craft's queue outside PHP-FPM; line syncs use a per-file lock and cooldown; Review and Preset actions guard `aria-disabled` buttons against double clicks, wrap async actions in `try/finally`, track parallel `syncFile()` calls and filter open issues; and the Control Panel API client reads `window.Craft.csrfTokenValue` dynamically with `AbortSignal` and structured `400`/`401`/`403` error handling.
 
 ## 1.19.0 - 2026-12-26
 
