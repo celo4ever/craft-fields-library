@@ -71,8 +71,9 @@ function stateOf(doc) {
 
 /**
  * @pre el is an element that plays When in view, out of view.
- * @post Its own animations stand at their start, where the paused play state holds them: a deferred module may run after
- *       the stylesheet has played them through; a browser without getAnimations() leaves them as they are.
+ * @post Its animations (including descendant split characters/words for titleEntrance) stand at their start, where the
+ *       paused play state holds them: a deferred module may run after the stylesheet has played them through; a browser
+ *       without getAnimations() leaves them as they are.
  * @param {Element} el
  * @returns {void}
  */
@@ -80,7 +81,7 @@ function rewind(el) {
   if (typeof el.getAnimations !== 'function') {
     return;
   }
-  for (const animation of el.getAnimations()) {
+  for (const animation of el.getAnimations({ subtree: true })) {
     animation.currentTime = 0;
   }
 }

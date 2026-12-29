@@ -24,12 +24,6 @@ const H264 = /codecs="avc[13]\./;
  * @property {number} framerate
  */
 
-/** The source each video with sources plays, chosen once. @type {WeakMap<Element, Promise<string>>} */
-const choices = new WeakMap();
-
-/** Whether each loop is within reach of the viewport, as its observer last said. @type {WeakMap<Element, boolean>} */
-const nearby = new WeakMap();
-
 /**
  * @pre none.
  * @post One delegated click handler drives every video slot of doc, present or inserted later: a play control
@@ -58,6 +52,8 @@ export function bindVideos(doc) {
  * @property {WeakSet<Element>} seen The loops and players set up, each once.
  * @property {WeakSet<Element>} untabbed The players the runtime gave tabindex -1 while their play control shows, so it
  *           takes back its own and never one their markup gives.
+ * @property {WeakMap<Element, Promise<string>>} choices The source each video with sources plays, chosen once.
+ * @property {WeakMap<Element, boolean>} nearby Whether each loop is within reach of the viewport, as its observer last said.
  * @property {IntersectionObserver | null} observer The observer that starts a loop near the viewport and pauses it out
  *           of it, and readies a player the first time it comes near; null without one.
  */
@@ -88,7 +84,7 @@ function stateOf(doc) {
         }
       }, { rootMargin: AHEAD });
     }
-    return { seen: new WeakSet(), untabbed: new WeakSet(), observer };
+    return { seen: new WeakSet(), untabbed: new WeakSet(), choices: new WeakMap(), nearby: new WeakMap(), observer };
   });
 }
 
@@ -184,7 +180,7 @@ export function initVideos(root) {
  * @returns {void}
  */
 function near(doc, video, isNear) {
-  nearby.set(video, isNear);
+  stateOf(doc).nearby.set(video, isNear);
   if (!isNear) {
     video.pause();
     return;
@@ -257,7 +253,7 @@ function start(doc, video) {
   }
   void pickSource(doc, video).then((src) => {
     setSource(video, src);
-    if (nearby.get(video) !== false && !held(doc, video)) {
+    if (stateOf(doc).nearby.get(video) !== false && !held(doc, video)) {
       play();
     }
   });
@@ -289,6 +285,7 @@ function setSource(video, src) {
  * @returns {Promise<string>}
  */
 function pickSource(doc, video) {
+  const { choices } = stateOf(doc);
   let choice = choices.get(video);
   if (choice === undefined) {
     choice = choose(doc, video);

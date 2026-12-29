@@ -61,17 +61,13 @@ export function pageFragment(doc, anchor) {
 
 /**
  * @pre event is a click on anchor.
- * @post Returns whether the click opens anchor, a link written as an address, in another tab or window, which the browser
- *       does: a button other than the main one, Alt, Ctrl, Meta or Shift held, or a target other than _self. A link
- *       written as a fragment alone (`#pricing`) is never so taken, as before any address was.
+ * @post Returns whether the click opens anchor (including bare #fragment links) in another tab or window, which the
+ *       browser does: a button other than the main one, Alt, Ctrl, Meta or Shift held, or a target other than _self.
  * @param {MouseEvent} event
  * @param {Element} anchor
  * @returns {boolean}
  */
 export function opensElsewhere(event, anchor) {
-  if ((anchor.getAttribute('href') ?? '').startsWith('#')) {
-    return false;
-  }
   const target = (anchor.getAttribute('target') ?? '').toLowerCase();
   return event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || (target !== '' && target !== '_self');
 }

@@ -170,6 +170,37 @@ describe('a cursor label (HOOKS.md §23)', () => {
     other.close();
   });
 
+  it('binds no pointermove or scroll listeners when no unpinned [data-fl-cursor-layer] exists, and binds once one is added', () => {
+    const other = new Window();
+    vi.spyOn(other, 'CSS', 'get').mockReturnValue(/** @type {typeof other.CSS} */ (/** @type {unknown} */ ({ supports: () => true })));
+    const listen = vi.spyOn(other.document, 'addEventListener');
+    const doc = /** @type {Document} */ (/** @type {unknown} */ (other.document));
+
+    bindCursor(doc);
+    expect(listen).not.toHaveBeenCalled();
+
+    other.document.body.innerHTML = '<div data-fl-cursor-layer data-fl-pinned="cursor"></div>';
+    bindCursor(doc);
+    expect(listen).not.toHaveBeenCalled();
+
+    other.document.body.innerHTML = '<div data-fl-cursor-layer><span data-fl-cursor-label data-fl-cursor-text-drag="Drag"></span></div>';
+    bindCursor(doc);
+    expect(listen.mock.calls.map(([type]) => type)).toContain('pointermove');
+    expect(listen.mock.calls.map(([type]) => type)).toContain('scroll');
+    other.close();
+  });
+
+  it('does not call elementFromPoint on scroll when the cursor layer is missing', () => {
+    page();
+    move($('#picture'), 10, 10);
+    flush();
+    $('#layer').remove();
+    const under = vi.spyOn(document, 'elementFromPoint');
+    document.dispatchEvent(new Event('scroll'));
+    flush();
+    expect(under).not.toHaveBeenCalled();
+  });
+
   it('closes when the pointer leaves the page', () => {
     page();
     move($('#picture'), 10, 10);

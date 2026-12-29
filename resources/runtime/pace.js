@@ -10,6 +10,10 @@ const PACE = '--fl-sys-pace';
 export const SETTLE = 0.6;
 /** A wheel's line, in px, for a wheel that counts in lines (Firefox's): the root's 16 px text. */
 const LINE = 16;
+/** The 60 Hz reference frame duration (ms) for which the Brand's pace is calibrated. */
+const FRAME_MS = 1000 / 60;
+/** Minimum pixel deltaY for a discrete wheel turn; smaller, fractional or 2-axis pixel scrolls are trackpad inertia. */
+const TRACKPAD_DELTA_MIN = 40;
 
 /**
  * @pre doc is a document.
@@ -28,32 +32,45 @@ export function paceOf(doc) {
 }
 
 /**
- * @pre current and target are scroll positions in px; pace is between 0 and 1.
- * @post Returns the position one frame of a glide reaches: current plus pace of the way to target, or target itself once
- *       it is less than SETTLE away.
+ * @pre current and target are scroll positions in px; pace is between 0 and 1; dt is elapsed frame time in ms.
+ * @post Returns the position one frame of a glide reaches: current plus pace (normalized to 60 Hz by dt) of the way to
+ *       target, or target itself once it is less than SETTLE away.
  * @param {number} current
  * @param {number} target
  * @param {number} pace
+ * @param {number} [dt]
  * @returns {number}
  */
-export function step(current, target, pace) {
-  const next = current + (target - current) * pace;
+export function step(current, target, pace, dt = FRAME_MS) {
+  const factor = dt === FRAME_MS ? pace : 1 - Math.pow(1 - pace, Math.max(0, dt) / FRAME_MS);
+  const next = current + (target - current) * factor;
   return Math.abs(target - next) < SETTLE ? target : next;
 }
 
 /**
+ * @pre event is a wheel event.
+ * @post Returns whether event looks like a trackpad / smooth-scroll gesture that already carries OS momentum
+ *       (pixel-mode scroll with non-zero horizontal component, fractional deltaY, or small deltaY).
+ * @param {WheelEvent} event
+ * @returns {boolean}
+ */
+function isTrackpad(event) {
+  return event.deltaMode === 0 && (event.deltaX !== 0 || !Number.isInteger(event.deltaY) || Math.abs(event.deltaY) < TRACKPAD_DELTA_MIN);
+}
+
+/**
  * @pre event is a wheel event on doc.
- * @post Returns whether the page's glide may take it: a vertical turn of a wheel with a fine pointer, no pinch (Ctrl)
- *       and no sideways scroll (Shift), nothing having handled it, no dialog open, the page not locked (its root's
- *       overflow hidden, as an open popup leaves it), and no element between its target and the page that can still
- *       scroll that way.
+ * @post Returns whether the page's glide may take it: a discrete vertical turn of a wheel with a fine pointer, no
+ *       trackpad inertia gesture, no pinch (Ctrl) and no sideways scroll (Shift), nothing having handled it, no dialog
+ *       open, the page not locked (its root's overflow hidden, as an open popup leaves it), and no element between its
+ *       target and the page that can still scroll that way.
  * @param {Document} doc
  * @param {WheelEvent} event
  * @returns {boolean}
  */
 export function takes(doc, event) {
   const win = doc.defaultView;
-  if (win === null || event.defaultPrevented || event.ctrlKey || event.shiftKey || event.deltaY === 0 || Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
+  if (win === null || event.defaultPrevented || event.ctrlKey || event.shiftKey || event.deltaY === 0 || Math.abs(event.deltaX) > Math.abs(event.deltaY) || isTrackpad(event)) {
     return false;
   }
   if (win.matchMedia?.('(pointer: fine)').matches !== true || doc.querySelector('dialog[open]') !== null || win.getComputedStyle(doc.documentElement).overflowY === 'hidden') {
@@ -85,15 +102,19 @@ function scrollsThatWay(win, el, delta) {
 
 /**
  * @pre doc is a document.
- * @post Once per document: a wheel the glide takes (takes()) is prevented and moves where the page heads by its delta,
- *       within the page; each frame then scrolls the page a step there (step()), at the pace read as the glide starts
- *       (paceOf()), until it lands. A scroll it did not make (find in the page, a script), a pointer pressed (a link to
- *       a Section, the scrollbar), a key or a touch ends the glide where the page stands, and so does the visitor
- *       asking for reduced motion.
+ * @post When --fl-sys-pace is active on doc (paceOf(doc) !== null), binds once per document: a wheel the glide takes
+ *       (takes()) is prevented and moves where the page heads by its delta, within the page; each frame then scrolls
+ *       the page a step there (step()), at the pace read as the glide starts (paceOf()), until it lands. A scroll it
+ *       did not make (find in the page, a script), a pointer pressed (a link to a Section, the scrollbar), a key or a
+ *       touch ends the glide where the page stands, and so does the visitor asking for reduced motion. Without an active
+ *       pace, no non-passive wheel listener is attached.
  * @param {Document} doc
  * @returns {void}
  */
 export function bindPace(doc) {
+  if (paceOf(doc) === null) {
+    return;
+  }
   bindOnce(doc, 'pace', () => {
     const win = doc.defaultView;
     if (win === null) {
@@ -137,19 +158,19 @@ export function bindPace(doc) {
 
 /**
  * @pre doc is a document.
- * @post Returns doc's glide, made at rest once: its pace, where the page stands and heads, the position it last wrote and
- *       its frame (0 at rest).
+ * @post Returns doc's glide, made at rest once: its pace, where the page stands and heads, the position it last wrote,
+ *       its frame (0 at rest) and the timestamp of its last frame.
  * @param {Document} doc
- * @returns {{ pace: number, current: number, target: number, written: number, frame: number }}
+ * @returns {{ pace: number, current: number, target: number, written: number, frame: number, lastTime: number }}
  */
 function glideOf(doc) {
-  return docState(doc, 'paceGlide', () => ({ pace: 0, current: 0, target: 0, written: Number.NaN, frame: 0 }));
+  return docState(doc, 'paceGlide', () => ({ pace: 0, current: 0, target: 0, written: Number.NaN, frame: 0, lastTime: 0 }));
 }
 
 /**
  * @pre win is doc's window; pace is between 0 and 1; to maps where the glide heads to where it heads next.
  * @post The glide heads where to says, held within the page: a glide at rest starts from where the page stands, at pace;
- *       each frame then scrolls the page a step there (step()) until it lands.
+ *       each frame then scrolls the page a step there (step()) normalized by elapsed frame time until it lands.
  * @param {Document} doc
  * @param {Window} win
  * @param {number} pace
@@ -163,11 +184,17 @@ function steer(doc, win, pace, to) {
     glide.current = win.scrollY;
     glide.target = win.scrollY;
     glide.written = win.scrollY;
+    glide.lastTime = win.performance?.now?.() ?? 0;
   }
   glide.target = Math.min(Math.max(0, doc.documentElement.scrollHeight - win.innerHeight), Math.max(0, to(glide.target)));
   if (glide.frame === 0) {
-    const frame = () => {
-      glide.current = step(glide.current, glide.target, glide.pace);
+    /** @param {number} now */
+    const frame = (now) => {
+      const dt = now > glide.lastTime && glide.lastTime > 0 ? Math.min(now - glide.lastTime, 100) : FRAME_MS;
+      if (now > 0) {
+        glide.lastTime = now;
+      }
+      glide.current = step(glide.current, glide.target, glide.pace, dt);
       glide.written = glide.current;
       jump(win, glide.current);
       glide.frame = glide.current === glide.target ? 0 : win.requestAnimationFrame(frame);

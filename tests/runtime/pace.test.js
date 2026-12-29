@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { Window } from 'happy-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { init } from '../../resources/runtime/index.js';
-import { glideTo, paceOf, step } from '../../resources/runtime/pace.js';
+import { bindPace, glideTo, paceOf, step } from '../../resources/runtime/pace.js';
 import { $, mount, reset } from './fixtures.js';
 
 // The Brand's scroll speed (HOOKS.md §26, docs/specs/MOTION-SYSTEM.md §7.3): a mouse wheel glides the page at the pace the
@@ -125,9 +126,55 @@ describe('the pace the Brand gives the wheel (HOOKS.md §26)', () => {
     expect(paceOf(document)).toBeNull();
   });
 
-  it('covers its share of the way left each frame, and lands under 0.6 px from where it heads', () => {
+  it('covers its share of the way left each frame, normalized by dt across refresh rates, and lands under 0.6 px from where it heads', () => {
     expect(step(0, 100, 0.16)).toBeCloseTo(16);
     expect(step(99.3, 100, 0.16)).toBe(100);
+    // Two 120 Hz frames (8.333 ms each) cover the exact same distance as one 60 Hz frame.
+    const halfFrame = 1000 / 120;
+    const afterOne = step(0, 100, 0.5, halfFrame);
+    expect(step(afterOne, 100, 0.5, halfFrame)).toBeCloseTo(50);
+  });
+
+  it('does not attach a non-passive wheel listener when --fl-sys-pace is inactive, and attaches once it becomes active', () => {
+    const other = new Window();
+    const listen = vi.spyOn(other, 'addEventListener');
+    const doc = /** @type {Document} */ (/** @type {unknown} */ (other.document));
+    bindPace(doc);
+    expect(listen).not.toHaveBeenCalled();
+
+    other.document.documentElement.style.setProperty('--fl-sys-pace', '0.5');
+    bindPace(doc);
+    expect(listen.mock.calls.some(([type, , opts]) => type === 'wheel' && /** @type {AddEventListenerOptions} */ (opts)?.passive === false)).toBe(true);
+    other.close();
+  });
+
+  it('normalizes steer() steps by frame timestamp so 120Hz matches 60Hz', () => {
+    mount('<main id="page">Text</main>');
+    init();
+    const now = vi.spyOn(performance, 'now').mockReturnValue(1000);
+    glideTo(document, 100);
+    const runFrame = (/** @type {number} */ t) => {
+      const due = [...frames];
+      frames = new Map();
+      for (const [, cb] of due) {
+        cb(t);
+      }
+    };
+    runFrame(1000 + 1000 / 120);
+    runFrame(1000 + 1000 / 60);
+    expect(writes.at(-1)?.top).toBeCloseTo(50);
+    now.mockRestore();
+  });
+
+  it('leaves trackpad smooth/inertia gestures (small pixel deltas, fractional deltas, or 2-axis pixel scrolls) to the browser', () => {
+    mount('<main id="page">Text</main>');
+    init();
+
+    expect(wheel($('#page'), { deltaY: 12 })).toBe(false);
+    expect(wheel($('#page'), { deltaY: -8 })).toBe(false);
+    expect(wheel($('#page'), { deltaY: 42.5 })).toBe(false);
+    expect(wheel($('#page'), { deltaY: 60, deltaX: 2 })).toBe(false);
+    expect(frames.size).toBe(0);
   });
 
   it('takes a turn of the wheel and glides the page there, each step instant whatever the site\'s scroll-behavior', () => {

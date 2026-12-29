@@ -99,4 +99,17 @@ describe('fx text-swap (N15)', () => {
     expect($('#empty').getAttribute('style')).toBeNull();
     expect($('#plain').innerHTML).toBe('Plain');
   });
+
+  it('removes duplicate id attributes on the cloned in layer and its descendants', () => {
+    mount('<a href="/start" class="fx-text-swap" id="btn"><span id="label">Go</span><svg viewBox="0 0 1 1"><defs><linearGradient id="grad"></linearGradient></defs></svg></a>');
+    init();
+    const el = $('#btn');
+    const { out, inner } = layers(el);
+    expect(out.querySelector('#label')).not.toBeNull();
+    expect(out.querySelector('#grad')).not.toBeNull();
+    expect(inner.hasAttribute('id')).toBe(false);
+    expect(inner.querySelectorAll('[id]')).toHaveLength(0);
+    const ids = $$('[id]').map((node) => node.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
 });

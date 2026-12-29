@@ -29,20 +29,33 @@ function stateOf(doc) {
 
 /**
  * @pre doc is a document.
- * @post A resize of its window, or a change of the header's offset, observes every sticky element again at its new line;
- *       a scroll marks again the elements their line cuts, which stay cut, so no observer reports it.
+ * @post A resize of its window (debounced to at most once per animation frame), or a change of the header's offset,
+ *       observes every sticky element again at its new line; a scroll marks again the elements their line cuts, which
+ *       stay cut, so no observer reports it.
  * @param {Document} doc
  * @returns {void}
  */
 export function bindSticky(doc) {
   bindOnce(doc, 'sticky', () => {
+    const win = doc.defaultView;
     const again = () => {
       for (const el of [...stateOf(doc).observers.keys()]) {
         watch(doc, el);
       }
     };
-    doc.defaultView?.addEventListener('resize', again, { passive: true });
-    doc.defaultView?.addEventListener(
+    let queued = false;
+    const onResize = () => {
+      if (queued || win === null) {
+        return;
+      }
+      queued = true;
+      win.requestAnimationFrame(() => {
+        queued = false;
+        again();
+      });
+    };
+    win?.addEventListener('resize', onResize, { passive: true });
+    win?.addEventListener(
       'scroll',
       () => {
         for (const el of stateOf(doc).cut.keys()) {
