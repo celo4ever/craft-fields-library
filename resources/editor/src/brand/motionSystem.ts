@@ -280,8 +280,9 @@ function indent(css: string): string {
  */
 export function motionSystemCss(model: BrandModel): string {
   const choices = Object.entries(motionChoices(model)).filter(([, option]) => option !== AUTO) as Array<[MotionChoice, string]>;
+  const values = motionValues(model);
   if (choices.length === 0) {
-    return motionValues(model).linkGlide === 0 ? `:root {\n  ${VALUES.linkGlide[4]}: 0;\n}` : '';
+    return values.linkGlide === 0 ? `:root {\n  ${VALUES.linkGlide[4]}: 0;\n}` : '';
   }
   const line = (declarations: ReadonlyArray<readonly [string, string]>): string => declarations.map(([name, value]) => `  ${name}: ${value};`).join('\n');
   const still: string[] = [];
@@ -295,14 +296,21 @@ export function motionSystemCss(model: BrandModel): string {
     if (key === 'buttonHover') {
       still.push(BUTTON_OWN_MOVE);
     }
-    if (key === 'scrollIndicator' && option === 'rail' && motionValues(model).railScrollbar === 1) {
+    if (key === 'scrollIndicator' && option === 'rail' && values.railScrollbar === 1) {
       still.push(RAIL_SCROLLBAR);
     }
     if (m !== '') {
       (key === 'viewTransition' ? page : moving).push(m);
     }
   }
-  const parts = [`:root {\n${line(motionDeclarations(model))}\n}`, `${COLOUR_HOSTS} {\n${line(motionColours(model))}\n}`, ...still];
+  const colours = motionColours(model);
+  const groundPaper = values.paper === COLOURS.paper && INKS.includes(String(values.ink));
+  const colourDeclarations = groundPaper ? colours.filter(([name]) => name !== VALUES.paper[4]) : colours;
+  const parts = [`:root {\n${line(motionDeclarations(model))}\n}`, `${COLOUR_HOSTS} {\n${line(colourDeclarations)}\n}`];
+  if (groundPaper) {
+    parts.push(':where(:root, .fl-ground-page, .fl-ground-tinted) { --fl-sys-paper: var(--fl-white); }\n:where(.fl-ground-dark, .fl-ground-brand) { --fl-sys-paper: var(--fl-ground-page-ink-strong); }');
+  }
+  parts.push(...still);
   if (moving.length > 0) {
     parts.push(motionQuery(moving));
   }

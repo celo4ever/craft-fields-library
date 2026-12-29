@@ -77,7 +77,7 @@ describe('routes and gate', function () {
     it('answers a read-only save with the 403 read_only envelope', function () {
         $h = BrandHarness::site();
         $h->canEdit = false;
-        $body = json_decode(ApiEnvelope::encode(ApiEnvelope::fromOutcome($h->brand->save(['brand' => $h->brand->current()]))['body']), true);
+        $body = json_decode(ApiEnvelope::encode(ApiEnvelope::fromOutcome($h->brand->save(['brand' => $h->brand->current(), 'expectedVersion' => Brand::version($h->brand->current())]))['body']), true);
 
         expect($body)->toBe(['ok' => false, 'errors' => [['path' => '', 'code' => 'read_only', 'message' => 'Administrative changes are disabled on this environment (allowAdminChanges is false), so presets are read-only.']]])
             ->and($h->brand->data()['canEdit'])->toBeFalse();

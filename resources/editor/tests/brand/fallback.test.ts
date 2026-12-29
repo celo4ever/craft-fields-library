@@ -72,4 +72,23 @@ describe('saving a link or upload font', () => {
     expect(sent.find((f) => f.slug === 'principal')?.fallback).toEqual(fallback);
     expect(sent.find((f) => f.slug === 'secondary')?.fallback).toBeNull();
   });
+
+  it('cleans up the temporary measure style and font links after measuring', async () => {
+    const actual = await vi.importActual<typeof import('../../src/brand/fontMetrics')>('../../src/brand/fontMetrics');
+    const doc = document.implementation.createHTMLDocument('measure');
+    Object.defineProperty(doc, 'fonts', {
+      configurable: true,
+      value: { load: vi.fn().mockRejectedValue(new Error('offline')) },
+    });
+    const result = await actual.measureFallbacks(
+      doc,
+      [{ slug: 'principal', family: 'Brand Sans', href: 'https://cdn.example/f.css', fileUrl: null }],
+      "@font-face { font-family: 'Brand Sans'; src: url('https://cdn.example/f.woff2'); }",
+      { principal: 'Brand Sans' },
+    );
+
+    expect(result).toEqual({ principal: null });
+    expect(doc.getElementById('fl-brand-measure-fonts')).toBeNull();
+    expect(doc.querySelectorAll('link[data-fl-brand-live="fl-brand-measure-fonts"]')).toHaveLength(0);
+  });
 });

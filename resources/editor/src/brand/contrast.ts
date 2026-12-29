@@ -115,11 +115,38 @@ export async function contrastIn(doc: Document): Promise<ContrastResult> {
 }
 
 /**
+ * @pre none.
+ * @post Resolves when promise settles or rejects immediately with AbortError if signal aborts.
+ */
+function abortable<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (signal === undefined) {
+    return promise;
+  }
+  if (signal.aborted) {
+    return Promise.reject(new DOMException('Aborted', 'AbortError'));
+  }
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = (): void => reject(new DOMException('Aborted', 'AbortError'));
+    signal.addEventListener('abort', onAbort, { once: true });
+    promise.then(
+      (value) => {
+        signal.removeEventListener('abort', onAbort);
+        resolve(value);
+      },
+      (err: unknown) => {
+        signal.removeEventListener('abort', onAbort);
+        reject(err);
+      },
+    );
+  });
+}
+
+/**
  * @pre previewUrl is the preview route; style(doc) styles a loaded preview document with the draft Brand; host
  *      is the page's document.
  * @post Renders each preset in turn in one measuring frame CHECK_WIDTH px wide, styled by style(), and resolves to
- *       their contrast in the order given; onPreset(i) is told before preset i is measured. The frame is removed
- *       whatever happens; rejects when a preview does not load.
+ *       their contrast in the order given; onPreset(i) is told before preset i is measured. Stops early and rejects
+ *       with AbortError when signal aborts. The frame is removed whatever happens; rejects when a preview does not load.
  */
 export async function checkPresets(
   presets: ReadonlyArray<PreviewPreset>,
@@ -127,28 +154,35 @@ export async function checkPresets(
   style: (doc: Document) => void,
   host: Document,
   onPreset: (index: number) => void,
+  signal?: AbortSignal,
 ): Promise<PresetContrast[]> {
   const out: PresetContrast[] = [];
   if (presets.length === 0) {
     return out;
+  }
+  if (signal?.aborted) {
+    throw new DOMException('Aborted', 'AbortError');
   }
   const url = (preset: PreviewPreset): string => buildUrl(previewUrl, encodeURIComponent(preset.uid));
   const frame = measuringFrame(host, url(presets[0] as PreviewPreset));
   frame.style.width = `${CHECK_WIDTH}px`;
   try {
     for (const [i, preset] of presets.entries()) {
+      if (signal?.aborted) {
+        throw new DOMException('Aborted', 'AbortError');
+      }
       onPreset(i);
       if (i > 0) {
         frame.src = url(preset);
       }
-      await frameLoaded(frame);
+      await abortable(frameLoaded(frame), signal);
       const doc = frame.contentDocument;
       if (doc === null) {
         throw new Error('The preview could not be read.');
       }
       style(doc);
-      await settleIn(doc);
-      out.push({ preset, result: await contrastIn(doc) });
+      await abortable(settleIn(doc), signal);
+      out.push({ preset, result: await abortable(contrastIn(doc), signal) });
     }
     return out;
   } finally {

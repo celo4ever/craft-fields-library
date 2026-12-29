@@ -164,8 +164,21 @@ describe('saving', function () {
             ->and($json['errors'][0])->toBe(['path' => 'expectedVersion', 'code' => 'version_conflict', 'message' => 'Brand was changed elsewhere since this page loaded it.'])
             ->and(BrandEdits::hex($json['data']['brand'], 'neutral-500'))->toBe('#000000')
             ->and($h->writes)->toBe([])
-            ->and(fl_brand_save($h, ['brand' => $body['brand']])['status'])->toBe(200);
+            ->and(fl_brand_save($h, ['brand' => $body['brand'], 'expectedVersion' => Brand::version($h->brand->current())])['status'])->toBe(200);
         $h->cleanup();
+    });
+
+    it('requires expectedVersion on save and rejects missing or empty versions without writing', function () {
+        $h = BrandHarness::site();
+        $body = fl_brand_body($h, static fn (array $b): array => BrandEdits::set($b, 'colors', 'neutral-500', ['hex' => '#111111']), false);
+
+        foreach ([null, ''] as $badVersion) {
+            $payload = $badVersion === null ? $body : $body + ['expectedVersion' => $badVersion];
+            $result = fl_brand_save($h, $payload);
+            expect($result['status'])->toBe(400)
+                ->and(fl_brand_json($result)['errors'][0]['code'])->toBe('invalid_type')
+                ->and($h->writes)->toBe([]);
+        }
     });
 
     it('validates colours, fonts and text styles, with paths the page maps to its inputs, writing nothing', function () {
@@ -218,7 +231,7 @@ describe('saving', function () {
             ->and($upload['status'])->toBe(200)
             ->and(array_column(fl_brand_json($upload)['warnings'], 'path'))->toBe(['brand.fonts.1.assetUid'])
             ->and(fl_brand_save($h, 'nope')['status'])->toBe(400)
-            ->and(fl_brand_json(fl_brand_save($h, ['brand' => 'x']))['errors'][0])->toBe(['path' => 'brand', 'code' => 'invalid_type', 'message' => 'The brand must be an object.']);
+            ->and(fl_brand_json(fl_brand_save($h, ['brand' => 'x', 'expectedVersion' => Brand::version($h->brand->current())]))['errors'][0])->toBe(['path' => 'brand', 'code' => 'invalid_type', 'message' => 'The brand must be an object.']);
         $h->cleanup();
     });
 
@@ -420,7 +433,71 @@ describe('export', function () {
         expect($dry)->toMatchArray(['changed' => true, 'written' => false])
             ->and($first)->toMatchArray(['changed' => true, 'written' => true])
             ->and($second)->toMatchArray(['changed' => false, 'written' => false])
+            ->and(fileperms($h->cssPath) & 0777)->toBe(0644)
             ->and(file_get_contents($h->cssPath))->toBe(BrandHarness::siteCss());
+        $h->cleanup();
+    });
+
+    it('exports CSS only once on save even when Project Config dispatches handleChanged()', function () {
+        $h = BrandHarness::site();
+        $pc = new class extends \craft\services\ProjectConfig {
+            public function __construct()
+            {
+            }
+        };
+        $h->brand->registerConfigHandlers($pc);
+        $handlerConfig = new class($h, $pc) implements \celo4ever\fieldslibrary\presets\ConfigStore {
+            public function __construct(private BrandHarness $h, private \craft\services\ProjectConfig $pc)
+            {
+            }
+
+            public function get(string $path): mixed
+            {
+                return $this->h->get($path);
+            }
+
+            public function set(string $path, array $value, string $message, bool $force = false): bool
+            {
+                $old = $this->h->get($path);
+                $this->h->set($path, $value, $message, $force);
+                $this->pc->handleChangeEvent(new \craft\events\ConfigEvent([
+                    'name' => \craft\services\ProjectConfig::EVENT_UPDATE_ITEM,
+                    'path' => $path,
+                    'newValue' => $value,
+                    'oldValue' => $old,
+                ]));
+
+                return true;
+            }
+
+            public function remove(string $path, string $message): void
+            {
+                $this->h->remove($path, $message);
+            }
+        };
+        $exports = 0;
+        $brand = new class($exports) extends Brand {
+            public function __construct(private int &$count)
+            {
+                parent::__construct();
+            }
+
+            public function exportCss(?array $model = null, ?string $path = null, bool $dryRun = false): array
+            {
+                $this->count++;
+
+                return parent::exportCss($model, $path, $dryRun);
+            }
+        };
+        $brand->useCollaborators($handlerConfig, fn (): bool => true, $h, null, null, $h->cssPath);
+        $brand->registerConfigHandlers($pc);
+        $data = fl_brand_json(['body' => ApiEnvelope::success($brand->data())])['data'];
+        $body = BrandEdits::set($data['brand'], 'colors', 'neutral-500', ['hex' => '#222222']);
+        $saved = ApiEnvelope::fromOutcome($brand->save(['brand' => $body, 'expectedVersion' => $data['version']]));
+
+        expect($saved['status'])->toBe(200)
+            ->and($exports)->toBe(1)
+            ->and(fileperms($h->cssPath) & 0777)->toBe(0644);
         $h->cleanup();
     });
 });

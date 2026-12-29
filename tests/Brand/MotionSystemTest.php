@@ -84,13 +84,23 @@ describe('the choices', function () {
             ->and(fl_ms_validate(['motionSystem' => 'lively'])['errors'][0]['path'])->toBe('brand.motionSystem');
     });
 
-    it('keeps the page transition switch in step with a chosen view transition, for an older reader of the Brand file', function () {
+    it('keeps the page transition switch in step with a chosen view transition, and resets it when returning to auto', function () {
         expect(fl_ms_validate(['motionSystem' => ['viewTransition' => 'slide'], 'pageTransition' => false])['model']['pageTransition'])->toBeTrue()
             ->and(fl_ms_validate(['motionSystem' => ['viewTransition' => 'instant'], 'pageTransition' => true])['model']['pageTransition'])->toBeFalse()
             ->and(fl_ms_validate(['pageTransition' => true])['model']['pageTransition'])->toBeTrue()
             ->and(BrandMotionSystem::viewTransition(fl_ms_model()))->toBe('instant')
             ->and(BrandMotionSystem::viewTransition(['pageTransition' => true] + fl_ms_model()))->toBe('fade')
             ->and(BrandMotionSystem::viewTransition(fl_ms_model(['viewTransition' => 'curtain'])))->toBe('curtain');
+
+        // Returning from a chosen view transition to auto resets pageTransition even if stale true is posted.
+        $h = BrandHarness::site();
+        $h->config['fieldsLibrary']['brand']['motionSystem'] = ['viewTransition' => 'slide'];
+        $h->config['fieldsLibrary']['brand']['pageTransition'] = true;
+        $posted = json_decode(json_encode($h->brand->current(), JSON_THROW_ON_ERROR), true);
+        $posted['motionSystem']['viewTransition'] = 'auto';
+        $reset = (new BrandValidator($h->brand->current(), $h, static fn (): string => 'cccccccc-0000-4000-8000-000000000001'))->validate($posted);
+        expect($reset['errors'])->toBe([])
+            ->and($reset['model']['pageTransition'])->toBeFalse();
     });
 });
 
@@ -193,14 +203,26 @@ describe('the CSS', function () {
         }
     });
 
-    it('styles only the role classes, the indicator and the page change, and draws every value from its variable', function () {
+    it('styles only the role classes, ground-scoped paper, the indicator and the page change, and draws every value from its variable', function () {
         foreach (fl_ms_cases() as $case) {
             $css = fl_ms_css(fl_ms_model($case['motionSystem'], $case['motionValues']));
             preg_match_all('/var\((--fl-sys-[a-z0-9-]+)\)/', $css, $used);
             expect(array_diff(array_unique($used[1]), BrandMotionSystem::variables()))->toBe([], $case['name']);
             preg_match_all('/\.(fl-[a-z0-9-]+)/', $css, $classes);
-            expect(array_values(array_diff(array_unique($classes[1]), ['fl-role-headline', 'fl-role-media', 'fl-role-block', 'fl-role-item', 'fl-role-nav-link', 'fl-role-link', 'fl-role-button', 'fl-sys-progress', 'fl-sys-progress-fill', 'fl-sys-sr', 'fl-sys-w', 'fl-sys-c'])))->toBe([], $case['name']);
+            expect(array_values(array_diff(array_unique($classes[1]), ['fl-role-headline', 'fl-role-media', 'fl-role-block', 'fl-role-item', 'fl-role-nav-link', 'fl-role-link', 'fl-role-button', 'fl-sys-progress', 'fl-sys-progress-fill', 'fl-sys-sr', 'fl-sys-w', 'fl-sys-c', 'fl-ground-page', 'fl-ground-tinted', 'fl-ground-dark', 'fl-ground-brand'])))->toBe([], $case['name']);
         }
+    });
+
+    it('inverts --fl-sys-paper on dark and brand grounds when paper is white over an ink token, avoiding 1:1 contrast', function () {
+        $css = fl_ms_css(fl_ms_model(['navHover' => 'invert', 'buttonHover' => 'fill', 'scrollIndicator' => 'percent']));
+
+        expect($css)->toContain(':where(:root, .fl-ground-page, .fl-ground-tinted) { --fl-sys-paper: var(--fl-white); }')
+            ->toContain(':where(.fl-ground-dark, .fl-ground-brand) { --fl-sys-paper: var(--fl-ground-page-ink-strong); }')
+            ->not->toMatch('/:where\(\.fl-role-headline[^}]*--fl-sys-paper:/s');
+
+        $custom = fl_ms_css(fl_ms_model(['navHover' => 'invert'], ['paper' => 'ink-surface/40']));
+        expect($custom)->toContain('--fl-sys-paper: color-mix(in srgb, var(--fl-ink-surface) 40%, transparent);')
+            ->not->toContain('.fl-ground-dark');
     });
 
     it('ends the site\'s Brand CSS with it, and leaves the page transitions to it once it chooses the view transition', function () {

@@ -21,6 +21,10 @@ final class BrandCss
     // reference to a file (the site build resolves a url() on the build host).
     private const UNSAFE_VALUE = '/[;{}<>\\\\]|url\(|image-set\(/i';
 
+    // A safe font asset URL for @font-face url('...'): http(s):// or root-relative /..., with no whitespace,
+    // control characters, quotes, parentheses, backslashes, or rule/tag delimiters.
+    private const FONT_URL = '/^(?:https?:\/\/|\/(?!\/))[^\s\\\\;{}<>()"\x00-\x1f\x7f]+$/iD';
+
     // A crossfade between the site's pages, at the page duration and the ease out, where the browser offers
     // cross-document View Transitions; a browser without them navigates as before. Only with motion: a visitor who asks
     // for reduced motion gets no transition at all (the motion standard's §5).
@@ -260,7 +264,8 @@ final class BrandCss
 
     // Pre:  as build()
     // Post: returns the @font-face lines (each block preceded by a blank line and a comment) of every font whose
-    //       source is upload, with a family and a file $fontFile resolves; weights 100–900
+    //       source is upload, with a family and a file $fontFile resolves; weights 100–900; throws
+    //       \InvalidArgumentException for an unsafe font slug, family or URL
     private static function fontFaces(array $model, ?\Closure $fontFile): array
     {
         $lines = [];
@@ -274,6 +279,9 @@ final class BrandCss
             $file = $fontFile($font['assetUid']);
             if (!is_array($file) || !is_string($file['url'] ?? null) || $file['url'] === '') {
                 continue;
+            }
+            if (preg_match(self::FONT_URL, $file['url']) !== 1) {
+                throw new \InvalidArgumentException('The brand CSS would hold the font URL ' . json_encode($file['url']) . '.');
             }
             $format = self::fontFormat(pathinfo((string) ($file['filename'] ?? $file['url']), PATHINFO_EXTENSION));
             $src = "url('" . str_replace("'", '%27', $file['url']) . "')" . ($format !== null ? " format('{$format}')" : '');

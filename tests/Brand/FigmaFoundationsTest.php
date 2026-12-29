@@ -306,7 +306,7 @@ describe('storing, CSS and tokens', function () {
         $model = fl_ff_loaded(fl_ff_export());
 
         expect(array_column($model['fonts'], 'family', 'slug'))->toBe(['principal' => 'Manrope', 'inter' => 'Inter'])
-            ->and(BrandFonts::tags($model))->toContain('family=Inter:wght@400;500;600;700')->toContain('family=Manrope:wght@');
+            ->and(BrandFonts::tags($model))->toContain('family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700')->toContain('family=Manrope:wght@');
     });
 });
 

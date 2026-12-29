@@ -4,7 +4,7 @@
  * progress, the glide of the scroll pace, the When in view marks), driven here so the stage needs no runtime module.
  * The prototype's step 05 is the reference for every timing (vibe_tool.js applyCamera(), the play*Demo() functions).
  */
-import { DEMO_HOVER, actionsHtml, headlineHtml, indicatorHtml, linksHtml, mockBody } from './motionMock';
+import { DEMO_HOVER, actionsHtml, darkActionsHtml, headlineHtml, indicatorHtml, linksHtml, mockBody } from './motionMock';
 import { motionChoices, motionValues, viewTransitionInForce } from './motionValues';
 import type { Zone } from './motionTab';
 import type { BrandModel, MotionSample } from './types';
@@ -30,7 +30,7 @@ export interface Camera {
 }
 
 /** The part of the mock a click on it aims at. */
-const PART_ZONES: Readonly<Record<string, Zone>> = { nav: 'nav', hero: 'title', progress: 'progress', rows: 'rows', showcase: 'frame' };
+const PART_ZONES: Readonly<Record<string, Zone>> = { nav: 'nav', hero: 'title', actions: 'button', progress: 'progress', rows: 'rows', showcase: 'frame' };
 
 /** The items motion.js counts among those of their list entering together (HOOKS.md §19), and the property it writes. */
 const LISTED = '[class*="fl-motion-stagger-"]';
@@ -74,7 +74,7 @@ export function createCamera(doc: Document, win: Window & typeof globalThis, hos
     el.style.setProperty(TRAVEL, `${el.offsetHeight}px`);
   };
   const onEnter = (event: Event): void => {
-    const el = event.target instanceof Element ? event.target.closest<HTMLElement>('.fx-text-swap') : null;
+    const el = event.target instanceof win.Element ? event.target.closest<HTMLElement>('.fx-text-swap') : null;
     if (el !== null) {
       measure(el);
     }
@@ -575,6 +575,10 @@ export function createCamera(doc: Document, win: Window & typeof globalThis, hos
         const actions = q('[data-mock-actions]');
         if (actions !== null) {
           actions.innerHTML = actionsHtml(roll, buttonRoll);
+        }
+        const darkActions = q('[data-mock-dark-actions]');
+        if (darkActions !== null) {
+          darkActions.innerHTML = darkActionsHtml(roll, buttonRoll);
         }
       }
       if (rendered.indicator !== indicator) {

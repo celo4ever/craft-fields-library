@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, ref } from 'vue';
 import BrandCard from './BrandCard.vue';
 import ContrastList from './ContrastList.vue';
 import { buildUrl } from '../../api/http';
@@ -49,25 +49,42 @@ function editUrl(preset: PreviewPreset, node: string | null): string {
   return buildUrl(props.cpUrl, `presets/${preset.component}/${preset.uid}`, node === null ? {} : { node });
 }
 
+let controller: AbortController | null = null;
+
 /**
  * @pre none.
  * @post results hold every checkable preset's contrast under the draft as it was when the check started, or error
- *       why the check stopped.
+ *       why the check stopped; aborts any prior or in-flight check on re-run or component unmount.
  */
 async function check(): Promise<void> {
+  controller?.abort();
+  const current = new AbortController();
+  controller = current;
   running.value = true;
   error.value = null;
   progress.value = 0;
   const key = draftKey.value;
   try {
-    results.value = await checkPresets(checkable.value, props.previewUrl, (doc) => applyDraft(doc, brand), document, (i) => (progress.value = i + 1));
-    checkedDraft.value = key;
+    results.value = await checkPresets(checkable.value, props.previewUrl, (doc) => applyDraft(doc, brand), document, (i) => (progress.value = i + 1), current.signal);
+    if (!current.signal.aborted) {
+      checkedDraft.value = key;
+    }
   } catch (e) {
-    error.value = e instanceof Error ? e.message : String(e);
+    if (!current.signal.aborted) {
+      error.value = e instanceof Error ? e.message : String(e);
+    }
   } finally {
-    running.value = false;
+    if (controller === current) {
+      controller = null;
+      running.value = false;
+    }
   }
 }
+
+onBeforeUnmount(() => {
+  controller?.abort();
+  controller = null;
+});
 </script>
 
 <template>

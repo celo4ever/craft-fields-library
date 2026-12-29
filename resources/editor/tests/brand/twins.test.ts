@@ -144,10 +144,12 @@ describe('CSS declarations', () => {
     expect(cssVars(model)['--fl-ground-dark-ink']).toBe('var(--fl-neutral-50)');
   });
 
-  it('asks for the optical size axis of a family that has one, as BrandFonts::googleFamily() does', () => {
+  it('asks for the optical size axis of a family that has one, and omits non-existent weights like Instrument Serif', () => {
     expect(googleFamily('DM Sans')).toBe('family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700');
     expect(googleFamily('Inter')).toBe('family=Inter:wght@400;500;600;700');
     expect(googleFamily('Open Sans')).toBe('family=Open+Sans:wght@400;500;600;700');
+    expect(googleFamily('Instrument Serif')).toBe('family=Instrument+Serif:wght@400');
+    expect(googleFamily('Crimson Text')).toBe('family=Crimson+Text:wght@400;600;700');
   });
 
   it('loads every font with a family, Google, link or uploaded, the pending pick first', () => {
@@ -190,31 +192,39 @@ describe('the model', () => {
 });
 
 describe('design audits', () => {
-  it('passes this site\'s colours and flags the v1 colour rules', () => {
+  it('passes this site\'s colours and flags the v1 colour rules, including >2 enabled accents', () => {
     expect(auditColors(siteModel()).map((f) => f.status)).toEqual(['ok', 'ok', 'ok', 'ok']);
     const model = siteModel();
     model.colors.find((c) => c.slug === 'neutral-500')!.hex = '#3366cc';
     model.colorGroups[1]!.role = model.colorGroups[0]!.role;
+    model.colorGroups.push({ slug: 'sand', name: 'Sand', role: 'Warmth', enabled: true });
     model.gradient = { enabled: true, from: 'primary-500', to: 'primary-500' };
     const warned = auditColors(model).filter((f) => f.status === 'warn').map((f) => f.rule);
-    expect(warned).toEqual(['neutral-low-saturation', 'chrome-roles-distinct', 'gradient-stops-distinct']);
+    expect(warned).toEqual(['neutral-low-saturation', 'chrome-accent-max-2', 'chrome-roles-distinct', 'gradient-stops-distinct']);
     model.gradient.to = 'sand-500';
     expect(auditColors(model).find((f) => f.rule === 'gradient-uses-existing-colors')?.status).toBe('warn');
   });
 
-  it('flags small body text, too many weights and an unused secondary font', () => {
+  it('flags small main body text, too many weights and an unused secondary font, while leaving body-sm at 14px ok', () => {
     const model = siteModel();
+    expect(auditTypography(model).filter((f) => f.status === 'warn')).toEqual([]);
+    model.textStyles.find((s) => s.slug === 'body-md')!.sizes.base = 14;
     expect(auditTypography(model).filter((f) => f.status === 'warn').map((f) => f.rule)).toEqual(['body-min-size']);
-    model.textStyles[6]!.sizes.base = 16;
+    model.textStyles.find((s) => s.slug === 'body-md')!.sizes.base = 16;
     model.textStyles[0]!.weight = 300;
     model.textStyles[1]!.weight = 700;
     model.fonts.push({ slug: 'secondary', family: 'Inter', source: 'google', url: '', assetUid: null, fallback: null });
     expect(auditTypography(model).filter((f) => f.status === 'warn').map((f) => f.rule)).toEqual(['closed-weight-system', 'secondary-font-used']);
   });
 
-  it('flags a non-increasing scale and invalid lengths', () => {
+  it('flags a non-increasing scale and invalid lengths, while normalizing rem/em against px', () => {
     const model = siteModel();
     expect(auditSpacing(model).every((f) => f.status === 'ok')).toBe(true);
+    // 16px (md) < 2rem (32px, lg) < 64px (xl); .5rem is valid for base.
+    model.spacing.find((e) => e.slug === 'lg')!.value = '2rem';
+    model.spacing.find((e) => e.slug === 'base')!.value = '.5rem';
+    expect(auditSpacing(model).every((f) => f.status === 'ok')).toBe(true);
+
     model.spacing.find((e) => e.slug === 'lg')!.value = '8px';
     model.spacing.find((e) => e.slug === 'base')!.value = '4';
     model.radius.find((e) => e.slug === 'md')!.value = 'big';

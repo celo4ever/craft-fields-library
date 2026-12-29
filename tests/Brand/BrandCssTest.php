@@ -166,6 +166,20 @@ describe('brand CSS', function () {
             ->and(BrandCss::fontFormat('OTF'))->toBe('opentype')
             ->and(BrandCss::fontFormat('eot'))->toBeNull();
     });
+
+    it('rejects an unsafe uploaded font URL in @font-face', function (string $badUrl) {
+        $uid = '11111111-2222-4333-8444-555555555555';
+        $model = fl_brand_model(static fn (array $m): array => BrandEdits::set($m, 'fonts', 'principal', ['family' => 'Brand Sans', 'source' => 'upload', 'url' => '', 'assetUid' => $uid]));
+        $files = static fn (string $u): ?array => $u === $uid ? ['url' => $badUrl, 'filename' => 'brand.woff2'] : null;
+
+        expect(fn () => BrandCss::build($model, $files))->toThrow(\InvalidArgumentException::class, 'The brand CSS would hold the font URL');
+    })->with([
+        'javascript scheme' => ['javascript:alert(1)'],
+        'closing paren injection' => ['https://cdn.example/f.woff2); } body { color: red'],
+        'backslash escape' => ["https://cdn.example/f\\'.woff2"],
+        'style tag' => ['https://cdn.example/</style><script>alert(1)</script>'],
+        'newline' => ["https://cdn.example/f.woff2\n}"],
+    ]);
 });
 
 describe('the plain brand CSS', function () {
@@ -288,6 +302,37 @@ describe('brand fonts', function () {
             ->and($fonts(['family' => ''], ['slug' => 'blank', 'family' => '', 'source' => 'link', 'url' => '']))->toBe([])
             // A link font without its stylesheet's URL loads nothing.
             ->and($fonts(['source' => 'link', 'url' => ''])[0]['href'])->toBeNull();
+    });
+
+    it('requests only supported Google weights for families like Instrument Serif and Crimson Text, and adds ital when italic styles or marks exist', function () {
+        $model = fl_brand_model(static function (array $m): array {
+            $m = BrandEdits::set($m, 'fonts', 'principal', ['source' => 'google', 'family' => 'Instrument Serif']);
+            $m = BrandEdits::font($m, ['slug' => 'secondary', 'family' => 'Crimson Text', 'source' => 'google']);
+            $m = BrandEdits::font($m, ['slug' => 'accent', 'family' => 'Syne', 'source' => 'google']);
+            $m = BrandEdits::styleFont($m, ['display'], 'principal');
+            $m = BrandEdits::styleFont($m, ['h1'], 'secondary');
+            $m = BrandEdits::styleFont($m, ['h2'], 'accent');
+            $m = BrandEdits::set($m, 'textStyles', 'h1', ['italic' => true]);
+            $m = BrandEdits::set($m, 'textStyles', 'h2', ['italic' => true]);
+
+            return $m;
+        });
+
+        expect(BrandFonts::tags($model))
+            ->toContain('family=Instrument+Serif:wght@400&amp;')
+            ->not->toContain('Instrument+Serif:wght@400;500')
+            ->toContain('family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&amp;')
+            ->toContain('family=Syne:wght@400;500;600;700&amp;')
+            ->not->toContain('Syne:ital');
+
+        // Italic mark on an opsz family (DM Sans) requests ital,opsz,wght.
+        $opszItalic = fl_brand_model(static function (array $m): array {
+            $m = BrandEdits::set($m, 'fonts', 'principal', ['source' => 'google', 'family' => 'DM Sans']);
+            $m['marks'][] = ['uid' => 'bbbbbbbb-0000-4000-8000-000000000001', 'name' => 'Em', 'slug' => 'em', 'color' => null, 'fill' => null, 'font' => 'principal', 'weight' => null, 'italic' => true, 'letterSpacing' => null, 'size' => null, 'case' => null, 'decoration' => null];
+
+            return $m;
+        });
+        expect(BrandFonts::tags($opszItalic))->toContain('family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400;1,9..40,500;1,9..40,600;1,9..40,700&amp;');
     });
 });
 

@@ -2,12 +2,12 @@
  * The Brand design audits (E103, E106, E107): the colour palette, typography and spacing rules and their
  * messages, over the Brand model. Advisory only: they never block a save.
  */
-import { BASE_STOP, SECONDARY_FONT, activeColors, colorHex, groupOf, lengthOf } from './model';
+import { BASE_STOP, SECONDARY_FONT, activeColors, colorHex, lengthOf } from './model';
 import { hsl } from './scale';
 import type { BrandModel, Finding } from './types';
 
-/** The library's body text styles, which the 16 px minimum applies to. */
-const BODY_STYLES: ReadonlyArray<string> = ['body-lg', 'body-md', 'body-sm'];
+/** The library's main body text styles, which the 16 px minimum applies to (body-sm is intentionally smaller). */
+const BODY_STYLES: ReadonlyArray<string> = ['body-lg', 'body-md'];
 
 /**
  * @pre none.
@@ -19,15 +19,14 @@ function finding(rule: string, ok: boolean, okMessage: string, warnMessage: stri
 
 /**
  * @pre model is a Brand model.
- * @post Returns the colour findings: a low-saturation neutral, at most 2 accents (primary, and secondary while on), a
- *       declared role (≥ 4 characters) per accent, distinct roles for two accents, and, with the gradient on, ends
+ * @post Returns the colour findings: a low-saturation neutral, at most 2 enabled accent groups (excluding neutral), a
+ *       declared role (≥ 4 characters) per accent, distinct roles across accents, and, with the gradient on, ends
  *       that are colours the CSS draws and distinct.
  */
 export function auditColors(model: BrandModel): Finding[] {
-  const chrome = ['primary', 'secondary'].flatMap((slug) => {
-    const group = groupOf(model, slug);
-    return group !== undefined && group.enabled ? [{ key: slug, role: group.role }] : [];
-  });
+  const chrome = model.colorGroups
+    .filter((group) => group.enabled && group.slug !== 'neutral')
+    .map((group) => ({ key: group.slug, role: group.role }));
   const findings: Finding[] = [];
 
   const bg = hsl(colorHex(model, `neutral-${BASE_STOP}`));
@@ -50,13 +49,12 @@ export function auditColors(model: BrandModel): Finding[] {
       `${missing} chrome accent(s) without a declared role. Every color needs to justify why it exists.`,
     ),
   );
-  if (chrome.length === 2) {
-    const a = (chrome[0]?.role ?? '').trim().toLowerCase();
-    const b = (chrome[1]?.role ?? '').trim().toLowerCase();
+  if (chrome.length >= 2) {
+    const roles = chrome.map((a) => a.role.trim().toLowerCase()).filter((r) => r !== '');
     findings.push(
       finding(
         'chrome-roles-distinct',
-        !(a !== '' && b !== '' && a === b),
+        roles.length === new Set(roles).size,
         'The chrome accents have different roles.',
         'Both chrome accents declare the same role — give them different roles or remove one.',
       ),
@@ -118,7 +116,7 @@ export function auditTypography(model: BrandModel): Finding[] {
  * @post Returns the leading number of value, or null when it has none.
  */
 export function magnitude(value: string): number | null {
-  const m = value.trim().match(/^-?\d+(\.\d+)?/);
+  const m = value.trim().match(/^-?(?:\d+(?:\.\d+)?|\.\d+)/);
   return m === null ? null : parseFloat(m[0]);
 }
 
@@ -128,20 +126,57 @@ export function magnitude(value: string): number | null {
  */
 export function isCssLength(value: string): boolean {
   const v = value.trim();
-  return v === '0' || /^\d+(\.\d+)?(px|rem|em|%)$/.test(v);
+  return v === '0' || /^(?:\d+(?:\.\d+)?|\.\d+)(?:px|rem|em|%)$/.test(v);
+}
+
+/**
+ * @pre none.
+ * @post Normalizes a valid CSS length into a comparable scale (px for px/rem/em at 16px root, percent for %), or
+ *       null when invalid.
+ */
+function comparableLength(value: string): { readonly kind: 'px' | 'percent'; readonly value: number } | null {
+  const v = value.trim();
+  if (!isCssLength(v)) {
+    return null;
+  }
+  if (v === '0') {
+    return { kind: 'px', value: 0 };
+  }
+  const m = v.match(/^(\d+(?:\.\d+)?|\.\d+)(px|rem|em|%)$/);
+  if (m === null) {
+    return null;
+  }
+  const num = parseFloat(m[1] ?? '0');
+  const unit = m[2];
+  if (unit === '%') {
+    return { kind: 'percent', value: num };
+  }
+  return { kind: 'px', value: unit === 'rem' || unit === 'em' ? num * 16 : num };
 }
 
 /**
  * @pre model is a Brand model.
- * @post Returns the spacing findings: a strictly increasing xs…2xl scale, a valid base unit, valid radii.
+ * @post Returns the spacing findings: a strictly increasing xs…2xl scale (normalizing rem/em against px), a valid base
+ *       unit, valid radii.
  */
 export function auditSpacing(model: BrandModel): Finding[] {
-  const scale = (Object.keys(SPACING_RATIOS) as Array<keyof typeof SPACING_RATIOS>).map((slug) => magnitude(lengthOf(model, 'spacing', slug)));
+  const scale = (Object.keys(SPACING_RATIOS) as Array<keyof typeof SPACING_RATIOS>).map((slug) => comparableLength(lengthOf(model, 'spacing', slug)));
   let increasing = true;
   for (let i = 1; i < scale.length; i++) {
     const prev = scale[i - 1];
     const cur = scale[i];
-    if (prev === null || prev === undefined || cur === null || cur === undefined || cur <= prev) {
+    if (prev === null || prev === undefined || cur === null || cur === undefined) {
+      increasing = false;
+      break;
+    }
+    if (prev.value === 0) {
+      if (cur.value <= 0) {
+        increasing = false;
+        break;
+      }
+      continue;
+    }
+    if (prev.kind !== cur.kind || cur.value <= prev.value) {
       increasing = false;
       break;
     }
