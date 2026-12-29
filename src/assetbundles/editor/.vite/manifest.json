@@ -3,11 +3,17 @@
     "file": "assets/axe.min.js",
     "src": "../../../node_modules/axe-core/axe.min.js"
   },
-  "_ActionMenu-a5a4RW5x.js": {
-    "file": "chunks/ActionMenu-a5a4RW5x.js",
+  "../../../src/brand/font-variants.json": {
+    "file": "chunks/font-variants-Clg6-JJW.js",
+    "name": "font-variants",
+    "src": "../../../src/brand/font-variants.json",
+    "isDynamicEntry": true
+  },
+  "_ActionMenu-R93bmbfK.js": {
+    "file": "chunks/ActionMenu-R93bmbfK.js",
     "name": "ActionMenu",
     "imports": [
-      "_http-NaVVOc2Z.js"
+      "_http-B8VFUkJi.js"
     ],
     "css": [
       "assets/ActionMenu.css"
@@ -17,11 +23,11 @@
     "file": "assets/ActionMenu.css",
     "src": "_ActionMenu.css"
   },
-  "_ComponentSkeleton-BxPF1kWF.js": {
-    "file": "chunks/ComponentSkeleton-BxPF1kWF.js",
+  "_ComponentSkeleton-yhp2aNIW.js": {
+    "file": "chunks/ComponentSkeleton-yhp2aNIW.js",
     "name": "ComponentSkeleton",
     "imports": [
-      "_http-NaVVOc2Z.js"
+      "_http-B8VFUkJi.js"
     ],
     "css": [
       "assets/ComponentSkeleton.css"
@@ -31,11 +37,11 @@
     "file": "assets/ComponentSkeleton.css",
     "src": "_ComponentSkeleton.css"
   },
-  "_Icon-CgFaN9gg.js": {
-    "file": "chunks/Icon-CgFaN9gg.js",
+  "_Icon-LD6E2KZJ.js": {
+    "file": "chunks/Icon-LD6E2KZJ.js",
     "name": "Icon",
     "imports": [
-      "_http-NaVVOc2Z.js"
+      "_http-B8VFUkJi.js"
     ],
     "css": [
       "assets/Icon.css"
@@ -45,11 +51,11 @@
     "file": "assets/Icon.css",
     "src": "_Icon.css"
   },
-  "_ModalDialog-scVI3PxP.js": {
-    "file": "chunks/ModalDialog-scVI3PxP.js",
+  "_ModalDialog-BbVabvvn.js": {
+    "file": "chunks/ModalDialog-BbVabvvn.js",
     "name": "ModalDialog",
     "imports": [
-      "_http-NaVVOc2Z.js"
+      "_http-B8VFUkJi.js"
     ],
     "css": [
       "assets/ModalDialog.css"
@@ -59,11 +65,11 @@
     "file": "assets/ModalDialog.css",
     "src": "_ModalDialog.css"
   },
-  "_PresetThumb-CGwZnt_I.js": {
-    "file": "chunks/PresetThumb-CGwZnt_I.js",
+  "_PresetThumb-DLTdlcwJ.js": {
+    "file": "chunks/PresetThumb-DLTdlcwJ.js",
     "name": "PresetThumb",
     "imports": [
-      "_http-NaVVOc2Z.js"
+      "_http-B8VFUkJi.js"
     ],
     "css": [
       "assets/PresetThumb.css"
@@ -73,14 +79,14 @@
     "file": "assets/PresetThumb.css",
     "src": "_PresetThumb.css"
   },
-  "_ReviewForm-SsIJQ9h7.js": {
-    "file": "chunks/ReviewForm-SsIJQ9h7.js",
+  "_ReviewForm-DrJhZHSd.js": {
+    "file": "chunks/ReviewForm-DrJhZHSd.js",
     "name": "ReviewForm",
     "imports": [
-      "_http-NaVVOc2Z.js",
-      "_SelectMenu-BlQTcD-i.js",
+      "_http-B8VFUkJi.js",
+      "_SelectMenu-C5CdHMn9.js",
       "_preload-helper-BFT_DhUQ.js",
-      "_ActionMenu-a5a4RW5x.js"
+      "_ActionMenu-R93bmbfK.js"
     ],
     "css": [
       "assets/ReviewForm.css"
@@ -90,11 +96,11 @@
     "file": "assets/ReviewForm.css",
     "src": "_ReviewForm.css"
   },
-  "_SelectMenu-BlQTcD-i.js": {
-    "file": "chunks/SelectMenu-BlQTcD-i.js",
+  "_SelectMenu-C5CdHMn9.js": {
+    "file": "chunks/SelectMenu-C5CdHMn9.js",
     "name": "SelectMenu",
     "imports": [
-      "_http-NaVVOc2Z.js"
+      "_http-B8VFUkJi.js"
     ],
     "css": [
       "assets/SelectMenu.css"
@@ -104,8 +110,8 @@
     "file": "assets/SelectMenu.css",
     "src": "_SelectMenu.css"
   },
-  "_http-NaVVOc2Z.js": {
-    "file": "chunks/http-NaVVOc2Z.js",
+  "_http-B8VFUkJi.js": {
+    "file": "chunks/http-B8VFUkJi.js",
     "name": "http"
   },
   "_messages-B5aoVBGV.js": {
@@ -124,11 +130,11 @@
     "file": "assets/theme.css",
     "src": "_theme.css"
   },
-  "_useBeforeUnload-C9czhO7H.js": {
-    "file": "chunks/useBeforeUnload-C9czhO7H.js",
+  "_useBeforeUnload-C7dtg5E-.js": {
+    "file": "chunks/useBeforeUnload-C7dtg5E-.js",
     "name": "useBeforeUnload",
     "imports": [
-      "_http-NaVVOc2Z.js"
+      "_http-B8VFUkJi.js"
     ]
   },
   "_wrappers-BW45T8c5.js": {
@@ -136,29 +142,29 @@
     "name": "wrappers"
   },
   "brand/components/FigmaTab.vue": {
-    "file": "chunks/FigmaTab-BPO8FA0J.js",
+    "file": "chunks/FigmaTab-DlYKToWM.js",
     "name": "FigmaTab",
     "src": "brand/components/FigmaTab.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_http-NaVVOc2Z.js",
+      "_http-B8VFUkJi.js",
       "pages/brand/main.ts",
-      "_ModalDialog-scVI3PxP.js",
-      "_useBeforeUnload-C9czhO7H.js"
+      "_ModalDialog-BbVabvvn.js",
+      "_useBeforeUnload-C7dtg5E-.js"
     ],
     "css": [
       "assets/FigmaTab.css"
     ]
   },
   "brand/components/MotionTab.vue": {
-    "file": "chunks/MotionTab-CtkqX9Xz.js",
+    "file": "chunks/MotionTab-CmHuBafr.js",
     "name": "MotionTab",
     "src": "brand/components/MotionTab.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_http-NaVVOc2Z.js",
+      "_http-B8VFUkJi.js",
       "pages/brand/main.ts",
-      "_SelectMenu-BlQTcD-i.js"
+      "_SelectMenu-C5CdHMn9.js"
     ],
     "css": [
       "assets/MotionTab.css"
@@ -179,9 +185,9 @@
     "src": "pages/animation/main.ts",
     "isEntry": true,
     "imports": [
-      "_http-NaVVOc2Z.js",
+      "_http-B8VFUkJi.js",
       "_wrappers-BW45T8c5.js",
-      "_SelectMenu-BlQTcD-i.js"
+      "_SelectMenu-C5CdHMn9.js"
     ],
     "css": [
       "assets/animation.css",
@@ -194,14 +200,15 @@
     "src": "pages/brand/main.ts",
     "isEntry": true,
     "imports": [
-      "_http-NaVVOc2Z.js",
-      "_useBeforeUnload-C9czhO7H.js",
-      "_ModalDialog-scVI3PxP.js",
+      "_http-B8VFUkJi.js",
+      "_useBeforeUnload-C7dtg5E-.js",
+      "_ModalDialog-BbVabvvn.js",
       "_preload-helper-BFT_DhUQ.js",
-      "_SelectMenu-BlQTcD-i.js",
-      "_Icon-CgFaN9gg.js"
+      "_SelectMenu-C5CdHMn9.js",
+      "_Icon-LD6E2KZJ.js"
     ],
     "dynamicImports": [
+      "../../../src/brand/font-variants.json",
       "brand/components/FigmaTab.vue",
       "brand/components/MotionTab.vue"
     ],
@@ -218,16 +225,16 @@
     "src": "pages/editor/main.ts",
     "isEntry": true,
     "imports": [
-      "_http-NaVVOc2Z.js",
-      "_useBeforeUnload-C9czhO7H.js",
-      "_Icon-CgFaN9gg.js",
-      "_ReviewForm-SsIJQ9h7.js",
-      "_SelectMenu-BlQTcD-i.js",
-      "_PresetThumb-CGwZnt_I.js",
+      "_http-B8VFUkJi.js",
+      "_useBeforeUnload-C7dtg5E-.js",
+      "_Icon-LD6E2KZJ.js",
+      "_ReviewForm-DrJhZHSd.js",
+      "_SelectMenu-C5CdHMn9.js",
+      "_PresetThumb-DLTdlcwJ.js",
       "_messages-B5aoVBGV.js",
-      "_ActionMenu-a5a4RW5x.js",
+      "_ActionMenu-R93bmbfK.js",
       "_preload-helper-BFT_DhUQ.js",
-      "_ModalDialog-scVI3PxP.js"
+      "_ModalDialog-BbVabvvn.js"
     ],
     "dynamicImports": [
       "structure/views.ts"
@@ -243,15 +250,15 @@
     "src": "pages/index/main.ts",
     "isEntry": true,
     "imports": [
-      "_http-NaVVOc2Z.js",
-      "_ActionMenu-a5a4RW5x.js",
-      "_ComponentSkeleton-BxPF1kWF.js",
-      "_PresetThumb-CGwZnt_I.js",
-      "_ModalDialog-scVI3PxP.js",
-      "_ReviewForm-SsIJQ9h7.js",
+      "_http-B8VFUkJi.js",
+      "_ActionMenu-R93bmbfK.js",
+      "_ComponentSkeleton-yhp2aNIW.js",
+      "_PresetThumb-DLTdlcwJ.js",
+      "_ModalDialog-BbVabvvn.js",
+      "_ReviewForm-DrJhZHSd.js",
       "_preload-helper-BFT_DhUQ.js",
       "_navigation-BiW6lSk5.js",
-      "_SelectMenu-BlQTcD-i.js"
+      "_SelectMenu-C5CdHMn9.js"
     ],
     "dynamicImports": [
       "presets/NewComponentDialog.vue"
@@ -267,9 +274,9 @@
     "src": "pages/picker/main.ts",
     "isEntry": true,
     "imports": [
-      "_http-NaVVOc2Z.js",
+      "_http-B8VFUkJi.js",
       "_wrappers-BW45T8c5.js",
-      "_PresetThumb-CGwZnt_I.js"
+      "_PresetThumb-DLTdlcwJ.js"
     ],
     "css": [
       "assets/picker.css",
@@ -282,13 +289,13 @@
     "src": "pages/templates/main.ts",
     "isEntry": true,
     "imports": [
-      "_http-NaVVOc2Z.js",
-      "_useBeforeUnload-C9czhO7H.js",
-      "_ActionMenu-a5a4RW5x.js",
-      "_ComponentSkeleton-BxPF1kWF.js",
-      "_SelectMenu-BlQTcD-i.js",
-      "_ModalDialog-scVI3PxP.js",
-      "_PresetThumb-CGwZnt_I.js"
+      "_http-B8VFUkJi.js",
+      "_useBeforeUnload-C7dtg5E-.js",
+      "_ActionMenu-R93bmbfK.js",
+      "_ComponentSkeleton-yhp2aNIW.js",
+      "_SelectMenu-C5CdHMn9.js",
+      "_ModalDialog-BbVabvvn.js",
+      "_PresetThumb-DLTdlcwJ.js"
     ],
     "css": [
       "assets/templates.css",
@@ -296,15 +303,15 @@
     ]
   },
   "presets/NewComponentDialog.vue": {
-    "file": "chunks/NewComponentDialog-h_fk0SwJ.js",
+    "file": "chunks/NewComponentDialog-DcRvcn4E.js",
     "name": "NewComponentDialog",
     "src": "presets/NewComponentDialog.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_http-NaVVOc2Z.js",
-      "_ActionMenu-a5a4RW5x.js",
-      "_ModalDialog-scVI3PxP.js",
-      "_ReviewForm-SsIJQ9h7.js",
+      "_http-B8VFUkJi.js",
+      "_ActionMenu-R93bmbfK.js",
+      "_ModalDialog-BbVabvvn.js",
+      "_ReviewForm-DrJhZHSd.js",
       "_navigation-BiW6lSk5.js",
       "pages/index/main.ts"
     ],
@@ -313,17 +320,17 @@
     ]
   },
   "structure/views.ts": {
-    "file": "chunks/views-CL5aYh-9.js",
+    "file": "chunks/views-8prD-mBv.js",
     "name": "views",
     "src": "structure/views.ts",
     "isDynamicEntry": true,
     "imports": [
-      "_http-NaVVOc2Z.js",
+      "_http-B8VFUkJi.js",
       "_navigation-BiW6lSk5.js",
-      "_Icon-CgFaN9gg.js",
-      "_ModalDialog-scVI3PxP.js",
+      "_Icon-LD6E2KZJ.js",
+      "_ModalDialog-BbVabvvn.js",
       "pages/editor/main.ts",
-      "_SelectMenu-BlQTcD-i.js"
+      "_SelectMenu-C5CdHMn9.js"
     ],
     "css": [
       "assets/views.css"
