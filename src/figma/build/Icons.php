@@ -50,8 +50,8 @@ final class Icons
     //       brace or a markup declaration (<! or <?) anywhere in it, since the template inlines it as is
     public static function normalize(string $svg): ?string
     {
-        $svg = (string) preg_replace(['/<\?xml[^>]*\?>/i', '/<!--.*?-->/s'], '', $svg);
-        if (preg_match('/<svg\b([^>]*)>/i', $svg, $root, PREG_OFFSET_CAPTURE) !== 1) {
+        $svg = ltrim((string) preg_replace('/^\s*<\?xml[^>]*\?>\s*/i', '', $svg));
+        if (preg_match('/^<svg\b([^>]*)>/i', $svg, $root, PREG_OFFSET_CAPTURE) !== 1) {
             return null;
         }
         preg_match_all('/\s([\w:-]+)="([^"]*)"/', $root[1][0], $pairs, PREG_SET_ORDER);
@@ -59,7 +59,10 @@ final class Icons
         $size = [];
         foreach ($pairs as [, $name, $value]) {
             if (in_array($name, ['viewBox', 'fill', 'stroke'], true)) {
-                $attributes .= " {$name}=\"{$value}\"";
+                if (preg_match('/[{}]/', $value) === 1) {
+                    return null;
+                }
+                $attributes .= ' ' . $name . '="' . htmlspecialchars($value, ENT_QUOTES | ENT_XML1) . '"';
             } elseif ($name === 'xmlns') {
                 $attributes .= ' xmlns="http://www.w3.org/2000/svg"';
             } elseif (in_array($name, ['width', 'height'], true) && preg_match('/^([\d.]+)(?:px)?$/i', $value, $m) === 1) {
@@ -69,16 +72,42 @@ final class Icons
         if (!str_contains($attributes, ' viewBox="') && isset($size['width'], $size['height'])) {
             $attributes .= " viewBox=\"0 0 {$size['width']} {$size['height']}\"";
         }
+
+        $rest = substr($svg, strlen($root[0][0]));
+        if (preg_match('/[{}]/', $rest) === 1) {
+            return null;
+        }
         // Its look is its node's (Translator::drawings()): Build gives the root that node's attributes.
-        $svg = substr_replace($svg, '<svg' . $attributes . '>', $root[0][1], strlen($root[0][0]));
-        $svg = (string) preg_replace('/\s(fill|stroke)="(?!none"|transparent"|currentColor"|url\()[^"]*"/i', ' $1="currentColor"', $svg);
-        $inline = trim((string) preg_replace('/>\s+</', '><', str_replace(["\r", "\n"], ' ', $svg)));
+        $candidate = '<svg' . $attributes . '>' . $rest;
 
-        // The check reads the root's elements and attributes, not every byte this string holds (nodes after the root, a
-        // comment, a namespace declaration), and the template inlines the string: a brace or a markup declaration left
-        // anywhere refuses it.
-        $drawing = str_starts_with($inline, '<svg') && str_ends_with($inline, '</svg>') && preg_match('/[{}]|<[!?]/', $inline) !== 1;
+        $document = new \DOMDocument();
+        $previous = libxml_use_internal_errors(true);
+        $loaded = $document->loadXML($candidate, LIBXML_NONET);
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+        $rootEl = $loaded ? $document->documentElement : null;
+        if (!$rootEl instanceof \DOMElement || $rootEl->localName !== 'svg') {
+            return null;
+        }
+        foreach ($document->childNodes as $top) {
+            if ($top !== $rootEl && !($top instanceof \DOMText && trim($top->textContent) === '')) {
+                return null;
+            }
+        }
 
-        return $drawing && StyleIcons::custom($inline) !== null ? $inline : null;
+        $canonical = StyleIcons::custom($candidate);
+        if ($canonical === null) {
+            return null;
+        }
+        $close = strpos($canonical, '>');
+        if ($close === false) {
+            return null;
+        }
+        $reSerialized = '<svg' . $attributes . '>' . substr($canonical, $close + 1);
+        $reSerialized = (string) preg_replace('/\s(fill|stroke)="(?!none"|transparent"|currentColor"|url\()[^"]*"/i', ' $1="currentColor"', $reSerialized);
+
+        return str_starts_with($reSerialized, '<svg') && str_ends_with($reSerialized, '</svg>') && preg_match('/[{}]|<[!?]/', $reSerialized) !== 1
+            ? $reSerialized
+            : null;
     }
 }

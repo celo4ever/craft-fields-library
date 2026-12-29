@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises } from '@vue/test-utils';
 import type { App } from 'vue';
 import { mountListing, readListingBoot } from '../../src/pages/index/mount';
+import { createListingState } from '../../src/presets/state';
+import { createReview } from '../../src/line/review';
 import { navigation } from '../../src/presets/navigation';
 import { brandInactive } from '../../src/presets/imports';
 import { clipboard } from '../../src/line/clipboard';
@@ -867,5 +869,115 @@ describe('the review page: the check Claude asked for (ASSEMBLY-LINE §12)', () 
 
     root = await mountPage(reviewBoot({ ...ITEM, history: [...ITEM.history, requested, { ...ITEM.history[0]!, id: 901 }] }));
     expect(root.querySelector('[data-fl-check-requested]')).toBeNull();
+  });
+});
+
+describe('busy guards, try/finally recovery and parallel syncFile tracking', () => {
+  it('blocks double-clicks on aria-disabled buttons in ReviewPage while a request is in flight', async () => {
+    const withFigma: LineView = { ...ITEM, channels: [...ITEM.channels, { key: 'figma', takes: 4, resends: 1 }] };
+    const root = await mountPage(reviewBoot(withFigma));
+    const gate = server.hold();
+    server.queue([REPORT.status, REPORT.body]);
+
+    const copy = $(root, '[data-action="copy-report"]');
+    copy.click();
+    await flushPromises();
+    expect(copy.getAttribute('aria-disabled')).toBe('true');
+
+    // Second clicks on Copy report, Send to Figma, Send again, Resolve, Dismiss, Add problem all do nothing while busy.
+    copy.click();
+    $(root, '[data-action="send-figma"]').click();
+    $(root, '[data-action="resend-figma"]').click();
+    $(root, '[data-problem="13"] [data-action="dismiss"]').click();
+    $(root, '[data-fl-add-problem] [data-action="add-problem"]').click();
+    gate.release();
+    await flushPromises();
+
+    expect(server.requests.filter((req) => req.method === 'POST')).toHaveLength(1);
+    expect(copy.hasAttribute('aria-disabled')).toBe(false);
+  });
+
+  it('always clears busy and measuring on review actions when the API rejects', async () => {
+    const review = createReview(ITEM, {
+      lineMeasure: async () => {
+        throw new Error('Network down');
+      },
+      lineAddProblem: async () => {
+        throw new Error('Network down');
+      },
+      lineDeliver: async () => {
+        throw new Error('Network down');
+      },
+      lineMoveProblem: async () => {
+        throw new Error('Network down');
+      },
+    } as never, () => undefined);
+
+    await expect(review.check(document)).rejects.toThrow('Network down');
+    expect(review.busy).toBe(false);
+    expect(review.measuring).toBeNull();
+
+    await expect(review.addProblem({ message: 'x', target: 'figma' })).rejects.toThrow('Network down');
+    expect(review.busy).toBe(false);
+
+    await expect(review.deliver('report')).rejects.toThrow('Network down');
+    expect(review.busy).toBe(false);
+
+    await expect(review.move(1, 'preset')).rejects.toThrow('Network down');
+    expect(review.busy).toBe(false);
+  });
+
+  it('tracks parallel syncFile() calls per fileKey, ignores stale overlapping responses and recovers on rejection', async () => {
+    const resolvers = new Map<string, Array<(value: unknown) => void>>();
+    const rejectors = new Map<string, Array<(reason: unknown) => void>>();
+    let call = 0;
+    const state = createListingState(lineBoot('imports', [FILES[0]!, OTHER]), {
+      api: {
+        lineSync: (fileKey: string) =>
+          new Promise((resolve, reject) => {
+            const id = `${fileKey}#${++call}`;
+            resolvers.set(id, [...(resolvers.get(id) ?? []), resolve]);
+            rejectors.set(id, [...(rejectors.get(id) ?? []), reject]);
+            resolvers.set(fileKey, [...(resolvers.get(fileKey) ?? []), resolve]);
+            rejectors.set(fileKey, [...(rejectors.get(fileKey) ?? []), reject]);
+          }),
+        deletePreset: async () => {
+          throw new Error('Boom');
+        },
+      } as never,
+    });
+
+    // Two overlapping syncs on HOME plus one on Other9: HOME stays in syncing until both resolve.
+    const p1 = state.syncFile(HOME);
+    const p2 = state.syncFile(HOME);
+    const p3 = state.syncFile('Other9');
+    expect(state.syncing).toEqual([HOME, 'Other9']);
+
+    // Resolve the newer HOME call (#2) first, then the stale HOME call (#1): stale must not overwrite newer.
+    resolvers.get(`${HOME}#2`)![0]!({ ok: true, data: { ...SYNC, file: { ...SYNC.file, counts: { ...SYNC.file.counts, ok: 9 } } }, warnings: [] });
+    await p2;
+    expect(state.syncing).toEqual([HOME, 'Other9']);
+    expect(state.line?.files.find((f) => f.fileKey === HOME)?.counts.ok).toBe(9);
+
+    resolvers.get(`${HOME}#1`)![0]!({ ok: true, data: { ...SYNC, file: { ...SYNC.file, counts: { ...SYNC.file.counts, ok: 1 } } }, warnings: [] });
+    await p1;
+    expect(state.syncing).toEqual(['Other9']);
+    expect(state.line?.files.find((f) => f.fileKey === HOME)?.counts.ok).toBe(9);
+
+    // Reject Other9: syncing still clears via try/finally.
+    rejectors.get('Other9')![0]!(new Error('500'));
+    await expect(p3).rejects.toThrow('500');
+    expect(state.syncing).toEqual([]);
+
+    // Rejecting remove() clears state.busy via try/finally.
+    const editable = createListingState(listingBoot('hero', { canEdit: true }), {
+      api: {
+        deletePreset: async () => {
+          throw new Error('Boom');
+        },
+      } as never,
+    });
+    await expect(editable.remove(editable.presets[0]!)).rejects.toThrow('Boom');
+    expect(editable.busy).toBe(false);
   });
 });

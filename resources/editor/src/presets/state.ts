@@ -203,6 +203,9 @@ export function createListingState(boot: ListingBoot, options: ListingStateOptio
     options.api ??
     createApiClient({ urls: boot.urls, csrfToken: boot.csrfToken, ...(options.fetch !== undefined ? { fetch: options.fetch } : {}) });
   const component = boot.page === 'component' ? boot.component : null;
+  const syncingCounts = new Map<string, number>();
+  const latestSyncByFile = new Map<string, number>();
+  let syncSeq = 0;
 
   const state: ListingState = reactive({
     boot,
@@ -248,12 +251,13 @@ export function createListingState(boot: ListingBoot, options: ListingStateOptio
         return readOnly();
       }
       state.busy = true;
-      const result =
-        input.from !== null
+      try {
+        return input.from !== null
           ? await api.duplicatePreset(input.from, { name: input.name.trim(), handle: input.handle })
           : await api.createPreset({ component, variant: input.variant, handle: input.handle, name: input.name.trim(), settings: EMPTY_SETTINGS });
-      state.busy = false;
-      return result;
+      } finally {
+        state.busy = false;
+      }
     },
 
     async duplicate(preset: Preset, meta: { name: string; handle: string }): Promise<Result<Preset>> {
@@ -261,13 +265,16 @@ export function createListingState(boot: ListingBoot, options: ListingStateOptio
         return readOnly();
       }
       state.busy = true;
-      const result = await api.duplicatePreset(preset.uid, { name: meta.name.trim(), handle: meta.handle });
-      state.busy = false;
-      if (result.ok) {
-        await state.refresh();
-        state.notice = { kind: 'success', text: `Created “${result.data.name}”, a copy of “${preset.name}”.` };
+      try {
+        const result = await api.duplicatePreset(preset.uid, { name: meta.name.trim(), handle: meta.handle });
+        if (result.ok) {
+          await state.refresh();
+          state.notice = { kind: 'success', text: `Created “${result.data.name}”, a copy of “${preset.name}”.` };
+        }
+        return result;
+      } finally {
+        state.busy = false;
       }
-      return result;
     },
 
     async updateMeta(preset: Preset, meta: MetaInput): Promise<Result<Preset, Preset>> {
@@ -275,20 +282,23 @@ export function createListingState(boot: ListingBoot, options: ListingStateOptio
         return readOnly();
       }
       state.busy = true;
-      const patch = {
-        ...(meta.name !== undefined ? { name: meta.name.trim() } : {}),
-        ...(meta.handle !== undefined ? { handle: meta.handle } : {}),
-        ...(meta.sortOrder !== undefined ? { sortOrder: meta.sortOrder } : {}),
-      };
-      const result = await api.updatePreset(preset.uid, patch, preset.version);
-      state.busy = false;
-      if (result.ok) {
-        await state.refresh();
-        state.notice = { kind: 'success', text: `Saved “${result.data.name}”.` };
-      } else if (result.status === 409) {
-        await state.refresh();
+      try {
+        const patch = {
+          ...(meta.name !== undefined ? { name: meta.name.trim() } : {}),
+          ...(meta.handle !== undefined ? { handle: meta.handle } : {}),
+          ...(meta.sortOrder !== undefined ? { sortOrder: meta.sortOrder } : {}),
+        };
+        const result = await api.updatePreset(preset.uid, patch, preset.version);
+        if (result.ok) {
+          await state.refresh();
+          state.notice = { kind: 'success', text: `Saved “${result.data.name}”.` };
+        } else if (result.status === 409) {
+          await state.refresh();
+        }
+        return result;
+      } finally {
+        state.busy = false;
       }
-      return result;
     },
 
     async setDefault(preset: Preset, isDefault: boolean): Promise<Result<Preset, Preset>> {
@@ -296,18 +306,21 @@ export function createListingState(boot: ListingBoot, options: ListingStateOptio
         return readOnly();
       }
       state.busy = true;
-      const result = await api.updatePreset(preset.uid, { isDefault }, preset.version);
-      state.busy = false;
-      await state.refresh();
-      const usage = inUseOf(result);
-      if (result.ok) {
-        state.notice = { kind: 'success', text: isDefault ? `“${preset.name}” is now the default preset.` : `“${preset.name}” is no longer the default preset.` };
-      } else if (usage !== null) {
-        state.notice = { kind: 'error', text: defaultKeptText(preset.name, usage), messages: result.errors, usage, component: preset.component };
-      } else {
-        state.notice = { kind: 'error', text: 'The default could not be changed.', messages: result.errors };
+      try {
+        const result = await api.updatePreset(preset.uid, { isDefault }, preset.version);
+        await state.refresh();
+        const usage = inUseOf(result);
+        if (result.ok) {
+          state.notice = { kind: 'success', text: isDefault ? `“${preset.name}” is now the default preset.` : `“${preset.name}” is no longer the default preset.` };
+        } else if (usage !== null) {
+          state.notice = { kind: 'error', text: defaultKeptText(preset.name, usage), messages: result.errors, usage, component: preset.component };
+        } else {
+          state.notice = { kind: 'error', text: 'The default could not be changed.', messages: result.errors };
+        }
+        return result;
+      } finally {
+        state.busy = false;
       }
-      return result;
     },
 
     usage: (preset: Preset): Promise<Result<Usage>> => api.usage(preset.uid),
@@ -318,21 +331,24 @@ export function createListingState(boot: ListingBoot, options: ListingStateOptio
         return { kind: 'error', status: 403, errors: denied.ok ? [] : denied.errors };
       }
       state.busy = true;
-      const result = state.imports[preset.component] !== undefined ? await api.dropImportPreset(preset.component, preset.handle) : await api.deletePreset(preset.uid, preset.version);
-      state.busy = false;
-      if (result.ok) {
-        await state.refresh();
-        state.notice = { kind: 'success', text: `Deleted “${preset.name}”.`, messages: result.warnings };
-        return { kind: 'deleted', warnings: result.warnings };
+      try {
+        const result = state.imports[preset.component] !== undefined ? await api.dropImportPreset(preset.component, preset.handle) : await api.deletePreset(preset.uid, preset.version);
+        if (result.ok) {
+          await state.refresh();
+          state.notice = { kind: 'success', text: `Deleted “${preset.name}”.`, messages: result.warnings };
+          return { kind: 'deleted', warnings: result.warnings };
+        }
+        const usage = inUseOf(result);
+        if (usage !== null) {
+          return { kind: 'in_use', usage, errors: result.errors };
+        }
+        if (result.status === 409 || result.status === 404) {
+          await state.refresh();
+        }
+        return { kind: 'error', status: result.status, errors: result.errors };
+      } finally {
+        state.busy = false;
       }
-      const usage = inUseOf(result);
-      if (usage !== null) {
-        return { kind: 'in_use', usage, errors: result.errors };
-      }
-      if (result.status === 409 || result.status === 404) {
-        await state.refresh();
-      }
-      return { kind: 'error', status: result.status, errors: result.errors };
     },
 
     async importPresets(payload: unknown, dryRun: boolean): Promise<Result<BatchReport, BatchReport>> {
@@ -340,13 +356,16 @@ export function createListingState(boot: ListingBoot, options: ListingStateOptio
         return readOnly();
       }
       state.busy = true;
-      const result = await api.importPresets(payload, { dryRun });
-      state.busy = false;
-      if (result.ok && !dryRun) {
-        await state.refresh();
-        state.notice = { kind: 'success', text: 'Import applied.', messages: result.warnings };
+      try {
+        const result = await api.importPresets(payload, { dryRun });
+        if (result.ok && !dryRun) {
+          await state.refresh();
+          state.notice = { kind: 'success', text: 'Import applied.', messages: result.warnings };
+        }
+        return result;
+      } finally {
+        state.busy = false;
       }
-      return result;
     },
 
     async exportPresets(preset: Preset | null): Promise<PresetFile | null> {
@@ -355,32 +374,54 @@ export function createListingState(boot: ListingBoot, options: ListingStateOptio
         return null;
       }
       state.busy = true;
-      const result = await api.exportPresets(scope);
-      state.busy = false;
-      if (!result.ok) {
-        state.notice = { kind: 'error', text: 'The export was refused.', messages: result.errors };
-        return null;
+      try {
+        const result = await api.exportPresets(scope);
+        if (!result.ok) {
+          state.notice = { kind: 'error', text: 'The export was refused.', messages: result.errors };
+          return null;
+        }
+        state.notice = result.warnings.length > 0 ? { kind: 'warning', text: 'Exported. On another site, mind these presets:', messages: result.warnings } : null;
+        return result.data;
+      } finally {
+        state.busy = false;
       }
-      state.notice = result.warnings.length > 0 ? { kind: 'warning', text: 'Exported. On another site, mind these presets:', messages: result.warnings } : null;
-      return result.data;
     },
 
     async setReview(preset: Pick<Preset, 'uid'>, status: ReviewStatus, note?: string | null): Promise<Result<ReviewRow>> {
       state.busy = true;
-      const result = (await api.setReview(preset.uid, note === undefined ? { status } : { status, note })) as Result<ReviewRow>;
-      state.busy = false;
-      if (result.ok) {
-        const others = state.reviews.filter((review) => review.presetUid !== preset.uid);
-        state.reviews = component === null && result.data.status !== 'open' ? others : [result.data, ...others];
-        recountReviews(null);
+      try {
+        const result = (await api.setReview(preset.uid, note === undefined ? { status } : { status, note })) as Result<ReviewRow>;
+        if (result.ok) {
+          const others = state.reviews.filter((review) => review.presetUid !== preset.uid);
+          state.reviews = component === null && result.data.status !== 'open' ? others : [result.data, ...others];
+          recountReviews(null);
+        }
+        return result;
+      } finally {
+        state.busy = false;
       }
-      return result;
     },
 
     async syncFile(fileKey: string): Promise<Result<LineSync>> {
-      state.syncing = [...state.syncing, fileKey];
-      const result = await api.lineSync(fileKey);
-      state.syncing = state.syncing.filter((key) => key !== fileKey);
+      const seq = ++syncSeq;
+      latestSyncByFile.set(fileKey, seq);
+      syncingCounts.set(fileKey, (syncingCounts.get(fileKey) ?? 0) + 1);
+      state.syncing = [...syncingCounts.keys()];
+      let result: Result<LineSync>;
+      try {
+        result = await api.lineSync(fileKey);
+      } finally {
+        const next = (syncingCounts.get(fileKey) ?? 1) - 1;
+        if (next <= 0) {
+          syncingCounts.delete(fileKey);
+        } else {
+          syncingCounts.set(fileKey, next);
+        }
+        state.syncing = [...syncingCounts.keys()];
+      }
+      if (latestSyncByFile.get(fileKey) !== seq) {
+        return result;
+      }
       if (result.ok) {
         state.line = withFile(state.line ?? { files: [] }, result.data.file);
         const notice = syncNotice(result.data);
@@ -405,24 +446,27 @@ export function createListingState(boot: ListingBoot, options: ListingStateOptio
         return { kind: 'error', errors: denied.ok ? [] : denied.errors };
       }
       state.busy = true;
-      const result = await withElevatedSession(() => ('component' in target ? api.removeImport(target.component) : api.removeFileImports(target.fileKey)));
-      state.busy = false;
-      if (result === null) {
-        return { kind: 'cancelled' };
+      try {
+        const result = await withElevatedSession(() => ('component' in target ? api.removeImport(target.component) : api.removeFileImports(target.fileKey)));
+        if (result === null) {
+          return { kind: 'cancelled' };
+        }
+        if (result.ok) {
+          return { kind: 'removed', removed: result.data.removed };
+        }
+        const usage = inUseOf(result);
+        if (usage !== null && 'component' in target) {
+          return { kind: 'in_use', usages: { [target.component]: usage }, errors: result.errors };
+        }
+        const data = result.data as { readonly components?: Readonly<Record<string, Usage | null>> } | undefined;
+        if (data?.components !== undefined) {
+          return { kind: 'in_use', usages: data.components, errors: result.errors };
+        }
+        state.notice = { kind: 'error', text: 'The import could not be removed.', messages: result.errors };
+        return { kind: 'error', errors: result.errors };
+      } finally {
+        state.busy = false;
       }
-      if (result.ok) {
-        return { kind: 'removed', removed: result.data.removed };
-      }
-      const usage = inUseOf(result);
-      if (usage !== null && 'component' in target) {
-        return { kind: 'in_use', usages: { [target.component]: usage }, errors: result.errors };
-      }
-      const data = result.data as { readonly components?: Readonly<Record<string, Usage | null>> } | undefined;
-      if (data?.components !== undefined) {
-        return { kind: 'in_use', usages: data.components, errors: result.errors };
-      }
-      state.notice = { kind: 'error', text: 'The import could not be removed.', messages: result.errors };
-      return { kind: 'error', errors: result.errors };
     },
 
     say(notice: ListingNotice | null): void {

@@ -11,11 +11,11 @@ use yii\caching\CacheInterface;
 
 /**
  * A Figma webhook's sync of a file (docs/figma/ASSEMBLY-LINE.md §13), and its retries when it fails for a moment. The
- * receiver syncs in its own request, after Figma has its answer; a failure that passes (LineApi::retry(): Figma's rate
- * limit, an error of its own, no answer) queues this job, which syncs again through WebhookSyncs, so a sync that went
- * well meanwhile leaves it nothing to ask Figma. A file has one chain of retries at a time, at most three, DELAYS
- * apart or after Figma's longer Retry-After. Craft runs the queue after a CP request by default, or on time with a
- * queue worker.
+ * receiver queues this job onto Craft's queue (enqueue()) instead of syncing inside PHP-FPM; a failure that passes
+ * (LineApi::retry(): Figma's rate limit, an error of its own, no answer) queues the next retry, which syncs again
+ * through WebhookSyncs, so a sync that went well meanwhile leaves it nothing to ask Figma. A file has one chain of
+ * retries at a time, at most three, DELAYS apart or after Figma's longer Retry-After. Craft runs the queue after a CP
+ * request by default, or on time with a queue worker.
  *
  * @internal
  */
@@ -34,6 +34,9 @@ final class WebhookRetry extends BaseJob
     // no second chain starts beside it, and a job that crashed frees the file after it.
     public const MARK_TTL = 3 * self::MAX_WAIT + 900;
 
+    // How long an initial queued-job mark lives so a burst of webhooks pushes one queue job while coalescing arrivals.
+    private const QUEUED_TTL = 120;
+
     public string $fileKey = '';
 
     public string $event = '';
@@ -41,6 +44,36 @@ final class WebhookRetry extends BaseJob
     public float $arrived = 0.0;
 
     public int $attempt = 1;
+
+    // Pre:  the receiver accepted a webhook event of type $event for Figma file $fileKey at $arrived (microtime)
+    // Post: records $arrived in the file's pending mark and queues an initial sync job (attempt 0) onto Craft's queue
+    //       when no initial job is already waiting in the queue; returns true when a job was queued
+    public static function enqueue(string $fileKey, string $event, float $arrived, ?CacheInterface $cache = null, ?\Closure $push = null, ?\Closure $log = null): bool
+    {
+        $method = __METHOD__;
+        $cache ??= Craft::$app->getCache() ?? throw new \LogicException('The Figma webhook receiver needs Craft\'s cache component.');
+        $push ??= static function (self $job): void {
+            Craft::$app->getQueue()->push($job);
+        };
+        $log ??= static function (string $line) use ($method): void {
+            Craft::info($line, $method);
+        };
+
+        $lock = "fields-library:figma-sync:{$fileKey}";
+        $pending = "{$lock}:pending";
+        $queued = "{$lock}:queued";
+        $cache->set($pending, max($arrived, (float) $cache->get($pending)), 3600);
+        if ($cache->exists($queued)) {
+            $log("Figma webhook {$event} on {$fileKey}: a sync job is queued already, and it syncs this event too.");
+
+            return false;
+        }
+        $cache->set($queued, true, self::QUEUED_TTL);
+        $push(new self(['fileKey' => $fileKey, 'event' => $event, 'arrived' => $arrived, 'attempt' => 0]));
+        $log("Figma webhook {$event} on {$fileKey}: sync queued.");
+
+        return true;
+    }
 
     // Pre:  the job holds a file's key, the event that failed to sync it, when that event arrived and this retry's number
     // Post: syncs the file again as that retry (sync())
@@ -69,6 +102,9 @@ final class WebhookRetry extends BaseJob
     {
         $method = __METHOD__;
         $cache = Craft::$app->getCache() ?? throw new \LogicException('The Figma webhook receiver needs Craft\'s cache component.');
+        if ($attempt === 0) {
+            $cache->delete("fields-library:figma-sync:{$fileKey}:queued");
+        }
         $syncs = new WebhookSyncs(
             Craft::$app->getMutex(),
             $cache,

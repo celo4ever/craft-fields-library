@@ -24,10 +24,9 @@ class WebhooksController extends Controller
     public $enableCsrfValidation = false;
 
     // Pre:  a POST whose body is a Figma webhook event
-    // Post: answers 403 to an event without the site's passcode (Webhooks::accepts()), else 200 {ok: true}, sent and
-    //       closed before the sync so Figma does not wait, nor retries the event; then, for an event that names a file
-    //       to sync (Webhooks::fileOf()), syncs it through the line, a failure that passes retried from Craft's queue
-    //       (WebhookRetry::sync()). Logs each event, never its passcode
+    // Post: answers 403 to an event without the site's passcode (Webhooks::accepts()), else 200 {ok: true}; when the
+    //       event names a file to sync (Webhooks::fileOf()), queues the sync on Craft's queue (WebhookRetry::enqueue())
+    //       instead of running inside PHP-FPM. Logs each event, never its passcode
     public function actionFigma(): Response
     {
         $arrived = microtime(true);
@@ -40,28 +39,19 @@ class WebhooksController extends Controller
 
             return $this->answer(false, 403);
         }
-        $response = $this->answer(true);
         $fileKey = Webhooks::fileOf($payload);
         if ($fileKey === null) {
             Craft::info("Figma webhook {$event}: nothing to sync.", __METHOD__);
 
-            return $response;
+            return $this->answer(true);
         }
-        $response->sendAndClose();
-        // The sync waits on Figma after Figma has its answer. Its memory stays the worker's: a sync decodes one Figma
-        // answer at a time, a nodes answer within RestFigmaSource::SYNC_NODES_BYTES (with its fingerprints, about 170
-        // MB at most) and the listing within MAX_BODY_BYTES (about 140 MB).
-        if (!function_exists('set_time_limit') || !set_time_limit(0)) {
-            Craft::warning("Figma webhook {$event}: PHP's time limit could not be lifted for the sync of {$fileKey}.", __METHOD__);
-        }
-        WebhookRetry::sync($fileKey, $event, $arrived);
+        WebhookRetry::enqueue($fileKey, $event, $arrived);
 
-        return $response;
+        return $this->answer(true);
     }
 
     // Pre:  none
-    // Post: returns the JSON answer {ok} with $status, written as the response's content: sendAndClose() measures
-    //       the content before any formatter would write it
+    // Post: returns the JSON answer {ok} with $status
     private function answer(bool $ok, int $status = 200): Response
     {
         $response = $this->response;

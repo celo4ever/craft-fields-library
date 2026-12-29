@@ -399,6 +399,36 @@ describe('the sync (FigmaSync)', function () {
             ->and($big->getMessage())->toStartWith('Figma refused the file k (403): FIGMA_TOKEN needs')
             ->and($refused('{"status":403,"err":"Invalid token"}')->getMessage())->toStartWith('Figma refused the file k (403: Invalid token):');
     });
+
+    it('allows only HTTPS Figma download hosts, follows no redirects and caps downloaded bytes', function () {
+        expect(RestFigmaSource::isAllowedDownloadUrl('https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/a.png'))->toBeTrue()
+            ->and(RestFigmaSource::isAllowedDownloadUrl('https://s3-alpha-sig.figma.com/img/a.png'))->toBeTrue()
+            ->and(RestFigmaSource::isAllowedDownloadUrl('http://s3-alpha-sig.figma.com/img/a.png'))->toBeFalse()
+            ->and(RestFigmaSource::isAllowedDownloadUrl('https://evil.test/img/a.png'))->toBeFalse()
+            ->and(RestFigmaSource::isAllowedDownloadUrl('https://169.254.169.254/latest/meta-data/'))->toBeFalse()
+            ->and(RestFigmaSource::isAllowedDownloadUrl('https://figma.com@evil.test/img/a.png'))->toBeFalse()
+            ->and(RestFigmaSource::isAllowedDownloadUrl('https://s3-alpha-sig.figma.com:8443/img/a.png'))->toBeFalse();
+
+        [$disallowed] = fl_fgs_rest([
+            new Response(200, [], '{"images":{"1:1":"https://evil.test/a.png"}}'),
+        ]);
+        expect(fn () => $disallowed->images('k', ['1:1'], 1))->toThrow(\RuntimeException::class, 'only HTTPS Figma download hosts are allowed');
+
+        [$redirect, $redirectHistory] = fl_fgs_rest([
+            new Response(200, [], '{"images":{"1:1":"https://s3-alpha-sig.figma.com/img/a.svg"}}'),
+            new Response(302, ['Location' => 'https://evil.test/secret']),
+            new Response(200, [], '<svg/>'),
+        ]);
+        expect(fn () => $redirect->svgs('k', ['1:1']))->toThrow(\RuntimeException::class, 'HTTP 302')
+            ->and(array_map(static fn (array $entry): string => $entry['request']->getUri()->getHost(), $redirectHistory->getArrayCopy()))
+            ->toBe(['api.figma.com', 's3-alpha-sig.figma.com']);
+
+        [$oversized] = fl_fgs_rest([
+            new Response(200, [], '{"meta":{"images":{"ref1":"https://figma-alpha-api.s3.us-west-2.amazonaws.com/f.png"}}}'),
+            new Response(200, [], str_repeat('a', RestFigmaSource::MAX_DOWNLOAD_BYTES + 1)),
+        ]);
+        expect(fn () => $oversized->fills('k', ['ref1']))->toThrow(\celo4ever\fieldslibrary\figma\extract\FigmaTooLarge::class, 'asset download');
+    });
 });
 
 // Pre:  $packages maps a handle to its lock's source fields over the defaults (file 'k', «Kit»)

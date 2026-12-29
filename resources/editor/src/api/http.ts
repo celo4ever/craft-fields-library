@@ -70,8 +70,26 @@ export interface SendOptions {
   readonly method: 'GET' | 'POST';
   readonly url: string;
   readonly body?: unknown;
-  readonly csrfToken: string | null;
+  readonly csrfToken: string | null | (() => string | null);
+  readonly signal?: AbortSignal;
   readonly fetch: FetchLike;
+}
+
+/**
+ * @pre none.
+ * @post Extracts Craft's `{message}` or `{error}` text from a non-envelope JSON error response, or null when none.
+ */
+function plainErrorMessage(parsed: unknown): string | null {
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+    return null;
+  }
+  const obj = parsed as { message?: unknown; error?: unknown };
+  const candidate = typeof obj.message === 'string' ? obj.message : typeof obj.error === 'string' ? obj.error : null;
+  if (candidate === null) {
+    return null;
+  }
+  const trimmed = candidate.trim();
+  return trimmed === '' ? null : trimmed;
 }
 
 /**
@@ -81,21 +99,32 @@ export interface SendOptions {
  *         undefined when the server sent none);
  *       - a JSON envelope otherwise: `{ok: false, status, errors, warnings, data?}`, with one `http_<status>`
  *         error when the envelope listed none;
+ *       - a non-2xx JSON response carrying `{message}` or `{error}` (Craft auth/CSRF errors): failed Result with
+ *         that message and code (`forbidden` for 403, `unauthorized` for 401, else `http_<status>`);
  *       - a response that is not an envelope (an HTML error or login page): `invalid_response`;
- *       - a fetch that throws: status 0, `network_error`.
+ *       - an aborted or throwing fetch: status 0, `network_error`.
  *       POSTs carry a JSON body and the CSRF token in `X-CSRF-Token`; every request asks for JSON and is
  *       marked as AJAX so Craft answers auth failures with JSON.
  */
 export async function send<T, E = unknown>(options: SendOptions): Promise<Result<T, E>> {
+  if (options.signal?.aborted) {
+    return failure(0, ErrorCode.network, 'The request was aborted.');
+  }
   const headers: Record<string, string> = {
     Accept: 'application/json',
     'X-Requested-With': 'XMLHttpRequest',
   };
-  const init: RequestInit = { method: options.method, headers, credentials: 'same-origin' };
+  const init: RequestInit = {
+    method: options.method,
+    headers,
+    credentials: 'same-origin',
+    ...(options.signal !== undefined ? { signal: options.signal } : {}),
+  };
   if (options.method === 'POST') {
     headers['Content-Type'] = 'application/json';
-    if (options.csrfToken !== null && options.csrfToken !== '') {
-      headers['X-CSRF-Token'] = options.csrfToken;
+    const token = typeof options.csrfToken === 'function' ? options.csrfToken() : options.csrfToken;
+    if (token !== null && token !== '') {
+      headers['X-CSRF-Token'] = token;
     }
     init.body = JSON.stringify(options.body ?? {});
   }
@@ -115,6 +144,13 @@ export async function send<T, E = unknown>(options: SendOptions): Promise<Result
     parsed = undefined;
   }
   if (typeof parsed !== 'object' || parsed === null || typeof (parsed as { ok?: unknown }).ok !== 'boolean') {
+    if (!response.ok) {
+      const plain = plainErrorMessage(parsed);
+      if (plain !== null) {
+        const code = response.status === 403 ? ErrorCode.forbidden : response.status === 401 ? 'unauthorized' : `http_${response.status}`;
+        return failure(response.status, code, plain);
+      }
+    }
     return failure(response.status, ErrorCode.invalidResponse, `The server answered ${response.status} without a JSON envelope.`);
   }
 

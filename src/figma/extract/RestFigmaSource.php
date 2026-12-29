@@ -39,6 +39,9 @@ final class RestFigmaSource implements FigmaSource, FigmaComments, FigmaDevResou
     // The most of an error answer read for its message: Figma's are a line of JSON.
     private const MAX_ERROR_BYTES = 64 * 1024;
 
+    // The most of a downloaded asset (rendered PNG, SVG icon, image fill) read at once.
+    public const MAX_DOWNLOAD_BYTES = self::MAX_BODY_BYTES;
+
     // The scopes of the calls (docs/figma/ASSEMBLY-LINE.md §4): every read of a file's content, the comments' read
     // and a comment's post, the Dev resources' read and their post and delete, the webhooks' read and their changes.
     public const SCOPE_CONTENT = 'file_content:read';
@@ -85,8 +88,9 @@ final class RestFigmaSource implements FigmaSource, FigmaComments, FigmaDevResou
         // The token rides on every API request, and a redirect to another host would carry it there: Figma's API
         // answers where it is asked, so no redirect is followed.
         $api = ['headers' => ['X-Figma-Token' => $token], 'timeout' => 60, 'allow_redirects' => false];
+        $download = ['timeout' => 60, 'allow_redirects' => false];
         $this->client = $handler === null ? Craft::createGuzzleClient($api) : new Client($api + ['handler' => $handler]);
-        $this->downloads = $handler === null ? Craft::createGuzzleClient(['timeout' => 60]) : new Client(['timeout' => 60, 'handler' => $handler]);
+        $this->downloads = $handler === null ? Craft::createGuzzleClient($download) : new Client($download + ['handler' => $handler]);
     }
 
     // Pre:  as the constructor
@@ -109,11 +113,14 @@ final class RestFigmaSource implements FigmaSource, FigmaComments, FigmaDevResou
     // Post: as FigmaSource::images()
     public function images(string $fileKey, array $ids, float $scale): array
     {
+        if ($ids === []) {
+            return [];
+        }
         $urls = $this->json(self::BASE . '/images/' . rawurlencode($fileKey) . "?format=png&scale={$scale}&ids=" . rawurlencode(implode(',', $ids)), $fileKey)['images'] ?? [];
         $images = [];
         foreach (is_array($urls) ? $urls : [] as $id => $url) {
             if (is_string($url) && $url !== '') {
-                $images[(string) $id] = (string) $this->downloads->get($url)->getBody();
+                $images[(string) $id] = $this->download($url, $fileKey);
             }
         }
 
@@ -131,7 +138,7 @@ final class RestFigmaSource implements FigmaSource, FigmaComments, FigmaDevResou
         $svgs = [];
         foreach (is_array($urls) ? $urls : [] as $id => $url) {
             if (is_string($url) && $url !== '') {
-                $svgs[(string) $id] = (string) $this->downloads->get($url)->getBody();
+                $svgs[(string) $id] = $this->download($url, $fileKey);
             }
         }
 
@@ -150,11 +157,60 @@ final class RestFigmaSource implements FigmaSource, FigmaComments, FigmaDevResou
         foreach ($refs as $ref) {
             $url = is_array($urls) ? ($urls[$ref] ?? null) : null;
             if (is_string($url) && $url !== '') {
-                $fills[$ref] = (string) $this->downloads->get($url)->getBody();
+                $fills[$ref] = $this->download($url, $fileKey);
             }
         }
 
         return $fills;
+    }
+
+    // Pre:  none
+    // Post: returns whether $url is an HTTPS URL on Figma's CDN or S3 asset hosts, without userinfo or non-443 port
+    public static function isAllowedDownloadUrl(string $url): bool
+    {
+        $parts = parse_url($url);
+        if (!is_array($parts)) {
+            return false;
+        }
+        if (strtolower((string) ($parts['scheme'] ?? '')) !== 'https') {
+            return false;
+        }
+        if (isset($parts['user']) || isset($parts['pass']) || (isset($parts['port']) && $parts['port'] !== 443)) {
+            return false;
+        }
+        $host = strtolower(rtrim((string) ($parts['host'] ?? ''), '.'));
+        if ($host === '') {
+            return false;
+        }
+
+        return preg_match('/^(?:[a-z0-9-]+\.)*figma\.com$/D', $host) === 1
+            || preg_match('/^(?:figma-alpha[a-z0-9-]*\.)?s3(?:[.-][a-z0-9-]+)*\.amazonaws\.com$/D', $host) === 1;
+    }
+
+    // Pre:  $url is a Figma-returned asset URL for file $fileKey
+    // Post: returns the response body up to $max bytes; throws \RuntimeException for disallowed URLs or HTTP/transport
+    //       failures, and FigmaTooLarge when the body exceeds $max bytes
+    private function download(string $url, string $fileKey, int $max = self::MAX_DOWNLOAD_BYTES): string
+    {
+        if (!self::isAllowedDownloadUrl($url)) {
+            throw new \RuntimeException("Refused Figma asset download URL for the file {$fileKey}: only HTTPS Figma download hosts are allowed.");
+        }
+        try {
+            $response = $this->downloads->get($url);
+        } catch (BadResponseException $e) {
+            throw new \RuntimeException("Figma asset download for the file {$fileKey} failed with HTTP {$e->getResponse()->getStatusCode()}.", 0, $e);
+        } catch (\Throwable $e) {
+            throw new \RuntimeException("Figma asset download for the file {$fileKey} failed: " . $e->getMessage(), 0, $e);
+        }
+        if ($response->getStatusCode() >= 300) {
+            throw new \RuntimeException("Figma asset download for the file {$fileKey} answered HTTP {$response->getStatusCode()}.");
+        }
+        $body = self::read($response, $max);
+        if ($body === null) {
+            throw new FigmaTooLarge("Figma's asset download for the file {$fileKey} is larger than " . ($max >> 20) . ' MiB, the most the plugin reads at once.');
+        }
+
+        return $body;
     }
 
     // Pre:  as FigmaSource::file()

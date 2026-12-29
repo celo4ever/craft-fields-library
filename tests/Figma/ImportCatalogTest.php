@@ -349,3 +349,49 @@ it('names a package\'s build by the files a reviewer judges, not by its lock, ov
     expect($same)->toBe($first)
         ->and(ImportCatalog::buildOf($dir))->not->toBe($first);
 });
+
+it('caches buildOf() by file mtime and size across requests and invalidates when files change', function () {
+    require_once dirname(__DIR__, 2) . '/vendor/yiisoft/yii2/Yii.php';
+    $cache = new class () extends \yii\caching\ArrayCache {
+        public int $sets = 0;
+
+        protected function setValue($key, $value, $duration): bool
+        {
+            $this->sets++;
+
+            return parent::setValue($key, $value, $duration);
+        }
+    };
+    $dir = fl_fg_temp() . '/cached-pkg';
+    mkdir("{$dir}/samples", 0777, true);
+    file_put_contents("{$dir}/component.php", '<?php return [];');
+    $sample = "{$dir}/samples/hero.png";
+    file_put_contents($sample, 'PNG_BYTES_1');
+    $mtime = filemtime($sample);
+
+    ImportCatalog::resetBuildCache();
+    $first = ImportCatalog::buildOf($dir, $cache);
+    expect($cache->sets)->toBe(1);
+
+    // Overwrite with identical size and restore identical mtime: a new request hits the cache without re-hashing.
+    file_put_contents($sample, 'PNG_BYTES_2');
+    touch($sample, (int) $mtime);
+    clearstatcache(true, $sample);
+    ImportCatalog::resetBuildCache();
+    expect(ImportCatalog::buildOf($dir, $cache))->toBe($first)
+        ->and($cache->sets)->toBe(1);
+
+    // Changing mtime invalidates the cache and recomputes the hash.
+    touch($sample, (int) $mtime + 2);
+    clearstatcache(true, $sample);
+    ImportCatalog::resetBuildCache();
+    $afterMtime = ImportCatalog::buildOf($dir, $cache);
+    expect($afterMtime)->not->toBe($first)
+        ->and($cache->sets)->toBe(2);
+
+    // Changing size invalidates the cache too.
+    file_put_contents($sample, 'PNG_BYTES_LONGER');
+    ImportCatalog::resetBuildCache();
+    expect(ImportCatalog::buildOf($dir, $cache))->not->toBe($afterMtime)
+        ->and($cache->sets)->toBe(3);
+});

@@ -3,6 +3,7 @@
 namespace celo4ever\fieldslibrary\figma\build;
 
 use celo4ever\fieldslibrary\figma\toolkit\Artifact;
+use yii\caching\CacheInterface;
 
 /**
  * The site's Figma imports, read back from the lock Build writes in each package (figma.lock.json,
@@ -29,6 +30,11 @@ final class ImportCatalog
 
     // A Figma file key is the URL segment after /design/; the CP's import routes take exactly this form.
     public const FILE_KEY_PATTERN = '[A-Za-z0-9]+';
+
+    private const BUILD_CACHE_LIMIT = 256;
+
+    /** @var array<string, array{stamp: string, build: string}> */
+    private static array $buildCache = [];
 
     // Pre:  $imports is fileKey => import, in imports() order; $sources maps each imported component's handle
     //       to its lock's source (source()); $origins maps each detached import's handle to its record's source
@@ -295,27 +301,86 @@ final class ImportCatalog
         ], null];
     }
 
-    // Pre:  $dir is a package directory
+    // Pre:  none
+    // Post: clears the in-process build cache (for tests simulating a fresh request)
+    public static function resetBuildCache(): void
+    {
+        self::$buildCache = [];
+    }
+
+    // Pre:  $dir is a package directory; $cache, when given, persists build hashes across requests (defaults to
+    //       Craft's cache when Craft is bootstrapped)
     // Post: returns the sha1 of what its build wrote that a reviewer judges: component.php, content-model.json and every
     //       file under templates/, presets/ and samples/, each by its relative path and contents; the lock, overrides.json
-    //       and verify/ (a check's measurements) are left out
-    public static function buildOf(string $dir): string
+    //       and verify/ (a check's measurements) are left out. Caches by each file's size and modification time so
+    //       repeated requests avoid re-reading and hashing unchanged files
+    public static function buildOf(string $dir, ?CacheInterface $cache = null): string
     {
         $dir = rtrim($dir, '/');
-        $paths = array_values(array_filter(['component.php', 'content-model.json'], static fn (string $path): bool => is_file("{$dir}/{$path}")));
+        $stamps = [];
+        foreach (['component.php', 'content-model.json'] as $path) {
+            $full = "{$dir}/{$path}";
+            if (is_file($full)) {
+                $stamps[$path] = [(int) filesize($full), (int) filemtime($full)];
+            }
+        }
         foreach (['templates', 'presets', 'samples'] as $folder) {
             if (!is_dir("{$dir}/{$folder}")) {
                 continue;
             }
             foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator("{$dir}/{$folder}", \FilesystemIterator::SKIP_DOTS)) as $item) {
-                if ($item->isFile()) {
-                    $paths[] = substr($item->getPathname(), strlen($dir) + 1);
+                if ($item instanceof \SplFileInfo && $item->isFile()) {
+                    $path = substr($item->getPathname(), strlen($dir) + 1);
+                    $stamps[$path] = [(int) $item->getSize(), (int) $item->getMTime()];
                 }
             }
         }
-        sort($paths);
+        ksort($stamps, SORT_STRING);
+        $stamp = sha1(serialize($stamps));
+        $cacheKey = 'fields-library:import-build:' . sha1($dir);
 
-        return sha1(implode("\n", array_map(static fn (string $path): string => $path . ':' . sha1((string) file_get_contents("{$dir}/{$path}")), $paths)));
+        $local = self::$buildCache[$cacheKey] ?? null;
+        if ($local !== null && $local['stamp'] === $stamp) {
+            return $local['build'];
+        }
+
+        $cache ??= self::craftCache();
+        $cached = $cache?->get($cacheKey);
+        if (is_array($cached) && ($cached['stamp'] ?? null) === $stamp && is_string($cached['build'] ?? null)) {
+            self::rememberBuild($cacheKey, $stamp, $cached['build']);
+
+            return $cached['build'];
+        }
+
+        $paths = array_keys($stamps);
+        $build = sha1(implode("\n", array_map(static fn (string $path): string => $path . ':' . sha1((string) file_get_contents("{$dir}/{$path}")), $paths)));
+        self::rememberBuild($cacheKey, $stamp, $build);
+        $cache?->set($cacheKey, ['stamp' => $stamp, 'build' => $build], 0);
+
+        return $build;
+    }
+
+    // Pre:  none
+    // Post: stores [$stamp, $build] in the bounded in-process cache for $cacheKey
+    private static function rememberBuild(string $cacheKey, string $stamp, string $build): void
+    {
+        if (!isset(self::$buildCache[$cacheKey]) && count(self::$buildCache) >= self::BUILD_CACHE_LIMIT) {
+            array_shift(self::$buildCache);
+        }
+        self::$buildCache[$cacheKey] = ['stamp' => $stamp, 'build' => $build];
+    }
+
+    // Pre:  none
+    // Post: returns Craft's cache component when Craft is bootstrapped, else null
+    private static function craftCache(): ?CacheInterface
+    {
+        if (!class_exists(\Craft::class, false)) {
+            return null;
+        }
+        /** @var mixed $app */
+        $app = \Craft::$app;
+
+        return $app instanceof \yii\base\Application ? $app->getCache() : null;
     }
 
     // Pre:  $dir is the package directory of component $handle, which holds no lock

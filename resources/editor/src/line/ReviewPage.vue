@@ -81,6 +81,9 @@ function check(): void {
  * @post Moves problem problemId to target, keeping the focus.
  */
 function move(problemId: number, target: ProblemTarget): void {
+  if (review.busy) {
+    return;
+  }
   void keepingFocus(root.value, () => review.move(problemId, target));
 }
 
@@ -90,6 +93,9 @@ function move(problemId: number, target: ProblemTarget): void {
  *       the list of those to fix.
  */
 function close(problemId: number, status: 'resolved' | 'dismissed'): void {
+  if (review.busy) {
+    return;
+  }
   void keepingFocus(root.value, () => review.close(problemId, status));
 }
 
@@ -98,6 +104,9 @@ function close(problemId: number, status: 'resolved' | 'dismissed'): void {
  * @post Adds the problem, keeping the focus; done(true) once it is added.
  */
 function add(input: LineProblemInput, done: (added: boolean) => void): void {
+  if (review.busy) {
+    return;
+  }
   void keepingFocus(root.value, async () => done(await review.addProblem(input)));
 }
 
@@ -107,6 +116,9 @@ function add(input: LineProblemInput, done: (added: boolean) => void): void {
  *       selected to copy by hand.
  */
 async function copyReport(): Promise<void> {
+  if (review.busy) {
+    return;
+  }
   const delivery = await review.deliver('report');
   if (delivery === null || delivery.output === null) {
     return;
@@ -126,6 +138,9 @@ async function copyReport(): Promise<void> {
  *       resend), keeping the focus; the page says how many.
  */
 function sendToFigma(resend = false): void {
+  if (review.busy) {
+    return;
+  }
   void keepingFocus(root.value, async () => {
     const delivery = await review.deliver('figma', resend);
     if (delivery !== null) {
