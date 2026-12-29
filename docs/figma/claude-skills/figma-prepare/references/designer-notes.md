@@ -18,6 +18,8 @@ The durations and curves a site moves at. A site's Brand can change each one (th
 | Slow | 450 ms | 300–500 ms | what appears: an entrance or an attention motion |
 | Page | 300 ms | 250–400 ms | a page transition, when the site's Brand turns them on: the page opened fading in over the one left |
 | Ease out | `cubic-bezier(0.22, 1, 0.36, 1)` | the same curve to 2 decimals | what appears or answers a person: a hover, a press, a popup opening |
+
+The importer (Fields Library 1.19.0) does not yet translate Figma's Ease out to this curve: `EASE_OUT` becomes the control's `out`, Tailwind's `cubic-bezier(0, 0, 0.2, 1)` (`States.php:33`), and no Figma easing reaches `brand-out`. Measure the curve on the site after an import with a prototype, and report the gap rather than editing the stored presets (a client site's buttons and Steps' tabs, 2026-12-28).
 | Ease in and out | `cubic-bezier(0.65, 0, 0.35, 1)` | the same curve to 2 decimals | what moves from one place to another and stays: a tab, a menu, a disclosure |
 | Stagger | 60 ms | 50, 60 or 80 ms | the delay between a list's items |
 | Stagger span | 400 ms | at most 400 ms | the longest a list takes to start: the items past it start together |

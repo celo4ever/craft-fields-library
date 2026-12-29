@@ -172,6 +172,6 @@ Run `checkBoxes` too: besides the layers out of square, it lists a variant whose
 
 Report what remains and why (a −1 border gap is not a token).
 
-- **REST renders are RGBA, and `pngdiff.py` compares RGB**, so a transparent pixel reads as black. Flatten both on white first.
+- **REST renders are RGBA, and `pngdiff.py` compares RGB**, so a transparent pixel reads as black. Flatten both on white first (`side.py`, `shrink.py` and `banddiff.py` flatten on their own). A section that paints no fill renders transparent almost everywhere: a diff near 100 % on it is this, not the design.
 - **A render grows with shadows and overflow.** Crop it at the blur's offset before diffing.
 - **Dry-run a design system the site's Brand was not loaded from.** Run the importer's pure modules on the host with that file's foundations export and a scratch map (`schema: figma-map@1`) before loading its Brand: the plans, the style sets and the contract check, with no site write.

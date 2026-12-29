@@ -2,6 +2,11 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Changed
+- **The `figma-prepare` and `figma-import` skills learn from a client site's import.** They style a form placed in an import part by part in its stored preset; link a logo of text alone home through a «Brand» frame; declare a price row aligned to its baseline at the nearest alignment, measured; keep a button at a card's foot and a header's links row hugging its links; draw a pinned band whose tabs follow the scroll, and a small set of cards with looks of their own; expect a Mobile's buttons at their Tablet size from 768 px; note that Figma's Ease out does not reach the Brand's curve yet; and flatten a transparent render on white before a band diff. `skills/install` brings them to the copies a project never changed.
+
 ## 1.19.0 - 2026-12-26
 
 ### Added

@@ -45,7 +45,8 @@
             "d6cccfe8bd9332b2247a53cf699148ae2d779216",
             "15e7120a1d4aac2c8c8a7e5e7c33b9a01bfe9807",
             "8c6c2fa9c47139c4da0736d64cf99b2d8bc00e24",
-            "e0414683e0e6843fd761faaf921543bf719f817c"
+            "e0414683e0e6843fd761faaf921543bf719f817c",
+            "7b25e46d5c52d59125b4bf36349d05042cd8ebcf"
         ],
         "references/designer-notes.md": [
             "692d4713f8cdf9d377b5a585e8d92566b7a65318",
@@ -54,7 +55,8 @@
             "c2262c580cc75db952a3d63f62b98feab3a9cfcd",
             "209235f24598dabcc0616b4a2c4abdad3096b4b5",
             "3013e43000bc5157308e029b5f80e50db3e35ba8",
-            "0f4f2fe19cf6f674b308daf6e55429942b62290d"
+            "0f4f2fe19cf6f674b308daf6e55429942b62290d",
+            "b01dd482333707fb40fe5c2249ead20bc9cfa60d"
         ],
         "references/existing-design-checklist.md": [
             "cae8af1eea1fcaa1ab6eb9341033ab23bbbeb9d7",
@@ -74,7 +76,8 @@
             "5e3b94926699da9964be846d4f36f39dcad09aea",
             "85add4a80e257d30bca652273bc9b7f74ac8161b",
             "bfece4be37b51e2fef8c8e5052cd72f74f51bc22",
-            "e7d83621dbb58f64a95e07a91830997f6a443b42"
+            "e7d83621dbb58f64a95e07a91830997f6a443b42",
+            "eb7742db3a7c0a1e7f21b8cd65fac081007ad1f8"
         ],
         "references/snippets.js": [
             "1f0c98ba6b7869a2dca42a587a64e7dee999c184",
@@ -87,7 +90,8 @@
             "f95e77dccbb44c0fbb7c0f120d6e170555b5e1da"
         ],
         "references/verification.md": [
-            "2323e5d08ec2672d6f545299ce4e36bf1b94b28c"
+            "2323e5d08ec2672d6f545299ce4e36bf1b94b28c",
+            "6205e756975fc1124bde7c297bd397a50888cd1f"
         ],
         "references/workspace-layout.md": [
             "8556840d135b2691bf274e60e3ce16f115a58849"
@@ -96,7 +100,8 @@
             "e8635807156b48e76cfa75e7f1ecb3351ccf1f0a"
         ],
         "scripts/banddiff.py": [
-            "edc3bdac4868d459a13d1a533c50a5525493d862"
+            "edc3bdac4868d459a13d1a533c50a5525493d862",
+            "74bf07a1374df1a856e012f988d91c08e2e0dea8"
         ],
         "scripts/frender.py": [
             "2318666885878278a239a717dd3fc5561b71ca81"
@@ -134,7 +139,8 @@
             "a9571d681f2fccb8138f8183443d3c345ed11a84",
             "7159b25cab599f6d8f0c74d54f6a7a6ccf42602b",
             "0d01a173f94fd32ca2c2adeb9202799bdd9fa0dd",
-            "1f95c5db9b39ac50700e5f77e8556f9ea0489214"
+            "1f95c5db9b39ac50700e5f77e8556f9ea0489214",
+            "f071af45524ba2af36a2e24f4cd95efa3c35d773"
         ]
     }
 }
