@@ -88,22 +88,30 @@ function sheetsLoaded(doc: Document): Promise<void> {
 /**
  * @pre doc is the Brand page's document; loads are fontLoads() of the draft; fonts maps each link or upload font's
  *      slug to its family.
- * @post Loads those fonts into doc and resolves to slug => its measured fallback, or null for a font that did not load
- *       within LOAD_TIMEOUT (it then has no fallback, and nothing else changes).
+ * @post Loads those fonts into doc, resolves to slug => its measured fallback, or null for a font that did not load
+ *       within LOAD_TIMEOUT (it then has no fallback, and nothing else changes), and removes the temporary
+ *       MEASURE_STYLE_ID style and stylesheet links from doc afterwards.
  */
 export async function measureFallbacks(doc: Document, loads: ReadonlyArray<FontLoad>, faces: string, fonts: Readonly<Record<string, string>>): Promise<Record<string, FontFallbackModel | null>> {
   if ((doc as Partial<Document>).fonts === undefined) {
     return Object.fromEntries(Object.keys(fonts).map((slug) => [slug, null]));
   }
   applyLiveBrand(doc, faces, loads.flatMap((load) => (load.href !== null ? [load.href] : [])), MEASURE_STYLE_ID);
-  await sheetsLoaded(doc);
-  const local = measure(doc, 'Arial');
-  const out: Record<string, FontFallbackModel | null> = {};
-  for (const [slug, family] of Object.entries(fonts)) {
-    const query = `${SIZE}px '${family}'`;
-    const loaded = await Promise.race([doc.fonts.load(query).catch(() => []), new Promise<FontFace[]>((done) => setTimeout(() => done([]), LOAD_TIMEOUT))]);
-    const font = loaded.length > 0 ? measure(doc, `'${family}'`) : null;
-    out[slug] = font !== null && local !== null && font.width > 0 && local.width > 0 ? fallbackFrom(font, local) : null;
+  try {
+    await sheetsLoaded(doc);
+    const local = measure(doc, 'Arial');
+    const out: Record<string, FontFallbackModel | null> = {};
+    for (const [slug, family] of Object.entries(fonts)) {
+      const query = `${SIZE}px '${family}'`;
+      const loaded = await Promise.race([doc.fonts.load(query).catch(() => []), new Promise<FontFace[]>((done) => setTimeout(() => done([]), LOAD_TIMEOUT))]);
+      const font = loaded.length > 0 ? measure(doc, `'${family}'`) : null;
+      out[slug] = font !== null && local !== null && font.width > 0 && local.width > 0 ? fallbackFrom(font, local) : null;
+    }
+    return out;
+  } finally {
+    doc.getElementById(MEASURE_STYLE_ID)?.remove();
+    for (const link of Array.from(doc.querySelectorAll(`link[data-fl-brand-live="${MEASURE_STYLE_ID}"]`))) {
+      link.remove();
+    }
   }
-  return out;
 }

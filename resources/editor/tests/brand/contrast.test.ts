@@ -108,6 +108,42 @@ describe('the Contrast card', () => {
     await flushPromises();
     expect(el.querySelector('[data-contrast-stale]')?.textContent).toContain('earlier colours');
   });
+
+  it('aborts an in-flight preset check on unmount and ignores the abort error', async () => {
+    let passedSignal: AbortSignal | undefined;
+    vi.mocked(checkPresets).mockImplementation((_list, _url, _style, _doc, _onPreset, signal) => {
+      passedSignal = signal;
+      return new Promise((_resolve, reject) => {
+        signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true });
+      });
+    });
+    const { el } = await page();
+    (el.querySelector('[data-action="check-contrast"]') as HTMLButtonElement).click();
+    await flushPromises();
+    expect(passedSignal?.aborted).toBe(false);
+
+    app?.unmount();
+    app = null;
+    await flushPromises();
+    expect(passedSignal?.aborted).toBe(true);
+  });
+
+  it('stops checkPresets early and removes its measuring frame when aborted', async () => {
+    const actual = await vi.importActual<typeof import('../../src/brand/contrast')>('../../src/brand/contrast');
+    const controller = new AbortController();
+    const doc = document.implementation.createHTMLDocument('host');
+    const presets = brandBoot().previewPresets;
+    const seen: number[] = [];
+
+    const promise = actual.checkPresets(presets, '/admin/fields-library/preview', () => {}, doc, (i) => {
+      seen.push(i);
+      controller.abort();
+    }, controller.signal);
+
+    await expect(promise).rejects.toMatchObject({ name: 'AbortError' });
+    expect(seen).toEqual([0]);
+    expect(doc.querySelectorAll('iframe')).toHaveLength(0);
+  });
 });
 
 describe('the live contrast line', () => {

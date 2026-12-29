@@ -28,6 +28,11 @@ const BASE_CSS = `@layer fl-mock, components;
 ${GROUND_INKS.map(({ ink }) => `    --fl-${ink}: var(--fl-ground-page-${ink});`).join('\n')}
     color-scheme: light;
   }
+  .fl-ground-dark {
+${GROUND_INKS.map(({ ink }) => `    --fl-${ink}: var(--fl-ground-dark-${ink});`).join('\n')}
+    background: var(--fl-neutral-900);
+    color: var(--fl-ink);
+  }
   html, body { margin: 0; }
   body { background: var(--m-paper); color: var(--m-ink); font-family: var(--fl-text-body-md-family, var(--fl-font-principal, system-ui, sans-serif)); font-size: 13px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
   .m-stage { position: relative; display: flex; flex-direction: column; gap: 18px; padding: 0 24px 24px; }
@@ -76,6 +81,10 @@ ${GROUND_INKS.map(({ ink }) => `    --fl-${ink}: var(--fl-ground-page-${ink});`)
   .m-card__meta span { font-family: ${MONO}; font-size: 9px; letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.6; }
   .m-card__meta strong { overflow: hidden; font-size: 11.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
   .m-quote { margin: 4px 0; padding: 20px 14px; border-top: 1px solid var(--m-rule); border-bottom: 1px solid var(--m-rule); font-family: var(--fl-text-body-lg-family, inherit); font-size: 16px; line-height: 1.38; letter-spacing: -0.01em; text-wrap: balance; }
+  .m-dark { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 18px 16px; }
+  .m-dark__title { margin: 0; font-family: var(--fl-text-h1-family, inherit); font-size: 16px; font-weight: 600; line-height: 1.15; color: var(--fl-ink-strong); }
+  .m-dark__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+  .m-dark .m-button { border-color: var(--fl-ink-strong); color: var(--fl-ink-strong); }
   .m-footer { margin-top: 2px; padding: 14px 14px 10px; background: var(--m-ink); color: var(--m-paper); font-size: 10.5px; }
   .m-footer__word { margin-bottom: 10px; font-family: var(--fl-text-h1-family, inherit); font-size: 28px; font-weight: 600; line-height: 0.92; letter-spacing: -0.025em; text-transform: uppercase; }
   .m-footer__meta { display: flex; justify-content: space-between; font-size: 10px; opacity: 0.7; }
@@ -194,6 +203,14 @@ export function actionsHtml(linkRoll: boolean, buttonRoll: boolean): string {
 }
 
 /**
+ * @pre linkRoll and buttonRoll say whether the link's and the button's hovers in force roll.
+ * @post Returns the dark band's actions so dark-ground hover contrast is exercised on the stage alongside the hero.
+ */
+export function darkActionsHtml(linkRoll: boolean, buttonRoll: boolean): string {
+  return `<a class="m-button fl-role-button${buttonRoll ? ' fx-text-swap' : ''}" href="#" data-mock-dark-button>${rolled(`Dark action${ARROW}`, buttonRoll)}</a><a class="m-cta fl-role-link${linkRoll ? ' fx-text-swap' : ''}" href="#" data-mock-dark-cta>${rolled('Dark link', linkRoll)}</a>`;
+}
+
+/**
  * @pre indicator is the scroll indicator in force.
  * @post Returns the indicator's markup as the site's header appends it (§7.1): a fill, or for percent its text; ''
  *       for none and Auto, which write none.
@@ -251,6 +268,7 @@ export function mockBody(texts: MotionSample, entrance: string, roll: boolean, i
 <div class="m-head" data-part="cards"><span>Selection</span><span class="m-hint">03 pieces</span></div>
 <div class="m-cards" data-part="cards">${COPY.cards.map(([k, t], i) => `<article class="m-card fl-role-item"><div class="m-card__media"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${CARD_ART[i] ?? ''}</svg></div><div class="m-card__meta"><span>${k}</span><strong>${t}</strong></div></article>`).join('')}</div>
 <div data-part="quote"><blockquote class="m-quote fl-role-block" data-fl-motion>${COPY.quote}</blockquote></div>
+<section class="m-dark fl-ground-dark" data-part="dark" data-mock-dark><h2 class="m-dark__title">Dark band</h2><div class="m-dark__actions" data-mock-dark-actions>${darkActionsHtml(roll, buttonRoll)}</div></section>
 <footer class="m-footer" data-part="footer"><div class="m-footer__word" data-mock-footer>${name}</div><div class="m-footer__meta"><span>Links</span><span>Contact</span><span>Newsletter</span></div></footer>
 </main>
 <div class="m-view" data-mock-view hidden>${name} · New view</div>`;

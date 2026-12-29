@@ -490,19 +490,10 @@ export const useBrandStore = defineStore('fl-brand', () => {
   }
 
   /**
-   * @pre init() ran.
-   * @post The site's pages crossfade into each other once the Brand is saved and the site's CSS built, or no longer.
-   */
-  function setPageTransition(on: boolean): void {
-    edit((d) => {
-      d.pageTransition = on;
-    });
-  }
-
-  /**
    * @pre init() ran; option is 'auto' or one of key's options (motionValues.ts CHOICES).
    * @post The choice holds option. A rhythm drops the rhythm values set over the one before (MOTION-SYSTEM.md §2.2);
-   *       a view transition other than auto turns the page transition on, or off for instant, as the server saves it.
+   *       a view transition other than auto turns the page transition on (or off for instant), and returning to auto
+   *       resets pageTransition to false so it never stays trapped on without a UI control.
    */
   function setMotionChoice(key: MotionChoice, option: string): void {
     edit((d) => {
@@ -510,8 +501,8 @@ export const useBrandStore = defineStore('fl-brand', () => {
       if (key === 'rhythm') {
         d.motionValues = withoutValues(d.motionValues, Object.keys(RHYTHMS.soft) as MotionValue[]);
       }
-      if (key === 'viewTransition' && option !== AUTO) {
-        d.pageTransition = option !== 'instant';
+      if (key === 'viewTransition') {
+        d.pageTransition = option !== AUTO && option !== 'instant';
       }
     });
   }
@@ -761,7 +752,8 @@ export const useBrandStore = defineStore('fl-brand', () => {
       }
     }
     const sentText = sortedJson(sent);
-    const result = await api.save(clone(sent), overwrite ? null : version.value);
+    const expected = overwrite ? (conflict.value?.version ?? version.value) : version.value;
+    const result = await api.save(clone(sent), expected);
     saving.value = false;
 
     if (result.ok) {
@@ -980,7 +972,6 @@ export const useBrandStore = defineStore('fl-brand', () => {
     addMotions,
     removeMotion,
     setTiming,
-    setPageTransition,
     setMotionChoice,
     setMotionValue,
     resetMotionValues,

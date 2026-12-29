@@ -89,8 +89,9 @@ describe('the camera', () => {
   it('aims a click on a part while it shows the whole page, and moves the current link with the view', () => {
     q('[data-part="rows"]').click();
     q('[data-part="stats"]').click();
+    q('[data-part="actions"]').click();
     q('[data-mock-headline]').click();
-    expect(parts).toEqual(['rows', null, 'title']);
+    expect(parts).toEqual(['rows', null, 'button', 'title']);
 
     (document.querySelectorAll('[data-mock-link]')[1] as HTMLElement).click();
     expect(q('[data-mock-link][aria-current="page"]').textContent).toBe('Studio');
@@ -157,6 +158,35 @@ describe('the demos', () => {
     height = 35;
     button.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
     expect(button.style.getPropertyValue('--fl-fx-travel')).toBe('35px');
+  });
+
+  it('measures rolling nodes using win.Element rather than parent global Element across iframe realms', () => {
+    const iframeDoc = document.implementation.createHTMLDocument('iframe');
+    class ForeignElement {
+      offsetHeight = 42;
+      style = { setProperty: vi.fn() };
+      closest(selector: string): this | null {
+        return selector === '.fx-text-swap' ? this : null;
+      }
+    }
+    const fakeWin = new Proxy(window, {
+      get(target, prop) {
+        if (prop === 'Element') {
+          return ForeignElement;
+        }
+        const value = Reflect.get(target, prop, target);
+        return typeof value === 'function' ? value.bind(target) : value;
+      },
+    }) as Window & typeof globalThis;
+    const foreignCam = createCamera(iframeDoc, fakeWin, { model: () => draft, onPart: () => {} });
+    foreignCam.render(TEXTS);
+    const target = new ForeignElement();
+    expect(target instanceof Element).toBe(false);
+    const ev = new FocusEvent('focusin', { bubbles: true });
+    Object.defineProperty(ev, 'target', { value: target });
+    iframeDoc.dispatchEvent(ev);
+    expect(target.style.setProperty).toHaveBeenCalledWith('--fl-fx-travel', '42px');
+    foreignCam.destroy();
   });
 
   it('hovers the rows in turn, a step of the menu\'s time plus 280ms each, and clears them a step and 120ms on', () => {

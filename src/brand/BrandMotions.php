@@ -92,9 +92,12 @@ final class BrandMotions
     // Post: returns the library's motions as a model's list, in LIBRARY's order
     public static function library(): array
     {
-        $motions = [];
-        foreach (self::LIBRARY as $slug => [$name, $keyframes, $duration, $easing, $iterations]) {
-            $motions[] = ['slug' => $slug, 'name' => $name, 'keyframes' => self::parse($keyframes) ?? [], 'duration' => $duration, 'easing' => $easing, 'iterations' => $iterations];
+        static $motions = null;
+        if ($motions === null) {
+            $motions = [];
+            foreach (self::LIBRARY as $slug => [$name, $keyframes, $duration, $easing, $iterations]) {
+                $motions[] = ['slug' => $slug, 'name' => $name, 'keyframes' => self::parse($keyframes) ?? [], 'duration' => $duration, 'easing' => $easing, 'iterations' => $iterations];
+            }
         }
 
         return $motions;
@@ -108,9 +111,10 @@ final class BrandMotions
         if (!isset(self::PARALLAX[$slug])) {
             return null;
         }
+        $library = array_column(self::library(), 'keyframes', 'slug');
         foreach ($model['motions'] ?? [] as $motion) {
             if (($motion['slug'] ?? null) === $slug) {
-                return $motion['keyframes'] === self::parse(self::LIBRARY[$slug][1]) ? self::PARALLAX[$slug] : null;
+                return $motion['keyframes'] === ($library[$slug] ?? null) ? self::PARALLAX[$slug] : null;
             }
         }
 

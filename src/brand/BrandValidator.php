@@ -102,9 +102,12 @@ final class BrandValidator
         $model['pageTransition'] = $this->bool($input['pageTransition'] ?? false, 'pageTransition');
         $model['motionSystem'] = $this->motionSystem($input['motionSystem'] ?? null);
         $model['motionValues'] = $this->motionValues($input['motionValues'] ?? null, $groups, $colors, array_column($fonts, 'slug'));
-        // A chosen view transition is the page transition an older reader of the Brand file sees.
+        // A chosen view transition is the page transition an older reader of the Brand file sees; returning from one to
+        // auto clears the flag so it never remains trapped on without a UI switch.
         if ($model['motionSystem']['viewTransition'] !== BrandMotionSystem::AUTO) {
             $model['pageTransition'] = $model['motionSystem']['viewTransition'] !== 'instant';
+        } elseif (($this->current['motionSystem']['viewTransition'] ?? BrandMotionSystem::AUTO) !== BrandMotionSystem::AUTO) {
+            $model['pageTransition'] = false;
         }
         // The source stays last, as the model writes it.
         $model = array_diff_key($model, ['source' => true]) + ['source' => $model['source']];

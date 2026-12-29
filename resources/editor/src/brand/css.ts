@@ -4,6 +4,7 @@
  * as the saved CSS will declare them (PV9).
  */
 import fontAxes from '../../../../src/brand/font-axes.json';
+import fontVariants from '../../../../src/brand/font-variants.json';
 import { motionsCss } from './motions';
 import { GROUND_DEFAULTS, GROUND_INKS, GROUND_TONES, TIMING_TOKENS, activeColors, activeGroups, colorVar, fontOf, groundParts, styleFont, timingValid } from './model';
 import type { BrandAsset, BrandMark, BrandModel, BrandTab, Breakpoint, FontFallbackModel, MarkSpecimen, PerBreakpoint, TextStyle } from './types';
@@ -32,20 +33,32 @@ export const GOOGLE_WEIGHTS = '400;500;600;700';
 /** The optical size axis of every Google family that has one, [min, max] (scripts/build-font-axes.mjs). */
 const OPTICAL_SIZES: Readonly<Record<string, readonly number[]>> = fontAxes.fonts;
 
+/** The normal and italic weights each Google family supports (src/brand/font-variants.json). */
+const FONT_VARIANTS: Readonly<Record<string, readonly [readonly number[], readonly number[]]>> = fontVariants.fonts as unknown as Readonly<Record<string, readonly [readonly number[], readonly number[]]>>;
+
 /**
  * @pre family is a validated family name.
- * @post Returns its css2 'family=' query part as PHP's BrandFonts::googleFamily(): GOOGLE_WEIGHTS, spaces as '+', and
+ * @post Returns its css2 'family=' query part as PHP's BrandFonts::googleFamily(): the supported weights of
+ *       GOOGLE_WEIGHTS (falling back to available normal weights or GOOGLE_WEIGHTS when unknown), spaces as '+', and
  *       for a family with an optical size axis its whole range with each weight, so the browser sizes it optically as
  *       Figma draws it.
  */
 export function googleFamily(family: string): string {
   const name = `family=${family.replace(/ /g, '+')}`;
+  const base = GOOGLE_WEIGHTS.split(';').map(Number);
+  const entry = FONT_VARIANTS[family];
+  let weights = base;
+  if (entry !== undefined) {
+    const normal = entry[0];
+    const supported = base.filter((w) => normal.includes(w));
+    weights = supported.length > 0 ? supported : normal.length > 0 ? [...normal] : base;
+  }
   const opsz = OPTICAL_SIZES[family];
   if (opsz?.length !== 2) {
-    return `${name}:wght@${GOOGLE_WEIGHTS}`;
+    return `${name}:wght@${weights.join(';')}`;
   }
   const range = `${opsz[0]}..${opsz[1]}`;
-  return `${name}:opsz,wght@${GOOGLE_WEIGHTS.split(';').map((weight) => `${range},${weight}`).join(';')}`;
+  return `${name}:opsz,wght@${weights.map((weight) => `${range},${weight}`).join(';')}`;
 }
 
 /** One CSS section: its comment title, the page tab its values are edited on, and its declarations in order. */
@@ -543,13 +556,16 @@ export function fontLoads(model: BrandModel, assets: Readonly<Record<string, Bra
   return loads;
 }
 
+const SAFE_FONT_URL = /^(?:https?:\/\/|blob:|\/(?!\/))[^\s\\;{}<>()"\x00-\x1f\x7f]+$/i;
+
 /**
  * @pre loads come from fontLoads().
- * @post Returns the @font-face rules of the uploaded fonts with a file (weights 100–900, swap), as the CSS writes them.
+ * @post Returns the @font-face rules of the uploaded fonts with a valid safe file URL (weights 100–900, swap), as the
+ *       CSS writes them.
  */
 export function fontFaces(loads: ReadonlyArray<FontLoad>): string {
   return loads
-    .filter((load) => load.fileUrl !== null)
+    .filter((load) => load.fileUrl !== null && SAFE_FONT_URL.test(load.fileUrl))
     .map((load) => `@font-face { font-family: '${load.family}'; src: url('${(load.fileUrl ?? '').replace(/'/g, '%27')}'); font-weight: 100 900; font-style: normal; font-display: swap; }`)
     .join('\n');
 }

@@ -182,7 +182,7 @@ describe('loading a Brand', function () {
 
     it('writes the file\'s Brand, the Figma file it was loaded from included, and exports its CSS', function () {
         $h = fl_bf_ilumnia();
-        $result = ApiEnvelope::fromOutcome($h->brand->loadFile(['file' => fl_bf_area($h)]));
+        $result = ApiEnvelope::fromOutcome($h->brand->loadFile(['file' => fl_bf_area($h), 'expectedVersion' => Brand::version($h->brand->current())]));
         $current = $h->brand->current();
 
         expect($result['status'])->toBe(200)
@@ -198,8 +198,8 @@ describe('loading a Brand', function () {
         $h = fl_bf_ilumnia();
         $saved = $h->brand->current();
         $file = $h->brand->file('Craft Base', '2026-10-23T10:00:00Z');
-        $h->brand->loadFile(['file' => fl_bf_area($h)]);
-        $back = ApiEnvelope::fromOutcome($h->brand->loadFile(['file' => $file]));
+        $h->brand->loadFile(['file' => fl_bf_area($h), 'expectedVersion' => Brand::version($h->brand->current())]);
+        $back = ApiEnvelope::fromOutcome($h->brand->loadFile(['file' => $file, 'expectedVersion' => Brand::version($h->brand->current())]));
 
         expect($back['status'])->toBe(200)
             ->and($h->brand->current())->toBe($saved)
@@ -211,7 +211,7 @@ describe('loading a Brand', function () {
     it('of the default Brand makes the stored Brand the one a new site starts with (brand/save --defaults)', function () {
         $h = fl_bf_ilumnia();
         $file = BrandFile::of(BrandModel::defaults(), '2026-10-29T10:00:00Z', 'Craft Base');
-        $result = ApiEnvelope::fromOutcome($h->brand->loadFile(['file' => json_decode(json_encode($file, JSON_THROW_ON_ERROR), true)]));
+        $result = ApiEnvelope::fromOutcome($h->brand->loadFile(['file' => json_decode(json_encode($file, JSON_THROW_ON_ERROR), true), 'expectedVersion' => Brand::version($h->brand->current())]));
 
         // The stored Brand keeps its own uid, as every load does.
         $withoutUid = static fn (array $model): array => array_diff_key($model, ['uid' => true]);
@@ -222,7 +222,7 @@ describe('loading a Brand', function () {
 
     it('changes nothing for a file of the stored Brand', function () {
         $h = fl_bf_ilumnia();
-        $result = ApiEnvelope::fromOutcome($h->brand->loadFile(['file' => $h->brand->file('Craft Base', '2026-10-23T10:00:00Z')]));
+        $result = ApiEnvelope::fromOutcome($h->brand->loadFile(['file' => $h->brand->file('Craft Base', '2026-10-23T10:00:00Z'), 'expectedVersion' => Brand::version($h->brand->current())]));
 
         expect(json_decode(ApiEnvelope::encode($result['body']), true)['data']['changes'])->toBe([])
             ->and($h->writes)->toBe([]);
@@ -249,20 +249,23 @@ describe('loading a Brand', function () {
         $h = fl_bf_ilumnia();
         $bad = fl_bf_area($h);
         $bad['brand']['colors']['primary-500']['hex'] = 'green';
+        $version = Brand::version($h->brand->current());
         $answers = [
-            'invalid' => ApiEnvelope::fromOutcome($h->brand->loadFile(['file' => $bad])),
-            'schema' => ApiEnvelope::fromOutcome($h->brand->loadFile(['file' => ['schema' => 'x']])),
+            'invalid' => ApiEnvelope::fromOutcome($h->brand->loadFile(['file' => $bad, 'expectedVersion' => $version])),
+            'schema' => ApiEnvelope::fromOutcome($h->brand->loadFile(['file' => ['schema' => 'x'], 'expectedVersion' => $version])),
             'stale' => ApiEnvelope::fromOutcome($h->brand->loadFile(['file' => fl_bf_area($h), 'expectedVersion' => 'old'])),
+            'missingVersion' => ApiEnvelope::fromOutcome($h->brand->loadFile(['file' => fl_bf_area($h)])),
             'body' => ApiEnvelope::fromOutcome($h->brand->loadFile('x')),
         ];
         $h->canEdit = false;
-        $answers['readOnly'] = ApiEnvelope::fromOutcome($h->brand->loadFile(['file' => fl_bf_area($h)]));
+        $answers['readOnly'] = ApiEnvelope::fromOutcome($h->brand->loadFile(['file' => fl_bf_area($h), 'expectedVersion' => $version]));
         $codes = array_map(static fn (array $a): array => [$a['status'], json_decode(ApiEnvelope::encode($a['body']), true)['errors'][0]['code']], $answers);
 
         expect($codes['invalid'][0])->toBe(400)
             ->and(json_decode(ApiEnvelope::encode($answers['invalid']['body']), true)['errors'][0]['path'])->toBe('brand.colors.5.hex')
             ->and($codes['schema'])->toBe([400, 'invalid_value'])
             ->and($codes['stale'])->toBe([409, 'version_conflict'])
+            ->and($codes['missingVersion'])->toBe([400, 'invalid_type'])
             ->and($codes['body'][1])->toBe('invalid_type')
             ->and($codes['readOnly'])->toBe([403, 'read_only'])
             ->and($h->writes)->toBe([]);
@@ -309,9 +312,10 @@ describe('loading a Brand', function () {
             }),
         ];
         $paths = [];
+        $version = Brand::version($h->brand->current());
         foreach ($files as $case => $file) {
             foreach ([false, true] as $dryRun) {
-                $answer = ApiEnvelope::fromOutcome($h->brand->loadFile(['file' => $file, 'dryRun' => $dryRun]));
+                $answer = ApiEnvelope::fromOutcome($h->brand->loadFile(['file' => $file, 'dryRun' => $dryRun, 'expectedVersion' => $version]));
                 $paths[$case][] = [$answer['status'], array_values(array_unique(array_column(json_decode(ApiEnvelope::encode($answer['body']), true)['errors'], 'path')))];
             }
         }

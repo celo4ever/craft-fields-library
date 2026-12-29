@@ -166,7 +166,10 @@ describe('the mock', () => {
     expect(doc.querySelector('[data-part="progress"] .fl-sys-progress-fill')).not.toBeNull();
     expect(doc.querySelectorAll('[data-mock-focus] i')).toHaveLength(4);
     expect(doc.querySelector('[data-mock-view]')?.textContent).toBe('Vela · New view');
+    expect(doc.querySelector('[data-mock-dark].fl-ground-dark .fl-role-button')).not.toBeNull();
+    expect(doc.querySelector('[data-mock-dark].fl-ground-dark .fl-role-link')).not.toBeNull();
     expect(mockDocument()).toContain('<html lang="en" data-fl-motion-ready>');
+    expect(mockDocument()).toContain('.fl-ground-dark {');
   });
 
   it('plays the draft\'s system CSS, a hover also matching a demo\'s, and nothing more', () => {

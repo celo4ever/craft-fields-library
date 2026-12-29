@@ -478,15 +478,17 @@ final class BrandMotionSystem
     //       turning it off (the runtime reads it, and a link to a Section then lands at once); else, in no layer (so on a node a preset gives a
     //       role, the site-wide choice wins over the preset's own utilities on the properties it styles: the role is the
     //       opt-in), a :root rule with every value's variable but the colours, a rule setting the colours on the role
-    //       classes, each chosen option's still rules (a Button hover's followed by BUTTON_OWN_MOVE, the side rail's by
-    //       RAIL_SCROLLBAR while railScrollbar is on), then its moving rules inside @media (prefers-reduced-motion:
-    //       no-preference), in CHOICES' order; then the view transition's moving rules in their own such query (the
-    //       page's, no node's); without a trailing newline
+    //       classes (adapting --fl-sys-paper per Background tone when paper is white over an ink token so dark and
+    //       brand grounds never paint white on white), each chosen option's still rules (a Button hover's followed by
+    //       BUTTON_OWN_MOVE, the side rail's by RAIL_SCROLLBAR while railScrollbar is on), then its moving rules inside
+    //       @media (prefers-reduced-motion: no-preference), in CHOICES' order; then the view transition's moving rules
+    //       in their own such query (the page's, no node's); without a trailing newline
     public static function css(array $model, array $drawn, array $fonts): string
     {
         $choices = self::changedChoices($model['motionSystem'] ?? null);
+        $values = self::values($model);
         if ($choices === []) {
-            return self::values($model)['linkGlide'] === 0 ? ":root {\n  " . self::VALUES['linkGlide'][4] . ": 0;\n}" : '';
+            return $values['linkGlide'] === 0 ? ":root {\n  " . self::VALUES['linkGlide'][4] . ": 0;\n}" : '';
         }
         $line = static fn (array $declarations): string => implode("\n", array_map(static fn (string $name, string $value): string => "  {$name}: {$value};", array_keys($declarations), $declarations));
         $still = [];
@@ -500,7 +502,7 @@ final class BrandMotionSystem
             if ($key === 'buttonHover') {
                 $still[] = self::BUTTON_OWN_MOVE;
             }
-            if ($key === 'scrollIndicator' && $option === 'rail' && self::values($model)['railScrollbar'] === 1) {
+            if ($key === 'scrollIndicator' && $option === 'rail' && $values['railScrollbar'] === 1) {
                 $still[] = self::RAIL_SCROLLBAR;
             }
             if ($m !== '' && $key === 'viewTransition') {
@@ -509,7 +511,17 @@ final class BrandMotionSystem
                 $moving[] = $m;
             }
         }
-        $parts = [":root {\n" . $line(self::declarations($model, $fonts)) . "\n}", self::COLOUR_HOSTS . " {\n" . $line(self::colours($model, $drawn)) . "\n}", ...$still];
+        $colours = self::colours($model, $drawn);
+        $groundPaper = $values['paper'] === self::COLOURS['paper']
+            && in_array((string) $values['ink'], [...TokenSets::INK, ...TokenSets::INK_SURFACES], true);
+        if ($groundPaper) {
+            unset($colours['--fl-sys-paper']);
+        }
+        $parts = [":root {\n" . $line(self::declarations($model, $fonts)) . "\n}", self::COLOUR_HOSTS . " {\n" . $line($colours) . "\n}"];
+        if ($groundPaper) {
+            $parts[] = ":where(:root, .fl-ground-page, .fl-ground-tinted) { --fl-sys-paper: var(--fl-white); }\n:where(.fl-ground-dark, .fl-ground-brand) { --fl-sys-paper: var(--fl-ground-page-ink-strong); }";
+        }
+        array_push($parts, ...$still);
         if ($moving !== []) {
             $parts[] = self::motionQuery($moving);
         }

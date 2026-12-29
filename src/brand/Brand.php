@@ -39,6 +39,8 @@ class Brand extends Component
     /** @var array{0: mixed, 1: array}|null the stored map current() last read, and the model it built */
     private ?array $built = null;
 
+    private bool $writing = false;
+
     public const SERVICE_ID = 'brand';
 
     public const CONFIG_PATH = 'fieldsLibrary.brand';
@@ -207,14 +209,14 @@ class Brand extends Component
         return ['brand' => $model, 'version' => self::version($model), 'canEdit' => $this->canEdit(), 'mayLink' => $this->mayLink(), 'assets' => (object) $assets, 'marks' => (object) array_intersect_key(BrandMarks::specimens($model), $declared), 'provenance' => (object) FoundationsMerge::provenance($model)];
     }
 
-    // Pre:  $body is the decoded POST api/brand body: {brand, expectedVersion?}
+    // Pre:  $body is the decoded POST api/brand body: {brand, expectedVersion}
     // Post: refuses with 'read_only' when Brand cannot be written; 'invalid_type' for a body that is not an
-    //       object; 'version_conflict' with data() when expectedVersion is not the stored version; the
-    //       validation errors (paths 'brand.…') for a brand that does not validate. Otherwise writes the
-    //       model to CONFIG_PATH (one write, none when nothing changed), exports the CSS and returns data() of
-    //       the stored model, with warnings for removed colours presets still use, other tokens presets use that it
-    //       drops (a named colour, a text style's value at a breakpoint), removed marks content still uses, missing
-    //       font files and a CSS file that could not be written; nothing is written on any refusal
+    //       object or lacks a non-empty expectedVersion; 'version_conflict' with data() when expectedVersion is not the
+    //       stored version; the validation errors (paths 'brand.…') for a brand that does not validate. Otherwise
+    //       writes the model to CONFIG_PATH (one write, none when nothing changed), exports the CSS once and returns
+    //       data() of the stored model, with warnings for removed colours presets still use, other tokens presets use
+    //       that it drops (a named colour, a text style's value at a breakpoint), removed marks content still uses,
+    //       missing font files and a CSS file that could not be written; nothing is written on any refusal
     public function save(mixed $body): Outcome
     {
         if (!$this->canEdit()) {
@@ -223,9 +225,12 @@ class Brand extends Component
         if (!is_array($body)) {
             return Outcome::failure([ValidationOutcome::error('', PresetManager::E_INVALID_TYPE, 'The body must be an object with a brand.')]);
         }
-        $current = $this->current();
         $expected = $body[PresetVersion::FIELD] ?? null;
-        if (is_string($expected) && $expected !== '' && $expected !== self::version($current)) {
+        if (!is_string($expected) || $expected === '') {
+            return Outcome::failure([ValidationOutcome::error('', PresetManager::E_INVALID_TYPE, 'The body must be an object with brand and expectedVersion.')]);
+        }
+        $current = $this->current();
+        if ($expected !== self::version($current)) {
             return Outcome::failure([ValidationOutcome::error(PresetVersion::FIELD, PresetVersion::E_CONFLICT, 'Brand was changed elsewhere since this page loaded it.')], [], $this->data($current));
         }
 
@@ -256,16 +261,16 @@ class Brand extends Component
         return BrandFile::of($this->current(), $savedAt, $site);
     }
 
-    // Pre:  $body is {file: a Brand file, dryRun?: bool, expectedVersion?}
+    // Pre:  $body is {file: a Brand file, dryRun?: bool, expectedVersion} (expectedVersion optional on dryRun or console)
     // Post: refuses as save() does ('read_only', 'invalid_type', 'version_conflict') and with the file's refusals
     //       (BrandFile::read()) or the validation errors of the Brand it holds (paths 'brand.…'; the Figma file it was
     //       loaded from at 'brand.source', FigmaFoundations::check()), writing nothing, on a dry run too; otherwise
     //       answers {changes (BrandFile::changes(), [] when the file holds the stored Brand), dryRun, …data()}: with
     //       dryRun data() of the stored Brand and nothing written, else the file's Brand written to CONFIG_PATH (its
-    //       source included; none when nothing changes) with the CSS exported and data() of it. Its warnings are the
-    //       validation's, the removed colour groups presets use (W_COLOR_IN_USE), the other tokens presets use that
-    //       the file's Brand lacks (W_TOKENS_IN_USE: those presets stop validating until a Brand with them is loaded)
-    //       and a CSS file that could not be written
+    //       source included; none when nothing changes) with the CSS exported once and data() of it. Its warnings are
+    //       the validation's, the removed colour groups presets use (W_COLOR_IN_USE), the other tokens presets use
+    //       that the file's Brand lacks (W_TOKENS_IN_USE: those presets stop validating until a Brand with them is
+    //       loaded) and a CSS file that could not be written
     public function loadFile(mixed $body): Outcome
     {
         if (!$this->canEdit()) {
@@ -282,6 +287,11 @@ class Brand extends Component
         $read = BrandFile::read($body['file'] ?? null);
         if ($read['model'] === null) {
             return Outcome::failure($read['errors']);
+        }
+        $dryRun = ($body['dryRun'] ?? false) === true;
+        $isConsole = self::craftReady() && Craft::$app->getRequest()->getIsConsoleRequest();
+        if (!$dryRun && !$isConsole && (!is_string($expected) || $expected === '')) {
+            return Outcome::failure([ValidationOutcome::error('', PresetManager::E_INVALID_TYPE, 'The body must be an object with file and expectedVersion.')]);
         }
         $file = $read['model'];
         // A Brand file comes from outside: the Figma file it was loaded from must be what an export gives, since the
@@ -304,7 +314,6 @@ class Brand extends Component
         $next = $result['model'];
         $warnings = [...$result['warnings'], ...$this->removalWarnings($current, $next), ...$this->markWarnings($current, $next), ...$this->tokenWarnings($current, $next)];
         $changes = BrandFile::changes($current, $next);
-        $dryRun = ($body['dryRun'] ?? false) === true;
         if ($dryRun || $changes === []) {
             return Outcome::success(['changes' => $changes, 'dryRun' => $dryRun] + $this->data($current), $warnings);
         }
@@ -528,9 +537,9 @@ class Brand extends Component
     }
 
     // Pre:  $path (default: the useCollaborators() path, else CSS_FILE) is writable
-    // Post: writes css() of $model (default: current()) to $path unless $dryRun or the file already holds
-    //       those bytes; returns ['path', 'css', 'changed' => the file differed or was missing, 'written'];
-    //       throws \RuntimeException when the write fails
+    // Post: atomically writes css() of $model (default: current()) to $path with 0644 permissions unless $dryRun or
+    //       the file already holds those bytes; returns ['path', 'css', 'changed' => the file differed or was missing,
+    //       'written']; throws \RuntimeException when the write fails
     public function exportCss(?array $model = null, ?string $path = null, bool $dryRun = false): array
     {
         $path ??= $this->cssPath ?? (string) Craft::getAlias(self::CSS_FILE);
@@ -538,8 +547,18 @@ class Brand extends Component
         $changed = !is_file($path) || file_get_contents($path) !== $css;
         $written = false;
         if ($changed && !$dryRun) {
-            $writable = is_file($path) ? is_writable($path) : is_dir(dirname($path)) && is_writable(dirname($path));
-            if (!$writable || file_put_contents($path, $css) === false) {
+            $dir = dirname($path);
+            $writable = is_file($path) ? is_writable($path) : is_dir($dir) && is_writable($dir);
+            if (!$writable) {
+                throw new \RuntimeException("Could not write {$path}.");
+            }
+            $tmp = @tempnam($dir, basename($path) . '.');
+            if ($tmp === false) {
+                throw new \RuntimeException("Could not write {$path}.");
+            }
+            $bytes = @file_put_contents($tmp, $css, LOCK_EX);
+            if ($bytes === false || $bytes < strlen($css) || !@chmod($tmp, 0644) || !@rename($tmp, $path)) {
+                @unlink($tmp);
                 throw new \RuntimeException("Could not write {$path}.");
             }
             $written = true;
@@ -563,10 +582,13 @@ class Brand extends Component
     // Pre:  $event is a Project Config change of CONFIG_PATH; its newValue is the new map, or null when it was
     //       removed (Craft runs handlers before the working config holds newValue, so it is read from the event)
     // Post: the CSS file holds css() of BrandModel::fromConfig($event->newValue) (BrandModel::defaults()
-    //       when removed), written only when its bytes change; returns whether it does. Never throws: a
-    //       failure is logged, so an unattended project-config/apply cannot fail on the CSS
+    //       when removed), written only when its bytes change (skipped when write() is exporting); returns whether it
+    //       does. Never throws: a failure is logged, so an unattended project-config/apply cannot fail on the CSS
     public function handleChanged(ConfigEvent $event): bool
     {
+        if ($this->writing) {
+            return true;
+        }
         try {
             $model = is_array($event->newValue) ? BrandModel::fromConfig($event->newValue) : BrandModel::defaults();
             $this->exportCss($model);
@@ -582,10 +604,16 @@ class Brand extends Component
     }
 
     // Pre:  $next is a validated model
-    // Post: CONFIG_PATH holds BrandModel::toConfig($next); an unchanged value triggers no handler
+    // Post: CONFIG_PATH holds BrandModel::toConfig($next); an unchanged value triggers no handler; suppresses
+    //       handleChanged()'s duplicate export so the caller exports once
     private function write(array $next): void
     {
-        $this->config()->set(self::CONFIG_PATH, BrandModel::toConfig($next), 'Save Brand Identity');
+        $this->writing = true;
+        try {
+            $this->config()->set(self::CONFIG_PATH, BrandModel::toConfig($next), 'Save Brand Identity');
+        } finally {
+            $this->writing = false;
+        }
     }
 
     // Pre:  $current is the stored model; $next the validated model to store

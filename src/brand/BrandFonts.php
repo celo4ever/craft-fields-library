@@ -20,6 +20,9 @@ final class BrandFonts
     // The optical size axis of every Google family that has one (scripts/build-font-axes.mjs).
     public const AXES_FILE = __DIR__ . '/font-axes.json';
 
+    // The normal and italic weights each Google family supports (src/brand/font-variants.json).
+    public const VARIANTS_FILE = __DIR__ . '/font-variants.json';
+
     // Pre:  $model is a Brand model
     // Post: returns {slug, family, source, href} for each font with a family: href is the font's own Google css2
     //       URL, its stylesheet URL ('link'; null when empty) or null ('upload')
@@ -124,9 +127,10 @@ final class BrandFonts
     // Pre:  $model is a Brand model
     // Post: returns the HTML of the tags of the fonts the Brand draws with (used()), one per line: a stylesheet <link>
     //       per 'link' font with a URL, in order, then, when any loads from Google, the two preconnects, one stylesheet
-    //       for every distinct Google family at GOOGLE_WEIGHTS, and one more per family its styles draw at another
-    //       weight (extraWeights()), on its own, since Google refuses a whole request that asks a family for a weight
-    //       it lacks; '' when nothing loads; attribute values are HTML-escaped
+    //       for every distinct Google family at its supported weights of GOOGLE_WEIGHTS (and the ital axis when an
+    //       italic style or mark uses that family and it supports italics), and one more per family its styles draw at
+    //       another weight (extraWeights()), on its own, since Google refuses a whole request that asks a family for a
+    //       weight it lacks; '' when nothing loads; attribute values are HTML-escaped
     public static function tags(array $model): string
     {
         $tags = [];
@@ -139,13 +143,23 @@ final class BrandFonts
             }
         }
         if ($google !== []) {
-            $query = implode('&', array_map(self::googleFamily(...), array_values(array_unique($google))));
+            [$italicFamilies, $italicWeightsByFamily] = self::italicUsage($model);
+            $families = array_values(array_unique($google));
+            $query = implode('&', array_map(static function (string $family) use ($italicFamilies, $italicWeightsByFamily): string {
+                $normal = self::baseWeights($family);
+                $italic = isset($italicFamilies[$family]) ? self::italicWeights($family, array_values(array_unique([...$normal, ...($italicWeightsByFamily[$family] ?? [])]))) : [];
+                // Keep only base-range italics in the combined request; out-of-range italic weights go in the extra request.
+                $italic = array_values(array_intersect($italic, $normal));
+
+                return self::googleFamily($family, implode(';', $normal), $italic);
+            }, $families));
             $tags[] = '<link rel="preconnect" href="https://fonts.googleapis.com">';
             $tags[] = '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>';
             $tags[] = '<link rel="stylesheet" href="' . self::attr(self::GOOGLE_FONTS . '?' . $query . '&display=swap') . '">';
             foreach (self::extraWeights($model) as $family => $weights) {
                 if (in_array($family, $google, true)) {
-                    $tags[] = '<link rel="stylesheet" href="' . self::attr(self::GOOGLE_FONTS . '?' . self::googleFamily($family, implode(';', $weights)) . '&display=swap') . '">';
+                    $italic = isset($italicFamilies[$family]) ? self::italicWeights($family, array_values(array_intersect($weights, $italicWeightsByFamily[$family] ?? []))) : [];
+                    $tags[] = '<link rel="stylesheet" href="' . self::attr(self::GOOGLE_FONTS . '?' . self::googleFamily($family, implode(';', $weights), $italic) . '&display=swap') . '">';
                 }
             }
         }
@@ -153,20 +167,109 @@ final class BrandFonts
         return implode("\n", $tags);
     }
 
-    // Pre:  $family is a font family name; $weights ';'-separated ascending weights
-    // Post: returns its css2 'family=' query part with $weights, spaces as '+'; a family with an optical size
-    //       axis (font-axes.json) asks for its whole range with each weight, so the browser sizes it optically as
-    //       Figma draws it, where Google would serve the static instance at the axis's default
-    private static function googleFamily(string $family, string $weights = self::GOOGLE_WEIGHTS): string
+    // Pre:  $family is a font family name; $weights ';'-separated ascending weights (default: baseWeights($family));
+    //       $italicWeights ascending italic weights to request alongside $weights
+    // Post: returns its css2 'family=' query part with $weights (and ital axis when $italicWeights is non-empty), spaces
+    //       as '+'; a family with an optical size axis (font-axes.json) asks for its whole range with each weight, so
+    //       the browser sizes it optically as Figma draws it, where Google would serve the static instance at the
+    //       axis's default
+    private static function googleFamily(string $family, ?string $weights = null, array $italicWeights = []): string
     {
         $name = 'family=' . str_replace(' ', '+', $family);
+        $normal = array_map('intval', explode(';', $weights ?? implode(';', self::baseWeights($family))));
         $opsz = self::axes()[$family] ?? null;
-        if (!is_array($opsz) || count($opsz) !== 2) {
-            return "{$name}:wght@" . $weights;
-        }
-        $range = self::number($opsz[0]) . '..' . self::number($opsz[1]);
+        $range = is_array($opsz) && count($opsz) === 2 ? self::number($opsz[0]) . '..' . self::number($opsz[1]) : null;
+        if ($italicWeights === []) {
+            if ($range === null) {
+                return "{$name}:wght@" . implode(';', $normal);
+            }
 
-        return "{$name}:opsz,wght@" . implode(';', array_map(static fn (string $weight): string => "{$range},{$weight}", explode(';', $weights)));
+            return "{$name}:opsz,wght@" . implode(';', array_map(static fn (int $weight): string => "{$range},{$weight}", $normal));
+        }
+        $prefix = $range === null ? 'ital,wght@' : 'ital,opsz,wght@';
+        $tuple = static fn (int $ital, int $weight): string => $range === null ? "{$ital},{$weight}" : "{$ital},{$range},{$weight}";
+        $tuples = [
+            ...array_map(static fn (int $weight): string => $tuple(0, $weight), $normal),
+            ...array_map(static fn (int $weight): string => $tuple(1, $weight), $italicWeights),
+        ];
+
+        return "{$name}:{$prefix}" . implode(';', $tuples);
+    }
+
+    // Pre:  $family is a font family name
+    // Post: returns the base weights (GOOGLE_WEIGHTS) supported by $family according to font-variants.json, falling back
+    //       to its available normal weights when none of 400–700 exist, or GOOGLE_WEIGHTS when unknown
+    private static function baseWeights(string $family): array
+    {
+        $base = array_map('intval', explode(';', self::GOOGLE_WEIGHTS));
+        $entry = self::variants()[$family] ?? null;
+        if (!is_array($entry) || !is_array($entry[0] ?? null)) {
+            return $base;
+        }
+        $normal = array_values(array_map('intval', $entry[0]));
+        $supported = array_values(array_intersect($base, $normal));
+
+        return $supported !== [] ? $supported : ($normal !== [] ? $normal : $base);
+    }
+
+    // Pre:  $family is a font family name; $weights is a list of requested weights
+    // Post: returns the subset of $weights that $family supports in italic (font-variants.json), or $weights when unknown
+    private static function italicWeights(string $family, array $weights): array
+    {
+        $entry = self::variants()[$family] ?? null;
+        if (!is_array($entry) || !is_array($entry[1] ?? null)) {
+            return $weights;
+        }
+
+        return array_values(array_intersect($weights, array_map('intval', $entry[1])));
+    }
+
+    // Pre:  $model is a Brand model
+    // Post: returns [family => true for Google families drawn in italic, family => list of italic weights drawn]
+    private static function italicUsage(array $model): array
+    {
+        $google = [];
+        foreach ($model['fonts'] as $font) {
+            if (($font['source'] ?? 'google') === 'google' && trim($font['family']) !== '') {
+                $google[$font['slug']] = trim($font['family']);
+            }
+        }
+        $families = [];
+        $weights = [];
+        $add = static function (?string $slug, mixed $weight) use ($google, &$families, &$weights): void {
+            if ($slug !== null && isset($google[$slug])) {
+                $family = $google[$slug];
+                $families[$family] = true;
+                if (is_numeric($weight)) {
+                    $weights[$family][(int) $weight] = true;
+                }
+            }
+        };
+        foreach ($model['textStyles'] as $style) {
+            if (($style['italic'] ?? false) === true) {
+                $add(BrandModel::styleFont($model, $style)['slug'] ?? null, $style['weight'] ?? null);
+            }
+        }
+        foreach ($model['marks'] ?? [] as $mark) {
+            if (($mark['italic'] ?? false) === true) {
+                $add(is_string($mark['font'] ?? null) ? $mark['font'] : null, $mark['weight'] ?? null);
+            }
+        }
+
+        return [$families, array_map(static fn (array $set): array => array_keys($set), $weights)];
+    }
+
+    // Pre:  none
+    // Post: returns font-variants.json's fonts, family => [normalWeights, italicWeights], read once; [] when missing
+    private static function variants(): array
+    {
+        static $variants = null;
+        if ($variants === null) {
+            $decoded = is_file(self::VARIANTS_FILE) ? json_decode((string) file_get_contents(self::VARIANTS_FILE), true) : null;
+            $variants = is_array($decoded) && is_array($decoded['fonts'] ?? null) ? $decoded['fonts'] : [];
+        }
+
+        return $variants;
     }
 
     // Pre:  none

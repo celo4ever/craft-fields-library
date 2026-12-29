@@ -212,7 +212,7 @@ describe('save', () => {
     expect(brand.dirty).toBe(true);
 
     await brand.save(true);
-    expect(server.requests[1]?.body).not.toHaveProperty('expectedVersion');
+    expect(server.requests[1]?.body).toMatchObject({ expectedVersion: 'v9' });
     expect(brand.conflict).toBeNull();
     expect(brand.dirty).toBe(false);
   });
@@ -294,11 +294,13 @@ describe('motion system (docs/specs/MOTION-SYSTEM.md)', () => {
 
     brand.setMotionChoice('viewTransition', 'slide');
     expect(brand.draft?.pageTransition).toBe(true);
+    brand.setMotionChoice('viewTransition', 'auto');
+    expect([brand.draft?.motionSystem.viewTransition, brand.draft?.pageTransition]).toEqual(['auto', false]);
+    brand.setMotionChoice('viewTransition', 'curtain');
+    expect(brand.draft?.pageTransition).toBe(true);
     brand.setMotionChoice('viewTransition', 'instant');
     expect(brand.draft?.pageTransition).toBe(false);
-    brand.setPageTransition(true);
-    brand.setMotionChoice('viewTransition', 'auto');
-    expect([brand.draft?.motionSystem.viewTransition, brand.draft?.pageTransition]).toEqual(['auto', true]);
+    expect('setPageTransition' in brand).toBe(false);
   });
 
   it('removes only the values named', () => {
