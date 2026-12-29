@@ -151,7 +151,6 @@ describe('the pace the Brand gives the wheel (HOOKS.md §26)', () => {
   it('normalizes steer() steps by frame timestamp so 120Hz matches 60Hz', () => {
     mount('<main id="page">Text</main>');
     init();
-    const now = vi.spyOn(performance, 'now').mockReturnValue(1000);
     glideTo(document, 100);
     const runFrame = (/** @type {number} */ t) => {
       const due = [...frames];
@@ -160,10 +159,11 @@ describe('the pace the Brand gives the wheel (HOOKS.md §26)', () => {
         cb(t);
       }
     };
+    runFrame(1000);
+    expect(writes.at(-1)?.top).toBeCloseTo(50);
     runFrame(1000 + 1000 / 120);
     runFrame(1000 + 1000 / 60);
-    expect(writes.at(-1)?.top).toBeCloseTo(50);
-    now.mockRestore();
+    expect(writes.at(-1)?.top).toBeCloseTo(75);
   });
 
   it('leaves trackpad smooth/inertia gestures (small pixel deltas, fractional deltas, or 2-axis pixel scrolls) to the browser', () => {

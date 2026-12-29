@@ -148,7 +148,7 @@ function topLevel(list) {
     }
   }
   entries.push(list.slice(start));
-  return entries.map((entry) => entry.trim()).filter((entry) => entry !== '');
+  return entries.map((entry) => entry.trim()).filter(Boolean);
 }
 
 /**

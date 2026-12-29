@@ -3,7 +3,7 @@
 // would have jumped, each frame covering that share of the way left. Everything else stays the browser's: touch, keys,
 // a pinch, a scrollable element under the pointer, an open dialog, a locked page, and the visitor who asks for reduced
 // motion, for whom the Brand writes no pace and the runtime checks it again.
-import { bindOnce, docState, reducedMotion } from './dom.js';
+import { bindOnce, docState, elementOf, reducedMotion } from './dom.js';
 
 const PACE = '--fl-sys-pace';
 /** Under this distance from where it heads, in px, a glide lands there and stops. */
@@ -32,7 +32,7 @@ export function paceOf(doc) {
 }
 
 /**
- * @pre current and target are scroll positions in px; pace is between 0 and 1; dt is elapsed frame time in ms.
+ * @pre current and target are scroll positions in px; pace is between 0 and 1; dt is elapsed frame time in ms (>= 0).
  * @post Returns the position one frame of a glide reaches: current plus pace (normalized to 60 Hz by dt) of the way to
  *       target, or target itself once it is less than SETTLE away.
  * @param {number} current
@@ -42,41 +42,33 @@ export function paceOf(doc) {
  * @returns {number}
  */
 export function step(current, target, pace, dt = FRAME_MS) {
-  const factor = dt === FRAME_MS ? pace : 1 - Math.pow(1 - pace, Math.max(0, dt) / FRAME_MS);
-  const next = current + (target - current) * factor;
+  const next = current + (target - current) * (1 - (1 - pace) ** (dt / FRAME_MS));
   return Math.abs(target - next) < SETTLE ? target : next;
-}
-
-/**
- * @pre event is a wheel event.
- * @post Returns whether event looks like a trackpad / smooth-scroll gesture that already carries OS momentum
- *       (pixel-mode scroll with non-zero horizontal component, fractional deltaY, or small deltaY).
- * @param {WheelEvent} event
- * @returns {boolean}
- */
-function isTrackpad(event) {
-  return event.deltaMode === 0 && (event.deltaX !== 0 || !Number.isInteger(event.deltaY) || Math.abs(event.deltaY) < TRACKPAD_DELTA_MIN);
 }
 
 /**
  * @pre event is a wheel event on doc.
  * @post Returns whether the page's glide may take it: a discrete vertical turn of a wheel with a fine pointer, no
- *       trackpad inertia gesture, no pinch (Ctrl) and no sideways scroll (Shift), nothing having handled it, no dialog
- *       open, the page not locked (its root's overflow hidden, as an open popup leaves it), and no element between its
- *       target and the page that can still scroll that way.
+ *       trackpad inertia gesture (pixel-mode non-zero deltaX, fractional deltaY, or small deltaY), no pinch (Ctrl) and
+ *       no sideways scroll (Shift), nothing having handled it, no dialog open, the page not locked (its root's overflow
+ *       hidden, as an open popup leaves it), and no element between its target and the page that can still scroll
+ *       that way.
  * @param {Document} doc
  * @param {WheelEvent} event
  * @returns {boolean}
  */
 export function takes(doc, event) {
   const win = doc.defaultView;
-  if (win === null || event.defaultPrevented || event.ctrlKey || event.shiftKey || event.deltaY === 0 || Math.abs(event.deltaX) > Math.abs(event.deltaY) || isTrackpad(event)) {
+  if (win === null || event.defaultPrevented || event.ctrlKey || event.shiftKey || event.deltaY === 0 || Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
+    return false;
+  }
+  if (event.deltaMode === 0 && (event.deltaX !== 0 || event.deltaY % 1 !== 0 || Math.abs(event.deltaY) < TRACKPAD_DELTA_MIN)) {
     return false;
   }
   if (win.matchMedia?.('(pointer: fine)').matches !== true || doc.querySelector('dialog[open]') !== null || win.getComputedStyle(doc.documentElement).overflowY === 'hidden') {
     return false;
   }
-  for (let el = event.target instanceof win.Element ? event.target : null; el !== null && el !== doc.body && el !== doc.documentElement; el = el.parentElement) {
+  for (let el = elementOf(event.target); el !== null && el !== doc.body && el !== doc.documentElement; el = el.parentElement) {
     if (scrollsThatWay(win, el, event.deltaY)) {
       return false;
     }
@@ -164,7 +156,7 @@ export function bindPace(doc) {
  * @returns {{ pace: number, current: number, target: number, written: number, frame: number, lastTime: number }}
  */
 function glideOf(doc) {
-  return docState(doc, 'paceGlide', () => ({ pace: 0, current: 0, target: 0, written: Number.NaN, frame: 0, lastTime: 0 }));
+  return docState(doc, 'paceGlide', () => ({ pace: 0, current: 0, target: 0, written: NaN, frame: 0, lastTime: 0 }));
 }
 
 /**
@@ -179,21 +171,18 @@ function glideOf(doc) {
  */
 function steer(doc, win, pace, to) {
   const glide = glideOf(doc);
-  if (glide.frame === 0) {
+  const start = glide.frame === 0;
+  if (start) {
     glide.pace = pace;
-    glide.current = win.scrollY;
-    glide.target = win.scrollY;
-    glide.written = win.scrollY;
-    glide.lastTime = win.performance?.now?.() ?? 0;
+    glide.current = glide.target = glide.written = win.scrollY;
+    glide.lastTime = 0;
   }
-  glide.target = Math.min(Math.max(0, doc.documentElement.scrollHeight - win.innerHeight), Math.max(0, to(glide.target)));
-  if (glide.frame === 0) {
+  glide.target = Math.max(0, Math.min(doc.documentElement.scrollHeight - win.innerHeight, to(glide.target)));
+  if (start) {
     /** @param {number} now */
     const frame = (now) => {
-      const dt = now > glide.lastTime && glide.lastTime > 0 ? Math.min(now - glide.lastTime, 100) : FRAME_MS;
-      if (now > 0) {
-        glide.lastTime = now;
-      }
+      const dt = glide.lastTime > 0 && now > glide.lastTime ? Math.min(now - glide.lastTime, 100) : FRAME_MS;
+      glide.lastTime = now;
       glide.current = step(glide.current, glide.target, glide.pace, dt);
       glide.written = glide.current;
       jump(win, glide.current);
@@ -213,11 +202,12 @@ function steer(doc, win, pace, to) {
  */
 export function glideTo(doc, top) {
   const win = doc.defaultView;
-  const pace = win === null ? null : paceOf(doc);
+  const pace = paceOf(doc);
   if (win === null || pace === null) {
     return false;
   }
-  steer(doc, win, glideOf(doc).frame === 0 ? pace : glideOf(doc).pace, () => top);
+  const glide = glideOf(doc);
+  steer(doc, win, glide.frame === 0 ? pace : glide.pace, () => top);
   return true;
 }
 

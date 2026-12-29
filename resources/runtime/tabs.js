@@ -17,9 +17,7 @@ const MEDIA = 'img, svg, video, audio, canvas, picture, object, embed';
 const SHOW_ELEMENTS_AND_TEXT = 0x1 | 0x4;
 
 /** @type {Record<string, number>} */
-const STEP_LTR = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-/** @type {Record<string, number>} */
-const STEP_RTL = { ArrowRight: -1, ArrowDown: 1, ArrowLeft: 1, ArrowUp: -1 };
+const STEP = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
 /**
  * A group's hooked elements: the first trigger of each key, in document order, every trigger key mapped to its
@@ -143,8 +141,9 @@ export function revealTab(el) {
   }
   for (const panel of chain) {
     const group = groupOf(panel);
-    if (group !== null && partsOf(group).panels.get(keyOf(panel, PANEL_ATTR))?.includes(panel) === true) {
-      showTab(group, keyOf(panel, PANEL_ATTR));
+    const key = keyOf(panel, PANEL_ATTR);
+    if (group !== null && partsOf(group).panels.get(key)?.includes(panel) === true) {
+      showTab(group, key);
     }
   }
 }
@@ -259,10 +258,13 @@ function activate(doc, trigger) {
     return;
   }
   const parts = partsOf(group);
-  if (parts.tabs.includes(trigger)) {
-    applyTabs(doc, group, parts, keyOf(trigger, TAB_ATTR));
-  } else if (parts.headers.get(keyOf(trigger, HEADER_ATTR)) === trigger) {
-    applyTabs(doc, group, parts, keyOf(trigger, HEADER_ATTR));
+  const key = parts.tabs.includes(trigger)
+    ? keyOf(trigger, TAB_ATTR)
+    : parts.headers.get(keyOf(trigger, HEADER_ATTR)) === trigger
+      ? keyOf(trigger, HEADER_ATTR)
+      : null;
+  if (key !== null) {
+    applyTabs(doc, group, parts, key);
   }
 }
 
@@ -305,7 +307,7 @@ function applyTabs(doc, group, parts, key) {
       list.setAttribute('role', 'tablist');
     }
     if (!accordion) {
-      writeOrRemove(list, 'aria-orientation', isColumn(list) ? 'vertical' : null);
+      write(list, 'aria-orientation', isColumn(list) ? 'vertical' : null);
     }
   }
   parts.tabs.forEach((tab, index) => {
@@ -313,7 +315,7 @@ function applyTabs(doc, group, parts, key) {
     const active = tabKey === key;
     const tabId = ensureId(doc, tab, `${base}-tab-${index + 1}`);
     write(tab, 'role', 'tab');
-    write(tab, 'aria-selected', active ? 'true' : 'false');
+    write(tab, 'aria-selected', String(active));
     write(tab, 'tabindex', active ? '0' : '-1');
     flag(tab, ACTIVE, active);
     const header = parts.headers.get(tabKey);
@@ -327,13 +329,14 @@ function applyTabs(doc, group, parts, key) {
       flag(panel, 'hidden', !active);
       return id;
     });
+    const controls = ids.join(' ');
     if (ids.length > 0) {
-      write(tab, 'aria-controls', ids.join(' '));
+      write(tab, 'aria-controls', controls);
     }
     if (header !== undefined) {
-      write(header, 'aria-expanded', active ? 'true' : 'false');
-      writeOrRemove(header, 'aria-disabled', active ? 'true' : null);
-      writeOrRemove(header, 'aria-controls', ids.length > 0 ? ids.join(' ') : null);
+      write(header, 'aria-expanded', String(active));
+      write(header, 'aria-disabled', active ? 'true' : null);
+      write(header, 'aria-controls', ids.length > 0 ? controls : null);
       flag(header, ACTIVE, active);
     }
   });
@@ -407,7 +410,7 @@ function tabStop(doc, panel, on) {
     write(panel, 'tabindex', '0');
   } else {
     stops.delete(panel);
-    panel.removeAttribute('tabindex');
+    write(panel, 'tabindex', null);
   }
 }
 
@@ -460,44 +463,22 @@ function tabListOf(group, parts) {
     return null;
   }
   const marked = first.closest('[role="tablist"]');
-  if (marked !== null && group.contains(marked) && holdsAll(marked, parts.tabs)) {
+  if (marked !== null && group.contains(marked) && parts.tabs.every((el) => marked.contains(el))) {
     return marked;
   }
   let list = first.parentElement;
-  while (list !== null && list !== group && !holdsAll(list, parts.tabs)) {
+  while (list !== null && list !== group && !parts.tabs.every((el) => list.contains(el))) {
     list = list.parentElement;
   }
   if (list === null) {
     return null;
   }
   for (const panels of parts.panels.values()) {
-    if (holdsAny(list, panels)) {
+    if (panels.some((el) => /** @type {Element} */ (list).contains(el))) {
       return null;
     }
   }
   return list;
-}
-
-/**
- * @pre none.
- * @post Returns true when every element of els is container or inside it.
- * @param {Element} container
- * @param {Element[]} els
- * @returns {boolean}
- */
-function holdsAll(container, els) {
-  return els.every((el) => container.contains(el));
-}
-
-/**
- * @pre none.
- * @post Returns true when some element of els is container or inside it.
- * @param {Element} container
- * @param {Element[]} els
- * @returns {boolean}
- */
-function holdsAny(container, els) {
-  return els.some((el) => container.contains(el));
 }
 
 /**
@@ -546,31 +527,19 @@ function ensureId(doc, el, wanted) {
 
 /**
  * @pre none.
- * @post el's attribute name equals value, written only when it differed.
- * @param {Element} el
- * @param {string} name
- * @param {string} value
- * @returns {void}
- */
-function write(el, name, value) {
-  if (el.getAttribute(name) !== value) {
-    el.setAttribute(name, value);
-  }
-}
-
-/**
- * @pre none.
  * @post el's attribute name equals value, or is absent when value is null, written only when it differed.
  * @param {Element} el
  * @param {string} name
  * @param {string | null} value
  * @returns {void}
  */
-function writeOrRemove(el, name, value) {
-  if (value !== null) {
-    write(el, name, value);
-  } else if (el.hasAttribute(name)) {
-    el.removeAttribute(name);
+function write(el, name, value) {
+  if (value === null) {
+    if (el.hasAttribute(name)) {
+      el.removeAttribute(name);
+    }
+  } else if (el.getAttribute(name) !== value) {
+    el.setAttribute(name, value);
   }
 }
 
@@ -595,8 +564,7 @@ function flag(el, name, on) {
  * @returns {boolean}
  */
 function canHover(doc) {
-  const win = doc.defaultView;
-  return win !== null && typeof win.matchMedia === 'function' && win.matchMedia(HOVER_QUERY).matches;
+  return doc.defaultView?.matchMedia?.(HOVER_QUERY).matches === true;
 }
 
 /**
@@ -606,7 +574,7 @@ function canHover(doc) {
  * @returns {boolean}
  */
 function isRtl(el) {
-  return (el.closest('[dir]')?.getAttribute('dir') ?? '').toLowerCase() === 'rtl';
+  return el.closest('[dir]')?.getAttribute('dir')?.toLowerCase() === 'rtl';
 }
 
 /**
@@ -626,12 +594,13 @@ function neighbour(tabs, current, key, rtl) {
     return usable[0] ?? null;
   }
   if (key === 'End') {
-    return usable[usable.length - 1] ?? null;
+    return usable.at(-1) ?? null;
   }
-  const step = (rtl ? STEP_RTL : STEP_LTR)[key];
-  if (step === undefined) {
+  const dir = STEP[key];
+  if (dir === undefined) {
     return null;
   }
+  const step = rtl && (key === 'ArrowRight' || key === 'ArrowLeft') ? -dir : dir;
   const at = usable.indexOf(current);
   return usable[(at + step + usable.length) % usable.length] ?? null;
 }

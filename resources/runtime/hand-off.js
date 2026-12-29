@@ -60,11 +60,8 @@ function stateOf(doc) {
  */
 export function initHandOff(root) {
   const els = queryAll(root, HANDS_OFF);
-  if (els.length === 0) {
-    return;
-  }
-  const state = stateOf(docOf(root));
-  if (state.observer === null) {
+  const state = els.length === 0 ? null : stateOf(docOf(root));
+  if (state === null || state.observer === null) {
     return;
   }
   for (const el of els) {

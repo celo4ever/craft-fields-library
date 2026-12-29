@@ -11,6 +11,16 @@ const DRAGGING = 'data-fl-dragging';
 
 /**
  * @pre doc is a document.
+ * @post Returns how many px doc can scroll beyond its viewport (0 when it cannot scroll).
+ * @param {Document} doc
+ * @returns {number}
+ */
+function roomOf(doc) {
+  return Math.max(0, doc.documentElement.scrollHeight - (doc.defaultView?.innerHeight ?? 0));
+}
+
+/**
+ * @pre doc is a document.
  * @post Returns how far the page has scrolled, from 0 at its top to 1 at its bottom: its scroll over the height it can
  *       scroll; 0 for a page that cannot scroll.
  * @param {Document} doc
@@ -18,7 +28,7 @@ const DRAGGING = 'data-fl-dragging';
  */
 export function scrollProgress(doc) {
   const win = doc.defaultView;
-  const room = doc.documentElement.scrollHeight - (win?.innerHeight ?? 0);
+  const room = roomOf(doc);
   return win === null || room <= 0 ? 0 : Math.min(1, Math.max(0, win.scrollY / room));
 }
 
@@ -31,8 +41,7 @@ export function scrollProgress(doc) {
  * @returns {number}
  */
 export function scrollAt(doc, share) {
-  const win = doc.defaultView;
-  return Math.max(0, doc.documentElement.scrollHeight - (win?.innerHeight ?? 0)) * share;
+  return roomOf(doc) * share;
 }
 
 /**

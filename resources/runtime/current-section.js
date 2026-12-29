@@ -2,7 +2,7 @@
 // Brand's navigation hover draws as current (data-fl-current) both mark the link to the last Section whose top has
 // reached their reading line. A menu link to the page itself is marked once. It writes aria-current and nothing else.
 import { bindOnce, docOf, docState, isRendered, queryAll } from './dom.js';
-import { fragmentTarget, pageFragment } from './scroll.js';
+import { fragmentTarget, pageFragment, samePageUrl } from './scroll.js';
 
 const CURRENT = '[data-fl-current]';
 /** The room between the line a Section scrolls to and what sticks above it, in px. */
@@ -162,14 +162,5 @@ function markMenus(doc) {
  */
 function isPage(doc, link) {
   const href = link.getAttribute('href');
-  if (href === null) {
-    return false;
-  }
-  try {
-    const to = new URL(href, doc.baseURI);
-    const page = new URL(doc.URL);
-    return to.origin === page.origin && to.pathname === page.pathname && to.hash === '';
-  } catch {
-    return false;
-  }
+  return href !== null && samePageUrl(doc, href)?.hash === '';
 }

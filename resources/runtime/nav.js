@@ -390,7 +390,7 @@ export function toggleTarget(doc, button) {
  * @returns {void}
  */
 export function decorateToggle(button, open) {
-  button.setAttribute('aria-expanded', open ? 'true' : 'false');
+  button.setAttribute('aria-expanded', String(open));
 }
 
 /**

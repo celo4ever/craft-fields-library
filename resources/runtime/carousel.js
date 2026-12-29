@@ -1,4 +1,4 @@
-import { docOf, docState, isRendered, queryAll, tokens } from './dom.js';
+import { docOf, docState, isRendered, queryAll, reducedMotion, tokens } from './dom.js';
 
 const CAROUSEL = '[data-fl-carousel]';
 const VIEWPORT = ':scope > [data-fl-carousel-viewport]';
@@ -90,7 +90,7 @@ export function initCarousels(root, library) {
     queryAll(root, DEFERRED).forEach(bring);
     return;
   }
-  const reduce = doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const reduce = reducedMotion(doc);
   for (const el of queryAll(root, CAROUSEL)) {
     if (!state.started.has(el)) {
       const stop = start(el, state.library, reduce);
@@ -146,8 +146,9 @@ function bring(img) {
  */
 function loaded(imgs, signal) {
   return Promise.all(imgs.map((img) => (/** @type {HTMLImageElement} */ (img).complete ? null : new Promise((done) => {
-    img.addEventListener('load', done, { once: true, signal });
-    img.addEventListener('error', done, { once: true, signal });
+    for (const type of ['load', 'error']) {
+      img.addEventListener(type, done, { once: true, signal });
+    }
   }))));
 }
 
@@ -202,16 +203,21 @@ function start(el, library, reduce) {
     }
     track.setAttribute('aria-live', rotating ? 'off' : 'polite');
   };
-  const take = (/** @type {() => void} */ move) => () => {
+  const stop = () => {
     stopped = true;
-    move();
     sync();
   };
+  const take = (/** @type {() => void} */ move) => () => {
+    move();
+    stop();
+  };
+  const prev = control('prev');
+  const next = control('next');
   const select = () => {
     const current = api.selectedScrollSnap();
     dots.forEach((dot, i) => (i === current ? dot.setAttribute('aria-current', 'true') : dot.removeAttribute('aria-current')));
-    control('prev')?.toggleAttribute('disabled', !api.canScrollPrev());
-    control('next')?.toggleAttribute('disabled', !api.canScrollNext());
+    prev?.toggleAttribute('disabled', !api.canScrollPrev());
+    next?.toggleAttribute('disabled', !api.canScrollNext());
   };
 
   // The slide shown first has the bandwidth to itself, and the slides beside the ones shown are ready before a move
@@ -241,14 +247,12 @@ function start(el, library, reduce) {
   };
   const watcher = typeof Observer === 'function'
     ? new Observer((entries) => {
-      near = entries[entries.length - 1]?.isIntersecting ?? near;
+      near = entries.at(-1)?.isIntersecting ?? near;
       show();
     }, { rootMargin: AHEAD })
     : null;
   watcher?.observe(viewport);
 
-  const prev = control('prev');
-  const next = control('next');
   if (prev !== null) on(prev, 'click', take(() => api.scrollPrev(reduce)));
   if (next !== null) on(next, 'click', take(() => api.scrollNext(reduce)));
   dots.forEach((dot, i) => on(dot, 'click', take(() => api.scrollTo(i, reduce))));
@@ -258,24 +262,18 @@ function start(el, library, reduce) {
       sync();
     });
   }
-  on(el, 'mouseenter', () => {
-    hovered = true;
-    sync();
-  });
-  on(el, 'mouseleave', () => {
-    hovered = false;
-    sync();
-  });
+  for (const [type, value] of /** @type {const} */ ([['mouseenter', true], ['mouseleave', false]])) {
+    on(el, type, () => {
+      hovered = value;
+      sync();
+    });
+  }
   on(el, 'focusin', (event) => {
     if (event.target !== rotation) {
-      stopped = true;
-      sync();
+      stop();
     }
   });
-  api.on('pointerDown', () => {
-    stopped = true;
-    sync();
-  });
+  api.on('pointerDown', stop);
   api.on('select', select);
   api.on('select', show);
   api.on('slidesInView', show);
@@ -285,26 +283,23 @@ function start(el, library, reduce) {
     const moves = api.scrollSnapList().length > 1;
     controls.forEach((c) => c.toggleAttribute('hidden', !moves));
     if (autoplay === null) {
-      rotation?.setAttribute('hidden', '');
+      rotation?.toggleAttribute('hidden', true);
     }
   };
   // A resize re-initialises the library and its Autoplay, which comes back stopped: the runtime's state applies again.
-  api.on('reInit', () => {
+  const run = () => {
     reveal();
     select();
     sync();
     show();
-  });
-
-  reveal();
-  select();
-  sync();
-  show();
+  };
+  api.on('reInit', run);
+  run();
 
   return () => {
     watcher?.disconnect();
     listening.abort();
     api.destroy();
-    controls.forEach((c) => c.setAttribute('hidden', ''));
+    controls.forEach((c) => c.toggleAttribute('hidden', true));
   };
 }

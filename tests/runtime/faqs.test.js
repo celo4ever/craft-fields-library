@@ -40,7 +40,6 @@ function expectCollapsed({ button, panel }) {
   expect(button.getAttribute('aria-expanded')).toBe('false');
   expect(panel.getAttribute('aria-hidden')).toBe('true');
   expect(panel.hasAttribute('data-fl-open')).toBe(false);
-  expect(panel.hasAttribute('inert')).toBe(true);
   expect(panel.className).toBe('panel');
 }
 
@@ -125,9 +124,16 @@ describe('faqs accordion', () => {
     expect(button.getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('leaves pre-opened panels (preview answersOpen) without inert', () => {
-    mount(faqsHtml('40', 1).replace('aria-expanded="false"', 'aria-expanded="true"').replace('aria-hidden="true" class="panel"', 'aria-hidden="false" data-fl-open inert class="panel"'));
+  it('sets inert when closing a panel and removes it when opening', () => {
+    mount(faqsHtml('40', 1));
     init();
-    expectExpanded(item('40', 1));
+    const first = item('40', 1);
+    mouseClick(first.button);
+    expectExpanded(first);
+    mouseClick(first.button);
+    expectCollapsed(first);
+    expect(first.panel.hasAttribute('inert')).toBe(true);
+    mouseClick(first.button);
+    expectExpanded(first);
   });
 });

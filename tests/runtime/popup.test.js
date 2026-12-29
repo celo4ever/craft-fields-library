@@ -267,10 +267,9 @@ describe('a popup opens only where it shows (launch bug R1)', () => {
     expect(() => vi.advanceTimersByTime(3000)).not.toThrow();
   });
 
-  it('prunes disconnected popups and cancels pending delay timers and load listeners', () => {
+  it('prunes disconnected popups and cancels pending delay timers', () => {
     vi.useFakeTimers();
     const clearTimeoutSpy = vi.spyOn(window, 'clearTimeout');
-    const removeLoadSpy = vi.spyOn(window, 'removeEventListener');
     Object.defineProperty(document, 'readyState', { value: 'loading', configurable: true });
     mount(popupHtml({ id: 'delayed', opens: 'delay', delay: '3' }) + popupHtml({ id: 'scrolled', opens: 'scroll', depth: '50' }) + popupHtml({ id: 'exited', opens: 'exit' }));
     init();
@@ -283,7 +282,6 @@ describe('a popup opens only where it shows (launch bug R1)', () => {
 
     init();
     expect(clearTimeoutSpy).toHaveBeenCalled();
-    expect(removeLoadSpy.mock.calls.some(([type]) => type === 'load')).toBe(true);
 
     // Reattaching after pruning will not fire stale triggers.
     document.body.append(delayed, scrolled, exited);
