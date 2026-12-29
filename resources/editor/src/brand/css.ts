@@ -3,8 +3,8 @@
  * `brand\BrandMarks` and `brand\BrandFonts` (docs/specs/BRAND-TOKENS.md §3), so the page previews unsaved values exactly
  * as the saved CSS will declare them (PV9).
  */
+import { ref } from 'vue';
 import fontAxes from '../../../../src/brand/font-axes.json';
-import fontVariants from '../../../../src/brand/font-variants.json';
 import { motionsCss } from './motions';
 import { GROUND_DEFAULTS, GROUND_INKS, GROUND_TONES, TIMING_TOKENS, activeColors, activeGroups, colorVar, fontOf, groundParts, styleFont, timingValid } from './model';
 import type { BrandAsset, BrandMark, BrandModel, BrandTab, Breakpoint, FontFallbackModel, MarkSpecimen, PerBreakpoint, TextStyle } from './types';
@@ -33,20 +33,50 @@ export const GOOGLE_WEIGHTS = '400;500;600;700';
 /** The optical size axis of every Google family that has one, [min, max] (scripts/build-font-axes.mjs). */
 const OPTICAL_SIZES: Readonly<Record<string, readonly number[]>> = fontAxes.fonts;
 
-/** The normal and italic weights each Google family supports (src/brand/font-variants.json). */
-const FONT_VARIANTS: Readonly<Record<string, readonly [readonly number[], readonly number[]]>> = fontVariants.fonts as unknown as Readonly<Record<string, readonly [readonly number[], readonly number[]]>>;
+type FontVariantsMap = Readonly<Record<string, readonly [readonly number[], readonly number[]]>>;
+
+/** Lazily populated normal and italic weights each Google family supports (src/brand/font-variants.json). */
+let fontVariantsData: FontVariantsMap | null = null;
+let fontVariantsPromise: Promise<void> | null = null;
+
+/** Bumped once font-variants.json finishes loading so Vue previews re-evaluate fontLoads(). */
+export const fontVariantsVersion = ref(0);
+
+/**
+ * @pre none.
+ * @post Lazily imports src/brand/font-variants.json once, caches its family variant map in module state, and increments
+ *       fontVariantsVersion so active previews re-evaluate googleFamily() and fontLoads().
+ */
+export async function ensureFontVariants(): Promise<void> {
+  if (fontVariantsData !== null) {
+    return;
+  }
+  if (fontVariantsPromise === null) {
+    fontVariantsPromise = import('../../../../src/brand/font-variants.json')
+      .then((mod) => {
+        const payload = 'default' in mod && mod.default !== undefined ? mod.default : mod;
+        fontVariantsData = payload.fonts as unknown as FontVariantsMap;
+        fontVariantsVersion.value += 1;
+      })
+      .catch(() => {
+        fontVariantsPromise = null;
+      });
+  }
+  return fontVariantsPromise;
+}
 
 /**
  * @pre family is a validated family name.
  * @post Returns its css2 'family=' query part as PHP's BrandFonts::googleFamily(): the supported weights of
- *       GOOGLE_WEIGHTS (falling back to available normal weights or GOOGLE_WEIGHTS when unknown), spaces as '+', and
- *       for a family with an optical size axis its whole range with each weight, so the browser sizes it optically as
- *       Figma draws it.
+ *       GOOGLE_WEIGHTS (falling back to available normal weights, or GOOGLE_WEIGHTS before font-variants loads or when
+ *       unknown), spaces as '+', and for a family with an optical size axis its whole range with each weight, so the
+ *       browser sizes it optically as Figma draws it.
  */
 export function googleFamily(family: string): string {
+  void fontVariantsVersion.value;
   const name = `family=${family.replace(/ /g, '+')}`;
   const base = GOOGLE_WEIGHTS.split(';').map(Number);
-  const entry = FONT_VARIANTS[family];
+  const entry = fontVariantsData?.[family];
   let weights = base;
   if (entry !== undefined) {
     const normal = entry[0];

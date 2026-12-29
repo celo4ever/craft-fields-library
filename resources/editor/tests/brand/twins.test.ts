@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { auditColors, auditSpacing, auditTypography, recalculateSpacing } from '../../src/brand/audits';
-import { brandMarksCss, cssSections, cssText, cssVars, fontFaces, fontLoads, googleFamily, markEditorCss, markNumber, markSpecimens, mediaText, rootCss, textStyleMedia } from '../../src/brand/css';
+import { brandMarksCss, cssSections, cssText, cssVars, ensureFontVariants, fontFaces, fontLoads, googleFamily, markEditorCss, markNumber, markSpecimens, mediaText, rootCss, textStyleMedia } from '../../src/brand/css';
 import { GROUND_DEFAULTS, activeColors, groupSlug, slugify, uniqueSlug } from '../../src/brand/model';
 import { LIBRARY_MOTIONS, motionsFromCss, parseKeyframes, validEasing, writeKeyframes } from '../../src/brand/motions';
 import { colorScale, hsl, inkOn, normalizeHex } from '../../src/brand/scale';
@@ -142,6 +142,10 @@ describe('CSS declarations', () => {
     expect(cssVars(model)['--fl-ground-brand-ink-surface']).toBe('color-mix(in srgb, var(--fl-black) 35%, transparent)');
     model.colorGroups.find((g) => g.slug === 'secondary')!.enabled = false;
     expect(cssVars(model)['--fl-ground-dark-ink']).toBe('var(--fl-neutral-50)');
+  });
+
+  beforeAll(async () => {
+    await ensureFontVariants();
   });
 
   it('asks for the optical size axis of a family that has one, and omits non-existent weights like Instrument Serif', () => {

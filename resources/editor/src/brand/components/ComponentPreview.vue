@@ -5,6 +5,7 @@ import ContrastList from './ContrastList.vue';
 import { settleIn } from '../../../../figma/fidelity.js';
 import { buildUrl } from '../../api/http';
 import { contrastIn, type ContrastResult } from '../contrast';
+import { fontVariantsVersion } from '../css';
 import { applyDraft } from '../liveFrame';
 import { useBrandStore } from '../store';
 import type { PreviewPreset } from '../types';
@@ -106,7 +107,7 @@ async function measure(): Promise<void> {
 
 let timer: ReturnType<typeof setTimeout> | null = null;
 watch(
-  () => [brand.draft, brand.pendingFiles],
+  () => [brand.draft, brand.pendingFiles, fontVariantsVersion.value],
   () => {
     if (timer !== null) {
       clearTimeout(timer);

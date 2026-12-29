@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, watch, type CSSProperties } from 'vue';
 import BrandCard from './BrandCard.vue';
 import ComponentPreview from './ComponentPreview.vue';
 import ScaleChips from './ScaleChips.vue';
-import { cssSections, cssText, fontFaces, fontLoads, mediaText, textStyleMedia } from '../css';
+import { cssSections, cssText, fontFaces, fontLoads, fontVariantsVersion, mediaText, textStyleMedia } from '../css';
 import { applyLiveBrand, pendingUrls } from '../liveFrame';
 import { BASE_STOP, activeGroups, colorHex, groupStops, lengthOf, styleFont } from '../model';
 import { useBrandStore } from '../store';
@@ -83,7 +83,7 @@ function loadSpecimenFonts(): void {
   );
 }
 
-watch(() => [props.tab === 'typography', brand.draft?.fonts, brand.pendingFiles], () => props.tab === 'typography' && loadSpecimenFonts(), { deep: true, immediate: true });
+watch(() => [props.tab === 'typography', brand.draft?.fonts, brand.pendingFiles, fontVariantsVersion.value], () => props.tab === 'typography' && loadSpecimenFonts(), { deep: true, immediate: true });
 onBeforeUnmount(() => {
   document.getElementById(SPECIMEN_STYLE_ID)?.remove();
   document.querySelectorAll(`link[data-fl-brand-live="${SPECIMEN_STYLE_ID}"]`).forEach((link) => link.remove());

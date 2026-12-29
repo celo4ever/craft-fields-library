@@ -13,6 +13,7 @@ const FigmaTab = defineAsyncComponent(() => import('./FigmaTab.vue'));
 const MotionTab = defineAsyncComponent(() => import('./MotionTab.vue'));
 import { commitFocusedField, modalOpen } from '../../commands/shortcuts';
 import { useBeforeUnload } from '../../shell/useBeforeUnload';
+import { ensureFontVariants } from '../css';
 import { useBrandStore } from '../store';
 import type { BrandBoot, BrandTab } from '../types';
 
@@ -129,6 +130,7 @@ function ensureTheme(): void {
 }
 
 ensureTheme();
+void ensureFontVariants();
 onMounted(() => window.addEventListener('keydown', onKey));
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKey);

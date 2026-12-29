@@ -8,7 +8,7 @@ import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import { recalculateSpacing } from './audits';
 import type { BrandApi } from './api';
-import { fontFaces, fontLoads } from './css';
+import { ensureFontVariants, fontFaces, fontLoads } from './css';
 import { measureFallbacks } from './fontMetrics';
 import { LIBRARY_MOTIONS } from './motions';
 import { AUTO, RHYTHMS, motionBase } from './motionValues';
@@ -176,6 +176,7 @@ export const useBrandStore = defineStore('fl-brand', () => {
     errors.value = [];
     warnings.value = [];
     conflict.value = null;
+    void ensureFontVariants();
   }
 
   /**
