@@ -300,17 +300,18 @@ final class FlHelper
         return trim((string) preg_replace('/\s+/u', ' ', $text));
     }
 
-    // Pre:  $html is rich text (CKEditor field data or other Markup), plain text, or null
+    // Pre:  $html is rich text (CKEditor field data or other Markup), plain text (including Twig's `|nl2br` output), or null
     // Post: returns it as inline Markup for an element that holds only phrasing content (a heading): when it
     //       is Markup holding only paragraphs, their contents joined by <br>; any other Markup (a list, a quote)
-    //       as it is; any non-Markup string escaped so plain text cannot inject HTML; empty Markup for null or
-    //       blank text
+    //       as it is; any non-Markup string escaped so plain text cannot inject HTML while keeping bare `<br>` /
+    //       `<br />` line breaks from Twig's `|nl2br` and avoiding double-encoding existing entities; empty Markup
+    //       for null or blank text
     public function inline(mixed $html): Markup
     {
         if (!$html instanceof Markup) {
             $plain = is_string($html) || $html instanceof \Stringable ? trim((string) $html) : '';
 
-            return new Markup(HtmlAttributes::escape($plain), 'UTF-8');
+            return new Markup(self::escapeInlineString($plain), 'UTF-8');
         }
         $text = trim((string) $html);
         if (preg_match('#^(?:<p(?:\s[^>]*)?>.*?</p>\s*)+$#s', $text) === 1 && preg_match('#<(?!/?(?:p|a|strong|b|em|i|u|s|span|br|code|sub|sup|mark|small)\b)#i', $text) !== 1) {
@@ -318,6 +319,23 @@ final class FlHelper
         }
 
         return new TrustedHtml($text, 'UTF-8');
+    }
+
+    // Pre:  $plain is a non-Markup string (plain text, or Twig's `|nl2br` output whose text was pre-escaped by Twig
+    //       before inserting `<br />` line breaks)
+    // Post: returns HTML-escaped text with bare `<br>`/`<br/>`/`<br />` line breaks preserved as `<br>` and existing
+    //       HTML entities not double-encoded; every other tag (including `<br` with attributes) is escaped
+    private static function escapeInlineString(string $plain): string
+    {
+        $parts = preg_split('/<br\s*\/?>/i', $plain);
+        if ($parts === false) {
+            return htmlspecialchars($plain, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+        }
+
+        return implode('<br>', array_map(
+            static fn (string $part): string => htmlspecialchars($part, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),
+            $parts,
+        ));
     }
 
     // Pre:  as inline(); $c and $id are the node the text is printed in, or null

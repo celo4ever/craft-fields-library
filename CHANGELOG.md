@@ -2,6 +2,11 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Fixed
+- **Line breaks from Twig `|nl2br` in `fl.inline()` and `fl.inlineIn()`:** plain-text headings and copy passed through `|nl2br` (including imported component templates) now keep bare `<br>` line breaks and pre-escaped entities without double-encoding, while still escaping raw HTML tags and attributes.
+
 ## 1.20.0 - 2026-12-29
 
 ### Changed
