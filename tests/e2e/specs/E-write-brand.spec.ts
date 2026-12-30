@@ -25,7 +25,7 @@ function brandCss(): string {
  * @pre the Brand page is open.
  * @post Returns its boot data.
  */
-async function boot(page: Page): Promise<{ brand: Record<string, unknown>; urls: { api: string }; csrfToken: string }> {
+async function boot(page: Page): Promise<{ brand: Record<string, unknown>; version: string; urls: { api: string }; csrfToken: string }> {
   return JSON.parse((await page.locator('#fl-brand').getAttribute('data-boot')) ?? '{}');
 }
 
@@ -41,8 +41,8 @@ test.afterAll(async ({ browser }) => {
   await page.goto(PAGE);
   const data = await boot(page);
   const status = await page.evaluate(
-    async ({ url, token, brand }) => (await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-Token': token }, body: JSON.stringify({ brand }) })).status,
-    { url: `${data.urls.api}/brand`, token: data.csrfToken, brand: original },
+    async ({ url, token, brand, expectedVersion }) => (await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-Token': token }, body: JSON.stringify({ brand, expectedVersion }) })).status,
+    { url: `${data.urls.api}/brand`, token: data.csrfToken, brand: original, expectedVersion: data.version },
   );
   expect(status).toBe(200);
   const neutral = (original.colors as { slug: string; hex: string }[]).find((c) => c.slug === 'neutral-500')?.hex;
