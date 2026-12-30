@@ -585,19 +585,148 @@ final class PageLinks
         return is_string($value) && trim($value) === '' ? null : $value;
     }
 
+    private static ?string $validatedApplyFingerprint = null;
+
+    // Pre:  none
+    // Post: clears the cached external-apply validation fingerprint (tests)
+    public static function resetApplyCache(): void
+    {
+        self::$validatedApplyFingerprint = null;
+    }
+
+    // Pre:  $current and $incoming are Project Config maps of template uid => config (or empty)
+    // Post: returns the template uids in $current whose config differs from $incoming (changed or removed)
+    public static function changedTemplateIds(array $current, array $incoming): array
+    {
+        $changed = [];
+        foreach ($current as $other => $config) {
+            if (!is_array($config)) {
+                continue;
+            }
+            $next = is_array($incoming[$other] ?? null) ? $incoming[$other] : null;
+            if ($next !== $config) {
+                $changed[] = (string) $other;
+            }
+        }
+
+        return $changed;
+    }
+
     // Pre:  Craft is bootstrapped; $old and $new are two versions of a template whose slots changed
-    // Post: returns why the pages that follow it cannot take $new's slots, or null: a draft of one of them or of one of
-    //       its Sections or blocks (a block edited in a slideout has one; it would go stale), or content in a block whose
-    //       slot goes (TemplateDiff), naming the pages and the slots
+    // Post: returns why the pages that follow it cannot take $new's slots, or null: a draft editing a removed slot
+    //       (non-destructive changes emit a stale_drafts warning via changeWarnings() instead), or content in a block
+    //       whose slot goes (TemplateDiff), naming the pages and the slots
     public static function changeRefusal(Template $old, Template $new): ?string
     {
         $pages = self::linkedPages($new->uid);
-        $drafted = array_filter($pages, static fn (Entry $page): bool => self::draftsOf($page) !== []);
-        if ($drafted !== []) {
-            return Craft::t('fields-library', 'Pages that follow this template have drafts: save or discard the drafts of {pages} first.', ['pages' => self::draftPageNames($drafted)]);
+        $classified = self::classifyDraftChanges($old, $new, $pages, self::draftsOf(...), self::draftTouchesRemoved(...));
+        if ($classified['refusal'] !== null) {
+            return $classified['refusal'];
         }
 
         return self::contentRefusal($old, $pages, TemplateDiff::of($old, $new)['removed']);
+    }
+
+    // Pre:  Craft is bootstrapped; $old and $new are two versions of a template whose slots changed
+    // Post: returns non-blocking ValidationOutcome warnings for open drafts on pages following $new when the change
+    //       does not refuse on them (classifyDraftChanges())
+    public static function changeWarnings(Template $old, Template $new): array
+    {
+        $pages = self::linkedPages($new->uid);
+
+        return self::classifyDraftChanges($old, $new, $pages, self::draftsOf(...), self::draftTouchesRemoved(...))['warnings'];
+    }
+
+    // Pre:  $old and $new are versions of one template; $pages follow it; $draftsOf(Entry $page) returns the drafts
+    //       for $page; $draftTouchesRemoved(Entry $draft, array $removed) returns whether $draft modifies or holds
+    //       content in any slot in $removed; $canView(Entry) checks visibility
+    // Post: returns ['refusal' => ?string, 'warnings' => list<array{path: string, code: string, message: string}>]:
+    //       non-destructive changes (no removed slots) never refuse on drafts and instead emit a stale_drafts warning
+    //       naming viewable pages; destructive changes refuse only when a draft touches a removed slot, else emit the
+    //       same non-blocking warning when other drafts exist
+    public static function classifyDraftChanges(
+        Template $old,
+        Template $new,
+        array $pages,
+        \Closure $draftsOf,
+        \Closure $draftTouchesRemoved,
+        ?\Closure $canView = null,
+    ): array {
+        $removed = TemplateDiff::of($old, $new)['removed'];
+        $blockingPages = [];
+        $warningPages = [];
+        foreach ($pages as $page) {
+            $drafts = $draftsOf($page);
+            if ($drafts === []) {
+                continue;
+            }
+            $blocks = false;
+            if ($removed !== []) {
+                foreach ($drafts as $draft) {
+                    if ($draftTouchesRemoved($draft, $removed) === true) {
+                        $blocks = true;
+                        break;
+                    }
+                }
+            }
+            if ($blocks) {
+                $blockingPages[] = $page;
+            } else {
+                $warningPages[] = $page;
+            }
+        }
+        if ($blockingPages !== []) {
+            return [
+                'refusal' => self::message('Pages that follow this template have drafts editing removed Sections or blocks: save or discard the drafts of {pages} first.', ['pages' => self::draftPageNames($blockingPages, $canView)]),
+                'warnings' => [],
+            ];
+        }
+        $warnings = [];
+        if ($warningPages !== []) {
+            $warnings[] = ValidationOutcome::warning('sections', 'stale_drafts', self::message('Pages that follow this template have open drafts ({pages}): review those drafts before applying them.', ['pages' => self::draftPageNames($warningPages, $canView)]));
+        }
+
+        return ['refusal' => null, 'warnings' => $warnings];
+    }
+
+    // Pre:  $message uses Craft `{key}` placeholders
+    // Post: translates via Craft::t() when Craft is loaded, else substitutes `{key}` placeholders directly (unit tests)
+    private static function message(string $message, array $params): string
+    {
+        if (class_exists(Craft::class)) {
+            return Craft::t('fields-library', $message, $params);
+        }
+        $map = [];
+        foreach ($params as $key => $value) {
+            $map['{' . $key . '}'] = (string) $value;
+        }
+
+        return strtr($message, $map);
+    }
+
+    // Pre:  Craft is bootstrapped; $draft is a page, Section or block draft; $removed are removed slot ids
+    // Post: returns whether $draft touches a slot in $removed (a block/section draft whose own slot is removed, or a
+    //       page draft holding content in a removed slot)
+    private static function draftTouchesRemoved(Entry $draft, array $removed): bool
+    {
+        if ($removed === []) {
+            return false;
+        }
+        if ($draft->fieldId !== null) {
+            $engine = BaseFields::instance()->service(Renderer::SERVICE_ID, Renderer::class)->getEngine();
+            $component = $engine->componentForEntryType((string) $draft->getType()->handle);
+            $field = $component?->craft()['presetField'] ?? null;
+            $ref = is_string($field) ? TemplateSlots::parse($draft->getFieldValue($field)) : null;
+
+            return $ref !== null && in_array($ref['slot'], $removed, true);
+        }
+        foreach (self::slotBlocks($draft) as $slot => $block) {
+            if (in_array($slot, $removed, true) && self::hasContent($block)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // Pre:  $pages are Entry instances with drafts; $canView(Entry) returns whether the current user may view a page
@@ -826,21 +955,34 @@ final class PageLinks
             return;
         }
         $projectConfig = Craft::$app->getProjectConfig();
+        $validatedThisTemplate = false;
         if ($projectConfig->getIsApplyingExternalChanges()) {
-            // A deploy may change several templates, each handled in turn: all are checked before the first page changes.
+            // A deploy may change several templates, each handled in turn: validate only the templates that actually
+            // changed, once per apply, before the first page changes.
             $current = $projectConfig->get(Template::CONFIG_ROOT);
             $incoming = $projectConfig->get(Template::CONFIG_ROOT, true);
-            foreach (is_array($current) ? $current : [] as $other => $config) {
-                $next = is_array($incoming) && is_array($incoming[$other] ?? null) ? $incoming[$other] : null;
-                $refusal = is_array($config) ? self::refusalFor((string) $other, $config, $next) : null;
-                if ($refusal !== null) {
-                    throw new OperationAbortedException($refusal);
+            $currentMap = is_array($current) ? $current : [];
+            $incomingMap = is_array($incoming) ? $incoming : [];
+            $changedIds = self::changedTemplateIds($currentMap, $incomingMap);
+            $fingerprint = sha1((string) json_encode([$currentMap, $incomingMap]));
+            if (self::$validatedApplyFingerprint !== $fingerprint) {
+                foreach ($changedIds as $other) {
+                    $config = $currentMap[$other] ?? null;
+                    $next = is_array($incomingMap[$other] ?? null) ? $incomingMap[$other] : null;
+                    $refusal = is_array($config) ? self::refusalFor($other, $config, $next) : null;
+                    if ($refusal !== null) {
+                        throw new OperationAbortedException($refusal);
+                    }
                 }
+                self::$validatedApplyFingerprint = $fingerprint;
             }
+            $validatedThisTemplate = in_array($uid, $changedIds, true);
         }
-        $refusal = self::refusalFor($uid, $event->oldValue, is_array($event->newValue) ? $event->newValue : null);
-        if ($refusal !== null) {
-            throw new OperationAbortedException($refusal);
+        if (!$validatedThisTemplate) {
+            $refusal = self::refusalFor($uid, $event->oldValue, is_array($event->newValue) ? $event->newValue : null);
+            if ($refusal !== null) {
+                throw new OperationAbortedException($refusal);
+            }
         }
         if (!is_array($event->newValue)) {
             return;
@@ -857,7 +999,7 @@ final class PageLinks
         ProjectConfigHelper::ensureAllEntryTypesProcessed();
         // Every page follows, or none: one transaction around each page's own.
         $changed = Craft::$app->getDb()->transaction(static fn (): array => array_values(array_filter($pages, static fn (Entry $page): bool => self::follow($page, $after, $diff['removed']))));
-        if ($projectConfig->getIsApplyingExternalChanges()) {
+        if ($changed !== []) {
             self::reportStaleDrafts($after, $changed);
         }
     }

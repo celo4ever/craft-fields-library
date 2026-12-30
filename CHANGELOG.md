@@ -2,6 +2,12 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Changed
+- **Safer Page template updates with open drafts:** non-destructive template changes (adding or reordering slots, or changing presets) can now be saved while linked pages have open drafts, returning a `stale_drafts` warning instead of blocking; destructive changes refuse only when a draft edits a removed slot.
+- **Scoped Page template validation on deploy:** `PageLinks::onTemplatesChanged()` validates only templates whose Project Config changed, once per external apply, avoiding repeated full scans across untouched templates.
+
 ## 1.20.1 - 2026-12-30
 
 ### Fixed
