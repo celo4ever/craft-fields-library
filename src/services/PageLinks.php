@@ -676,32 +676,23 @@ final class PageLinks
             }
         }
         if ($blockingPages !== []) {
-            return [
-                'refusal' => self::message('Pages that follow this template have drafts editing removed Sections or blocks: save or discard the drafts of {pages} first.', ['pages' => self::draftPageNames($blockingPages, $canView)]),
-                'warnings' => [],
-            ];
+            $params = ['pages' => self::draftPageNames($blockingPages, $canView)];
+            $message = class_exists(Craft::class)
+                ? Craft::t('fields-library', 'Pages that follow this template have drafts editing removed Sections or blocks: save or discard the drafts of {pages} first.', $params)
+                : strtr('Pages that follow this template have drafts editing removed Sections or blocks: save or discard the drafts of {pages} first.', ['{pages}' => $params['pages']]);
+
+            return ['refusal' => $message, 'warnings' => []];
         }
         $warnings = [];
         if ($warningPages !== []) {
-            $warnings[] = ValidationOutcome::warning('sections', 'stale_drafts', self::message('Pages that follow this template have open drafts ({pages}): review those drafts before applying them.', ['pages' => self::draftPageNames($warningPages, $canView)]));
+            $params = ['pages' => self::draftPageNames($warningPages, $canView)];
+            $message = class_exists(Craft::class)
+                ? Craft::t('fields-library', 'Pages that follow this template have open drafts ({pages}): review those drafts before applying them.', $params)
+                : strtr('Pages that follow this template have open drafts ({pages}): review those drafts before applying them.', ['{pages}' => $params['pages']]);
+            $warnings[] = ValidationOutcome::warning('sections', 'stale_drafts', $message);
         }
 
         return ['refusal' => null, 'warnings' => $warnings];
-    }
-
-    // Pre:  $message uses Craft `{key}` placeholders
-    // Post: translates via Craft::t() when Craft is loaded, else substitutes `{key}` placeholders directly (unit tests)
-    private static function message(string $message, array $params): string
-    {
-        if (class_exists(Craft::class)) {
-            return Craft::t('fields-library', $message, $params);
-        }
-        $map = [];
-        foreach ($params as $key => $value) {
-            $map['{' . $key . '}'] = (string) $value;
-        }
-
-        return strtr($message, $map);
     }
 
     // Pre:  Craft is bootstrapped; $draft is a page, Section or block draft; $removed are removed slot ids
