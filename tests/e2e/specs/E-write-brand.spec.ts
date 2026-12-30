@@ -78,7 +78,11 @@ test('saves a timing token from the Motion tab\'s Rhythm block and writes it to 
   original ??= (await boot(page)).brand;
 
   await page.getByRole('tab', { name: 'Motion' }).click();
-  // The timing tokens sit under the Rhythm's values, folded until opened.
+  // The detailed choices and timing tokens are folded until opened.
+  const details = page.locator('[data-fold="motion-details"] .fl-brand-fold__head');
+  if ((await details.getAttribute('aria-expanded')) !== 'true') {
+    await details.click();
+  }
   await page.locator('[data-motion-group="rhythm"] [data-fold="timing-tokens"] .fl-brand-fold__head').click();
   await page.locator('#fl-brand-timing-fast').fill('150');
   await expect(page.locator('[data-timing-token="fast"] [data-action="timing-library"]')).toBeVisible();
@@ -88,6 +92,10 @@ test('saves a timing token from the Motion tab\'s Rhythm block and writes it to 
 
   await page.reload();
   await page.getByRole('tab', { name: 'Motion' }).click();
+  const detailsAgain = page.locator('[data-fold="motion-details"] .fl-brand-fold__head');
+  if ((await detailsAgain.getAttribute('aria-expanded')) !== 'true') {
+    await detailsAgain.click();
+  }
   await page.locator('[data-motion-group="rhythm"] [data-fold="timing-tokens"] .fl-brand-fold__head').click();
   await expect(page.locator('#fl-brand-timing-fast')).toHaveValue('150');
   // The variable the transition «Only what changes» names at Brand fast (S-motion's /fixture-motions hover).

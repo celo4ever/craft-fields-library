@@ -630,6 +630,11 @@ describe('Motion tab (docs/specs/MOTION.md, MOTION-SYSTEM.md §8)', () => {
   async function openMotion(el: HTMLElement): Promise<void> {
     await openTab(el, 'Motion');
     await vi.waitFor(() => expect(el.querySelector('[data-motion-row]')).not.toBeNull());
+    const details = el.querySelector('[data-fold="motion-details"] .fl-brand-fold__head') as HTMLButtonElement | null;
+    if (details?.getAttribute('aria-expanded') === 'false') {
+      details.click();
+      await flushPromises();
+    }
   }
 
   it('lists the library\'s motions, each kept, and adds, edits and removes the Brand\'s own', async () => {
@@ -899,26 +904,44 @@ describe('Motion tab (docs/specs/MOTION.md, MOTION-SYSTEM.md §8)', () => {
     expect([...el.querySelectorAll('[data-motion-swatch]')].map((s) => s.textContent?.trim())).toEqual(['Ink ink-strong', 'Paper white', 'Rule ink-muted/25']);
   });
 
-  it('turns the browser\'s scrollbar back on beside the side rail, and the links\' glide off, with their switches', async () => {
+  it('keeps the browser\'s scrollbar visible beside the side rail by default, and toggles it on with its switch', async () => {
     const { el, brand } = await page();
     await openMotion(el);
     chip(el, 'scrollIndicator', 'rail').click();
     await flushPromises();
+    expect(el.querySelector('[data-motion-rail-note]')?.textContent).toContain('768px');
     const control = el.querySelector('#fl-motion-value-railScrollbar') as HTMLButtonElement;
-    expect([control.getAttribute('role'), control.getAttribute('aria-checked')]).toEqual(['switch', 'true']);
+    expect([control.getAttribute('role'), control.getAttribute('aria-checked')]).toEqual(['switch', 'false']);
     expect(el.querySelector('#fl-motion-value-railScrollbar-label')?.textContent).toBe("Hide the browser's scrollbar");
 
     control.click();
     await flushPromises();
-    expect(brand.draft?.motionValues).toEqual({ railScrollbar: 0 });
-    expect(control.getAttribute('aria-checked')).toBe('false');
+    expect(brand.draft?.motionValues).toEqual({ railScrollbar: 1 });
+    expect(control.getAttribute('aria-checked')).toBe('true');
 
     expect(el.querySelector('[data-motion-group="scrollIndicator"] #fl-motion-value-railScrollbar'), 'in the indicator\'s block').toBe(control);
     const glide = el.querySelector('[data-motion-group="scrollPace"] #fl-motion-value-linkGlide') as HTMLButtonElement;
     expect([glide.getAttribute('aria-checked'), el.querySelector('#fl-motion-value-linkGlide-label')?.textContent]).toEqual(['true', 'Links to a Section glide']);
     glide.click();
     await flushPromises();
-    expect(brand.draft?.motionValues).toEqual({ railScrollbar: 0, linkGlide: 0 });
+    expect(brand.draft?.motionValues).toEqual({ railScrollbar: 1, linkGlide: 0 });
+  });
+
+  it('applies curated personalities in one click and switches readout to Custom when a single choice changes', async () => {
+    const { el, brand } = await page();
+    await openMotion(el);
+
+    const editorial = el.querySelector('[data-motion-personality="editorial"]') as HTMLButtonElement;
+    editorial.click();
+    await flushPromises();
+
+    expect(editorial.getAttribute('aria-pressed')).toBe('true');
+    expect(el.querySelector('[data-motion-personality-readout]')?.textContent?.trim()).toBe('Editorial');
+    expect(brand.draft?.motionSystem?.navHover).toBe('underline');
+
+    chip(el, 'navHover', 'dot').click();
+    await flushPromises();
+    expect(el.querySelector('[data-motion-personality-readout]')?.textContent?.trim()).toBe('Custom');
   });
 
   it('edits the values, which make the rhythm Custom, and gives a group\'s back', async () => {

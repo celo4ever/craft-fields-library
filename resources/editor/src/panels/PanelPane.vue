@@ -37,6 +37,7 @@ import ReviewTab from './ReviewTab.vue';
 import StyleSections from './StyleSections.vue';
 import TagSection from './TagSection.vue';
 import ToggleField from './ToggleField.vue';
+import { filterSectionsByDepth } from './depth';
 import { buildPanel, type SectionModel } from './model';
 import { provideOpenSections } from './openSections';
 import { scrollBoxAround } from './scrollBox';
@@ -210,6 +211,7 @@ function onSearchKey(event: KeyboardEvent): void {
 const stateLabel = computed(() => (view.states.find((st) => st.key === view.state)?.label ?? view.state).toLowerCase());
 const advancedId = computed(() => (model.value?.tab == null ? 'advanced' : `advanced-${model.value.tab}`));
 const advancedCount = computed(() => tabTokenCount(nodeSettings.value?.extra ?? '', model.value?.state ?? null, boot.registry));
+const depthView = computed(() => filterSectionsByDepth(shownSections.value, view.panelDepth, searching.value, advancedCount.value, model.value?.inactive.length ?? 0));
 
 const dismissed = ref<object | null>(null);
 const rejection = computed(() => (editor.rejection !== null && editor.rejection !== dismissed.value ? editor.rejection : null));
@@ -333,7 +335,7 @@ watch(
         <p v-else class="fl-panel__empty" data-fl-empty="selection">Select an element from the tree.</p>
 
         <PanelSection
-          v-for="section in shownSections"
+          v-for="section in depthView.visible"
           :id="section.id"
           :key="section.id"
           :label="section.label"
@@ -402,7 +404,7 @@ watch(
         </PanelSection>
 
         <PanelSection
-          v-if="node !== null && !searching"
+          v-if="node !== null && !searching && view.panelDepth === 'advanced'"
           :id="advancedId"
           :label="model.state === null ? 'Advanced' : `Advanced (${stateLabel})`"
           :badge="advancedCount"
@@ -414,13 +416,28 @@ watch(
         </PanelSection>
 
         <template v-if="model.state === null && !searching">
-          <template v-if="node !== null">
+          <template v-if="node !== null && view.panelDepth === 'advanced'">
             <RefSections :node-id="node.id" :disabled="disabled" />
             <InactiveSection :node-id="node.id" :items="model.inactive" :disabled="disabled" />
-            <FormPlacementSection :node="node" :disabled="disabled" />
           </template>
+          <FormPlacementSection v-if="node !== null" :node="node" :disabled="disabled" />
           <PreviewContentSection :node="node" :disabled="disabled" />
         </template>
+
+        <button
+          v-if="view.panelDepth === 'essential' && !searching && node !== null && (depthView.hiddenValueCount > 0 || depthView.hiddenSections.length > 0)"
+          type="button"
+          class="fl-panel__advanced-badge"
+          data-fl-advanced-badge
+          @click="view.setPanelDepth('advanced')"
+        >
+          <template v-if="depthView.hiddenValueCount > 0">
+            {{ depthView.hiddenValueCount }} {{ depthView.hiddenValueCount === 1 ? 'advanced setting' : 'advanced settings' }} — Open Advanced
+          </template>
+          <template v-else>
+            Show {{ depthView.hiddenSections.length }} advanced {{ depthView.hiddenSections.length === 1 ? 'section' : 'sections' }}
+          </template>
+        </button>
       </template>
     </div>
   </div>
@@ -438,6 +455,25 @@ watch(
   display: flex;
   flex: 1;
   flex-direction: column;
+}
+
+.fl-panel__advanced-badge {
+  margin: 0.625rem 0.875rem;
+  padding: 0.4375rem 0.625rem;
+  border: 1px dashed var(--fl-ed-border-strong);
+  border-radius: var(--fl-ed-radius);
+  background: var(--fl-ed-bg-subtle);
+  color: var(--fl-ed-accent-fg);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+.fl-panel__advanced-badge:hover {
+  border-color: var(--fl-ed-accent);
+  background: color-mix(in srgb, var(--fl-ed-accent) 8%, var(--fl-ed-bg));
 }
 
 .fl-panel-modes {

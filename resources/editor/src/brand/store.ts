@@ -11,7 +11,7 @@ import type { BrandApi } from './api';
 import { ensureFontVariants, fontFaces, fontLoads } from './css';
 import { measureFallbacks } from './fontMetrics';
 import { LIBRARY_MOTIONS } from './motions';
-import { AUTO, RHYTHMS, motionBase } from './motionValues';
+import { AUTO, MOTION_PERSONALITIES, RHYTHMS, motionBase, type MotionPersonalityId } from './motionValues';
 import { pendingUrls } from './liveFrame';
 import { BASE_STOP, LIBRARY_GROUPS, PRINCIPAL_FONT, RESERVED_COLORS, SECONDARY_FONT, fontOf, groundParts, groundValue, groupOf, groupSlug, slugify, uniqueSlug } from './model';
 import { STOP_NAMES, colorScale, normalizeHex } from './scale';
@@ -547,6 +547,23 @@ function deepEqual(a: unknown, b: unknown): boolean {
   }
 
   /**
+   * @pre init() ran; id is one of MOTION_PERSONALITIES' ids.
+   * @post Applies all nine curated choices of personality id, clears overridden rhythm values, and keeps
+   *       pageTransition aligned with the chosen viewTransition.
+   */
+  function applyMotionPersonality(id: MotionPersonalityId): void {
+    const personality = MOTION_PERSONALITIES.find((p) => p.id === id);
+    if (personality === undefined) {
+      return;
+    }
+    edit((d) => {
+      d.motionSystem = { ...personality.choices };
+      d.motionValues = withoutValues(d.motionValues, Object.keys(RHYTHMS.soft) as MotionValue[]);
+      d.pageTransition = personality.choices.viewTransition !== AUTO && personality.choices.viewTransition !== 'instant';
+    });
+  }
+
+  /**
    * @pre init() ran; value has key's kind (motionValues.ts VALUES); the server refuses one out of range when the Brand
    *       is saved.
    * @post motionValues holds value for key, or no longer holds key when value is what the rhythm gives (MOTION-SYSTEM.md
@@ -1012,6 +1029,7 @@ function deepEqual(a: unknown, b: unknown): boolean {
     removeMotion,
     setTiming,
     setMotionChoice,
+    applyMotionPersonality,
     setMotionValue,
     resetMotionValues,
     recalculate,

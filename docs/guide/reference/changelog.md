@@ -2,6 +2,16 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
+## 1.21.0 — 2026-12-30
+
+Simpler Preset Editor and Brand Motion defaults, safer Page template updates with open drafts, smaller Brand CSS and package footprint, and tighter PHP ↔ TypeScript editor parity. Nothing needs to run after updating.
+
+- **Preset Editor Essential / Advanced mode and explicit Hover trigger.** The settings panel opens in **Essential** mode with core layout, spacing, typography, colour, border and hover sections behind a persistent **Essential | Advanced** toggle. Hidden settings surface through a clickable count badge, search still reaches every property, the active **Hover** trigger stays visible in the tab label, and switching between nodes with different triggers shows an inline notice.
+- **Curated Brand Motion personalities and Side rail defaults.** The Motion tab opens with five one-click personalities (**Auto**, **Editorial**, **Minimal**, **Dynamic**, **Precise**) verified across light and dark grounds, with the nine individual behaviour controls folded under **Customize in detail** (opened automatically for custom configurations). **Side rail** keeps the browser scrollbar visible by default (`railScrollbar: 0`) and notes that it shows from 768 px up.
+- **Safer Page template updates with open drafts.** Non-destructive template changes (adding or reordering slots, or changing presets) now save while linked pages have open drafts and return a warning to review them; destructive changes refuse only when a draft edits a removed slot. On deploy, validation runs once per external apply across only the templates that changed.
+- **Smaller Brand CSS, schemas and Composer package.** Brand CSS no longer emits an unconditional `@source inline` list for every responsive `fl-text-*` variant while keeping all `@utility fl-text-<slug>` definitions. `schemas/manifests.json` deduplicates repeated node group lists (`8.7 MB` → `488 KB`), `schemas/controls.json` separates editor-only display metadata into `schemas/controls-display.json`, and the Composer archive omits non-runtime tooling, specs and Figma authoring docs (`-4.6 MB`).
+- **Editor parity, undo history and Figma tooling.** Client-side command validation enforces safe custom SVG options, `stuck`/`inStuck` rules and `extra` class checks, and canonicalisation preserves unknown keys to match PHP. Templates and Structure editors coalesce rapid edits within 400 ms into a single undo step, Brand dirty checks use structural comparison, `fidelity.js` supports CSS Color 4 `none` channels, more colour formats, explicit backdrops and nested `color-mix()` shadows, and `shoot.mjs` validates PNG headers while reusing a single Chromium page.
+
 ## 1.20.1 — 2026-12-30
 
 Line breaks from Twig's `|nl2br` filter stay rendered as `<br>` inside `fl.inline()` and `fl.inlineIn()`. Nothing needs to run after updating.

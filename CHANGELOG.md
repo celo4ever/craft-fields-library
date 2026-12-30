@@ -2,9 +2,14 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
-## Unreleased
+## 1.21.0 - 2026-12-30
+
+### Added
+- **Preset Editor Essential / Advanced mode:** the settings panel now opens in Essential mode showing core layout, spacing, typography, colour, border and hover sections behind a persistent `Essential | Advanced` toggle; hidden settings surface via a clickable count badge, search continues to reach every property, and the active `Hover` trigger stays visible in the tab label with an inline notice when selecting another node switches triggers.
+- **Curated Brand Motion personalities:** the Motion tab now opens with five one-click personalities (**Auto**, **Editorial**, **Minimal**, **Dynamic**, **Precise**) verified across light and dark grounds, folding the nine individual behaviour controls under **Customize in detail** (opened automatically for custom configurations), and showing a `< 768px` notice for **Side rail**.
 
 ### Changed
+- **Side rail keeps the browser scrollbar visible by default:** `railScrollbar` now defaults to `0` so choosing **Side rail** no longer hides the native OS scrollbar unless the switch is turned on explicitly.
 - **Safer Page template updates with open drafts:** non-destructive template changes (adding or reordering slots, or changing presets) can now be saved while linked pages have open drafts, returning a `stale_drafts` warning instead of blocking; destructive changes refuse only when a draft edits a removed slot.
 - **Scoped Page template validation on deploy:** `PageLinks::onTemplatesChanged()` validates only templates whose Project Config changed, once per external apply, avoiding repeated full scans across untouched templates.
 - **Smaller Brand CSS output:** `TextStyles` no longer emits an unconditional `@source inline` list for every responsive `fl-text-*` utility variant while keeping all `@utility fl-text-<slug>` definitions, letting Tailwind include only the text styles a site uses.

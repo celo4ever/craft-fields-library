@@ -5,7 +5,7 @@ import MotionFields from './MotionFields.vue';
 import MotionTiming from './MotionTiming.vue';
 import { TIMING_TOKENS } from '../model';
 import { AUTO, motionChoices } from '../motionValues';
-import { CHOICE_GROUPS, readout, type ChoiceGroup, type Zone } from '../motionTab';
+import { CHOICE_GROUPS, MOTION_PERSONALITIES, activePersonality, readout, type ChoiceGroup, type MotionPersonalityId, type Zone } from '../motionTab';
 import { useBrandStore } from '../store';
 import type { BrandModel } from '../types';
 
@@ -26,9 +26,21 @@ const brand = useBrandStore();
 const d = computed(() => brand.draft as BrandModel);
 const disabled = computed(() => !brand.editable);
 const choices = computed(() => motionChoices(d.value));
+const currentPersonality = computed(() => activePersonality(d.value));
+const detailsSummary = computed(() => (currentPersonality.value === 'custom' ? 'Custom settings — 9 behaviours' : 'Fine-tune all 9 behaviours and values'));
+const motionErrors = computed(() => brand.errors.filter((e) => e.path.startsWith('brand.motionSystem.') || e.path.startsWith('brand.motionValues.') || e.path.startsWith('brand.timing.')).length);
 const tokensChanged = computed(() => TIMING_TOKENS.filter((t) => d.value.timing[t.token] !== t.library).length);
 const tokenErrors = computed(() => brand.errors.filter((e) => e.path.startsWith('brand.timing.')).length);
 let replay: ReturnType<typeof setTimeout> | null = null;
+
+/**
+ * @pre id is one of MOTION_PERSONALITIES' ids.
+ * @post Applies the curated personality and plays the stage overview.
+ */
+function pickPersonality(id: MotionPersonalityId): void {
+  brand.applyMotionPersonality(id);
+  emit('play', 'overview');
+}
 
 /**
  * @pre zone is the zone of the group whose value changed.
@@ -74,47 +86,72 @@ function pick(group: ChoiceGroup, option: string): void {
     <header class="fl-motion-system__head">
       <span class="fl-motion-system__eyebrow">Motion</span>
       <h2 id="fl-motion-system-title" class="fl-motion-system__title">Motion and interactions</h2>
-      <p class="fl-motion-system__lead">Choosing each behaviour brings the camera to that exact piece and plays a live demo.</p>
+      <p class="fl-motion-system__lead">Pick a curated personality verified on light and dark grounds, or open the details below to fine-tune each behaviour.</p>
     </header>
-    <div
-      v-for="group in CHOICE_GROUPS"
-      :key="group.key"
-      class="fl-motion-system__group"
-      :class="{ 'is-focused': props.focused === group.zone }"
-      :data-motion-group="group.key"
-      @mouseenter="emit('aim', group.zone)"
-      @focusin="emit('aim', group.zone)"
-    >
+    <div class="fl-motion-personalities" data-motion-personalities>
       <div class="fl-motion-system__top">
-        <span :id="`fl-motion-${group.key}-label`" class="fl-motion-system__label">{{ group.label }}</span>
-        <span class="fl-motion-system__readout" data-motion-readout>{{ readout(d, group) }}</span>
+        <span class="fl-motion-system__label">Personality</span>
+        <span class="fl-motion-system__readout" data-motion-personality-readout>
+          {{ currentPersonality === 'custom' ? 'Custom' : (MOTION_PERSONALITIES.find((p) => p.id === currentPersonality)?.label ?? currentPersonality) }}
+        </span>
       </div>
-      <div class="fl-motion-system__chips" role="radiogroup" :aria-labelledby="`fl-motion-${group.key}-label`">
+      <div class="fl-motion-personalities__grid" role="group" aria-label="Motion personality">
         <button
-          v-for="chip in chips(group)"
-          :key="chip.value"
+          v-for="p in MOTION_PERSONALITIES"
+          :key="p.id"
           type="button"
-          role="radio"
-          class="fl-motion-system__chip"
-          :aria-checked="chip.checked ? 'true' : 'false'"
+          class="fl-motion-personalities__card"
+          :aria-pressed="currentPersonality === p.id ? 'true' : 'false'"
           :disabled="disabled"
-          :data-motion-chip="chip.value"
-          @click="pick(group, chip.value)"
+          :data-motion-personality="p.id"
+          @click="pickPersonality(p.id)"
         >
-          {{ chip.label }}
+          <span class="fl-motion-personalities__name">{{ p.label }}</span>
+          <span class="fl-motion-personalities__summary">{{ p.summary }}</span>
         </button>
       </div>
-      <MotionFields :choice="group.key" @changed="changed(group.zone)" />
-      <BrandFold
-        v-if="group.key === 'rhythm'"
-        name="timing-tokens"
-        title="Timing tokens"
-        :summary="tokensChanged > 0 ? `${tokensChanged} changed` : 'The durations and curves presets name'"
-        :errors="tokenErrors"
-      >
-        <MotionTiming @changed="changed(group.zone)" />
-      </BrandFold>
     </div>
+    <BrandFold name="motion-details" title="Customize in detail" :summary="detailsSummary" :default-open="currentPersonality === 'custom'" :errors="motionErrors">
+      <div
+        v-for="group in CHOICE_GROUPS"
+        :key="group.key"
+        class="fl-motion-system__group"
+        :class="{ 'is-focused': props.focused === group.zone }"
+        :data-motion-group="group.key"
+        @mouseenter="emit('aim', group.zone)"
+        @focusin="emit('aim', group.zone)"
+      >
+        <div class="fl-motion-system__top">
+          <span :id="`fl-motion-${group.key}-label`" class="fl-motion-system__label">{{ group.label }}</span>
+          <span class="fl-motion-system__readout" data-motion-readout>{{ readout(d, group) }}</span>
+        </div>
+        <div class="fl-motion-system__chips" role="radiogroup" :aria-labelledby="`fl-motion-${group.key}-label`">
+          <button
+            v-for="chip in chips(group)"
+            :key="chip.value"
+            type="button"
+            role="radio"
+            class="fl-motion-system__chip"
+            :aria-checked="chip.checked ? 'true' : 'false'"
+            :disabled="disabled"
+            :data-motion-chip="chip.value"
+            @click="pick(group, chip.value)"
+          >
+            {{ chip.label }}
+          </button>
+        </div>
+        <MotionFields :choice="group.key" @changed="changed(group.zone)" />
+        <BrandFold
+          v-if="group.key === 'rhythm'"
+          name="timing-tokens"
+          title="Timing tokens"
+          :summary="tokensChanged > 0 ? `${tokensChanged} changed` : 'The durations and curves presets name'"
+          :errors="tokenErrors"
+        >
+          <MotionTiming @changed="changed(group.zone)" />
+        </BrandFold>
+      </div>
+    </BrandFold>
   </section>
 </template>
 
@@ -157,6 +194,59 @@ function pick(group: ChoiceGroup, option: string): void {
   font-size: 0.875rem;
   line-height: 1.5;
   color: var(--fl-ed-fg-muted);
+}
+
+.fl-motion-personalities {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.fl-motion-personalities__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.375rem;
+}
+
+.fl-motion-personalities__card {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid var(--fl-ed-border-strong);
+  border-radius: var(--fl-ed-radius-sm);
+  background: var(--fl-ed-bg);
+  color: var(--fl-ed-fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fl-motion-personalities__card:hover:not(:disabled):not([aria-pressed='true']) {
+  border-color: var(--fl-ed-fg);
+  background: var(--fl-ed-bg-subtle);
+}
+
+.fl-motion-personalities__card[aria-pressed='true'] {
+  border-color: var(--fl-ed-fg);
+  background: var(--fl-ed-fg);
+  color: var(--fl-ed-bg);
+}
+
+.fl-motion-personalities__card:focus-visible {
+  box-shadow: var(--fl-ed-focus-ring);
+  outline: none;
+}
+
+.fl-motion-personalities__name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.fl-motion-personalities__summary {
+  font-size: 0.6875rem;
+  line-height: 1.3;
+  opacity: 0.8;
 }
 
 .fl-motion-system__group {

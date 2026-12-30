@@ -47,6 +47,7 @@ test.describe('the editor\'s Stuck tab', () => {
   test('is offered on a sticky element and inside it, and previews its look, and nowhere that sticks nowhere', async ({ page }) => {
     await page.goto(LINKS_LEFT);
     await expect(page.locator('iframe[data-fl-frame].is-ready')).toBeVisible({ timeout: 20_000 });
+    await page.locator('[data-fl-panel-depth] [data-depth="advanced"]').click();
     const frame = page.frameLocator('iframe[data-fl-frame]');
     const nav = frame.locator('[data-fl-node="nav"]');
     const stuck = page.locator('#fl-ed-panel .fl-panel__state[data-state="stuck"]');
