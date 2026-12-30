@@ -7,6 +7,13 @@
 ### Changed
 - **Safer Page template updates with open drafts:** non-destructive template changes (adding or reordering slots, or changing presets) can now be saved while linked pages have open drafts, returning a `stale_drafts` warning instead of blocking; destructive changes refuse only when a draft edits a removed slot.
 - **Scoped Page template validation on deploy:** `PageLinks::onTemplatesChanged()` validates only templates whose Project Config changed, once per external apply, avoiding repeated full scans across untouched templates.
+- **Smaller Brand CSS output:** `TextStyles` no longer emits an unconditional `@source inline` list for every responsive `fl-text-*` utility variant while keeping all `@utility fl-text-<slug>` definitions, letting Tailwind include only the text styles a site uses.
+- **Compact schema and Composer package footprint:** `schemas/manifests.json` deduplicates repeated node group lists into `groupSets` (`8.7 MB` → `488 KB`), `schemas/controls.json` splits editor-only display metadata into `schemas/controls-display.json`, and `.gitattributes` trims non-runtime sources, specs and Figma authoring docs from the Composer archive (`-4.6 MB`) while keeping runtime guide and skill files intact.
+- **Editor undo history and Brand dirty-state checks:** Templates and Structure editors now coalesce rapid edits within a 400 ms window into a single undo step, and the Brand editor replaces stringified JSON sorting with structural comparison for dirty/edited checks.
+
+### Fixed
+- **PHP ↔ TypeScript editor parity:** client-side command validation now enforces safe custom SVG options (`custom: 'svg'`), validates `stuck`/`inStuck` states, and applies `extra` class security checks (`url(`, `image-set(`, `src(`, `\`, `[@`), while canonicalisation preserves unknown keys in background, node and root maps to match PHP.
+- **Figma fidelity and capture tooling:** `resources/figma/fidelity.js` supports CSS Color 4 `none` channels and `#rgb`/`#rgba`/`hsl`/`lab`/`lch`/`color(display-p3)` values, accepts an explicit backdrop in `colourCheck()` (keeping `overWhite`), parses nested functions such as `color-mix()` in shadows, and guards null roots in `measureIn()`; `resources/figma/shoot.mjs` validates PNG headers and reuses a single Chromium page across captures.
 
 ## 1.20.1 - 2026-12-30
 
