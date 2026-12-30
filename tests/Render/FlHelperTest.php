@@ -119,9 +119,26 @@ describe('fl.inline', function () {
 
         expect($title)->toBeInstanceOf(TrustedHtml::class)
             ->and((string) $fl->inline($asCraftPasses($title)))->toBe('Web for <strong>growing</strong>')
-            ->and((string) $fl->inline('Fish <b>&amp;</b> chips'))->toBe('Fish &lt;b&gt;&amp;amp;&lt;/b&gt; chips')
+            ->and((string) $fl->inline('Fish <b>&amp;</b> chips'))->toBe('Fish &lt;b&gt;&amp;&lt;/b&gt; chips')
             ->and((string) $fl->inline('<script>alert(1)</script>'))->toBe('&lt;script&gt;alert(1)&lt;/script&gt;')
             ->and((string) $fl->inlineIn('<img src=x onerror=alert(1)>', null, null))->toBe('&lt;img src=x onerror=alert(1)&gt;');
+    });
+
+    it('keeps bare <br> line breaks and pre-escaped entities from Twig nl2br while escaping attributes and raw tags', function () {
+        $fl = RenderHarness::make()->engine->helper();
+        $nl2br = "A new way to build<br />\nCraft CMS websites";
+        $entities = "Design &amp; Build<br />\nCraft&#039;s &lt;b&gt;bold&lt;/b&gt;";
+
+        expect((string) $fl->inline($nl2br))->toBe("A new way to build<br>\nCraft CMS websites")
+            ->and((string) $fl->inlineIn($nl2br, null, null))->toBe("A new way to build<br>\nCraft CMS websites")
+            ->and((string) $fl->inline($entities))->toBe("Design &amp; Build<br>\nCraft&#039;s &lt;b&gt;bold&lt;/b&gt;")
+            ->and((string) $fl->inline('A & B'))->toBe('A &amp; B')
+            ->and((string) $fl->inline('<br onload="alert(1)">'))->toBe('&lt;br onload=&quot;alert(1)&quot;&gt;')
+            ->and((string) $fl->inline('<br/onerror=alert(1)>'))->toBe('&lt;br/onerror=alert(1)&gt;');
+
+        $split = \celo4ever\fieldslibrary\render\HeadlineSplit::split((string) $fl->inline($nl2br), 'words');
+        expect($split)->toContain('<br>')
+            ->and($split)->not->toContain('&lt;br');
     });
 });
 
