@@ -9,9 +9,10 @@
  * view remembers it for the node; read-only shows the choice disabled. Every state comes from the view
  * store, which resolves it once for the panel and the preview.
  */
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import BreakpointTabs from './BreakpointTabs.vue';
 import StateChoice from './StateChoice.vue';
+import { filterStateTabsByDepth } from './depth';
 import { breakpointsWithValues } from './model';
 import { moveState } from '../commands';
 import { BASE_TAB, holdsState, tabOf, triggerLabel } from '../store/editState';
@@ -41,9 +42,26 @@ const stateTabs = computed(() =>
   })),
 );
 const activeTab = computed(() => (state.value === null ? BASE_TAB : tabOf(state.value, boot.registry, boot.display)));
+const depthTabs = computed(() => filterStateTabsByDepth(stateTabs.value, view.panelDepth, activeTab.value));
 const stateLabel = computed(() => view.states.find((st) => st.key === view.state)?.label ?? view.state);
 const tabLabel = computed(() => view.stateTabs.find((tab) => tab.key === activeTab.value)?.label ?? stateLabel.value);
-const pointerTarget = computed(() => triggerLabel(view.state, boot.display, boot.nodes[0]?.label ?? null)?.toLowerCase() ?? 'the element');
+const activeTrigger = computed(() => (state.value === null ? null : triggerLabel(view.state, boot.display, boot.nodes[0]?.label ?? null)));
+const pointerTarget = computed(() => activeTrigger.value?.toLowerCase() ?? 'the element');
+/** Shown briefly when selecting another node silently changes the active trigger on the same state tab (e.g. Hover). */
+const switchedNotice = ref<string | null>(null);
+
+watch(
+  () => [editor.selection, activeTab.value, view.state, activeTrigger.value] as const,
+  ([selection, tab, nextState, nextTrigger], [prevSelection, prevTab, prevState, prevTrigger]) => {
+    if (tab === BASE_TAB || tab !== prevTab) {
+      switchedNotice.value = null;
+      return;
+    }
+    if (selection !== prevSelection && nextState !== prevState && nextTrigger !== null && prevTrigger !== null && nextTrigger !== prevTrigger) {
+      switchedNotice.value = `${tabLabel.value} switched to “${nextTrigger}” for this element.`;
+    }
+  },
+);
 /** When the tab's values apply, worded for the states it holds: a tab's open look, a form's focus, error or disabled look, else the pointer over the target. */
 const appliesWhile = computed(() => {
   switch (activeTab.value) {
@@ -110,17 +128,40 @@ function choose(next: string): void {
   if (holdsState(nodeSettings.value, current, boot.registry) && !editor.execute(moveState(target.id, current, next))) {
     return;
   }
+  switchedNotice.value = null;
   view.setState(next);
 }
 </script>
 
 <template>
   <div class="fl-panel-bar">
-    <BreakpointTabs :marked="marked" />
+    <div class="fl-panel-bar__top">
+      <BreakpointTabs :marked="marked" />
+      <div class="fl-panel-depth" role="group" aria-label="Panel detail" data-fl-panel-depth>
+        <button
+          type="button"
+          class="fl-panel-depth__btn"
+          :aria-pressed="view.panelDepth === 'essential'"
+          data-depth="essential"
+          @click="view.setPanelDepth('essential')"
+        >
+          Essential
+        </button>
+        <button
+          type="button"
+          class="fl-panel-depth__btn"
+          :aria-pressed="view.panelDepth === 'advanced'"
+          data-depth="advanced"
+          @click="view.setPanelDepth('advanced')"
+        >
+          Advanced
+        </button>
+      </div>
+    </div>
     <template v-if="view.editContext !== null && node !== null">
       <div class="fl-panel-bar__states" role="group" aria-label="State" data-fl-state-tabs>
         <button
-          v-for="st in stateTabs"
+          v-for="st in depthTabs.visibleTabs"
           :key="st.key"
           type="button"
           class="fl-panel__state"
@@ -130,10 +171,21 @@ function choose(next: string): void {
           :data-state="st.key"
           @click="view.setTab(st.key)"
         >
-          {{ st.label }}
+          {{ st.label }}<span v-if="activeTab === st.key && view.stateChoices.length > 1 && activeTrigger" class="fl-panel__trigger" data-fl-hover-trigger> · {{ activeTrigger }}</span>
+        </button>
+        <button
+          v-if="depthTabs.hiddenTabCount > 0"
+          type="button"
+          class="fl-panel__state fl-panel__state--more"
+          title="Show all states in Advanced mode"
+          data-fl-more-states
+          @click="view.setPanelDepth('advanced')"
+        >
+          +{{ depthTabs.hiddenTabCount }}
         </button>
       </div>
       <StateChoice v-if="state !== null && view.stateChoices.length > 1" :choices="view.stateChoices" :value="state" :disabled="disabled" @choose="choose" />
+      <p v-if="switchedNotice" class="fl-panel-bar__switched" role="status" data-fl-trigger-switched>{{ switchedNotice }}</p>
       <p v-if="state !== null" class="fl-panel-bar__note" data-fl-state-note>
         {{ tabLabel }} values apply {{ appliesWhile }}; the preview shows them.<template v-if="activeTab === 'active'">{{ boot.manifest.editor.tabs === true ? ' Click a tab in the preview to open it.' : ' Click it in the preview to press it.' }}</template>
       </p>
@@ -151,6 +203,63 @@ function choose(next: string): void {
   padding: 0.625rem 0.875rem;
   border-bottom: 1px solid var(--fl-ed-border);
   background: var(--fl-ed-bg);
+}
+
+.fl-panel-bar__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.375rem 0.5rem;
+}
+
+.fl-panel-depth {
+  display: inline-flex;
+  padding: 0.125rem;
+  border: 1px solid var(--fl-ed-border);
+  border-radius: var(--fl-ed-radius-sm);
+  background: var(--fl-ed-bg-muted);
+}
+
+.fl-panel-depth__btn {
+  padding: 0.125rem 0.4375rem;
+  border: 0;
+  border-radius: calc(var(--fl-ed-radius-sm) - 1px);
+  background: none;
+  color: var(--fl-ed-fg-muted);
+  font: inherit;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fl-panel-depth__btn:hover:not([aria-pressed='true']) {
+  color: var(--fl-ed-fg);
+}
+
+.fl-panel-depth__btn[aria-pressed='true'] {
+  background: var(--fl-ed-bg);
+  color: var(--fl-ed-fg);
+  box-shadow: var(--fl-ed-shadow-sm);
+}
+
+.fl-panel__trigger {
+  font-weight: 400;
+  color: var(--fl-ed-fg-muted);
+}
+
+.fl-panel__state--more {
+  flex: 0 0 auto;
+  color: var(--fl-ed-accent-fg);
+}
+
+.fl-panel-bar__switched {
+  margin: 0;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--fl-ed-radius-sm);
+  background: color-mix(in srgb, var(--fl-ed-accent) 10%, var(--fl-ed-bg));
+  color: var(--fl-ed-accent-fg);
+  font-size: 0.6875rem;
 }
 
 .fl-panel-bar__states {

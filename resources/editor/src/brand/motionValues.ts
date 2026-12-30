@@ -9,6 +9,50 @@ import type { BrandModel, MotionChoice, MotionColour, MotionRhythm, MotionValue,
 /** A choice that leaves the site as it was: no stored value. */
 export const AUTO = 'auto';
 
+/** Curated one-click motion personalities (Track 2C-2). */
+export type MotionPersonalityId = 'auto' | 'editorial' | 'minimal' | 'lively' | 'crisp';
+
+export interface MotionPersonality {
+  readonly id: MotionPersonalityId;
+  readonly label: string;
+  readonly summary: string;
+  readonly choices: Readonly<Record<MotionChoice, string>>;
+}
+
+/** Five curated motion personalities tested across light and dark grounds; none hides the native scrollbar. */
+export const MOTION_PERSONALITIES: ReadonlyArray<MotionPersonality> = [
+  {
+    id: 'auto',
+    label: 'Auto',
+    summary: 'No motion system — site behaves as before',
+    choices: { rhythm: 'auto', navHover: 'auto', buttonHover: 'auto', titleEntrance: 'auto', scrollIndicator: 'auto', scrollPace: 'auto', listHover: 'auto', scrollReveal: 'auto', viewTransition: 'auto' },
+  },
+  {
+    id: 'editorial',
+    label: 'Editorial',
+    summary: 'Calm rhythm, underline links, subtle lift and soft rises',
+    choices: { rhythm: 'quiet', navHover: 'underline', buttonHover: 'lift', titleEntrance: 'rise', scrollIndicator: 'hairline', scrollPace: 'smooth', listHover: 'dim', scrollReveal: 'rise', viewTransition: 'fade' },
+  },
+  {
+    id: 'minimal',
+    label: 'Minimal',
+    summary: 'Restrained fades, native scroll and no indicator',
+    choices: { rhythm: 'quiet', navHover: 'opacity', buttonHover: 'lift', titleEntrance: 'fade', scrollIndicator: 'none', scrollPace: 'instant', listHover: 'none', scrollReveal: 'fade', viewTransition: 'fade' },
+  },
+  {
+    id: 'lively',
+    label: 'Dynamic',
+    summary: 'Expressive rhythm, word entrance, arrow nudge and zoom reveals',
+    choices: { rhythm: 'lively', navHover: 'centerline', buttonHover: 'arrow', titleEntrance: 'words', scrollIndicator: 'bar', scrollPace: 'smooth', listHover: 'slide', scrollReveal: 'zoom', viewTransition: 'slide' },
+  },
+  {
+    id: 'crisp',
+    label: 'Precise',
+    summary: 'Fast mechanical timing, high-contrast invert and clip entrances',
+    choices: { rhythm: 'crisp', navHover: 'invert', buttonHover: 'invert', titleEntrance: 'clip', scrollIndicator: 'percent', scrollPace: 'instant', listHover: 'tint', scrollReveal: 'fade', viewTransition: 'instant' },
+  },
+];
+
 /** Each choice's options, in the Motion tab's order (PHP BrandMotionSystem::CHOICES); 'auto' is none of them. */
 export const CHOICES = {
   rhythm: ['soft', 'quiet', 'lively', 'crisp'],
@@ -37,7 +81,7 @@ export const COLOURS: Readonly<Record<MotionColour, string>> = { ink: 'ink-stron
 export const FIXED: Readonly<Record<Exclude<MotionValue, RhythmValue>, number | string>> = {
   lineThickness: 2, centerLineThickness: 1.5, lineOffset: 2, dotSize: 4, dotOffset: 5, blockPadding: '3px 6px',
   invertMs: 160, liftPx: 2, arrowPx: 4, wordOffset: 0.32, riseOffset: 16, fadeOffset: 4, clipOffset: 10, hairlineOpacity: 0.5,
-  railWidth: 3, railHeight: 82, railInset: 10, railRadius: 0, railScrollbar: 1, percentInset: 12, percentSize: 12, percentPadding: '2px 5px',
+  railWidth: 3, railHeight: 82, railInset: 10, railRadius: 0, railScrollbar: 0, percentInset: 12, percentSize: 12, percentPadding: '2px 5px',
   percentOpacity: 0.85, percentFont: 'mono', indicatorLayer: 60, scrubScale: 0.64, scrubOpacity: 0.68, scrubFrom: 4,
   scrubTo: 76, viewOffset: 14, paceSmooth: 0.16, paceInertia: 0.075, linkGlide: 1,
   ...COLOURS,

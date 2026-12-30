@@ -5,7 +5,7 @@ import SwitchField from './SwitchField.vue';
 import TextField from './TextField.vue';
 import SelectMenu from '../../presets/ui/SelectMenu.vue';
 import { groundParts, groundValue } from '../model';
-import { VALUES, motionBase } from '../motionValues';
+import { VALUES, motionBase, motionChoices } from '../motionValues';
 import { alsoUsedBy, blockValues, homeValues, pickOptions, pickSwatch, valueLabel } from '../motionTab';
 import { useBrandStore } from '../store';
 import type { BrandModel, MotionChoice, MotionValue } from '../types';
@@ -104,6 +104,9 @@ function shared(key: MotionValue): string {
 
 <template>
   <div v-if="keys.length > 0" class="fl-motion-fields" :data-motion-fields="choice">
+    <p v-if="choice === 'scrollIndicator' && motionChoices(d).scrollIndicator === 'rail'" class="fl-motion-fields__note" data-motion-rail-note>
+      Side rail displays from 768px up and is hidden on phones. The browser scrollbar stays visible unless you enable the switch below.
+    </p>
     <div class="fl-motion-fields__grid">
       <template v-for="key in keys" :key="key">
         <div v-if="VALUES[key][0] === 'colour'" class="fl-motion-fields__field" :data-motion-value="key">
@@ -201,6 +204,16 @@ function shared(key: MotionValue): string {
   display: grid;
   gap: 0.5rem;
   padding-top: 0.375rem;
+}
+
+.fl-motion-fields__note {
+  margin: 0;
+  padding: 0.375rem 0.5rem;
+  border-radius: var(--fl-ed-radius-sm);
+  background: var(--fl-ed-bg-subtle);
+  color: var(--fl-ed-fg-muted);
+  font-size: 0.6875rem;
+  line-height: 1.4;
 }
 
 .fl-motion-fields__grid {

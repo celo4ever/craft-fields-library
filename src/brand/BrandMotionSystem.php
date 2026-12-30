@@ -67,7 +67,7 @@ final class BrandMotionSystem
         'lineThickness' => 2, 'centerLineThickness' => 1.5, 'lineOffset' => 2, 'dotSize' => 4, 'dotOffset' => 5,
         'blockPadding' => '3px 6px', 'invertMs' => 160, 'liftPx' => 2, 'arrowPx' => 4,
         'wordOffset' => 0.32, 'riseOffset' => 16, 'fadeOffset' => 4, 'clipOffset' => 10,
-        'hairlineOpacity' => 0.5, 'railWidth' => 3, 'railHeight' => 82, 'railInset' => 10, 'railRadius' => 0, 'railScrollbar' => 1,
+        'hairlineOpacity' => 0.5, 'railWidth' => 3, 'railHeight' => 82, 'railInset' => 10, 'railRadius' => 0, 'railScrollbar' => 0,
         'percentInset' => 12, 'percentSize' => 12, 'percentPadding' => '2px 5px', 'percentOpacity' => 0.85, 'percentFont' => 'mono',
         'indicatorLayer' => 60,
         'scrubScale' => 0.64, 'scrubOpacity' => 0.68, 'scrubFrom' => 4, 'scrubTo' => 76,

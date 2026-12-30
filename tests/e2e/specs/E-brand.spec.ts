@@ -223,6 +223,10 @@ test.describe('the Motion tab (read-only)', () => {
     await openBrand(page);
     await page.getByRole('tab', { name: 'Motion' }).click();
     await expect(page.locator('[data-motion-frame]')).toBeVisible();
+    const details = page.locator('[data-fold="motion-details"] .fl-brand-fold__head');
+    if ((await details.getAttribute('aria-expanded')) !== 'true') {
+      await details.click();
+    }
   });
 
   test('a value under Button hover replays the button\'s demo once its burst of changes is over, and only that one', async ({ page }) => {

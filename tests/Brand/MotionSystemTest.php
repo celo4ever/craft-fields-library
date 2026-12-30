@@ -51,7 +51,7 @@ function fl_ms_cases(): array
     }
     $cases[] = ['name' => 'every choice auto', 'motionSystem' => [], 'motionValues' => []];
     $cases[] = ['name' => 'every choice auto, the link glide off', 'motionSystem' => [], 'motionValues' => ['linkGlide' => 0]];
-    $cases[] = ['name' => 'the side rail beside the browser\'s scrollbar', 'motionSystem' => ['scrollIndicator' => 'rail'], 'motionValues' => ['railScrollbar' => 0]];
+    $cases[] = ['name' => 'the side rail hiding the browser\'s scrollbar', 'motionSystem' => ['scrollIndicator' => 'rail'], 'motionValues' => ['railScrollbar' => 1]];
     $cases[] = ['name' => 'a rhythm with every behaviour', 'motionSystem' => ['rhythm' => 'lively', 'navHover' => 'dot', 'titleEntrance' => 'chars', 'scrollIndicator' => 'bar', 'scrollPace' => 'inertia', 'listHover' => 'dim', 'scrollReveal' => 'zoom', 'viewTransition' => 'curtain'], 'motionValues' => []];
     $cases[] = ['name' => 'links and buttons both roll', 'motionSystem' => ['navHover' => 'roll', 'buttonHover' => 'roll'], 'motionValues' => []];
     $cases[] = ['name' => 'a button lift and an arrow nudge set', 'motionSystem' => ['buttonHover' => 'lift'], 'motionValues' => ['liftPx' => 3, 'arrowPx' => 6]];
@@ -272,11 +272,11 @@ it('hides the browser\'s scrollbar where the side rail stands in for it, and onl
     $model = BrandModel::defaults();
     $with = static fn (string $indicator, array $values = []): string => BrandMotionSystem::css(array_merge($model, ['motionSystem' => ['scrollIndicator' => $indicator], 'motionValues' => $values]), [], []);
 
-    expect($with('rail'))->toContain(BrandMotionSystem::RAIL_SCROLLBAR)
+    expect($with('rail'))->not->toContain('scrollbar-width')->not->toContain('pointer-events: auto')
+        ->and($with('rail', ['railScrollbar' => 1]))->toContain(BrandMotionSystem::RAIL_SCROLLBAR)
         ->and(BrandMotionSystem::RAIL_SCROLLBAR)->toContain(':root:has(.fl-sys-progress) { scrollbar-width: none; }')
         ->toContain('inset-inline: min(0px, (var(--fl-sys-rail-width) - 24px) / 2)')
-        ->toStartWith('@media (width >= 48rem) {')
-        ->and($with('rail', ['railScrollbar' => 0]))->not->toContain('scrollbar-width')->not->toContain('pointer-events: auto');
+        ->toStartWith('@media (width >= 48rem) {');
     foreach (['hairline', 'bar', 'percent'] as $indicator) {
         expect($with($indicator), $indicator)->not->toContain('scrollbar-width');
     }
@@ -347,8 +347,8 @@ it('takes a switch as 0 or 1 alone, and writes it to its variable as a bare numb
         expect(BrandMotionSystem::validShape('railScrollbar', $bad), var_export($bad, true))->toBeFalse();
     }
     expect(BrandMotionSystem::readValues(['railScrollbar' => true]))->toBe([])
-        ->and(BrandMotionSystem::declarations(BrandModel::defaults(), []))->toMatchArray(['--fl-sys-rail-scrollbar' => '1'])
-        ->and(BrandMotionSystem::declarations(array_merge(BrandModel::defaults(), ['motionValues' => ['railScrollbar' => 0]]), []))->toMatchArray(['--fl-sys-rail-scrollbar' => '0']);
+        ->and(BrandMotionSystem::declarations(BrandModel::defaults(), []))->toMatchArray(['--fl-sys-rail-scrollbar' => '0'])
+        ->and(BrandMotionSystem::declarations(array_merge(BrandModel::defaults(), ['motionValues' => ['railScrollbar' => 1]]), []))->toMatchArray(['--fl-sys-rail-scrollbar' => '1']);
 });
 
 it('writes the link glide on the root for the runtime, on unless turned off', function () {

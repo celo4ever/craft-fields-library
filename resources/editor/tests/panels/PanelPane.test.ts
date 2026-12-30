@@ -45,8 +45,9 @@ async function mountPanel(component: string, handle: string, nodeId: string | nu
  * @post The panel of preset is mounted with nodeId selected and the sections open expanded, over the boot
  *       data with overrides; returns the stores and the wrapper.
  */
-async function mountPresetPanel(preset: ShippedPreset, nodeId: string | null = null, canEdit = true, open: ReadonlyArray<string> = [], overrides: Partial<Bootstrap> = {}) {
+async function mountPresetPanel(preset: ShippedPreset, nodeId: string | null = null, canEdit = true, open: ReadonlyArray<string> = [], overrides: Partial<Bootstrap> = {}, depth: 'essential' | 'advanced' = 'advanced') {
   const stores = setupStores(preset, fakeServer(), { canEdit, ...overrides });
+  stores.view.setPanelDepth(depth);
   for (const name of ['button-style', 'link-style', 'testimonials-card']) {
     stores.boot.setPresets(name, shippedPresets.filter((preset) => preset.component === name));
   }
@@ -108,6 +109,7 @@ function rowGroups(): string[] {
 }
 
 beforeEach(() => {
+  localStorage.clear();
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
 });
 
@@ -1013,5 +1015,66 @@ describe('PanelPane: the search box (roadmap #245)', () => {
     await search('text color');
     expect(rowLabels()).toEqual(['Text color']);
     expect(row('textColor').props('disabled')).toBe(true);
+  });
+});
+
+describe('PanelPane: Essential vs Advanced mode and explicit Hover trigger (Track 2C-2)', () => {
+  it('defaults to essential mode, hides advanced sections behind a clickable badge, and persists toggling to localStorage', async () => {
+    const preset = withStyle(shipped('hero', 'split'), 'content', { opacity: '50' });
+    const stores = setupStores(preset, fakeServer(), { canEdit: true });
+    stores.editor.select('content');
+    wrapper = mount(PanelPane, { global: { plugins: [getActivePinia()!] }, attachTo: document.body });
+    await nextTick();
+
+    expect(stores.view.panelDepth).toBe('essential');
+    expect(section('layout').exists()).toBe(true);
+    expect(section('effects').exists()).toBe(false);
+    expect(section('visibility').exists()).toBe(false);
+    expect(section('advanced').exists()).toBe(false);
+
+    const badge = wrapper.find('[data-fl-advanced-badge]');
+    expect(badge.exists()).toBe(true);
+    expect(badge.text()).toContain('advanced setting');
+
+    await badge.trigger('click');
+    await nextTick();
+
+    expect(stores.view.panelDepth).toBe('advanced');
+    expect(localStorage.getItem('fl-editor-panel-depth')).toBe('advanced');
+    expect(section('effects').exists()).toBe(true);
+    expect(section('advanced').exists()).toBe(true);
+    expect(wrapper.find('[data-fl-advanced-badge]').exists()).toBe(false);
+  });
+
+  it('still surfaces advanced properties when searching in essential mode', async () => {
+    await mountPresetPanel(shipped('hero', 'split'), 'content', true, [], {}, 'essential');
+    const input = wrapper!.find('[data-fl-panel-search] input');
+    await input.setValue('will change');
+    await nextTick();
+
+    expect(wrapper!.findAllComponents(GroupRow).map((item) => item.props('row').label)).toEqual(['Will change']);
+  });
+
+  it('shows the active Hover trigger explicitly and notices automatic trigger switches between nodes', async () => {
+    const preset = shipped('cta', 'text-center');
+    const { editor, view } = await mountPresetPanel(preset, 'heading.title', true, [], {}, 'essential');
+    await wrapper!.find('[data-fl-state-tabs] [data-state="hover"]').trigger('click');
+    await nextTick();
+
+    expect(wrapper!.find('[data-fl-hover-trigger]').text()).toContain('This element');
+    expect(wrapper!.find('[data-fl-trigger-switched]').exists()).toBe(false);
+
+    // Switch heading.title to groupHover, then select another node whose hover stays on 'hover'.
+    view.setState('groupHover');
+    await nextTick();
+    expect(wrapper!.find('[data-fl-hover-trigger]').text()).toContain('The component');
+
+    const altNode = 'heading.description';
+    expect(preset.settings.nodes[altNode]).toBeDefined();
+    editor.select(altNode);
+    await nextTick();
+    expect(view.state).toBe('hover');
+    expect(wrapper!.find('[data-fl-trigger-switched]').exists()).toBe(true);
+    expect(wrapper!.find('[data-fl-trigger-switched]').text()).toContain('This element');
   });
 });

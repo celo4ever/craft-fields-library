@@ -99,6 +99,7 @@ test('the component hover: The component, a colour on the forced root, saved and
   original = await ctaPreset(page, 'text-center');
   await page.goto(`/admin/fields-library/presets/cta/${original.uid}`);
   await ready(page);
+  await page.locator('[data-fl-panel-depth] [data-depth="advanced"]').click();
   const rootId = (await page.locator('#fl-ed-tree [role="treeitem"]').first().getAttribute('data-node-id'))!;
 
   // The root has no choice: its own hover already is the component's.

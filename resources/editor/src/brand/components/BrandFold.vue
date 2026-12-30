@@ -7,10 +7,10 @@
 import { ref, useId, watch } from 'vue';
 import Icon from '../../widgets/Icon.vue';
 
-const props = withDefaults(defineProps<{ name: string; title: string; summary?: string; errors?: number }>(), { summary: '', errors: 0 });
+const props = withDefaults(defineProps<{ name: string; title: string; summary?: string; errors?: number; defaultOpen?: boolean }>(), { summary: '', errors: 0, defaultOpen: false });
 
 const id = `fl-brand-fold-${useId()}`;
-const open = ref(false);
+const open = ref(props.defaultOpen);
 
 watch(
   () => props.errors,

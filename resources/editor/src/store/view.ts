@@ -26,6 +26,24 @@ export type CanvasTone = 'light' | 'dark';
 /** What the settings panel shows: the element's design, or its review on the import line (an imported preset). */
 export type PanelMode = 'design' | 'review';
 
+/** Inspector density: Essential hides advanced sections and specialised states; Advanced shows the full P15 surface. */
+export type PanelDepth = 'essential' | 'advanced';
+
+/** localStorage key persisting the editor's panel depth preference. */
+export const PANEL_DEPTH_KEY = 'fl-editor-panel-depth';
+
+/**
+ * @pre none.
+ * @post Returns the persisted panel depth, defaulting to 'essential' when unset or storage is unavailable.
+ */
+function readPanelDepth(): PanelDepth {
+  try {
+    return globalThis.localStorage?.getItem(PANEL_DEPTH_KEY) === 'advanced' ? 'advanced' : 'essential';
+  } catch {
+    return 'essential';
+  }
+}
+
 /** The two side panes; the preview pane is always shown. */
 export type PaneId = 'tree' | 'panel';
 
@@ -99,6 +117,8 @@ export const useViewStore = defineStore('fl-view', () => {
   const notice = ref<string | null>(null);
   /** What the panel shows: the selected element's design (Base, its states), or its review on the import line. */
   const panelMode = ref<PanelMode>('design');
+  /** Inspector density, persisted across sessions (defaults to Essential). */
+  const panelDepth = ref<PanelDepth>(readPanelDepth());
 
   // The registry's display holds every breakpoint's widths (Registry::readDisplay() refuses one without
   // them), so a breakpoint without widths cannot be previewed and is no tab.
@@ -194,6 +214,19 @@ export const useViewStore = defineStore('fl-view', () => {
    */
   function setPanelMode(mode: PanelMode): void {
     panelMode.value = mode;
+  }
+
+  /**
+   * @pre none.
+   * @post Sets the inspector depth ('essential' or 'advanced') and persists it in localStorage when available.
+   */
+  function setPanelDepth(depth: PanelDepth): void {
+    panelDepth.value = depth;
+    try {
+      globalThis.localStorage?.setItem(PANEL_DEPTH_KEY, depth);
+    } catch {
+      // Storage may be unavailable in restricted contexts.
+    }
   }
 
   /**
@@ -376,6 +409,7 @@ export const useViewStore = defineStore('fl-view', () => {
   return {
     breakpoint,
     panelMode,
+    panelDepth,
     state,
     zoom,
     repeat,
@@ -409,6 +443,7 @@ export const useViewStore = defineStore('fl-view', () => {
     expanded,
     setBreakpoint,
     setPanelMode,
+    setPanelDepth,
     setTab,
     setState,
     setZoom,

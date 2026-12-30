@@ -6,7 +6,8 @@
  */
 import { GROUND_INKS, activeGroups, groundCss, groundParts, groupColors, groupOf } from './model';
 import { optionValues } from './motionSystem';
-import { AUTO, CHOICES, RHYTHMS, VALUES, motionChoices, motionValues, viewTransitionInForce } from './motionValues';
+import { AUTO, CHOICES, MOTION_PERSONALITIES, RHYTHMS, VALUES, motionChoices, motionValues, viewTransitionInForce, type MotionPersonality, type MotionPersonalityId } from './motionValues';
+export { MOTION_PERSONALITIES, type MotionPersonality, type MotionPersonalityId };
 import type { BrandModel, MotionChoice, MotionColour, MotionValue } from './types';
 
 /** A part of the mock the camera aims at (the prototype's focus zones). */
@@ -31,6 +32,19 @@ export interface ChoiceGroup {
   readonly label: string;
   readonly zone: Zone;
   readonly options: Readonly<Record<string, string>>;
+}
+
+/**
+ * @pre none.
+ * @post Returns the curated personality matching model's choices when no rhythm value is overridden, else 'custom'.
+ */
+export function activePersonality(model: BrandModel): MotionPersonalityId | 'custom' {
+  if (rhythmEdited(model)) {
+    return 'custom';
+  }
+  const current = motionChoices(model);
+  const match = MOTION_PERSONALITIES.find((p) => (Object.keys(p.choices) as MotionChoice[]).every((k) => current[k] === p.choices[k]));
+  return match?.id ?? 'custom';
 }
 
 /** The nine groups (§11): the prototype's eight in its order, the Button hover after the links'. */

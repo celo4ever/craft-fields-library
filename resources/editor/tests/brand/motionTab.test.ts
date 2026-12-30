@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { DEMO_HOVER, FALLBACK_LINKS, PAGE_TRANSITION, actionsHtml, demoCss, headlineHtml, indicatorHtml, linksHtml, mockBody, mockDocument, pageCss, paletteCss, sampleTexts, systemCss } from '../../src/brand/motionMock';
 import { motionSystemCss } from '../../src/brand/motionSystem';
 import { AUTO, CHOICES, COLOURS, RHYTHMS, VALUES } from '../../src/brand/motionValues';
-import { CHOICE_GROUPS, CURVE_PRESETS, RHYTHM_VALUES, SHARED_VALUES, VALUE_LABELS, ZONE_NAMES, alsoUsedBy, blockValues, formula, homeValues, optionBlock, pickOptions, pickSwatch, readout, rhythmEdited, sameCurve, valueLabel } from '../../src/brand/motionTab';
+import { CHOICE_GROUPS, CURVE_PRESETS, MOTION_PERSONALITIES, RHYTHM_VALUES, SHARED_VALUES, VALUE_LABELS, ZONE_NAMES, activePersonality, alsoUsedBy, blockValues, formula, homeValues, optionBlock, pickOptions, pickSwatch, readout, rhythmEdited, sameCurve, valueLabel } from '../../src/brand/motionTab';
 import { splitHeadline } from '../../src/brand/split';
 import type { BrandModel } from '../../src/brand/types';
 
@@ -184,13 +184,27 @@ describe('the mock', () => {
   });
 
   it('draws the side rail as the site does at a desktop\'s width, since the stage is narrower than 48rem', () => {
-    const css = motionSystemCss(model({ scrollIndicator: 'rail', navHover: 'opacity' }));
+    const css = motionSystemCss(model({ scrollIndicator: 'rail', navHover: 'opacity' }, { railScrollbar: 1 }));
     expect(css, 'the site hides the rail on a phone').toContain('@media (width < 48rem) { .fl-sys-progress { display: none; } }');
     expect(css).toContain('@media (width >= 48rem) {');
     const demo = demoCss(css);
     expect(demo).toContain('@media not all { .fl-sys-progress { display: none; } }');
     expect(demo).not.toMatch(/48rem/);
     expect(demo.replaceAll('@media not all', '@media (width < 48rem)').replaceAll(`:is(:hover, [${DEMO_HOVER}])`, ':hover').replace('@media all {\n  :root:has(.fl-sys-progress)', '@media (width >= 48rem) {\n  :root:has(.fl-sys-progress)').replaceAll('@media all', '@media (hover: hover)'), 'nothing else changes').toBe(css);
+  });
+
+  it('defines five curated personalities using valid choices and never hiding the native scrollbar', () => {
+    expect(MOTION_PERSONALITIES.map((p) => p.id)).toEqual(['auto', 'editorial', 'minimal', 'lively', 'crisp']);
+    for (const p of MOTION_PERSONALITIES) {
+      for (const [choice, option] of Object.entries(p.choices)) {
+        expect([AUTO, ...CHOICES[choice as keyof typeof CHOICES]]).toContain(option);
+      }
+      const m = model(p.choices);
+      expect(activePersonality(m)).toBe(p.id);
+      expect(motionSystemCss(m)).not.toContain('scrollbar-width: none');
+    }
+    expect(activePersonality(model({ rhythm: 'quiet', navHover: 'dot' }))).toBe('custom');
+    expect(activePersonality(model(MOTION_PERSONALITIES[1]!.choices, { navMs: 250 }))).toBe('custom');
   });
 
   it('draws with the five colours the system draws with, and crossfades views as the site does on Auto', () => {
