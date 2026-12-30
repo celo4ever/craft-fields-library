@@ -29,27 +29,98 @@ final class ManifestExporter
     }
 
     // Pre:  every manifest of $library loads
-    // Post: returns {version, registryHash, components: handle => manifest JSON value} with the components
-    //       in library order and each manifest's keys in manifest order (map order is meaningful: props,
-    //       toggles and options render in it)
+    // Post: returns {version, registryHash, groupSets, components: handle => manifest JSON value} with the components
+    //       in library order, each manifest's keys in manifest order, and per-node allowedGroups deduplicated into
+    //       groupSets (each node holds allowedGroupsSet pointing into groupSets)
     public static function export(ComponentLibrary $library): array
     {
+        $sets = [];
+        $setIndex = [];
+        $compact = static function (array &$nodes) use (&$compact, &$sets, &$setIndex): void {
+            foreach ($nodes as &$node) {
+                $groups = $node['allowedGroups'] ?? null;
+                if (is_array($groups)) {
+                    $key = json_encode($groups, ApiEnvelope::JSON_FLAGS | JSON_THROW_ON_ERROR);
+                    if (!isset($setIndex[$key])) {
+                        $setIndex[$key] = count($sets);
+                        $sets[] = $groups;
+                    }
+                    unset($node['allowedGroups']);
+                    $node['allowedGroupsSet'] = $setIndex[$key];
+                }
+                if (isset($node['children']) && is_array($node['children']) && $node['children'] !== []) {
+                    $compact($node['children']);
+                }
+            }
+        };
+
         $components = new \stdClass();
         foreach ($library->handles() as $handle) {
             $definition = $library->get($handle);
             if ($definition !== null) {
-                $components->{$handle} = $definition->toJsonValue();
+                $value = $definition->toJsonValue();
+                $variants = $value->variants;
+                foreach ($variants as &$variant) {
+                    if (isset($variant['nodes']) && is_array($variant['nodes'])) {
+                        $compact($variant['nodes']);
+                    }
+                }
+                unset($variant);
+                $value->variants = $variants;
+                $components->{$handle} = $value;
             }
         }
 
-        return ['version' => self::VERSION, 'registryHash' => $library->registry()->hash(), 'components' => $components];
+        return ['version' => self::VERSION, 'registryHash' => $library->registry()->hash(), 'groupSets' => $sets, 'components' => $components];
+    }
+
+    // Pre:  $data is a decoded schemas/manifests.json array (with optional groupSets table)
+    // Post: returns $data with every node's allowedGroupsSet expanded back to allowedGroups (lossless round-trip)
+    public static function hydrate(array $data): array
+    {
+        $sets = $data['groupSets'] ?? null;
+        if (!is_array($sets)) {
+            return $data;
+        }
+        $expand = static function (array &$nodes) use (&$expand, $sets): void {
+            foreach ($nodes as &$node) {
+                if (array_key_exists('allowedGroupsSet', $node)) {
+                    $index = $node['allowedGroupsSet'];
+                    unset($node['allowedGroupsSet']);
+                    $rebuilt = [];
+                    foreach ($node as $key => $val) {
+                        if ($key === 'children') {
+                            $rebuilt['allowedGroups'] = $sets[$index] ?? [];
+                        }
+                        $rebuilt[$key] = $val;
+                    }
+                    if (!array_key_exists('allowedGroups', $rebuilt)) {
+                        $rebuilt['allowedGroups'] = $sets[$index] ?? [];
+                    }
+                    $node = $rebuilt;
+                }
+                if (isset($node['children']) && is_array($node['children']) && $node['children'] !== []) {
+                    $expand($node['children']);
+                }
+            }
+        };
+        foreach ($data['components'] as &$component) {
+            foreach ($component['variants'] as &$variant) {
+                if (isset($variant['nodes']) && is_array($variant['nodes'])) {
+                    $expand($variant['nodes']);
+                }
+            }
+        }
+        unset($data['groupSets']);
+
+        return $data;
     }
 
     // Pre:  as export()
-    // Post: returns export() as pretty-printed JSON (ApiEnvelope::JSON_FLAGS) followed by "\n": the exact
+    // Post: returns export() as compact canonical JSON (ApiEnvelope::JSON_FLAGS) followed by "\n": the exact
     //       contents of schemas/manifests.json
     public static function json(ComponentLibrary $library): string
     {
-        return json_encode(self::export($library), ApiEnvelope::JSON_FLAGS | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR) . "\n";
+        return json_encode(self::export($library), ApiEnvelope::JSON_FLAGS | JSON_THROW_ON_ERROR) . "\n";
     }
 }

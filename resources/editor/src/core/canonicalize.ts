@@ -120,8 +120,12 @@ function canonicalStyle(style: unknown, registry: Registry): Record<string, Styl
  *       in canonical key order and only uids (P10); bg with both slots, '' read as null; tag only when it
  *       differs from manifestTag (P12).
  */
+const KNOWN_NODE_KEYS = new Set(['style', 'extra', 'ref', 'stateRefs', 'bg', 'tag']);
+const KNOWN_BG_SLOTS = new Set(['image', 'hover']);
+const KNOWN_SECTIONS = new Set(['nodes', 'toggles', 'options', 'refs', 'samples']);
+
 function canonicalNode(raw: Raw, registry: Registry, manifestTag: string | null): NodeSettings {
-  const node: { style?: Record<string, StyleValue>; extra?: string; ref?: string; stateRefs?: Record<string, string>; bg?: BgSlots; tag?: string } = {};
+  const node: Record<string, unknown> = {};
   const style = canonicalStyle(raw.style, registry);
   if (Object.keys(style).length > 0) {
     node.style = style;
@@ -141,15 +145,25 @@ function canonicalNode(raw: Raw, registry: Registry, manifestTag: string | null)
   }
   if (isMap(raw.bg)) {
     const slot = (value: unknown): string | null => (typeof value === 'string' && value !== '' ? value : null);
-    const bg: BgSlots = { image: slot(raw.bg.image), hover: slot(raw.bg.hover) };
-    if (bg.image !== null || bg.hover !== null) {
+    const bg: Record<string, unknown> = { image: slot(raw.bg.image), hover: slot(raw.bg.hover) };
+    for (const [key, value] of mapEntries(raw.bg)) {
+      if (!KNOWN_BG_SLOTS.has(key)) {
+        bg[key] = value;
+      }
+    }
+    if (Object.values(bg).some((v) => v !== null)) {
       node.bg = bg;
     }
   }
   if (typeof raw.tag === 'string' && raw.tag !== '' && raw.tag !== manifestTag) {
     node.tag = raw.tag;
   }
-  return node;
+  for (const [key, value] of mapEntries(raw)) {
+    if (!KNOWN_NODE_KEYS.has(key)) {
+      node[key] = value;
+    }
+  }
+  return node as NodeSettings;
 }
 
 /**
@@ -218,13 +232,19 @@ export function canonicalize(settings: unknown, ctx: CanonicalContext): Settings
     }
   }
 
-  return {
+  const out: Record<string, unknown> = {
     nodes: Object.fromEntries(ordered(nodes, nodeIds(manifest, variant))),
     toggles: withDefaults(toggleDefaults(manifest), input.toggles, isBoolean),
     options: withDefaults(optionDefaults(manifest), input.options, isString),
     refs: uidMap(input.refs, Object.keys(manifest.refs)),
     samples: uidMap(input.samples, Object.keys(manifest.samples)),
   };
+  for (const [key, value] of mapEntries(input)) {
+    if (!KNOWN_SECTIONS.has(key)) {
+      out[key] = value;
+    }
+  }
+  return out as unknown as Settings;
 }
 
 /**

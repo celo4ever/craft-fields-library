@@ -29,7 +29,12 @@
 /bin/upgrade-replay export-ignore
 /bin/upgrade-replay-media-ring.php export-ignore
 /phpunit.xml export-ignore
+/resources/editor/src/ export-ignore
+/docs/specs/ export-ignore
+/docs/figma/*.md export-ignore
+/docs/figma/figma-skills/ export-ignore
 /schemas/manifests.json export-ignore
+/schemas/controls-display.json export-ignore
 /scripts/ export-ignore
 /vitest.config.ts export-ignore
 

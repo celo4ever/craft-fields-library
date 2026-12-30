@@ -4,7 +4,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LOOK, RING_CONTRAST, TOLERANCE, compare, compareLooks, compareRing, deltaE2000, focusablesIn, keyboardFocus, nodesById, notLoadedMessage, parseColor, parseShadows, rangeProblems, rangeWidths, ringContrast, settleIn, targetsOf, unloadedIn, unloadedMessage, widthsOf } from '../../resources/figma/fidelity.js';
+import { LOOK, RING_CONTRAST, TOLERANCE, colourCheck, compare, compareLooks, compareRing, deltaE2000, focusablesIn, keyboardFocus, measureIn, nodesById, notLoadedMessage, parseColor, parseShadows, rangeProblems, rangeWidths, ringContrast, settleIn, targetsOf, unloadedIn, unloadedMessage, widthsOf } from '../../resources/figma/fidelity.js';
 
 // The real plans read here are the design kits' fixtures, which only the makers' private repository holds, cloned at
 // docs/internal/ (tests/Figma/support.php, FL_FG_PRIVATE); their tests are skipped where it is not.
@@ -234,6 +234,23 @@ describe('a computed colour (parseColor)', () => {
     expect(parseColor('display-p3(1 0 0)')).toBeNull();
     const red = parseColor('oklch(62.8% 0.2577 29.23)');
     expect([red.r, red.g, red.b].map(Math.round)).toEqual([255, 0, 0]);
+    const grayNone = parseColor('oklch(0.5 0 none)');
+    expect(Number.isFinite(grayNone.r) && Number.isFinite(grayNone.g) && Number.isFinite(grayNone.b)).toBe(true);
+    expect(parseColor('#f0a')).toEqual({ r: 255, g: 0, b: 170, a: 1 });
+    expect(parseColor('hsl(120 100% 50%)')).toEqual({ r: 0, g: 255, b: 0, a: 1 });
+    expect(parseColor('lab(50 20 -10)')).not.toBeNull();
+    expect(parseColor('lch(50 30 120)')).not.toBeNull();
+    expect(parseColor('color(display-p3 1 0 0)')).not.toBeNull();
+  });
+
+  it('composites colourCheck over the given backdrop instead of assuming white', () => {
+    const onDark = colourCheck('colour', '#ffffff', 0.5, 'rgba(0, 0, 0, 0.5)', 1, { r: 0, g: 0, b: 0 });
+    expect(onDark.ok).toBe(false);
+    expect(onDark.deltaE).toBeGreaterThan(20);
+  });
+
+  it('returns an empty map from measureIn when the root selector matches nothing', () => {
+    expect(measureIn({ root: '#missing', switched: {} }, { querySelector: () => null })).toEqual({});
   });
 });
 
@@ -375,6 +392,9 @@ describe('the comparison of looks (compareLooks)', () => {
     expect(parseShadows('none')).toEqual([]);
     expect(parseShadows('rgba(0, 0, 0, 0.1) 0px -4px 20px 0px, oklch(0.9 0 0) 0px 0.5px 0px 0px inset').map(({ inset, x, y, blur, spread }) => [inset, x, y, blur, spread])).toEqual([[false, 0, -4, 20, 0], [true, 0, 0.5, 0, 0]]);
     expect(parseShadows('rgba(0, 0, 0, 0.1) 0px -4px 20px 0px')[0].color).toEqual({ r: 0, g: 0, b: 0, a: 0.1 });
+    const nested = parseShadows('color-mix(in oklch, rgb(0, 0, 0) 50%, transparent) 0px 2px 4px 0px');
+    expect(nested[0].css).toBe('color-mix(in oklch, rgb(0, 0, 0) 50%, transparent)');
+    expect([nested[0].x, nested[0].y, nested[0].blur, nested[0].spread]).toEqual([0, 2, 4, 0]);
   });
 
   itKit('reads at rest the open tab\'s trigger in its active colours, and a card\'s hover layer as hidden, from real plans', () => {

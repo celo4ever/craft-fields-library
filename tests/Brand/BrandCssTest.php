@@ -197,7 +197,7 @@ describe('the plain brand CSS', function () {
             ->and($root)->toContain(".fl-motion-rise {\n  @media (prefers-reduced-motion: no-preference) {")
             ->and($build)->toContain('@utility fl-text-h1 {')
             // Removing the utilities' block from the build, and taking each motion's utility as a plain class, leaves the plain CSS.
-            ->and(str_replace('@utility fl-motion-', '.fl-motion-', (string) preg_replace('/\n\/\* brand text styles: [^\n]*\*\/\n.*?@source inline\([^\n]*\);\n/s', '', $build)))->toBe($root);
+            ->and(str_replace('@utility fl-motion-', '.fl-motion-', (string) preg_replace('/\n\/\* brand text styles: [^\n]*\*\/\n.*?(?=\n\/\* brand text marks:)/s', '', $build)))->toBe($root);
     });
 
     it('leaves the utilities of the text styles a Figma file brought out and keeps their variables', function () {

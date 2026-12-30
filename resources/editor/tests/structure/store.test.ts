@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { setMeta } from '../../src/commands/factories';
 import { useStructureStore } from '../../src/structure/store';
 import { shipped } from '../core/support';
@@ -177,5 +177,35 @@ describe('the structure store', () => {
     expect(structure.blockedBy).toBe('unsaved');
     expect(await structure.apply()).toEqual({ kind: 'blocked', reason: 'unsaved' });
     expect(server.requests).toEqual([]);
+  });
+
+  it('coalesces consecutive rename edits within 400 ms and splits after undo or a pause', () => {
+    const now = vi.spyOn(Date, 'now');
+    try {
+      now.mockReturnValue(1000);
+      setupStores(preset, fakeServer(), { structure: structureBoot() });
+      const structure = useStructureStore();
+      structure.select('planName');
+      structure.rename('P');
+      now.mockReturnValue(1100);
+      structure.rename('Pl');
+      now.mockReturnValue(1200);
+      structure.rename('Plan');
+
+      now.mockReturnValue(1700);
+      structure.rename('Plan A');
+
+      expect(structure.undo()).toBe(true);
+      expect(structure.undo()).toBe(true);
+      expect(structure.canUndo).toBe(false);
+
+      now.mockReturnValue(1750);
+      structure.rename('Plan B');
+      expect(structure.canUndo).toBe(true);
+      expect(structure.undo()).toBe(true);
+      expect(structure.canUndo).toBe(false);
+    } finally {
+      now.mockRestore();
+    }
   });
 });

@@ -494,10 +494,26 @@ final class Registry
 
     // Pre:  none
     // Post: returns the pretty-printed canonical JSON of the §2 object (with 'display' when the registry
-    //       carries one) followed by "\n" — the exact contents of schemas/controls.json
+    //       carries one) followed by "\n"
     public function toJson(): string
     {
         return self::canonicalJson($this->jsonShape(true, true), true) . "\n";
+    }
+
+    // Pre:  none
+    // Post: returns the compact canonical JSON of the §2 object without 'display' followed by "\n" —
+    //       the exact contents of schemas/controls.json
+    public function toCoreJson(): string
+    {
+        return self::canonicalJson($this->jsonShape(true, false), false) . "\n";
+    }
+
+    // Pre:  none
+    // Post: returns the compact canonical JSON of 'display' followed by "\n" —
+    //       the exact contents of schemas/controls-display.json
+    public function toDisplayJson(): string
+    {
+        return self::canonicalJson($this->display ?? [], false) . "\n";
     }
 
     // Pre:  none

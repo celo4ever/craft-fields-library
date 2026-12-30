@@ -31,6 +31,9 @@ interface Snapshot {
 /** How many changes the history keeps. */
 export const HISTORY_LIMIT = 100;
 
+/** Window (ms) in which consecutive edits with the same coalesce key merge into one undo step. */
+const COALESCE_MS = 400;
+
 /**
  * Structure mode's state (docs/specs/STRUCTURE-MODE.md §4.6): the applied document and its hash from the boot, the draft
  * with its own undo and redo, the selected element, the mode, and Apply. Look edits wait while the draft differs from
@@ -49,6 +52,8 @@ export const useStructureStore = defineStore('fl-structure', () => {
   const applying = ref(false);
   const past = shallowRef<ReadonlyArray<Snapshot>>([]);
   const future = shallowRef<ReadonlyArray<Snapshot>>([]);
+  let lastCoalesceKey: string | null = null;
+  let lastCoalesceAt = 0;
 
   const available = computed(() => start !== null);
   const dirty = computed(() => draft.value !== null && JSON.stringify(draft.value) !== JSON.stringify(applied.value));
@@ -82,11 +87,17 @@ export const useStructureStore = defineStore('fl-structure', () => {
    * @post Takes edit as the draft, the element it names selected, the step before it in the history (the redo steps
    *       dropped, at most HISTORY_LIMIT kept), and returns true; returns false and changes nothing for a refused one.
    */
-  function run(edit: StructureEdit | null): boolean {
+  function run(edit: StructureEdit | null, coalesceKey?: string): boolean {
     if (edit === null || draft.value === null) {
       return false;
     }
-    past.value = [...past.value, { document: draft.value, select: selected.value }].slice(-HISTORY_LIMIT);
+    const now = Date.now();
+    const coalesce = coalesceKey !== undefined && coalesceKey === lastCoalesceKey && now - lastCoalesceAt <= COALESCE_MS && past.value.length > 0;
+    if (!coalesce) {
+      past.value = [...past.value, { document: draft.value, select: selected.value }].slice(-HISTORY_LIMIT);
+    }
+    lastCoalesceKey = coalesceKey ?? null;
+    lastCoalesceAt = now;
     future.value = [];
     draft.value = edit.document;
     selected.value = edit.select;
@@ -97,8 +108,8 @@ export const useStructureStore = defineStore('fl-structure', () => {
    * @pre none.
    * @post Applies change to the draft and the selection, as run() does; false without a draft.
    */
-  function onDraft(change: (document: StructureDocument, id: string | null) => StructureEdit | null): boolean {
-    return draft.value !== null && run(change(draft.value, selected.value));
+  function onDraft(change: (document: StructureDocument, id: string | null) => StructureEdit | null, coalesceKey?: string): boolean {
+    return draft.value !== null && run(change(draft.value, selected.value), coalesceKey);
   }
 
   const rules = () => start!;
@@ -131,11 +142,11 @@ export const useStructureStore = defineStore('fl-structure', () => {
     /** @pre none. @post Removes the selected element; false when refused. */
     remove: () => onDraft((doc, id) => (id === null ? null : removeElement(doc, id))),
     /** @pre none. @post Names the selected element label (a new one takes its id too); false when refused. */
-    rename: (label: string) => onDraft((doc, id) => (id === null ? null : setLabel(doc, id, label, appliedIds.value, rules()))),
+    rename: (label: string) => onDraft((doc, id) => (id === null ? null : setLabel(doc, id, label, appliedIds.value, rules())), selected.value === null ? undefined : `rename:${selected.value}`),
     /** @pre none. @post Sets the selected element's tag; false when its kind does not take it. */
     retag: (tag: string) => onDraft((doc, id) => (id === null ? null : setTag(doc, id, tag, rules()))),
     /** @pre none. @post Sets the selected list's preview count; false outside the limits. */
-    preview: (items: number) => onDraft((doc, id) => (id === null ? null : setPreview(doc, id, items, rules()))),
+    preview: (items: number) => onDraft((doc, id) => (id === null ? null : setPreview(doc, id, items, rules())), selected.value === null ? undefined : `preview:${selected.value}`),
 
     /**
      * @pre none.
@@ -146,6 +157,7 @@ export const useStructureStore = defineStore('fl-structure', () => {
       if (last === undefined || draft.value === null) {
         return false;
       }
+      lastCoalesceKey = null;
       future.value = [{ document: draft.value, select: selected.value }, ...future.value];
       past.value = past.value.slice(0, -1);
       draft.value = last.document;
@@ -162,6 +174,7 @@ export const useStructureStore = defineStore('fl-structure', () => {
       if (next === undefined || draft.value === null) {
         return false;
       }
+      lastCoalesceKey = null;
       past.value = [...past.value, { document: draft.value, select: selected.value }];
       future.value = future.value.slice(1);
       draft.value = next.document;
@@ -174,6 +187,8 @@ export const useStructureStore = defineStore('fl-structure', () => {
      * @post The draft is the applied document again, with no history.
      */
     discard(): void {
+      lastCoalesceKey = null;
+      lastCoalesceAt = 0;
       draft.value = applied.value;
       past.value = [];
       future.value = [];

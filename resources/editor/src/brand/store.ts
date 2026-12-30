@@ -163,8 +163,46 @@ export const useBrandStore = defineStore('fl-brand', () => {
   const loadedFrom = ref<string | null>(null);
   let api: BrandApi | null = null;
 
-  /** True while the draft differs from the last saved model. */
-  const dirty = computed(() => saved.value !== null && draft.value !== null && sortedJson(draft.value) !== sortedJson(saved.value));
+/**
+ * @pre a and b are JSON-like values.
+ * @post Returns true when a and b are structurally equal (plain object key order ignored, undefined members treated as
+ *       absent, array order preserved), short-circuiting on the first difference without allocating JSON strings.
+ */
+function deepEqual(a: unknown, b: unknown): boolean {
+  if (a === b) {
+    return true;
+  }
+  if (Array.isArray(a) || Array.isArray(b)) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) {
+      return false;
+    }
+    for (let i = 0; i < a.length; i++) {
+      if (!deepEqual(a[i], b[i])) {
+        return false;
+      }
+    }
+    return true;
+  }
+  if (typeof a === 'object' && a !== null && typeof b === 'object' && b !== null) {
+    const objA = a as Record<string, unknown>;
+    const objB = b as Record<string, unknown>;
+    const keysA = Object.keys(objA).filter((k) => objA[k] !== undefined);
+    const keysB = Object.keys(objB).filter((k) => objB[k] !== undefined);
+    if (keysA.length !== keysB.length) {
+      return false;
+    }
+    for (const key of keysA) {
+      if (!Object.hasOwn(objB, key) || !deepEqual(objA[key], objB[key])) {
+        return false;
+      }
+    }
+    return true;
+  }
+  return false;
+}
+
+/** True while the draft differs from the last saved model. */
+  const dirty = computed(() => saved.value !== null && draft.value !== null && !deepEqual(draft.value, saved.value));
 
   /**
    * @pre data is the boot or GET api/brand data; client performs the requests.
@@ -201,7 +239,7 @@ export const useBrandStore = defineStore('fl-brand', () => {
    * @post Returns whether the draft draws that token otherwise than the saved Brand: an unsaved change of it.
    */
   function changed(key: string): boolean {
-    return saved.value !== null && draft.value !== null && sortedJson(tokenOf(draft.value, key)) !== sortedJson(tokenOf(saved.value, key));
+    return saved.value !== null && draft.value !== null && !deepEqual(tokenOf(draft.value, key), tokenOf(saved.value, key));
   }
 
   /**

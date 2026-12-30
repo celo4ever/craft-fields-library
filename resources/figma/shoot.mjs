@@ -153,22 +153,39 @@ async function diff(canvasPage, figmaFile, renderFile, nodes) {
   }, { figmaUrl: png(figmaFile), renderUrl: png(renderFile), boxes: nodes, channelTolerance: CHANNEL_TOLERANCE, origin: meta.origins?.[figmaFile] ?? null });
 }
 
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+// Pre:  file is a PNG path relative to workspace; offset is 16 (width) or 20 (height)
+// Post: validates the PNG signature and IHDR length and returns the dimension in pixels
+function readPngDim(file, offset) {
+  const buf = readFileSync(join(workspace, file));
+  if (buf.length < 24 || !buf.subarray(0, 8).equals(PNG_SIGNATURE)) {
+    throw new Error(`Invalid PNG file: ${file}`);
+  }
+  return buf.readUInt32BE(offset);
+}
+
+// Pre:  page is a reusable Playwright page; width/height is the target viewport
+// Post: resizes page and returns it ready for rendering
+async function usePage(page, width, height = 900) {
+  await page.setViewportSize({ width, height });
+  return page;
+}
+
 // Pre:  the version at $bp has a hover variant (meta.hoverImages)
 // Post: shoots the render with the pointer on the component root, once its transitions are over, as
 //       verify/render-<bp>-hover.png, diffs it with the hover variant's PNG (verify/diff-<bp>-hover.png) and
 //       returns the pixel statistics
 async function shootHover(bp, width) {
-  const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+  const page = await usePage(sharedPage, width, 900);
   await open(page);
   await settle(page);
   await page.hover(`#${meta.root} [data-fl-node="${structure.root}"]`);
   await settle(page);
   await page.locator('#' + meta.root).screenshot({ path: join(workspace, `verify/render-${bp}-hover.png`) });
-  await page.close();
-  const canvasPage = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+  const canvasPage = await usePage(sharedCanvas, width, 900);
   const pixels = await diff(canvasPage, meta.hoverImages[bp], `verify/render-${bp}-hover.png`, {});
   await canvasPage.locator('canvas').screenshot({ path: join(workspace, `verify/diff-${bp}-hover.png`) });
-  await canvasPage.close();
   return pixels;
 }
 
@@ -178,8 +195,8 @@ async function shootHover(bp, width) {
 //       image (verify/diff-<bp>-item-<item>.png) and returns the pixel statistics
 async function shootItemHover(bp, width, item) {
   const image = meta.itemHoverImages[item][bp];
-  const own = readFileSync(join(workspace, image)).readUInt32BE(16);
-  const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+  const own = readPngDim(image, 16);
+  const page = await usePage(sharedPage, width, 900);
   await open(page);
   const target = page.locator(`#${meta.root} [data-fl-node="${item}"]`).first();
   await target.evaluate((el, w) => { el.style.width = `${w}px`; el.style.flex = 'none'; el.style.maxWidth = 'none'; }, own);
@@ -188,11 +205,9 @@ async function shootItemHover(bp, width, item) {
   await settle(page);
   const file = `verify/render-${bp}-item-${item}.png`;
   await target.screenshot({ path: join(workspace, file) });
-  await page.close();
-  const canvasPage = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+  const canvasPage = await usePage(sharedCanvas, width, 900);
   const pixels = await diff(canvasPage, image, file, {});
   await canvasPage.locator('canvas').screenshot({ path: join(workspace, `verify/diff-${bp}-item-${item}.png`) });
-  await canvasPage.close();
   return pixels;
 }
 
@@ -201,7 +216,7 @@ async function shootItemHover(bp, width, item) {
 //       triggers and panels data-active, every other panel hidden; as verify/render-<bp>-tab<key>.png, diffs it
 //       with that option's PNG (verify/diff-<bp>-tab<key>.png) and returns the pixel statistics
 async function shootTab(bp, width, key) {
-  const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+  const page = await usePage(sharedPage, width, 900);
   await open(page);
   await settle(page);
   await page.evaluate(({ root, key }) => {
@@ -216,11 +231,9 @@ async function shootTab(bp, width, key) {
   }, { root: meta.root, key });
   await settle(page);
   await page.locator('#' + meta.root).screenshot({ path: join(workspace, `verify/render-${bp}-tab${key}.png`) });
-  await page.close();
-  const canvasPage = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+  const canvasPage = await usePage(sharedCanvas, width, 900);
   const pixels = await diff(canvasPage, meta.tabImages[key][bp], `verify/render-${bp}-tab${key}.png`, {});
   await canvasPage.locator('canvas').screenshot({ path: join(workspace, `verify/diff-${bp}-tab${key}.png`) });
-  await canvasPage.close();
   return pixels;
 }
 
@@ -232,7 +245,7 @@ async function shootTab(bp, width, key) {
 //       verify/render-<bp>-menu.png, diffed with the Open variant's PNG (verify/diff-<bp>-menu.png); returns
 //       {pixels, score, nodes}
 async function shootMenu(bp, width) {
-  const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+  const page = await usePage(sharedPage, width, 900);
   await open(page);
   await settle(page);
   await page.evaluate((root) => {
@@ -245,15 +258,12 @@ async function shootMenu(bp, width) {
   await settle(page);
   const rendered = await measure(page);
   const nodes = compare(targets.filter((t) => t.menu), rendered, bp, true);
-  const image = readFileSync(join(workspace, meta.menuImages[bp]));
-  const height = image.readUInt32BE(20) - (meta.origins?.[meta.menuImages[bp]]?.y ?? 0);
+  const height = readPngDim(meta.menuImages[bp], 20) - (meta.origins?.[meta.menuImages[bp]]?.y ?? 0);
   const origin = await page.locator('#' + meta.root).boundingBox();
   await page.screenshot({ path: join(workspace, `verify/render-${bp}-menu.png`), clip: { x: origin.x, y: origin.y, width, height } });
-  await page.close();
-  const canvasPage = await browser.newPage({ viewport: { width, height: Math.max(900, height) }, deviceScaleFactor: 1 });
+  const canvasPage = await usePage(sharedCanvas, width, Math.max(900, height));
   const pixels = await diff(canvasPage, meta.menuImages[bp], `verify/render-${bp}-menu.png`, {});
   await canvasPage.locator('canvas').screenshot({ path: join(workspace, `verify/diff-${bp}-menu.png`) });
-  await canvasPage.close();
   const within = Object.values(nodes).filter((n) => n.ok).length;
   return { pixels, score: { nodes: Object.keys(nodes).length, withinTolerance: within }, nodes };
 }
@@ -469,12 +479,10 @@ const layout = (page) => page.evaluate(layoutIn);
 // Pre:  page loads the render
 // Post: returns its layout() at width, once settled
 async function layoutAt(width) {
-  const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+  const page = await usePage(sharedPage, width, 900);
   await open(page);
   await settle(page);
-  const facts = await layout(page);
-  await page.close();
-  return facts;
+  return await layout(page);
 }
 
 // Pre:  meta.presets names a style variant preset (I4i): its page and its variants' images
@@ -484,16 +492,14 @@ async function shootPreset(preset, spec) {
   const out = { breakpoints: {} };
   for (const [bp, width] of Object.entries(meta.widths)) {
     if (!spec.images[bp] || !existsSync(join(workspace, spec.images[bp]))) continue;
-    const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+    const page = await usePage(sharedPage, width, 900);
     await load(page, spec.html);
     await page.evaluate(hideAdded, Object.keys(byId));
     await settle(page);
     await page.locator('#' + meta.root).screenshot({ path: join(workspace, `verify/render-${preset}-${bp}.png`) });
-    await page.close();
-    const canvasPage = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+    const canvasPage = await usePage(sharedCanvas, width, 900);
     out.breakpoints[bp] = await diff(canvasPage, spec.images[bp], `verify/render-${preset}-${bp}.png`, {});
     await canvasPage.locator('canvas').screenshot({ path: join(workspace, `verify/diff-${preset}-${bp}.png`) });
-    await canvasPage.close();
   }
   const values = Object.values(out.breakpoints).map((p) => p.differing);
   out.differing = values.length === 0 ? null : Math.round((values.reduce((a, b) => a + b, 0) / values.length) * 100) / 100;
@@ -501,21 +507,21 @@ async function shootPreset(preset, spec) {
 }
 
 const browser = await engine.launch();
+const sharedPage = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
+const sharedCanvas = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
 const breakpoints = {};
 for (const [bp, width] of Object.entries(meta.widths)) {
-  const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+  const page = await usePage(sharedPage, width, 900);
   await open(page);
   await settle(page);
   const rendered = await measure(page);
   const computed = await style(page);
   await page.locator('#' + meta.root).screenshot({ path: join(workspace, `verify/render-${bp}.png`) });
-  await page.close();
 
   const nodes = compare(targets, rendered, bp);
-  const canvasPage = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+  const canvasPage = await usePage(sharedCanvas, width, 900);
   const pixels = await diff(canvasPage, meta.images[bp], `verify/render-${bp}.png`, nodes);
   await canvasPage.locator('canvas').screenshot({ path: join(workspace, `verify/diff-${bp}.png`) });
-  await canvasPage.close();
   const matched = Object.values(nodes).filter((n) => n.ok).length;
   const looks = compareLooks(targets, computed, bp);
   breakpoints[bp] = { width, score: { nodes: targets.length, withinTolerance: matched, ratio: Math.round((matched / targets.length) * 1000) / 1000 }, pixels, nodes, looks: { score: lookScore(looks), nodes: looks } };

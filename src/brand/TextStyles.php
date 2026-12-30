@@ -129,15 +129,13 @@ final class TextStyles
     }
 
     // Pre:  $model is a Brand model
-    // Post: returns one Tailwind utility per text style, '@utility fl-text-<slug> {…}', then the @source line that
-    //       compiles each at every breakpoint, so the editor's preview draws a new choice before the site builds again
+    // Post: returns one Tailwind utility per text style, '@utility fl-text-<slug> {…}'; used utilities are emitted
+    //       from templates and _fl-safelist.txt, while the editor preview compiles them dynamically
     public static function utilities(array $model): string
     {
         $blocks = [];
-        $slugs = [];
         foreach ($model['textStyles'] as $style) {
             $s = self::slug($style['slug']);
-            $slugs[] = $s;
             $blocks[] = implode("\n", [
                 "@utility fl-text-{$s} {",
                 "  font-size: var(--fl-text-{$s});",
@@ -150,8 +148,6 @@ final class TextStyles
                 '}',
             ]);
         }
-        $prefixes = implode(',', array_map(static fn (string $bp): string => $bp === 'base' ? '' : "{$bp}:", BrandModel::BREAKPOINTS));
-        $blocks[] = "@source inline(\"{{$prefixes}}fl-text-{" . implode(',', $slugs) . '}");';
 
         return implode("\n\n", $blocks);
     }

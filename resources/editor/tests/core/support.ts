@@ -12,6 +12,7 @@ import type { EditorRegistry } from '../../src/types/registry';
 import type { Settings } from '../../src/types/settings';
 
 const controlsGlob = import.meta.glob('../../../../schemas/controls.json', { eager: true, import: 'default' });
+const controlsDisplayGlob = import.meta.glob('../../../../schemas/controls-display.json', { eager: true, import: 'default' });
 const manifestsGlob = import.meta.glob('../../../../schemas/manifests.json', { eager: true, import: 'default' });
 const presetFilesGlob = import.meta.glob('../../../../src/components/*/presets/*.json', { eager: true, import: 'default' });
 const canonicalGlob = import.meta.glob('./fixtures/canonical-presets.json', { eager: true, import: 'default' });
@@ -29,10 +30,43 @@ function only(glob: Record<string, unknown>, label: string): unknown {
   return value;
 }
 
-export const registry = only(controlsGlob, 'schemas/controls.json') as EditorRegistry;
+/**
+ * @pre raw is the parsed schemas/manifests.json payload (with optional groupSets table).
+ * @post Returns handle -> manifest with every node's allowedGroupsSet hydrated back to allowedGroups.
+ */
+function hydrateManifests(raw: { groupSets?: ReadonlyArray<ReadonlyArray<string>>; components: Record<string, Manifest> }): Readonly<Record<string, Manifest>> {
+  const sets = raw.groupSets;
+  if (!sets) {
+    return raw.components;
+  }
+  const expand = (nodes: ReadonlyArray<ManifestNode & { allowedGroupsSet?: number }>): ManifestNode[] =>
+    nodes.map((node) => {
+      const { allowedGroupsSet, children, ...rest } = node;
+      const allowedGroups = allowedGroupsSet !== undefined ? (sets[allowedGroupsSet] ?? []) : node.allowedGroups;
+      return { ...rest, allowedGroups, children: expand(children) } as ManifestNode;
+    });
+  return Object.fromEntries(
+    Object.entries(raw.components).map(([handle, def]) => [
+      handle,
+      {
+        ...def,
+        variants: Object.fromEntries(
+          Object.entries(def.variants).map(([vKey, variant]) => [vKey, { ...variant, nodes: expand(variant.nodes) }]),
+        ),
+      },
+    ]),
+  );
+}
 
-/** Handle → manifest, as `fields-library/manifests/export` writes them (MAN4: `{version, registryHash, components}`). */
-export const manifests: Readonly<Record<string, Manifest>> = (only(manifestsGlob, 'schemas/manifests.json') as { components: Record<string, Manifest> }).components;
+export const registry = {
+  ...(only(controlsGlob, 'schemas/controls.json') as Record<string, unknown>),
+  display: only(controlsDisplayGlob, 'schemas/controls-display.json'),
+} as EditorRegistry;
+
+/** Handle → manifest, as `fields-library/manifests/export` writes them (MAN4: `{version, registryHash, groupSets, components}`). */
+export const manifests: Readonly<Record<string, Manifest>> = hydrateManifests(
+  only(manifestsGlob, 'schemas/manifests.json') as { groupSets?: ReadonlyArray<ReadonlyArray<string>>; components: Record<string, Manifest> },
+);
 
 /**
  * @pre handle is a component of the manifests.
