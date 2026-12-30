@@ -239,8 +239,6 @@
   letter-spacing: var(--tw-tracking, var(--fl-text-caption-tracking));
 }
 
-@source inline("{,sm:,md:,lg:,xl:}fl-text-{display,h1,h2,h3,body-lg,body-md,body-sm,caption}");
-
 /* brand motions: their keyframes and one class each, which a preset's Motion gives an element (docs/specs/MOTION.md) */
 @keyframes fl-motion-fade-in {
   from { opacity: 0 }

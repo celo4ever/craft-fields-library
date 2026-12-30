@@ -35,7 +35,8 @@ try {
     exit(1);
 }
 
-$write($root . '/schemas/controls.json', $registry->toJson());
+$write($root . '/schemas/controls.json', $registry->toCoreJson());
+$write($root . '/schemas/controls-display.json', $registry->toDisplayJson());
 $write($root . '/tests/fixtures/compile-vocabulary.json', $generator->toJson());
 
 $values = 0;
@@ -49,6 +50,7 @@ foreach ($registry->order() as $group) {
 $errors = count(array_filter($fixture['normalize'], static fn (array $case) => isset($case['errorPath'])));
 
 printf("schemas/controls.json                  hash %s\n", $registry->hash());
+printf("schemas/controls-display.json          %d bytes\n", strlen($registry->toDisplayJson()));
 printf("  groups %d, values %d (multi-token %d), profiles %d, sections %d, breakpoints %d, states %d\n",
     count($registry->order()), $values, $multiToken, count($registry->profiles()), count($registry->sections()),
     count($registry->breakpoints()), count($registry->states()));

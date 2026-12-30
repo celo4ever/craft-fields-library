@@ -435,7 +435,7 @@ function renderStroke(style) {
 /**
  * @pre css is a computed box-shadow: none, or layers of a colour, two to four lengths and an optional inset.
  * @post Returns its layers in order, {inset, x, y, blur, spread, color, css}: color as parseColor()'s (null when it
- *       reads none), css the layer's colour as written.
+ *       reads none), css the layer's colour as written (balanced parentheses supported for nested functions such as color-mix()).
  * @param {string | undefined} css
  * @returns {Array<{inset: boolean, x: number, y: number, blur: number, spread: number, color: {r: number, g: number, b: number, a: number} | null, css: string | null}>}
  */
@@ -454,8 +454,22 @@ export function parseShadows(css) {
       start = i + 1;
     }
   }
+  const extractColor = (layer) => {
+    const fn = layer.match(/[a-z-]+\(/i);
+    if (fn && fn.index !== undefined) {
+      let d = 0;
+      for (let i = fn.index + fn[0].length - 1; i < layer.length; i++) {
+        if (layer[i] === '(') d++;
+        else if (layer[i] === ')') {
+          d--;
+          if (d === 0) return layer.slice(fn.index, i + 1);
+        }
+      }
+    }
+    return layer.match(/#[0-9a-f]{3,8}\b|transparent/i)?.[0] ?? null;
+  };
   return layers.map((layer) => {
-    const css = layer.match(/[a-z-]+\([^)]*\)|#[0-9a-f]{3,8}\b|transparent/i)?.[0] ?? null;
+    const css = extractColor(layer);
     const rest = css === null ? layer : layer.replace(css, ' ');
     const [x = 0, y = 0, blur = 0, spread = 0] = (rest.match(/-?[\d.]+(?:px)?/g) ?? []).map((n) => Number.parseFloat(n));
     return { inset: /\binset\b/.test(rest), x, y, blur, spread, color: css === null ? null : parseColor(css), css };
@@ -468,14 +482,14 @@ function numberCheck(prop, figma, render, within) {
   return { prop, figma: round(figma), render: render === null ? 'normal' : round(render), ok: render !== null && Math.abs(render - figma) <= within + 1e-9 };
 }
 
-// Pre:  hex and alpha are Figma's colour; css the render's computed colour; opacity the element's own
-// Post: returns the check of both composited over white, by ΔE2000 (LOOK.deltaE)
-export function colourCheck(prop, hex, alpha, css, opacity) {
+// Pre:  hex and alpha are Figma's colour; css the render's computed colour; opacity the element's own; backdrop the RGB surface behind it (default white)
+// Post: returns the check of both composited over backdrop, by ΔE2000 (LOOK.deltaE)
+export function colourCheck(prop, hex, alpha, css, opacity, backdrop = { r: 255, g: 255, b: 255 }) {
   const want = { ...hexRgb(hex), a: alpha };
   const got = parseColor(css);
   if (got === null) return { prop, figma: colourText(want), render: String(css), ok: false };
   got.a *= opacity;
-  const deltaE = deltaE2000(lab(overWhite(want)), lab(overWhite(got)));
+  const deltaE = deltaE2000(lab(overBackdrop(want, backdrop)), lab(overBackdrop(got, backdrop)));
   return { prop, figma: colourText(want), render: colourText(got), deltaE: round(deltaE), ok: deltaE <= LOOK.deltaE };
 }
 
@@ -483,35 +497,91 @@ const px = (value) => Number.parseFloat(String(value));
 
 const hexRgb = (hex) => ({ r: Number.parseInt(hex.slice(1, 3), 16), g: Number.parseInt(hex.slice(3, 5), 16), b: Number.parseInt(hex.slice(5, 7), 16) });
 
-const overWhite = ({ r, g, b, a }) => ({ r: r * a + 255 * (1 - a), g: g * a + 255 * (1 - a), b: b * a + 255 * (1 - a) });
+const overBackdrop = ({ r, g, b, a }, bg) => ({ r: r * a + bg.r * (1 - a), g: g * a + bg.g * (1 - a), b: b * a + bg.b * (1 - a) });
+
+const overWhite = (colour) => overBackdrop(colour, { r: 255, g: 255, b: 255 });
 
 const colourText = ({ r, g, b, a }) => `#${[r, g, b].map((c) => Math.round(c).toString(16).padStart(2, '0')).join('')}${a < 0.995 ? ` ${Math.round(a * 100)}%` : ''}`;
 
+const hslRgb = (hDeg, s, l) => {
+  const h = ((hDeg % 360) + 360) % 360 / 60;
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs((h % 2) - 1));
+  const [r1, g1, b1] = h < 1 ? [c, x, 0] : h < 2 ? [x, c, 0] : h < 3 ? [0, c, x] : h < 4 ? [0, x, c] : h < 5 ? [x, 0, c] : [c, 0, x];
+  const m = l - c / 2;
+  return { r: Math.round((r1 + m) * 255), g: Math.round((g1 + m) * 255), b: Math.round((b1 + m) * 255) };
+};
+
+const labRgb = (L, a, b) => {
+  const fy = (L + 16) / 116;
+  const fx = a / 500 + fy;
+  const fz = fy - b / 200;
+  const inv = (t) => (t ** 3 > 0.008856 ? t ** 3 : (t - 16 / 116) / 7.787);
+  const X = 0.95047 * inv(fx);
+  const Y = 1.0 * inv(fy);
+  const Z = 1.08883 * inv(fz);
+  const toSrgb = (v) => Math.max(0, Math.min(255, Math.round((v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055) * 255)));
+  return {
+    r: toSrgb(3.2406 * X - 1.5372 * Y - 0.4986 * Z),
+    g: toSrgb(-0.9689 * X + 1.8758 * Y + 0.0415 * Z),
+    b: toSrgb(0.0557 * X - 0.2040 * Y + 1.0570 * Z),
+  };
+};
+
+const displayP3ToSrgb = (r, g, b) => {
+  const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  const lr = lin(r), lg = lin(g), lb = lin(b);
+  const toSrgb = (v) => Math.max(0, Math.min(255, Math.round((v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055) * 255)));
+  return {
+    r: toSrgb(1.2249401 * lr - 0.2249402 * lg),
+    g: toSrgb(-0.0420569 * lr + 1.0420571 * lg),
+    b: toSrgb(-0.0196376 * lr - 0.0786361 * lg + 1.0982735 * lb),
+  };
+};
+
 /**
- * @pre css is a computed CSS colour: a hex, rgb()/rgba() (either syntax), color(srgb …), oklch(), oklab() or
- *      transparent.
- * @post Returns {r, g, b, a}, channels 0–255 and alpha 0–1, or null for a colour of another space.
+ * @pre css is a computed CSS colour: hex (#rgb/#rgba/#rrggbb/#rrggbbaa), rgb()/rgba(), hsl()/hsla(),
+ *      color(srgb|display-p3 …), oklch(), oklab(), lab(), lch() or transparent.
+ * @post Returns {r, g, b, a}, channels 0–255 and alpha 0–1 (CSS Color 4 `none` treated as 0), or null for another space.
  * @param {string} css
  * @returns {{r: number, g: number, b: number, a: number} | null}
  */
 export function parseColor(css) {
   const value = String(css).trim().toLowerCase();
   if (value === 'transparent') return { r: 0, g: 0, b: 0, a: 0 };
+  const shortHex = value.match(/^#([0-9a-f]{3})([0-9a-f])?$/);
+  if (shortHex) {
+    const exp = shortHex[1].split('').map((c) => c + c).join('');
+    return { ...hexRgb(`#${exp}`), a: shortHex[2] ? Number.parseInt(shortHex[2] + shortHex[2], 16) / 255 : 1 };
+  }
   const hex = value.match(/^#([0-9a-f]{6})([0-9a-f]{2})?$/);
   if (hex) return { ...hexRgb(`#${hex[1]}`), a: hex[2] ? Number.parseInt(hex[2], 16) / 255 : 1 };
   const call = value.match(/^([a-z]+)\((.*)\)$/);
   if (!call) return null;
-  const [name, body] = [call[1], call[2].replace(/^srgb\s+/, '')];
+  const [name, rawBody] = [call[1], call[2].trim()];
+  const isP3 = name === 'color' && rawBody.startsWith('display-p3 ');
+  const isSrgb = name === 'color' && rawBody.startsWith('srgb ');
+  const body = (isP3 || isSrgb) ? rawBody.replace(/^(?:display-p3|srgb)\s+/, '') : rawBody;
   const parts = body.split(/[\s,/]+/).filter(Boolean);
-  const number = (part, scale) => (part.endsWith('%') ? (Number.parseFloat(part) / 100) * scale : Number.parseFloat(part));
+  const number = (part, scale) => (part === 'none' || part === undefined ? 0 : (part.endsWith('%') ? (Number.parseFloat(part) / 100) * scale : Number.parseFloat(part)));
+  const angle = (part) => (part === 'none' || part === undefined ? 0 : Number.parseFloat(part));
   const alpha = parts[3] === undefined ? 1 : number(parts[3], 1);
   if (name === 'rgb' || name === 'rgba') return { r: number(parts[0], 255), g: number(parts[1], 255), b: number(parts[2], 255), a: alpha };
-  if (name === 'color' && call[2].startsWith('srgb')) return { r: number(parts[0], 1) * 255, g: number(parts[1], 1) * 255, b: number(parts[2], 1) * 255, a: alpha };
+  if (name === 'hsl' || name === 'hsla') return { ...hslRgb(angle(parts[0]), number(parts[1], 100) / 100, number(parts[2], 100) / 100), a: alpha };
+  if (isSrgb) return { r: number(parts[0], 1) * 255, g: number(parts[1], 1) * 255, b: number(parts[2], 1) * 255, a: alpha };
+  if (isP3) return { ...displayP3ToSrgb(number(parts[0], 1), number(parts[1], 1), number(parts[2], 1)), a: alpha };
+  if (name === 'lab' || name === 'lch') {
+    const L = number(parts[0], 100);
+    const [a, b] = name === 'lab'
+      ? [number(parts[1], 125), number(parts[2], 125)]
+      : [number(parts[1], 150) * Math.cos((angle(parts[2]) * Math.PI) / 180), number(parts[1], 150) * Math.sin((angle(parts[2]) * Math.PI) / 180)];
+    return { ...labRgb(L, a, b), a: alpha };
+  }
   if (name === 'oklch' || name === 'oklab') {
     const l = number(parts[0], 1);
     const [a, b] = name === 'oklab'
       ? [number(parts[1], 0.4), number(parts[2], 0.4)]
-      : [number(parts[1], 0.4) * Math.cos((Number.parseFloat(parts[2]) * Math.PI) / 180), number(parts[1], 0.4) * Math.sin((Number.parseFloat(parts[2]) * Math.PI) / 180)];
+      : [number(parts[1], 0.4) * Math.cos((angle(parts[2]) * Math.PI) / 180), number(parts[1], 0.4) * Math.sin((angle(parts[2]) * Math.PI) / 180)];
     return { ...oklabRgb(l, a, b), a: alpha };
   }
   return null;
@@ -768,7 +838,9 @@ export function hideAdded(ids, doc = document) {
  * @returns {Record<string, Array<{x: number, y: number, w: number, h: number}>>}
  */
 export function measureIn({ root, switched }, doc = document) {
-  const origin = doc.querySelector(root).getBoundingClientRect();
+  const rootEl = doc.querySelector(root);
+  if (!rootEl) return {};
+  const origin = rootEl.getBoundingClientRect();
   const box = (element) => { const r = element.getBoundingClientRect(); return { x: r.x - origin.x, y: r.y - origin.y, w: r.width, h: r.height }; };
   const boxes = {};
   for (const element of doc.querySelectorAll('[data-fl-node]')) {

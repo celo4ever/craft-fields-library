@@ -1,5 +1,5 @@
 import { createPinia, setActivePinia } from 'pinia';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTemplatesApi } from '../../src/templates/api';
 import { addSection, moveSection } from '../../src/templates/document';
 import { HISTORY_LIMIT, useTemplatesStore } from '../../src/templates/store';
@@ -126,5 +126,34 @@ describe('the templates store', () => {
     expect(await store.loadPresets('hero')).toEqual([{ uid: 'p1', handle: 'split', name: 'Split' }]);
     await store.loadPresets('hero');
     expect(server.requests.map((r) => r.url)).toEqual(['https://cp.test/admin/fields-library/api/presets?component=hero']);
+  });
+
+  it('coalesces consecutive name edits within 400 ms and splits after undo or a pause', () => {
+    const now = vi.spyOn(Date, 'now');
+    try {
+      now.mockReturnValue(1000);
+      const store = storeOf(fakeServer());
+      store.setName('H');
+      now.mockReturnValue(1100);
+      store.setName('Ho');
+      now.mockReturnValue(1200);
+      store.setName('Hom');
+      expect(store.draft.name).toBe('Hom');
+
+      now.mockReturnValue(1700);
+      store.setName('Home 2');
+
+      store.undo();
+      expect(store.draft.name).toBe('Hom');
+      now.mockReturnValue(1750);
+      store.setName('Home 3');
+      store.undo();
+      expect(store.draft.name).toBe('Hom');
+      store.undo();
+      expect(store.draft.name).toBe('Home');
+      expect(store.canUndo).toBe(false);
+    } finally {
+      now.mockRestore();
+    }
   });
 });

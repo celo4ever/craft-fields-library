@@ -1,7 +1,7 @@
 import type { Registry } from '../core/types';
 import type { Manifest } from '../types/manifest';
 import type { PresetMetaDraft } from '../types/preset';
-import type { SettingsDraft } from '../types/settings';
+import type { NodeSettings, SettingsDraft } from '../types/settings';
 
 /**
  * What a change needs from the preview (P4 §4.4): `style` changes only the classes of the listed nodes
@@ -18,6 +18,8 @@ export interface CommandContext {
   readonly registry: Registry;
   readonly manifest: Manifest;
   readonly variant: string;
+  /** Optional node map of the preset being validated, used for ancestor checks such as inStuck. */
+  readonly allNodes?: Readonly<Record<string, NodeSettings>>;
 }
 
 /**

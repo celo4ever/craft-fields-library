@@ -42,15 +42,13 @@ describe('the utilities', function () {
                 . "  line-height: var(--tw-leading, var(--fl-text-{$slug}-leading));\n"
                 . "  font-family: var(--fl-text-{$slug}-family);\n"
                 . "  letter-spacing: var(--tw-tracking, var(--fl-text-{$slug}-tracking));\n"
-                . "}\n");
+                . '}');
         }
     });
 
-    it('puts every style at every breakpoint of the registry in the build', function () {
-        $prefixes = array_column(require dirname(__DIR__, 2) . '/src/controls/breakpoints.php', 'prefix');
-
-        expect(TextStyles::utilities(BrandModel::defaults()))->toEndWith('@source inline("{' . implode(',', $prefixes) . '}fl-text-{' . implode(',', BrandNames::TEXT_STYLES) . '}");')
-            ->and(TextStyles::utilities(fl_tsc_lead()))->toEndWith('fl-text-{' . implode(',', [...BrandNames::TEXT_STYLES, 'lead']) . '}");');
+    it('declares @utility rules without forcing every breakpoint with @source inline', function () {
+        expect(TextStyles::utilities(BrandModel::defaults()))->not->toContain('@source inline')
+            ->and(TextStyles::utilities(fl_tsc_lead()))->toContain('@utility fl-text-lead {');
     });
 
     it('comes in the Brand\'s CSS for the build, after the text styles\' values; resources/css/type-scale.css has none', function () {

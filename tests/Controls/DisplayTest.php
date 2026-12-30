@@ -68,13 +68,17 @@ describe('hash and export', function () {
             ->and(RegistryBuilder::build($withoutDisplay, TokenSets::defaults())->display())->toBeNull();
     });
 
-    it('writes schemas/controls.json exactly as the sources build it, display included, hash unchanged', function () {
-        $committed = file_get_contents(fl_dt_root() . '/schemas/controls.json');
-        $data = json_decode($committed, true, flags: JSON_THROW_ON_ERROR);
+    it('writes schemas/controls.json (core) and schemas/controls-display.json (display) compactly, hash unchanged', function () {
+        $committedCore = file_get_contents(fl_dt_root() . '/schemas/controls.json');
+        $committedDisplay = file_get_contents(fl_dt_root() . '/schemas/controls-display.json');
+        $coreData = json_decode($committedCore, true, flags: JSON_THROW_ON_ERROR);
+        $displayData = json_decode($committedDisplay, true, flags: JSON_THROW_ON_ERROR);
 
-        expect($committed)->toBe(fl_dt_registry()->toJson())
-            ->and($data['hash'])->toBe(FL_DT_HASH)
-            ->and(array_keys($data['display']))->toBe(['bgSlots', 'breakpoints', 'groups', 'sectionLayout', 'sectionOverrides', 'stateSections', 'stateTriggers', 'values']);
+        expect($committedCore)->toBe(fl_dt_registry()->toCoreJson())
+            ->and($committedDisplay)->toBe(fl_dt_registry()->toDisplayJson())
+            ->and($coreData['hash'])->toBe(FL_DT_HASH)
+            ->and($coreData)->not->toHaveKey('display')
+            ->and(array_keys($displayData))->toBe(['bgSlots', 'breakpoints', 'groups', 'sectionLayout', 'sectionOverrides', 'stateSections', 'stateTriggers', 'values']);
     });
 
     it('hashes the canonical JSON without hash and display', function () {

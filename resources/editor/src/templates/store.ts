@@ -9,6 +9,9 @@ import type { PresetChoice, StoredTemplate, TemplateDraft, TemplatesBoot } from 
 /** How many changes the history keeps. */
 export const HISTORY_LIMIT = 100;
 
+/** Window (ms) in which consecutive edits with the same coalesce key merge into one undo step. */
+const COALESCE_MS = 400;
+
 /** What a save came to. */
 export type SaveOutcome = 'saved' | 'conflict' | 'invalid' | 'error';
 
@@ -32,6 +35,8 @@ export const useTemplatesStore = defineStore('fl-templates', () => {
   const handleFollows = ref(true);
   const saving = ref(false);
   const errors = ref<ReadonlyArray<ApiMessage>>([]);
+  let lastCoalesceKey: string | null = null;
+  let lastCoalesceAt = 0;
 
   const canEdit = computed(() => boot.value?.canEdit === true);
   const canUndo = computed(() => past.value.length > 0);
@@ -52,6 +57,8 @@ export const useTemplatesStore = defineStore('fl-templates', () => {
     handleFollows.value = data.template === null;
     past.value = [];
     future.value = [];
+    lastCoalesceKey = null;
+    lastCoalesceAt = 0;
   }
 
   /**
@@ -59,11 +66,17 @@ export const useTemplatesStore = defineStore('fl-templates', () => {
    * @post When next is a draft and editing is allowed, it is the draft, the one before it is the last undo step (the
    *       oldest dropped past HISTORY_LIMIT) and the redo steps are gone; returns whether it was.
    */
-  function run(next: TemplateDraft | null): boolean {
+  function run(next: TemplateDraft | null, coalesceKey?: string): boolean {
     if (next === null || !canEdit.value) {
       return false;
     }
-    past.value = [...past.value, draft.value].slice(-HISTORY_LIMIT);
+    const now = Date.now();
+    const coalesce = coalesceKey !== undefined && coalesceKey === lastCoalesceKey && now - lastCoalesceAt <= COALESCE_MS && past.value.length > 0;
+    if (!coalesce) {
+      past.value = [...past.value, draft.value].slice(-HISTORY_LIMIT);
+    }
+    lastCoalesceKey = coalesceKey ?? null;
+    lastCoalesceAt = now;
     future.value = [];
     draft.value = next;
     errors.value = [];
@@ -75,7 +88,7 @@ export const useTemplatesStore = defineStore('fl-templates', () => {
    * @post The draft is named name, its handle made from it while the handle follows the name (run()).
    */
   function setName(name: string): void {
-    run(rename(draft.value, name, handleFollows.value ? slugify(name) : draft.value.handle));
+    run(rename(draft.value, name, handleFollows.value ? slugify(name) : draft.value.handle), 'name');
   }
 
   /**
@@ -84,7 +97,7 @@ export const useTemplatesStore = defineStore('fl-templates', () => {
    */
   function setHandle(handle: string): void {
     handleFollows.value = false;
-    run(rename(draft.value, draft.value.name, handle));
+    run(rename(draft.value, draft.value.name, handle), 'handle');
   }
 
   /**
@@ -96,6 +109,7 @@ export const useTemplatesStore = defineStore('fl-templates', () => {
     if (last === undefined || !canEdit.value) {
       return;
     }
+    lastCoalesceKey = null;
     future.value = [draft.value, ...future.value];
     past.value = past.value.slice(0, -1);
     draft.value = last;
@@ -110,6 +124,7 @@ export const useTemplatesStore = defineStore('fl-templates', () => {
     if (next === undefined || !canEdit.value) {
       return;
     }
+    lastCoalesceKey = null;
     past.value = [...past.value, draft.value];
     future.value = future.value.slice(1);
     draft.value = next;

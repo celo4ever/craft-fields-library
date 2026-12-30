@@ -154,7 +154,7 @@ describe('MAN4: schemas/manifests.json', function () {
 
     it('holds every shipped component in the shape of GET api/components/<c>', function () {
         $root = fl_mf_root();
-        $data = json_decode(file_get_contents($root . '/' . ManifestExporter::FILE), true, flags: JSON_THROW_ON_ERROR);
+        $data = ManifestExporter::hydrate(json_decode(file_get_contents($root . '/' . ManifestExporter::FILE), true, flags: JSON_THROW_ON_ERROR));
         $library = ManifestExporter::library($root);
 
         expect(array_keys($data['components']))->toBe($library->handles())

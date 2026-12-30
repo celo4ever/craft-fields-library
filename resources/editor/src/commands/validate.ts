@@ -4,10 +4,82 @@ import { ITEM_FOCUS, ITEM_STATES, NOT_FIRST, POSITION_STATES, REF_STATES, SIBLIN
 import { ITEM_HOVER, itemLookup } from '../core/itemHover';
 import { CONTROL_STATES, CONTROL_TAGS, FIELD_STATES, fieldLookup, takesControlState } from '../core/formStates';
 import { TEXT_TAGS, findNode, tagChoices, variantNodes } from '../core/manifest';
+import { splitTokens } from '../core/compile';
 import { InvalidValueError, normalizeStyle, parseStyleKey } from '../core/normalize';
 import { TABS_STATES, takesActiveState } from '../core/tabs';
-import { IN_SCROLLED, RUNTIME_STATES, scrolledStatesOf, takesRuntimeState } from '../core/runtimeStates';
+import { IN_SCROLLED, RUNTIME_STATES, scrolledStatesOf, sticks, takesRuntimeState } from '../core/runtimeStates';
 import type { NodeSettings, Settings } from '../types/settings';
+
+const SVG_ELEMENTS = new Set(['svg', 'g', 'path', 'circle', 'ellipse', 'rect', 'line', 'polyline', 'polygon', 'defs', 'clipPath']);
+const SVG_ATTRS = new Set([
+  'xmlns', 'viewBox', 'width', 'height', 'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-miterlimit',
+  'stroke-dasharray', 'stroke-dashoffset', 'fill-rule', 'clip-rule', 'clip-path', 'opacity', 'fill-opacity', 'stroke-opacity',
+  'd', 'cx', 'cy', 'r', 'rx', 'ry', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'points', 'transform', 'id', 'aria-hidden', 'focusable',
+]);
+const SVG_VALUE = /^(?:url\(#[A-Za-z][\w-]*\)|[#\w\s.,%:()-]*)$/;
+const SVG_VIEWBOX = /^\s*[\d.]+[\s,]+[\d.]+[\s,]+[\d.]+[\s,]+[\d.]+\s*$/;
+
+/**
+ * @pre none.
+ * @post Returns true when value is a safe custom SVG icon matching PHP StyleIcons::custom().
+ */
+function isSafeCustomSvg(value: string): boolean {
+  if (!value.trimStart().startsWith('<svg') || value.length > 20000 || typeof DOMParser === 'undefined') {
+    return false;
+  }
+  const doc = new DOMParser().parseFromString(value, 'image/svg+xml');
+  if (doc.querySelector('parsererror') !== null) {
+    return false;
+  }
+  const root = doc.documentElement;
+  if (root.localName !== 'svg' || !SVG_VIEWBOX.test(root.getAttribute('viewBox') ?? '')) {
+    return false;
+  }
+  const checkNode = (node: Node): boolean => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      return (node.textContent ?? '').trim() === '';
+    }
+    if (node.nodeType === Node.COMMENT_NODE) {
+      return true;
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE) {
+      return false;
+    }
+    const el = node as Element;
+    if (!SVG_ELEMENTS.has(el.localName) || (el !== root && el.localName === 'svg')) {
+      return false;
+    }
+    for (const attr of Array.from(el.attributes)) {
+      if (!SVG_ATTRS.has(attr.name) || !SVG_VALUE.test(attr.value)) {
+        return false;
+      }
+    }
+    return Array.from(el.childNodes).every(checkNode);
+  };
+  return checkNode(root);
+}
+
+/**
+ * @pre value is a raw node.extra string.
+ * @post Returns the first security problem matching SettingsValidator::extra(), or null.
+ */
+function extraProblem(id: string, extra: string | undefined): string | null {
+  if (extra === undefined || extra === '') {
+    return null;
+  }
+  for (const token of splitTokens(extra)) {
+    if (/url\(|image-set\(|src\(/i.test(token)) {
+      return `nodes.${id}.extra: '${token}' names a file: a class token takes no url() or image-set(); a node's background image is its preset's image.`;
+    }
+    if (token.includes('\\')) {
+      return `nodes.${id}.extra: '${token}' holds a CSS escape: a class token takes none, as the build would decode it into a url().`;
+    }
+    if (token.includes('[@')) {
+      return `nodes.${id}.extra: '${token}' writes an at-rule into the site CSS: a class token takes none; a breakpoint or a state is its group's.`;
+    }
+  }
+  return null;
+}
 
 /**
  * @pre ctx describes the variant node belongs to.
@@ -77,7 +149,26 @@ function nodeProblem(id: string, node: NodeSettings, ctx: CommandContext): strin
         return `nodes.${id}.style.${where}: The ${state} look is for an element the component's runtime marks, or one inside it: node '${id}' is none.`;
       }
     }
+    if (!sticks(node.style)) {
+      const [inSelf] = stateValues(node.style, 'stuck');
+      if (inSelf !== undefined) {
+        return `nodes.${id}.style.${inSelf}: The stuck look is for an element whose position is sticky: node '${id}' is not sticky.`;
+      }
+    }
     const parents = new Map(variantNodes(ctx.manifest, ctx.variant).map((flat) => [flat.id, flat.parent]));
+    let inSticky = false;
+    for (let at = parents.get(id) ?? null; at !== null; at = parents.get(at) ?? null) {
+      if (sticks(ctx.allNodes?.[at]?.style)) {
+        inSticky = true;
+        break;
+      }
+    }
+    if (!inSticky) {
+      const [inParent] = stateValues(node.style, 'inStuck');
+      if (inParent !== undefined) {
+        return `nodes.${id}.style.${inParent}: The look inside a stuck element is for an element inside a sticky one: node '${id}' is in none.`;
+      }
+    }
     const [inScrolled] = scrolledStatesOf(ctx.manifest.editor, id, (at) => parents.get(at) ?? null).length > 0 ? [] : stateValues(node.style, IN_SCROLLED);
     if (inScrolled !== undefined) {
       return `nodes.${id}.style.${inScrolled}: The look inside a scrolled header is for an element inside one the runtime marks scrolled: node '${id}' is in none.`;
@@ -118,6 +209,10 @@ function nodeProblem(id: string, node: NodeSettings, ctx: CommandContext): strin
       return `nodes.${id}.stateRefs.${key}: The component hover is for modules and globals: a ${ctx.manifest.category} component cannot use it.`;
     }
   }
+  const extraError = extraProblem(id, node.extra);
+  if (extraError !== null) {
+    return extraError;
+  }
   if (node.bg !== undefined && !def.background) {
     return `Node '${id}' takes no background image.`;
   }
@@ -153,9 +248,10 @@ function changedNames<T>(before: Readonly<Record<string, T>>, after: Readonly<Re
  *       message, alone or after its path (the fixture canonical-presets.json pins them).
  */
 export function changeProblem(before: Settings, after: Settings, ctx: CommandContext): string | null {
+  const nodeCtx: CommandContext & { allNodes: Settings['nodes'] } = { ...ctx, allNodes: after.nodes };
   for (const [id, node] of Object.entries(after.nodes)) {
     if (before.nodes[id] !== node) {
-      const problem = nodeProblem(id, node, ctx);
+      const problem = nodeProblem(id, node, nodeCtx);
       if (problem !== null) {
         return problem;
       }
@@ -176,7 +272,8 @@ export function changeProblem(before: Settings, after: Settings, ctx: CommandCon
     if (def === undefined) {
       return `No option '${name}'.`;
     }
-    if (!def.values.some((choice) => choice.value === value)) {
+    const customSvg = (def as { custom?: string }).custom === 'svg';
+    if (!def.values.some((choice) => choice.value === value) && !(customSvg && isSafeCustomSvg(value))) {
       return `Option '${name}' has no value '${value}'.`;
     }
   }
