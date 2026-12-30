@@ -36,6 +36,7 @@ final class TemplateManager
         private readonly \Closure $uidFactory,
         private readonly ?\Closure $linkedPages = null,
         private readonly ?\Closure $changeRefusal = null,
+        private readonly ?\Closure $changeWarnings = null,
     ) {
     }
 
@@ -111,9 +112,10 @@ final class TemplateManager
         }
 
         // One template's own path, so its Project Config handler sees the change (services\PageLinks::HANDLER_PATH).
+        $warnings = $existing !== null && $this->changeWarnings !== null && TemplateDiff::of($existing, $template)['changes'] ? ($this->changeWarnings)($existing, $template) : [];
         $this->config->set($template->path(), $template->toConfig(), ($existing === null ? 'Create' : 'Save') . " the “{$template->name}” page template");
 
-        return Outcome::success($this->byUid($uid));
+        return Outcome::success($this->byUid($uid), [...$outcome->warnings(), ...$warnings]);
     }
 
     // Pre:  none

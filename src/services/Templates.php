@@ -54,6 +54,7 @@ class Templates extends Component
             static fn (): string => StringHelper::UUID(),
             static fn (string $uid): array => PageLinks::linkedTitles($uid),
             static fn (Template $old, Template $new): ?string => PageLinks::changeRefusal($old, $new),
+            static fn (Template $old, Template $new): array => PageLinks::changeWarnings($old, $new),
         );
     }
 
