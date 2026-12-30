@@ -2,6 +2,12 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
+## 1.20.1 — 2026-12-30
+
+Line breaks from Twig's `|nl2br` filter stay rendered as `<br>` inside `fl.inline()` and `fl.inlineIn()`. Nothing needs to run after updating.
+
+- **Line breaks from `|nl2br` in headings and inline text.** Plain-text headings and copy passed through Twig's `|nl2br` filter (including imported component templates) keep bare `<br>` line breaks and pre-escaped HTML entities without double-encoding, while raw HTML tags and attributes remain escaped.
+
 ## 1.20.0 — 2026-12-29
 
 Security, accessibility, Brand contrast and font loading, front-end scroll and motion, and Figma sync reliability fixes across the plugin, plus updated Figma skills. Nothing needs to run after updating.
