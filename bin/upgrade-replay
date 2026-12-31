@@ -3,7 +3,7 @@
 # It snapshots the site, imports <dump>, runs Craft's licence check on it (a key Craft's API issues lands in that
 # database), writes config/project from that database (project-config/write, so the YAML is exactly what that database
 # stored) and, with --site, puts the site's own files of that commit on disk (its
-# packages and Brand files, templates, migrations and generated CSS: a plugin upgrade leaves them as they were). Then
+# packages and Brand files, templates, modules, migrations and generated CSS: a plugin upgrade leaves them as they were). Then
 # it runs `craft up`, checks what came out, runs the upgrade commands a site runs after it (the keyboard looks', each
 # with --dry-run, then for real, then dry once more) and restores the site whatever happens: its snapshot, then those
 # paths from HEAD.
@@ -28,7 +28,7 @@ plugin="$(cd "$(dirname "$0")/.." && pwd)"
 declared="$(sed -n "s/.*public string \$schemaVersion = '\([0-9.]*\)';.*/\1/p" "$plugin/src/BaseFields.php")"
 site="$(cd "$plugin/../.." && pwd)"
 report="${dump%.sql.gz}.json"
-own=(fields-library templates migrations src/css/_fl-brand.css src/css/_fl-safelist.txt)
+own=(fields-library templates modules migrations src/css/_fl-brand.css src/css/_fl-safelist.txt)
 cd "$site"
 
 if [ "$(cd vendor/celo4ever/craft-fields-library 2>/dev/null && pwd -P)" != "$(cd "$plugin" && pwd -P)" ]; then
