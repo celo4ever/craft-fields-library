@@ -38,7 +38,7 @@ window.IntersectionObserver = /** @type {typeof IntersectionObserver} */ (
        * @param {IntersectionObserverInit} options
        */
       constructor(callback, options) {
-        this.watch = { callback, options, targets: [], live: true };
+        this.watch = { callback, options, targets: /** @type {Element[]} */ ([]), live: true };
         watches.push(this.watch);
       }
 
@@ -100,7 +100,7 @@ function scrollTo(y) {
 describe('a sticky element is marked while it sticks (HOOKS.md §15)', () => {
   it('observes it 1 px inside its top, and marks it while that line cuts it', () => {
     mount('<div data-fl-sticky style="position: sticky; top: 24px"></div>');
-    const [el] = $$('[data-fl-sticky]');
+    const el = /** @type {HTMLElement} */ ($$('[data-fl-sticky]')[0]);
     init();
 
     expect(watches).toHaveLength(1);
@@ -116,7 +116,7 @@ describe('a sticky element is marked while it sticks (HOOKS.md §15)', () => {
 
   it('is not stuck where it sits at its line before the page scrolls, as a header at the top does, and is once it scrolls', () => {
     mount('<div data-fl-sticky style="position: sticky; top: 0px"></div>');
-    const [el] = $$('[data-fl-sticky]');
+    const el = /** @type {HTMLElement} */ ($$('[data-fl-sticky]')[0]);
     init();
     // At the top of the page its own place is its line: cut by 1 px, yet not stuck.
     report(el, { ratio: 0.98, top: 0, bottom: 64, areaTop: 1, areaBottom: 100800 });
@@ -130,7 +130,7 @@ describe('a sticky element is marked while it sticks (HOOKS.md §15)', () => {
 
   it('observes one stuck to the bottom 1 px inside its bottom', () => {
     mount('<div data-fl-sticky style="position: sticky; bottom: 0px"></div>');
-    const [el] = $$('[data-fl-sticky]');
+    const el = /** @type {HTMLElement} */ ($$('[data-fl-sticky]')[0]);
     init();
 
     expect(watches[0]?.options.rootMargin).toBe('100000px 0px -1px 0px');
@@ -145,7 +145,7 @@ describe('a sticky element is marked while it sticks (HOOKS.md §15)', () => {
 
   it('leaves alone an element that does not stick at this width, and observes it once it does', () => {
     mount('<div data-fl-sticky style="position: relative; top: 0px"></div>');
-    const [el] = $$('[data-fl-sticky]');
+    const el = /** @type {HTMLElement} */ ($$('[data-fl-sticky]')[0]);
     el.setAttribute('data-fl-stuck', '');
     init();
 

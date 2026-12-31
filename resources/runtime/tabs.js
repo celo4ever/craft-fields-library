@@ -467,7 +467,7 @@ function tabListOf(group, parts) {
     return marked;
   }
   let list = first.parentElement;
-  while (list !== null && list !== group && !parts.tabs.every((el) => list.contains(el))) {
+  while (list !== null && list !== group && !parts.tabs.every((el) => /** @type {Element} */ (list).contains(el))) {
     list = list.parentElement;
   }
   if (list === null) {

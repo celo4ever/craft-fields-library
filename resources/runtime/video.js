@@ -317,7 +317,8 @@ async function choose(doc, video) {
   if (sources.length === 0) {
     return fallback;
   }
-  const need = needed(doc, video, sources[0].width / sources[0].height);
+  const first = /** @type {{ width: number, height: number }} */ (sources[0]);
+  const need = needed(doc, video, first.width / first.height);
   const narrowest = (/** @type {RegExp} */ codec) => {
     const of = sources.filter((source) => codec.test(source.type)).sort((a, b) => a.width - b.width);
     return of.find((source) => source.width >= need) ?? of.at(-1) ?? null;
@@ -411,12 +412,12 @@ function setPoster(doc, video, still) {
     return;
   }
   const candidates = list.split(/,\s+/).map((entry) => {
-    const [url, size = ''] = entry.trim().split(/\s+/);
+    const [url = '', size = ''] = entry.trim().split(/\s+/);
     return { url, width: size.endsWith('w') ? Number.parseInt(size, 10) : Infinity };
   }).sort((a, b) => a.width - b.width);
   const win = doc.defaultView;
   const need = needed(doc, video, Number.parseFloat(video.getAttribute('data-fl-video-ratio') ?? ''));
-  const chosen = candidates.find((candidate) => candidate.width >= need) ?? candidates.at(-1);
+  const chosen = /** @type {{ url: string, width: number }} */ (candidates.find((candidate) => candidate.width >= need) ?? candidates.at(-1));
   if (current === null) {
     video.setAttribute('poster', chosen.url);
     return;

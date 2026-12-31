@@ -65,7 +65,9 @@ describe('a motion played When in view (HOOKS.md §19)', () => {
   it('takes an element first seen out of view back to its first keyframe, once, and leaves one seen in view as it is (R12)', () => {
     mount('<p data-fl-motion>Below</p><p data-fl-motion>Above</p>');
     init();
-    const [below, above] = document.querySelectorAll('[data-fl-motion]');
+    const items = document.querySelectorAll('[data-fl-motion]');
+    const below = /** @type {Element} */ (items[0]);
+    const above = /** @type {Element} */ (items[1]);
     // A motion the stylesheet started before the script ran, as a slow network may deliver it.
     const animation = (/** @type {Element} */ el) => {
       const played = { currentTime: 480 };
@@ -104,8 +106,14 @@ describe('a motion played When in view (HOOKS.md §19)', () => {
       <ol><li class="fl-motion-stagger-60" data-fl-motion>a</li><li class="fl-motion-stagger-60" data-fl-motion>b</li></ol>
       <p data-fl-motion>Alone</p>`);
     init();
-    const [one, two, three, four] = document.querySelectorAll('ul > li');
-    const [a, b] = document.querySelectorAll('ol > li');
+    const ulItems = document.querySelectorAll('ul > li');
+    const olItems = document.querySelectorAll('ol > li');
+    const one = /** @type {Element} */ (ulItems[0]);
+    const two = /** @type {Element} */ (ulItems[1]);
+    const three = /** @type {Element} */ (ulItems[2]);
+    const four = /** @type {Element} */ (ulItems[3]);
+    const a = /** @type {Element} */ (olItems[0]);
+    const b = /** @type {Element} */ (olItems[1]);
     const alone = $('p');
     const index = (/** @type {Element} */ el) => /** @type {HTMLElement} */ (el).style.getPropertyValue('--fl-motion-index');
 

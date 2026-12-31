@@ -6,6 +6,7 @@
     "test": "vitest run",
     "typecheck": "vue-tsc --noEmit -p tsconfig.editor.json",
     "typecheck:e2e": "tsc --noEmit -p tests/e2e",
+    "typecheck:runtime": "tsc --noEmit -p tests/runtime/tsconfig.json",
     "build:editor": "vite build -c vite.editor.config.ts",
     "dev:editor": "vite build -c vite.editor.config.ts --watch"
   },
@@ -30,7 +31,7 @@
       "glob": "^14.0.6"
     },
     "editorconfig": {
-      "minimatch": "^11.0.10"
+      "minimatch": "^11.0.25"
     }
   }
 }

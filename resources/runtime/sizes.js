@@ -125,7 +125,7 @@ function lengthOf(win, length) {
     if (match === null) {
       return null;
     }
-    px += Number.parseFloat(match[1]) * /** @type {number} */ (unit[match[2]]);
+    px += Number.parseFloat(/** @type {string} */ (match[1])) * /** @type {number} */ (unit[/** @type {string} */ (match[2])]);
   }
   return px;
 }
