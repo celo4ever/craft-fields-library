@@ -365,6 +365,7 @@
     { "path": "tests/e2e/.gitignore", "why": "git" },
     { "path": "tests/e2e/surfaces.json", "why": "this map: Pest guards it, and specs-for reads it at the head" },
     { "path": "tests/e2e/scripts/specs-for.mjs", "why": "the selection: Pest drives it" },
+    { "path": "tests/e2e/scripts/fast-suite.sh", "why": "the fast diff-aware local Chromium runner; not the release gate" },
     { "path": "tests/e2e/scripts/guide-shots.mjs", "why": "the guide's screenshots" },
     { "path": "tests/e2e/scripts/look-diff.mjs", "why": "a before-and-after tool" },
     { "path": "tests/e2e/scripts/style-snapshot.mjs", "why": "a before-and-after tool" },

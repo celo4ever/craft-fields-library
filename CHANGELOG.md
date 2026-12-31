@@ -5,6 +5,7 @@
 ## 1.22.0 - 2026-12-31
 
 ### Added
+- **Fast diff-aware local E2E runner (`fast-suite.sh`):** added `tests/e2e/scripts/fast-suite.sh` using `specs-for.mjs` and a `.fl-e2e-seeded` stamp to run only affected Chromium specs (or `--smoke`) locally without rebuilding the fixture site on every run; `release-suite.sh` remains the release gate.
 - **Simplified Vite setup helper (`vite-plugin.js`):** added `resources/build/vite-plugin.js` exporting `fieldsLibrary()` and `fieldsLibraryServer()`, updated the starter `vite.config.js`, kept `publishedAssets()` / `fieldsLibraryDev()` backwards-compatible in `FrontendStarter`, and triggered initial Brand/CSS exports automatically at the end of `fields-library/install/frontend`.
 - **Custom text styles and spacing/radius tokens in Brand UI:** the Typography and Spacing tabs now let editors add, rename (while unsaved) and remove custom text styles, spacing tokens and border radius tokens directly without Figma, while keeping library tokens protected and avoiding reserved CSS names.
 - **Runtime teardown API (`destroy`):** `resources/runtime/index.js` now exports `destroy(root = document)` to clear timers, observers and carousel instances across all 11 stateful runtime modules before markup replacement or removal, and the editor preview frame calls it on `replace`.

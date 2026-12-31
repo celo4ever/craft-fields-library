@@ -161,6 +161,16 @@ move them to the Trash.
 
 ## A change's browser proof: the specs it can break
 
+For fast day-to-day local checks (`<10 min` for typical diffs), `scripts/fast-suite.sh` runs only the Chromium specs
+`specs-for.mjs` selects against `origin/main` (or core smoke specs with `--smoke`), reusing the seeded fixture site via
+`.fl-e2e-seeded` whenever pins and seed scripts match and `reseed` is false:
+
+```bash
+FL_E2E_SITE_ROOT=/path/to/fields-library-e2e tests/e2e/scripts/fast-suite.sh            # diff vs origin/main
+FL_E2E_SITE_ROOT=/path/to/fields-library-e2e tests/e2e/scripts/fast-suite.sh --smoke    # core smoke specs
+FL_E2E_SITE_ROOT=/path/to/fields-library-e2e tests/e2e/scripts/fast-suite.sh --reseed   # force clean reset + seed
+```
+
 A pull request's browser proof is the run, at its head, of the specs `scripts/specs-for.mjs` selects from its diff, in
 the engines `engines.json` names for them (the maintain workflow's rule, the notes' `records/MAINTENANCE.md` §2):
 
