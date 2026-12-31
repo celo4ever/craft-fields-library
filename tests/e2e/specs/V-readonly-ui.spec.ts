@@ -54,6 +54,9 @@ test.describe('V · read-only UI (simulated canEdit false)', () => {
     await expect(page.locator('[data-fl-editor]')).toBeVisible();
     await expect(page.locator('#fl-editor')).toHaveAttribute('data-v-ro', '');
     await expect(page.locator('iframe[data-fl-frame].is-ready')).toBeVisible({ timeout: 20_000 });
+    const advanced = page.locator('#fl-ed-panel [data-fl-panel-depth] [data-depth="advanced"]');
+    await advanced.click();
+    await expect(advanced).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('[data-fl-readonly]')).toBeVisible();
     await expect(page.locator('[data-fl-readonly]')).toContainText('Read-only');
     await expect(page.locator('[data-action="save"]')).toHaveCount(0);

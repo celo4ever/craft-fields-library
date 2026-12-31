@@ -17,6 +17,9 @@ async function open(page: Page, url: string, errors: string[]): Promise<void> {
   await page.goto(url);
   await expect(page.locator('[data-fl-editor]')).toBeVisible();
   await expect(page.locator('#fl-ed-tree [role="tree"]')).toBeVisible();
+  const advanced = page.locator('#fl-ed-panel [data-fl-panel-depth] [data-depth="advanced"]');
+  await advanced.click();
+  await expect(advanced).toHaveAttribute('aria-pressed', 'true');
 }
 
 /**

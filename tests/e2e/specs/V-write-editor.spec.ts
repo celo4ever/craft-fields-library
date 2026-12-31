@@ -241,6 +241,9 @@ async function settled(page: Page): Promise<void> {
 async function editorReady(page: Page): Promise<void> {
   await expect(page.locator('[data-fl-editor]')).toBeVisible();
   await expect(page.locator('iframe[data-fl-frame].is-ready')).toBeVisible({ timeout: 20_000 });
+  const advanced = page.locator('#fl-ed-panel [data-fl-panel-depth] [data-depth="advanced"]');
+  await advanced.click();
+  await expect(advanced).toHaveAttribute('aria-pressed', 'true');
 }
 
 /**

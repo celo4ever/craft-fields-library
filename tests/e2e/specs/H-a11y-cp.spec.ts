@@ -132,6 +132,9 @@ test.describe('the CP meets WCAG 2.2 AA (axe)', () => {
     await page.locator('#fl-ed-panel .fl-panel__state[data-state="base"]').click();
 
     await row(page, 'content').click();
+    const advanced = page.locator('#fl-ed-panel [data-fl-panel-depth] [data-depth="advanced"]');
+    await advanced.click();
+    await expect(advanced).toHaveAttribute('aria-pressed', 'true');
     await expand(page, 'advanced');
     remaining.push(...(await auditIn(page, 'editor/advanced')));
 

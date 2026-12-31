@@ -273,6 +273,9 @@ test('a component made in the CP, applied, migrated, filled, rendered and styled
     await page.click('[data-action="discard-structure"]');
     await page.click('[data-action="confirm-discard"]');
     await page.click('[data-action="mode-look"]');
+    const advanced = page.locator('#fl-ed-panel [data-fl-panel-depth] [data-depth="advanced"]');
+    await advanced.click();
+    await expect(advanced).toHaveAttribute('aria-pressed', 'true');
 
     // Hidden on every breakpoint, from its Visible on chips: the tree's eye hides it at the previewed one only.
     await page.click('#fl-ed-tree [role="treeitem"][data-node-id="summary"]');
