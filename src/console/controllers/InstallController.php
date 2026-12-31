@@ -151,6 +151,14 @@ class InstallController extends Controller
         if (!Craft::$app->getPlugins()->isPluginInstalled('vite')) {
             $this->stdout("The layout loads the build through the Vite plugin for Craft, which is not installed: composer require nystudio107/craft-vite && php craft plugin/install vite\n", Console::FG_YELLOW);
         }
+        if (!$this->dryRun && is_dir("{$root}/src/css") && Craft::$app->getPlugins()->isPluginInstalled('fields-library')) {
+            try {
+                Craft::$app->runAction('fields-library/brand/export');
+                Craft::$app->runAction('fields-library/css/export');
+            } catch (\Throwable $e) {
+                $this->stdout("Initial CSS export skipped ({$e->getMessage()}): run `php craft fields-library/brand/export && php craft fields-library/css/export` after installing.\n", Console::FG_YELLOW);
+            }
+        }
         $summary = implode(', ', array_map(static fn (string $action, int $n): string => "{$action}: {$n}", array_keys($counts), $counts));
         $this->stdout(($this->dryRun ? 'Plan (dry run, nothing written)' : 'Front end done') . " — {$summary}\n", Console::FG_GREEN);
         $this->stdout("Next: npm install, then npm run build where php craft runs (in DDEV, ddev npm run build), then php craft fields-library/css/verify.\n");

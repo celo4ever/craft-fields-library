@@ -5,6 +5,7 @@
 ## 1.22.0 - 2026-12-31
 
 ### Added
+- **Simplified Vite setup helper (`vite-plugin.js`):** added `resources/build/vite-plugin.js` exporting `fieldsLibrary()` and `fieldsLibraryServer()`, updated the starter `vite.config.js`, kept `publishedAssets()` / `fieldsLibraryDev()` backwards-compatible in `FrontendStarter`, and triggered initial Brand/CSS exports automatically at the end of `fields-library/install/frontend`.
 - **Custom text styles and spacing/radius tokens in Brand UI:** the Typography and Spacing tabs now let editors add, rename (while unsaved) and remove custom text styles, spacing tokens and border radius tokens directly without Figma, while keeping library tokens protected and avoiding reserved CSS names.
 - **Runtime teardown API (`destroy`):** `resources/runtime/index.js` now exports `destroy(root = document)` to clear timers, observers and carousel instances across all 11 stateful runtime modules before markup replacement or removal, and the editor preview frame calls it on `replace`.
 - **Optional on-demand runtime loader (`lazy.js`):** added `resources/runtime/lazy.js` exporting async `init(root, options)` and `destroy(root)` to dynamically import only the runtime modules whose hooks exist under `root`.

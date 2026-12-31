@@ -71,6 +71,8 @@ The command writes these files:
 | `templates/_layout.twig` | The page shell, with the fonts, the favicon, the build, the nav, the footer and the site-wide popups |
 | `templates/_page.twig`, `templates/_post.twig` | The Home page and every page of the Pages section, made of blocks, and a post of the Posts channel, with its body in the Brand's styles for long text |
 
+The `install/frontend` command also exports your initial `_fl-brand.css`, `_fl-layers.css`, `_fl-sources.css` and `_fl-safelist.txt` files into `src/css/` when the plugin is installed, so your first `npm run build` or `npm run dev` works right away.
+
 > [!TIP]
 > The command never changes a file your site already has. It checks that file instead, and tells you what the plugin needs from it, such as a line to add or an npm command to run. Add the `--dry-run` option to see that list without writing anything.
 
@@ -108,24 +110,20 @@ To set it up on a site that already has these files, add what the command lists 
    ];
    ```
 
-2. In `vite.config.js`, add `fieldsLibraryDev()`, serve from the root, and serve on port 3000. Under DDEV, the server also writes its files' addresses on the port of the site's scheme, and only your site's pages may read them:
+2. In `vite.config.js`, add `...fieldsLibrary()` and `server: fieldsLibraryServer()`. The single helper guards production CSS assets, runs the Brand and preset exports during `npm run dev`, and exposes the dev server on port 3000 (3001 for HTTPS under DDEV):
 
    ```js
-   import { fieldsLibraryDev } from './vendor/celo4ever/craft-fields-library/resources/build/dev-presets.js';
-
-   const site = process.env.DDEV_PRIMARY_URL;
+   import { fieldsLibrary, fieldsLibraryServer } from './vendor/celo4ever/craft-fields-library/resources/build/vite-plugin.js';
 
    export default defineConfig(({ command }) => ({
      base: command === 'serve' ? '' : '/dist/',
-     plugins: [tailwindcss(), publishedAssets(), fieldsLibraryDev()],
+     plugins: [tailwindcss(), ...fieldsLibrary()],
      // build: as the starter has it
-     server: {
-       port: 3000,
-       strictPort: true,
-       ...(site && { host: '0.0.0.0', origin: `${site}:${site.startsWith('https:') ? 3001 : 3000}`, cors: { origin: [site] } }),
-     },
+     server: fieldsLibraryServer(),
    }));
    ```
+
+   *(Sites already importing `publishedAssets()` and `fieldsLibraryDev()` separately continue to work unchanged.)*
 
 3. With DDEV, open the port, start the dev server with the project and turn it on, in `.ddev/config.vite.yaml`, then run `ddev restart`:
 

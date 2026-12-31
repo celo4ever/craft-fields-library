@@ -40,11 +40,9 @@ final class FrontendStarter
             '"embla-carousel-autoplay":' => 'npm install embla-carousel-autoplay',
         ],
         'vite.config.js' => [
-            'published-assets.js' => "import { publishedAssets } from '" . self::MARK . "/resources/build/published-assets.js';",
-            'publishedAssets()' => 'publishedAssets() among its plugins',
-            'dev-presets.js' => "import { fieldsLibraryDev } from '" . self::MARK . "/resources/build/dev-presets.js';",
-            'fieldsLibraryDev()' => 'fieldsLibraryDev() among its plugins',
-            'port:3000' => 'server: { port: 3000, strictPort: true }, the port config/vite.php reaches the dev server on',
+            'vite-plugin.js' => "import { fieldsLibrary, fieldsLibraryServer } from '" . self::MARK . "/resources/build/vite-plugin.js';",
+            'fieldsLibrary()' => '...fieldsLibrary() among its plugins',
+            'fieldsLibraryServer()' => 'server: fieldsLibraryServer(), the port config/vite.php reaches the dev server on',
         ],
         'config/vite.php' => [
             "'useDevServer'" => "'useDevServer' => App::env('CRAFT_ENVIRONMENT') === 'dev' && App::parseBooleanEnv('\$VITE_DEV_SERVER') === true, with its devServerPublic and devServerInternal",
@@ -81,6 +79,15 @@ final class FrontendStarter
         'templates/_post.twig' => [],
     ];
 
+    /** Legacy vite.config.js needles accepted alongside the combined vite-plugin.js helper for backwards compatibility. */
+    private const LEGACY_VITE_CHECKS = [
+        'published-assets.js' => "import { publishedAssets } from '" . self::MARK . "/resources/build/published-assets.js';",
+        'publishedAssets()' => 'publishedAssets() among its plugins',
+        'dev-presets.js' => "import { fieldsLibraryDev } from '" . self::MARK . "/resources/build/dev-presets.js';",
+        'fieldsLibraryDev()' => 'fieldsLibraryDev() among its plugins',
+        'port:3000' => 'server: { port: 3000, strictPort: true }, the port config/vite.php reaches the dev server on',
+    ];
+
     // Pre:  none
     // Post: returns each starter file of REQUIRED => its text, from the plugin's resources/starter/
     public static function starter(): array
@@ -113,7 +120,11 @@ final class FrontendStarter
                 continue;
             }
             $compact = (string) preg_replace('/\s+/', '', $text);
-            $missing = array_filter($required, static fn (string $needle): bool => !str_contains($compact, $needle), ARRAY_FILTER_USE_KEY);
+            if ($file === 'vite.config.js' && !str_contains($compact, 'vite-plugin.js') && str_contains($compact, 'published-assets.js')) {
+                $missing = array_filter(self::LEGACY_VITE_CHECKS, static fn (string $needle): bool => !str_contains($compact, $needle), ARRAY_FILTER_USE_KEY);
+            } else {
+                $missing = array_filter($required, static fn (string $needle): bool => !str_contains($compact, $needle), ARRAY_FILTER_USE_KEY);
+            }
             foreach ($missing as $hint) {
                 $rows[] = ['action' => self::LACKS, 'what' => $file, 'detail' => self::resolve($hint, $file, $plugin), 'content' => null];
             }
