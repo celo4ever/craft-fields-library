@@ -5,6 +5,7 @@
 ## Unreleased
 
 ### Changed
+- **Batched asset visibility and preset usage lookups:** `ViewableAssetSource` checks unseen asset UIDs in a single query via `CraftCollaborators::assets()`, and `Usage::items()`, `Usage::places()` and `Usage::contentHolders()` batch root element descriptions per `(element class, siteId)` and reuse owner chains and template scans across a component's presets grid.
 - **Site runtime type-checking in CI:** added `npm run typecheck:runtime` (`tsc --noEmit -p tests/runtime/tsconfig.json`) and enforced strict `checkJs` across `resources/runtime/` and `tests/runtime/`.
 
 ### Fixed
