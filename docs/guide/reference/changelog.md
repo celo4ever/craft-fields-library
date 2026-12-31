@@ -6,9 +6,10 @@ This page lists what each version of Fields Library brings. [Backward compatibil
 
 Faster control panel usage and asset visibility lookups, clean runtime teardown and optional on-demand module loading, and strict runtime type-checking in CI. Nothing needs to run after updating.
 
+- **Custom text styles and spacing/radius tokens in Brand UI.** Add, rename (while unsaved) and remove custom text styles, spacing tokens and border radius tokens directly from the Typography and Spacing tabs without Figma; library tokens and reserved names stay protected.
 - **Runtime teardown and on-demand loading.** `resources/runtime/index.js` now exports `destroy(root)` to stop timers, observers and carousels cleanly before DOM replacement, and the preview frame calls it when re-rendering while loading the runtime as a separate chunk. An optional `resources/runtime/lazy.js` entry dynamically imports only the runtime modules whose hooks appear under `root`.
 - **Batched asset visibility and preset usage queries.** CP previews check unseen asset UIDs in a single batch query via `ViewableAssetSource` / `CraftCollaborators::assets()`, and `Usage` batches root element descriptions and reuses owner chains and template scans across a component's presets grid.
-- **Runtime type-checking and dev dependency fix.** `npm run typecheck:runtime` enforces strict `checkJs` across `resources/runtime/` and `tests/runtime/` in CI, and the `minimatch` dev override is updated to `^11.0.25`.
+- **Runtime type-checking and dev dependency fixes.** `npm run typecheck:runtime` enforces strict `checkJs` across `resources/runtime/` and `tests/runtime/` in CI, and dev overrides for `minimatch`, `glob`, `ws` and `semver` clear all `npm audit` advisories.
 
 ## 1.21.0 — 2026-12-30
 

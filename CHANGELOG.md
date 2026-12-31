@@ -5,6 +5,7 @@
 ## 1.22.0 - 2026-12-31
 
 ### Added
+- **Custom text styles and spacing/radius tokens in Brand UI:** the Typography and Spacing tabs now let editors add, rename (while unsaved) and remove custom text styles, spacing tokens and border radius tokens directly without Figma, while keeping library tokens protected and avoiding reserved CSS names.
 - **Runtime teardown API (`destroy`):** `resources/runtime/index.js` now exports `destroy(root = document)` to clear timers, observers and carousel instances across all 11 stateful runtime modules before markup replacement or removal, and the editor preview frame calls it on `replace`.
 - **Optional on-demand runtime loader (`lazy.js`):** added `resources/runtime/lazy.js` exporting async `init(root, options)` and `destroy(root)` to dynamically import only the runtime modules whose hooks exist under `root`.
 
@@ -15,7 +16,7 @@
 
 ### Fixed
 - **Runtime null-safety hardening:** added narrow guards and JSDoc types in `marquee.js`, `sizes.js`, `tabs.js` and `video.js` to satisfy strict `checkJs` checking.
-- **Development dependency security fix:** bumped the `minimatch` override under `editorconfig` to `^11.0.25` to resolve the medium-severity CPU DoS advisory.
+- **Development dependency security fixes:** bumped `minimatch` (`^11.0.25`), `glob` (`^15.0.14`), `ws` (`^8.23.4`) and `semver` (`7.8.6`) so `npm audit` reports zero vulnerabilities, and scoped CI advisory ignores strictly to the `lowest` dependencies job.
 
 ## 1.21.0 - 2026-12-30
 
