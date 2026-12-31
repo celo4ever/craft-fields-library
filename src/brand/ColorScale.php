@@ -52,9 +52,9 @@ final class ColorScale
     }
 
     // Pre:  each channel is within 0..255 before rounding
-    // Post: returns '#rrggbb' with each channel rounded half away from zero
+    // Post: returns '#rrggbb' with each channel rounded consistently across PHP 8.3–8.5 (matching PHP 8.4+ round())
     private static function hex(float $r, float $g, float $b): string
     {
-        return sprintf('#%02x%02x%02x', (int) round($r), (int) round($g), (int) round($b));
+        return sprintf('#%02x%02x%02x', (int) floor($r + 0.5), (int) floor($g + 0.5), (int) floor($b + 0.5));
     }
 }
