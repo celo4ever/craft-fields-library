@@ -646,7 +646,7 @@ final class Snippet
     }
 
     // Pre:  $subject is a trimmed compound CSS selector
-    // Post: returns {tag, ids, classes, attrs} or null when $subject contains unsupported syntax
+    // Post: returns {tag, ids, classes, attrs, pseudos} or null when $subject contains unsupported syntax
     private static function parseCompound(string $subject): ?array
     {
         $pos = 0;
@@ -655,6 +655,7 @@ final class Snippet
         $ids = [];
         $classes = [];
         $attrs = [];
+        $pseudos = [];
 
         if ($pos < $len && $subject[$pos] === '*') {
             $tag = '*';
@@ -671,6 +672,9 @@ final class Snippet
             } elseif (preg_match('/\G\.([a-zA-Z0-9_-]+)/', $subject, $m, 0, $pos) === 1) {
                 $classes[] = $m[1];
                 $pos += strlen($m[0]);
+            } elseif (preg_match('/\G:(first-child|last-child|only-child|first-of-type|last-of-type)\b/i', $subject, $m, 0, $pos) === 1) {
+                $pseudos[] = strtolower($m[1]);
+                $pos += strlen($m[0]);
             } elseif (preg_match('/\G\[\s*([a-zA-Z_:][a-zA-Z0-9_.:-]*)\s*(?:(\^=|\$=|\*=|~=|\|=|=)\s*(?:"([^"]*)"|\'([^\']*)\'|([^\]\s]+))(?:\s+([iIsS]))?)?\s*\]/', $subject, $m, 0, $pos) === 1) {
                 $attrs[] = [
                     'name' => strtolower($m[1]),
@@ -684,11 +688,11 @@ final class Snippet
             }
         }
 
-        return ['tag' => $tag, 'ids' => $ids, 'classes' => $classes, 'attrs' => $attrs];
+        return ['tag' => $tag, 'ids' => $ids, 'classes' => $classes, 'attrs' => $attrs, 'pseudos' => $pseudos];
     }
 
     // Pre:  $parsed is parseCompound()'s non-null result
-    // Post: returns whether $element satisfies tag, ids, classes and attribute matchers
+    // Post: returns whether $element satisfies tag, ids, classes, attribute matchers and structural pseudos
     private static function elementMatches(\DOMElement $element, array $parsed): bool
     {
         if ($parsed['tag'] !== null && $parsed['tag'] !== '*' && strtolower($element->localName ?? $element->tagName) !== $parsed['tag']) {
@@ -733,8 +737,51 @@ final class Snippet
                 return false;
             }
         }
+        foreach ($parsed['pseudos'] as $pseudo) {
+            if (!self::matchesPseudo($element, $pseudo)) {
+                return false;
+            }
+        }
 
         return true;
+    }
+
+    // Pre:  $pseudo is one of first-child, last-child, only-child, first-of-type, last-of-type
+    // Post: returns whether $element satisfies that structural pseudo-class among its element siblings
+    private static function matchesPseudo(\DOMElement $element, string $pseudo): bool
+    {
+        $tag = strtolower($element->localName ?? $element->tagName);
+        $hasPrev = false;
+        $hasNext = false;
+        $hasPrevType = false;
+        $hasNextType = false;
+        for ($s = $element->previousSibling; $s !== null; $s = $s->previousSibling) {
+            if ($s instanceof \DOMElement) {
+                $hasPrev = true;
+                if (strtolower($s->localName ?? $s->tagName) === $tag) {
+                    $hasPrevType = true;
+                    break;
+                }
+            }
+        }
+        for ($s = $element->nextSibling; $s !== null; $s = $s->nextSibling) {
+            if ($s instanceof \DOMElement) {
+                $hasNext = true;
+                if (strtolower($s->localName ?? $s->tagName) === $tag) {
+                    $hasNextType = true;
+                    break;
+                }
+            }
+        }
+
+        return match ($pseudo) {
+            'first-child' => !$hasPrev,
+            'last-child' => !$hasNext,
+            'only-child' => !$hasPrev && !$hasNext,
+            'first-of-type' => !$hasPrevType,
+            'last-of-type' => !$hasNextType,
+            default => false,
+        };
     }
 
     // Pre:  $nodes are matched()'s; $inline the values of the scene's style attributes' animation declarations
