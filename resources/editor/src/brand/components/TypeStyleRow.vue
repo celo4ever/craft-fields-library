@@ -4,7 +4,7 @@ import ProvenanceBadge from './ProvenanceBadge.vue';
 import SwitchField from './SwitchField.vue';
 import Icon from '../../widgets/Icon.vue';
 import { BREAKPOINTS, fontStack } from '../css';
-import { PRINCIPAL_FONT, SECONDARY_FONT, fontOf } from '../model';
+import { LIBRARY_TEXT_STYLES, PRINCIPAL_FONT, SECONDARY_FONT, fontOf } from '../model';
 import { useBrandStore } from '../store';
 import type { BrandModel, Breakpoint, TextCase, TextStyle } from '../types';
 import SelectMenu from '../../presets/ui/SelectMenu.vue';
@@ -16,7 +16,7 @@ import SelectMenu from '../../presets/ui/SelectMenu.vue';
  * A line height's Figma unit is shown and kept.
  */
 const props = defineProps<{ index: number; bp: Breakpoint; open: boolean }>();
-const emit = defineEmits<{ toggle: [] }>();
+const emit = defineEmits<{ toggle: []; renamed: [oldSlug: string, newSlug: string] }>();
 
 /** The weights offered; a stored weight outside them is kept as an extra option (E105). */
 const WEIGHTS = [300, 400, 500, 600, 700];
@@ -62,6 +62,19 @@ const bpLabel = (bp: Breakpoint): string => (bp === 'base' ? 'Base' : bp.toUpper
 
 /** Whether the server refused a value of this style (its row opens and says so). */
 const hasError = computed(() => brand.errors.some((e) => e.path?.startsWith(`brand.textStyles.${props.index}.`) === true));
+const isCustom = computed(() => !LIBRARY_TEXT_STYLES.includes(style.value.slug));
+
+/**
+ * @pre event comes from a custom style's Name input.
+ * @post Renames the style and emits renamed when its unsaved slug changed.
+ */
+function rename(event: Event): void {
+  const prev = style.value.slug;
+  const next = brand.renameTextStyle(prev, (event.target as HTMLInputElement).value);
+  if (next !== prev) {
+    emit('renamed', prev, next);
+  }
+}
 
 /**
  * @pre field is a number field.
@@ -212,6 +225,16 @@ function err(field: NumberField | 'weight' | 'font' | 'italic' | 'case'): string
     </div>
 
     <div v-if="open" :id="id('editor')" class="fl-brand-ts__editor" role="group" :aria-labelledby="id('toggle')">
+      <template v-if="isCustom">
+        <div class="fl-brand-ts__field fl-brand-ts__field--wide">
+          <label :for="id('name')">Name</label>
+          <input :id="id('name')" type="text" :value="style.name" :disabled="disabled" data-field="name" @input="rename" />
+          <p class="fl-brand-ts__hint">Class: <code>fl-text-{{ style.slug }}</code></p>
+        </div>
+        <div v-if="!disabled" class="fl-brand-ts__field fl-brand-ts__field--remove">
+          <button type="button" class="btn small" data-action="remove-text-style" @click="brand.removeTextStyle(style.slug)">Remove</button>
+        </div>
+      </template>
       <div class="fl-brand-ts__field fl-brand-ts__field--wide">
         <label :id="id('font-label')" :for="id('font')">Font</label>
         <SelectMenu
@@ -385,6 +408,13 @@ function err(field: NumberField | 'weight' | 'font' | 'italic' | 'case'): string
 .fl-brand-ts__field--switch {
   align-content: start;
   padding-top: 1.5rem;
+}
+
+.fl-brand-ts__field--remove {
+  grid-column: span 2;
+  align-content: start;
+  justify-items: end;
+  padding-top: 1.375rem;
 }
 
 .fl-brand-ts__field label {

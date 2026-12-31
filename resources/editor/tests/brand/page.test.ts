@@ -992,3 +992,47 @@ describe('Motion tab (docs/specs/MOTION.md, MOTION-SYSTEM.md §8)', () => {
   });
 });
 
+describe('custom text styles and length tokens UI', () => {
+  it('adds, renames and removes custom text styles from the Typography tab', async () => {
+    const { el, brand } = await page();
+    await openTab(el, 'Typography');
+    const initial = brand.draft!.textStyles.length;
+
+    (el.querySelector('[data-action="add-text-style"]') as HTMLButtonElement).click();
+    await flushPromises();
+    expect(brand.draft!.textStyles).toHaveLength(initial + 1);
+    expect(el.querySelector('[data-style="style-1"] [data-action="toggle-style"]')?.getAttribute('aria-expanded')).toBe('true');
+
+    await type(el.querySelector('[data-style="style-1"] [data-field="name"]'), 'Eyebrow');
+    expect(el.querySelector('[data-style="eyebrow"] [data-action="toggle-style"]')?.getAttribute('aria-expanded')).toBe('true');
+    expect(el.querySelector('[data-style="eyebrow"] code')?.textContent).toBe('fl-text-eyebrow');
+
+    (el.querySelector('[data-style="eyebrow"] [data-action="remove-text-style"]') as HTMLButtonElement).click();
+    await flushPromises();
+    expect(brand.draft!.textStyles).toHaveLength(initial);
+  });
+
+  it('adds, renames and removes custom spacing and radius tokens from the Spacing tab', async () => {
+    const { el, brand } = await page();
+    await openTab(el, 'Spacing');
+    const spacingCount = brand.draft!.spacing.length;
+    const radiusCount = brand.draft!.radius.length;
+
+    (el.querySelector('[data-action="add-spacing"]') as HTMLButtonElement).click();
+    await flushPromises();
+    expect(brand.draft!.spacing).toHaveLength(spacingCount + 1);
+    await type(el.querySelector('[data-tokens="spacing"] [data-token="space-1"] [data-field="slug"]'), 'gutter');
+    expect(brand.draft!.spacing.at(-1)?.slug).toBe('gutter');
+    (el.querySelector('[data-tokens="spacing"] [data-token="gutter"] [data-action="remove-token"]') as HTMLButtonElement).click();
+    await flushPromises();
+    expect(brand.draft!.spacing).toHaveLength(spacingCount);
+
+    (el.querySelector('[data-action="add-radius"]') as HTMLButtonElement).click();
+    await flushPromises();
+    expect(brand.draft!.radius).toHaveLength(radiusCount + 1);
+    (el.querySelector('[data-tokens="radius"] [data-token="rad-1"] [data-action="remove-token"]') as HTMLButtonElement).click();
+    await flushPromises();
+    expect(brand.draft!.radius).toHaveLength(radiusCount);
+  });
+});
+

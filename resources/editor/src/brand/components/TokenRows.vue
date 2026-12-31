@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import ProvenanceBadge from './ProvenanceBadge.vue';
+import { LIBRARY_RADIUS, LIBRARY_SPACING } from '../model';
 import { useBrandStore } from '../store';
 import type { BrandModel, LengthToken } from '../types';
 
@@ -18,6 +19,9 @@ const props = defineProps<{
 const brand = useBrandStore();
 const disabled = computed(() => !brand.editable);
 const id = (slug: string): string => `fl-brand-${props.list}-${slug}`;
+const library = computed(() => (props.list === 'spacing' ? LIBRARY_SPACING : LIBRARY_RADIUS));
+const isCustom = (slug: string): boolean => !library.value.includes(slug);
+const isUnsaved = (slug: string): boolean => isCustom(slug) && !(brand.saved?.[props.list] ?? []).some((t) => t.slug === slug);
 
 /** Each spacing token's bar, as a share of the largest value, by slug. */
 const bars = computed(() => {
@@ -57,7 +61,17 @@ function setValue(index: number, value: string): void {
       <span />
     </div>
     <div v-for="{ token, index } in rows" :key="token.slug" class="fl-brand-tokens__row" :data-token="token.slug">
-      <label class="fl-brand-tokens__name" :for="id(token.slug)">{{ labels?.[token.slug] ?? token.slug }}</label>
+      <input
+        v-if="!disabled && isUnsaved(token.slug)"
+        :id="id(`${token.slug}-slug`)"
+        class="fl-brand-tokens__input fl-brand-tokens__slug"
+        type="text"
+        :aria-label="`${list === 'spacing' ? 'Spacing' : 'Radius'} token name`"
+        :value="token.slug"
+        data-field="slug"
+        @change="brand.renameLengthToken(list, token.slug, ($event.target as HTMLInputElement).value)"
+      />
+      <label v-else class="fl-brand-tokens__name" :for="id(token.slug)">{{ labels?.[token.slug] ?? token.slug }}</label>
       <div class="fl-brand-tokens__value">
         <input
           :id="id(token.slug)"
@@ -74,7 +88,10 @@ function setValue(index: number, value: string): void {
         <span v-if="list === 'spacing'" class="fl-brand-tokens__track"><span class="fl-brand-tokens__bar" :style="{ width: bars[token.slug] }" /></span>
         <span v-else class="fl-brand-tokens__corner" :style="{ borderTopLeftRadius: token.value }" />
       </span>
-      <span class="fl-brand-tokens__badge"><ProvenanceBadge :of="`${list}:${token.slug}`" /></span>
+      <span class="fl-brand-tokens__badge">
+        <ProvenanceBadge :of="`${list}:${token.slug}`" />
+        <button v-if="!disabled && isCustom(token.slug)" type="button" class="btn small" data-action="remove-token" @click="brand.removeLengthToken(list, token.slug)">Remove</button>
+      </span>
       <p
         v-if="describe(token, index) !== null"
         :id="`${id(token.slug)}-desc`"
@@ -95,7 +112,7 @@ function setValue(index: number, value: string): void {
 
 .fl-brand-tokens__row {
   display: grid;
-  grid-template-columns: minmax(5rem, 9rem) 7rem minmax(0, 1fr) 5.75rem;
+  grid-template-columns: minmax(5rem, 9rem) 7rem minmax(0, 1fr) minmax(5.75rem, auto);
   align-items: center;
   gap: 0.25rem 0.75rem;
   padding: 0.3125rem 0;
@@ -120,6 +137,10 @@ function setValue(index: number, value: string): void {
   font-size: 0.75rem;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.fl-brand-tokens__slug {
+  min-width: 0;
 }
 
 .fl-brand-tokens__input {
@@ -177,6 +198,9 @@ function setValue(index: number, value: string): void {
 
 .fl-brand-tokens__badge {
   display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.375rem;
 }
 
 .fl-brand-tokens__desc {

@@ -8,6 +8,47 @@ import type { BrandColor, BrandFont, BrandModel, ColorGroup, GroundInk, GroundTo
 /** The library's colour groups (PHP BrandNames::COLOR_GROUPS): always there, never renamed or removed. */
 export const LIBRARY_GROUPS: ReadonlyArray<string> = ['primary', 'secondary', 'neutral'];
 
+/** The library's text styles (PHP BrandNames::TEXT_STYLES): always there, never removed. */
+export const LIBRARY_TEXT_STYLES: ReadonlyArray<string> = ['display', 'h1', 'h2', 'h3', 'body-lg', 'body-md', 'body-sm', 'caption'];
+
+/** The sizes the controls offer beside the Brand's text styles (PHP BrandNames::RESERVED_TEXT_STYLES). */
+export const RESERVED_TEXT_STYLES: ReadonlyArray<string> = ['text-sm', 'text-base'];
+
+/** The library's spacing tokens (PHP BrandNames::SPACING): always there, never removed. */
+export const LIBRARY_SPACING: ReadonlyArray<string> = ['base', 'xs', 'sm', 'md', 'lg', 'xl', '2xl'];
+
+/** The spacing values the controls offer of their own (PHP BrandNames::RESERVED_SPACING). */
+export const RESERVED_SPACING: ReadonlyArray<string> = ['px', 'section', 'auto', 'full', 'fit', 'min', 'max', '26px', 'header'];
+
+/** The library's radius tokens (PHP BrandNames::RADIUS): always there, never removed. */
+export const LIBRARY_RADIUS: ReadonlyArray<string> = ['sm', 'md', 'lg', 'full'];
+
+/** The radii the controls offer of their own (PHP BrandNames::RESERVED_RADIUS). */
+export const RESERVED_RADIUS: ReadonlyArray<string> = ['none', 'inherit'];
+
+/**
+ * @pre none.
+ * @post Returns true when slug is a spacing value the controls offer of their own (PHP BrandNames::reservedSpacing()).
+ */
+export function isReservedSpacing(slug: string): boolean {
+  return /^\d+$/.test(slug) || RESERVED_SPACING.includes(slug);
+}
+
+/**
+ * @pre none.
+ * @post Returns a unique kebab-case slug derived from name that is not in taken and does not fail isReserved().
+ */
+export function customTokenSlug(name: string, taken: ReadonlyArray<string>, isReserved: (slug: string) => boolean, fallback: string): string {
+  const raw = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const base = raw === '' ? fallback : raw;
+  const blocked = (slug: string): boolean => taken.includes(slug) || isReserved(slug);
+  let slug = base;
+  for (let i = 2; blocked(slug); i++) {
+    slug = `${base}-${i}`;
+  }
+  return slug;
+}
+
 /** The colours the controls offer beside the Brand's, which no Brand colour may be named (PHP BrandNames::RESERVED_COLORS). */
 export const RESERVED_COLORS: ReadonlyArray<string> = [
   'white', 'black', 'transparent', 'current', 'none', 'amber-400', 'gradient-neutral', 'gradient-overlay',
