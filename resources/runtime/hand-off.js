@@ -4,7 +4,7 @@
 // change (resources/css/motion.css). Its first report gives every Section on screen its own colours, so nothing on
 // screen changes as the page loads; without the runtime, or without an IntersectionObserver, no Section carries the mark
 // and each shows its own colours. It writes nothing else.
-import { docOf, docState, queryAll } from './dom.js';
+import { docOf, docState, peekState, queryAll } from './dom.js';
 
 const HANDS_OFF = '[data-fl-before]:not([data-fl-before="none"])';
 const HAND = 'data-fl-hand';
@@ -69,5 +69,23 @@ export function initHandOff(root) {
       state.seen.add(el);
       state.observer.observe(el);
     }
+  }
+}
+
+/**
+ * @pre none.
+ * @post Unobserves every hand-off Section under root and clears its seen mark.
+ * @param {import('./dom.js').Root} root
+ * @returns {void}
+ */
+export function destroyHandOff(root) {
+  /** @type {HandOffState | undefined} */
+  const state = peekState(docOf(root), 'handOff');
+  if (state === undefined) {
+    return;
+  }
+  for (const el of queryAll(root, HANDS_OFF)) {
+    state.observer?.unobserve(el);
+    state.seen.delete(el);
   }
 }

@@ -40,6 +40,8 @@ export interface BridgeOptions {
   readonly origin: string;
   /** The runtime's init, re-run on every root a `replace` inserts (HOOKS.md §8). */
   readonly runtime?: RuntimeInit;
+  /** Optional teardown run on every removed element before a `replace` inserts new markup (defaults to destroyCarousels). */
+  readonly destroyRuntime?: (root: Element) => void;
 }
 
 /** The running bridge. */
@@ -302,7 +304,7 @@ export function createBridge(options: BridgeOptions): Bridge {
         continue;
       }
       if (child.nodeType === 1) {
-        destroyCarousels(child as Element);
+        (options.destroyRuntime ?? destroyCarousels)(child as Element);
       }
       child.remove();
     }

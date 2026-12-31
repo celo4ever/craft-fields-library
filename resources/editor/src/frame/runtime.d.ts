@@ -10,6 +10,7 @@ declare module '*/runtime/index.js' {
   }
 
   export function init(root?: Document | Element | DocumentFragment, options?: RuntimeInitOptions): void;
+  export function destroy(root?: Document | Element | DocumentFragment): void;
 }
 
 /**

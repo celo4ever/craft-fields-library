@@ -1,4 +1,4 @@
-import { bindOnce, closestTo, docOf, docState, queryAll, reducedMotion, setPaused } from './dom.js';
+import { bindOnce, closestTo, docOf, docState, peekState, queryAll, reducedMotion, setPaused } from './dom.js';
 
 const PLAY = '[data-fl-video-play]';
 const PAUSE = '[data-fl-video-pause]';
@@ -558,5 +558,28 @@ function videoOf(doc, control) {
 function pressed(controls, value) {
   for (const control of controls) {
     setPaused(control, value);
+  }
+}
+
+/**
+ * @pre none.
+ * @post Unobserves and pauses every video slot under root, clearing its tracked state so init() can re-attach.
+ * @param {import('./dom.js').Root} root
+ * @returns {void}
+ */
+export function destroyVideos(root) {
+  /** @type {VideoState | undefined} */
+  const state = peekState(docOf(root), 'videos');
+  if (state === undefined) {
+    return;
+  }
+  for (const el of queryAll(root, '[data-fl-video]')) {
+    state.observer?.unobserve(el);
+    state.seen.delete(el);
+    state.nearby.delete(el);
+    state.choices.delete(el);
+    if (el.tagName === 'VIDEO') {
+      /** @type {HTMLVideoElement} */ (el).pause?.();
+    }
   }
 }

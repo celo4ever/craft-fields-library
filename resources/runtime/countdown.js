@@ -2,7 +2,7 @@
 // data-fl-countdown-end, an ISO time, writing each [data-fl-countdown-unit] number every second, and marks itself
 // data-fl-ended at zero, which its Ended look and its children's Inside an ended countdown look style. Its pause control
 // ([data-fl-countdown-control], WCAG 2.2.2) stops and resumes it. It writes nothing else.
-import { bindOnce, closestTo, docOf, docState, isRendered, queryAll, setPaused } from './dom.js';
+import { bindOnce, closestTo, docOf, docState, isRendered, peekState, queryAll, setPaused } from './dom.js';
 
 const ROOT = '[data-fl-countdown]';
 const END = 'data-fl-countdown-end';
@@ -133,5 +133,25 @@ function stop(clock) {
   if (clock.timer !== null) {
     clearTimeout(clock.timer);
     clock.timer = null;
+  }
+}
+
+/**
+ * @pre none.
+ * @post Every countdown under root stops its timer and is no longer tracked; calling it again is safe.
+ * @param {import('./dom.js').Root} root
+ * @returns {void}
+ */
+export function destroyCountdowns(root) {
+  const clocks = peekState(docOf(root), 'countdowns');
+  if (clocks === undefined) {
+    return;
+  }
+  for (const block of queryAll(root, ROOT)) {
+    const clock = clocks.get(block);
+    if (clock !== undefined) {
+      stop(clock);
+      clocks.delete(block);
+    }
   }
 }

@@ -2036,7 +2036,8 @@
     ],
     "runtime": {
         "exports": [
-            "init"
+            "init",
+            "destroy"
         ],
         "hooks": [
             "data-fl-animation",

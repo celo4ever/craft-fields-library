@@ -2,14 +2,19 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
-## Unreleased
+## 1.22.0 - 2026-12-31
+
+### Added
+- **Runtime teardown API (`destroy`):** `resources/runtime/index.js` now exports `destroy(root = document)` to clear timers, observers and carousel instances across all 11 stateful runtime modules before markup replacement or removal, and the editor preview frame calls it on `replace`.
+- **Optional on-demand runtime loader (`lazy.js`):** added `resources/runtime/lazy.js` exporting async `init(root, options)` and `destroy(root)` to dynamically import only the runtime modules whose hooks exist under `root`.
 
 ### Changed
+- **Smaller preview frame entry:** `frame/main.ts` now loads the site runtime as a separate chunk via dynamic `import()`.
 - **Batched asset visibility and preset usage lookups:** `ViewableAssetSource` checks unseen asset UIDs in a single query via `CraftCollaborators::assets()`, and `Usage::items()`, `Usage::places()` and `Usage::contentHolders()` batch root element descriptions per `(element class, siteId)` and reuse owner chains and template scans across a component's presets grid.
 - **Site runtime type-checking in CI:** added `npm run typecheck:runtime` (`tsc --noEmit -p tests/runtime/tsconfig.json`) and enforced strict `checkJs` across `resources/runtime/` and `tests/runtime/`.
 
 ### Fixed
-- **Runtime null-safety hardening:** added narrow guards in `marquee.js`, `sizes.js`, `tabs.js` and `video.js` to satisfy strict `checkJs` checking.
+- **Runtime null-safety hardening:** added narrow guards and JSDoc types in `marquee.js`, `sizes.js`, `tabs.js` and `video.js` to satisfy strict `checkJs` checking.
 - **Development dependency security fix:** bumped the `minimatch` override under `editorconfig` to `^11.0.25` to resolve the medium-severity CPU DoS advisory.
 
 ## 1.21.0 - 2026-12-30

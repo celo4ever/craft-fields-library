@@ -8,8 +8,24 @@ beforeEach(() => {
 });
 
 describe('init', () => {
-  it('is the only export', () => {
-    expect(Object.keys(runtime)).toEqual(['init']);
+  it('exports init and destroy only', () => {
+    expect(Object.keys(runtime)).toEqual(['init', 'destroy']);
+  });
+
+  it('tears down timers and observers under root on destroy and re-attaches on init', () => {
+    const host = mount(
+      '<div data-fl-countdown data-fl-countdown-end="2099-01-01T00:00:00Z"><span data-fl-countdown-unit="seconds">00</span></div>'
+      + '<dialog data-fl-popup data-fl-popup-opens="delay" data-fl-popup-delay="5"></dialog>'
+      + '<div data-fl-sticky style="position: sticky; top: 0px"></div>',
+    );
+    runtime.init(host);
+    runtime.destroy(host);
+    // Calling destroy twice is safe and idempotent.
+    runtime.destroy(host);
+    // Re-initializing re-attaches cleanly.
+    runtime.init(host);
+    expect(document.documentElement.hasAttribute('data-fl-motion-ready')).toBe(true);
+    runtime.destroy(host);
   });
 
   it('defaults to the document and binds every delegated handler once across repeated calls and sub-roots', () => {

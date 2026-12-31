@@ -1,4 +1,4 @@
-import { bindOnce, closestTo, docOf, docState, elementOf, isRendered, queryAll, tokens } from './dom.js';
+import { bindOnce, closestTo, docOf, docState, elementOf, isRendered, peekState, queryAll, tokens } from './dom.js';
 
 const TABS = '[data-fl-tabs]';
 const TAB_ATTR = 'data-fl-tab';
@@ -642,4 +642,26 @@ function onKeydown(doc, event) {
   event.preventDefault();
   applyTabs(doc, group, parts, keyOf(next, TAB_ATTR));
   /** @type {HTMLElement} */ (next).focus();
+}
+
+/**
+ * @pre none.
+ * @post Unobserves tab list / trigger watch targets for every tab group under root.
+ * @param {import('./dom.js').Root} root
+ * @returns {void}
+ */
+export function destroyTabs(root) {
+  /** @type {WatchState | undefined} */
+  const state = peekState(docOf(root), 'tabs.watch');
+  if (state === undefined || state.observer === null) {
+    return;
+  }
+  for (const group of queryAll(root, TABS)) {
+    const parts = partsOf(group);
+    const target = tabListOf(group, parts) ?? parts.tabs[0];
+    if (target !== undefined) {
+      state.observer.unobserve(target);
+      state.groups.delete(target);
+    }
+  }
 }
