@@ -6,6 +6,7 @@ This page lists what each version of Fields Library brings. [Backward compatibil
 
 Faster control panel usage and asset visibility lookups, clean runtime teardown and optional on-demand module loading, and strict runtime type-checking in CI. Nothing needs to run after updating.
 
+- **Preset reference index table (schema 2.29.0).** Added `fieldslibrary_preset_refs` (backfilled automatically by `php craft up`) and `php craft fields-library/presets/reindex` so preset usage checks query an indexed table instead of scanning `elements_sites.content` JSON.
 - **Fast local E2E runner.** Added `tests/e2e/scripts/fast-suite.sh` for diff-aware local Chromium checks with seed-stamp reuse (`--smoke` and `--reseed` options); `release-suite.sh` remains the release gate.
 - **Simplified Vite setup.** A new `resources/build/vite-plugin.js` helper combines `publishedAssets()` and `fieldsLibraryDev()` into `fieldsLibrary()`, alongside `fieldsLibraryServer()`, and `fields-library/install/frontend` exports the initial `_fl-*` CSS files automatically. Existing sites using the separate helpers continue to work unchanged.
 - **Custom text styles and spacing/radius tokens in Brand UI.** Add, rename (while unsaved) and remove custom text styles, spacing tokens and border radius tokens directly from the Typography and Spacing tabs without Figma; library tokens and reserved names stay protected.

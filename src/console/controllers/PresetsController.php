@@ -16,6 +16,7 @@ use celo4ever\fieldslibrary\presets\PresetExport;
 use celo4ever\fieldslibrary\presets\PresetManager;
 use celo4ever\fieldslibrary\presets\ValidationOutcome;
 use celo4ever\fieldslibrary\presets\WriteResult;
+use celo4ever\fieldslibrary\services\PresetRefIndex;
 use celo4ever\fieldslibrary\services\Presets;
 use celo4ever\fieldslibrary\services\Usage;
 use yii\console\ExitCode;
@@ -32,6 +33,7 @@ use yii\console\ExitCode;
  *   craft fields-library/presets/export <file> [--component=<handle>] [--uid=<uid>]
  *   craft fields-library/presets/install [--dry-run] [--json]
  *   craft fields-library/presets/keyboard-looks [--dry-run]
+ *   craft fields-library/presets/reindex
  *   craft fields-library/presets/delete <uid>
  *
  * @internal
@@ -436,6 +438,21 @@ class PresetsController extends Controller
 
             return [ExitCode::DATAERR, null];
         }
+    }
+
+    // Pre:  the plugin is installed and the Presets service is registered under Presets::SERVICE_ID
+    // Post: rebuilds {{%fieldslibrary_preset_refs}} from elements_sites and prints the row count; returns ExitCode::OK
+    public function actionReindex(): int
+    {
+        if (!PresetRefIndex::tableReady()) {
+            $this->stderr("The preset reference index table does not exist yet: run php craft up first.\n");
+
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+        $count = PresetRefIndex::rebuildAll();
+        $this->stdout("Reindexed {$count} preset reference(s).\n");
+
+        return ExitCode::OK;
     }
 
     // Pre:  the plugin is installed and the Presets service is registered under Presets::SERVICE_ID

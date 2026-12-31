@@ -111,8 +111,8 @@ final class Usage implements UsageSource
         return new self(
             static fn (): array => $service->getAll(),
             static fn (string $component): array => self::craftPlacements($component),
-            static fn (array $uids): array => self::craftValues($uids),
-            static fn (array $placements): array => self::craftLayoutValues($placements),
+            static fn (array $uids): array => PresetRefIndex::tableReady() ? PresetRefIndex::valuesForUids($uids) : self::craftValues($uids),
+            static fn (array $placements): array => PresetRefIndex::tableReady() ? PresetRefIndex::layoutValuesForPlacements($placements) : self::craftLayoutValues($placements),
             static fn (array $ids): array => self::craftElements($ids),
             static function (int $elementId, int $siteId): array {
                 $element = Craft::$app->getElements()->getElementById($elementId, null, $siteId)

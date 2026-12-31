@@ -38,6 +38,8 @@ class Install extends Migration
 
     public const IMPORT_EVENTS = '{{%fieldslibrary_import_events}}';
 
+    public const PRESET_REFS = '{{%fieldslibrary_preset_refs}}';
+
     // Pre:  none
     // Post: fieldslibrary_presets, fieldslibrary_preset_reviews and the three import line tables exist (a table
     //       that exists is left as it is)
@@ -58,6 +60,9 @@ class Install extends Migration
         if (!$this->db->tableExists(self::IMPORT_EVENTS)) {
             $this->createImportEventsTable();
         }
+        if (!$this->db->tableExists(self::PRESET_REFS)) {
+            $this->createPresetRefsTable();
+        }
 
         return true;
     }
@@ -67,6 +72,7 @@ class Install extends Migration
     //       problems and events go before the items they reference
     public function safeDown(): bool
     {
+        $this->dropTableIfExists(self::PRESET_REFS);
         $this->dropTableIfExists(self::IMPORT_EVENTS);
         $this->dropTableIfExists(self::IMPORT_PROBLEMS);
         $this->dropTableIfExists(self::IMPORT_ITEMS);
@@ -211,5 +217,27 @@ class Install extends Migration
         $this->createIndex(null, self::IMPORT_EVENTS, ['itemId', 'dateCreated'], false);
         $this->addForeignKey(null, self::IMPORT_EVENTS, ['itemId'], self::IMPORT_ITEMS, ['id'], 'CASCADE', null);
         $this->addForeignKey(null, self::IMPORT_EVENTS, ['userId'], Table::USERS, ['id'], 'SET NULL', null);
+    }
+
+    // Pre:  fieldslibrary_preset_refs does not exist
+    // Post: fieldslibrary_preset_refs exists (schema 2.29.0): indexed PresetField references per element, site and
+    //       layout element uid, deleted automatically with their element
+    private function createPresetRefsTable(): void
+    {
+        $this->createTable(self::PRESET_REFS, [
+            'id' => $this->primaryKey(),
+            'elementId' => $this->integer()->notNull(),
+            'siteId' => $this->integer()->notNull(),
+            'layoutElementUid' => $this->char(36)->notNull(),
+            'component' => $this->string(64)->notNull(),
+            'presetUid' => $this->char(36)->null(),
+            'rawValue' => $this->string(255)->null(),
+        ]);
+
+        $this->createIndex(null, self::PRESET_REFS, ['elementId', 'siteId', 'layoutElementUid'], true);
+        $this->createIndex(null, self::PRESET_REFS, ['component', 'presetUid'], false);
+        $this->createIndex(null, self::PRESET_REFS, ['presetUid'], false);
+        $this->createIndex(null, self::PRESET_REFS, ['layoutElementUid'], false);
+        $this->addForeignKey(null, self::PRESET_REFS, ['elementId'], Table::ELEMENTS, ['id'], 'CASCADE', null);
     }
 }
