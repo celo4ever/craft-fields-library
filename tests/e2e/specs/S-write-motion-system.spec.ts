@@ -78,8 +78,8 @@ const SETS: Picks[] = [
   { rhythm: 'soft', navHover: 'opacity', buttonHover: 'lift', titleEntrance: 'fade', scrollIndicator: 'none', scrollPace: 'smooth', listHover: 'dim', scrollReveal: 'none', viewTransition: 'fade' },
   { rhythm: 'quiet', navHover: 'roll', buttonHover: 'roll', titleEntrance: 'chars', scrollIndicator: 'bar', scrollPace: 'instant', listHover: 'tint', scrollReveal: 'zoom', viewTransition: 'slide' },
 ];
-// The values the rail's set rounds it by: half its width, its ends fully round.
-const RAIL = { railWidth: 6, railRadius: 3 };
+// The values the rail's set rounds it by: half its width, its ends fully round; railScrollbar opts in since 1.21.0 defaults it to 0.
+const RAIL = { railWidth: 6, railRadius: 3, railScrollbar: 1 };
 // The menu links whose Brand rule draws the current one (§7.4).
 const DRAWS_CURRENT = ['underline', 'centerline', 'dot', 'invert'];
 

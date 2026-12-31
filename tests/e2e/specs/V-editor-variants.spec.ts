@@ -202,6 +202,9 @@ test.describe('V · every variant in the editor (read-only, nothing saved)', () 
       await page.goto(`/admin/fields-library/presets/${component}/${uid}`);
       await expect(page.locator('[data-fl-editor]')).toBeVisible();
       await expect(page.locator('iframe[data-fl-frame].is-ready')).toBeVisible({ timeout: 20_000 });
+      const advanced = page.locator('#fl-ed-panel [data-fl-panel-depth] [data-depth="advanced"]');
+      await advanced.click();
+      await expect(advanced).toHaveAttribute('aria-pressed', 'true');
       const boot = JSON.parse((await page.locator('#fl-editor').getAttribute('data-boot'))!);
       expect(boot.preset.variant).toBe(variant);
 
