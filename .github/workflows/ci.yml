@@ -35,6 +35,8 @@ jobs:
             dependencies: lowest
           - php: '8.4'
             dependencies: highest
+          - php: '8.4'
+            dependencies: lowest
           - php: '8.5'
             dependencies: highest
     steps:
