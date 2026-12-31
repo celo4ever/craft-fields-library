@@ -28,7 +28,9 @@ it('creates every file a new site lacks, the plugin\'s path relative to each fil
     expect(array_unique(array_column($rows, 'action')))->toBe([FrontendStarter::CREATE])
         ->and(array_keys($files))->toBe(array_keys(FrontendStarter::REQUIRED))
         ->and($files['src/js/app.js'])->toContain("from '../../vendor/celo4ever/craft-fields-library/resources/runtime/index.js';")
-        ->and($files['vite.config.js'])->toContain("from './vendor/celo4ever/craft-fields-library/resources/build/published-assets.js';")
+        ->and($files['vite.config.js'])->toContain("from './vendor/celo4ever/craft-fields-library/resources/build/vite-plugin.js';")
+        ->and($files['vite.config.js'])->toContain('...fieldsLibrary()')
+        ->and($files['vite.config.js'])->toContain('server: fieldsLibraryServer()')
         ->and(implode('', $files))->not->toContain('__FL_PLUGIN__');
 });
 
@@ -113,14 +115,26 @@ it('finds in each starter file everything it requires of a site\'s version', fun
     }
 });
 
-it('ships every starter file in the Composer archive, which a site installed from Packagist reads', function () {
+it('ships every starter file and vite helper in the Composer archive, which a site installed from Packagist reads', function () {
     $root = dirname(__DIR__, 2);
-    $files = array_map(static fn (string $file): string => "resources/starter/{$file}", array_keys(FrontendStarter::REQUIRED));
+    $files = [
+        ...array_map(static fn (string $file): string => "resources/starter/{$file}", array_keys(FrontendStarter::REQUIRED)),
+        'resources/build/vite-plugin.js',
+    ];
     exec('git -C ' . escapeshellarg($root) . ' check-attr export-ignore -- ' . implode(' ', array_map('escapeshellarg', $files)), $lines, $code);
 
     expect($code)->toBe(0)
         ->and($lines)->toHaveCount(count($files))
         ->and(array_filter($lines, static fn (string $line): bool => !str_ends_with($line, ': export-ignore: unspecified')))->toBe([]);
+});
+
+it('accepts a site using the legacy publishedAssets() + fieldsLibraryDev() pair without warnings', function () {
+    $project = fl_fs_complete();
+    $project['vite.config.js'] = "import { defineConfig } from 'vite';\nimport { publishedAssets } from './vendor/celo4ever/craft-fields-library/resources/build/published-assets.js';\nimport { fieldsLibraryDev } from './vendor/celo4ever/craft-fields-library/resources/build/dev-presets.js';\nexport default defineConfig({ plugins: [publishedAssets(), fieldsLibraryDev()], server: { port: 3000, strictPort: true } });\n";
+    $rows = FrontendStarter::plan(FrontendStarter::starter(), $project, FrontendStarter::PLUGIN, true);
+    $vite = array_values(array_filter($rows, static fn (array $r): bool => $r['what'] === 'vite.config.js'));
+
+    expect(array_column($vite, 'action'))->toBe([FrontendStarter::EXISTS]);
 });
 
 it('shows a post whole: its category and date, title, excerpt, image and body, the body as the Brand\'s long text', function () {
