@@ -58,11 +58,24 @@ final class CraftCollaborators
         $source = self::assetLookup();
 
         return Craft::$app->getRequest()->getIsCpRequest()
-            ? new ViewableAssetSource($source, static function (string $uid): bool {
-                $asset = Asset::find()->uid($uid)->status(null)->one();
+            ? new ViewableAssetSource(
+                $source,
+                static function (string $uid): bool {
+                    $asset = Asset::find()->uid($uid)->status(null)->one();
 
-                return $asset instanceof Asset && Craft::$app->getElements()->canView($asset);
-            })
+                    return $asset instanceof Asset && Craft::$app->getElements()->canView($asset);
+                },
+                static function (array $uids): array {
+                    $allowed = [];
+                    foreach (Asset::find()->uid($uids)->status(null)->all() as $asset) {
+                        if ($asset instanceof Asset && is_string($asset->uid) && $asset->uid !== '') {
+                            $allowed[$asset->uid] = Craft::$app->getElements()->canView($asset);
+                        }
+                    }
+
+                    return $allowed;
+                },
+            )
             : $source;
     }
 

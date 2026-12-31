@@ -900,3 +900,75 @@ describe('page template users (docs/specs/PAGE-TEMPLATES.md §4.1)', function ()
     });
 });
 
+describe('batch lookups in Usage', function () {
+    it('describes root elements in one batch for of() and loads elements, descriptions and templates once for places()', function () {
+        $presets = fl_us_presets();
+        $heroPresets = array_values(array_filter($presets, static fn (Preset $p): bool => $p->component === 'hero'));
+        expect(count($heroPresets))->toBeGreaterThanOrEqual(2);
+        [$first, $second] = [$heroPresets[0], $heroPresets[1]];
+        $elementCalls = 0;
+        $describeCalls = [];
+        $templateCalls = 0;
+        $elements = [
+            10 => fl_us_el() + ['layout' => 1],
+            11 => fl_us_el() + ['layout' => 1],
+            100 => fl_us_el(10) + ['layout' => 1],
+            101 => fl_us_el(11) + ['layout' => 1],
+        ];
+        $rows = [
+            ['elementId' => 100, 'siteId' => 1, 'layoutElementUid' => FL_US_HERO_KEY, 'raw' => $first->uid],
+            ['elementId' => 101, 'siteId' => 1, 'layoutElementUid' => FL_US_HERO_KEY, 'raw' => $second->uid],
+            ['elementId' => 100, 'siteId' => 2, 'layoutElementUid' => FL_US_HERO_KEY, 'raw' => $first->uid],
+        ];
+        $template = new Template('77777777-7777-4777-8777-777777777777', 'home', 'Home', 1, [[
+            'id' => 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+            'preset' => '88888888-8888-4888-8888-888888888888',
+            'modules' => [['id' => 'bbbbbbbb-bbbb-4bbb-8bbb-000000000000', 'component' => 'hero', 'preset' => $first->uid]],
+        ]]);
+
+        $usage = new Usage(
+            static fn (): array => $presets,
+            static fn (): array => [FL_US_HERO_KEY => ['field' => 'fl_hero', 'name' => 'Hero', 'layout' => 1]],
+            static fn (): array => array_values(array_filter($rows, static fn (array $r): bool => $r['raw'] === $first->uid)),
+            static fn (): array => $rows,
+            static function (array $ids) use ($elements, &$elementCalls): array {
+                $elementCalls++;
+
+                return array_intersect_key($elements, array_flip($ids));
+            },
+            static fn (): array => throw new RuntimeException('single describe should not be called'),
+            static fn (): ?ComponentView => null,
+            static fn (): ?Preset => null,
+            static function () use ($template, &$templateCalls): array {
+                $templateCalls++;
+
+                return [$template];
+            },
+            static function (array $requests) use (&$describeCalls): array {
+                $describeCalls[] = $requests;
+                $out = [];
+                foreach ($requests as $req) {
+                    $out[$req['rootId'] . ':' . $req['siteId']] = ['title' => "Root {$req['rootId']}", 'cpEditUrl' => null];
+                }
+
+                return $out;
+            },
+        );
+
+        $ofFirst = $usage->of($first);
+        expect($describeCalls)->toHaveCount(1)
+            ->and($describeCalls[0])->toBe([['rootId' => 10, 'siteId' => 1], ['rootId' => 10, 'siteId' => 2]])
+            ->and(array_column($ofFirst['content'], 'title'))->toBe(['Root 10', 'Root 10']);
+
+        $elementCalls = 0;
+        $describeCalls = [];
+        $templateCalls = 0;
+        $places = $usage->places('hero');
+        expect($elementCalls)->toBe(2) // level 0 (100, 101) + level 1 (10, 11), once for the whole component
+            ->and($describeCalls)->toHaveCount(1)
+            ->and($templateCalls)->toBe(1)
+            ->and($places[$first->uid]['places'])->toBe(['Root 10', 'Template · Home'])
+            ->and($places[$second->uid]['places'])->toBe(['Root 11']);
+    });
+});
+

@@ -32,6 +32,31 @@ describe('the CP preview\'s assets', function () {
             ->and($html)->toContain(AssetView::picture(1)->url);
     });
 
+    it('checks unseen uids in a single batch and caches the answers across calls', function () {
+        $inner = new ArrayAssetSource([
+            FL_VA_PRIVATE => new AssetView('/private/contract.jpg', 'Contract', 1600, 900),
+            FL_VA_PUBLIC => new AssetView('/uploads/visual.jpg', 'Visual', 1600, 900),
+        ]);
+        $batches = [];
+        $source = new ViewableAssetSource(
+            $inner,
+            static fn (): bool => throw new RuntimeException('single lookup should not be called'),
+            static function (array $uids) use (&$batches): array {
+                $batches[] = $uids;
+
+                return [FL_VA_PRIVATE => false, FL_VA_PUBLIC => true];
+            },
+        );
+        $first = $source->find([FL_VA_PRIVATE, FL_VA_PUBLIC]);
+        $second = $source->find([FL_VA_PRIVATE, FL_VA_PUBLIC]);
+
+        expect($batches)->toBe([[FL_VA_PRIVATE, FL_VA_PUBLIC]])
+            ->and($first[FL_VA_PRIVATE])->toBeNull()
+            ->and($first[FL_VA_PUBLIC]?->url)->toBe('/uploads/visual.jpg')
+            ->and($second[FL_VA_PRIVATE])->toBeNull()
+            ->and($second[FL_VA_PUBLIC]?->url)->toBe('/uploads/visual.jpg');
+    });
+
     it('is what Craft\'s asset source gives a CP request', function () {
         $source = (string) file_get_contents(dirname(__DIR__, 2) . '/src/render/CraftCollaborators.php');
 

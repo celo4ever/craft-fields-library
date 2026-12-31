@@ -3,10 +3,12 @@
 namespace celo4ever\fieldslibrary\services;
 
 use Craft;
+use craft\base\ElementInterface;
 use craft\db\Query;
 use craft\db\Table;
 use craft\elements\Entry;
 use craft\elements\GlobalSet;
+use craft\elements\User;
 use celo4ever\fieldslibrary\BaseFields;
 use celo4ever\fieldslibrary\fields\PresetField;
 use celo4ever\fieldslibrary\fields\presetfield\PresetValue;
@@ -80,7 +82,8 @@ final class Usage implements UsageSource
     //       cpEditUrl} of that element (an untitled entry is named after its section); $view(component)
     //       returns that component's ComponentView, or null when it is unknown; $defaultFor(component)
     //       returns the component's default preset as Presets::defaultFor() does, or null; $templates(), when
-    //       given, returns every stored templates\Template (none without it)
+    //       given, returns every stored templates\Template (none without it); $describeMany($requests, $elements),
+    //       when given, describes a batch of [{rootId, siteId}] returning "rootId:siteId" => {title, cpEditUrl, hidden?}
     // Post: the service is ready; nothing is read until a method is called
     public function __construct(
         private readonly \Closure $presets,
@@ -92,6 +95,7 @@ final class Usage implements UsageSource
         private readonly \Closure $view,
         private readonly \Closure $defaultFor,
         private readonly ?\Closure $templates = null,
+        private readonly ?\Closure $describeMany = null,
     ) {
     }
 
@@ -113,24 +117,13 @@ final class Usage implements UsageSource
             static function (int $elementId, int $siteId): array {
                 $element = Craft::$app->getElements()->getElementById($elementId, null, $siteId)
                     ?? Craft::$app->getElements()->getElementById($elementId);
-                if ($element === null) {
-                    return ['title' => null, 'cpEditUrl' => null];
-                }
-                // A place the person may not view is counted, never named (SECURITY-PATTERNS §12: the rule in the lookup).
-                $user = Craft::$app->getUser()->getIdentity();
-                if ($user !== null && !Craft::$app->getElements()->canView($element, $user)) {
-                    return ['title' => null, 'cpEditUrl' => null, 'hidden' => true];
-                }
-                $title = $element instanceof GlobalSet ? $element->name : $element->title;
-                if (($title === null || $title === '') && $element instanceof Entry) {
-                    $title = $element->getSection()?->name;
-                }
 
-                return ['title' => $title !== null && $title !== '' ? (string) $title : (string) $element, 'cpEditUrl' => $element->getCpEditUrl()];
+                return self::describeElement($element, Craft::$app->getUser()->getIdentity());
             },
             static fn (string $component): ?ComponentView => $service->getCatalog()->component($component),
             static fn (string $component): ?Preset => $service->defaultFor($component),
             static fn (): array => BaseFields::templatesService()->all(),
+            static fn (array $requests, array $elements): array => self::craftDescribeMany($requests, $elements),
         );
     }
 
@@ -249,6 +242,7 @@ final class Usage implements UsageSource
         $default = ($this->defaultFor)($component);
 
         $rows = [];
+        $allRows = [];
         $placements = ($this->placements)($component);
         if ($placements !== []) {
             $layouts = array_map(static fn (array $placement): int => (int) ($placement['layout'] ?? 0), $placements);
@@ -258,7 +252,22 @@ final class Usage implements UsageSource
                 $renders = $held ?? (self::relies($row['raw'] ?? null, $uids) ? $default?->uid : null);
                 if ($renders !== null) {
                     $rows[$renders][] = $row;
+                    $allRows[] = $row;
                 }
+            }
+        }
+
+        // Load owner chains, root element descriptions and templates once for the whole component.
+        $sharedElements = $allRows === [] ? [] : $this->ownerChains(array_map(static fn (array $row): int => (int) $row['elementId'], $allRows));
+        $sharedDescribed = [];
+        if ($this->describeMany !== null && $allRows !== []) {
+            $this->populateDescribed($allRows, $sharedElements, $sharedDescribed);
+        }
+        $templatesByUid = [];
+        foreach ($this->templates === null ? [] : ($this->templates)() as $template) {
+            foreach ($template->presetUids() as $reference) {
+                $key = strtolower($reference['uid']);
+                $templatesByUid[$key][$template->uid] = 'Template · ' . $template->name;
             }
         }
 
@@ -266,7 +275,7 @@ final class Usage implements UsageSource
         foreach ($own as $preset) {
             $titles = [];
             $hidden = [];
-            foreach ($this->items($rows[$preset->uid] ?? [], $placements, null) as $item) {
+            foreach ($this->itemsWith($rows[$preset->uid] ?? [], $placements, null, $sharedElements, $sharedDescribed) as $item) {
                 if ($item['type'] === self::TYPE_ENTRY || $item['type'] === self::TYPE_GLOBAL) {
                     if ($item['hidden']) {
                         $hidden[$item['type'] . ':' . $item['rootId']] = true;
@@ -275,8 +284,8 @@ final class Usage implements UsageSource
                     }
                 }
             }
-            foreach ($this->templateUsers($preset->uid) as $template) {
-                $titles['template:' . $template['uid']] = 'Template · ' . $template['name'];
+            foreach ($templatesByUid[strtolower($preset->uid)] ?? [] as $templateUid => $label) {
+                $titles['template:' . $templateUid] = $label;
             }
             if ($hidden !== []) {
                 $titles[] = count($hidden) === 1 ? '1 place you can’t view' : count($hidden) . ' places you can’t view';
@@ -639,11 +648,24 @@ final class Usage implements UsageSource
     //       is described once per site
     private function items(array $rows, array $placements, ?string $via): array
     {
+        $described = [];
+
+        return $this->itemsWith($rows, $placements, $via, null, $described);
+    }
+
+    // Pre:  $rows are $values() or $layoutValues() rows; $placements is $placements()' result for their
+    //       component; $preloadedElements, when given, already holds the owner chains for $rows;
+    //       $described caches rootId:siteId => describe result across calls
+    // Post: as items(), batching unseen root descriptions through $describeMany when provided
+    private function itemsWith(array $rows, array $placements, ?string $via, ?array $preloadedElements, array &$described): array
+    {
         if ($rows === []) {
             return [];
         }
-        $elements = $this->ownerChains(array_map(static fn (array $row): int => (int) $row['elementId'], $rows));
-        $described = [];
+        $elements = $preloadedElements ?? $this->ownerChains(array_map(static fn (array $row): int => (int) $row['elementId'], $rows));
+        if ($this->describeMany !== null) {
+            $this->populateDescribed($rows, $elements, $described);
+        }
         $items = [];
         foreach ($rows as $row) {
             $class = self::classify((int) $row['elementId'], $elements);
@@ -677,6 +699,110 @@ final class Usage implements UsageSource
             <=> [self::TYPE_ORDER[$b['type']], (string) $b['title'], $b['elementId'], $b['siteId']]);
 
         return $items;
+    }
+
+    // Pre:  $this->describeMany is not null; $elements holds owner chains for $rows
+    // Post: fills $described with any unseen rootId:siteId pairs from $rows in a single $describeMany call
+    private function populateDescribed(array $rows, array $elements, array &$described): void
+    {
+        $missing = [];
+        foreach ($rows as $row) {
+            $class = self::classify((int) $row['elementId'], $elements);
+            if ($class === null) {
+                continue;
+            }
+            $key = $class['rootId'] . ':' . (int) $row['siteId'];
+            if (!array_key_exists($key, $described) && !isset($missing[$key])) {
+                $missing[$key] = ['rootId' => $class['rootId'], 'siteId' => (int) $row['siteId']];
+            }
+        }
+        if ($missing === []) {
+            return;
+        }
+        $batch = ($this->describeMany)(array_values($missing), $elements);
+        foreach ($missing as $key => $_) {
+            $described[$key] = $batch[$key] ?? ['title' => null, 'cpEditUrl' => null];
+        }
+    }
+
+    // Pre:  Craft is bootstrapped
+    // Post: returns {title, cpEditUrl, hidden?} for $element with the same view rule as describe()
+    private static function describeElement(?ElementInterface $element, ?User $user): array
+    {
+        if ($element === null) {
+            return ['title' => null, 'cpEditUrl' => null];
+        }
+        // A place the person may not view is counted, never named (SECURITY-PATTERNS §12: the rule in the lookup).
+        if ($user !== null && !Craft::$app->getElements()->canView($element, $user)) {
+            return ['title' => null, 'cpEditUrl' => null, 'hidden' => true];
+        }
+        $title = $element instanceof GlobalSet ? $element->name : $element->title;
+        if (($title === null || $title === '') && $element instanceof Entry) {
+            $title = $element->getSection()?->name;
+        }
+
+        return ['title' => $title !== null && $title !== '' ? (string) $title : (string) $element, 'cpEditUrl' => $element->getCpEditUrl()];
+    }
+
+    // Pre:  Craft is bootstrapped; $requests holds [{rootId, siteId}]; $elements maps id => {type, ...}
+    // Post: returns "rootId:siteId" => describeElement() result using one query per (element class, siteId)
+    //       plus one fallback site('*') query per class for any missing ids
+    private static function craftDescribeMany(array $requests, array $elements): array
+    {
+        $byGroup = [];
+        foreach ($requests as $request) {
+            $rootId = (int) $request['rootId'];
+            $siteId = (int) $request['siteId'];
+            $type = (string) ($elements[$rootId]['type'] ?? '');
+            if ($type === '' || !class_exists($type)) {
+                continue;
+            }
+            $byGroup[$type][$siteId][$rootId] = true;
+        }
+        $user = Craft::$app->getUser()->getIdentity();
+        $result = [];
+        $missingByType = [];
+        foreach ($byGroup as $type => $sites) {
+            /** @var class-string<ElementInterface> $type */
+            foreach ($sites as $siteId => $idMap) {
+                $ids = array_keys($idMap);
+                $found = [];
+                foreach ($type::find()->id($ids)->siteId($siteId)->drafts(null)->provisionalDrafts(null)->status(null)->all() as $element) {
+                    if ($element instanceof ElementInterface && $element->id !== null) {
+                        $found[(int) $element->id] = $element;
+                    }
+                }
+                foreach ($ids as $id) {
+                    $key = $id . ':' . $siteId;
+                    if (isset($found[$id])) {
+                        $result[$key] = self::describeElement($found[$id], $user);
+                    } else {
+                        $missingByType[$type][$id][] = $siteId;
+                    }
+                }
+            }
+        }
+        foreach ($missingByType as $type => $idSites) {
+            /** @var class-string<ElementInterface> $type */
+            $found = [];
+            foreach ($type::find()->id(array_keys($idSites))->drafts(null)->provisionalDrafts(null)->status(null)->site('*')->all() as $element) {
+                if ($element instanceof ElementInterface && $element->id !== null && !isset($found[(int) $element->id])) {
+                    $found[(int) $element->id] = $element;
+                }
+            }
+            foreach ($idSites as $id => $siteIds) {
+                $described = self::describeElement($found[$id] ?? null, $user);
+                foreach ($siteIds as $siteId) {
+                    $result[$id . ':' . $siteId] = $described;
+                }
+            }
+        }
+        foreach ($requests as $request) {
+            $key = (int) $request['rootId'] . ':' . (int) $request['siteId'];
+            $result[$key] ??= ['title' => null, 'cpEditUrl' => null];
+        }
+
+        return $result;
     }
 
     // Pre:  none
@@ -775,27 +901,41 @@ final class Usage implements UsageSource
             $elements += $loaded;
             $pending = array_values(array_diff(array_filter(array_column($loaded, 'ownerId')), array_keys($elements)));
         }
-        $places = [];
         $user = Craft::$app->getUser()->getIdentity();
         $canView = $user === null
             ? (Craft::$app->getRequest()->getIsConsoleRequest() ? static fn (): bool => true : static fn (): bool => false)
-            : static fn (object $element): bool => $element instanceof \craft\base\ElementInterface && Craft::$app->getElements()->canView($element, $user);
+            : static fn (object $element): bool => $element instanceof ElementInterface && Craft::$app->getElements()->canView($element, $user);
+        $ordered = [];
+        $byType = [];
         foreach ($ids as $id) {
             $class = self::classify($id, $elements);
-            if ($class === null || $class['type'] === self::TYPE_REVISION || isset($places[$class['rootId']])) {
+            if ($class === null || $class['type'] === self::TYPE_REVISION || isset($ordered[$class['rootId']])) {
                 continue;
             }
-            $root = $elements[$class['rootId']];
-            /** @var class-string<\craft\base\ElementInterface> $type */
-            $type = $root['type'];
-            $element = class_exists($type) ? $type::find()->id($class['rootId'])->drafts(null)->provisionalDrafts(null)->status(null)->site('*')->one() : null;
-            $places[$class['rootId']] = self::holderPlace($element, $class['rootId'], $class['type'], $canView);
-            if (count($places) >= $limit) {
+            $type = (string) $elements[$class['rootId']]['type'];
+            $ordered[$class['rootId']] = ['rootId' => $class['rootId'], 'kind' => $class['type'], 'type' => $type];
+            if (class_exists($type)) {
+                $byType[$type][] = $class['rootId'];
+            }
+            if (count($ordered) >= $limit) {
                 break;
             }
         }
+        $loadedById = [];
+        foreach ($byType as $type => $batchIds) {
+            /** @var class-string<ElementInterface> $type */
+            foreach ($type::find()->id($batchIds)->drafts(null)->provisionalDrafts(null)->status(null)->site('*')->all() as $element) {
+                if ($element instanceof ElementInterface && $element->id !== null && !isset($loadedById[(int) $element->id])) {
+                    $loadedById[(int) $element->id] = $element;
+                }
+            }
+        }
+        $places = [];
+        foreach ($ordered as $entry) {
+            $places[] = self::holderPlace($loadedById[$entry['rootId']] ?? null, $entry['rootId'], $entry['kind'], $canView);
+        }
 
-        return array_values($places);
+        return $places;
     }
 
     // Pre:  $element is the loaded root element (or null); $rootId is its element id; $kind is entry|draft|global;
