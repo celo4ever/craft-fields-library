@@ -42,36 +42,33 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: bcmath, gd, intl, zip
           coverage: none
-      # Craft 5.12.6, the newest Craft 5, pins yiisoft/yii2 ~2.0.55.0 and twig/twig ~3.31.1, and Composer refuses the
-      # versions those pins allow for the advisories below, so no Craft 5 resolves. These IDs alone are let through, in
-      # Composer's global config so composer.json stays as it ships: any other advisory still fails the job. Remove those
-      # when a Craft release lifts both pins. The last two IDs are Formie's (require-dev). Every Formie 4 before 4.6.1
-      # requires giggsey/libphonenumber-for-php ^8.12, and the fix is 9.0.46, which 4.6.1 allows: only the lowest
-      # dependencies job, whose Formie is older, takes 8.12, so remove that ID when the plugin requires Formie ^4.6.1.
-      # Every Formie 4 requires openspout/openspout ^4.28.5, whose every 4.x has the advisory, in its ODS and XLSX
-      # readers, which no test calls, and the fix is 5.16.1; remove that ID when a Formie release allows the fix.
-      - name: Let through the advisories Craft 5.12.6's and Formie's pins hold
+      # Craft 5.12.7+ lifted both pins (yiisoft/yii2 ~2.0.56.0, twig/twig ~3.32.1), and Formie 4.6.2+ allows
+      # giggsey/libphonenumber-for-php ^9.0.46 and dropped openspout/openspout. So highest-dependency jobs run with
+      # zero ignored advisories. Only the lowest-dependency job (which pins craftcms/cms 5.12.3 and verbb/formie 4.0.5
+      # to test our declared minimums) still pulls the older locked versions below.
+      - name: Let through the advisories Craft 5.12.3's and Formie 4.0.5's pins hold (lowest only)
+        if: matrix.dependencies == 'lowest'
         run: |
           config="$(composer config --global home)/config.json"
           [ -f "$config" ] || echo '{}' > "$config"
           jq --argjson ids '{
-            "PKSA-sfx9-ky39-8gjr": "yiisoft/yii2 2.0.55: craftcms/cms 5.12.6 requires ~2.0.55.0",
-            "PKSA-n7hy-2ywx-y251": "yiisoft/yii2 2.0.55: craftcms/cms 5.12.6 requires ~2.0.55.0",
-            "PKSA-vy1g-tpv6-ft23": "yiisoft/yii2 2.0.55 (CVE-2026-57182): craftcms/cms 5.12.6 requires ~2.0.55.0",
-            "PKSA-p5f1-51ff-2hvs": "yiisoft/yii2 2.0.55 (CVE-2026-109548): craftcms/cms 5.12.6 requires ~2.0.55.0",
-            "PKSA-g7qk-4w65-9474": "yiisoft/yii2 2.0.55 (CVE-2026-63331): craftcms/cms 5.12.6 requires ~2.0.55.0",
-            "PKSA-16w7-jpkv-htfp": "yiisoft/yii2 2.0.55 (CVE-2026-63332): craftcms/cms 5.12.6 requires ~2.0.55.0",
-            "PKSA-w57v-ncth-bz6f": "yiisoft/yii2 2.0.55: craftcms/cms 5.12.6 requires ~2.0.55.0",
-            "PKSA-nx9m-wsbm-75kp": "yiisoft/yii2 2.0.55: craftcms/cms 5.12.6 requires ~2.0.55.0",
-            "PKSA-5snn-ghzn-54j9": "yiisoft/yii2 2.0.55: craftcms/cms 5.12.6 requires ~2.0.55.0",
-            "PKSA-44bw-kvrr-8shx": "yiisoft/yii2 2.0.55: craftcms/cms 5.12.6 requires ~2.0.55.0",
-            "PKSA-zq94-3rtk-fp4j": "yiisoft/yii2 2.0.55: craftcms/cms 5.12.6 requires ~2.0.55.0",
-            "PKSA-f86z-x44d-xqqr": "twig/twig 3.31.1 (CVE-2026-156285): craftcms/cms 5.12.6 requires ~3.31.1, the fix is 3.32.1",
-            "PKSA-z3tt-2wwq-j9dq": "twig/twig 3.31.1 (CVE-2026-156286): craftcms/cms 5.12.6 requires ~3.31.1, the fix is 3.32.1",
-            "PKSA-rgff-47cp-r7qy": "twig/twig 3.31.1 (CVE-2026-156287): craftcms/cms 5.12.6 requires ~3.31.1, the fix is 3.32.1",
-            "PKSA-hw1r-dr9r-zdcm": "twig/twig 3.31.1 (CVE-2026-156288): craftcms/cms 5.12.6 requires ~3.31.1, the fix is 3.32.1",
-            "PKSA-bwjr-ntkx-rszd": "giggsey/libphonenumber-for-php <=9.0.45: verbb/formie requires ^8.12, the fix is 9.0.46",
-            "PKSA-fzw3-cjhk-3239": "openspout/openspout 4.x: verbb/formie requires ^4.28.5, the fix is 5.16.1; dev-only, no ODS/XLSX read in the tests"
+            "PKSA-sfx9-ky39-8gjr": "yiisoft/yii2 2.0.55: lowest craftcms/cms 5.12.3 requires ~2.0.55.0 (lifted in 5.12.7)",
+            "PKSA-n7hy-2ywx-y251": "yiisoft/yii2 2.0.55: lowest craftcms/cms 5.12.3 requires ~2.0.55.0 (lifted in 5.12.7)",
+            "PKSA-vy1g-tpv6-ft23": "yiisoft/yii2 2.0.55 (CVE-2026-57182): lowest craftcms/cms 5.12.3 requires ~2.0.55.0 (lifted in 5.12.7)",
+            "PKSA-p5f1-51ff-2hvs": "yiisoft/yii2 2.0.55 (CVE-2026-109548): lowest craftcms/cms 5.12.3 requires ~2.0.55.0 (lifted in 5.12.7)",
+            "PKSA-g7qk-4w65-9474": "yiisoft/yii2 2.0.55 (CVE-2026-63331): lowest craftcms/cms 5.12.3 requires ~2.0.55.0 (lifted in 5.12.7)",
+            "PKSA-16w7-jpkv-htfp": "yiisoft/yii2 2.0.55 (CVE-2026-63332): lowest craftcms/cms 5.12.3 requires ~2.0.55.0 (lifted in 5.12.7)",
+            "PKSA-w57v-ncth-bz6f": "yiisoft/yii2 2.0.55: lowest craftcms/cms 5.12.3 requires ~2.0.55.0 (lifted in 5.12.7)",
+            "PKSA-nx9m-wsbm-75kp": "yiisoft/yii2 2.0.55: lowest craftcms/cms 5.12.3 requires ~2.0.55.0 (lifted in 5.12.7)",
+            "PKSA-5snn-ghzn-54j9": "yiisoft/yii2 2.0.55: lowest craftcms/cms 5.12.3 requires ~2.0.55.0 (lifted in 5.12.7)",
+            "PKSA-44bw-kvrr-8shx": "yiisoft/yii2 2.0.55: lowest craftcms/cms 5.12.3 requires ~2.0.55.0 (lifted in 5.12.7)",
+            "PKSA-zq94-3rtk-fp4j": "yiisoft/yii2 2.0.55: lowest craftcms/cms 5.12.3 requires ~2.0.55.0 (lifted in 5.12.7)",
+            "PKSA-f86z-x44d-xqqr": "twig/twig 3.31.1 (CVE-2026-156285): lowest craftcms/cms 5.12.3 requires ~3.31.1 (lifted in 5.12.7)",
+            "PKSA-z3tt-2wwq-j9dq": "twig/twig 3.31.1 (CVE-2026-156286): lowest craftcms/cms 5.12.3 requires ~3.31.1 (lifted in 5.12.7)",
+            "PKSA-rgff-47cp-r7qy": "twig/twig 3.31.1 (CVE-2026-156287): lowest craftcms/cms 5.12.3 requires ~3.31.1 (lifted in 5.12.7)",
+            "PKSA-hw1r-dr9r-zdcm": "twig/twig 3.31.1 (CVE-2026-156288): lowest craftcms/cms 5.12.3 requires ~3.31.1 (lifted in 5.12.7)",
+            "PKSA-bwjr-ntkx-rszd": "giggsey/libphonenumber-for-php <=9.0.45: lowest verbb/formie 4.0.5 requires ^8.12 (lifted in 4.6.1)",
+            "PKSA-fzw3-cjhk-3239": "openspout/openspout 4.x: lowest verbb/formie 4.0.5 requires ^4.28.5 (dropped in 4.6.2); dev-only"
           }' '.config.policy.advisories["ignore-id"] = $ids' "$config" > "$config.new"
           mv "$config.new" "$config"
           jq .config.policy "$config"
