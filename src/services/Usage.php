@@ -716,7 +716,7 @@ final class Usage implements UsageSource
                 $missing[$key] = ['rootId' => $class['rootId'], 'siteId' => (int) $row['siteId']];
             }
         }
-        if ($missing === []) {
+        if ($missing === [] || $this->describeMany === null) {
             return;
         }
         $batch = ($this->describeMany)(array_values($missing), $elements);
@@ -763,11 +763,12 @@ final class Usage implements UsageSource
         $result = [];
         $missingByType = [];
         foreach ($byGroup as $type => $sites) {
-            /** @var class-string<ElementInterface> $type */
             foreach ($sites as $siteId => $idMap) {
                 $ids = array_keys($idMap);
                 $found = [];
-                foreach ($type::find()->id($ids)->siteId($siteId)->drafts(null)->provisionalDrafts(null)->status(null)->all() as $element) {
+                /** @var class-string<ElementInterface> $elementClass */
+                $elementClass = $type;
+                foreach ($elementClass::find()->id($ids)->siteId($siteId)->drafts(null)->provisionalDrafts(null)->status(null)->all() as $element) {
                     if ($element instanceof ElementInterface && $element->id !== null) {
                         $found[(int) $element->id] = $element;
                     }
@@ -783,9 +784,10 @@ final class Usage implements UsageSource
             }
         }
         foreach ($missingByType as $type => $idSites) {
-            /** @var class-string<ElementInterface> $type */
             $found = [];
-            foreach ($type::find()->id(array_keys($idSites))->drafts(null)->provisionalDrafts(null)->status(null)->site('*')->all() as $element) {
+            /** @var class-string<ElementInterface> $elementClass */
+            $elementClass = $type;
+            foreach ($elementClass::find()->id(array_keys($idSites))->drafts(null)->provisionalDrafts(null)->status(null)->site('*')->all() as $element) {
                 if ($element instanceof ElementInterface && $element->id !== null && !isset($found[(int) $element->id])) {
                     $found[(int) $element->id] = $element;
                 }
@@ -923,8 +925,9 @@ final class Usage implements UsageSource
         }
         $loadedById = [];
         foreach ($byType as $type => $batchIds) {
-            /** @var class-string<ElementInterface> $type */
-            foreach ($type::find()->id($batchIds)->drafts(null)->provisionalDrafts(null)->status(null)->site('*')->all() as $element) {
+            /** @var class-string<ElementInterface> $elementClass */
+            $elementClass = $type;
+            foreach ($elementClass::find()->id($batchIds)->drafts(null)->provisionalDrafts(null)->status(null)->site('*')->all() as $element) {
                 if ($element instanceof ElementInterface && $element->id !== null && !isset($loadedById[(int) $element->id])) {
                     $loadedById[(int) $element->id] = $element;
                 }

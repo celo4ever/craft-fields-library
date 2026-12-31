@@ -68,7 +68,7 @@ final class CraftCollaborators
                 static function (array $uids): array {
                     $allowed = [];
                     foreach (Asset::find()->uid($uids)->status(null)->all() as $asset) {
-                        if ($asset instanceof Asset && is_string($asset->uid) && $asset->uid !== '') {
+                        if (is_string($asset->uid) && $asset->uid !== '') {
                             $allowed[$asset->uid] = Craft::$app->getElements()->canView($asset);
                         }
                     }
