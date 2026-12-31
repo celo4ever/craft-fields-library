@@ -32,18 +32,20 @@ describe('the Install migration', function () {
         }
     });
 
-    it('creates the five plugin tables, and only them, under the names the record and the services read', function () use ($dir) {
+    it('creates the six plugin tables, and only them, under the names the record and the services read', function () use ($dir) {
         $source = (string) file_get_contents($dir . '/Install.php');
 
-        expect(substr_count($source, '$this->createTable('))->toBe(5)
+        expect(substr_count($source, '$this->createTable('))->toBe(6)
             ->and($source)->toContain('$this->createTable(self::PRESETS, [')
             ->and($source)->toContain('$this->createTable(self::REVIEWS, [')
             ->and($source)->toContain('$this->createTable(self::IMPORT_ITEMS, [')
             ->and($source)->toContain('$this->createTable(self::IMPORT_PROBLEMS, [')
             ->and($source)->toContain('$this->createTable(self::IMPORT_EVENTS, [')
+            ->and($source)->toContain('$this->createTable(self::PRESET_REFS, [')
             ->and($source)->not->toMatch('/new m\d{6}_\d{6}_/')
             ->and(Install::PRESETS)->toBe(PresetRecord::tableName())
             ->and(Install::REVIEWS)->toBe(Reviews::TABLE)
+            ->and(Install::PRESET_REFS)->toBe(\celo4ever\fieldslibrary\services\PresetRefIndex::TABLE)
             ->and([Install::IMPORT_ITEMS, Install::IMPORT_PROBLEMS, Install::IMPORT_EVENTS])->toBe([LineStore::ITEMS, LineStore::PROBLEMS, LineStore::EVENTS]);
     });
 
@@ -51,7 +53,7 @@ describe('the Install migration', function () {
         $source = (string) file_get_contents($dir . '/Install.php');
         $down = substr($source, (int) strpos($source, 'public function safeDown(): bool'), 600);
 
-        expect($down)->toContain("\$this->dropTableIfExists(self::IMPORT_EVENTS);\n        \$this->dropTableIfExists(self::IMPORT_PROBLEMS);\n        \$this->dropTableIfExists(self::IMPORT_ITEMS);\n        \$this->dropTableIfExists(self::REVIEWS);\n        \$this->dropTableIfExists(self::PRESETS);");
+        expect($down)->toContain("\$this->dropTableIfExists(self::PRESET_REFS);\n        \$this->dropTableIfExists(self::IMPORT_EVENTS);\n        \$this->dropTableIfExists(self::IMPORT_PROBLEMS);\n        \$this->dropTableIfExists(self::IMPORT_ITEMS);\n        \$this->dropTableIfExists(self::REVIEWS);\n        \$this->dropTableIfExists(self::PRESETS);");
     });
 
     it('creates the presets columns and indexes of contract §3 and §6.3', function () use ($dir) {

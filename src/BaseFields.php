@@ -47,6 +47,7 @@ use celo4ever\fieldslibrary\richtext\RichTextFields;
 use celo4ever\fieldslibrary\services\Components;
 use celo4ever\fieldslibrary\services\Forms;
 use celo4ever\fieldslibrary\services\PageLinks;
+use celo4ever\fieldslibrary\services\PresetRefIndex;
 use celo4ever\fieldslibrary\services\Presets;
 use celo4ever\fieldslibrary\services\Templates;
 use yii\base\Event;
@@ -61,7 +62,7 @@ use yii\base\Event;
  */
 class BaseFields extends Plugin
 {
-    public string $schemaVersion = '2.28.0';
+    public string $schemaVersion = '2.29.0';
     public bool $hasCpSection = true;
     public bool $hasCpSettings = true;
 
@@ -384,6 +385,9 @@ class BaseFields extends Plugin
             Event::on(Elements::class, $authorization, [PageLinks::class, 'onAuthorizeChange']);
         }
         Event::on(Elements::class, Elements::EVENT_AUTHORIZE_SAVE, [PageLinks::class, 'onAuthorizeSave']);
+        Event::on(Elements::class, Elements::EVENT_AFTER_SAVE_ELEMENT, [PresetRefIndex::class, 'onAfterSave']);
+        Event::on(Elements::class, Elements::EVENT_AFTER_DELETE_ELEMENT, [PresetRefIndex::class, 'onAfterDelete']);
+        Event::on(Elements::class, Elements::EVENT_AFTER_RESTORE_ELEMENT, [PresetRefIndex::class, 'onAfterRestore']);
         Event::on(NestedElementsController::class, Controller::EVENT_BEFORE_ACTION, [PageLinks::class, 'onNestedAction']);
         Event::on(Entry::class, Element::EVENT_BEFORE_SAVE, [PageLinks::class, 'onBeforePageSave']);
 

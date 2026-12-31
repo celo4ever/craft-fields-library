@@ -215,6 +215,14 @@ php craft fields-library/presets/keyboard-looks
 
 The `--dry-run` option lists each preset and the looks it would take, without writing anything. A line with `=` is an element that keeps a focus ring of its own. A line with `~` is a ring the plugin itself wrote, which the command replaces: the old `#1199ff` box-shadow ring, or the Brand's ring the plugin wrote on a control over a photo, a video or an animation (1.10.0 to 1.11.0 on most such controls, up to 1.12.0 on the pause button of a scrolling Brands strip), which takes the two-tone ring. Those are the only values the command overwrites, so read those lines before you run it. The command leaves your imports, and the shipped presets you haven't changed, as they are. It also leaves the presets of a component you imported from Figma before 1.12.0 that has a video, and lists the commands that rebuild the component first. Rebuild a component you imported from Figma before 1.13.0 before you run it, so the rings it adds sit on the side the import draws them ([Let the commands draw each ring on its side](../figma/updating.md#let-the-commands-draw-each-ring-on-its-side)). See [Give your own presets the keyboard looks](../presets/hover.md#give-your-own-presets-the-keyboard-looks).
 
+### `presets/reindex`
+
+The `presets/reindex` command rebuilds the `fieldslibrary_preset_refs` index table from `elements_sites`, which backs preset usage checks without scanning JSON content tables:
+
+```bash
+php craft fields-library/presets/reindex
+```
+
 ### `presets/delete`
 
 The `presets/delete` command deletes one preset by its uid:

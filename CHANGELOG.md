@@ -4,7 +4,10 @@
 
 ## 1.22.0 - 2026-12-31
 
+> **Upgrade note:** schema `2.29.0` adds the `fieldslibrary_preset_refs` index table and backfills it automatically during `php craft up` (no content or Project Config changes).
+
 ### Added
+- **Preset reference index table (`fieldslibrary_preset_refs`, schema `2.29.0`):** added `m261231_003300_fl_preset_refs` and `services\PresetRefIndex` to index `PresetField` references on element save/delete/restore, wired `Usage::craft()` to query indexed rows instead of full-table JSON scans on `elements_sites.content`, and added `php craft fields-library/presets/reindex` to rebuild the index on demand.
 - **Fast diff-aware local E2E runner (`fast-suite.sh`):** added `tests/e2e/scripts/fast-suite.sh` using `specs-for.mjs` and a `.fl-e2e-seeded` stamp to run only affected Chromium specs (or `--smoke`) locally without rebuilding the fixture site on every run; `release-suite.sh` remains the release gate.
 - **Simplified Vite setup helper (`vite-plugin.js`):** added `resources/build/vite-plugin.js` exporting `fieldsLibrary()` and `fieldsLibraryServer()`, updated the starter `vite.config.js`, kept `publishedAssets()` / `fieldsLibraryDev()` backwards-compatible in `FrontendStarter`, and triggered initial Brand/CSS exports automatically at the end of `fields-library/install/frontend`.
 - **Custom text styles and spacing/radius tokens in Brand UI:** the Typography and Spacing tabs now let editors add, rename (while unsaved) and remove custom text styles, spacing tokens and border radius tokens directly without Figma, while keeping library tokens protected and avoiding reserved CSS names.
