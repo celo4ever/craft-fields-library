@@ -29,12 +29,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - php: '8.3'
+            dependencies: highest
+          - php: '8.3'
+            dependencies: lowest
           - php: '8.4'
             dependencies: highest
           - php: '8.5'
             dependencies: highest
-          - php: '8.4'
-            dependencies: lowest
     steps:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2

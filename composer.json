@@ -10,9 +10,10 @@
     "bin/figma-verify"
   ],
   "require": {
-    "php": "^8.4",
+    "php": "^8.3",
     "craftcms/cms": "^5.12.3",
-    "enshrined/svg-sanitize": "^1.0.0"
+    "enshrined/svg-sanitize": "^1.0.0",
+    "masterminds/html5": "^2.9"
   },
   "require-dev": {
     "craftcms/ckeditor": "^5.6.1",
@@ -53,7 +54,7 @@
   "config": {
     "sort-packages": true,
     "platform": {
-      "php": "8.4"
+      "php": "8.3"
     },
     "allow-plugins": {
       "yiisoft/yii2-composer": true,

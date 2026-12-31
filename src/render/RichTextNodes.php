@@ -2,6 +2,8 @@
 
 namespace celo4ever\fieldslibrary\render;
 
+use Masterminds\HTML5;
+
 /**
  * The elements of a rich text as the nodes of a Rich text style (src/components/rich-text-style, P15): each paragraph,
  * heading h2 to h4, list, item, list inside an item, quote and link of the text is the element of its node, which takes
@@ -31,25 +33,46 @@ final class RichTextNodes
         if (trim($html) === '') {
             return $html;
         }
-        $document = \Dom\HTMLDocument::createFromString('<!DOCTYPE html><body>' . $html, LIBXML_NOERROR, 'UTF-8');
-        $body = $document->body;
-        if ($body === null) {
+        $html5 = new HTML5(['disable_html_ns' => true]);
+        $document = $html5->loadHTML('<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body>' . $html . '</body></html>');
+        $body = $document->getElementsByTagName('body')->item(0);
+        if (!$body instanceof \DOMElement) {
             return $html;
         }
-        foreach ($body->querySelectorAll(implode(',', array_keys(self::NODES))) as $element) {
-            $tag = $element->localName;
-            $node = isset(self::NESTED[$tag]) && $element->parentElement?->localName === 'li' ? self::NESTED[$tag] : self::NODES[$tag];
-            $set = $attributes($node, (string) $element->getAttribute('class'));
-            foreach ($set ?? [] as $name => $value) {
-                // As fl.attrs() renders them: an empty class left out, an empty hook written.
-                if ($value === null || $value === false || ($name === 'class' && $value === '')) {
-                    $element->removeAttribute($name);
-                } else {
-                    $element->setAttribute($name, $value === true ? '' : (string) $value);
-                }
-            }
+        self::walk($body, $attributes);
+
+        $document->encoding = 'UTF-8';
+        $out = '';
+        foreach ($body->childNodes as $child) {
+            $out .= (string) $document->saveHTML($child);
         }
 
-        return $body->innerHTML;
+        return $out;
+    }
+
+    // Pre:  $parent is an element whose descendants are visited in document order
+    // Post: applies $attributes to every descendant element listed in NODES
+    private static function walk(\DOMElement $parent, \Closure $attributes): void
+    {
+        foreach ($parent->childNodes as $child) {
+            if (!$child instanceof \DOMElement) {
+                continue;
+            }
+            $tag = strtolower($child->localName ?? $child->tagName);
+            if (isset(self::NODES[$tag])) {
+                $parentTag = $child->parentNode instanceof \DOMElement ? strtolower($child->parentNode->localName ?? $child->parentNode->tagName) : '';
+                $node = isset(self::NESTED[$tag]) && $parentTag === 'li' ? self::NESTED[$tag] : self::NODES[$tag];
+                $set = $attributes($node, $child->getAttribute('class'));
+                foreach ($set ?? [] as $name => $value) {
+                    // As fl.attrs() renders them: an empty class left out, an empty hook written.
+                    if ($value === null || $value === false || ($name === 'class' && $value === '')) {
+                        $child->removeAttribute($name);
+                    } else {
+                        $child->setAttribute($name, $value === true ? '' : (string) $value);
+                    }
+                }
+            }
+            self::walk($child, $attributes);
+        }
     }
 }
