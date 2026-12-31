@@ -421,8 +421,9 @@ describe('a carousel\'s slides after the first (HOOKS.md §3, Slides\' images)',
     const load = loading(img(1));
     const { library, built } = fakeLibrary();
     init(document, library);
-    scroll(built[0].viewport, true);
-    built[0].emit('slidesInView');
+    const first = /** @type {Built} */ (built[0]);
+    scroll(first.viewport, true);
+    first.emit('slidesInView');
     await settle();
 
     expect([2, 3, 4, 5].map(brought)).toEqual([false, false, false, false]);
@@ -436,7 +437,8 @@ describe('a carousel\'s slides after the first (HOOKS.md §3, Slides\' images)',
     mount(carouselHtml('c', '', 5, true));
     const { library, built } = fakeLibrary();
     init(document, library);
-    scroll(built[0].viewport, true);
+    const first = /** @type {Built} */ (built[0]);
+    scroll(first.viewport, true);
     await settle();
 
     expect([2, 3, 4, 5].map(brought)).toEqual([true, false, false, false]);
@@ -446,11 +448,12 @@ describe('a carousel\'s slides after the first (HOOKS.md §3, Slides\' images)',
     mount(carouselHtml('c', '', 5, true));
     const { library, built } = fakeLibrary();
     init(document, library);
-    scroll(built[0].viewport, true);
+    const first = /** @type {Built} */ (built[0]);
+    scroll(first.viewport, true);
     await settle();
     const load = loading(img(4));
-    built[0].selected = 3;
-    built[0].emit('select');
+    first.selected = 3;
+    first.emit('select');
 
     expect(brought(4)).toBe(true);
     expect([3, 5].map(brought)).toEqual([false, false]);
@@ -465,9 +468,10 @@ describe('a carousel\'s slides after the first (HOOKS.md §3, Slides\' images)',
     loading(img(1));
     const { library, built } = fakeLibrary();
     init(document, library);
-    scroll(built[0].viewport, true);
+    const first = /** @type {Built} */ (built[0]);
+    scroll(first.viewport, true);
     lay(-150);
-    built[0].emit('slidesInView');
+    first.emit('slidesInView');
 
     expect([2, 3].map(brought)).toEqual([true, false]);
   });
@@ -476,12 +480,13 @@ describe('a carousel\'s slides after the first (HOOKS.md §3, Slides\' images)',
     mount(carouselHtml('c', 'wrapAround', 5, true));
     const { library, built } = fakeLibrary();
     init(document, library);
-    built[0].selected = 2;
-    built[0].emit('select');
+    const first = /** @type {Built} */ (built[0]);
+    first.selected = 2;
+    first.emit('select');
     await settle();
 
     expect([2, 3, 4, 5].map(brought)).toEqual([false, false, false, false]);
-    scroll(built[0].viewport, true);
+    scroll(first.viewport, true);
     expect(brought(3)).toBe(true);
   });
 
@@ -514,6 +519,6 @@ describe('a carousel\'s slides after the first (HOOKS.md §3, Slides\' images)',
     init(document, library);
     destroyCarousels(document);
 
-    expect(watching.has(built[0].viewport)).toBe(false);
+    expect(watching.has(/** @type {Built} */ (built[0]).viewport)).toBe(false);
   });
 });

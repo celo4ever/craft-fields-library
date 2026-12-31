@@ -2,6 +2,15 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Changed
+- **Site runtime type-checking in CI:** added `npm run typecheck:runtime` (`tsc --noEmit -p tests/runtime/tsconfig.json`) and enforced strict `checkJs` across `resources/runtime/` and `tests/runtime/`.
+
+### Fixed
+- **Runtime null-safety hardening:** added narrow guards in `marquee.js`, `sizes.js`, `tabs.js` and `video.js` to satisfy strict `checkJs` checking.
+- **Development dependency security fix:** bumped the `minimatch` override under `editorconfig` to `^11.0.25` to resolve the medium-severity CPU DoS advisory.
+
 ## 1.21.0 - 2026-12-30
 
 ### Added

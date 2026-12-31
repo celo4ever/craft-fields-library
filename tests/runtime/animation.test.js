@@ -111,7 +111,7 @@ describe('an animation that plays on hover (sceneTrigger, docs/specs/ANIMATIONS.
    * @param {Element | null} [related]
    * @returns {void}
    */
-  const fire = (target, type, related = null) => target.dispatchEvent(new FocusEvent(type, { bubbles: true, relatedTarget: related }));
+  const fire = (target, type, related = null) => { target.dispatchEvent(new FocusEvent(type, { bubbles: true, relatedTarget: related })); };
 
   it('stands still with its control hidden, plays while the pointer is on its box, and pauses when it leaves', () => {
     mount(animationHtml({ trigger: 'hover' }));

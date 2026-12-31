@@ -19,7 +19,7 @@ function mountToc({ sticky = false } = {}) {
   const links = ANCHORS.map((anchor) => `<li><a href="#${anchor}" data-fl-toc-link>${anchor}</a></li>`).join('');
   const sections = ANCHORS.map((anchor) => `<section id="${anchor}"></section>`).join('');
   mount(`<section data-fl-sticky style="position: ${sticky ? 'sticky' : 'relative'}"><nav data-fl-toc><ol>${links}</ol></nav></section>${sections}`);
-  const [bar] = $$('[data-fl-sticky]');
+  const bar = /** @type {HTMLElement} */ ($$('[data-fl-sticky]')[0]);
   bar.getBoundingClientRect = () => /** @type {DOMRect} */ ({ top: 64, height: 48, bottom: 112 });
   return (tops) => {
     ANCHORS.forEach((anchor, i) => {
@@ -93,7 +93,7 @@ describe('a table of contents follows the page (HOOKS.md §17)', () => {
     document.addEventListener('click', other);
     window.matchMedia = /** @type {typeof window.matchMedia} */ (/** @type {unknown} */ (() => ({ matches: false })));
 
-    $$('[data-fl-toc-link]')[1].dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    $$('[data-fl-toc-link]')[1]?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
 
     expect(scrollTo).toHaveBeenCalledWith({ top: 1200 - 120, behavior: 'smooth' });
     expect(smooth).not.toHaveBeenCalled();
@@ -108,7 +108,7 @@ describe('a table of contents follows the page (HOOKS.md §17)', () => {
     const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
     window.matchMedia = /** @type {typeof window.matchMedia} */ (/** @type {unknown} */ (() => ({ matches: true })));
 
-    $$('[data-fl-toc-link]')[2].dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    $$('[data-fl-toc-link]')[2]?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
 
     expect(scrollTo).toHaveBeenCalledWith({ top: 2000 - 72, behavior: 'instant' });
   });
@@ -123,10 +123,11 @@ describe('a followed Section takes the focus and the address its fragment (launc
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
     window.matchMedia = /** @type {typeof window.matchMedia} */ (/** @type {unknown} */ (() => ({ matches: false })));
 
-    $$('[data-fl-toc-link]')[1].dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    $$('[data-fl-toc-link]')[1]?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
 
-    const target = /** @type {HTMLElement} */ (document.getElementById(ANCHORS[1]));
-    expect(window.location.hash).toBe(`#${ANCHORS[1]}`);
+    const anchor = /** @type {string} */ (ANCHORS[1]);
+    const target = /** @type {HTMLElement} */ (document.getElementById(anchor));
+    expect(window.location.hash).toBe(`#${anchor}`);
     expect(document.activeElement).toBe(target);
   });
 });
@@ -172,7 +173,7 @@ describe('a table of contents at the page\'s edges (launch bugs R6, R11)', () =>
     tops([230, 900, 1700]);
     init();
     expect(current()).toEqual(['overview']);
-    const toc = $$('[data-fl-toc]')[0];
+    const toc = /** @type {HTMLElement} */ ($$('[data-fl-toc]')[0]);
     toc.remove();
 
     tops([-900, 200, 900]);

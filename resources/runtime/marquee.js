@@ -114,7 +114,7 @@ export function initMarquees(root) {
 function hideCopies(track) {
   const items = [...track.children];
   const half = items.length / 2;
-  if (half >= 1 && half % 1 === 0 && items.slice(0, half).every((item, i) => item.isEqualNode(items[i + half]))) {
+  if (half >= 1 && half % 1 === 0 && items.slice(0, half).every((item, i) => item.isEqualNode(/** @type {Element} */ (items[i + half])))) {
     for (const copy of items.slice(half)) {
       copy.setAttribute('aria-hidden', 'true');
     }

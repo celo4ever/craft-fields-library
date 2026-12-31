@@ -106,6 +106,8 @@ jobs:
       - run: npm run typecheck
       - name: The browser specs type-check
         run: npm run typecheck:e2e
+      - name: The site runtime type-checks
+        run: npm run typecheck:runtime
       - run: npm run build:editor
       - name: The committed bundle is the build of these sources
         run: |

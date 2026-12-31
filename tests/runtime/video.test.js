@@ -311,7 +311,10 @@ describe('a loop', () => {
   it('takes the narrowest poster at least twice as wide as its box draws it, the screen\'s density capped at 2', () => {
     Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: 3 });
     mount(videoHtml('1', 'loop', { poster: 'candidates' }) + videoHtml('2', 'loop', { poster: 'candidates' }) + videoHtml('3', 'loop', { poster: 'candidates' }));
-    const [card, phone, framed] = /** @type {HTMLVideoElement[]} */ (Array.from(document.querySelectorAll('video')));
+    const videos = /** @type {HTMLVideoElement[]} */ (Array.from(document.querySelectorAll('video')));
+    const card = /** @type {HTMLVideoElement} */ (videos[0]);
+    const phone = /** @type {HTMLVideoElement} */ (videos[1]);
+    const framed = /** @type {HTMLVideoElement} */ (videos[2]);
     box(card, 400, 225, 'cover');
     box(phone, 390, 700, 'cover');
     box(framed, 390, 700, 'contain');
@@ -354,7 +357,9 @@ describe('a loop', () => {
     });
     reducedMotion(true);
     mount(videoHtml('1', 'loop', { poster: 'page' }) + videoHtml('2', 'loop', { poster: 'page' }));
-    const [still, refused] = /** @type {HTMLVideoElement[]} */ (Array.from(document.querySelectorAll('video')));
+    const videos = /** @type {HTMLVideoElement[]} */ (Array.from(document.querySelectorAll('video')));
+    const still = /** @type {HTMLVideoElement} */ (videos[0]);
+    const refused = /** @type {HTMLVideoElement} */ (videos[1]);
     box(still, 1100, 619, 'cover');
     box(refused, 1100, 619, 'cover');
     stubMedia(still, true);
@@ -439,7 +444,7 @@ describe('a video with renditions (#316)', () => {
 
     expect(src).toBe('/uploads/clip.av1-960.mp4');
     expect(play).toHaveBeenCalledTimes(1);
-    expect(decodingInfo).toHaveBeenCalledWith({ type: 'file', video: { contentType: VIDEO_SOURCES[1].type, width: 960, height: 540, bitrate: 600000, framerate: 30 } });
+    expect(decodingInfo).toHaveBeenCalledWith({ type: 'file', video: { contentType: VIDEO_SOURCES[1]?.type, width: 960, height: 540, bitrate: 600000, framerate: 30 } });
   });
 
   it('plays H.264 where AV1 would decode in software', async () => {
@@ -554,7 +559,7 @@ describe('an embed', () => {
     // Its look is its node's, from the template the fragment writes (P15): the runtime sets no style.
     expect(frame.className).toBe('absolute inset-0 size-full');
     expect(frame.getAttribute('style')).toBeNull();
-    expect($('#fl-teaser-1-video template').content.querySelector('iframe')).not.toBeNull();
+    expect(/** @type {HTMLTemplateElement} */ ($('#fl-teaser-1-video template')).content.querySelector('iframe')).not.toBeNull();
     expect(document.activeElement).toBe(frame);
     expect(/** @type {HTMLElement} */ ($('[data-fl-video-play]')).hidden).toBe(true);
     expect($('#fl-teaser-1-video img')).not.toBeNull();
@@ -573,7 +578,7 @@ describe('an embed', () => {
   it('plays from the design\'s control, takes away the design\'s overlay when it is its slot\'s layer, and only that', () => {
     mount(videoHtml('1', 'embed', { control: 'design', layer: true }));
     init(document);
-    keyActivate($('[data-fl-video-play]'), 'Enter');
+    keyActivate($('[data-fl-video-play]'));
 
     expect(document.querySelectorAll('iframe')).toHaveLength(1);
     expect(/** @type {HTMLElement} */ ($('.overlay')).hidden).toBe(true);

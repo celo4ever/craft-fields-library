@@ -76,7 +76,7 @@ describe('a countdown counts down to its end (HOOKS.md §16)', () => {
   it('marks itself ended at zero, hides its pause control and stops', () => {
     mountCountdown('2026-11-26T10:00:02Z');
     init();
-    const [block] = $$('[data-fl-countdown]');
+    const block = /** @type {HTMLElement} */ ($$('[data-fl-countdown]')[0]);
 
     expect(block.hasAttribute('data-fl-ended')).toBe(false);
     vi.advanceTimersByTime(2000);
@@ -129,7 +129,7 @@ describe('a countdown taken off the page (launch bug R6)', () => {
     mountCountdown('2026-11-29T17:05:09Z');
     init();
     expect(vi.getTimerCount()).toBe(1);
-    const block = $$('[data-fl-countdown]')[0];
+    const block = /** @type {HTMLElement} */ ($$('[data-fl-countdown]')[0]);
     block.remove();
 
     vi.advanceTimersByTime(1000);
@@ -141,7 +141,7 @@ describe('a countdown taken off the page (launch bug R6)', () => {
 describe('a countdown whose preset hides the days (launch decision 12)', () => {
   it('counts every hour left in its hours, at the widths the days unit does not render', () => {
     mountCountdown('2026-11-29T17:05:09Z');
-    const days = $$('[data-fl-countdown-unit="days"]')[0];
+    const days = /** @type {HTMLElement} */ ($$('[data-fl-countdown-unit="days"]')[0]);
     days.checkVisibility = () => false;
     init();
 

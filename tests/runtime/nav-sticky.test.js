@@ -77,7 +77,7 @@ describe('a nav that stays on screen keeps a fragment jump below its bar (its pr
 
   it('follows the bar\'s height when it changes, and drops a nav that left the page', () => {
     mount('<nav data-fl-nav style="position: sticky"></nav>');
-    const [nav] = $$('nav');
+    const nav = /** @type {HTMLElement} */ ($$('nav')[0]);
     heights([nav], [64]);
     init();
     resize();
@@ -105,7 +105,7 @@ describe('a nav that stays on screen keeps a fragment jump below its bar (its pr
 describe('the header\'s offset, which a sticky element below the header reads (HOOKS.md §1.1, §15)', () => {
   it('is the tallest sticky or fixed nav\'s height, 0 while it hides on scroll, and says when it changes', () => {
     mount('<nav data-fl-nav style="position: sticky"></nav>');
-    const [nav] = $$('nav');
+    const nav = /** @type {HTMLElement} */ ($$('nav')[0]);
     heights([nav], [63.2]);
     let changes = 0;
     document.addEventListener('fl:header-offset', () => changes++);
