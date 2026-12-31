@@ -7,7 +7,7 @@
 // such part that comes into view with it, in the page's order, as a row of cards holds one picture in each card; so the
 // first of them starts at once wherever the page was scrolled to. The stylesheet's place in the whole list stays for a
 // page without the runtime. It writes nothing else.
-import { docOf, docState, queryAll } from './dom.js';
+import { docOf, docState, peekState, queryAll } from './dom.js';
 
 const MOTION = '[data-fl-motion]';
 const IN_VIEW = 'data-fl-in-view';
@@ -109,5 +109,23 @@ export function initMotion(root) {
     } else {
       state.observer.observe(el);
     }
+  }
+}
+
+/**
+ * @pre none.
+ * @post Unobserves every [data-fl-motion] element under root and clears its seen mark.
+ * @param {import('./dom.js').Root} root
+ * @returns {void}
+ */
+export function destroyMotion(root) {
+  /** @type {MotionState | undefined} */
+  const state = peekState(docOf(root), 'motion');
+  if (state === undefined) {
+    return;
+  }
+  for (const el of queryAll(root, MOTION)) {
+    state.observer?.unobserve(el);
+    state.seen.delete(el);
   }
 }

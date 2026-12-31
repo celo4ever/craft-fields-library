@@ -1,28 +1,28 @@
 // Fields Library site runtime: the behaviour behind the data-fl-* hooks of HOOKS.md. Plain ES modules with no
 // package imports, so the site bundle (Vite) and the CP preview frame load the same files.
 import { bindAnimations, initAnimations } from './animation.js';
-import { initCarousels } from './carousel.js';
-import { bindCountdowns, initCountdowns } from './countdown.js';
+import { initCarousels, destroyCarousels } from './carousel.js';
+import { bindCountdowns, destroyCountdowns, initCountdowns } from './countdown.js';
 import { bindCursor } from './cursor.js';
 import { bindCurrent, initCurrent } from './current-section.js';
 import { docOf, queryAll } from './dom.js';
 import { bindFaqs } from './faqs.js';
-import { initHandOff } from './hand-off.js';
+import { destroyHandOff, initHandOff } from './hand-off.js';
 import { bindTextSwap, initTextSwaps } from './fx.js';
-import { initInlineSubmits } from './inline-submit.js';
+import { destroyInlineSubmits, initInlineSubmits } from './inline-submit.js';
 import { bindMarquees, initMarquees } from './marquee.js';
-import { initMotion } from './motion.js';
-import { bindNav, initNav } from './nav.js';
+import { destroyMotion, initMotion } from './motion.js';
+import { bindNav, destroyNav, initNav } from './nav.js';
 import { bindPace } from './pace.js';
-import { bindPopups, initPopups } from './popup.js';
+import { bindPopups, destroyPopups, initPopups } from './popup.js';
 import { bindPricing, initPricing } from './pricing.js';
 import { bindProgress, initProgress } from './progress.js';
 import { bindSmoothScroll } from './scroll.js';
-import { initSizes } from './sizes.js';
-import { bindSticky, initSticky } from './sticky.js';
-import { bindTabs, initTabs } from './tabs.js';
+import { destroySizes, initSizes } from './sizes.js';
+import { bindSticky, destroySticky, initSticky } from './sticky.js';
+import { bindTabs, destroyTabs, initTabs } from './tabs.js';
 import { bindToc, initToc } from './toc.js';
-import { bindVideos, initVideos } from './video.js';
+import { bindVideos, destroyVideos, initVideos } from './video.js';
 
 /**
  * @typedef {object} InitOptions
@@ -153,4 +153,25 @@ function start(root, options) {
   initPopups(root);
   initMotion(root);
   initHandOff(root);
+}
+
+/**
+ * @pre root is a Document, or an Element or DocumentFragment owned by one.
+ * @post Tears down timers, observers and carousel instances started under root so markup can be safely replaced
+ *       or removed; calling it again is safe, and init(root) can re-attach cleanly afterward.
+ * @param {import('./dom.js').Root} [root]
+ * @returns {void}
+ */
+export function destroy(root = document) {
+  destroyCarousels(root);
+  destroyCountdowns(root);
+  destroyPopups(root);
+  destroySticky(root);
+  destroyVideos(root);
+  destroyInlineSubmits(root);
+  destroySizes(root);
+  destroyMotion(root);
+  destroyHandOff(root);
+  destroyTabs(root);
+  destroyNav(root);
 }

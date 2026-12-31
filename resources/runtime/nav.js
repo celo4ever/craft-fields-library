@@ -1,4 +1,4 @@
-import { bindOnce, closestTo, docOf, docState, holds, inlineStyle, queryAll } from './dom.js';
+import { bindOnce, closestTo, docOf, docState, holds, inlineStyle, peekState, queryAll } from './dom.js';
 import { arrive, fragmentTarget, opensElsewhere, pageFragment, topOf, travel } from './scroll.js';
 import { HEADER_OFFSET_EVENT } from './sticky.js';
 
@@ -709,5 +709,28 @@ function onScroll(win, state) {
   state.lastY = y;
   if (moved) {
     headerOffset(win.document);
+  }
+}
+
+/**
+ * @pre none.
+ * @post Unobserves and forgets every [data-fl-nav] bar under root from sticky and scroll tracking.
+ * @param {import('./dom.js').Root} root
+ * @returns {void}
+ */
+export function destroyNav(root) {
+  const doc = docOf(root);
+  /** @type {StickyState | undefined} */
+  const sticky = peekState(doc, 'nav.sticky');
+  /** @type {ScrollState | undefined} */
+  const scroll = peekState(doc, 'nav.scroll');
+  if (sticky === undefined && scroll === undefined) {
+    return;
+  }
+  for (const nav of queryAll(root, NAV)) {
+    if (sticky?.navs.delete(nav)) {
+      sticky.observer.unobserve(nav);
+    }
+    scroll?.navs.delete(nav);
   }
 }

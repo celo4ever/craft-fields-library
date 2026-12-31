@@ -1,7 +1,7 @@
 // Sticky elements (HOOKS.md §15, docs/specs/STICKY.md): an element its preset makes sticky carries data-fl-sticky
 // (fl.attrs), and the runtime marks it data-fl-stuck while it sticks, which its Stuck look and its children's Inside a
 // stuck element look style. It writes nothing else.
-import { bindOnce, docOf, docState, queryAll } from './dom.js';
+import { bindOnce, docOf, docState, peekState, queryAll } from './dom.js';
 
 const HOOK = 'data-fl-sticky';
 const STUCK = 'data-fl-stuck';
@@ -146,4 +146,26 @@ function watch(doc, el) {
   );
   observer.observe(el);
   state.observers.set(el, observer);
+}
+
+/**
+ * @pre none.
+ * @post Disconnects and removes sticky observers for every [data-fl-sticky] element under root.
+ * @param {import('./dom.js').Root} root
+ * @returns {void}
+ */
+export function destroySticky(root) {
+  /** @type {StickyState | undefined} */
+  const state = peekState(docOf(root), 'sticky');
+  if (state === undefined) {
+    return;
+  }
+  for (const el of queryAll(root, `[${HOOK}]`)) {
+    const observer = state.observers.get(el);
+    if (observer !== undefined) {
+      observer?.disconnect();
+      state.observers.delete(el);
+    }
+    state.cut.delete(el);
+  }
 }

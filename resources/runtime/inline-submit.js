@@ -1,7 +1,7 @@
 // A form's submit at the end of its last row (a newsletter on one line) lined up with that row's field: the forms
 // adapter marks its wrapper data-fl-form-inline (HOOKS.md §12), and the offset is measured, since the label above the
 // field and the field's height follow the Brand and the preset, which no stylesheet can read off another element.
-import { docOf, docState, inlineStyle, isRendered, queryAll } from './dom.js';
+import { docOf, docState, inlineStyle, isRendered, peekState, queryAll } from './dom.js';
 
 const HOOK = '[data-fl-form-inline]';
 const CONTROL = 'input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=reset]), select, textarea';
@@ -143,4 +143,26 @@ function fieldControl(hook) {
     }
   }
   return null;
+}
+
+/**
+ * @pre none.
+ * @post Unobserves and forgets every [data-fl-form-inline] row under root.
+ * @param {import('./dom.js').Root} root
+ * @returns {void}
+ */
+export function destroyInlineSubmits(root) {
+  /** @type {InlineState | undefined} */
+  const state = peekState(docOf(root), 'inline-submit');
+  if (state === undefined) {
+    return;
+  }
+  for (const hook of queryAll(root, HOOK)) {
+    const row = hook.parentElement;
+    const entry = row === null ? undefined : state.rows.get(row);
+    if (row !== null && entry !== undefined) {
+      entry.watched.forEach((el) => state.observer.unobserve(el));
+      state.rows.delete(row);
+    }
+  }
 }

@@ -2,7 +2,7 @@
 // link to its id, by the page's address, or by the trigger its preset names, as often as its preset allows. While open,
 // the dialog and its panel carry data-fl-open, which their Closed and Appearing looks read. A pinned popup (the editor's
 // preview) is left alone. It writes nothing else but its storage key, fl-popup:<id>.
-import { bindOnce, closestTo, docOf, docState, elementOf, queryAll } from './dom.js';
+import { bindOnce, closestTo, docOf, docState, elementOf, peekState, queryAll } from './dom.js';
 import { fragmentTarget } from './scroll.js';
 
 const POPUP = 'dialog[data-fl-popup]';
@@ -396,6 +396,38 @@ export function initPopups(root) {
       bindPopup(doc, dialog);
       if (addressed(doc) === dialog) {
         open(doc, dialog);
+      }
+    }
+  }
+}
+
+/**
+ * @pre none.
+ * @post Every popup under root cancels any pending delay timer, closes if open, and is removed from tracking.
+ * @param {import('./dom.js').Root} root
+ * @returns {void}
+ */
+export function destroyPopups(root) {
+  /** @type {PopupState | undefined} */
+  const state = peekState(docOf(root), 'popups');
+  if (state === undefined) {
+    return;
+  }
+  for (const el of queryAll(root, POPUP)) {
+    const dialog = /** @type {HTMLDialogElement} */ (el);
+    const timer = state.timers.get(dialog);
+    if (timer !== undefined) {
+      clearTimeout(timer);
+      state.timers.delete(dialog);
+    }
+    state.atDepth.delete(dialog);
+    state.onExit.delete(dialog);
+    state.tracked.delete(dialog);
+    state.openers.delete(dialog);
+    if (dialog.hasAttribute(OPEN)) {
+      dialog.removeAttribute(OPEN);
+      if (typeof dialog.close === 'function' && dialog.open) {
+        dialog.close();
       }
     }
   }

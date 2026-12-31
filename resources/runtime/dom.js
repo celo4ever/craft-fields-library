@@ -36,6 +36,19 @@ export function docState(doc, name, create) {
 }
 
 /**
+ * @pre none.
+ * @post Returns the value stored on doc under name, or undefined without creating it.
+ * @template T
+ * @param {Document} doc
+ * @param {string} name
+ * @returns {T | undefined}
+ */
+export function peekState(doc, name) {
+  const holder = /** @type {Record<symbol, Map<string, unknown> | undefined>} */ (/** @type {unknown} */ (doc));
+  return /** @type {T | undefined} */ (holder[STATE_KEY]?.get(name));
+}
+
+/**
  * @pre bind attaches listeners to doc or its window and is safe to run exactly once per document.
  * @post bind(doc) has run exactly once for this doc and name, across every call and runtime copy.
  * @param {Document} doc

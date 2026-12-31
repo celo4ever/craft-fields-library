@@ -9,6 +9,15 @@
     "src": "../../../src/brand/font-variants.json",
     "isDynamicEntry": true
   },
+  "../../runtime/index.js": {
+    "file": "chunks/runtime-CKANzCVY.js",
+    "name": "runtime",
+    "src": "../../runtime/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "frame/main.ts"
+    ]
+  },
   "_ActionMenu-R93bmbfK.js": {
     "file": "chunks/ActionMenu-R93bmbfK.js",
     "name": "ActionMenu",
@@ -79,13 +88,13 @@
     "file": "assets/PresetThumb.css",
     "src": "_PresetThumb.css"
   },
-  "_ReviewForm-01ASPDsO.js": {
-    "file": "chunks/ReviewForm-01ASPDsO.js",
+  "_ReviewForm-CCQyJEG3.js": {
+    "file": "chunks/ReviewForm-CCQyJEG3.js",
     "name": "ReviewForm",
     "imports": [
       "_http-B8VFUkJi.js",
       "_SelectMenu-C5CdHMn9.js",
-      "_preload-helper-DNPu18Q0.js",
+      "_measuringFrame-_2i3W-aF.js",
       "_ActionMenu-R93bmbfK.js"
     ],
     "css": [
@@ -114,6 +123,10 @@
     "file": "chunks/http-B8VFUkJi.js",
     "name": "http"
   },
+  "_measuringFrame-_2i3W-aF.js": {
+    "file": "chunks/measuringFrame-_2i3W-aF.js",
+    "name": "measuringFrame"
+  },
   "_messages-B5aoVBGV.js": {
     "file": "chunks/messages-B5aoVBGV.js",
     "name": "messages"
@@ -122,8 +135,8 @@
     "file": "chunks/navigation-BiW6lSk5.js",
     "name": "navigation"
   },
-  "_preload-helper-DNPu18Q0.js": {
-    "file": "chunks/preload-helper-DNPu18Q0.js",
+  "_preload-helper-DUTjbZNf.js": {
+    "file": "chunks/preload-helper-DUTjbZNf.js",
     "name": "preload-helper"
   },
   "_theme.css": {
@@ -176,7 +189,11 @@
     "src": "frame/main.ts",
     "isEntry": true,
     "imports": [
-      "_messages-B5aoVBGV.js"
+      "_messages-B5aoVBGV.js",
+      "_preload-helper-DUTjbZNf.js"
+    ],
+    "dynamicImports": [
+      "../../runtime/index.js"
     ]
   },
   "pages/animation/main.ts": {
@@ -203,7 +220,8 @@
       "_http-B8VFUkJi.js",
       "_useBeforeUnload-C7dtg5E-.js",
       "_ModalDialog-BbVabvvn.js",
-      "_preload-helper-DNPu18Q0.js",
+      "_preload-helper-DUTjbZNf.js",
+      "_measuringFrame-_2i3W-aF.js",
       "_SelectMenu-C5CdHMn9.js",
       "_Icon-LD6E2KZJ.js"
     ],
@@ -228,12 +246,12 @@
       "_http-B8VFUkJi.js",
       "_useBeforeUnload-C7dtg5E-.js",
       "_Icon-LD6E2KZJ.js",
-      "_ReviewForm-01ASPDsO.js",
+      "_ReviewForm-CCQyJEG3.js",
       "_SelectMenu-C5CdHMn9.js",
       "_PresetThumb-DLTdlcwJ.js",
       "_messages-B5aoVBGV.js",
       "_ActionMenu-R93bmbfK.js",
-      "_preload-helper-DNPu18Q0.js",
+      "_preload-helper-DUTjbZNf.js",
       "_ModalDialog-BbVabvvn.js"
     ],
     "dynamicImports": [
@@ -255,8 +273,8 @@
       "_ComponentSkeleton-yhp2aNIW.js",
       "_PresetThumb-DLTdlcwJ.js",
       "_ModalDialog-BbVabvvn.js",
-      "_ReviewForm-01ASPDsO.js",
-      "_preload-helper-DNPu18Q0.js",
+      "_ReviewForm-CCQyJEG3.js",
+      "_preload-helper-DUTjbZNf.js",
       "_navigation-BiW6lSk5.js",
       "_SelectMenu-C5CdHMn9.js"
     ],
@@ -303,7 +321,7 @@
     ]
   },
   "presets/NewComponentDialog.vue": {
-    "file": "chunks/NewComponentDialog-B5MOuuN2.js",
+    "file": "chunks/NewComponentDialog-DUZtnDsU.js",
     "name": "NewComponentDialog",
     "src": "presets/NewComponentDialog.vue",
     "isDynamicEntry": true,
@@ -311,7 +329,7 @@
       "_http-B8VFUkJi.js",
       "_ActionMenu-R93bmbfK.js",
       "_ModalDialog-BbVabvvn.js",
-      "_ReviewForm-01ASPDsO.js",
+      "_ReviewForm-CCQyJEG3.js",
       "_navigation-BiW6lSk5.js",
       "pages/index/main.ts"
     ],

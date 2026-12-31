@@ -6,7 +6,7 @@
 // takes the file the drawing needs: before its one request where it loads lazily, as one more file where it was already
 // loading. It changes them only there, so an image whose sizes hold loads what it did. Without the runtime, or without a
 // ResizeObserver, the sizes stay the server's.
-import { docOf, docState, queryAll } from './dom.js';
+import { docOf, docState, peekState, queryAll } from './dom.js';
 
 const HOOK = 'img[data-fl-cover-ratio][sizes]';
 // A rem in sizes, as SlotWidths reckons it (SlotLength::REM).
@@ -171,4 +171,24 @@ function split(entry) {
     at = open - (/[a-z-]*$/i.exec(entry.slice(0, open))?.[0].length ?? 0);
   }
   return [entry.slice(0, at).trim(), entry.slice(at)];
+}
+
+/**
+ * @pre none.
+ * @post Unobserves and forgets every img[data-fl-cover-ratio][sizes] under root.
+ * @param {import('./dom.js').Root} root
+ * @returns {void}
+ */
+export function destroySizes(root) {
+  /** @type {SizesState | undefined} */
+  const state = peekState(docOf(root), 'sizes');
+  if (state === undefined) {
+    return;
+  }
+  for (const el of queryAll(root, HOOK)) {
+    const image = /** @type {HTMLImageElement} */ (el);
+    if (state.images.delete(image)) {
+      state.observer.unobserve(image);
+    }
+  }
 }

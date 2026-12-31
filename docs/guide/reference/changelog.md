@@ -2,6 +2,14 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
+## 1.22.0 — 2026-12-31
+
+Faster control panel usage and asset visibility lookups, clean runtime teardown and optional on-demand module loading, and strict runtime type-checking in CI. Nothing needs to run after updating.
+
+- **Runtime teardown and on-demand loading.** `resources/runtime/index.js` now exports `destroy(root)` to stop timers, observers and carousels cleanly before DOM replacement, and the preview frame calls it when re-rendering while loading the runtime as a separate chunk. An optional `resources/runtime/lazy.js` entry dynamically imports only the runtime modules whose hooks appear under `root`.
+- **Batched asset visibility and preset usage queries.** CP previews check unseen asset UIDs in a single batch query via `ViewableAssetSource` / `CraftCollaborators::assets()`, and `Usage` batches root element descriptions and reuses owner chains and template scans across a component's presets grid.
+- **Runtime type-checking and dev dependency fix.** `npm run typecheck:runtime` enforces strict `checkJs` across `resources/runtime/` and `tests/runtime/` in CI, and the `minimatch` dev override is updated to `^11.0.25`.
+
 ## 1.21.0 — 2026-12-30
 
 Simpler Preset Editor and Brand Motion defaults, safer Page template updates with open drafts, smaller Brand CSS and package footprint, and tighter PHP ↔ TypeScript editor parity. Nothing needs to run after updating.
