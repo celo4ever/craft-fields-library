@@ -143,14 +143,20 @@ final class Snippet
             return $tooLong('paste', strlen($paste), 2 * self::MAX_BYTES);
         }
         $removed = [];
-        $document = \Dom\HTMLDocument::createFromString('<!doctype html><body>' . $paste, LIBXML_NOERROR);
+        $html5 = new \Masterminds\HTML5();
+        $document = $html5->loadHTML('<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body>' . $paste . '</body></html>');
         $css = '';
-        foreach (iterator_to_array($document->querySelectorAll('style')) as $style) {
-            $css .= $style->textContent . "\n";
-            $style->remove();
+        $styles = [];
+        foreach ($document->getElementsByTagName('style') as $style) {
+            $styles[] = $style;
         }
+        foreach ($styles as $style) {
+            $css .= $style->textContent . "\n";
+            $style->parentNode?->removeChild($style);
+        }
+        $body = $document->getElementsByTagName('body')->item(0);
         $html = '';
-        foreach ($document->body->childNodes ?? [] as $node) {
+        foreach ($body->childNodes ?? [] as $node) {
             $html .= self::node($node, $removed);
         }
         $html = trim($html);
@@ -224,9 +230,9 @@ final class Snippet
     // Pre:  $node is a node of the parsed paste; $removed collects the names of what does not pass
     // Post: returns the node as the allowlist writes it: an element kept, made a box or text, or gone with its content;
     //       text escaped; comments gone
-    private static function node(\Dom\Node $node, array &$removed): string
+    private static function node(\DOMNode $node, array &$removed): string
     {
-        if ($node instanceof \Dom\Text) {
+        if ($node instanceof \DOMText) {
             $text = (string) $node->textContent;
             // Indentation between elements renders as the one space a line break does: written as that line break.
             if (trim($text) === '' && str_contains($text, "\n")) {
@@ -235,10 +241,11 @@ final class Snippet
 
             return htmlspecialchars($text, ENT_NOQUOTES | ENT_HTML5);
         }
-        if (!$node instanceof \Dom\Element) {
+        if (!$node instanceof \DOMElement) {
             return '';
         }
-        $name = strtolower($node->localName);
+        $localName = $node->localName ?? $node->tagName;
+        $name = strtolower($localName);
         $svg = $node->namespaceURI === 'http://www.w3.org/2000/svg';
         if ($svg && $name === 'a') {
             $removed[] = 'anchor';
@@ -260,7 +267,7 @@ final class Snippet
             return '';
         }
         $tag = match (true) {
-            $svg, in_array($name, self::KEPT, true) => $node->localName,
+            $svg, in_array($name, self::KEPT, true) => $localName,
             in_array($name, self::AS_TEXT, true) => 'span',
             default => 'div',
         };
@@ -269,7 +276,7 @@ final class Snippet
         }
         $attributes = '';
         foreach ($node->attributes as $attribute) {
-            $attributeName = strtolower($attribute->name);
+            $attributeName = strtolower($attribute->nodeName ?? $attribute->name);
             if (str_starts_with($attributeName, 'on')) {
                 $removed[] = $attributeName;
                 continue;
@@ -541,8 +548,11 @@ final class Snippet
     //       declaration nor style attribute names in an animation, and a custom property nothing reads
     private static function used(array $nodes, string $html, array &$removed): array
     {
-        $scene = \Dom\HTMLDocument::createFromString('<!doctype html><body><div class="' . self::SCENE_CLASS . '">' . $html . '</div>', LIBXML_NOERROR);
-        $kept = self::matched($nodes, $scene);
+        $html5 = new \Masterminds\HTML5();
+        $document = $html5->loadHTML('<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body><div class="' . self::SCENE_CLASS . '">' . $html . '</div></body></html>');
+        $root = $document->getElementsByTagName('body')->item(0)?->firstChild;
+        $elements = $root instanceof \DOMElement ? self::collectElements($root) : [];
+        $kept = self::matched($nodes, $elements);
         preg_match_all('/animation(?:-name)?:\s*([^;"]+)/i', $html, $inline);
         $names = self::animationNames($kept, $inline[1]);
         $kept = self::read(self::named($kept, $names), $html);
@@ -553,10 +563,28 @@ final class Snippet
         return $kept;
     }
 
-    // Pre:  $nodes are rules()'; $scene the scene's HTML in its root
-    // Post: returns the rules whose selector list matches an element of $scene, and the at-rules that keep one; keyframes
+    // Pre:  $root is the scene wrapper element
+    // Post: returns $root and all descendant DOMElements in document order
+    /**
+     * @return list<\DOMElement>
+     */
+    private static function collectElements(\DOMElement $root): array
+    {
+        $list = [$root];
+        foreach ($root->getElementsByTagName('*') as $child) {
+            $list[] = $child;
+        }
+
+        return $list;
+    }
+
+    // Pre:  $nodes are rules()'; $elements are the scene's elements including its root
+    // Post: returns the rules whose selector list matches an element of $elements, and the at-rules that keep one; keyframes
     //       blocks as they are, which named() keeps or not
-    private static function matched(array $nodes, \Dom\HTMLDocument $scene): array
+    /**
+     * @param list<\DOMElement> $elements
+     */
+    private static function matched(array $nodes, array $elements): array
     {
         $kept = [];
         foreach ($nodes as $node) {
@@ -565,13 +593,13 @@ final class Snippet
                     $kept[] = $node;
                     continue;
                 }
-                $children = self::matched($node[3], $scene);
+                $children = self::matched($node[3], $elements);
                 if ($children !== []) {
                     $kept[] = ['at', $node[1], $node[2], $children];
                 }
                 continue;
             }
-            if (self::matches($scene, $node[1])) {
+            if (self::matches($elements, $node[1])) {
                 $kept[] = $node;
             }
         }
@@ -579,13 +607,14 @@ final class Snippet
         return $kept;
     }
 
-    // Pre:  $selectors is a rule's selector list, as rule() writes it
+    // Pre:  $selectors is a rule's selector list, as rule() writes it; $elements are the scene's elements
     // Post: returns whether one of its selectors' subject, the compound it styles, its parts, states and functional
-    //       pseudo-classes taken away, matches an element of $scene; true for one the DOM cannot test, so nothing is lost
-    //       to the reader's limits. Only the subject is tested, which costs one pass over the scene: a whole selector's
-    //       combinators make the DOM backtrack (the second review: 650 bytes, 3.5 s on every read). It keeps a few more
-    //       rules, and still drops a page's sheet the scene does not use.
-    private static function matches(\Dom\HTMLDocument $scene, string $selectors): bool
+    //       pseudo-classes taken away, matches an element of $elements; true for one the matcher cannot test, so nothing
+    //       is lost to the matcher's limits. Only the subject is tested, in one linear pass without backtracking.
+    /**
+     * @param list<\DOMElement> $elements
+     */
+    private static function matches(array $elements, string $selectors): bool
     {
         $i = 0;
         while ($i < strlen($selectors)) {
@@ -596,16 +625,116 @@ final class Snippet
             } while ($count > 0);
             $parts = preg_split('/\s*[\s>+~]\s*/', trim($static)) ?: [];
             $subject = trim((string) end($parts));
-            try {
-                if ($scene->querySelector($subject === '' ? '*' : $subject) !== null) {
+            if ($subject === '' || $subject === '*') {
+                if ($elements !== []) {
                     return true;
                 }
-            } catch (\Throwable) {
+                continue;
+            }
+            $parsed = self::parseCompound($subject);
+            if ($parsed === null) {
                 return true;
+            }
+            foreach ($elements as $element) {
+                if (self::elementMatches($element, $parsed)) {
+                    return true;
+                }
             }
         }
 
         return false;
+    }
+
+    // Pre:  $subject is a trimmed compound CSS selector
+    // Post: returns {tag, ids, classes, attrs} or null when $subject contains unsupported syntax
+    private static function parseCompound(string $subject): ?array
+    {
+        $pos = 0;
+        $len = strlen($subject);
+        $tag = null;
+        $ids = [];
+        $classes = [];
+        $attrs = [];
+
+        if ($pos < $len && $subject[$pos] === '*') {
+            $tag = '*';
+            $pos++;
+        } elseif (preg_match('/\G([a-zA-Z][a-zA-Z0-9_-]*)/', $subject, $m, 0, $pos) === 1) {
+            $tag = strtolower($m[1]);
+            $pos += strlen($m[0]);
+        }
+
+        while ($pos < $len) {
+            if (preg_match('/\G#([a-zA-Z0-9_-]+)/', $subject, $m, 0, $pos) === 1) {
+                $ids[] = $m[1];
+                $pos += strlen($m[0]);
+            } elseif (preg_match('/\G\.([a-zA-Z0-9_-]+)/', $subject, $m, 0, $pos) === 1) {
+                $classes[] = $m[1];
+                $pos += strlen($m[0]);
+            } elseif (preg_match('/\G\[\s*([a-zA-Z_:][a-zA-Z0-9_.:-]*)\s*(?:(\^=|\$=|\*=|~=|\|=|=)\s*(?:"([^"]*)"|\'([^\']*)\'|([^\]\s]+))(?:\s+([iIsS]))?)?\s*\]/', $subject, $m, 0, $pos) === 1) {
+                $attrs[] = [
+                    'name' => strtolower($m[1]),
+                    'op' => $m[2] ?? '',
+                    'value' => ($m[3] ?? '') !== '' ? $m[3] : (($m[4] ?? '') !== '' ? $m[4] : ($m[5] ?? '')),
+                    'ci' => isset($m[6]) && strtolower($m[6]) === 'i',
+                ];
+                $pos += strlen($m[0]);
+            } else {
+                return null;
+            }
+        }
+
+        return ['tag' => $tag, 'ids' => $ids, 'classes' => $classes, 'attrs' => $attrs];
+    }
+
+    // Pre:  $parsed is parseCompound()'s non-null result
+    // Post: returns whether $element satisfies tag, ids, classes and attribute matchers
+    private static function elementMatches(\DOMElement $element, array $parsed): bool
+    {
+        if ($parsed['tag'] !== null && $parsed['tag'] !== '*' && strtolower($element->localName ?? $element->tagName) !== $parsed['tag']) {
+            return false;
+        }
+        foreach ($parsed['ids'] as $id) {
+            if ($element->getAttribute('id') !== $id) {
+                return false;
+            }
+        }
+        if ($parsed['classes'] !== []) {
+            $have = preg_split('/\s+/', trim($element->getAttribute('class')), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+            foreach ($parsed['classes'] as $class) {
+                if (!in_array($class, $have, true)) {
+                    return false;
+                }
+            }
+        }
+        foreach ($parsed['attrs'] as $attr) {
+            if (!$element->hasAttribute($attr['name'])) {
+                return false;
+            }
+            if ($attr['op'] === '') {
+                continue;
+            }
+            $actual = $element->getAttribute($attr['name']);
+            $expected = $attr['value'];
+            if ($attr['ci']) {
+                $actual = strtolower($actual);
+                $expected = strtolower($expected);
+            }
+            $ok = match ($attr['op']) {
+                '=' => $actual === $expected,
+                '~=' => in_array($expected, preg_split('/\s+/', trim($actual), -1, PREG_SPLIT_NO_EMPTY) ?: [], true),
+                '|=' => $actual === $expected || str_starts_with($actual, $expected . '-'),
+                '^=' => $expected !== '' && str_starts_with($actual, $expected),
+                '$=' => $expected !== '' && str_ends_with($actual, $expected),
+                '*=' => $expected !== '' && str_contains($actual, $expected),
+                default => false,
+            };
+            if (!$ok) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     // Pre:  $nodes are matched()'s; $inline the values of the scene's style attributes' animation declarations

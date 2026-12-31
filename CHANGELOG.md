@@ -11,6 +11,7 @@
 - **Optional on-demand runtime loader (`lazy.js`):** added `resources/runtime/lazy.js` exporting async `init(root, options)` and `destroy(root)` to dynamically import only the runtime modules whose hooks exist under `root`.
 
 ### Changed
+- **PHP 8.3 support:** replaced PHP 8.4's `\Dom\HTMLDocument` usage in `RichTextNodes` and `Snippet` with `masterminds/html5` (`^2.9`), lowered the minimum PHP constraint to `^8.3`, and added PHP 8.3 (`highest` and `lowest`) to CI.
 - **Smaller preview frame entry:** `frame/main.ts` now loads the site runtime as a separate chunk via dynamic `import()`.
 - **Batched asset visibility and preset usage lookups:** `ViewableAssetSource` checks unseen asset UIDs in a single query via `CraftCollaborators::assets()`, and `Usage::items()`, `Usage::places()` and `Usage::contentHolders()` batch root element descriptions per `(element class, siteId)` and reuse owner chains and template scans across a component's presets grid.
 - **Site runtime type-checking in CI:** added `npm run typecheck:runtime` (`tsc --noEmit -p tests/runtime/tsconfig.json`) and enforced strict `checkJs` across `resources/runtime/` and `tests/runtime/`.
