@@ -2,7 +2,7 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
-## 1.22.0 - 2026-12-31
+## 1.22.0-beta.1 - 2026-12-31
 
 > **Upgrade note:** schema `2.29.0` adds the `fieldslibrary_preset_refs` index table and backfills it automatically during `php craft up` (no content or Project Config changes).
 
