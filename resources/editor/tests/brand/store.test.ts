@@ -322,6 +322,62 @@ describe('motion system (docs/specs/MOTION-SYSTEM.md)', () => {
   });
 });
 
+describe('custom text styles and length tokens', () => {
+  it('adds, renames and removes custom text styles while protecting library and reserved names', () => {
+    const brand = store();
+    const initial = brand.draft!.textStyles.length;
+    const slug = brand.addTextStyle();
+    expect(slug).toBe('style-1');
+    expect(brand.draft!.textStyles).toHaveLength(initial + 1);
+    expect(brand.draft!.textStyles.at(-1)).toMatchObject({ slug: 'style-1', name: 'Style 1', font: 'principal', weight: 400, sizes: { base: 16 } });
+
+    const reserved = brand.renameTextStyle('style-1', 'text-base');
+    expect(reserved).toBe('text-base-2');
+    const renamed = brand.renameTextStyle(reserved, 'Eyebrow Lead');
+    expect(renamed).toBe('eyebrow-lead');
+    expect(brand.draft!.textStyles.at(-1)?.name).toBe('Eyebrow Lead');
+
+    brand.removeTextStyle('h1');
+    expect(brand.draft!.textStyles.some((s) => s.slug === 'h1')).toBe(true);
+    brand.removeTextStyle('eyebrow-lead');
+    expect(brand.draft!.textStyles).toHaveLength(initial);
+  });
+
+  it('adds, renames and removes custom spacing and radius tokens while protecting library and reserved names', () => {
+    const brand = store();
+    const spacingCount = brand.draft!.spacing.length;
+    const spacingSlug = brand.addLengthToken('spacing');
+    expect(spacingSlug).toBe('space-1');
+    brand.renameLengthToken('spacing', 'space-1', '16');
+    expect(brand.draft!.spacing.at(-1)?.slug).toBe('16-2');
+    brand.renameLengthToken('spacing', '16-2', 'gutter');
+    expect(brand.draft!.spacing.at(-1)?.slug).toBe('gutter');
+    brand.removeLengthToken('spacing', 'md');
+    expect(brand.draft!.spacing.some((t) => t.slug === 'md')).toBe(true);
+    brand.removeLengthToken('spacing', 'gutter');
+    expect(brand.draft!.spacing).toHaveLength(spacingCount);
+
+    const radiusCount = brand.draft!.radius.length;
+    const radiusSlug = brand.addLengthToken('radius');
+    expect(radiusSlug).toBe('rad-1');
+    brand.renameLengthToken('radius', 'rad-1', 'none');
+    expect(brand.draft!.radius.at(-1)?.slug).toBe('none-2');
+    brand.renameLengthToken('radius', 'none-2', 'card');
+    expect(brand.draft!.radius.at(-1)?.slug).toBe('card');
+    brand.removeLengthToken('radius', 'full');
+    expect(brand.draft!.radius.some((t) => t.slug === 'full')).toBe(true);
+    brand.removeLengthToken('radius', 'card');
+    expect(brand.draft!.radius).toHaveLength(radiusCount);
+  });
+
+  it('ignores custom style and token edits when read-only', () => {
+    const brand = store(false);
+    expect(brand.addTextStyle()).toBeNull();
+    expect(brand.addLengthToken('spacing')).toBeNull();
+    expect(brand.addLengthToken('radius')).toBeNull();
+  });
+});
+
 describe('read-only', () => {
   it('ignores every edit and never posts', async () => {
     const brand = store(false);

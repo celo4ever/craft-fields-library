@@ -6,7 +6,7 @@ import ProvenanceSummary from './ProvenanceSummary.vue';
 import TextField from './TextField.vue';
 import TokenRows from './TokenRows.vue';
 import { auditSpacing } from '../audits';
-import { useBrandStore } from '../store';
+import { LIBRARY_SPACING } from '../model';
 import type { BrandModel, LengthToken } from '../types';
 
 /**
@@ -21,8 +21,9 @@ const LAYOUT = [
   ['sectionMax', 'Content width', 'The widest a block\'s content grows, centred on a wider screen (1280px by default).'],
 ] as const;
 
+import { useBrandStore } from '../store';
 /** The library's spacing scale, in its order. */
-const LIBRARY_SPACING = ['xs', 'sm', 'md', 'lg', 'xl', '2xl'];
+const SCALE_ORDER = LIBRARY_SPACING.filter((slug) => slug !== 'base');
 
 /** The library radius names' labels; any other radius shows its slug. */
 const RADIUS_LABELS: Readonly<Record<string, string>> = { sm: 'SM', md: 'MD', lg: 'LG', full: 'Full' };
@@ -46,7 +47,7 @@ function ordered(list: 'spacing' | 'radius', rows: Array<{ token: LengthToken; i
 }
 
 const baseUnit = computed(() => indexed(d.value.spacing).find(({ token }) => token.slug === 'base'));
-const scale = computed(() => ordered('spacing', indexed(d.value.spacing).filter(({ token }) => token.slug !== 'base'), LIBRARY_SPACING));
+const scale = computed(() => ordered('spacing', indexed(d.value.spacing).filter(({ token }) => token.slug !== 'base'), SCALE_ORDER));
 const radius = computed(() => ordered('radius', indexed(d.value.radius), Object.keys(RADIUS_LABELS)));
 const spacingKeys = computed(() => scale.value.map(({ token }) => `spacing:${token.slug}`));
 const radiusKeys = computed(() => radius.value.map(({ token }) => `radius:${token.slug}`));
@@ -86,6 +87,7 @@ function setSpacing(index: number, value: string): void {
     <BrandCard title="Scale" heading-id="fl-brand-scale-title">
       <template #aside><ProvenanceSummary :keys="spacingKeys" /></template>
       <TokenRows list="spacing" :rows="scale" />
+      <button v-if="!disabled" type="button" class="fl-brand-tab__add" data-action="add-spacing" @click="brand.addLengthToken('spacing')">+ Add spacing token</button>
     </BrandCard>
 
     <BrandCard title="Layout" heading-id="fl-brand-layout-title">
@@ -108,6 +110,7 @@ function setSpacing(index: number, value: string): void {
     <BrandCard title="Border radius" heading-id="fl-brand-radius-title">
       <template #aside><ProvenanceSummary :keys="radiusKeys" /></template>
       <TokenRows list="radius" :rows="radius" :labels="RADIUS_LABELS" />
+      <button v-if="!disabled" type="button" class="fl-brand-tab__add" data-action="add-radius" @click="brand.addLengthToken('radius')">+ Add radius token</button>
     </BrandCard>
 
     <AuditList label="Spacing audit" :findings="findings" />
@@ -139,6 +142,19 @@ function setSpacing(index: number, value: string): void {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: start;
   gap: 0.75rem;
+}
+
+.fl-brand-tab__add {
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.5rem;
+  border: 1px dashed var(--fl-ed-border-strong);
+  border-radius: var(--fl-ed-radius);
+  background: none;
+  color: var(--fl-ed-fg-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
 }
 
 @container (width < 30rem) {

@@ -13,7 +13,7 @@ import { measureFallbacks } from './fontMetrics';
 import { LIBRARY_MOTIONS } from './motions';
 import { AUTO, MOTION_PERSONALITIES, RHYTHMS, motionBase, type MotionPersonalityId } from './motionValues';
 import { pendingUrls } from './liveFrame';
-import { BASE_STOP, LIBRARY_GROUPS, PRINCIPAL_FONT, RESERVED_COLORS, SECONDARY_FONT, fontOf, groundParts, groundValue, groupOf, groupSlug, slugify, uniqueSlug } from './model';
+import { BASE_STOP, LIBRARY_GROUPS, LIBRARY_RADIUS, LIBRARY_SPACING, LIBRARY_TEXT_STYLES, PRINCIPAL_FONT, RESERVED_COLORS, RESERVED_RADIUS, RESERVED_TEXT_STYLES, SECONDARY_FONT, customTokenSlug, fontOf, groundParts, groundValue, groupOf, groupSlug, isReservedSpacing, slugify, uniqueSlug } from './model';
 import { STOP_NAMES, colorScale, normalizeHex } from './scale';
 import type { BrandAsset, BrandData, BrandFile, BrandFont, BrandMark, BrandModel, BrandMotion, BrandTab, ColorGroup, GroundInk, GroundTone, MarkSpecimen, BrandTiming, MotionChoice, MotionValue, Provenance, TimingToken } from './types';
 import type { ApiMessage } from '../types/api';
@@ -515,6 +515,131 @@ function deepEqual(a: unknown, b: unknown): boolean {
     edit((d) => {
       const name = `Mark ${d.marks.filter(ownMark).length + 1}`;
       d.marks.push({ uid: null, name, slug: '', color: `primary-${BASE_STOP}`, fill: null, font: null, weight: null, italic: null, letterSpacing: null, size: null, case: null, decoration: null });
+    });
+  }
+
+  /**
+   * @pre init() ran.
+   * @post Appends a custom text style with unique non-reserved slug and default Base values; returns its slug, or null
+   *       when the Brand is not editable.
+   */
+  function addTextStyle(): string | null {
+    let created: string | null = null;
+    edit((d) => {
+      const taken = [...d.textStyles, ...(saved.value?.textStyles ?? [])].map((s) => s.slug);
+      const count = d.textStyles.filter((s) => !LIBRARY_TEXT_STYLES.includes(s.slug)).length + 1;
+      const name = `Style ${count}`;
+      const slug = customTokenSlug(name, taken, (s) => LIBRARY_TEXT_STYLES.includes(s) || RESERVED_TEXT_STYLES.includes(s), 'style');
+      d.textStyles.push({
+        slug,
+        name,
+        font: PRINCIPAL_FONT,
+        weight: 400,
+        italic: false,
+        case: null,
+        lineHeightUnit: null,
+        sizes: { base: 16 },
+        lineHeights: { base: 1.5 },
+        letterSpacings: { base: 0 },
+      });
+      created = slug;
+    });
+    return created;
+  }
+
+  /**
+   * @pre init() ran; slug names a text style of the draft.
+   * @post Updates the style's name; for an unsaved non-library style, also derives a unique non-reserved slug from name.
+   *       Returns the style's resulting slug (or the original when unchanged/missing).
+   */
+  function renameTextStyle(slug: string, name: string): string {
+    let result = slug;
+    edit((d) => {
+      const style = d.textStyles.find((s) => s.slug === slug);
+      if (style === undefined) {
+        return;
+      }
+      style.name = name;
+      const isLibrary = LIBRARY_TEXT_STYLES.includes(slug);
+      const isSaved = (saved.value?.textStyles ?? []).some((s) => s.slug === slug);
+      if (isLibrary || isSaved) {
+        return;
+      }
+      const taken = [...d.textStyles, ...(saved.value?.textStyles ?? [])].map((s) => s.slug).filter((s) => s !== slug);
+      const next = customTokenSlug(name, taken, (s) => LIBRARY_TEXT_STYLES.includes(s) || RESERVED_TEXT_STYLES.includes(s), 'style');
+      style.slug = next;
+      result = next;
+    });
+    return result;
+  }
+
+  /**
+   * @pre init() ran.
+   * @post Removes a custom text style; library text styles are never removed.
+   */
+  function removeTextStyle(slug: string): void {
+    if (LIBRARY_TEXT_STYLES.includes(slug)) {
+      return;
+    }
+    edit((d) => {
+      d.textStyles = d.textStyles.filter((s) => s.slug !== slug);
+    });
+  }
+
+  /**
+   * @pre init() ran; list is 'spacing' or 'radius'.
+   * @post Appends a custom length token with a unique non-reserved slug and returns its slug (or null when read-only).
+   */
+  function addLengthToken(list: 'spacing' | 'radius'): string | null {
+    let created: string | null = null;
+    edit((d) => {
+      const library = list === 'spacing' ? LIBRARY_SPACING : LIBRARY_RADIUS;
+      const isReserved = list === 'spacing'
+        ? (s: string): boolean => LIBRARY_SPACING.includes(s) || isReservedSpacing(s)
+        : (s: string): boolean => LIBRARY_RADIUS.includes(s) || RESERVED_RADIUS.includes(s);
+      const taken = [...d[list], ...(saved.value?.[list] ?? [])].map((t) => t.slug);
+      const count = d[list].filter((t) => !library.includes(t.slug)).length + 1;
+      const prefix = list === 'spacing' ? 'space' : 'rad';
+      const slug = customTokenSlug(`${prefix}-${count}`, taken, isReserved, prefix);
+      d[list].push({ slug, value: list === 'spacing' ? '16px' : '8px', name: '' });
+      created = slug;
+    });
+    return created;
+  }
+
+  /**
+   * @pre init() ran; slug names an unsaved non-library token in list.
+   * @post Updates the token's slug to a unique non-reserved kebab-case slug derived from nextSlug.
+   */
+  function renameLengthToken(list: 'spacing' | 'radius', slug: string, nextSlug: string): void {
+    const library = list === 'spacing' ? LIBRARY_SPACING : LIBRARY_RADIUS;
+    if (library.includes(slug) || (saved.value?.[list] ?? []).some((t) => t.slug === slug)) {
+      return;
+    }
+    edit((d) => {
+      const token = d[list].find((t) => t.slug === slug);
+      if (token === undefined) {
+        return;
+      }
+      const isReserved = list === 'spacing'
+        ? (s: string): boolean => LIBRARY_SPACING.includes(s) || isReservedSpacing(s)
+        : (s: string): boolean => LIBRARY_RADIUS.includes(s) || RESERVED_RADIUS.includes(s);
+      const taken = [...d[list], ...(saved.value?.[list] ?? [])].map((t) => t.slug).filter((s) => s !== slug);
+      token.slug = customTokenSlug(nextSlug, taken, isReserved, list === 'spacing' ? 'space' : 'rad');
+    });
+  }
+
+  /**
+   * @pre init() ran.
+   * @post Removes a custom length token; library tokens are never removed.
+   */
+  function removeLengthToken(list: 'spacing' | 'radius', slug: string): void {
+    const library = list === 'spacing' ? LIBRARY_SPACING : LIBRARY_RADIUS;
+    if (library.includes(slug)) {
+      return;
+    }
+    edit((d) => {
+      d[list] = d[list].filter((t) => t.slug !== slug);
     });
   }
 
@@ -1025,6 +1150,12 @@ function deepEqual(a: unknown, b: unknown): boolean {
     ownMark,
     addMark,
     removeMark,
+    addTextStyle,
+    renameTextStyle,
+    removeTextStyle,
+    addLengthToken,
+    renameLengthToken,
+    removeLengthToken,
     addMotions,
     removeMotion,
     setTiming,

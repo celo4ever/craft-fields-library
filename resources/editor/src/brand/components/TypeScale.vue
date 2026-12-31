@@ -36,6 +36,31 @@ function toggle(slug: string): void {
   open.value = next;
 }
 
+/**
+ * @pre none.
+ * @post Appends a custom text style and opens its editor row.
+ */
+function addStyle(): void {
+  const slug = brand.addTextStyle();
+  if (slug !== null) {
+    open.value = new Set([...open.value, slug]);
+  }
+}
+
+/**
+ * @pre oldSlug was open; newSlug is its updated slug.
+ * @post Keeps the renamed style's editor row open.
+ */
+function onRenamed(oldSlug: string, newSlug: string): void {
+  if (oldSlug === newSlug || !open.value.has(oldSlug)) {
+    return;
+  }
+  const next = new Set(open.value);
+  next.delete(oldSlug);
+  next.add(newSlug);
+  open.value = next;
+}
+
 // A style the server refused opens, so its error shows at its field.
 watch(
   () => brand.errors,
@@ -67,8 +92,9 @@ const allSpacingValue = computed(() => (allSpacing.value.trim() === '' ? NaN : N
         <span class="fl-brand-scale__bar-note">{{ bp === 'base' ? 'Every screen, unless a wider breakpoint sets its own.' : 'Empty values take the breakpoint below.' }}</span>
       </div>
       <div class="fl-brand-scale__list">
-        <TypeStyleRow v-for="(style, i) in d.textStyles" :key="style.slug" :index="i" :bp="bp" :open="open.has(style.slug)" @toggle="toggle(style.slug)" />
+        <TypeStyleRow v-for="(style, i) in d.textStyles" :key="style.slug" :index="i" :bp="bp" :open="open.has(style.slug)" @toggle="toggle(style.slug)" @renamed="onRenamed" />
       </div>
+      <button v-if="!disabled" type="button" class="fl-brand-scale__add" data-action="add-text-style" @click="addStyle">+ Add text style</button>
       <div v-if="!disabled" class="fl-brand-scale__all">
         <label for="fl-brand-spacing-all">Letter spacing for every style (em)</label>
         <input id="fl-brand-spacing-all" :value="allSpacing" type="text" inputmode="decimal" autocomplete="off" placeholder="Mixed" @input="allSpacing = ($event.target as HTMLInputElement).value" />
@@ -107,6 +133,19 @@ const allSpacingValue = computed(() => (allSpacing.value.trim() === '' ? NaN : N
 
 .fl-brand-scale__list {
   display: grid;
+}
+
+.fl-brand-scale__add {
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.5rem;
+  border: 1px dashed var(--fl-ed-border-strong);
+  border-radius: var(--fl-ed-radius);
+  background: none;
+  color: var(--fl-ed-fg-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
 }
 
 .fl-brand-scale__all {
