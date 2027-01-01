@@ -2,9 +2,9 @@
 
 This page lists what each version of Fields Library brings. [Backward compatibility](compatibility.md) explains what a patch, a minor and a major version may change, so you know what an update can do before you run it.
 
-## 1.22.0-beta.1 — 2026-12-31
+## 1.22.0 — 2027-01-01
 
-A beta of 1.22.0 carrying schema migration `2.29.0` (try it on a copy of your site before production). Adds the preset reference index table, official PHP 8.3 support, custom text styles and spacing/radius tokens in Brand UI, simplified Vite setup, runtime teardown and lazy loading, and batched CP usage and asset queries. Updating runs `php craft up` to create and backfill `fieldslibrary_preset_refs` automatically.
+Official PHP 8.3 support, indexed preset usage lookups (schema 2.29.0), custom text styles and spacing/radius tokens in Brand UI, simplified Vite setup, runtime teardown and lazy loading, and batched CP queries. Updating runs `php craft up` to create and backfill `fieldslibrary_preset_refs` automatically (`php craft fields-library/presets/reindex` rebuilds the index on demand).
 
 - **Preset reference index table (schema 2.29.0).** Added `fieldslibrary_preset_refs` (backfilled automatically by `php craft up`) and `php craft fields-library/presets/reindex` so preset usage checks query an indexed table instead of scanning `elements_sites.content` JSON.
 - **Fast local E2E runner.** Added `tests/e2e/scripts/fast-suite.sh` for diff-aware local Chromium checks with seed-stamp reuse (`--smoke` and `--reseed` options); `release-suite.sh` remains the release gate.
