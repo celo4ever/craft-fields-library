@@ -45,7 +45,7 @@ if command -v pmset >/dev/null; then
     *"'AC Power'"*) ;;
     *)
       if [ "${FL_E2E_ALLOW_BATTERY:-0}" != "1" ]; then
-        echo "The Mac is on battery: plug it in (or set FL_E2E_ALLOW_BATTERY=1 to override). On battery the suite runs slow enough to miss its timeouts (pmset -g batt)." >&2; exit 75
+        echo "The Mac is on battery: plug it in. On battery the suite runs slow enough to miss its timeouts (pmset -g batt; set FL_E2E_ALLOW_BATTERY=1 to override)." >&2; exit 75
       fi
       echo "Warning: running on battery (FL_E2E_ALLOW_BATTERY=1); timeouts may be slower." >&2
       ;;
