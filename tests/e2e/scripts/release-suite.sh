@@ -43,7 +43,12 @@ if command -v pmset >/dev/null; then
   batt="$(pmset -g batt)"
   case "${batt%%$'\n'*}" in
     *"'AC Power'"*) ;;
-    *) echo "The Mac is on battery: plug it in. On battery the suite runs slow enough to miss its timeouts (pmset -g batt)." >&2; exit 75 ;;
+    *)
+      if [ "${FL_E2E_ALLOW_BATTERY:-0}" != "1" ]; then
+        echo "The Mac is on battery: plug it in (or set FL_E2E_ALLOW_BATTERY=1 to override). On battery the suite runs slow enough to miss its timeouts (pmset -g batt)." >&2; exit 75
+      fi
+      echo "Warning: running on battery (FL_E2E_ALLOW_BATTERY=1); timeouts may be slower." >&2
+      ;;
   esac
   if [[ "$(pmset -g)" =~ lowpowermode[[:space:]]+1 ]]; then
     echo "Low Power Mode is on: turn it off (System Settings › Battery, or sudo pmset -a lowpowermode 0). It slows the suite the same way." >&2; exit 75
