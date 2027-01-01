@@ -69,10 +69,10 @@ final class PresetRefIndex
             }
             $raw = $values[$layoutUid] ?? null;
             $rawValue = self::encodeRaw($raw);
-            $presetUid = PresetValue::normalize($raw);
-            if ($presetUid !== null) {
-                $presetUid = strtolower($presetUid);
-            }
+            $normalized = PresetValue::normalize($raw);
+            $presetUid = ($normalized !== null && PresetValue::isUid($normalized))
+                ? strtolower($normalized)
+                : null;
             $rows[] = [
                 'elementId' => $elementId,
                 'siteId' => $siteId,
@@ -94,11 +94,11 @@ final class PresetRefIndex
             return null;
         }
         if (is_string($raw)) {
-            return substr($raw, 0, 255);
+            return mb_substr($raw, 0, 255, 'UTF-8');
         }
         $encoded = json_encode($raw);
 
-        return $encoded === false ? null : substr($encoded, 0, 255);
+        return $encoded === false ? null : mb_substr($encoded, 0, 255, 'UTF-8');
     }
 
     // Pre:  Elements::EVENT_AFTER_SAVE_ELEMENT fired

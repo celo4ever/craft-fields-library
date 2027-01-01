@@ -23,7 +23,7 @@ it('extracts normalized presetUids while keeping slot tokens, invalid scalars an
         ],
         [
             FL_PRI_HERO_KEY => '  ' . strtoupper(FL_PRI_HERO_UID) . '  ',
-            FL_PRI_CTA_KEY => 'slot:' . FL_PRI_TPL_UID . ':hero-1',
+            FL_PRI_CTA_KEY => 'template:' . FL_PRI_TPL_UID . ':380deb0e-54c3-4f25-aec6-e6145959658e',
             '22222222-3333-4444-8555-666666666666' => 123,
         ],
     );
@@ -43,7 +43,7 @@ it('extracts normalized presetUids while keeping slot tokens, invalid scalars an
             'layoutElementUid' => FL_PRI_CTA_KEY,
             'component' => 'cta',
             'presetUid' => null,
-            'rawValue' => 'slot:' . FL_PRI_TPL_UID . ':hero-1',
+            'rawValue' => 'template:' . FL_PRI_TPL_UID . ':380deb0e-54c3-4f25-aec6-e6145959658e',
         ],
         [
             'elementId' => 42,
