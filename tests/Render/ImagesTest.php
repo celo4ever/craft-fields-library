@@ -556,3 +556,23 @@ describe('the image fragment', function () {
             ->and($x->query('//svg[@loading or @decoding or @srcset]')->length)->toBe(0);
     });
 });
+
+describe('AssetView filename-title alt filtering', function () {
+    it('leaves alt null when ownAlt is empty and title matches the filename stem', function () {
+        $asset = new FakeAsset('/uploads/what-youll-get-serviceImageItem2.webp', null, 'What youll get service Image Item2', 1400, 2097);
+        $view = AssetView::fromElement($asset);
+
+        expect(AssetView::isFilenameTitle('What youll get service Image Item2', 'what-youll-get-serviceImageItem2.webp'))->toBeTrue()
+            ->and($view->alt)->toBeNull()
+            ->and($view->title)->toBe('What youll get service Image Item2');
+    });
+
+    it('preserves explicit ownAlt and non-filename human titles', function () {
+        $withOwnAlt = AssetView::fromElement(new FakeAsset('/uploads/hero.jpg', 'Team collaborating', 'Hero', 1200, 800));
+        $withHumanTitle = AssetView::fromElement(new FakeAsset('/uploads/img_0421.jpg', null, 'Barcelona studio', 1200, 800));
+
+        expect($withOwnAlt->alt)->toBe('Team collaborating')
+            ->and($withHumanTitle->alt)->toBe('Barcelona studio')
+            ->and(AssetView::isFilenameTitle('Barcelona studio', 'img_0421.jpg'))->toBeFalse();
+    });
+});

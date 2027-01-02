@@ -203,3 +203,69 @@ describe('SiteReader::link', function () {
             ->and($reader->link(new FakeLink('https://example.com/contacto', 'Hablemos'))?->label)->toBe('Hablemos');
     });
 });
+
+describe('SiteReader AssetQuery secondary-site fallback', function () {
+    $makeAssetQuery = static fn (int|string|null $siteId, array $currentItems, array $allItems): object => new class ($siteId, $currentItems, $allItems) {
+        public bool $isAssetQuery = true;
+
+        public bool $uniqueCalled = false;
+
+        /** @var list<int|string|null> */
+        public array $siteIdCalls = [];
+
+        public function __construct(
+            public int|string|null $siteId,
+            private readonly array $currentItems,
+            private readonly array $allItems,
+        ) {
+        }
+
+        public function siteId(int|string|null $value): static
+        {
+            $this->siteIdCalls[] = $value;
+            $this->siteId = $value;
+
+            return $this;
+        }
+
+        public function unique(bool $value = true): static
+        {
+            $this->uniqueCalled = $value;
+
+            return $this;
+        }
+
+        public function all(): array
+        {
+            return $this->siteId === '*' ? $this->allItems : $this->currentItems;
+        }
+
+        public function one(): mixed
+        {
+            $items = $this->all();
+
+            return $items[0] ?? null;
+        }
+    };
+
+    it('falls back to siteId("*") and unique() when a secondary-site AssetQuery is empty', function () use ($makeAssetQuery) {
+        $asset = (object) ['id' => 47];
+        $q = $makeAssetQuery(2, [], [$asset]);
+        $reader = new SiteReader();
+
+        expect($reader->all($q))->toBe([$asset])
+            ->and($reader->one($q))->toBe($asset)
+            ->and($q->siteId)->toBe(2)
+            ->and($q->siteIdCalls)->toBe([]);
+    });
+
+    it('keeps current-site results without falling back when already populated', function () use ($makeAssetQuery) {
+        $translated = (object) ['id' => 99];
+        $fallback = (object) ['id' => 47];
+        $q = $makeAssetQuery(2, [$translated], [$fallback]);
+        $reader = new SiteReader();
+
+        expect($reader->all($q))->toBe([$translated])
+            ->and($reader->one($q))->toBe($translated);
+    });
+});

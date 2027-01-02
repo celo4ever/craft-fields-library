@@ -274,7 +274,7 @@
                 "uiMode": "normal"
             },
             "translationKeyFormat": null,
-            "translationMethod": "none",
+            "translationMethod": "site",
             "type": "craft\\fields\\PlainText"
         },
         "64e35cb3-94f9-4537-9678-d50dc24cd1c7": {
@@ -1259,7 +1259,7 @@
                 "uiMode": "normal"
             },
             "translationKeyFormat": null,
-            "translationMethod": "none",
+            "translationMethod": "site",
             "type": "craft\\fields\\PlainText"
         },
         "e0b07a5c-ee2b-415e-913d-12cb853d0fd9": {
@@ -1419,7 +1419,7 @@
             "name": "Form",
             "searchable": false,
             "translationKeyFormat": null,
-            "translationMethod": "none",
+            "translationMethod": "site",
             "type": "celo4ever\\fieldslibrary\\fields\\FormField"
         },
         "9310f2f0-8a54-4ce5-88bf-90e6962a2941": {
@@ -1892,7 +1892,7 @@
             },
             "tip": null,
             "translationKeyFormat": null,
-            "translationMethod": "none",
+            "translationMethod": "site",
             "type": "craft\\ckeditor\\Field",
             "warning": null
         },
@@ -1964,7 +1964,7 @@
             },
             "tip": null,
             "translationKeyFormat": null,
-            "translationMethod": "none",
+            "translationMethod": "site",
             "type": "craft\\fields\\Link",
             "warning": null
         },
@@ -2634,7 +2634,7 @@
             },
             "tip": null,
             "translationKeyFormat": null,
-            "translationMethod": "none",
+            "translationMethod": "site",
             "type": "craft\\fields\\PlainText",
             "warning": null
         },
@@ -2695,7 +2695,7 @@
             },
             "tip": null,
             "translationKeyFormat": null,
-            "translationMethod": "none",
+            "translationMethod": "site",
             "type": "craft\\ckeditor\\Field",
             "warning": null
         },
@@ -2734,7 +2734,7 @@
             },
             "tip": null,
             "translationKeyFormat": null,
-            "translationMethod": "none",
+            "translationMethod": "site",
             "type": "craft\\fields\\Link",
             "warning": null
         },

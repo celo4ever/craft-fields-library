@@ -230,10 +230,14 @@ final class SiteReader
             return [];
         }
         if (method_exists($value, 'all')) {
-            if ($with !== [] && method_exists($value, 'with') && method_exists($value, 'one')) {
-                $value = (clone $value)->with($with);
+            $query = $with !== [] && method_exists($value, 'with') && method_exists($value, 'one')
+                ? (clone $value)->with($with)
+                : $value;
+            $items = $query->all();
+            if ((!is_array($items) || $items === []) && self::canFallbackAssetSite($value)) {
+                $fallback = self::fallbackAssetQuery($value, $with);
+                $items = method_exists($fallback, 'all') ? $fallback->all() : [];
             }
-            $items = $value->all();
 
             return is_array($items) ? array_values($items) : [];
         }
@@ -256,13 +260,54 @@ final class SiteReader
             return null;
         }
         if (method_exists($value, 'one')) {
-            return $value->one();
+            $found = $value->one();
+            if ($found === null && self::canFallbackAssetSite($value)) {
+                $fallback = self::fallbackAssetQuery($value);
+                $found = method_exists($fallback, 'one') ? $fallback->one() : null;
+            }
+
+            return $found;
         }
         if (method_exists($value, 'first') && method_exists($value, 'all')) {
             return $value->first();
         }
 
         return $value;
+    }
+
+    // Pre:  $query passes canFallbackAssetSite()
+    // Post: returns a clone of $query targeting all sites with unique(), preserving eager-loading paths
+    private static function fallbackAssetQuery(object $query, array $with = []): \craft\elements\db\AssetQuery|object
+    {
+        /** @var object $clone */
+        $clone = clone $query;
+        if (method_exists($clone, 'siteId')) {
+            $clone = $clone->siteId('*');
+        }
+        if (is_object($clone) && method_exists($clone, 'unique')) {
+            $clone = $clone->unique();
+        }
+        if ($with !== [] && is_object($clone) && method_exists($clone, 'with')) {
+            $clone = $clone->with($with);
+        }
+
+        return is_object($clone) ? $clone : $query;
+    }
+
+    // Pre:  $query is an element-query-like object
+    // Post: returns true only for an AssetQuery pinned to a concrete non-wildcard siteId, so empty secondary
+    //       sites fall back to primary-site assets without overriding translated assets that exist on that site
+    private static function canFallbackAssetSite(object $query): bool
+    {
+        if (!method_exists($query, 'siteId') || !method_exists($query, 'unique')) {
+            return false;
+        }
+        if (!$query instanceof \craft\elements\db\AssetQuery && !property_exists($query, 'isAssetQuery')) {
+            return false;
+        }
+        $siteId = property_exists($query, 'siteId') ? $query->siteId : null;
+
+        return is_int($siteId) || (is_string($siteId) && $siteId !== '' && $siteId !== '*');
     }
 
     // Pre:  none
