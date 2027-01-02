@@ -453,8 +453,19 @@ final class PackageBuilder
         if ($controls !== [] && !in_array($node['role'], ['button', 'image'], true)) {
             $out['controls'] = $controls;
         }
-        // A card with its own hover (P10): the nodes inside it may use the item hover.
-        if (isset($node['item']) && !in_array($node['role'], ['button', 'image'], true)) {
+        // A card with its own hover (P10), or a wrapped list template using oddLast: the nodes may use item/position states.
+        $usesOddLast = false;
+        foreach ($styles['nodes'][$node['id']]['style'] ?? [] as $val) {
+            if (is_array($val)) {
+                foreach (array_keys($val) as $k) {
+                    if (str_ends_with((string) $k, 'oddLast')) {
+                        $usesOddLast = true;
+                        break 2;
+                    }
+                }
+            }
+        }
+        if ((isset($node['item']) || (is_array($node['list'] ?? null) && $usesOddLast)) && !in_array($node['role'], ['button', 'image'], true)) {
             $out['item'] = true;
         }
         // An element the keyboard reaches though its tag is no control's takes the focus look (its ring, Translate's).
@@ -798,8 +809,15 @@ final class PackageBuilder
             return $hooks;
         }
         $inList = is_array($node['list'] ?? null);
-        $key = $inList ? 'loop.index' : (string) (int) $node['tab'][$role];
-        $first = $inList ? 'loop.first' : ((int) $node['tab'][$role] === 1 ? 'true' : 'false');
+        $raw = $node['tab'][$role];
+        if (is_array($raw)) {
+            $keys = array_map('intval', $raw);
+            $key = "'" . implode(' ', $keys) . "'";
+            $first = in_array(1, $keys, true) ? 'true' : 'false';
+        } else {
+            $key = $inList ? 'loop.index' : (string) (int) $raw;
+            $first = $inList ? 'loop.first' : ((int) $raw === 1 ? 'true' : 'false');
+        }
         $hooks[] = ($role === 'trigger' ? "'data-fl-tab'" : "'data-fl-tab-panel'") . ": {$key}";
         $hooks[] = "'data-active': {$first}";
         if ($role === 'panel') {

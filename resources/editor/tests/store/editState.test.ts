@@ -123,6 +123,7 @@ describe('stateTabs and tabOf', () => {
       { key: 'pressed', label: 'Pressed', states: [{ state: 'pressed', label: 'This element' }] },
       { key: 'first', label: 'First item', states: [{ state: 'first', label: 'First item' }] },
       { key: 'last', label: 'Last item', states: [{ state: 'last', label: 'Last item' }] },
+      { key: 'oddLast', label: 'Last odd item', states: [{ state: 'oddLast', label: 'Last odd item' }] },
       { key: 'notFirst', label: 'After the first', states: [{ state: 'notFirst', label: 'After the first' }] },
       // An alternating list (docs/specs/TIMELINE.md): an even item's own look, or what an even item holds.
       {
@@ -215,6 +216,7 @@ describe('stateTabs and tabOf', () => {
       ['pressed', 'Pressed', ['Pressed']],
       ['first', 'First item', ['First item']],
       ['last', 'Last item', ['Last item']],
+      ['oddLast', 'Last odd item', ['Last odd item']],
       ['notFirst', 'After the first', ['After the first']],
       ['even', 'Even item', ['Even item']],
       ['inEven', 'In an even item', ['In an even item']],

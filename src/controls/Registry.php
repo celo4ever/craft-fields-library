@@ -123,7 +123,7 @@ final class Registry
     public const STYLE_ROOTS = ['button-style' => 'button', 'link-style' => 'link'];
 
     // A list item's place among its siblings (states.php), for the nodes the manifest marks item.
-    public const POSITION_STATES = ['first', 'last', 'notFirst', 'even'];
+    public const POSITION_STATES = ['first', 'last', 'oddLast', 'notFirst', 'even'];
 
     // A list item's look while the pointer is on another item of its list: as the position states, a node the manifest
     // marks item takes it.
@@ -170,7 +170,7 @@ final class Registry
     // The states whose look applies at once, whatever transition the node sets (the motion standard's §4 and its
     // States table): a place in a list, a video's loop and a block's background video, fixed as the page renders, and an
     // error, which never animates.
-    public const AT_ONCE_STATES = ['first', 'last', 'notFirst', 'even', 'inEven', 'loop', 'backgroundVideo', 'invalid', 'fieldInvalid'];
+    public const AT_ONCE_STATES = ['first', 'last', 'oddLast', 'notFirst', 'even', 'inEven', 'loop', 'backgroundVideo', 'invalid', 'fieldInvalid'];
 
     // The timing a state's first value starts, [duration, curve] (the motion standard's §3 and its States table): a
     // hover, a press or a focus look is fast and eases out, a state change takes the base duration and eases in and

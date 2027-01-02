@@ -12,7 +12,7 @@ export const COMPONENT_HOVER = 'groupHover';
 export const ITEM_HOVER = 'itemHover';
 
 /** A list item's place among its siblings (PHP `Registry::POSITION_STATES`): the nodes the manifest marks `item` take them. */
-export const POSITION_STATES: ReadonlyArray<string> = Object.freeze(['first', 'last', 'notFirst', 'even']);
+export const POSITION_STATES: ReadonlyArray<string> = Object.freeze(['first', 'last', 'oddLast', 'notFirst', 'even']);
 
 /** A list item's look while the pointer is on another item of its list (`Registry::SIBLING_HOVER`): as the position states, the nodes the manifest marks `item` take it. */
 export const SIBLING_HOVER = 'siblingHover';
@@ -57,7 +57,7 @@ export const CONTAINER_STATES: ReadonlyArray<string> = Object.freeze([ITEM_HOVER
  * The states whose look applies at once, whatever the node's transition (`Registry::AT_ONCE_STATES`): a place in a
  * list, a video's loop and a block's background video, fixed as the page renders, and an error, which never animates.
  */
-export const AT_ONCE_STATES: ReadonlyArray<string> = Object.freeze(['first', 'last', 'notFirst', 'even', 'inEven', 'loop', 'backgroundVideo', 'invalid', 'fieldInvalid']);
+export const AT_ONCE_STATES: ReadonlyArray<string> = Object.freeze(['first', 'last', 'oddLast', 'notFirst', 'even', 'inEven', 'loop', 'backgroundVideo', 'invalid', 'fieldInvalid']);
 
 /**
  * The timing a state's first value starts, [duration, curve] (`Registry::STATE_TIMING`, the motion standard's §3 and

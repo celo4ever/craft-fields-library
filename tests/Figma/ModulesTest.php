@@ -2671,12 +2671,12 @@ describe('tabs (J6)', function () use ($text) {
             ->and($nodes['tab']['active']['paint']['fills'][0]['hex'])->toBe('#000000');
     });
 
-    it('keeps a layer that shows in some tabs but not all as the first one\'s panel, and reports it', function () use ($tabs, $marks) {
+    it('keeps a layer that shows in some tabs as a multi-tab panel and logs it as info', function () use ($tabs, $marks) {
         $structure = (new Interpreter())->interpret($tabs(['Discover', 'Design', 'Develop'], [1 => [1, 2], 2 => []]), 'steps', 'Steps');
         $issue = array_values(array_filter($structure['issues'], static fn (array $i): bool => $i['code'] === 'interpret.tabs.panel'))[0];
 
-        expect($marks($structure))->toBe(['tab' => ['trigger' => 1], 'panelDiscover' => ['panel' => 1], 'panelDesign' => ['panel' => 2]])
-            ->and($issue['severity'])->toBe('warning')
+        expect($marks($structure))->toBe(['tab' => ['trigger' => 1], 'panelDiscover' => ['panel' => 1], 'panelDesign' => ['panel' => [2, 3]]])
+            ->and($issue['severity'])->toBe('info')
             ->and($issue['data']['tabs'])->toBe([2, 3]);
     });
 
@@ -2690,7 +2690,7 @@ describe('tabs (J6)', function () use ($text) {
         $issues = (new Interpreter())->interpret($snapshot, 'steps', 'Steps')['issues'];
         $of = static fn (string $code): array => array_column(array_filter($issues, static fn (array $i): bool => $i['code'] === $code), 'message');
 
-        expect($of('interpret.tabs.shared'))->toBe(['Other tabs change “Heading”, a layer every tab shows: it shows the first tab\'s look and text in every tab.'])
+        expect($of('interpret.tabs.shared'))->toBe([])
             ->and($of('interpret.tabs.trigger'))->toBe(['“Dot” takes another variant in some tabs, but not one tab\'s own (C12): it is no trigger, and it keeps the first tab\'s look.']);
     });
 

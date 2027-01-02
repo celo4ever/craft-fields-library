@@ -321,7 +321,7 @@ return [
     ],
     'spaceX' => ['-px' => ['label' => 'Overlap 1 px']],
     'spaceY' => ['-px' => ['label' => 'Overlap 1 px']],
-    'alignSelf' => $alignItems,
+    'alignSelf' => $alignItems + ['auto' => ['label' => 'Auto']],
     'order' => [
         'first' => ['label' => 'First'],
         'last' => ['label' => 'Last'],

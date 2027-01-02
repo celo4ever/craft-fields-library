@@ -89,9 +89,10 @@ final class Tabs
                 if (isset($panels[$parent]) || isset($within[$parent])) {
                     $within[$path] = true;
                 } elseif (count($present) < count($all)) {
-                    $panels[$path] = (int) $present[0] + 1;
-                    if (count($present) > 1) {
-                        $issues->add('interpret.tabs.panel', Issues::WARNING, null, '“' . LayerPaths::clean((string) $layer['node']['name']) . '” shows in ' . count($present) . ' tabs: a panel belongs to one tab, so it is the first one\'s.', ['figmaId' => $layer['figmaId'], 'tabs' => array_map(static fn (int|string $i): int => (int) $i + 1, $present)]);
+                    $tabKeys = array_map(static fn (int|string $i): int => (int) $i + 1, $present);
+                    $panels[$path] = count($tabKeys) === 1 ? $tabKeys[0] : $tabKeys;
+                    if (count($tabKeys) > 1) {
+                        $issues->add('interpret.tabs.panel', Issues::INFO, null, '“' . LayerPaths::clean((string) $layer['node']['name']) . '” shows in ' . count($tabKeys) . ' tabs: it renders once with data-fl-tab-panel listing each tab.', ['figmaId' => $layer['figmaId'], 'tabs' => $tabKeys]);
                     }
                 }
                 $merged[$path] = $layer;
@@ -132,6 +133,63 @@ final class Tabs
                 if (isset($merged[$path])) {
                     $kept[$layer['figmaId']] = true;
                 }
+            }
+        }
+        // Expand shared leaf TEXT layers whose characters differ across tabs into per-tab panel copies.
+        if ($triggers && $changed !== []) {
+            $expanded = [];
+            foreach (array_keys($changed) as $path) {
+                $path = (string) $path;
+                $sample = null;
+                $isLeafText = true;
+                foreach ($layers as $bp => $version) {
+                    if (!isset($version[$path])) {
+                        continue;
+                    }
+                    $layer = $version[$path];
+                    if (($layer['role'] ?? null) !== 'text' || ($layer['node']['children'] ?? []) !== []) {
+                        $isLeafText = false;
+                        break;
+                    }
+                    $sample ??= $layer;
+                }
+                if (!$isLeafText || $sample === null) {
+                    continue;
+                }
+                $texts = [];
+                foreach ($byOption as $bp => $opts) {
+                    foreach ($opts as $optKey => $optLayers) {
+                        if (isset($optLayers[$path])) {
+                            $texts[$optKey] ??= Normalize::characters($optLayers[$path]['node']);
+                        }
+                    }
+                }
+                if (count($texts) < 2 || count(array_unique($texts)) < 2) {
+                    continue;
+                }
+                foreach (array_keys($layers) as $bp) {
+                    if (!isset($layers[$bp][$path])) {
+                        continue;
+                    }
+                    $next = [];
+                    foreach ($layers[$bp] as $k => $l) {
+                        if ((string) $k === $path) {
+                            foreach ($options as $i => $_opt) {
+                                $optLayer = $byOption[$bp][(string) $i][$path] ?? $l;
+                                $copyPath = "{$path}__tab" . ($i + 1);
+                                $next[$copyPath] = $optLayer;
+                                $panels[$copyPath] = $i + 1;
+                            }
+                            continue;
+                        }
+                        $next[$k] = $l;
+                    }
+                    $layers[$bp] = $next;
+                }
+                $expanded[$path] = true;
+            }
+            foreach (array_keys($expanded) as $path) {
+                unset($changed[$path]);
             }
         }
         $issues->filter(static fn (array $issue): bool => $issue['code'] !== 'interpret.layer.hidden' || !isset($kept[$issue['data']['figmaId'] ?? '']));

@@ -84,6 +84,7 @@ return [
     ['key' => 'pressed', 'prefix' => 'active:', 'label' => 'Pressed'],
     ['key' => 'first', 'prefix' => 'first:', 'label' => 'First item'],
     ['key' => 'last', 'prefix' => 'last:', 'label' => 'Last item'],
+    ['key' => 'oddLast', 'prefix' => 'odd:last:', 'label' => 'Last odd item'],
     ['key' => 'notFirst', 'prefix' => 'not-first:', 'label' => 'After the first'],
     ['key' => 'even', 'prefix' => 'even:', 'label' => 'Even item'],
     ['key' => 'inEven', 'prefix' => 'group-even/item:', 'label' => 'In an even item'],

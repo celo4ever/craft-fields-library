@@ -678,7 +678,9 @@ it('marks the appearance, fixed and stateful groups', function () {
 
     expect($sorted($pick(fn (array $d) => $d['appearance'])))->toBe($sorted(FL_RDT_APPEARANCE))
         ->and($sorted($pick(fn (array $d) => !$d['responsive'])))->toBe($sorted(FL_RDT_FIXED))
-        ->and($sorted($pick(fn (array $d) => $d['states'] !== [])))->toBe($sorted([...FL_RDT_STATEFUL, ...FL_RDT_CLOSED_STATEFUL]));
+        ->and($sorted($pick(fn (array $d) => $d['states'] !== [])))->toBe($sorted([...FL_RDT_STATEFUL, ...FL_RDT_CLOSED_STATEFUL, 'zIndex', 'colSpan']));
+    expect($groups['zIndex']['states'])->toBe(['focus'], 'zIndex')
+        ->and($groups['colSpan']['states'])->toBe(['oddLast'], 'colSpan');
     foreach (FL_RDT_CLOSED_STATEFUL as $name) {
         expect($groups[$name]['states'])->toBe(['closed'], $name);
     }
@@ -1012,6 +1014,7 @@ it('declares breakpoints, states and system bundles as the contract specifies', 
         ['key' => 'pressed', 'prefix' => 'active:', 'label' => 'Pressed'],
         ['key' => 'first', 'prefix' => 'first:', 'label' => 'First item'],
         ['key' => 'last', 'prefix' => 'last:', 'label' => 'Last item'],
+        ['key' => 'oddLast', 'prefix' => 'odd:last:', 'label' => 'Last odd item'],
         ['key' => 'notFirst', 'prefix' => 'not-first:', 'label' => 'After the first'],
         ['key' => 'even', 'prefix' => 'even:', 'label' => 'Even item'],
         ['key' => 'inEven', 'prefix' => 'group-even/item:', 'label' => 'In an even item'],
@@ -1113,6 +1116,7 @@ it('ends alignItems and alignSelf with stretch, keeping the order of the other v
         ['value' => 'left', 'class' => 'self-start'],
         ['value' => 'center', 'class' => 'self-center'],
         ['value' => 'right', 'class' => 'self-end'],
+        ['value' => 'auto', 'class' => 'self-auto'],
         ['value' => 'stretch', 'class' => 'self-stretch'],
     ]);
 });

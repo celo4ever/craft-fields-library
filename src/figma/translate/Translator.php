@@ -508,6 +508,15 @@ final class Translator
             if (isset($node['layout'][$bp])) {
                 $this->layout($node, $bp, $present, $byId, $set);
             }
+            if ($parent !== null && ($node['layout'][$bp]['sticky'] ?? false) === true) {
+                $set('position', 'sticky', 'layout.sticky', 'STICKY_SCROLLS');
+                $set('top', 'header', 'layout.sticky', 'STICKY_SCROLLS');
+                $parentMode = $parent['layout'][$bp]['mode'] ?? 'none';
+                $parentDir = $parent['layout'][$bp]['direction'] ?? null;
+                if (($parentMode === 'grid' || ($parentMode === 'flex' && $parentDir === 'row')) && !isset($values[$bp]['alignSelf'])) {
+                    $set('alignSelf', 'left', 'layout.sticky', 'STICKY_SCROLLS');
+                }
+            }
             if ($parent !== null) {
                 $this->sizing($node, $parent, $bp, $byId, $set);
             } elseif ($node['size'][$bp]['v']['sizing'] === 'fixed' && !isset($node['size'][$bp]['aspect'])) {
@@ -564,6 +573,16 @@ final class Translator
         if (count($present) < count($breakpoints)) {
             $out->style['visibility'] = Responsive::visibility($breakpoints, $present);
             $out->decisions[] = ['breakpoint' => null, 'group' => 'visibility', 'value' => $out->style['visibility'], 'rule' => 'versions.missing', 'figma' => $present, 'measure' => null, 'delta' => null];
+        }
+        // Apply wrapped C6 odd-last full-span state after responsive merge so it sits under oddLast / <bp>:oddLast.
+        $oddLastBps = array_values(array_filter($present, static fn (string $bp): bool => $parent !== null && is_array($node['list'] ?? null) && self::wrappedOddFullCols($parent, $bp, $byId) === 2));
+        foreach ($oddLastBps as $bp) {
+            $stateKey = StateLook::at($bp, 'oddLast');
+            $current = $out->style['colSpan'] ?? null;
+            $map = is_array($current) ? $current : ($current === null ? [] : ['base' => $current]);
+            $map[$stateKey] = 'full';
+            $out->style['colSpan'] = $map;
+            $out->decide($stateKey, 'colSpan', 'full', 'layout.wrap_odd_full', 'odd trailing full-width item');
         }
         if ($node['parent'] === null && $this->scroll !== null) {
             $this->states->scrolling($out, (bool) ($this->scroll['hide'] ?? false));
@@ -799,6 +818,16 @@ final class Translator
         $layout = $node['layout'][$bp];
         if ($layout['mode'] === 'grid') {
             $this->grid($node, $layout, $set);
+
+            return;
+        }
+        if ($layout['mode'] === 'flex' && self::wrappedOddFullCols($node, $bp, $byId) === 2) {
+            $set('containerDisplay', 'grid', 'layout.wrap_grid', 'wrap+odd-full');
+            $set('gridCols', '2', 'layout.wrap_grid', 2);
+            $variables = $layout['variables'] ?? [];
+            $this->spacing('gapX', $layout['gap'], [$variables['gap'] ?? null], $node['id'], 'layout.gap', $set);
+            $this->spacing('gapY', (float) $layout['crossGap'], [$variables['crossGap'] ?? null], $node['id'], 'layout.cross_gap', $set);
+            $this->scroll($node, $layout, $set);
 
             return;
         }
@@ -1202,6 +1231,57 @@ final class Translator
         return array_values(array_filter([0, 1, 2, 3], static fn (int $i): bool => ($sides[$i] ?? 0) > 0 || ($sides[($i + 3) % 4] ?? 0) > 0));
     }
 
+    // Pre:  $node is a structure node at $bp; $byId maps all structure nodes by id
+    // Post: returns 2 when $node is a wrapping flex row at $bp whose sole flow child is a C6 list with an odd
+    //       number of items (>= 3) where the first n - 1 items are half-width and the last item spans the full
+    //       inner width; null otherwise
+    private static function wrappedOddFullCols(array $node, string $bp, array $byId): ?int
+    {
+        $layout = $node['layout'][$bp] ?? null;
+        if ($layout === null || ($layout['mode'] ?? null) !== 'flex' || ($layout['direction'] ?? null) !== 'row' || ($layout['wrap'] ?? false) !== true) {
+            return null;
+        }
+        $flow = array_values(array_filter(
+            $node['children'] ?? [],
+            static fn (string $id): bool => isset($byId[$id]['size'][$bp]) && !isset($byId[$id]['position'][$bp]) && ($byId[$id]['shown'] ?? true) !== false,
+        ));
+        if (count($flow) !== 1) {
+            return null;
+        }
+        $childId = $flow[0];
+        $child = $byId[$childId];
+        $items = $child['list']['items'] ?? null;
+        if (!is_array($items) || count($items) < 3 || count($items) % 2 !== 1) {
+            return null;
+        }
+        $padding = $layout['padding'] ?? [0, 0, 0, 0];
+        $inner = (float) ($node['size'][$bp]['h']['px'] ?? 0) - (float) ($padding[1] ?? 0) - (float) ($padding[3] ?? 0);
+        if ($inner <= 0) {
+            return null;
+        }
+        $gap = (float) ($layout['gap'] ?? 0);
+        $half = ($inner - $gap) / 2.0;
+        $widths = [];
+        foreach ($items as $item) {
+            $box = $item['boxes'][$childId][$bp] ?? null;
+            if (!is_array($box) || !isset($box['w'])) {
+                return null;
+            }
+            $widths[] = (float) $box['w'];
+        }
+        $last = array_pop($widths);
+        if ($last < $inner - 8.0) {
+            return null;
+        }
+        foreach ($widths as $w) {
+            if (abs($w - $half) > 8.0) {
+                return null;
+            }
+        }
+
+        return 2;
+    }
+
     // Pre:  $node is a flex container at $bp
     // Post: returns whether it keeps CSS's default stretch instead of an alignItems value there: it is
     //       start-aligned and every child in its flow at $bp fills its cross axis, which stretch draws the same
@@ -1251,6 +1331,18 @@ final class Translator
             return;
         }
         $layout = $parent['layout'][$bp] ?? ['mode' => 'none'];
+        if (($layout['mode'] ?? 'none') === 'flex' && is_array($node['list'] ?? null) && self::wrappedOddFullCols($parent, $bp, $byId) === 2) {
+            $size = $node['size'][$bp];
+            $aspect = $size['aspect'] ?? null;
+            if (in_array($node['role'], ['shape', 'image', 'icon'], true) && $size['v']['sizing'] === 'fixed' && $aspect === null) {
+                $this->length('imageHeight', $size['v']['px'], $node['id'], 'sizing.fixed_height', $set);
+            }
+            if (in_array($node['role'], ['container', 'text'], true) && $size['v']['sizing'] === 'fixed' && $aspect === null) {
+                $this->minHeight($node, $size['v']['px'], $set);
+            }
+
+            return;
+        }
         if (($layout['mode'] ?? 'none') === 'grid') {
             $this->gridSizing($node, $parent, $bp, $set);
 

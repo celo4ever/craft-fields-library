@@ -82,6 +82,8 @@ const appliesWhile = computed(() => {
       return 'while it is the first item of its list';
     case 'last':
       return 'while it is the last item of its list';
+    case 'oddLast':
+      return 'while it is the last item of its list and the count is odd';
     case 'notFirst':
       return 'while it comes after the first item of its list';
     case 'currentSlide':
