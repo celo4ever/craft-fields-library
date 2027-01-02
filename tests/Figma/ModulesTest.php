@@ -548,8 +548,8 @@ describe('translate by declaration (D11, J4)', function () use ($text) {
         // The Desktop row does not scroll, but Figma never shrinks its fixed cards either (J8): shrink-0 holds at
         // every breakpoint, with no warning. The Desktop row cuts its cards (a clip), so it stops scrolling as
         // hidden, never as visible.
-        expect($nodes['section']['style']['overflowX'])->toBe(['base' => 'auto', 'lg' => 'hidden'])
-            ->and($nodes['section']['style']['overflow'])->toBe('hidden')
+        expect($nodes['section']['style']['overflowX'])->toBe(['base' => 'auto', 'lg' => 'clip'])
+            ->and($nodes['section']['style']['overflow'])->toBe('clip')
             ->and($nodes['step']['style']['flexShrink'])->toBe('shrink-0')
             ->and(array_column(array_filter($result['issues'], static fn (array $i): bool => $i['node'] === 'step'), 'code'))->not->toContain('translate.responsive.no_reset')
             ->and($nodes['step']['style']['imageWidth'])->toBe('280px')
@@ -623,8 +623,8 @@ describe('translate by declaration (D11, J4)', function () use ($text) {
         $version = static fn (array $props): array => fl_fg_node('COMPONENT', 'Breakpoint=x', ['layoutMode' => 'VERTICAL'], [$row($props)], [0, 0, 390, 100]);
         $style = static fn (array $mobile, array $desktop): array => fl_fg_translator()->translate((new Interpreter())->interpret(fl_fg_set_snap(['Mobile' => $version($mobile), 'Desktop' => $version($desktop)]), 'steps', 'Steps'))['nodes']['row']['style'];
 
-        expect($style(['overflowDirection' => 'HORIZONTAL_SCROLLING'], []))->toMatchArray(['overflow' => 'hidden', 'overflowX' => ['base' => 'auto', 'lg' => 'hidden']])
-            ->and($style(['overflowDirection' => 'VERTICAL_SCROLLING'], ['overflowDirection' => 'VERTICAL_SCROLLING']))->toMatchArray(['overflow' => 'hidden']);
+        expect($style(['overflowDirection' => 'HORIZONTAL_SCROLLING'], []))->toMatchArray(['overflow' => 'clip', 'overflowX' => ['base' => 'auto', 'lg' => 'clip']])
+            ->and($style(['overflowDirection' => 'VERTICAL_SCROLLING'], ['overflowDirection' => 'VERTICAL_SCROLLING']))->toMatchArray(['overflow' => 'clip']);
     });
 
     it('warns of a negative gap between wrapped lines instead of asking for a variable', function () use ($text) {
@@ -3529,7 +3529,7 @@ describe('absolute layers (I4d)', function () use ($text) {
             ->and($inside['shade'])->not->toHaveKey('imageWidth')
             ->and($inside['shade'])->toMatchArray(['bgColor' => 'black', 'opacity' => '50'])
             ->and($inside['section'])->not->toHaveKey('overflow')
-            ->and($outside['section']['overflow'])->toBe('hidden');
+            ->and($outside['section']['overflow'])->toBe('clip');
     });
 
     it('spans a stretched image across its parent, its insets lost with a warning (an image keeps its own size between them)', function () use ($text) {
@@ -3920,12 +3920,12 @@ describe('text boxes and widths (J8)', function () use ($text) {
         ], [16, 100, 358, 20]);
         $listed = fl_fg_styles(fl_fg_structure(fl_fg_node('FRAME', 'Root', ['layoutMode' => 'VERTICAL', 'clipsContent' => true], [$cards], [0, 0, 390, 400])));
 
-        expect($open['section']['overflow'] ?? null)->toBe('hidden')
+        expect($open['section']['overflow'] ?? null)->toBe('clip')
             ->and($open['heading'])->not->toHaveKey('overflow')
             ->and($open['title']['imageWidth'])->toBe('656px')
-            ->and($held['heading']['overflow'] ?? null)->toBe('hidden')
+            ->and($held['heading']['overflow'] ?? null)->toBe('clip')
             ->and($held['section'])->not->toHaveKey('overflow')
-            ->and($listed['section']['overflow'] ?? null)->toBe('hidden');
+            ->and($listed['section']['overflow'] ?? null)->toBe('clip');
     });
 
     it('draws a photo in an ellipse round, as its layer\'s outline, and one in a rectangle square', function () {
@@ -3944,7 +3944,7 @@ describe('text boxes and widths (J8)', function () use ($text) {
         $card = static fn (array $child, array $props = ['cornerRadius' => 16]): array => fl_fg_node('FRAME', 'Card', ['layoutMode' => 'VERTICAL', 'clipsContent' => true] + $props, [$child, fl_fg_node('FRAME', 'Body', ['layoutMode' => 'VERTICAL', 'layoutSizingHorizontal' => 'FILL'], [], [0, 160, 300, 140])], [0, 0, 300, 300]);
         $styles = static fn (array $root): array => fl_fg_styles(fl_fg_structure($root));
 
-        expect($styles($card($photo()))['section']['overflow'] ?? null)->toBe('hidden')
+        expect($styles($card($photo()))['section']['overflow'] ?? null)->toBe('clip')
             ->and($styles($card($photo(), []))['section'])->not->toHaveKey('overflow')
             ->and($styles($card($photo(['rectangleCornerRadii' => [16, 16, 0, 0]])))['section'])->not->toHaveKey('overflow')
             ->and($styles($card(fl_fg_node('FRAME', 'Spacer', ['layoutMode' => 'VERTICAL', 'layoutSizingHorizontal' => 'FILL'], [], [0, 0, 300, 160])))['section'])->not->toHaveKey('overflow')
@@ -4499,7 +4499,7 @@ describe('video slots (C17)', function () use ($text) {
             // the player, whose rounded clip would cut a ring drawn outside it, and the player's corners, which it
             // paints nothing to show at rest, so its ring follows them. Its package node names that ring, as the
             // video's own controls do, which is what figma/keyboard-looks reads.
-            ->and($preset['settings']['nodes']['player']['style']['overflow'] ?? null)->toBe('hidden')
+            ->and($preset['settings']['nodes']['player']['style']['overflow'] ?? null)->toBe('clip')
             ->and($preset['settings']['nodes']['playButton']['style']['outlineStyle'] ?? null)->toBe(['focus' => 'solid'])
             ->and($preset['settings']['nodes']['playButton']['style']['outlineInset'] ?? null)->toBe(['focus' => 'medium'])
             ->and($preset['settings']['nodes']['playButton']['style']['outlineColor'] ?? null)->toBe(['focus' => 'black'])

@@ -552,13 +552,14 @@ final class Translator
         $this->textTokens($out, $node['id']);
         $clipped = array_values(array_filter($present, static fn (string $bp): bool => !in_array($node['layout'][$bp]['scroll'] ?? null, ['x', 'both'], true) && self::clips($node, $bp, $byId)));
         if ($clipped !== []) {
-            // Next to overflow hidden, overflow-x visible computes to auto (it would scroll): a clipping row
-            // that stops scrolling clips.
+            // overflow: clip preserves descendant position: sticky while clipping identically.
+            // Next to overflow clip, map visible to clip so a clipping row that stops scrolling never creates a scroll container.
             if (is_array($out->style['overflowX'] ?? null)) {
-                $out->style['overflowX'] = array_map(static fn (string $value): string => $value === 'visible' ? 'hidden' : $value, $out->style['overflowX']);
+                $out->style['overflowX'] = array_map(static fn (string $value): string => $value === 'visible' ? 'clip' : $value, $out->style['overflowX']);
             }
-            $out->style['overflow'] = 'hidden';
-            $out->decide(null, 'overflow', 'hidden', 'layout.clips', $clipped);
+            $out->style['overflow'] = 'clip';
+            $out->decide(null, 'overflow', 'clip', 'layout.clips', $clipped);
+            $this->warnClippedRow($node, $clipped, $byId);
         }
         if (count($present) < count($breakpoints)) {
             $out->style['visibility'] = Responsive::visibility($breakpoints, $present);
@@ -1093,6 +1094,53 @@ final class Translator
             return;
         }
         $this->issues->add('translate.gap.negative', Issues::WARNING, $node['id'], sprintf('A gap of %s px overlaps the children: the registry draws only the −1 px of shared borders, so the gap is left out.', Numbers::format($layout['gap'])), ['figma' => $layout['gap']]);
+    }
+
+    // Pre:  $node is clipped at $clipped breakpoints (self::clips()); $byId holds all structure nodes
+    // Post: emits translate.overflow.clipped_row when a non-scrolling, non-wrapping flex row overflows its
+    //       inner width by more than Box::SLACK
+    private function warnClippedRow(array $node, array $clipped, array $byId): void
+    {
+        foreach ($clipped as $bp) {
+            $layout = $node['layout'][$bp] ?? null;
+            if ($layout === null || ($layout['mode'] ?? null) !== 'flex' || ($layout['direction'] ?? null) !== 'row' || ($layout['wrap'] ?? false) === true || in_array($layout['scroll'] ?? null, ['x', 'both'], true)) {
+                continue;
+            }
+            $padding = $layout['padding'] ?? [0, 0, 0, 0];
+            $inner = (float) ($node['size'][$bp]['h']['px'] ?? 0) - (float) ($padding[1] ?? 0) - (float) ($padding[3] ?? 0);
+            $gap = (float) ($layout['gap'] ?? 0);
+            $widths = [];
+            foreach ($node['children'] as $childId) {
+                $child = $byId[$childId] ?? null;
+                if ($child === null || !isset($child['size'][$bp]) || isset($child['position'][$bp]) || ($child['shown'] ?? true) === false) {
+                    continue;
+                }
+                if (is_array($child['list'] ?? null)) {
+                    foreach ($child['list']['items'] ?? [] as $item) {
+                        $box = $item['boxes'][$childId][$bp] ?? null;
+                        if (is_array($box) && isset($box['w'])) {
+                            $widths[] = (float) $box['w'];
+                        }
+                    }
+                } else {
+                    $widths[] = (float) ($child['size'][$bp]['box']['w'] ?? $child['size'][$bp]['h']['px'] ?? 0);
+                }
+            }
+            if ($widths === []) {
+                continue;
+            }
+            $total = array_sum($widths) + max(0, count($widths) - 1) * $gap;
+            if ($total > $inner + Box::SLACK) {
+                $this->issues->add(
+                    'translate.overflow.clipped_row',
+                    Issues::WARNING,
+                    $node['id'],
+                    sprintf('“%s” is a flex row that does not wrap or scroll at %s, yet its children (%s px) exceed its inner width (%s px) and are clipped: enable horizontal scrolling, wrap the row, or let its children fill.', $node['label'], $bp, Numbers::format($total), Numbers::format($inner)),
+                    ['breakpoint' => $bp, 'childrenPx' => round($total, 2), 'innerPx' => round($inner, 2)],
+                );
+                return;
+            }
+        }
     }
 
     // Pre:  $node exists at $bp

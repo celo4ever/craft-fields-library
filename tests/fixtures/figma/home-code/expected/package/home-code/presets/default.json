@@ -156,7 +156,7 @@
                     "boxShadow": "0px_14px_30px_-16px_#24243b61",
                     "containerDisplay": "flex",
                     "flexDirection": "column",
-                    "overflow": "hidden"
+                    "overflow": "clip"
                 }
             },
             "container": {

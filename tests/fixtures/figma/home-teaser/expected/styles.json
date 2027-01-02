@@ -1445,7 +1445,7 @@
                     "group": "overflow",
                     "measure": null,
                     "rule": "layout.clips",
-                    "value": "hidden"
+                    "value": "clip"
                 }
             ],
             "profile": "tag:div",
@@ -1468,7 +1468,7 @@
                 "minHeight": {
                     "lg": "427.5px"
                 },
-                "overflow": "hidden",
+                "overflow": "clip",
                 "position": "relative"
             }
         },

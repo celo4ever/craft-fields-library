@@ -888,6 +888,7 @@ Every code a module emits (§1), its severity and what to do about it. An info i
 | `translate.grid.placement` | Translate | warning | A grid child that spans cells or sits out of order is placed in order, one cell. | Let the grid place its children in order. |
 | `translate.grid.align` | Translate | warning | A grid child at the end of its cell along the row sits at the start. | Place it at the start or the centre. |
 | `translate.overflow.vertical` | Translate | warning | A frame that scrolls vertically: left out. | Scroll sideways, or not at all. |
+| `translate.overflow.clipped_row` | Translate | warning | A non-scrolling, non-wrapping flex row whose children exceed its inner width inside a clipped frame (`clipsContent`). | Enable horizontal scrolling, wrap the row, or let its children fill. |
 | `translate.order.many` | Translate | warning | A version orders more than 12 siblings otherwise than the widest one: a child past the 12th keeps its place. | Order fewer siblings per version, or group them. |
 | `translate.rotate.unsupported` | Translate | warning | A turned layer renders upright: only a quarter turn of a square keeps the box CSS lays out, and the registry has its angle. | Remove the turn, or bake it into an image or an icon's drawing. |
 | `translate.stroke.layers` | Translate (`Paint`) | warning | A layer with several strokes takes the top one: a border is one. | Keep one stroke. |

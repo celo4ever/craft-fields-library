@@ -125,11 +125,19 @@ final class PackageBuilder
                 $lock['lists'][$node['list']['id']] = array_column($node['list']['items'], 'figmaId');
             }
         }
+        $variantKeys = [];
+        foreach ($styles['presets'] ?? [] as $preset => $spec) {
+            foreach (array_keys($spec['images'] ?? []) as $nodeId) {
+                $variantKeys["{$nodeId}--{$preset}"] = true;
+            }
+        }
         $sampleFiles = [];
-        $sampleUids = [];
+        $defaultSampleUids = [];
         foreach ($samples as $node => $sample) {
             $sampleFiles["samples/{$node}.{$sample['ext']}"] = $sample['bytes'];
-            $sampleUids[$node] = SampleAssets::uid($handle, (string) $node);
+            if (!isset($variantKeys[(string) $node])) {
+                $defaultSampleUids[$node] = SampleAssets::uid($handle, (string) $node);
+            }
         }
         $presets = [];
         $sortOrder = 2;
@@ -137,7 +145,14 @@ final class PackageBuilder
         foreach ($styles['presets'] ?? [] as $preset => $spec) {
             $lock['presets'][$preset] = $spec['versions'];
             $current[$preset] = $spec['name'];
-            $presets["presets/{$preset}.json"] = self::preset($structure['handle'], $preset, $spec['name'], $spec['nodes'], $sortOrder++, false, $sampleUids, self::optionDefaults($structure));
+            $presetSampleUids = $defaultSampleUids;
+            foreach (array_keys($spec['images'] ?? []) as $nodeId) {
+                $variantKey = "{$nodeId}--{$preset}";
+                if (isset($samples[$variantKey])) {
+                    $presetSampleUids[$nodeId] = SampleAssets::uid($handle, $variantKey);
+                }
+            }
+            $presets["presets/{$preset}.json"] = self::preset($structure['handle'], $preset, $spec['name'], $spec['nodes'], $sortOrder++, false, $presetSampleUids, self::optionDefaults($structure));
         }
         foreach ($current as $preset => $name) {
             $names = array_values(array_unique(array_diff(array_map('strval', (array) ($earlier[$preset] ?? [])), [$name])));
@@ -149,7 +164,7 @@ final class PackageBuilder
         return [
             'component.php' => self::manifest($structure, $styles, $content, $samples, $history['version']),
             'templates/' . self::VARIANT . '.twig' => self::template($structure, $content, $styles),
-            'presets/' . self::PRESET . '.json' => self::preset($structure['handle'], self::PRESET, $current[self::PRESET], $styles['nodes'], 1, true, $sampleUids, self::optionDefaults($structure)),
+            'presets/' . self::PRESET . '.json' => self::preset($structure['handle'], self::PRESET, $current[self::PRESET], $styles['nodes'], 1, true, $defaultSampleUids, self::optionDefaults($structure)),
             ...$presets,
             ...$sampleFiles,
             'content-model.json' => Artifact::encode(self::contentModel($content)),

@@ -157,7 +157,7 @@ final class Pipeline
             $styles,
             Artifact::read($workspace->path(Workspace::CONTENT), Modeler::SCHEMA),
             Artifact::hash($snapshot),
-            SampleImages::of($structure, $snapshot, $read),
+            SampleImages::of($structure, $snapshot, $read, $styles),
             Icons::of($structure, $snapshot, $read),
             $earlier,
             $before,
@@ -181,8 +181,9 @@ final class Pipeline
             return ['images' => [], 'reason' => "the pull in {$workspace->dir} is not the one this package was built from: pull and build {$handle} again"];
         }
         $read = static fn (string $path): ?string => is_file($workspace->path($path)) ? (string) file_get_contents($workspace->path($path)) : null;
+        $styles = is_file($workspace->path(Workspace::STYLES)) ? Artifact::read($workspace->path(Workspace::STYLES), Translator::SCHEMA) : [];
 
-        return ['images' => SampleImages::originals(Artifact::read($workspace->path(Workspace::STRUCTURE), Interpreter::SCHEMA), $snapshot, $read), 'reason' => null];
+        return ['images' => SampleImages::originals(Artifact::read($workspace->path(Workspace::STRUCTURE), Interpreter::SCHEMA), $snapshot, $read, $styles), 'reason' => null];
     }
 
     // Pre:  none
