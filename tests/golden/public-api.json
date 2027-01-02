@@ -221,6 +221,7 @@
                 "imageSizes(?celo4ever\\fieldslibrary\\render\\NodeClasses $classes, ?string $nodeId, celo4ever\\fieldslibrary\\render\\views\\AssetView $asset, bool $dims = true): array",
                 "inline(mixed $html): Twig\\Markup",
                 "inlineIn(mixed $html, ?celo4ever\\fieldslibrary\\render\\NodeClasses $c, ?string $id): Twig\\Markup",
+                "languageLinks(?object $element = NULL, ?string $labelFormat = 'code', array $fallbackLabels = array ()): array",
                 "link(?string $url, ?string $label = NULL): ?celo4ever\\fieldslibrary\\render\\views\\LinkView",
                 "plain(mixed $value): string",
                 "pricingTable(mixed $plans): array",

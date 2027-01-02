@@ -156,6 +156,7 @@ final class Interpreter
             $nodes = Scroll::mark($nodes, $tree, $scroll, $snapshot, $issues);
         }
         $nodes = Lists::collapse($nodes, $issues);
+        $nodes = LanguageSwitcher::collapse($nodes, $snapshot);
         $nodes = Menu::mirror($nodes, $issues);
         Menu::rows($nodes, $issues);
         $this->unmappedButtons($nodes, $snapshot, $nodeOverrides, $issues);

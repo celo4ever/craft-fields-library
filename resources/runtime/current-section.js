@@ -61,6 +61,9 @@ export function currentLink(doc, links, line) {
  */
 export function markCurrent(links, current) {
   for (const link of links) {
+    if (link.hasAttribute('hreflang')) {
+      continue;
+    }
     if (link === current) {
       link.setAttribute('aria-current', 'true');
     } else {
@@ -119,6 +122,9 @@ export function initCurrent(root) {
   const doc = docOf(root);
   const menus = menusOf(doc);
   for (const link of queryAll(root, CURRENT)) {
+    if (link.hasAttribute('hreflang')) {
+      continue;
+    }
     if (pageFragment(doc, link) !== null) {
       const menu = link.closest('nav') ?? doc.documentElement;
       menus.set(menu, (menus.get(menu) ?? new Set()).add(link));

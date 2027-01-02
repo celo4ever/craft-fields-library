@@ -33,6 +33,9 @@ final class CmsDeclaration
     // for every style, in a variant's for that variant's style.
     public const OVERLAY = 'overlay';
 
+    // A site language switcher whose items become dynamic hreflang links (fl.languageLinks()).
+    public const LANGUAGE_SWITCHER = 'language-switcher';
+
     private const LINE = '/^[ \t]*cms[ \t]*:[ \t]*([a-z][a-z0-9-]*)[ \t]*\r?$/mi';
 
     // Pre:  $description is a Figma description, or null

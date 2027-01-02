@@ -56,6 +56,13 @@ final class StateLook
         return new self('scrolledAt', self::at($bp, 'scrolled'), null);
     }
 
+    // Pre:  $bp is a breakpoint key at which a language switcher link carries its active pill look
+    // Post: returns its look under the 'current' state (aria-[current=true]:)
+    public static function current(string $bp): self
+    {
+        return new self('current', self::at($bp, 'current'), null);
+    }
+
     // Pre:  $bp is a breakpoint key; $state a registry state
     // Post: returns the style key of $state at $bp: the state alone at base, else '<bp>:<state>'
     public static function at(string $bp, string $state): string
@@ -87,6 +94,7 @@ final class StateLook
             $this->key === 'active' => 'in the active tab',
             $this->key === 'itemHover' => 'on the item\'s hover',
             $this->key === 'scrolledAt' => 'once the page has scrolled',
+            $this->key === 'current' => 'for the current language',
             $this->bare() === Registry::COMPONENT_HOVER => 'on the component\'s hover',
             default => 'on hover',
         };
