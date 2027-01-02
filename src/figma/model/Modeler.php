@@ -76,9 +76,10 @@ final class Modeler
             }
         }
         // A menu panel's mirror shows the content of the node it mirrors (C16), so it and its subtree give no field.
+        // A language switcher's link items read Craft sites dynamically (fl.languageLinks()), so they give no field either.
         $mirrored = [];
         foreach ($structure['nodes'] as $node) {
-            if (isset($node['mirror']) || isset($mirrored[$node['parent'] ?? ''])) {
+            if (isset($node['mirror']) || ($node['languageLink'] ?? false) === true || isset($mirrored[$node['parent'] ?? ''])) {
                 $mirrored[$node['id']] = true;
             }
         }

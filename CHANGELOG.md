@@ -5,6 +5,7 @@
 ## Unreleased
 
 ### Added
+- **Dynamic `LanguageSwitcher` with `hreflang` and `aria-current="true"`:** added `hreflang` and `aria-current` support to `LinkView`, added `FlHelper::languageLinks()` for site/preview mode, protected `a[hreflang]` links in `resources/runtime/current-section.js`, added `CMS: language-switcher` (`CmsDeclaration::LANGUAGE_SWITCHER`), excluded language items from `ContractValidator::buttons()`, and added `LanguageSwitcher` interpretation/translation (`current` state) + `fl.languageLinks(...)` Twig template generation.
 - **Control registry additions for responsive resets, focus layering, and odd trailing grid items:** added `alignSelf: auto` (`self-auto`), `zIndex` `focus` state, and `oddLast` (`odd:last:`) position state on `colSpan` (synced with the editor's `states.ts`, `PanelToolbar.vue`, and `Responsive::RESET`).
 - **Internal `position: sticky` and wrapped C6 `2+1` grid translation:** `Normalize::layout()` keeps Figma `scrollBehavior: STICKY_SCROLLS` so `Translator` emits `position: sticky`, `top: header`, and `alignSelf: left` on non-root nodes; wrapping flex rows holding an odd-count C6 list (`2+1`, `2+2+1`) whose trailing item spans full width translate to `grid-cols-2` + `odd:last:col-span-full`.
 - **Per-variant sample images:** `StylePresets::preset()`, `SampleImages::of()`/`originals()`, `Pipeline`, and `PackageBuilder` now emit `samples/<node>--<preset>.<ext>` whenever a style variant uses a different `imageRef` from the default variant, wiring each preset's `settings.samples` to its own sample asset UID.

@@ -566,6 +566,11 @@ final class ContractValidator
             if (!$drawn || count($texts) !== 1 || $others !== [] || $label === '' || mb_strlen($label) > self::BUTTON_TEXT || Naming::oneLine($text) !== $text) {
                 continue;
             }
+            $nodeName = (string) ($node['name'] ?? '');
+            $parentName = count($entry['path']) >= 2 ? (string) $entry['path'][count($entry['path']) - 2] : '';
+            if (preg_match('/\b(?:lang(?:uage)?s?|locale|idioma)\b/i', $nodeName) === 1 || preg_match('/\b(?:lang(?:uage)?s?|locale|idioma)\b/i', $parentName) === 1) {
+                continue;
+            }
             $layer = self::path($entry['path']);
             $of = $entry['component'] === null ? '' : " in the component “{$entry['component']}”";
             $this->find("button:{$entry['component']}:{$layer}", $version, [

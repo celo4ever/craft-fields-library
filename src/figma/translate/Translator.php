@@ -610,6 +610,9 @@ final class Translator
         if (is_array($node['active'] ?? null)) {
             $this->look($node, $values, $out, StateLook::activeTab($node, $this->tabsTransition));
         }
+        if (is_array($node['current'] ?? null)) {
+            $this->look($node, $values, $out, StateLook::current((string) $node['current']['breakpoint']));
+        }
         if ($node['hoverOnly'] ?? false) {
             $this->states->hoverOnly($node, $out, $this->hoverTransition);
         }

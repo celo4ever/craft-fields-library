@@ -222,6 +222,14 @@ final class PackageBuilder
                 }
             }
         }
+        foreach ($structure['nodes'] as $node) {
+            if (is_string($node['languageSwitcher']['link'] ?? null)) {
+                $linkId = $node['languageSwitcher']['link'];
+                if (!in_array($linkId, $states['current'] ?? [], true)) {
+                    $states['current'][] = $linkId;
+                }
+            }
+        }
 
         return $states;
     }
@@ -674,6 +682,18 @@ final class PackageBuilder
     //       template renders once per item of its list prop
     private static function markup(array $node, array $byId, int $depth, string $scope): string
     {
+        if (is_array($node['languageSwitcher'] ?? null)) {
+            $pad = str_repeat("\t", $depth);
+            $linkId = (string) $node['languageSwitcher']['link'];
+            $labels = implode(', ', array_map(static fn (string $l): string => "'" . addcslashes($l, "\\'") . "'", $node['languageSwitcher']['labels'] ?? []));
+            $attrs = "fl.attrs(c, '{$node['id']}')";
+            $loop = "{$pad}\t{% for langLink in fl.languageLinks(entry ?? null, 'code', [{$labels}]) %}\n"
+                . "{$pad}\t\t<a {{ fl.attrs(c, '{$linkId}', langLink.attrs()) }}>{{ langLink.label }}</a>\n"
+                . "{$pad}\t{% endfor %}\n";
+            $inner = "<div {{ {$attrs} }}>\n{$loop}{$pad}</div>";
+
+            return $node['parent'] !== null ? "{$pad}{% if c.visible('{$node['id']}') %}\n{$pad}{$inner}\n{$pad}{% endif %}" : "{$pad}{$inner}";
+        }
         if (!is_array($node['list'] ?? null)) {
             return self::element($node, $byId, $depth, $scope, $node['parent'] !== null);
         }

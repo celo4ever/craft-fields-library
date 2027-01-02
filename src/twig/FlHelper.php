@@ -562,6 +562,97 @@ final class FlHelper
         return array_values(array_unique(Compiler::splitTokens($list)));
     }
 
+    // Pre:  $element is the current element (or null to inspect the matched element); $labelFormat is 'code' or 'name';
+    //       $fallbackLabels are placeholder labels (e.g. ['EN', 'ES']) used in preview or single-site setups
+    // Post: returns LinkView[] for enabled sites in the current site's group (or all enabled sites if the group has
+    //       only one), each carrying hreflang="<lang>" and aria-current="true" on currentSite
+    public function languageLinks(?object $element = null, ?string $labelFormat = 'code', array $fallbackLabels = []): array
+    {
+        $app = class_exists(Craft::class, false) ? Craft::$app : null;
+        if ($app === null || !$app->has('sites')) {
+            return self::previewLanguageLinks($fallbackLabels);
+        }
+        $sitesService = $app->getSites();
+        $currentSite = $sitesService->getCurrentSite();
+        $sites = $sitesService->getSitesByGroupId((int) $currentSite->groupId);
+        if (count($sites) < 2) {
+            $all = $sitesService->getAllSites();
+            if (count($all) >= 2) {
+                $sites = $all;
+            }
+        }
+        if (count($sites) < 2 && $fallbackLabels !== []) {
+            return self::previewLanguageLinks($fallbackLabels);
+        }
+        if ($element === null && $app->has('urlManager')) {
+            $matched = $app->getUrlManager()->getMatchedElement();
+            $element = is_object($matched) ? $matched : null;
+        }
+        $elementId = $element !== null && isset($element->id) ? (int) $element->id : null;
+
+        $links = [];
+        foreach ($sites as $site) {
+            $url = null;
+            if ($element !== null && $elementId !== null && method_exists($element, 'find')) {
+                $elementClass = $element::class;
+                $localized = $elementClass::find()->id($elementId)->siteId((int) $site->id)->one();
+                if (is_object($localized) && method_exists($localized, 'getUrl')) {
+                    $candidate = $localized->getUrl();
+                    $url = is_string($candidate) && $candidate !== '' ? $candidate : null;
+                }
+            }
+            $url ??= (string) ($site->getBaseUrl() ?? '');
+            if ($url === '') {
+                continue;
+            }
+            $lang = (string) $site->language;
+            $hreflang = self::normalizeHreflang($lang);
+            $label = $labelFormat === 'name'
+                ? (string) $site->name
+                : strtoupper((string) explode('-', $lang)[0]);
+            $attrs = ['hreflang' => $hreflang];
+            if ((int) $site->id === (int) $currentSite->id) {
+                $attrs['aria-current'] = 'true';
+            }
+            $links[] = new LinkView($url, $label, null, $attrs);
+        }
+
+        return $links;
+    }
+
+    // Pre:  $labels are short preview labels such as ['EN', 'ES']
+    // Post: returns preview LinkViews with href="#", lowercase hreflang, and the first marked aria-current="true"
+    private static function previewLanguageLinks(array $labels): array
+    {
+        $links = [];
+        foreach (array_values($labels) as $i => $raw) {
+            $label = trim((string) $raw);
+            if ($label === '') {
+                continue;
+            }
+            $attrs = ['hreflang' => self::normalizeHreflang($label)];
+            if ($i === 0) {
+                $attrs['aria-current'] = 'true';
+            }
+            $links[] = new LinkView('#', $label, null, $attrs);
+        }
+
+        return $links;
+    }
+
+    // Pre:  $language is a BCP-47 tag or site language string
+    // Post: returns it with lowercase primary subtag (e.g. 'en', 'es', 'es-ES')
+    private static function normalizeHreflang(string $language): string
+    {
+        $parts = explode('-', trim($language));
+        if ($parts[0] === '') {
+            return 'en';
+        }
+        $parts[0] = strtolower($parts[0]);
+
+        return implode('-', $parts);
+    }
+
     // Pre:  none
     // Post: returns the request's engine
     private function engine(): RenderEngine

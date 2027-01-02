@@ -12,7 +12,7 @@ use celo4ever\fieldslibrary\figma\toolkit\Links;
 final class LinkView
 {
     // HTML attribute order of attrs(), which link.twig renders.
-    private const ORDER = ['href', 'target', 'rel', 'title', 'id', 'aria-label', 'download', 'class'];
+    private const ORDER = ['href', 'hreflang', 'aria-current', 'target', 'rel', 'title', 'id', 'aria-label', 'download', 'class'];
 
     // Pre:  $attributes holds HTML attribute names (title, class, id, rel, aria-label, download) with
     //       non-null scalar values; href and target are never in it
@@ -85,7 +85,7 @@ final class LinkView
             array_push($rel, 'noopener', 'noreferrer');
         }
         $attrs['rel'] = $rel === [] ? null : implode(' ', array_values(array_unique($rel)));
-        foreach (['title', 'id', 'aria-label', 'download'] as $name) {
+        foreach (['hreflang', 'aria-current', 'title', 'id', 'aria-label', 'download'] as $name) {
             $attrs[$name] = $this->attributes[$name] ?? null;
         }
         $attrs['class'] = trim((string) ($extra['class'] ?? ''));
