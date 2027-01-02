@@ -5,8 +5,12 @@
 ## Unreleased
 
 ### Added
+- **Per-variant sample images:** `StylePresets::preset()`, `SampleImages::of()`/`originals()`, `Pipeline`, and `PackageBuilder` now emit `samples/<node>--<preset>.<ext>` whenever a style variant uses a different `imageRef` from the default variant, wiring each preset's `settings.samples` to its own sample asset UID.
 - **Typed multi-site safe block writer (`BlockWriter`) and `DemoContent` helpers:** added `services\BlockWriter` (`validateFieldValue()`, `writeFields()`, `writeLocalizedMatrix()`) to fail loud on Matrix-vs-ContentBlock shape mismatches, invalid/unknown presets, invalid anchors, and site mismatches via Craft's Element API; added `DemoContent::contentBlock()` and `DemoContent::matrixForSite()`.
 - **Semantic root markers in site renders:** `RenderEngine::renderBlock()` now stamps `data-section` and `data-variant`, and `RenderEngine::renderGlobal()` stamps `data-global` and `data-variant` on the root element in site mode (for `site-map.json@1` QA checks without coupling QA to plugin internals).
+
+### Changed
+- **Clipped Figma frames emit `overflow: clip`:** `Translator` now maps `clipsContent: true` to `overflow: clip` (and `overflowX: clip` when leaving horizontal scroll) so descendant `position: sticky` keeps working, and warns (`translate.overflow.clipped_row`) when a non-scrolling, non-wrapping flex row overflows its clipped container.
 
 ### Fixed
 - **Multi-site asset propagation and editorial field defaults:** `SiteInstaller::ensureVolume()` now sets `propagationMethod => PropagationMethod::All` explicitly (Craft 5.12 defaults to `Custom`) and reports existing multi-site volumes not set to `all` in `install/plan`; `SampleAssets::upload()` sets `propagateAll = true`; `content-model.json` sets `translationMethod: "site"` for editorial fields (`fl_form`, `fl_category`, `fl_excerpt`, `fl_inline_text`, `fl_link`, `fl_simpleLabel`, `fl_simple_rich_text`, `fl_simple_url`); and `SiteReader::one()`/`all()` fall back to `siteId('*')->unique()` only when an `AssetQuery` on a secondary site returns empty.

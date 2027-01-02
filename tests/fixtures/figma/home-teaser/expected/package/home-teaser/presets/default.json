@@ -149,7 +149,7 @@
                     "minHeight": {
                         "lg": "427.5px"
                     },
-                    "overflow": "hidden",
+                    "overflow": "clip",
                     "position": "relative"
                 }
             },

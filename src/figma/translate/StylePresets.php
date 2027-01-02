@@ -2,6 +2,8 @@
 
 namespace celo4ever\fieldslibrary\figma\translate;
 
+use celo4ever\fieldslibrary\figma\interpret\Versions;
+use celo4ever\fieldslibrary\figma\model\Modeler;
 use celo4ever\fieldslibrary\figma\toolkit\Issues;
 use celo4ever\fieldslibrary\figma\toolkit\Naming;
 
@@ -66,9 +68,47 @@ final class StylePresets
             }
         }
 
+        $defaultRefs = self::imageRefs($default);
+        $variantImages = [];
+        foreach (self::imageRefs($structure) as $id => $ref) {
+            if ($ref !== ($defaultRefs[$id] ?? null)) {
+                $variantImages[$id] = $ref;
+            }
+        }
+
+        $preset = ['name' => $variant['name'], 'properties' => $variant['properties'], 'versions' => $structure['versions'], 'nodes' => $nodes];
+        if ($variantImages !== []) {
+            $preset['images'] = $variantImages;
+        }
+
         return [
-            'preset' => ['name' => $variant['name'], 'properties' => $variant['properties'], 'versions' => $structure['versions'], 'nodes' => $nodes],
+            'preset' => $preset,
             'issues' => $issues->all(),
         ];
+    }
+
+    // Pre:  $structure is a figma-structure@1 document
+    // Post: returns node id => imageRef of the first image fill in the widest version, for every image node and
+    //       every container with background media
+    private static function imageRefs(array $structure): array
+    {
+        $refs = [];
+        foreach ($structure['nodes'] as $node) {
+            if ($node['role'] !== 'image' && Modeler::backgroundOf($node) === null) {
+                continue;
+            }
+            $paint = [];
+            foreach (Versions::BREAKPOINT_ORDER as $bp) {
+                $paint = $node['paint'][$bp] ?? $paint;
+            }
+            foreach ($paint['fills'] ?? [] as $fill) {
+                if (($fill['type'] ?? null) === 'image' && is_string($fill['imageRef'] ?? null)) {
+                    $refs[(string) $node['id']] = $fill['imageRef'];
+                    break;
+                }
+            }
+        }
+
+        return $refs;
     }
 }
