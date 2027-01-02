@@ -191,8 +191,16 @@ final class RenderEngine
         }
         $value = $this->blockPreset($definition, $block, $options);
         unset($options['preset']);
+        $mode = ($options['mode'] ?? self::MODE_SITE) === self::MODE_PREVIEW ? self::MODE_PREVIEW : self::MODE_SITE;
+        $html = $this->renderPreset($definition->handle(), $value, ['mode' => self::MODE_SITE, 'source' => $block] + $options);
+        if ($mode === self::MODE_SITE) {
+            $html = $this->markup(self::stampRootAttributes((string) $html, [
+                'data-section' => $definition->handle(),
+                'data-variant' => $this->variantLabel($definition, $value, $options),
+            ]));
+        }
 
-        return $this->renderPreset($definition->handle(), $value, ['mode' => self::MODE_SITE, 'source' => $block] + $options);
+        return $html;
     }
 
     // Pre:  $block is a Matrix entry; $options as renderBlock()
@@ -443,10 +451,61 @@ final class RenderEngine
         $place = $this->imagePlace;
         $this->imagePlace = self::IMAGES_GLOBAL;
         try {
-            return $this->withIndicator($this->renderPreset($component, $value, ['mode' => self::MODE_SITE, 'source' => $set] + $options));
+            $html = $this->renderPreset($component, $value, ['mode' => self::MODE_SITE, 'source' => $set] + $options);
+            if (($options['mode'] ?? self::MODE_SITE) === self::MODE_SITE) {
+                $html = $this->markup(self::stampRootAttributes((string) $html, [
+                    'data-global' => $definition->handle(),
+                    'data-variant' => $this->variantLabel($definition, $value, $options),
+                ]));
+            }
+
+            return $this->withIndicator($html);
         } finally {
             $this->imagePlace = $place;
         }
+    }
+
+    // Pre:  $definition is a component definition; $presetValue is the preset value passed to renderPreset()
+    // Post: returns the preset handle when resolved and non-empty, else the rendered variant handle
+    private function variantLabel(ComponentDefinition $definition, mixed $presetValue, array $options): string
+    {
+        $resolved = $this->resolvePreset($definition->handle(), $presetValue) ?? $this->presets->defaultFor($definition->handle());
+        if ($resolved !== null && $resolved->handle !== '') {
+            return $resolved->handle;
+        }
+
+        return $this->variantFor($definition, $options['variant'] ?? null, $resolved);
+    }
+
+    // Pre:  $html is rendered component markup; $attrs maps attribute names to string values
+    // Post: adds each missing attribute to the first non-comment HTML opening tag without altering existing ones
+    /**
+     * @param array<string, string> $attrs
+     */
+    private static function stampRootAttributes(string $html, array $attrs): string
+    {
+        $filtered = array_filter($attrs, static fn (string $v): bool => $v !== '');
+        if ($filtered === [] || trim($html) === '') {
+            return $html;
+        }
+
+        return (string) preg_replace_callback(
+            '/\A((?:<!--.*?-->|\s)*<([a-zA-Z][a-zA-Z0-9:-]*)\b)([^>]*?)(\s*\/?)>/s',
+            static function (array $m) use ($filtered): string {
+                $existing = $m[3];
+                $add = '';
+                foreach ($filtered as $name => $value) {
+                    if (preg_match('/\s' . preg_quote($name, '/') . '(?:\s*=|\s|\z)/i', $existing) === 1) {
+                        continue;
+                    }
+                    $add .= ' ' . $name . '="' . htmlspecialchars($value, ENT_QUOTES | ENT_HTML5, 'UTF-8') . '"';
+                }
+
+                return $m[1] . $existing . $add . $m[4] . '>';
+            },
+            $html,
+            1,
+        );
     }
 
     // Pre:  $html is a global component's render
