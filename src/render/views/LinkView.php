@@ -93,6 +93,9 @@ final class LinkView
 
         $ordered = [];
         foreach (self::ORDER as $name) {
+            if (($name === 'hreflang' || $name === 'aria-current') && $attrs[$name] === null) {
+                continue;
+            }
             $ordered[$name] = $attrs[$name];
         }
 
