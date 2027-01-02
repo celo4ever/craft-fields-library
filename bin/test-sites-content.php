@@ -144,14 +144,16 @@ $post = new Entry([
 $post->setFieldValue('fl_simple_rich_text', 'A test post, its body one paragraph.');
 save($post);
 
-// The name does not translate, so every site's footer shows it: a site whose pages lack it reads no global set.
-$company = GlobalSet::find()->handle('fl_company')->one();
-if ($company === null) {
-    echo json_encode(['ok' => false, 'errors' => ['the Company global set is not installed']]), "\n";
-    exit(1);
+// Each site translates fl_simpleLabel independently, so set the Company name on every site: a site whose pages lack it reads no global set.
+foreach (Craft::$app->getSites()->getAllSites() as $site) {
+    $company = GlobalSet::find()->handle('fl_company')->siteId($site->id)->one();
+    if ($company === null) {
+        echo json_encode(['ok' => false, 'errors' => ["the Company global set is not installed on site {$site->handle}"]]), "\n";
+        exit(1);
+    }
+    $company->setFieldValue('name', 'Test company');
+    save($company);
 }
-$company->setFieldValue('name', 'Test company');
-save($company);
 
 // The page and the post on every site, by their URI there: one missing from a site is a section without settings for
 // it, which the plugin's install gives every site that exists.
