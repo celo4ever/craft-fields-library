@@ -462,7 +462,7 @@ final class Paint
         $dashes = $paint['dashes'] ?? [];
         if ($dashes !== [] && $groups !== []) {
             $set('borderStyle', 'dashed', 'paint.stroke_dashes', $dashes);
-            $this->issues->add('translate.stroke.dashes', Issues::WARNING, $id, sprintf('“%s” has a dashed border in Figma (dashes and gaps of %s px): border-dashed draws its dashes at the browser\'s own length.', $node['label'], implode(', ', array_map(Numbers::format(...), $dashes))), ['property' => 'strokeDashes', 'value' => $dashes]);
+            $this->issues->add('translate.stroke.dashes', Issues::INFO, $id, sprintf('“%s” has a dashed border in Figma (dashes and gaps of %s px): border-dashed draws its dashes at the browser\'s own length.', $node['label'], implode(', ', array_map(Numbers::format(...), $dashes))), ['property' => 'strokeDashes', 'value' => $dashes]);
         }
         $align = $paint['strokeAlign'] ?? 'inside';
         if ($align !== 'inside' && !($paint['strokesInLayout'] ?? false)) {

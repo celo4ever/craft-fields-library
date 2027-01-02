@@ -559,6 +559,17 @@ It records the Figma file the import came from in `figma.origin.json`, so **Fiel
 
 Some of these commands also take the `--workspace`, `--map` and `--presets` options. They exist for the plugin's own fidelity bench, which plans and renders frozen copies of Figma files, and you don't need them for your imports.
 
+### `figma/preflight`
+
+The `figma/preflight` command exposes the design contract and evaluates a pulled component against it before building:
+
+```bash
+php craft fields-library/figma/preflight --json
+php craft fields-library/figma/preflight home-hero --json
+```
+
+Without a handle, it reports the contract's severities, rules, issue codes, breakpoint width ranges, recommended style names, preparation steps, and supported importer capabilities. With a handle, it plans the component and reports its severity counts (`error`, `warning`, `info`), content-model conflicts, remaining preparation steps, and normalized issues; it exits with an error status when the plan has errors or conflicts.
+
 ## The import review line
 
 A team reviewing imports works through a board of stations: In design, Ready to import, To check, Review and Ok. The board is kept in the database, so it works even where admin changes are off. [Review an import](../figma/reviewing.md) explains each station.

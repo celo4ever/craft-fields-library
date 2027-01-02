@@ -2431,7 +2431,7 @@ describe('hover (I4b)', function () use ($text) {
         $still = (new Interpreter())->interpret($states(['fill' => $white, 'color' => $black, 'extra' => [$badge('8:19', 10)]], ['fill' => $black, 'color' => $white, 'extra' => [$badge('8:29', 10)]]), 'card', 'Card');
 
         expect($issue)->toHaveCount(1)
-            ->and($issue[0])->toMatchArray(['severity' => 'warning', 'node' => null, 'data' => ['look' => 'hover', 'breakpoint' => 'base', 'nodes' => ['badge' => ['position'], 'panel' => ['padding']]]])
+            ->and($issue[0])->toMatchArray(['severity' => 'info', 'node' => null, 'data' => ['look' => 'hover', 'breakpoint' => 'base', 'nodes' => ['badge' => ['position'], 'panel' => ['padding']]]])
             ->and($issue[0]['message'])->toBe('On hover, Figma changes “Badge”\'s position; “Panel”\'s padding, which a look does not draw: they stay as at rest.')
             ->and(array_column($still['issues'], 'code'))->not->toContain('interpret.look.geometry');
     });

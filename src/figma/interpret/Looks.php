@@ -96,7 +96,7 @@ final class Looks
         }
         $list = static fn (array $words): string => count($words) > 1 ? implode(', ', array_slice($words, 0, -1)) . ' and ' . end($words) : (string) reset($words);
         $parts = array_map(static fn (array $change): string => "“{$change['label']}”'s " . $list($change['what']), array_values($changes));
-        $issues->add('interpret.look.geometry', Issues::WARNING, null, ucfirst($when) . ', Figma changes ' . implode('; ', $parts) . ', which a look does not draw: ' . (count($parts) > 1 ? 'they stay' : 'it stays') . ' as at rest.', ['look' => $look, 'breakpoint' => $bp, 'nodes' => array_map(static fn (array $change): array => $change['what'], $changes)]);
+        $issues->add('interpret.look.geometry', Issues::INFO, null, ucfirst($when) . ', Figma changes ' . implode('; ', $parts) . ', which a look does not draw: ' . (count($parts) > 1 ? 'they stay' : 'it stays') . ' as at rest.', ['look' => $look, 'breakpoint' => $bp, 'nodes' => array_map(static fn (array $change): array => $change['what'], $changes)]);
     }
 
     // Pre:  $interactions are a component's prototype interactions; $hover is its hover variant's id

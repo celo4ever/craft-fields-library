@@ -45,18 +45,18 @@ final class ContractValidator
     public const CODES = ['contract.versions', 'contract.style_name', 'contract.tree', 'contract.field', 'contract.button', 'contract.list', 'contract.landmark', 'contract.layout', 'contract.box', 'contract.mask', 'contract.icon', 'contract.hover', 'contract.menu', 'contract.content_width', 'contract.text_run'];
 
     // The rules in their order: issues are reported in it.
-    private const RULES = ['C1', 'C2', 'C3', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'C11', 'C15', 'C16', 'C18'];
+    public const RULES = ['C1', 'C2', 'C3', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'C11', 'C15', 'C16', 'C18'];
 
     // The style option names DESIGN-CONTRACT §7 recommends (C10), each the look its preset gives: over the page, the
     // surface, the emphasis, the density and the alignment. A preset takes its option's name in the CP's list.
-    private const STYLE_NAMES = ['Transparent', 'Solid', 'Light', 'Dark', 'Brand', 'Default', 'Featured', 'Compact', 'Spacious', 'Left', 'Centered', 'Right'];
+    public const STYLE_NAMES = ['Transparent', 'Solid', 'Light', 'Dark', 'Brand', 'Default', 'Featured', 'Compact', 'Spacious', 'Left', 'Centered', 'Right'];
 
     // A run's change ('other', Normalize::runs()) => how a designer reads it.
     private const RUN_CHANGES = ['size' => 'its size', 'family' => 'its family', 'color' => 'its colour', 'decoration' => 'its decoration', 'letter spacing' => 'its letter spacing', 'line height' => 'its line height', 'case' => 'its case', 'lighter' => 'a lighter weight', 'weight' => 'its weight'];
 
     // The width each version is drawn at falls in the range it holds (DESIGN-CONTRACT §5.1), by its option's name:
     // [min, max], max null for none. A version outside it is drawn for other screens than it serves.
-    private const WIDTHS = ['mobile' => [360, 767], 'tablet' => [768, 1023], 'laptop' => [1024, 1279], 'desktop' => [1024, null]];
+    public const WIDTHS = ['mobile' => [360, 767], 'tablet' => [768, 1023], 'laptop' => [1024, 1279], 'desktop' => [1024, null]];
 
     // Figma's names for a property or an option nobody named (a set made from variants as they were drawn).
     private const UNNAMED = '/^(?:Property|Variant)\s*\d+$/i';
@@ -544,6 +544,10 @@ final class ContractValidator
     //       parent are its own; or that is of another set than the one of its name figma/styles imported (F12)
     private function buttons(array $layers, string $version): void
     {
+        $byId = [];
+        foreach ($layers as $entry) {
+            $byId[(string) $entry['node']['id']] = $entry['node'];
+        }
         $single = [];
         foreach ($layers as $entry) {
             $node = $entry['node'];
@@ -568,7 +572,19 @@ final class ContractValidator
             }
             $nodeName = (string) ($node['name'] ?? '');
             $parentName = count($entry['path']) >= 2 ? (string) $entry['path'][count($entry['path']) - 2] : '';
-            if (preg_match('/\b(?:lang(?:uage)?s?|locale|idioma)\b/i', $nodeName) === 1 || preg_match('/\b(?:lang(?:uage)?s?|locale|idioma)\b/i', $parentName) === 1) {
+            $skipNames = '/\b(?:badge|tag|pill|chip|status|eyebrow|kicker|counter|meta|category|lang(?:uage)?s?|locale|idioma)s?\b/i';
+            if (preg_match($skipNames, $nodeName) === 1 || preg_match($skipNames, $parentName) === 1) {
+                continue;
+            }
+            $insideLinkCard = false;
+            foreach ($entry['ancestors'] as $ancestorId) {
+                $ancestor = $byId[(string) $ancestorId] ?? null;
+                if ($ancestor !== null && self::hasLinkInteraction($ancestor)) {
+                    $insideLinkCard = true;
+                    break;
+                }
+            }
+            if ($insideLinkCard) {
                 continue;
             }
             $layer = self::path($entry['path']);
@@ -842,7 +858,7 @@ final class ContractValidator
                 continue;
             }
             $first = reset($versions);
-            $this->add('layout', 'C8', 'S2', Issues::WARNING, $first['id'],
+            $this->add('layout', 'C8', 'S2', Issues::INFO, $first['id'],
                 "“{$layer}” only holds the text “{$first['text']}” and paints nothing: a wrapper the text can stand without, which the import gives a node of its own.",
                 "Remove the frame “{$layer}”, its text taking its place (its sizing and alignment the frame's).");
         }
@@ -877,7 +893,7 @@ final class ContractValidator
         foreach ($hovers as $bp => $hover) {
             $version = $versions[$bp] ?? null;
             if ($version !== null && Looks::prototype($version['tree']['interactions'] ?? [], (string) $hover['nodeId']) === null) {
-                $this->add('hover', 'C9', 'S8', Issues::WARNING, (string) $hover['nodeId'],
+                $this->add('hover', 'C9', 'S8', Issues::INFO, (string) $hover['nodeId'],
                     "The hover of “{$name}” has no prototype from its Default (While hovering → Change to the hover variant): it takes the Brand's fast duration and its ease out, not Figma's timing.",
                     "Give the Default variant of “{$name}” the prototype interaction While hovering → Change to its State=Hover variant, with the animation the hover should have.");
             }
@@ -888,7 +904,7 @@ final class ContractValidator
             if (!$declared && Looks::prototype($hover['interactions'] ?? [], (string) $hover['nodeId']) === null) {
                 $set = $snapshot['components'][$component]['set'] ?? null;
                 $card = (string) (is_string($set) ? ($snapshot['componentSets'][$set]['name'] ?? $set) : ($snapshot['components'][$component]['name'] ?? $component));
-                $this->add('hover', 'C9', 'S8', Issues::WARNING, (string) $hover['nodeId'],
+                $this->add('hover', 'C9', 'S8', Issues::INFO, (string) $hover['nodeId'],
                     "The card “{$card}” has a hover variant and no prototype into it (While hovering → Change to it): it takes the Brand's fast duration and its ease out, not Figma's timing.",
                     "Give the card's variant “{$card}” the prototype interaction While hovering → Change to its State=Hover variant, with the animation the hover should have.");
             }
@@ -1052,7 +1068,11 @@ final class ContractValidator
             $type = (string) ($node['type'] ?? '');
             $image = in_array('image', array_column(Normalize::paints($node['fills'] ?? []), 'type'), true);
             $max = $node['maxWidth'] ?? null;
-            if (!$entry['visible'] || !is_numeric($max) || $image || $this->isButton($node) || $this->capped($node) || !in_array($type, [...self::FRAMES, 'TEXT'], true)) {
+            if (!$entry['visible'] || !is_numeric($max) || (float) $max >= 960.0 || $type === 'TEXT' || $image || $this->isButton($node) || $this->capped($node) || !in_array($type, self::FRAMES, true)) {
+                continue;
+            }
+            $kids = array_values(array_filter($node['children'] ?? [], static fn (mixed $c): bool => is_array($c) && ($c['visible'] ?? true) !== false));
+            if ($kids !== [] && array_filter($kids, static fn (array $c): bool => ($c['type'] ?? null) !== 'TEXT') === []) {
                 continue;
             }
             $layer = self::path($entry['path']) ?: (string) $node['name'];
@@ -1426,6 +1446,24 @@ final class ContractValidator
     private static function upperFirst(string $text): string
     {
         return mb_strtoupper(mb_substr($text, 0, 1)) . mb_substr($text, 1);
+    }
+
+    // Pre:  $node is a REST layer
+    // Post: returns whether it carries a prototype URL/hyperlink action (e.g. a clickable card)
+    private static function hasLinkInteraction(array $node): bool
+    {
+        if (isset($node['hyperlink']) && is_array($node['hyperlink'])) {
+            return true;
+        }
+        foreach ($node['interactions'] ?? [] as $interaction) {
+            foreach ($interaction['actions'] ?? [] as $action) {
+                if (is_array($action) && (($action['type'] ?? null) === 'URL' || isset($action['url']))) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     // Pre:  $key is a component property's key as Figma gives it ('Label#12:3')

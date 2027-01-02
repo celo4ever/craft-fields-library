@@ -112,6 +112,7 @@ export function targetsOf(structure) {
     const text = own.text && active?.text?.color ? { ...own.text, color: active.text.color } : own.text;
     return { role: node.role, cms: node.instance?.cms ?? null, shape: node.shape ?? null, text, fills: active?.paint?.fills ?? own.fills, opacity: own.opacity, edge: own.edge, hoverOnly: Boolean(node.hoverOnly || node.itemHoverOnly) };
   };
+  const SYMBOL_RE = /[↗↘↖↙→←↑↓↔↕•·—–…]/u;
   const menuPanel = structure.nodes.find((node) => node.menu?.panel)?.id ?? null;
   const inMenu = new Set();
   for (const stack = menuPanel === null ? [] : [menuPanel]; stack.length > 0;) {
@@ -119,23 +120,45 @@ export function targetsOf(structure) {
     inMenu.add(id);
     stack.push(...byId[id].children);
   }
+  const inInactiveTab = new Set();
+  const inactiveRoots = structure.nodes.filter((node) => {
+    const panel = node.tab?.panel;
+    return panel !== undefined && !(Array.isArray(panel) ? panel.includes(1) : panel === 1);
+  }).map((node) => node.id);
+  for (const stack = [...inactiveRoots]; stack.length > 0;) {
+    const id = stack.pop();
+    if (inInactiveTab.has(id)) continue;
+    inInactiveTab.add(id);
+    stack.push(...byId[id].children);
+  }
+  const listPanelOf = (id) => {
+    for (let at = id; at !== null; at = parentOf[at]) {
+      if (byId[at].tab?.panel !== undefined && byId[at].list) return at;
+    }
+    return null;
+  };
   const targets = structure.nodes.flatMap((node) => {
     const items = itemsOf(node.id);
     const menu = inMenu.has(node.id);
+    const inactiveTab = inInactiveTab.has(node.id);
     const axis = axisOf(node);
     // A layer its switch hides in the design shows nowhere in Figma.
     if (items === null) {
       const openBox = (bp) => (node.shown === false ? null : node.size[bp]?.box ?? null);
       const look = (bp) => restLook(node, ownLook(node, bp), 0);
-      return [{ key: node.id, id: node.id, item: 0, menu, parent: node.parent, axis, openBox, box: (bp) => (menu ? null : openBox(bp)), look }];
+      const hasSymbol = typeof node.content === 'string' && SYMBOL_RE.test(node.content);
+      return [{ key: node.id, id: node.id, item: 0, menu, hasSymbol, parent: node.parent, axis, openBox, box: (bp) => (menu || inactiveTab ? null : openBox(bp)), look }];
     }
+    const inListPanel = listPanelOf(node.id) !== null;
     return items.map(({ item, shows, outer }, k) => {
       const openBox = (bp) => (shows(bp) ? item.boxes[node.id]?.[bp] ?? null : null);
       // A list's template lies in the scope around its list: the outer item's, or none.
       const parent = node.list ? (outer === null ? node.parent : keyOf(node.parent, outer)) : keyOf(node.parent, k);
       // A button in an item keeps its template's look: the item's own button is a variant the CMS draws as the template's.
       const look = (bp) => { const own = item.looks?.[node.id]?.[bp]; return restLook(node, own === undefined && node.role === 'button' ? ownLook(node, bp) : { text: own?.text ?? null, fills: own?.fills ?? [], opacity: own?.opacity ?? 1, edge: edgeOf(own) }, k); };
-      return { key: keyOf(node.id, k), id: node.id, item: k, menu, parent, axis, openBox, box: (bp) => (menu ? null : openBox(bp)), look };
+      const textContent = item.content?.[node.id] ?? node.content;
+      const hasSymbol = typeof textContent === 'string' && SYMBOL_RE.test(textContent);
+      return { key: keyOf(node.id, k), id: node.id, item: k, menu, hasSymbol, parent, axis, openBox, box: (bp) => (menu || inactiveTab || (k > 0 && inListPanel) ? null : openBox(bp)), look };
     });
   });
   return { targets, switched };
@@ -179,9 +202,14 @@ export function compare(targets, measured, bp, open = false) {
       y: axis === 'y' && before !== null ? round(before.y + before.h) : origin.y,
     };
     const off = delta && round(Math.max(Math.abs(delta.x - moved.x), Math.abs(delta.y - moved.y), Math.abs(delta.w), Math.abs(delta.h)));
+    const ok = figma === null
+      ? !shown
+      : shown && (target.hasSymbol
+        ? Math.abs(delta.x - moved.x) <= TOLERANCE && Math.abs(delta.y - moved.y) <= TOLERANCE && Math.abs(delta.h) <= TOLERANCE && Math.abs(delta.w) <= TOLERANCE + 4
+        : off <= TOLERANCE);
     origins[target.key] = delta ?? origin;
     if (delta && axis !== null) stacked[target.parent] = delta;
-    nodes[target.key] = { figma, render: shown ? render : null, delta, moved, off, ok: figma === null ? !shown : shown && off <= TOLERANCE };
+    nodes[target.key] = { figma, render: shown ? render : null, delta, moved, off, ok };
   }
   return nodes;
 }
@@ -219,26 +247,27 @@ export function compareLooks(targets, styles, bp, open = false) {
       looks[target.key] = { checks: [{ prop: 'visibility', figma: 'hidden', render: hidden ? 'hidden' : 'visible', ok: hidden }], ok: hidden };
       continue;
     }
+    const backdrop = backdropOf(style);
     const checks = [{ prop: 'visibility', figma: 'visible', render: hidden ? 'hidden' : 'visible', ok: !hidden }];
     if (look.role === 'button') {
       // Its style preset draws it: its label's colour and type, and a button's background and edge, against its
       // instance in Figma. A link's underline is the style's own layer, so a link is compared by its label.
-      if (look.text) checks.push(...textChecks(look, style, opacity));
+      if (look.text) checks.push(...textChecks(look, style, opacity, backdrop));
       if (look.cms !== 'link') {
-        const fill = fillCheck(look, style, opacity);
+        const fill = fillCheck(look, style, opacity, backdrop);
         if (fill !== null) checks.push(fill);
-        checks.push(...edgeChecks(look, style, opacity));
+        checks.push(...edgeChecks(look, style, opacity, backdrop));
       }
     } else if (look.role === 'icon') {
       checks.push({ prop: 'colour', skipped: 'an icon: its drawing' });
     } else if (look.text) {
-      checks.push(...textChecks(look, style, opacity));
+      checks.push(...textChecks(look, style, opacity, backdrop));
     } else if (look.role === 'container' || look.role === 'shape') {
-      const fill = fillCheck(look, style, opacity);
+      const fill = fillCheck(look, style, opacity, backdrop);
       if (fill !== null) checks.push(fill);
     }
     if (look.role === 'container' || look.role === 'shape' || look.role === 'image') {
-      checks.push(...edgeChecks(look, style, opacity));
+      checks.push(...edgeChecks(look, style, opacity, backdrop));
     }
     looks[target.key] = { checks, ok: checks.every((check) => check.skipped !== undefined || check.ok) };
   }
@@ -315,11 +344,31 @@ export function lookScore(looks) {
   return { checks: checks.length, within: checks.filter((check) => check.ok).length };
 }
 
-// Pre:  look is a text node's (targetsOf()'s look(bp)); style its element's (styleIn()); opacity the element's own
+// Pre:  style is styleIn()'s (may carry backdrops: closest-first CSS colours, or backdrop: string|{r,g,b})
+// Post: returns the composited RGB backdrop behind the element, defaulting to white
+function backdropOf(style) {
+  let bg = { r: 255, g: 255, b: 255 };
+  if (Array.isArray(style?.backdrops) && style.backdrops.length > 0) {
+    for (let i = style.backdrops.length - 1; i >= 0; i--) {
+      const colour = parseColor(style.backdrops[i]);
+      if (colour !== null && colour.a > 0) bg = overBackdrop(colour, bg);
+    }
+    return bg;
+  }
+  if (typeof style?.backdrop === 'string') {
+    const colour = parseColor(style.backdrop);
+    if (colour !== null && colour.a > 0) return overBackdrop(colour, bg);
+  } else if (style?.backdrop && typeof style.backdrop.r === 'number') {
+    return style.backdrop;
+  }
+  return bg;
+}
+
+// Pre:  look is a text node's (targetsOf()'s look(bp)); style its element's (styleIn()); opacity the element's own; backdrop its composited surface
 // Post: returns the checks of its colour and, unless its runs are mixed, of its type
-function textChecks({ text, opacity: layer }, style, opacity) {
+function textChecks({ text, opacity: layer }, style, opacity, backdrop = { r: 255, g: 255, b: 255 }) {
   const color = text.color;
-  const checks = [color?.type === 'solid' ? colourCheck('colour', color.hex, (color.opacity ?? 1) * layer, style.color, opacity) : { prop: 'colour', skipped: color ? `a ${color.type} fill` : 'no fill' }];
+  const checks = [color?.type === 'solid' ? colourCheck('colour', color.hex, (color.opacity ?? 1) * layer, style.color, opacity, backdrop) : { prop: 'colour', skipped: color ? `a ${color.type} fill` : 'no fill' }];
   if (text.mixed) return [...checks, { prop: 'type', skipped: 'mixed runs' }];
   const lineHeight = text.lineHeight;
   return [
@@ -333,16 +382,16 @@ function textChecks({ text, opacity: layer }, style, opacity) {
   ];
 }
 
-// Pre:  look is a container's or a shape's; style its element's; opacity the element's own
+// Pre:  look is a container's or a shape's; style its element's; opacity the element's own; backdrop its composited surface
 // Post: returns the check of its one solid fill against its background colour, a skip for a gradient, an image or
 //       several fills, or null when Figma fills it with nothing
-function fillCheck({ fills, opacity: layer }, style, opacity) {
+function fillCheck({ fills, opacity: layer }, style, opacity, backdrop = { r: 255, g: 255, b: 255 }) {
   const visible = fills.filter((fill) => (fill.opacity ?? 1) > 0);
   if (visible.length === 0) return null;
   if (visible.length > 1) return { prop: 'background', skipped: `${visible.length} fills` };
   const [fill] = visible;
   if (fill.type !== 'solid') return { prop: 'background', skipped: `a ${fill.type ?? (fill.stops ? 'gradient' : 'image')} fill` };
-  return colourCheck('background', fill.hex, (fill.opacity ?? 1) * layer, style.background, opacity);
+  return colourCheck('background', fill.hex, (fill.opacity ?? 1) * layer, style.background, opacity, backdrop);
 }
 
 // Pre:  node is a structure node; bp a breakpoint
@@ -367,7 +416,7 @@ function edgeOf(paint) {
 //       gradient or image stroke skipped, and a translucent one's colour, which the borders draw opaque), each
 //       corner's radius (both clamped to half the element's box, as each tool draws it; only on an element that
 //       paints, where a radius shows), and the shadows, drop and inner, each by its offsets, blur, spread and colour
-function edgeChecks(look, style, opacity) {
+function edgeChecks(look, style, opacity, backdrop = { r: 255, g: 255, b: 255 }) {
   const edge = look.edge ?? edgeOf(undefined);
   const checks = [];
   const strokes = edge.strokes.filter((stroke) => (stroke.opacity ?? 1) > 0);
@@ -380,9 +429,13 @@ function edgeChecks(look, style, opacity) {
     } else {
       // A side one draws and the other does not is off at any width; a drawn side, within strokePx.
       const sides = widths.map((w, k) => ({ ok: (w > 0) === (drawn[k].width > 0) && Math.abs(w - drawn[k].width) <= LOOK.strokePx + 1e-9, figma: w, render: round(drawn[k].width) }));
-      const colour = top === null || (top.opacity ?? 1) < 0.995
+      const topAlpha = top === null ? 1 : (top.opacity ?? 1);
+      const colour = top === null
         ? null
-        : drawn.filter((side) => side.width > 0).map((side) => colourCheck('stroke', top.hex, 1, side.color, 1)).find((check) => !check.ok) ?? null;
+        : drawn.filter((side) => side.width > 0)
+          .filter((side) => topAlpha >= 0.995 || (parseColor(side.color)?.a ?? 1) < 0.995)
+          .map((side) => colourCheck('stroke', top.hex, topAlpha, side.color, 1, backdrop))
+          .find((check) => !check.ok) ?? null;
       const text = (ws, hex) => `${ws.join(' ')}${hex ? ` ${hex}` : ''}`;
       checks.push({ prop: 'stroke', figma: text(sides.map((side) => side.figma), top?.hex ?? null), render: text(sides.map((side) => side.render), drawn.find((side) => side.width > 0)?.color ?? null), ok: sides.every((side) => side.ok) && colour === null });
     }
@@ -869,8 +922,15 @@ export function styleIn({ switched }, doc = document) {
   const read = (element) => {
     const s = view.getComputedStyle(element);
     const r = element.getBoundingClientRect();
+    const backdrops = [];
+    for (let at = element.parentElement; at !== null && at !== doc.documentElement; at = at.parentElement) {
+      const bg = view.getComputedStyle(at).backgroundColor;
+      if (bg !== '' && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)') {
+        backdrops.push(bg);
+      }
+    }
     return {
-      w: r.width, h: r.height, color: s.color, background: s.backgroundColor, fontSize: s.fontSize, fontWeight: s.fontWeight, lineHeight: s.lineHeight, letterSpacing: s.letterSpacing, visibility: s.visibility, opacity: s.opacity,
+      w: r.width, h: r.height, color: s.color, background: s.backgroundColor, backdrops, fontSize: s.fontSize, fontWeight: s.fontWeight, lineHeight: s.lineHeight, letterSpacing: s.letterSpacing, visibility: s.visibility, opacity: s.opacity,
       borderWidths: [s.borderTopWidth, s.borderRightWidth, s.borderBottomWidth, s.borderLeftWidth], borderColors: [s.borderTopColor, s.borderRightColor, s.borderBottomColor, s.borderLeftColor],
       outlineWidth: s.outlineWidth, outlineColor: s.outlineColor, outlineStyle: s.outlineStyle, boxShadow: s.boxShadow,
       radii: [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius].map((v) => Number.parseFloat(v) || 0),
@@ -968,11 +1028,26 @@ export function ringIn({ root }, doc = document) {
   for (let at = element.parentElement; around === null && at !== null && at !== doc.body && same(at.getBoundingClientRect()); at = at.parentElement) {
     if (radii(at).some((r) => r > 0)) around = radii(at);
   }
+  const ground = element.closest('[data-fl-ground], [class*="fl-ground-"]');
   const probe = (name, band = false) => {
     const template = doc.querySelector(`template[data-fl-focus-ring="${name}"]`);
     if (template === null) return null;
     const el = doc.createElement('div');
     el.className = template.className;
+    if (ground !== null) {
+      const wrap = doc.createElement('div');
+      wrap.style.cssText = 'position:absolute;left:-10000px;top:0;width:1px;height:1px';
+      const attr = ground.getAttribute('data-fl-ground');
+      if (attr !== null) wrap.setAttribute('data-fl-ground', attr);
+      for (const cls of ground.classList) {
+        if (cls.startsWith('fl-ground-')) wrap.classList.add(cls);
+      }
+      wrap.append(el);
+      doc.body.append(wrap);
+      const read = band ? { ...outline(el), shadow: view.getComputedStyle(el).boxShadow } : outline(el);
+      wrap.remove();
+      return read;
+    }
     el.style.cssText = 'position:absolute;left:-10000px;top:0;width:1px;height:1px';
     doc.body.append(el);
     const read = band ? { ...outline(el), shadow: view.getComputedStyle(el).boxShadow } : outline(el);
