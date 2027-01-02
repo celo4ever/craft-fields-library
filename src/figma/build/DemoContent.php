@@ -40,6 +40,42 @@ final class DemoContent
         return ['sortOrder' => array_keys($entries), 'entries' => $entries];
     }
 
+    // Pre:  $blocks are entry arrays; $existingIds are the existing block element IDs in order for the target site
+    // Post: returns a multi-site safe Matrix field value that updates existing blocks in place (keyed by their ID)
+    //       and uses 'new<N>' only for genuinely new trailing blocks, avoiding cross-site overwrites
+    /**
+     * @param list<array<string, mixed>> $blocks
+     * @param list<int|string> $existingIds
+     * @return array{sortOrder: list<int|string>, entries: array<int|string, array<string, mixed>>}
+     */
+    public static function matrixForSite(array $blocks, array $existingIds = []): array
+    {
+        $entries = [];
+        $newIndex = 1;
+        foreach ($blocks as $i => $block) {
+            $id = $existingIds[$i] ?? null;
+            if ((is_int($id) && $id > 0) || (is_string($id) && ctype_digit($id) && (int) $id > 0)) {
+                $key = (int) $id;
+            } else {
+                $key = 'new' . $newIndex++;
+            }
+            $entries[$key] = $block;
+        }
+
+        return ['sortOrder' => array_keys($entries), 'entries' => $entries];
+    }
+
+    // Pre:  $fields maps a ContentBlock's subfield handles to their values
+    // Post: returns the typed ContentBlock field value shape (never Matrix-shaped entries/sortOrder)
+    /**
+     * @param array<string, mixed> $fields
+     * @return array{fields: array<string, mixed>}
+     */
+    public static function contentBlock(array $fields): array
+    {
+        return ['fields' => $fields];
+    }
+
     // Pre:  $sectionPreset is a section preset uid; $modules are module() entries
     // Post: returns a section block holding the modules, in that preset's spacing
     public static function section(string $sectionPreset, array $modules): array
