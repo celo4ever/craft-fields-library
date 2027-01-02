@@ -33,6 +33,8 @@ const EXCLUDED_ENTRY_TYPES = ['fl_brands_one_column', 'fl_brands_two_column', 'f
 const EXCLUDED_ELEMENTS = ['fl_footer' => ['fl_show_social', 'fl_show_column', 'fl_show_social_privacy']];
 const BUNDLED_TYPE_PREFIXES = ['craft\\', 'celo4ever\\fieldslibrary\\'];
 const KIT_FIELD_PREFIX = 'fl_';
+// Editorial kit fields translate per site on fresh multi-site installs; structural fields keep 'none'.
+const EDITORIAL_SITE_FIELDS = ['fl_category', 'fl_excerpt', 'fl_form', 'fl_inline_text', 'fl_link', 'fl_simpleLabel', 'fl_simple_rich_text', 'fl_simple_url'];
 
 // Pre:  $message describes why the build stops
 // Post: prints it to stderr and exits with status 1
@@ -78,6 +80,8 @@ foreach ($fields as $uid => $field) {
     } elseif (!str_starts_with((string) $field['handle'], KIT_FIELD_PREFIX)) {
         fwrite(STDOUT, sprintf("  leave %s: the site's own field\n", $field['handle']));
         unset($fields[$uid]);
+    } elseif (in_array((string) $field['handle'], EDITORIAL_SITE_FIELDS, true)) {
+        $fields[$uid]['translationMethod'] = 'site';
     }
 }
 $entryTypes = array_filter($entryTypes, static fn (array $e): bool => !in_array($e['handle'], EXCLUDED_ENTRY_TYPES, true));

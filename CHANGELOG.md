@@ -2,6 +2,12 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
+## Unreleased
+
+### Fixed
+- **Multi-site asset propagation and editorial field defaults:** `SiteInstaller::ensureVolume()` now sets `propagationMethod => PropagationMethod::All` explicitly (Craft 5.12 defaults to `Custom`) and reports existing multi-site volumes not set to `all` in `install/plan`; `SampleAssets::upload()` sets `propagateAll = true`; `content-model.json` sets `translationMethod: "site"` for editorial fields (`fl_form`, `fl_category`, `fl_excerpt`, `fl_inline_text`, `fl_link`, `fl_simpleLabel`, `fl_simple_rich_text`, `fl_simple_url`); and `SiteReader::one()`/`all()` fall back to `siteId('*')->unique()` only when an `AssetQuery` on a secondary site returns empty.
+- **Avoid leaking auto-generated filename titles into `alt`:** `AssetView::fromElement()` detects titles that match the asset's filename stem (`AssetView::isFilenameTitle()`) and leaves `alt` empty instead of exposing raw filenames when no explicit `alt` is set.
+
 ## 1.22.0 - 2027-01-01
 
 > **Upgrade note:** schema `2.29.0` adds the `fieldslibrary_preset_refs` index table and backfills it automatically during `php craft up` (no content or Project Config changes).

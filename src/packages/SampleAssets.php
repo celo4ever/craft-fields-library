@@ -169,6 +169,7 @@ final class SampleAssets
     private static function upload(string $temp, string $filename, Volume $volume, int $folderId, ?string $uid = null): Asset
     {
         $asset = new Asset(($uid === null ? [] : ['uid' => $uid]) + ['tempFilePath' => $temp, 'filename' => $filename, 'newFolderId' => $folderId, 'volumeId' => $volume->id, 'avoidFilenameConflicts' => true]);
+        $asset->propagateAll = true;
         $asset->setScenario(Asset::SCENARIO_CREATE);
         Craft::$app->getElements()->saveElement($asset);
 

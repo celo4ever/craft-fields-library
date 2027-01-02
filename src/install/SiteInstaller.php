@@ -230,7 +230,14 @@ final class SiteInstaller
         $volumes = Craft::$app->getVolumes();
         $volume = $volumes->getVolumeByHandle($spec['handle']);
         if ($volume !== null) {
-            $this->add(self::EXISTS, "volume {$spec['handle']}", $volume->uid === $spec['uid'] ? null : "uid {$volume->uid}");
+            $notes = [];
+            if ($volume->uid !== $spec['uid']) {
+                $notes[] = "uid {$volume->uid}";
+            }
+            if (count(Craft::$app->getSites()->getAllSites()) > 1 && $volume->propagationMethod !== PropagationMethod::All) {
+                $notes[] = "propagationMethod is {$volume->propagationMethod->value}; set to all for multi-site assets";
+            }
+            $this->add(self::EXISTS, "volume {$spec['handle']}", $notes === [] ? null : implode('; ', $notes));
 
             return;
         }
@@ -242,6 +249,7 @@ final class SiteInstaller
                 'handle' => $spec['handle'],
                 'fsHandle' => $spec['fs'],
                 'titleTranslationMethod' => 'site',
+                'propagationMethod' => PropagationMethod::All,
                 'uid' => $volumes->getVolumeByUid($spec['uid']) === null ? $spec['uid'] : null,
             ]);
             $volume->setFieldLayout($layout);

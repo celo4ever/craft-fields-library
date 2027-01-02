@@ -115,9 +115,16 @@ final class AssetView
     //       its size from its file where Craft records none (it never does for an uploaded video)
     public static function fromElement(object $asset, ?\Closure $svgLoader = null, ?\Closure $transforms = null, ?\Closure $videos = null): self
     {
+        $url = (string) (method_exists($asset, 'getUrl') ? $asset->getUrl() : '');
         $ownAlt = self::read($asset, 'alt');
         $title = self::read($asset, 'title');
-        $alt = $ownAlt ?? $title;
+        $filename = self::read($asset, 'filename');
+        $fallbackTitle = self::isFilenameTitle(
+            $title === null ? null : (string) $title,
+            $filename === null ? null : (string) $filename,
+            $url,
+        ) ? null : $title;
+        $alt = ($ownAlt !== null && trim((string) $ownAlt) !== '') ? $ownAlt : $fallbackTitle;
         $mime = self::read($asset, 'mimeType');
         $isSvg = $mime === self::SVG_MIME;
         $kind = (string) (self::read($asset, 'kind') ?? 'image');
@@ -126,7 +133,7 @@ final class AssetView
         $video = $videos !== null && $kind === 'video' ? $videos($asset) : null;
 
         return new self(
-            (string) (method_exists($asset, 'getUrl') ? $asset->getUrl() : ''),
+            $url,
             $alt === null ? null : (string) $alt,
             $width ?? $video['width'] ?? null,
             self::int(self::read($asset, 'height')) ?? $video['height'] ?? null,
@@ -140,6 +147,27 @@ final class AssetView
             $transformed ? static fn (int $width): ?string => $transforms($asset, $width) : null,
             $video['sources'] ?? [],
         );
+    }
+
+    // Pre:  $title is Craft's asset title, $filename the stored filename (if exposed), $url the asset URL
+    // Post: returns true when $title is merely the humanized filename stem (e.g. "What youll get service Image Item2"
+    //       for "what-youll-get-serviceImageItem2.webp"), so raw filenames never leak into public alt attributes
+    public static function isFilenameTitle(?string $title, ?string $filename, string $url = ''): bool
+    {
+        if ($title === null || trim($title) === '') {
+            return false;
+        }
+        $norm = static fn (string $s): string => (string) preg_replace('/[^a-z0-9]+/', '', strtolower($s));
+        $normalizedTitle = $norm($title);
+        if ($normalizedTitle === '') {
+            return false;
+        }
+        $source = $filename !== null && trim($filename) !== ''
+            ? $filename
+            : (string) basename((string) parse_url($url, PHP_URL_PATH));
+        $stem = pathinfo(rawurldecode($source), PATHINFO_FILENAME);
+
+        return $stem !== '' && $norm($stem) === $normalizedTitle;
     }
 
     // Pre:  none
