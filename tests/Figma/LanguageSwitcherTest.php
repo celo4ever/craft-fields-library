@@ -33,7 +33,7 @@ describe('LanguageSwitcher hreflang and current state', function () {
             ->and($links[0]->attrs()['aria-current'])->toBe('true')
             ->and($links[1]->label)->toBe('ES')
             ->and($links[1]->attrs()['hreflang'])->toBe('es')
-            ->and($links[1]->attrs()['aria-current'])->toBeNull();
+            ->and($links[1]->attrs())->not->toHaveKey('aria-current');
     });
 
     it('collapses a named language switcher into one link template with current state diff', function () {
