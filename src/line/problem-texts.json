@@ -634,6 +634,11 @@
         "fix": "Reorder fewer siblings per version, or group them.",
         "warning": null
     },
+    "translate.overflow.clipped_row": {
+        "what": "A flex row that doesn't wrap or scroll has children wider than its inner width inside a frame with Clip content, so they are cut off.",
+        "fix": "Enable horizontal scrolling, wrap the row, or let its children fill.",
+        "warning": null
+    },
     "translate.overflow.vertical": {
         "what": "A frame scrolls vertically, which the site can't set per screen size.",
         "fix": "Scroll sideways, or not at all.",
