@@ -16,7 +16,7 @@
 {%- if link and link.url -%}
 <a {{ fl.attrs(c ?? null, id ?? null, link.attrs()) }}>
 {%- if asset ?? null -%}
-{% include '_fl/_fragments/image.twig' with {c: c ?? null, fl: fl, meta: meta ?? {}, id: imageId ?? null, asset: asset, alt: alt ?? null} only %}
+{% include '_fl/_fragments/image.twig' with {c: c ?? null, fl: fl, meta: meta ?? {}, id: imageId ?? null, asset: asset, alt: alt ?? (asset.alt ?: (label ?? null))} only %}
 {%- else -%}
 {%- if (inner ?? null) is not null -%}{{ inner }}{%- else -%}{% include '_fl/_fragments/_label.twig' with {label: label ?? link.label, icon: fl.styleIcon(c ?? null, id ?? null)} only %}{%- endif -%}
 {%- endif -%}

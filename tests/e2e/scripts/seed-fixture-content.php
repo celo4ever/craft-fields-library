@@ -270,7 +270,7 @@ foreach ($colors as $i => $color) {
         . '</svg>';
     $temp = AssetsHelper::tempFilePath('svg');
     file_put_contents($temp, $svg);
-    $asset = new Asset(['tempFilePath' => $temp, 'filename' => "fixture-photo-{$i}.svg", 'newFolderId' => $imageFolder->id, 'avoidFilenameConflicts' => true]);
+    $asset = new Asset(['tempFilePath' => $temp, 'filename' => "fixture-photo-{$i}.svg", 'alt' => 'Photo ' . ($i + 1), 'newFolderId' => $imageFolder->id, 'avoidFilenameConflicts' => true]);
     $asset->setScenario(Asset::SCENARIO_CREATE);
     if (!Craft::$app->getElements()->saveElement($asset)) {
         echo 'ERROR uploading fixture-photo-' . $i . ': ' . json_encode($asset->getErrors()) . "\n";
