@@ -277,7 +277,7 @@ final class SiteReader
 
     // Pre:  $query passes canFallbackAssetSite()
     // Post: returns a clone of $query targeting all sites with unique(), preserving eager-loading paths
-    private static function fallbackAssetQuery(object $query, array $with = []): \craft\elements\db\AssetQuery|object
+    private static function fallbackAssetQuery(object $query, array $with = []): object
     {
         /** @var object $clone */
         $clone = clone $query;
