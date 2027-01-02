@@ -626,4 +626,31 @@ describe('tabs editor helpers', () => {
     resize();
     expect(observed.has(list)).toBe(false);
   });
+
+  it('shows a shared panel for every tab key listed in data-fl-tab-panel', () => {
+    mount('<div id="shared" data-fl-tabs>'
+      + '<div class="list">'
+      + '<button type="button" data-fl-tab="1">One</button>'
+      + '<button type="button" data-fl-tab="2">Two</button>'
+      + '<button type="button" data-fl-tab="3">Three</button>'
+      + '</div>'
+      + '<div id="p12" data-fl-tab-panel="1 2">Shared 1 &amp; 2</div>'
+      + '<div id="p3" data-fl-tab-panel="3" hidden>Only 3</div>'
+      + '</div>');
+    init();
+    expect($('#p12').hasAttribute('hidden')).toBe(false);
+    expect($('#p12').hasAttribute('data-active')).toBe(true);
+    expect($('#p3').hasAttribute('hidden')).toBe(true);
+
+    showTab($('#shared'), '2');
+    expect($('#p12').hasAttribute('hidden')).toBe(false);
+    expect($('#p12').hasAttribute('data-active')).toBe(true);
+    expect($('#p3').hasAttribute('hidden')).toBe(true);
+
+    showTab($('#shared'), '3');
+    expect($('#p12').hasAttribute('hidden')).toBe(true);
+    expect($('#p12').hasAttribute('data-active')).toBe(false);
+    expect($('#p3').hasAttribute('hidden')).toBe(false);
+    expect($('#p3').hasAttribute('data-active')).toBe(true);
+  });
 });

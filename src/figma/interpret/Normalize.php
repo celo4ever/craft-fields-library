@@ -74,16 +74,17 @@ final class Normalize
             'HORIZONTAL_AND_VERTICAL_SCROLLING' => ['scroll' => 'both'],
             default => [],
         };
+        $sticky = ($node['scrollBehavior'] ?? null) === 'STICKY_SCROLLS' ? ['sticky' => true] : [];
         if ($mode === 'GRID') {
             return [
                 'mode' => 'grid', 'columns' => (int) ($node['gridColumnCount'] ?? 1), 'rows' => (int) ($node['gridRowCount'] ?? 1),
                 'gap' => self::px($node['gridColumnGap'] ?? 0) ?? 0.0, 'crossGap' => self::px($node['gridRowGap'] ?? 0) ?? 0.0,
                 'tracks' => ['columns' => is_string($node['gridColumnsSizing'] ?? null) ? $node['gridColumnsSizing'] : null, 'rows' => is_string($node['gridRowsSizing'] ?? null) ? $node['gridRowsSizing'] : null],
                 'padding' => self::padding($node), 'clips' => $clips,
-            ] + $scroll + self::layoutVariables($node, 'gridColumnGap', 'gridRowGap');
+            ] + $scroll + $sticky + self::layoutVariables($node, 'gridColumnGap', 'gridRowGap');
         }
         if ($mode !== 'HORIZONTAL' && $mode !== 'VERTICAL') {
-            return ['mode' => 'none', 'clips' => $clips] + $scroll;
+            return ['mode' => 'none', 'clips' => $clips] + $scroll + $sticky;
         }
         $wrap = ($node['layoutWrap'] ?? 'NO_WRAP') === 'WRAP';
         $between = ($node['primaryAxisAlignItems'] ?? 'MIN') === 'SPACE_BETWEEN';
@@ -99,7 +100,7 @@ final class Normalize
             'align' => self::ALIGN[$node['counterAxisAlignItems'] ?? 'MIN'] ?? 'start',
             'clips' => $clips,
         ] + ($wrap && ($node['counterAxisAlignContent'] ?? 'AUTO') === 'SPACE_BETWEEN' ? ['alignContent' => 'between'] : [])
-            + $scroll + self::layoutVariables($node, $between ? null : 'itemSpacing', 'counterAxisSpacing');
+            + $scroll + $sticky + self::layoutVariables($node, $between ? null : 'itemSpacing', 'counterAxisSpacing');
     }
 
     // Pre:  $node is a REST node; $gap and $crossGap name its gap properties, $gap null for a gap Figma ignores
@@ -154,8 +155,34 @@ final class Normalize
 
         $sizing = ['h' => self::SIZING[$node['layoutSizingHorizontal'] ?? 'FIXED'] ?? 'fixed', 'v' => self::SIZING[$node['layoutSizingVertical'] ?? 'FIXED'] ?? 'fixed'];
         $cross = ['VERTICAL' => 'h', 'HORIZONTAL' => 'v'][$parentMode ?? ''] ?? null;
-        if (($node['visible'] ?? true) === false && ($node['layoutAlign'] ?? null) === 'STRETCH' && $cross !== null) {
-            $sizing[$cross] = 'fill';
+        $main = ['HORIZONTAL' => 'h', 'VERTICAL' => 'v'][$parentMode ?? ''] ?? null;
+        if (($node['visible'] ?? true) === false) {
+            if (($node['layoutAlign'] ?? null) === 'STRETCH' && $cross !== null) {
+                $sizing[$cross] = 'fill';
+            }
+            if ((float) ($node['layoutGrow'] ?? 0) > 0 && $main !== null) {
+                $sizing[$main] = 'fill';
+            }
+            if (($node['type'] ?? null) === 'TEXT') {
+                $autoResize = $node['style']['textAutoResize'] ?? null;
+                if ($autoResize === 'HEIGHT') {
+                    $sizing['v'] = 'hug';
+                    if ($parentMode === 'VERTICAL' && ($node['layoutAlign'] ?? null) !== 'MIN') {
+                        $sizing['h'] = 'fill';
+                    }
+                } elseif ($autoResize === 'WIDTH_AND_HEIGHT') {
+                    $sizing['h'] = 'hug';
+                    $sizing['v'] = 'hug';
+                }
+            } elseif (in_array($node['layoutMode'] ?? 'NONE', ['HORIZONTAL', 'VERTICAL'], true)) {
+                $isRow = $node['layoutMode'] === 'HORIZONTAL';
+                if (($node['primaryAxisSizingMode'] ?? null) === 'AUTO') {
+                    $sizing[$isRow ? 'h' : 'v'] = 'hug';
+                }
+                if (($node['counterAxisSizingMode'] ?? null) === 'AUTO') {
+                    $sizing[$isRow ? 'v' : 'h'] = 'hug';
+                }
+            }
         }
 
         return $aspect + $grid + [

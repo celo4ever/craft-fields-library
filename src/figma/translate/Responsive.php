@@ -24,7 +24,7 @@ final class Responsive
         'outlineWidth' => 'none', 'outlineInset' => 'none',
         'borderWidth' => 'none', 'borderWidthY' => 'none', 'borderWidthX' => 'none', 'borderWidthTop' => 'none', 'borderWidthRight' => 'none', 'borderWidthBottom' => 'none', 'borderWidthLeft' => 'none',
         'stroke' => 'none', 'boxShadow' => 'none', 'blur' => 'none', 'backdropBlur' => 'none',
-        'alignItems' => 'stretch', 'spaceX' => '0', 'spaceY' => '0',
+        'alignItems' => 'stretch', 'alignSelf' => 'auto', 'colSpan' => '1', 'spaceX' => '0', 'spaceY' => '0',
         'objectFit' => 'fill', 'flexGrow' => 'none', 'overflowX' => 'visible', 'aspectRatio' => 'auto', 'minWidth' => 'auto', 'maxWidth' => 'none', 'maxHeight' => 'none', 'minHeight' => 'auto',
         'textAlignY' => 'top', 'textWrap' => 'wrap', 'borderStyle' => 'solid', 'order' => 'none',
         // Where a node sits (Placement, P15).

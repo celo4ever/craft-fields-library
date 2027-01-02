@@ -105,6 +105,10 @@
                         "value": "right"
                     },
                     {
+                        "class": "self-auto",
+                        "value": "auto"
+                    },
+                    {
                         "class": "self-stretch",
                         "value": "stretch"
                     }
@@ -2655,7 +2659,9 @@
                 "ranges": false,
                 "responsive": true,
                 "section": "flex-child",
-                "states": [],
+                "states": [
+                    "oddLast"
+                ],
                 "universal": false,
                 "values": [
                     {
@@ -25265,7 +25271,7 @@
             },
             "zIndex": {
                 "aliases": {},
-                "animates": null,
+                "animates": [],
                 "animatesIn": null,
                 "appearance": false,
                 "boxModel": null,
@@ -25275,7 +25281,9 @@
                 "ranges": false,
                 "responsive": true,
                 "section": "position",
-                "states": [],
+                "states": [
+                    "focus"
+                ],
                 "universal": true,
                 "values": [
                     {
@@ -25319,7 +25327,7 @@
                 "widget": "pills"
             }
         },
-        "hash": "062f0297911ebb4ed8b7f8e157b506abf23bc573",
+        "hash": "9227f4f80cfc63a17d6611b2a99d9ea07a3ce373",
         "order": [
             "textStyle",
             "textSize",
@@ -27855,6 +27863,11 @@
                 "key": "last",
                 "label": "Last item",
                 "prefix": "last:"
+            },
+            {
+                "key": "oddLast",
+                "label": "Last odd item",
+                "prefix": "odd:last:"
             },
             {
                 "key": "notFirst",
@@ -60116,6 +60129,15 @@
                 }
             },
             "expected": "self-end"
+        },
+        {
+            "name": "alignSelf=auto@base",
+            "node": {
+                "style": {
+                    "alignSelf": "auto"
+                }
+            },
+            "expected": "self-auto"
         },
         {
             "name": "alignSelf=stretch@base",
@@ -111278,6 +111300,17 @@
                 }
             },
             "expected": "md:self-end"
+        },
+        {
+            "name": "alignSelf=auto@md",
+            "node": {
+                "style": {
+                    "alignSelf": {
+                        "md": "auto"
+                    }
+                }
+            },
+            "expected": "md:self-auto"
         },
         {
             "name": "alignSelf=stretch@md",
@@ -248637,6 +248670,105 @@
             "expected": "group-even/item:left-96"
         },
         {
+            "name": "zIndex=-10@focus",
+            "node": {
+                "style": {
+                    "zIndex": {
+                        "focus": "-10"
+                    }
+                }
+            },
+            "expected": "focus-visible:-z-10"
+        },
+        {
+            "name": "zIndex=0@focus",
+            "node": {
+                "style": {
+                    "zIndex": {
+                        "focus": "0"
+                    }
+                }
+            },
+            "expected": "focus-visible:z-0"
+        },
+        {
+            "name": "zIndex=5@focus",
+            "node": {
+                "style": {
+                    "zIndex": {
+                        "focus": "5"
+                    }
+                }
+            },
+            "expected": "focus-visible:z-[5]"
+        },
+        {
+            "name": "zIndex=10@focus",
+            "node": {
+                "style": {
+                    "zIndex": {
+                        "focus": "10"
+                    }
+                }
+            },
+            "expected": "focus-visible:z-10"
+        },
+        {
+            "name": "zIndex=20@focus",
+            "node": {
+                "style": {
+                    "zIndex": {
+                        "focus": "20"
+                    }
+                }
+            },
+            "expected": "focus-visible:z-20"
+        },
+        {
+            "name": "zIndex=30@focus",
+            "node": {
+                "style": {
+                    "zIndex": {
+                        "focus": "30"
+                    }
+                }
+            },
+            "expected": "focus-visible:z-30"
+        },
+        {
+            "name": "zIndex=40@focus",
+            "node": {
+                "style": {
+                    "zIndex": {
+                        "focus": "40"
+                    }
+                }
+            },
+            "expected": "focus-visible:z-40"
+        },
+        {
+            "name": "zIndex=50@focus",
+            "node": {
+                "style": {
+                    "zIndex": {
+                        "focus": "50"
+                    }
+                }
+            },
+            "expected": "focus-visible:z-50"
+        },
+        {
+            "name": "zIndex=auto@focus",
+            "node": {
+                "style": {
+                    "zIndex": {
+                        "focus": "auto"
+                    }
+                }
+            },
+            "expected": "focus-visible:z-auto"
+        },
+        {
             "name": "containerDisplay=block@expanded",
             "node": {
                 "style": {
@@ -251090,6 +251222,17 @@
             "expected": "even:self-end"
         },
         {
+            "name": "alignSelf=auto@even",
+            "node": {
+                "style": {
+                    "alignSelf": {
+                        "even": "auto"
+                    }
+                }
+            },
+            "expected": "even:self-auto"
+        },
+        {
             "name": "alignSelf=stretch@even",
             "node": {
                 "style": {
@@ -251132,6 +251275,17 @@
                 }
             },
             "expected": "group-even/item:self-end"
+        },
+        {
+            "name": "alignSelf=auto@inEven",
+            "node": {
+                "style": {
+                    "alignSelf": {
+                        "inEven": "auto"
+                    }
+                }
+            },
+            "expected": "group-even/item:self-auto"
         },
         {
             "name": "alignSelf=stretch@inEven",
@@ -252859,6 +253013,160 @@
                 }
             },
             "expected": "aria-[current=true]:grid-rows-none"
+        },
+        {
+            "name": "colSpan=1@oddLast",
+            "node": {
+                "style": {
+                    "colSpan": {
+                        "oddLast": "1"
+                    }
+                }
+            },
+            "expected": "odd:last:col-span-1"
+        },
+        {
+            "name": "colSpan=2@oddLast",
+            "node": {
+                "style": {
+                    "colSpan": {
+                        "oddLast": "2"
+                    }
+                }
+            },
+            "expected": "odd:last:col-span-2"
+        },
+        {
+            "name": "colSpan=3@oddLast",
+            "node": {
+                "style": {
+                    "colSpan": {
+                        "oddLast": "3"
+                    }
+                }
+            },
+            "expected": "odd:last:col-span-3"
+        },
+        {
+            "name": "colSpan=4@oddLast",
+            "node": {
+                "style": {
+                    "colSpan": {
+                        "oddLast": "4"
+                    }
+                }
+            },
+            "expected": "odd:last:col-span-4"
+        },
+        {
+            "name": "colSpan=5@oddLast",
+            "node": {
+                "style": {
+                    "colSpan": {
+                        "oddLast": "5"
+                    }
+                }
+            },
+            "expected": "odd:last:col-span-5"
+        },
+        {
+            "name": "colSpan=6@oddLast",
+            "node": {
+                "style": {
+                    "colSpan": {
+                        "oddLast": "6"
+                    }
+                }
+            },
+            "expected": "odd:last:col-span-6"
+        },
+        {
+            "name": "colSpan=7@oddLast",
+            "node": {
+                "style": {
+                    "colSpan": {
+                        "oddLast": "7"
+                    }
+                }
+            },
+            "expected": "odd:last:col-span-7"
+        },
+        {
+            "name": "colSpan=8@oddLast",
+            "node": {
+                "style": {
+                    "colSpan": {
+                        "oddLast": "8"
+                    }
+                }
+            },
+            "expected": "odd:last:col-span-8"
+        },
+        {
+            "name": "colSpan=9@oddLast",
+            "node": {
+                "style": {
+                    "colSpan": {
+                        "oddLast": "9"
+                    }
+                }
+            },
+            "expected": "odd:last:col-span-9"
+        },
+        {
+            "name": "colSpan=10@oddLast",
+            "node": {
+                "style": {
+                    "colSpan": {
+                        "oddLast": "10"
+                    }
+                }
+            },
+            "expected": "odd:last:col-span-10"
+        },
+        {
+            "name": "colSpan=11@oddLast",
+            "node": {
+                "style": {
+                    "colSpan": {
+                        "oddLast": "11"
+                    }
+                }
+            },
+            "expected": "odd:last:col-span-11"
+        },
+        {
+            "name": "colSpan=12@oddLast",
+            "node": {
+                "style": {
+                    "colSpan": {
+                        "oddLast": "12"
+                    }
+                }
+            },
+            "expected": "odd:last:col-span-12"
+        },
+        {
+            "name": "colSpan=full@oddLast",
+            "node": {
+                "style": {
+                    "colSpan": {
+                        "oddLast": "full"
+                    }
+                }
+            },
+            "expected": "odd:last:col-span-full"
+        },
+        {
+            "name": "colSpan=auto@oddLast",
+            "node": {
+                "style": {
+                    "colSpan": {
+                        "oddLast": "auto"
+                    }
+                }
+            },
+            "expected": "odd:last:col-auto"
         },
         {
             "name": "colStart=1@even",
@@ -349144,6 +349452,17 @@
             "expected": "md:even:left-auto"
         },
         {
+            "name": "zIndex=-10@md:focus",
+            "node": {
+                "style": {
+                    "zIndex": {
+                        "md:focus": "-10"
+                    }
+                }
+            },
+            "expected": "md:focus-visible:-z-10"
+        },
+        {
             "name": "containerDisplay=block@md:expanded",
             "node": {
                 "style": {
@@ -349219,6 +349538,17 @@
                 }
             },
             "expected": "md:aria-expanded:grid-rows-1"
+        },
+        {
+            "name": "colSpan=1@md:oddLast",
+            "node": {
+                "style": {
+                    "colSpan": {
+                        "md:oddLast": "1"
+                    }
+                }
+            },
+            "expected": "md:odd:last:col-span-1"
         },
         {
             "name": "colStart=1@md:even",

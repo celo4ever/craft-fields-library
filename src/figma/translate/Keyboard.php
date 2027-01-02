@@ -76,6 +76,20 @@ final class Keyboard
                 $side = $inside[$id] ? 'inside' : 'outside';
                 $nodes[$id]['focusRing'] = isset($media[$id]) ? (string) array_search($side, Registry::MEDIA_RING_NAMES, true) : $side;
             }
+            if (isset($focusable[$id])) {
+                $parentId = $parent($id);
+                $parentStyle = $parentId !== null ? ($nodes[$parentId]['style'] ?? []) : [];
+                $overlapsSiblings = in_array('-px', (array) ($parentStyle['spaceX'] ?? []), true) || in_array('-px', (array) ($parentStyle['spaceY'] ?? []), true);
+                if (isset($byId[$id]['tab']['trigger']) || $overlapsSiblings) {
+                    $z = $nodes[$id]['style']['zIndex'] ?? null;
+                    $zMap = is_array($z) ? $z : ($z === null ? [] : ['base' => $z]);
+                    if (!isset($zMap['focus'])) {
+                        $zMap['focus'] = '10';
+                        $nodes[$id]['style']['zIndex'] = $zMap;
+                        $nodes[$id]['decisions'][] = ['breakpoint' => 'focus', 'group' => 'zIndex', 'value' => '10', 'rule' => 'keyboard.ring', 'figma' => null, 'measure' => null, 'delta' => null];
+                    }
+                }
+            }
             if ($refs !== []) {
                 $nodes[$id]['stateRefs'] = $refs;
             }

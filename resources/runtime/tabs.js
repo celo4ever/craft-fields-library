@@ -141,8 +141,8 @@ export function revealTab(el) {
   }
   for (const panel of chain) {
     const group = groupOf(panel);
-    const key = keyOf(panel, PANEL_ATTR);
-    if (group !== null && partsOf(group).panels.get(key)?.includes(panel) === true) {
+    const key = tokens(keyOf(panel, PANEL_ATTR))[0] ?? '';
+    if (group !== null && key !== '' && partsOf(group).panels.get(key)?.includes(panel) === true) {
       showTab(group, key);
     }
   }
@@ -209,9 +209,16 @@ function partsOf(group) {
     }
   }
   for (const panel of group.querySelectorAll(PANEL)) {
-    const list = panels.get(keyOf(panel, PANEL_ATTR));
-    if (list !== undefined && groupOf(panel) === group && !panel.hasAttribute(TAB_ATTR)) {
-      list.push(panel);
+    if (groupOf(panel) !== group || panel.hasAttribute(TAB_ATTR)) {
+      continue;
+    }
+    const keys = tokens(keyOf(panel, PANEL_ATTR));
+    const listKeys = keys.length > 0 ? keys : [''];
+    for (const k of listKeys) {
+      const list = panels.get(k);
+      if (list !== undefined) {
+        list.push(panel);
+      }
     }
   }
   for (const header of group.querySelectorAll(HEADER)) {
@@ -310,6 +317,9 @@ function applyTabs(doc, group, parts, key) {
       write(list, 'aria-orientation', isColumn(list) ? 'vertical' : null);
     }
   }
+  const activePanels = new Set(parts.panels.get(key) ?? []);
+  /** @type {Set<Element>} */
+  const seenPanels = new Set();
   parts.tabs.forEach((tab, index) => {
     const tabKey = keyOf(tab, TAB_ATTR);
     const active = tabKey === key;
@@ -322,11 +332,15 @@ function applyTabs(doc, group, parts, key) {
     const headerId = header === undefined ? null : ensureId(doc, header, `${base}-header-${index + 1}`);
     const ids = (parts.panels.get(tabKey) ?? []).map((panel, n) => {
       const id = ensureId(doc, panel, `${base}-panel-${index + 1}${n > 0 ? `-${n + 1}` : ''}`);
-      write(panel, 'role', accordion ? 'region' : 'tabpanel');
-      write(panel, 'aria-labelledby', accordion && headerId !== null ? headerId : tabId);
-      tabStop(doc, panel, !accordion && firstContentTakesNoFocus(panel));
-      flag(panel, ACTIVE, active);
-      flag(panel, 'hidden', !active);
+      if (!seenPanels.has(panel) || active) {
+        seenPanels.add(panel);
+        const panelActive = activePanels.has(panel);
+        write(panel, 'role', accordion ? 'region' : 'tabpanel');
+        write(panel, 'aria-labelledby', accordion && headerId !== null ? headerId : tabId);
+        tabStop(doc, panel, !accordion && firstContentTakesNoFocus(panel));
+        flag(panel, ACTIVE, panelActive);
+        flag(panel, 'hidden', !panelActive);
+      }
       return id;
     });
     const controls = ids.join(' ');
