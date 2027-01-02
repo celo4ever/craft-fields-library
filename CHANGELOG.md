@@ -2,7 +2,7 @@
 
 > **Compatibility.** Fields Library follows Semantic Versioning: [Backward compatibility](docs/guide/reference/compatibility.md) says what each kind of version may change.
 
-## Unreleased
+## 1.23.0 - 2027-01-02
 
 ### Added
 - **Machine-readable Figma pre-flight (`figma/preflight --json`):** added `figma\validate\PreflightSpec` (`figma-preflight@1`) derived from `ContractValidator` and `PrepareReport`, plus `figma/preflight [<handle>] [--json]` to expose contract rules, severities, codes, widths, style names, capabilities, and normalized plan evaluations.
