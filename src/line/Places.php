@@ -54,6 +54,28 @@ final class Places
         return preg_match('/^[^#\s]+(?:#\d{1,4})?$/D', $key) === 1 && $this->has($this->idOf($key));
     }
 
+    // Pre:  $key is a node key ('<id>' or '<id>#<n>')
+    // Post: returns the key of its parent node (keeping '#<n>' when inside the same list template), or null at root / unknown
+    public function parentKey(string $key): ?string
+    {
+        $parts = explode('#', $key, 2);
+        $id = $parts[0];
+        $node = $this->nodes[$id] ?? null;
+        if ($node === null) {
+            return null;
+        }
+        $parent = $node['parent'] ?? null;
+        if (!is_string($parent) || $parent === '') {
+            return null;
+        }
+        $suffix = isset($parts[1]) && $parts[1] !== '' ? "#{$parts[1]}" : '';
+        if ($suffix !== '' && !is_array($node['list'] ?? null)) {
+            return $parent . $suffix;
+        }
+
+        return $parent;
+    }
+
     // Pre:  none
     // Post: returns whether importer node $id is a button or a link of a style preset (role button, CONTRACTS §3), whose
     //       look, its focus ring included, is that preset's

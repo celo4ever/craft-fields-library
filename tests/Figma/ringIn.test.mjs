@@ -47,6 +47,18 @@ describe('the focused element\'s ring (ringIn)', () => {
     expect(read.want.media.inside.shadow).toContain('inset');
   });
 
+  it('probes the focus ring inside the focused element\'s ground ancestor when present', () => {
+    document.head.innerHTML = '<style>.ring-solid{outline-style:solid}.ring-2{outline-width:2px}.ring-out{outline-offset:2px}.ring-in{outline-offset:-2px}.ring-ink{outline-color:rgb(12, 95, 214)}[data-fl-ground="dark"] .ring-ink,.fl-ground-dark .ring-ink{outline-color:rgb(255, 255, 255)}</style>';
+    document.body.innerHTML = '<div id="fl-verify" data-box="0 0 800 400"><div data-fl-ground="dark" class="fl-ground-dark"><button data-fl-node="cta" data-box="10 10 80 30">Go</button></div></div>'
+      + '<template data-fl-focus-ring="outside" class="ring-solid ring-2 ring-out ring-ink"></template>'
+      + '<template data-fl-focus-ring="inside" class="ring-solid ring-2 ring-in ring-ink"></template>';
+    document.querySelector('button').focus();
+    const read = ringIn({ root: '#fl-verify' });
+
+    expect(read.want.outside.color).toBe('rgb(255, 255, 255)');
+    expect(read.want.inside.color).toBe('rgb(255, 255, 255)');
+  });
+
   it('says when the element had the focus before, and reads nothing outside the render', () => {
     document.body.innerHTML = '';
     expect(focused('<div id="fl-verify"></div><button data-fl-node="x">x</button>', 'button')).toBeNull();

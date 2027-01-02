@@ -360,3 +360,49 @@ describe('the workspace', function () {
             ->and(fn () => Ingest::fromWorkspace(new Workspace(fl_fg_temp()), FL_LN_HANDLE))->toThrow(InvalidArgumentException::class);
     });
 });
+
+describe('noise deduplication', function () {
+    it('suppresses descendant fidelity.box.missing drafts when an ancestor is already missing', function () {
+        [$structure, $styles, $content] = fl_ln_fixture();
+        $missing = ['figma' => ['x' => 0, 'y' => 0, 'w' => 100, 'h' => 40], 'render' => null, 'delta' => null, 'moved' => null, 'off' => null, 'ok' => false];
+        $fidelity = [
+            'schema' => Ingest::FIDELITY_SCHEMA,
+            'tolerancePx' => 4,
+            'breakpoints' => ['lg' => ['width' => 1440, 'nodes' => [
+                'articles' => $missing,
+                'article' => $missing,
+                'title' => $missing,
+            ]]],
+            'range' => [],
+        ];
+
+        $drafts = Ingest::problems(FL_LN_HANDLE, $structure, $styles, $content, $fidelity);
+        $missingNodes = array_values(array_map(static fn (array $d): ?string => $d['cmsNode'], array_filter($drafts, static fn (array $d): bool => $d['code'] === Ingest::FIDELITY_MISSING)));
+
+        expect($missingNodes)->toBe(['articles']);
+    });
+
+    it('groups identical fidelity.color.off and fidelity.stroke.off drafts across list items', function () {
+        [$structure, $styles, $content] = fl_ln_fixture();
+        $colorFail = ['ok' => false, 'checks' => [['prop' => 'colour', 'figma' => '#111111', 'render' => '#222222', 'ok' => false]]];
+        $strokeFail = ['ok' => false, 'checks' => [['prop' => 'stroke', 'figma' => '1 1 1 1 #000000', 'render' => '1 1 1 1 #333333', 'ok' => false]]];
+        $fidelity = [
+            'schema' => Ingest::FIDELITY_SCHEMA,
+            'tolerancePx' => 4,
+            'breakpoints' => ['lg' => ['width' => 1440, 'nodes' => [], 'looks' => ['nodes' => [
+                'title' => $colorFail,
+                'title#2' => $colorFail,
+                'article' => $strokeFail,
+                'article#2' => $strokeFail,
+            ]]]],
+            'range' => [],
+        ];
+
+        $drafts = Ingest::problems(FL_LN_HANDLE, $structure, $styles, $content, $fidelity);
+        $lookDrafts = array_values(array_filter($drafts, static fn (array $d): bool => in_array($d['code'], ['fidelity.color.off', 'fidelity.stroke.off'], true)));
+
+        expect($lookDrafts)->toHaveCount(2)
+            ->and($lookDrafts[0]['message'])->toEndWith(' (2 items)')
+            ->and($lookDrafts[1]['message'])->toEndWith(' (2 items)');
+    });
+});

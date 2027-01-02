@@ -321,11 +321,30 @@ final class Ingest
     {
         $drafts = [];
         foreach (self::ordered($fidelity['breakpoints'] ?? []) as $bp => $at) {
+            $missing = [];
+            foreach ($at['nodes'] ?? [] as $key => $box) {
+                if (($box['ok'] ?? true) === false && ($box['figma'] ?? null) !== null && ($box['render'] ?? null) === null) {
+                    $missing[(string) $key] = true;
+                }
+            }
             foreach ($at['nodes'] ?? [] as $key => $box) {
                 if (($box['ok'] ?? true) !== false) {
                     continue;
                 }
                 $key = (string) $key;
+                $isMissing = ($box['figma'] ?? null) !== null && ($box['render'] ?? null) === null;
+                if ($isMissing) {
+                    $ancestorMissing = false;
+                    for ($parent = $places->parentKey($key); $parent !== null; $parent = $places->parentKey($parent)) {
+                        if (isset($missing[$parent])) {
+                            $ancestorMissing = true;
+                            break;
+                        }
+                    }
+                    if ($ancestorMissing) {
+                        continue;
+                    }
+                }
                 $id = $places->idOf($key);
                 $label = $places->label($id);
                 $width = isset($at['width']) ? " ({$at['width']} px)" : '';
@@ -349,6 +368,8 @@ final class Ingest
     private static function fromLooks(array $fidelity, Places $places): array
     {
         $drafts = [];
+        $grouped = [];
+        $index = [];
         foreach (self::ordered($fidelity['breakpoints'] ?? []) as $bp => $at) {
             foreach ($at['looks']['nodes'] ?? [] as $key => $look) {
                 if (($look['ok'] ?? true) !== false) {
@@ -365,8 +386,46 @@ final class Ingest
                 $width = isset($at['width']) ? " ({$at['width']} px)" : '';
                 foreach ($failed as $code => $checks) {
                     $what = implode('; ', array_map(static fn (array $check): string => sprintf('%s %s where Figma has %s', self::LOOK_NAMES[$check['prop']] ?? $check['prop'], self::shown($check['render'] ?? null), self::shown($check['figma'] ?? null)), $checks));
-                    $drafts[] = self::draft(Problem::SOURCE_FIDELITY, $code, Issues::WARNING, "“{$places->label($id)}” at {$bp}{$width} draws its {$what}.", null, $key, $places->figmaId($key, (string) $bp), $id, $places->presetUid($id, null), (string) $bp);
+                    $message = "“{$places->label($id)}” at {$bp}{$width} draws its {$what}.";
+                    if ($code === 'fidelity.color.off' || $code === 'fidelity.stroke.off') {
+                        $groupKey = "{$id}\0{$bp}\0{$code}\0{$what}";
+                        if (isset($index[$groupKey])) {
+                            $pos = $index[$groupKey];
+                            $grouped[$pos]['count']++;
+                            continue;
+                        }
+                        $index[$groupKey] = count($grouped);
+                        $grouped[] = [
+                            'pos' => count($drafts),
+                            'count' => 1,
+                            'message' => $message,
+                            'source' => Problem::SOURCE_FIDELITY,
+                            'code' => $code,
+                            'key' => $key,
+                            'figmaId' => $places->figmaId($key, (string) $bp),
+                            'id' => $id,
+                            'presetUid' => $places->presetUid($id, null),
+                            'bp' => (string) $bp,
+                        ];
+                    }
+                    $drafts[] = self::draft(Problem::SOURCE_FIDELITY, $code, Issues::WARNING, $message, null, $key, $places->figmaId($key, (string) $bp), $id, $places->presetUid($id, null), (string) $bp);
                 }
+            }
+        }
+        foreach ($grouped as $group) {
+            if ($group['count'] > 1) {
+                $drafts[$group['pos']] = self::draft(
+                    $group['source'],
+                    $group['code'],
+                    Issues::WARNING,
+                    $group['message'] . " ({$group['count']} items)",
+                    null,
+                    $group['key'],
+                    $group['figmaId'],
+                    $group['id'],
+                    $group['presetUid'],
+                    $group['bp'],
+                );
             }
         }
 

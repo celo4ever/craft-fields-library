@@ -47,6 +47,7 @@ use celo4ever\fieldslibrary\figma\sync\NullSyncRecorder;
 use celo4ever\fieldslibrary\figma\sync\SyncRecorder;
 use celo4ever\fieldslibrary\figma\sync\Webhooks;
 use celo4ever\fieldslibrary\figma\validate\FoundationsCheck;
+use celo4ever\fieldslibrary\figma\validate\PreflightSpec;
 use celo4ever\fieldslibrary\figma\validate\PrepareReport;
 use celo4ever\fieldslibrary\figma\verify\PreviewRenderer;
 use celo4ever\fieldslibrary\figma\verify\VerifyMeta;
@@ -85,6 +86,7 @@ use yii\helpers\Console;
  *   craft fields-library/figma/pull <figma url | fileKey/nodeId> [--handle=…]   Extract
  *   craft fields-library/figma/plan <handle> [--name=…] [--map=<file>]           Interpret, Translate, Model
  *   craft fields-library/figma/prepare <handle> [--name=…] [--map=<file>]        the plan, and prepare.md (J7)
+ *   craft fields-library/figma/preflight [<handle>] [--json] [--name=…] [--map=<file>]  contract spec or plan pre-flight evaluation
  *   craft fields-library/figma/styles <handle> [--system=…] [--component=…] [--dry-run]   style presets from a button or link set (J8); --system names another design system's presets
  *   craft fields-library/figma/keyboard-looks [--dry-run]                       the imported style presets take the keyboard looks they lack, an import's controls over a video the media ring
  *   craft fields-library/figma/foundations [--file=<export>] [--dry-run] [--take=…] [--keep=…] [--drop=…] [--json]   foundations.json, or --file, loaded into the Brand (BRAND-TOKENS §5)
@@ -236,6 +238,7 @@ class FigmaController extends Controller
             'pull' => ['handle'],
             'import' => ['handle', 'name', 'install'],
             'plan', 'prepare' => ['name', 'workspace', 'brand', 'map'],
+            'preflight' => ['name', 'workspace', 'brand', 'map', 'json'],
             'build' => ['dryRun'],
             'foundations' => ['dryRun', 'file', 'take', 'keep', 'drop', 'json'],
             'demo' => ['page', 'dryRun'],
@@ -544,6 +547,58 @@ class FigmaController extends Controller
         $this->stdout("{$handle}: " . ($count === 0 ? 'nothing is missing from the design contract' : "{$count} item(s) in " . count($steps) . ' step(s) of the method: ' . implode(', ', array_keys($steps))) . "\n  {$file}\n");
 
         return ExitCode::OK;
+    }
+
+    // Pre:  $handle is empty (prints the machine-readable contract spec) or names a pulled component workspace
+    // Post: prints PreflightSpec::contract() or PreflightSpec::evaluate() as JSON (--json) or text summary; returns OK,
+    //       or DATAERR when the evaluated plan fails or an artifact is missing
+    public function actionPreflight(string $handle = ''): int
+    {
+        if ($handle === '') {
+            $source = Brand::service()->current()['source'] ?? null;
+            $project = [
+                'foundations' => is_array($source) ? ['fileKey' => (string) ($source['fileKey'] ?? ''), 'fileName' => (string) ($source['fileName'] ?? '')] : null,
+                'map' => is_file(Rebuild::mapPath()),
+            ];
+            $spec = PreflightSpec::contract($project);
+            if ($this->json) {
+                $this->stdout(json_encode($spec, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
+            } else {
+                $this->stdout(sprintf(
+                    "%s: %d rules, %d codes, %d steps, severities: %s\n",
+                    $spec['schema'],
+                    count($spec['rules']),
+                    count($spec['codes']),
+                    count($spec['steps']),
+                    implode(', ', $spec['severities']),
+                ));
+            }
+
+            return ExitCode::OK;
+        }
+        try {
+            $report = $this->rebuild()->plan($handle, $this->workspace === null ? null : $this->workspaceOf($handle), $this->name, true);
+        } catch (\InvalidArgumentException $e) {
+            $this->stderr($e->getMessage() . "\n", Console::FG_RED);
+
+            return ExitCode::DATAERR;
+        }
+        $eval = PreflightSpec::evaluate($handle, $report);
+        if ($this->json) {
+            $this->stdout(json_encode($eval, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
+        } else {
+            $c = $eval['counts'];
+            $this->stdout(sprintf(
+                "%s: %s (%d error(s), %d warning(s), %d info)\n",
+                $handle,
+                $eval['ok'] ? 'ready' : 'blocked',
+                $c[Issues::ERROR],
+                $c[Issues::WARNING],
+                $c[Issues::INFO],
+            ));
+        }
+
+        return $report['failed'] ? ExitCode::DATAERR : ExitCode::OK;
     }
 
     // Pre:  none

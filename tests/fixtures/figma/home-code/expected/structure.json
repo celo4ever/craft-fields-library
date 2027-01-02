@@ -2,22 +2,6 @@
     "handle": "home-code",
     "issues": [
         {
-            "code": "contract.layout",
-            "data": {
-                "figmaId": "463:236",
-                "fix": "Remove the maximum width of “Container › Cards › Code card › Heading” and let it fill, or give it a fixed width; keep a maximum only for an image or a line length.",
-                "rule": "C8",
-                "step": "S3",
-                "versions": [
-                    "Mobile",
-                    "Desktop"
-                ]
-            },
-            "message": "C8 · S3: “Container › Cards › Code card › Heading” has a maximum width (388 px): a maximum keeps a layout only at some widths and leaves the rest of a wider screen empty. Let columns share their row as Fill, or give a column that keeps its share a fixed width (the CMS keeps it as a fraction of the row); keep a maximum only for an image or a line length that must not grow.",
-            "node": "heading3",
-            "severity": "warning"
-        },
-        {
             "code": "interpret.list.found",
             "data": {
                 "count": 2

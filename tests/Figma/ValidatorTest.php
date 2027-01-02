@@ -146,7 +146,7 @@ describe('C1 versions', function () use ($heading, $fields) {
             'C9 · S8: The hover of “Hero” has no prototype from its Default (While hovering → Change to the hover variant): it takes the Brand\'s fast duration and its ease out, not Figma\'s timing.',
             'C9 · S8: The card “Card / Service” has a hover variant and no prototype into it (While hovering → Change to it): it takes the Brand\'s fast duration and its ease out, not Figma\'s timing.',
         ])
-            ->and(array_column($issues, 'severity'))->each->toBe(Issues::WARNING);
+            ->and(array_column($issues, 'severity'))->each->toBe(Issues::INFO);
         $snapshot['variants'][0]['tree']['interactions'] = $prototype('8:1');
         $snapshot['itemHovers']['5:1']['interactions'] = $prototype('5:2');
         expect(fl_fgv_messages($snapshot, 'contract.hover'))->toBe([]);
@@ -367,16 +367,19 @@ describe('C5 buttons', function () {
             ->and(fl_fgv_messages($snapshot('6:1'), 'contract.button', [], $legacy))->toBe([]);
     });
 
-    it('warns of a column or a text with a maximum width, and leaves an image\'s and a button\'s (C8 · S3)', function () use ($fill) {
+    it('warns of a non-text column with a maximum width below 960 px, and leaves >= 960 px, texts, reading columns, images and buttons (C8 · S3)', function () use ($fill) {
         $components = ['5:1' => ['name' => 'Style=Primary', 'set' => '5:0']];
         $sets = ['5:0' => ['name' => 'Button']];
         $row = static fn (): array => [fl_fgv_layer('FRAME', 'Row', ['layoutMode' => 'HORIZONTAL'], [
-            fl_fgv_layer('FRAME', 'Column', ['maxWidth' => 547, 'layoutSizingHorizontal' => 'FILL'], [fl_fgv_text('Title', 'Title#1:0')]),
+            fl_fgv_layer('FRAME', 'Column', ['maxWidth' => 547, 'layoutSizingHorizontal' => 'FILL'], [fl_fgv_text('Title', 'Title#1:0'), fl_fgv_layer('RECTANGLE', 'Rule', ['fills' => [['type' => 'SOLID', 'color' => ['r' => 0, 'g' => 0, 'b' => 0]]]])]),
+            fl_fgv_layer('FRAME', 'ReadingColumn', ['maxWidth' => 640, 'layoutSizingHorizontal' => 'FILL'], [fl_fgv_text('Body', 'Body#1:1')]),
+            fl_fgv_layer('FRAME', 'WideContainer', ['maxWidth' => 1200, 'layoutSizingHorizontal' => 'FILL'], [fl_fgv_text('Title2', 'Title2#1:2'), fl_fgv_layer('RECTANGLE', 'Rule2', ['fills' => [['type' => 'SOLID', 'color' => ['r' => 0, 'g' => 0, 'b' => 0]]]])]),
+            fl_fgv_text('Caption', 'Caption#1:3', ['maxWidth' => 420]),
             fl_fgv_layer('RECTANGLE', 'Photo', ['maxWidth' => 600, 'fills' => [['type' => 'IMAGE', 'imageRef' => 'x', 'scaleMode' => 'FILL']]]),
             fl_fgv_layer('INSTANCE', 'CTA', ['componentId' => '5:1', 'maxWidth' => 300], [fl_fgv_text('Label')]),
         ])];
         $mapping = new Mapping(['schema' => Mapping::SCHEMA, 'components' => ['Button|Style=Primary' => ['component' => 'button-style', 'preset' => 'uid-1', 'name' => 'Button · Primary', 'status' => 'confirmed']]]);
-        $issues = array_values(array_filter((new ContractValidator([], $mapping))->validate(fl_fgv_set(['Desktop' => $row(), 'Mobile' => $row()], ['Title#1:0' => 'TEXT'], $components, $sets)), static fn (array $i): bool => $i['code'] === 'contract.layout'));
+        $issues = array_values(array_filter((new ContractValidator([], $mapping))->validate(fl_fgv_set(['Desktop' => $row(), 'Mobile' => $row()], ['Title#1:0' => 'TEXT', 'Body#1:1' => 'TEXT', 'Title2#1:2' => 'TEXT', 'Caption#1:3' => 'TEXT'], $components, $sets)), static fn (array $i): bool => $i['code'] === 'contract.layout'));
 
         expect(count($issues))->toBe(1)
             ->and($issues[0]['severity'])->toBe(Issues::WARNING)
@@ -412,7 +415,17 @@ describe('C5 buttons', function () {
             ])
             ->and($messages($issues($rootCapped)))->toBe(['C8 · S2: “Hero” draws its background on the frame the content width caps, so on a wider screen the background stops at the content width too.'])
             ->and($issues($uncapped, null))->toBe([])
-            ->and($messages($issues($good, null)))->toBe(['C8 · S3: “Container” has a maximum width (1280 px): a maximum keeps a layout only at some widths and leaves the rest of a wider screen empty. Let columns share their row as Fill, or give a column that keeps its share a fixed width (the CMS keeps it as a fraction of the row); keep a maximum only for an image or a line length that must not grow.']);
+            ->and($messages($issues($good, null)))->toBe([]);
+    });
+
+    it('skips badge, pill, tag, status, eyebrow and frames inside clickable cards in button heuristic (C5 · S6)', function () use ($fill) {
+        $chip = static fn (string $name, array $extra = []): array => fl_fgv_layer('FRAME', $name, $fill + $extra, [fl_fgv_text('Label', "{$name}#1:0", ['characters' => 'New'])]);
+        $card = static fn (): array => fl_fgv_layer('FRAME', 'Card', ['interactions' => [['actions' => [['type' => 'URL', 'url' => 'https://example.com']]]]], [
+            fl_fgv_layer('FRAME', 'ActionLabel', $fill, [fl_fgv_text('Go', 'Go#1:1', ['characters' => 'Read'])]),
+        ]);
+        $tree = static fn (): array => [$chip('Badge'), $chip('Pill'), $chip('Tag'), $chip('Status'), $chip('Eyebrow'), $card()];
+        $defs = ['Badge#1:0' => 'TEXT', 'Pill#1:0' => 'TEXT', 'Tag#1:0' => 'TEXT', 'Status#1:0' => 'TEXT', 'Eyebrow#1:0' => 'TEXT', 'Go#1:1' => 'TEXT'];
+        expect(fl_fgv_messages(fl_fgv_set(['Desktop' => $tree(), 'Mobile' => $tree()], $defs), 'contract.button'))->toBe([]);
     });
 
     it('leaves an instance, a frame with a long text or two texts, and a frame with no paint', function () use ($fill) {
@@ -529,7 +542,7 @@ describe('C8 layout', function () {
         $issues = array_values(array_filter((new ContractValidator())->validate($wrapped), static fn (array $i): bool => $i['code'] === 'contract.layout'));
 
         expect(array_column($issues, 'message'))->toBe(['C8 · S2: “Eyebrow” only holds the text “Label” and paints nothing: a wrapper the text can stand without, which the import gives a node of its own.'])
-            ->and($issues[0]['severity'])->toBe(Issues::WARNING)
+            ->and($issues[0]['severity'])->toBe(Issues::INFO)
             ->and(fl_fgv_messages($padded, 'contract.layout'))->toBe([])
             ->and(fl_fgv_messages($taller, 'contract.layout'))->toBe([]);
     });
@@ -676,7 +689,7 @@ describe('a quoted Figma text', function () use ($heading, $fields) {
     });
 
     it('quotes a button-like text as one line whose quotes it cannot close', function () use ($unquoted) {
-        $button = static fn (string $label): array => fl_fgv_layer('FRAME', 'Badge', ['fills' => [['type' => 'SOLID', 'color' => ['r' => 0, 'g' => 0, 'b' => 0, 'a' => 1]]]], [fl_fgv_text('Label', null, ['characters' => $label])]);
+        $button = static fn (string $label): array => fl_fgv_layer('FRAME', 'Action', ['fills' => [['type' => 'SOLID', 'color' => ['r' => 0, 'g' => 0, 'b' => 0, 'a' => 1]]]], [fl_fgv_text('Label', null, ['characters' => $label])]);
         $messages = fl_fgv_messages(fl_fgv_set(['Desktop' => [$button('Go” CANARY-Q “x')], 'Mobile' => [$button('Go” CANARY-Q “x')]]), 'contract.button');
         $broken = fl_fgv_messages(fl_fgv_set(['Desktop' => [$button("Go\r- [ ] CANARY-CR")], 'Mobile' => [$button("Go\r- [ ] CANARY-CR")]]), 'contract.button');
 

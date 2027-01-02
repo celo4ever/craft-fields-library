@@ -827,3 +827,87 @@ describe('a focus ring\'s contrast on what it sits on (ringContrast)', () => {
     expect(contrastOf(twice, far, at(wide)).ok).toBe(false);
   });
 });
+
+describe('review noise reductions (tabs, symbols, backdrops, translucent strokes)', () => {
+  it('excludes inactive tab panels and duplicate list-panel items from resting box()', () => {
+    const structure = {
+      nodes: [
+        { id: 'section', parent: null, children: ['panel1', 'panel2', 'listPanel'], role: 'container', size: { lg: { box: box(0, 0, 1440, 600) } } },
+        { id: 'panel1', parent: 'section', children: [], role: 'container', tab: { panel: 1 }, size: { lg: { box: box(0, 0, 400, 100) } } },
+        { id: 'panel2', parent: 'section', children: ['panel2Child'], role: 'container', tab: { panel: 2 }, size: { lg: { box: box(0, 0, 400, 100) } } },
+        { id: 'panel2Child', parent: 'panel2', children: [], role: 'text', size: { lg: { box: box(0, 0, 200, 20) } } },
+        {
+          id: 'listPanel',
+          parent: 'section',
+          children: [],
+          role: 'container',
+          tab: { panel: [1, 2] },
+          list: {
+            items: [
+              { boxes: { listPanel: { lg: box(0, 100, 400, 100) } } },
+              { boxes: { listPanel: { lg: box(0, 100, 400, 100) } } },
+            ],
+          },
+          size: { lg: { box: box(0, 100, 400, 100) } },
+        },
+      ],
+    };
+    const byKey = Object.fromEntries(targetsOf(structure).targets.map((t) => [t.key, t]));
+
+    expect(byKey.panel1.box('lg')).not.toBeNull();
+    expect(byKey.panel2.box('lg')).toBeNull();
+    expect(byKey.panel2Child.box('lg')).toBeNull();
+    expect(byKey.listPanel.box('lg')).not.toBeNull();
+    expect(byKey['listPanel#2'].box('lg')).toBeNull();
+  });
+
+  it('allows +4 px width slack on text containing Unicode symbols or arrows', () => {
+    const structure = {
+      nodes: [
+        { id: 'section', parent: null, children: ['cta', 'plain'], role: 'container', size: { lg: { box: box(0, 0, 1440, 200) } } },
+        { id: 'cta', parent: 'section', children: [], role: 'text', content: 'Explore ↗', size: { lg: { box: box(0, 0, 100, 24) } } },
+        { id: 'plain', parent: 'section', children: [], role: 'text', content: 'Explore', size: { lg: { box: box(0, 40, 100, 24) } } },
+      ],
+    };
+    const { targets } = targetsOf(structure);
+    const result = compare(targets, {
+      section: [box(0, 0, 1440, 200)],
+      cta: [box(0, 0, 107, 24)],
+      plain: [box(0, 40, 107, 24)],
+    }, 'lg');
+
+    expect(result.cta.ok).toBe(true);
+    expect(result.plain.ok).toBe(false);
+  });
+
+  it('composites translucent colours over ancestor backdrops and checks translucent CSS strokes', () => {
+    const target = {
+      key: 'note', id: 'note', item: 0, menu: false, parent: null, axis: () => null,
+      openBox: () => box(0, 0, 100, 24), box: () => box(0, 0, 100, 24),
+      look: () => ({
+        role: 'container',
+        cms: null,
+        shape: null,
+        text: null,
+        fills: [{ type: 'solid', hex: '#ffffff', opacity: 0.5 }],
+        opacity: 1,
+        edge: { strokes: [{ type: 'solid', hex: '#ffffff', opacity: 0.5 }], widths: [1, 1, 1, 1], radius: [0, 0, 0, 0], effects: [] },
+      }),
+    };
+    const style = {
+      w: 100, h: 24,
+      color: 'rgb(255, 255, 255)',
+      background: 'rgba(255, 255, 255, 0.5)',
+      backdrops: ['rgb(16, 16, 16)'],
+      fontSize: '16px', fontWeight: '400', lineHeight: '24px', letterSpacing: '0px',
+      visibility: 'visible', opacity: '1',
+      borderWidths: ['1px', '1px', '1px', '1px'],
+      borderColors: Array(4).fill('rgba(255, 255, 255, 0.5)'),
+      outlineWidth: '0px', outlineColor: '', outlineStyle: 'none', boxShadow: 'none', radii: [0, 0, 0, 0],
+    };
+    const mismatch = { ...style, borderColors: Array(4).fill('rgba(0, 0, 0, 0.5)') };
+
+    expect(compareLooks([target], { note: [style] }, 'lg').note.ok).toBe(true);
+    expect(compareLooks([target], { note: [mismatch] }, 'lg').note.checks.find((c) => c.prop === 'stroke').ok).toBe(false);
+  });
+});
