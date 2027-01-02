@@ -237,7 +237,7 @@ describe('keyboard looks (Keyboard)', function () {
             ->and(array_column($out['card']['decisions'], 'breakpoint'))->toBe(array_fill(0, 4, 'focus'))
             ->and($out['more']['style'])->toBe($ring('out-medium'))
             ->and($out['menu']['style'])->toBe($ring('out-medium'))
-            ->and($out['tab']['style'])->toBe($ring('out-medium'))
+            ->and($out['tab']['style'])->toBe($ring('out-medium') + ['zIndex' => ['focus' => '10']])
             // Each ring names its side, which Build declares in the package for the keyboard-looks commands to read.
             ->and(array_map(static fn (array $node): ?string => $node['focusRing'] ?? null, $out))->toBe(['section' => null, 'card' => 'outside', 'title' => null, 'more' => 'outside', 'menu' => 'outside', 'menu.drawing' => null, 'tab' => 'outside'])
             // The component's hover has no keyboard state (DESIGN-CONTRACT), and a drawing is no control.
