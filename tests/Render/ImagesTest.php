@@ -575,4 +575,26 @@ describe('AssetView filename-title alt filtering', function () {
             ->and($withHumanTitle->alt)->toBe('Barcelona studio')
             ->and(AssetView::isFilenameTitle('Barcelona studio', 'img_0421.jpg'))->toBeFalse();
     });
+
+    it('falls back to the link label for an asset logo link when the asset has no explicit alt', function () {
+        $logo = new FakeAsset('/uploads/wordmark.svg', null, 'Wordmark', 120, 32, 'image', 'image/svg+xml');
+        $h = RenderHarness::make(['svg' => static fn (object $asset): string => '<svg viewBox="0 0 120 32"></svg>']);
+        $fl = new \celo4ever\fieldslibrary\twig\FlHelper(static fn () => $h->engine);
+        $html = $h->templates->render('_fl/_fragments/link.twig', [
+            'c' => null,
+            'fl' => $fl,
+            'meta' => ['mode' => 'site'],
+            'id' => 'logoLink',
+            'link' => \celo4ever\fieldslibrary\render\views\LinkView::fromUrl('/'),
+            'asset' => AssetView::fromElement($logo, static fn (object $a): string => '<svg viewBox="0 0 120 32"></svg>'),
+            'imageId' => 'logo',
+            'label' => 'Acme Studio',
+        ]);
+        $x = fl_rd_dom($html);
+        $svg = $x->query('//a[@href="/"]/svg')->item(0);
+
+        expect($svg)->not->toBeNull()
+            ->and($svg?->getAttribute('role'))->toBe('img')
+            ->and($svg?->getAttribute('aria-label'))->toBe('Acme Studio');
+    });
 });
